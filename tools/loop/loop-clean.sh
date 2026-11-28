@@ -303,8 +303,8 @@ else
                 "$LOOP_STATE_FILE" 2>/dev/null
               for copy_json in "$items_root"/*/change-copy.json; do
                 [ -f "$copy_json" ] || continue
-                issue=$(basename "$(dirname "$copy_json")")
-                jq -r --arg i "$issue" 'select((.source // "") != "") | [$i, .source] | @tsv' \
+                copy_issue=$(basename "$(dirname "$copy_json")")
+                jq -r --arg i "$copy_issue" 'select((.source // "") != "") | [$i, .source] | @tsv' \
                   "$copy_json" 2>/dev/null
               done ; } )
   seen_sources=""

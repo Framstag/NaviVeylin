@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.ui.map.LocationOptionsOverlayComposeTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-11-28T20:38:11.723Z" hostname="dingens" time="20.595">
+  <properties/>
+  <testcase name="freeDriveHeaderShowsDrivingSection" classname="com.naviveylin.ui.map.LocationOptionsOverlayComposeTest" time="17.86"/>
+  <testcase name="navigationHeaderShowsDrivingSection" classname="com.naviveylin.ui.map.LocationOptionsOverlayComposeTest" time="0.684"/>
+  <testcase name="browseHeaderShowsBrowseAndBrowseSection" classname="com.naviveylin.ui.map.LocationOptionsOverlayComposeTest" time="0.586"/>
+  <testcase name="sheetHasNoModeSwitchControl" classname="com.naviveylin.ui.map.LocationOptionsOverlayComposeTest" time="0.415"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

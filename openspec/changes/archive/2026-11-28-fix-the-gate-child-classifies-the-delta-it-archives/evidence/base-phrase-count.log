@@ -1,0 +1,8 @@
+# phrase counts (grep -cF) in the base commit 8e3861c4 skeletons; a zero is the red the cases assert
+file	phrase	hits
+worker-gate.md	tools/feature-list/specs.json	0
+worker-gate.md	tools/feature-list/areas.json	0
+worker-gate.md	openspec/changes/{{CHANGE_NAME}}/specs/	0
+worker-gate.md	userVisible	0
+worker-gate.md	not this step	0
+worker-tail.md	tools/feature-list/specs.json	0

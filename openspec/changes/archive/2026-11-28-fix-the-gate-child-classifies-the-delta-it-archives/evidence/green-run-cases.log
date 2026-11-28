@@ -1,0 +1,6 @@
+== run#aCorrectiveRoundIsHandedTheCorrections
+PASS run#aCorrectiveRoundIsHandedTheCorrections
+== run#childPastItsContextBoundIsCut
+PASS run#childPastItsContextBoundIsCut
+== run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound
+PASS run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound

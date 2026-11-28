@@ -1,0 +1,5 @@
+run#childWriteOutsideTheWorktreeIsNoted|   the difference a round leaves in the caller's own tree is kept as a patch of it
+--- run#childWriteOutsideTheWorktreeIsNoted[0] (exit 1)
+  the difference a round leaves in the caller's own tree is kept as a patch of it
+FAIL run#childWriteOutsideTheWorktreeIsNoted
+loop-selftest: 1 of 1 cases failed

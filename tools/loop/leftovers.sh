@@ -248,7 +248,7 @@ keep_leftovers() { # keep_leftovers <item> → sets $leftover_patch (+ the file 
 # gitignored, so the record cannot dirty the tree it records. It restores nothing, grades nothing and prevents
 # nothing: it is the file a person opens instead of re-deriving what the round did.
 outside_write_patch_of() { # outside_write_patch_of <phase> → sets $outside_write_patch (the file, or empty)
-  local phase="$1" path size p
+  local phase="$1" path size p record_dir named
   outside_write_patch=""
   case "$phase" in ''|*/*) return 0 ;; esac
   case "${item_dir:-}" in ''|/) return 0 ;; esac
@@ -269,6 +269,42 @@ outside_write_patch_of() { # outside_write_patch_of <phase> → sets $outside_wr
       diff -u --label /dev/null --label "b/$p" /dev/null "$LOOP_ROOT/$p" >> "$path" 2>/dev/null || true
     fi
   done < <(git -C "$LOOP_ROOT" ls-files --others --exclude-standard 2>/dev/null)
+  # The project's change records are gitignored, so the status reading the comparison takes cannot see a write there:
+  # no `LOOP-OUTSIDE-WRITE` line names it and, until this walk, no patch carried it either, which is a round's whole
+  # output recorded nowhere (issue #1099, the sibling of #1089's patch and #1098's restore). The walk is
+  # `keep_leftovers`' own, taken of the directory the profile names instead of the worktree — each path copied into the
+  # patch under the same size bound, each larger one named in it, and every other ignored path named in the header
+  # below. Nothing else moves: the comparison keeps `LOOP_WRITE_IGNORE` and a path no child could have written is
+  # still not a write, because carrying a path decides nothing.
+  record_dir="${LOOP_UNTRACKED_RECORD_DIR:-}"
+  record_dir="${record_dir%/}"
+  if [ -n "$record_dir" ]; then
+    while IFS= read -r p; do
+      [ -n "$p" ] || continue
+      size=$(wc -c < "$LOOP_ROOT/$p" 2>/dev/null || printf 0)
+      if [ "$size" -gt 262144 ]; then
+        printf '# %s: %s bytes, not copied\n' "$p" "$size" >> "$path"
+      else
+        diff -u --label /dev/null --label "b/$p" /dev/null "$LOOP_ROOT/$p" >> "$path" 2>/dev/null || true
+      fi
+    done < <(git -C "$LOOP_ROOT" ls-files --others --ignored --exclude-standard -- "$record_dir" 2>/dev/null)
+  fi
+  # Every ignored path the patch does not carry is named in its header, at `keep_leftovers`' bound of forty: a build
+  # directory is not copied into a record, but a reader is still owed that it was there. Written only into a patch
+  # that already carries something, so a phase that left nothing keeps no patch and no header.
+  if [ -s "$path" ]; then
+    named=0
+    printf '# ignored paths not carried above (their contents are not in this patch):\n' >> "$path"
+    while IFS= read -r p; do
+      [ -n "$p" ] || continue
+      if [ -n "$record_dir" ]; then case "$p" in "$record_dir"/*) continue ;; esac; fi
+      if [ "$named" -lt 40 ]; then printf '# %s\n' "$p" >> "$path"; fi
+      named=$((named + 1))
+    done < <(git -C "$LOOP_ROOT" ls-files --others --ignored --exclude-standard 2>/dev/null)
+    if [ "$named" -gt 40 ]; then
+      printf '# … and %s more ignored path(s), not listed\n' "$((named - 40))" >> "$path"
+    fi
+  fi
   [ -s "$path" ] || { rm -f "$path"; return 0; }
   outside_write_patch="$path"
 }

@@ -10877,6 +10877,12 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   local d p out note kept
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  # The change records are gitignored, so the status reading every difference is taken from cannot show a write there
+  # (issue #1099). The fixture ignores them the way the project does, so the round below can write one and the reading
+  # still reports nothing.
+  printf 'openspec/changes/*/\n!openspec/changes/archive/\n' >> "$p/.gitignore"
+  git -C "$p" commit -qam 'fixture: the change records are gitignored' >/dev/null 2>&1 ||
+    fail "could not commit the fixture's .gitignore"
   # The measured shape: another process wrote the project's own tree while a child ran, and took it back again
   # before the item landed. The run records the difference twice — the worker's write and the reviewer's
   # removal — and the item keeps the outcome its work earned, because a difference is not a verdict about the
@@ -10885,9 +10891,11 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   # second child's own write would go unrecorded.
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' \
     'case "$1" in
-       worker-prompt.md) printf "stray\n" >> "$LOOP_CHILD_ROOT/demo-owned.txt" ;;
+       worker-prompt.md) printf "stray\n" >> "$LOOP_CHILD_ROOT/demo-owned.txt"
+                         mkdir -p "$LOOP_CHILD_ROOT/openspec/changes/demo"
+                         printf "the change\n" > "$LOOP_CHILD_ROOT/openspec/changes/demo/x.md" ;;
        worker-tail*) printf "tail\n" >> "$LOOP_CHILD_ROOT/demo-tail.txt" ;;
-       reviewer*) rm -f "$LOOP_CHILD_ROOT/demo-owned.txt" "$LOOP_CHILD_ROOT/demo-tail.txt" ;;
+       reviewer*) rm -f "$LOOP_CHILD_ROOT/demo-owned.txt" "$LOOP_CHILD_ROOT/demo-tail.txt"; rm -rf "$LOOP_CHILD_ROOT/openspec/changes/demo" ;;
      esac'
   out=$(run_loop "$p" --items 1 --minutes 90 --review on 2>&1) || fail "the run itself failed"
   assert_eq "done" "$(jq -r '.items[0].result' "$(state_file "$p")")" \
@@ -10915,6 +10923,12 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   [ -n "$kept" ] || fail "the difference a round leaves in the caller's own tree is kept as a patch of it"
   assert_contains "$(cat "$kept")" "+++ b/demo-owned.txt" "and the patch carries the path the round wrote"
   git -C "$p" apply --check "$kept" || fail "the kept patch applies to the tree the run started on"
+  # …and the record directory is walked too (issue #1099): an ignored write is exactly the work a person cannot
+  # re-derive from the tree, and the comparison's own reading never names it, so the patch has to carry it.
+  assert_contains "$(cat "$kept")" "+++ b/openspec/changes/demo/x.md" \
+    "the patch carries a write under the ignored change records, which no status reading could name"
+  assert_not_contains "$note" "openspec/changes/demo" \
+    "while the comparison records nothing for it, so carrying it decides nothing"
   assert_contains "$(cat "$(find "$p/.pi/issue-loop/items" -name 'worker-report.md' | head -1)")" "the difference is kept in" \
     "and the note the item carries names the file, so the reading leads to what it recorded"
   assert_contains "$out" "the difference is kept in" \

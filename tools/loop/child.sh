@@ -675,8 +675,12 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
     case "$outside_write_attributed" in none|'') outside_write_attributed="" ;; esac
     cat "$2.outside-write" >> "$2"
   fi
+  # The patch is taken in every phase, not only when the reading differs (issue #1099): a write under the ignored
+  # change records is invisible to `project_state_differs`, so a writer called from inside that condition could never
+  # carry it. The function writes nothing when the phase left nothing, and the line below still speaks only of a
+  # difference the comparison saw — carrying a path is not recording one.
+  outside_write_patch_of "$phase"
   if project_state_differs "$before" "$after"; then
-    outside_write_patch_of "$phase"
     outside_write_line "$before" "$after" >> "$2"
     [ -n "$outside_write_note" ] ||
       outside_write_note="the project tree changed while this process ran: $(outside_write_clause_of "$before" "$after")"

@@ -164,6 +164,10 @@ MUTATIONS=(
   # stops as it did until this change), 271.2 writes no record and the run stops over it instead of discarding.
   '271.1@-@tools/loop/leftovers.sh@run#aRecordedItemsLeftoversAreKeptAndTheStartGoesOn@the item this run recorded read out of its own state, so that item leftovers stop the run again — the 262 minutes of 2026-11-10T08:19:24Z@s|^  \[ "\$(jq -r --argjson i .*$|  [ 1 -eq 2 ]|'
   '271.2@-@tools/loop/leftovers.sh@run#aRecordedItemsLeftoversAreKeptAndTheStartGoesOn@the patch written before the work is discarded, so a tree is cleaned of work nothing records (issue #308)@s|^  keep_leftovers "\$1"$|  : # the mutation writes no record|'
+  # 1099.1 is the walk the caller's-tree patch owes its own ignored records (issue #1099): with the directory emptied the
+  # patch carries the untracked paths and nothing under `openspec/changes`, and the case fails on that arm alone — the
+  # line, the note and the patch's other arms are 12.3's and 12.4's.
+  '1099.1@-@tools/loop/leftovers.sh@run#childWriteOutsideTheWorktreeIsNoted@the record directory the caller.s-tree patch walks, so an ignored write under it is carried (issue #1099)@s|^  record_dir="\${LOOP_UNTRACKED_RECORD_DIR:-}"$|  record_dir=""|'
   # 13.11 is the reason a retry answered with, which is not the dirt it was retried over (issue #664, round 2): the
   # retry's line was printed and dropped, so a start refused for its branch was recorded as "the worktree is not
   # clean" with an empty list of files, on a tree the run had just cleaned itself.

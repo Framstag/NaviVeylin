@@ -260,6 +260,18 @@ describes (spec: `route-calculation-feedback`). The route-calculation wait notic
   `FRAME_WAIT_BOUND_MS` = 4 000 ms, reported through `onFrameWaitStateChanged` and applied on the
   main thread), never `RendererState.DEGRADED`: a repeatedly faulting renderer is a different event,
   and its notice is drawn on a surface that has frames.
+- **Rule: a screen's wait for its own store is bounded, and the spent bound is a state with an exit.**
+  A screen that serves a loading notice until its store publishes (`FavoritesScreen`'s
+  `!loaded || !storeReady` gate) makes a claim the driver can check — "initialising" — so the claim
+  expires: after `FAVORITES_WAIT_BOUND_MS` (8 000 ms, `FavoritesScreen.kt`) with no publication the screen
+  SHALL render the unavailable row plus one `refresh` header action that stops and restarts that period's
+  observation, so a publication that never arrives is neither terminal nor silent (spec: `auto-favorites` —
+  A wait that publishes nothing is bounded and offers its own exit). The bound is armed where the period
+  begins and cancelled by the first state, and a bound that outlives its period is a stopped screen
+  reported as unavailable. This section owns the figure: it is not one this document states elsewhere, and
+  a section that leans on another section's figure is a rule with two owners. The screens whose wait is
+  already bounded by another seam owe none of this — the preference screens express the same gate through
+  `SafeScreen`'s `contentLoaded` seam (`PreferencesScreen`, `PreferencesTopicScreen`).
 
 ## 4. Details attribute list (Android Auto)
 

@@ -12,6 +12,7 @@ import com.framstag.libosmscout.client.FavoriteLocation
 import com.framstag.libosmscout.client.StarredFavoriteLocation
 import com.naviveylin.auto.R
 import com.naviveylin.core.AutoEntryPoint
+import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.NavigationViewModel
 import com.naviveylin.core.SurfaceOrigin
 import com.naviveylin.core.orderedGroupNames
@@ -20,7 +21,9 @@ import androidx.lifecycle.LifecycleOwner
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -138,6 +141,17 @@ class FavoritesScreen(
      */
     private var storeUnavailable = false
 
+    /**
+     * Whether the started period's bound for its first publication has been spent without one
+     * (spec `auto-favorites` — A wait that publishes nothing is bounded and offers its own exit;
+     * issue #994). The bound is armed where a period begins ([armTheWaitBound]) and cancelled by the
+     * first state that arrives ([onFavorites]), so a wait that ended is never reported as spent.
+     */
+    private var waitExpired = false
+
+    /** The armed bound of the current started period, or `null` before the first start. */
+    private var waitBoundJob: Job? = null
+
     init {
         enableBackNavigation()
         // The favorites, group order and starred order are NOT collected here: they are this
@@ -148,6 +162,9 @@ class FavoritesScreen(
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 screenObservations.start()
+                // The wait this period begins is bounded from here, not from the store's answer:
+                // a publication that never arrives is what the bound exists for (issue #994).
+                armTheWaitBound()
                 // The capacity is asked once per started period and cached in a field; the template
                 // builder never queries the host (design D2 — the read belongs off the host thread,
                 // and every screen asks for itself: spec `car-list-row-limit` — Capacity is re-read
@@ -158,6 +175,9 @@ class FavoritesScreen(
                 // Every observation ends with the started period (spec: auto/screen-observation —
                 // One instance of each observation per started period).
                 observations.stop()
+                // The bound belongs to the period, so it ends with it too: a bound that outlived its
+                // period would report a stopped screen as unavailable (issue #994).
+                waitBoundJob?.cancel()
             }
             override fun onDestroy(owner: LifecycleOwner) {
                 // A destroy without a stop must not leave an observation running.
@@ -203,6 +223,44 @@ class FavoritesScreen(
         storeReady = state.storeReady
         storeUnavailable = state.failed
         loaded = true
+        // The state arrived, so the wait ended and its bound owes nothing (issue #994).
+        waitBoundJob?.cancel()
+        waitExpired = false
+        invalidate()
+    }
+
+    /**
+     * Bound the started period's wait for its first publication (spec `auto-favorites` — A wait that
+     * publishes nothing is bounded and offers its own exit; issue #994; `guidelines/UICar.md` §3c).
+     *
+     * `loaded` is set by the first emission alone, so an observation that never publishes — a fault the
+     * seam confines rather than reports, or a store whose initialisation never returns — used to render
+     * the loading row until the screen was left. The bound is the third state: after
+     * [FAVORITES_WAIT_BOUND_MS] with nothing published the screen reports the store unavailable and
+     * offers its own exit ([refreshAction]). The trip is logged once, coordinate-free
+     * (`guidelines/Logging.md` §3: counts and flags only).
+     */
+    private fun armTheWaitBound() {
+        waitExpired = false
+        waitBoundJob?.cancel()
+        waitBoundJob = scope.launch {
+            delay(FAVORITES_WAIT_BOUND_MS)
+            if (loaded) return@launch
+            waitExpired = true
+            DiagnosticsLog.log(CAR_SCREEN_DIAG_TAG, "favorites wait spent without a state")
+            invalidate()
+        }
+    }
+
+    /**
+     * The bounded wait's exit: end the period's observation and begin it again under a fresh bound, so a
+     * wait that published nothing can be retried without leaving the screen (issue #994). `internal` so a
+     * case can drive the exit the host's action cannot be clicked from a test.
+     */
+    internal fun restartTheFavoritesObservation() {
+        observations.stop()
+        screenObservations.start()
+        armTheWaitBound()
         invalidate()
     }
 
@@ -215,15 +273,19 @@ class FavoritesScreen(
                 Header.Builder()
                     .setTitle(title())
                     .setStartHeaderAction(Action.BACK)
+                    // The wait's exit stands beside back exactly while the bound is spent (issue #994).
+                    .apply { if (waitExpired) addEndHeaderAction(refreshAction()) }
                     .build()
             )
 
-        // Four states, in this order (spec: auto-favorites — The favourites list distinguishes a loading
+        // Five states, in this order (spec: auto-favorites — The favourites list distinguishes a loading
         // store from an empty one; design D3; and — A store that cannot be observed is reported, not left
-        // loading, issue #995): the unavailable row when the observation could not produce a state; the
-        // loading row while nothing has been published or the store is not initialised yet; then either
-        // the list or, only for a store that is ready and genuinely empty, the empty state.
-        if (storeUnavailable) {
+        // loading, issue #995; and — A wait that publishes nothing is bounded and offers its own exit,
+        // issue #994): the unavailable row when the observation could not produce a state or its bound was
+        // spent without one; the loading row while nothing has been published or the store is not
+        // initialised yet; then either the list or, only for a store that is ready and genuinely empty,
+        // the empty state.
+        if (storeUnavailable || waitExpired) {
             builder.setSingleList(unavailableList())
             return builder.build()
         }
@@ -419,7 +481,24 @@ class FavoritesScreen(
         )
         .build()
 
+    /**
+     * The spent wait's exit (spec `auto-favorites` — A wait that publishes nothing is bounded and offers
+     * its own exit; issue #994): one titled header action that stops the period's observation and starts
+     * it again under a fresh bound.
+     */
+    private fun refreshAction(): Action = Action.Builder()
+        .setTitle(carContext.getString(R.string.refresh))
+        .setOnClickListener { restartTheFavoritesObservation() }
+        .build()
+
     companion object {
         private const val TAG = "FavoritesScreen"
+
+        /**
+         * How long a started period may wait for its first publication before the screen reports the
+         * store unavailable (`guidelines/UICar.md` §3c — a wait the driver can see and leave). Long enough
+         * that a slow store is still a slow store, short enough that the loading row is never terminal.
+         */
+        internal const val FAVORITES_WAIT_BOUND_MS = 8_000L
     }
 }

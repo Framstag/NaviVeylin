@@ -676,9 +676,14 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
     cat "$2.outside-write" >> "$2"
   fi
   if project_state_differs "$before" "$after"; then
+    outside_write_patch_of "$phase"
     outside_write_line "$before" "$after" >> "$2"
     [ -n "$outside_write_note" ] ||
       outside_write_note="the project tree changed while this process ran: $(outside_write_clause_of "$before" "$after")"
+    # The note the run records names the file the difference is kept in, so the reading a person meets on the
+    # transcript leads to the diff instead of to a second reading of a tree nobody vouched for (issue #1092).
+    [ -z "${outside_write_patch:-}" ] ||
+      outside_write_note="$outside_write_note; the difference is kept in $outside_write_patch"
   fi
   return "$rc"
 }

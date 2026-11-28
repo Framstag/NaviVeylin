@@ -138,6 +138,8 @@ merge_refusal	run.sh	leftovers.sh
 outside_write_clause_of	evidence.sh	child.sh
 outside_write_decides	evidence.sh	run.sh leftovers.sh
 outside_write_line	evidence.sh	child.sh
+outside_write_patch	leftovers.sh	child.sh evidence.sh
+outside_write_patch_of	leftovers.sh	child.sh
 outside_write_seen	evidence.sh	child.sh
 owner_of_marker	leftovers.sh	run.sh
 own_leftovers_of	leftovers.sh	run.sh

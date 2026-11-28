@@ -10874,7 +10874,7 @@ case_run_aStopWhoseChildWroteNothingGetsNoClause() {
 
 case_run_childWriteOutsideTheWorktreeIsNoted() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
-  local d p out note
+  local d p out note kept
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
   # The measured shape: another process wrote the project's own tree while a child ran, and took it back again
@@ -10908,6 +10908,19 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   assert_contains "$out" "loop: note ·" "the difference is on the transcript a person tails, not only in the state"
   assert_contains "$(cat "$(find "$p/.pi/issue-loop/items" -name 'worker-report.md' | head -1)")" "LOOP-OUTSIDE-WRITE:" \
     "the child's own transcript carries it as a machine-readable line, not only the run's note"
+  # …and the difference itself is kept, not only counted (issue #1092). A person facing a round that wrote the
+  # project's own tree had the reading, the path and no diff: the four measured instances each cost the same repair,
+  # re-derived by hand. The patch is `git apply`-able because the run's pre-flight refuses a dirty project tree.
+  kept=$(find "$p/.pi/issue-loop/items" -path '*/outside-write/worker-prompt.patch' | head -1)
+  [ -n "$kept" ] || fail "the difference a round leaves in the caller's own tree is kept as a patch of it"
+  assert_contains "$(cat "$kept")" "+++ b/demo-owned.txt" "and the patch carries the path the round wrote"
+  git -C "$p" apply --check "$kept" || fail "the kept patch applies to the tree the run started on"
+  assert_contains "$(cat "$(find "$p/.pi/issue-loop/items" -name 'worker-report.md' | head -1)")" "the difference is kept in" \
+    "and the note the item carries names the file, so the reading leads to what it recorded"
+  assert_contains "$out" "the difference is kept in" \
+    "and the note the run records names the file too, not only the line the report carries"
+  assert_eq "2" "$(find "$p/.pi/issue-loop/items" -path '*/outside-write/*.patch' | wc -l | tr -d ' ')" \
+    "one patch per difference that left something to keep, and none for the round that took it back"
   assert_eq "1" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "and the item is closed"
 }
 

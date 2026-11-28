@@ -14,6 +14,12 @@ source "$here/lib.sh"
 # shellcheck source=tools/loop/evidence.sh
 source "$here/evidence.sh"
 
+# The other tree's record this file writes (issue #1092): `outside_write_patch_of` sets this to the file it kept, and
+# `outside_write_line` in `evidence.sh` names it in the note the phase carries; empty when the difference left nothing
+# to keep. Declared here, beside the function that owns it, as `keep_leftovers`' `leftover_patch` is declared in
+# `run.sh` — one name, one owner, and no reader has to guess whether it is set.
+outside_write_patch=""
+
 adopt_finished_attempt() { # <issue> <branch> → 0 adopted and closed, 5 not adoptable (the reason printed)
   local issue="$1" branch="$2" out merged_branch merged_commits merged_change merged_evidence
   # The tree this adoption merges into, as the run's own reading of it stands (#862). The pre-flight refused a project
@@ -230,6 +236,41 @@ keep_leftovers() { # keep_leftovers <item> → sets $leftover_patch (+ the file 
   } > "$patch" 2>/dev/null || { rm -f "$patch"; return 0; }
   [ -s "$patch" ] || { rm -f "$patch"; return 0; }
   leftover_patch="$patch"
+}
+
+# The *other* tree's record (issue #1092): `keep_leftovers` diffs the worktree the run ended the child in, so a round
+# that wrote the project's own tree kept the reading of the difference and no patch of it — a person was left with four
+# measured instances (#1080's `tools/loop/evidence-check.sh` +143 and its spec hunk on 2026-11-25, #1034's five files
+# +126/−3 on 2026-11-26, a `tools/__pycache__` and a probe directory on 06-04) and had to re-derive the diff, judge
+# whether it was the item's work, and re-home it by hand. The two states `run_child`'s reading already took are the
+# whole input, so the patch is one `diff` and one walk of the untracked paths — the shape `keep_leftovers` uses, taken
+# of `$LOOP_ROOT` — and it applies to a clean tree because the pre-flight refuses a dirty one (`run.sh`). `.pi/*` is
+# gitignored, so the record cannot dirty the tree it records. It restores nothing, grades nothing and prevents
+# nothing: it is the file a person opens instead of re-deriving what the round did.
+outside_write_patch_of() { # outside_write_patch_of <phase> → sets $outside_write_patch (the file, or empty)
+  local phase="$1" path size p
+  outside_write_patch=""
+  case "$phase" in ''|*/*) return 0 ;; esac
+  case "${item_dir:-}" in ''|/) return 0 ;; esac
+  [ -d "$item_dir" ] || return 0
+  path="$item_dir/outside-write/$phase.patch"
+  mkdir -p "$item_dir/outside-write" 2>/dev/null || return 0
+  # `diff HEAD` and not `diff`, for `keep_leftovers`' own reason: the tracked half of the record is what a refused
+  # commit left staged, and a plain `git diff` shows neither a staged addition nor a staged deletion.
+  git -C "$LOOP_ROOT" diff HEAD --no-color > "$path" 2>/dev/null || { rm -f "$path"; return 0; }
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    size=$(wc -c < "$LOOP_ROOT/$p" 2>/dev/null || printf 0)
+    # A path above the bound `keep_leftovers` records is named in the patch, not copied into it: the record says what
+    # the round wrote without carrying a binary or a build output, and it is the same bound, stated the same way.
+    if [ "$size" -gt 262144 ]; then
+      printf '# %s: %s bytes, not copied\n' "$p" "$size" >> "$path"
+    else
+      diff -u --label /dev/null --label "b/$p" /dev/null "$LOOP_ROOT/$p" >> "$path" 2>/dev/null || true
+    fi
+  done < <(git -C "$LOOP_ROOT" ls-files --others --exclude-standard 2>/dev/null)
+  [ -s "$path" ] || { rm -f "$path"; return 0; }
+  outside_write_patch="$path"
 }
 
 # The gate on the work a cut keeps (issue #885). An item the run's own bound ends keeps what its child left — the patch

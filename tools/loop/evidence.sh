@@ -397,6 +397,10 @@ outside_write_line() { # outside_write_line <before> <after> → one `LOOP-OUTSI
   printf 'LOOP-OUTSIDE-WRITE: the project tree changed while this process ran: %s' \
     "$(outside_write_clause_of "$1" "$2")"
   [ -z "$holders" ] || printf '; process(es) whose working directory is inside the project: %s' "$holders"
+  # The difference this line speaks of is kept as a patch of the caller's own tree, and the line names that file
+  # (issue #1092): a reading that leads to a diff a person can apply is worth the four hand-repairs it replaces, and a
+  # reading that leads nowhere is what the item measured. Empty when the difference left nothing to keep.
+  [ -z "${outside_write_patch:-}" ] || printf '; the difference is kept in %s' "$outside_write_patch"
   printf '\n'
 }
 

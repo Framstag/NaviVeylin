@@ -149,64 +149,21 @@ internal fun BoxScope.MapCanvasChromeBandContent(
                     },
                     locationOptions = {
                         LocationOptionsOverlay(
-                            mode = viewModel.mode,
-                            freeFormNorthUp = state.freeFormNorthUp,
-                            onSetFreeFormOrientation = { northUp ->
-                                viewModel.onSetFreeFormOrientation(northUp)
-                            },
-                            navNorthUp = state.navNorthUp,
-                            onSetNavOrientation = { northUp ->
-                                viewModel.onSetNavOrientation(northUp)
-                            },
-                            autoZoomEnabled = state.autoZoomEnabled,
-                            onToggleAutoZoom = { enabled ->
-                                viewModel.onToggleAutoZoom(enabled)
-                            },
-                            keepScreenOn = state.keepScreenOn,
-                            onToggleKeepScreenOn = { enabled ->
-                                viewModel.onToggleKeepScreenOn(enabled)
-                            },
-                            darkModePreference = state.darkModePreference,
-                            onSetDarkModePreference = { pref ->
-                                viewModel.onSetDarkModePreference(pref)
-                            },
-                            ambientLightSensitivity = state.ambientLightSensitivity,
-                            onSetAmbientLightSensitivity = { level ->
-                                viewModel.onSetAmbientLightSensitivity(level)
-                            },
-                            laneHintsEnabled = state.laneHintsEnabled,
-                            onToggleLaneHints = { enabled ->
-                                viewModel.onToggleLaneHints(enabled)
-                            },
-                            voiceGuidanceEnabled = state.voiceGuidanceEnabled,
-                            onToggleVoiceGuidance = { enabled ->
-                                viewModel.onToggleVoiceGuidance(enabled)
-                            },
-                            announceGpsState = state.announceGpsState,
-                            onToggleAnnounceGpsState = { enabled ->
-                                viewModel.onToggleAnnounceGpsState(enabled)
-                            },
-                            overspeedWarningDeltaKmh = state.overspeedWarningDeltaKmh,
-                            onSetOverspeedWarningDelta = { delta ->
-                                viewModel.onSetOverspeedWarningDelta(delta)
-                            },
-                            longPressTimeoutMs = state.longPressTimeoutMs,
-                            onSetLongPressTimeoutMs = { timeoutMs ->
-                                viewModel.onSetLongPressTimeoutMs(timeoutMs)
-                            },
-                            renderMode = state.renderMode,
-                            onSetRenderMode = { mode ->
-                                viewModel.onSetRenderMode(mode)
-                            },
-                            availableStyles = state.availableStyleSheets,
-                            styleSheet = state.styleSheet,
-                            onSetStyleSheet = { style ->
-                                viewModel.onStyleSheetSelected(style)
-                            },
-                            preferSymbolPoiIcons = state.preferSymbolPoiIcons,
-                            onSetPreferSymbolPoiIcons = { preferSymbols ->
-                                viewModel.onSetPreferSymbolPoiIcons(preferSymbols)
-                            },
+                            state = QuickSheetState(
+                                mode = viewModel.mode,
+                                freeFormNorthUp = state.freeFormNorthUp,
+                                onSetFreeFormOrientation = { northUp ->
+                                    viewModel.onSetFreeFormOrientation(northUp)
+                                },
+                                navNorthUp = state.navNorthUp,
+                                onSetNavOrientation = { northUp ->
+                                    viewModel.onSetNavOrientation(northUp)
+                                },
+                                autoZoomEnabled = state.autoZoomEnabled,
+                                onToggleAutoZoom = { enabled ->
+                                    viewModel.onToggleAutoZoom(enabled)
+                                }
+                            ),
                             // The sheet's last row closes it and opens the surface, which is the
                             // map screen's own host (spec: `settings-surface` — "Three entry points,
                             // one surface at a time").
@@ -303,64 +260,21 @@ internal fun BoxScope.MapCanvasChromeBandContent(
                     },
                     locationOptions = {
                         LocationOptionsOverlay(
-                            mode = viewModel.mode,
-                            freeFormNorthUp = state.freeFormNorthUp,
-                            onSetFreeFormOrientation = { northUp ->
-                                viewModel.onSetFreeFormOrientation(northUp)
-                            },
-                            navNorthUp = state.navNorthUp,
-                            onSetNavOrientation = { northUp ->
-                                viewModel.onSetNavOrientation(northUp)
-                            },
-                            autoZoomEnabled = state.autoZoomEnabled,
-                            onToggleAutoZoom = { enabled ->
-                                viewModel.onToggleAutoZoom(enabled)
-                            },
-                            keepScreenOn = state.keepScreenOn,
-                            onToggleKeepScreenOn = { enabled ->
-                                viewModel.onToggleKeepScreenOn(enabled)
-                            },
-                            darkModePreference = state.darkModePreference,
-                            onSetDarkModePreference = { pref ->
-                                viewModel.onSetDarkModePreference(pref)
-                            },
-                            ambientLightSensitivity = state.ambientLightSensitivity,
-                            onSetAmbientLightSensitivity = { level ->
-                                viewModel.onSetAmbientLightSensitivity(level)
-                            },
-                            laneHintsEnabled = state.laneHintsEnabled,
-                            onToggleLaneHints = { enabled ->
-                                viewModel.onToggleLaneHints(enabled)
-                            },
-                            voiceGuidanceEnabled = state.voiceGuidanceEnabled,
-                            onToggleVoiceGuidance = { enabled ->
-                                viewModel.onToggleVoiceGuidance(enabled)
-                            },
-                            announceGpsState = state.announceGpsState,
-                            onToggleAnnounceGpsState = { enabled ->
-                                viewModel.onToggleAnnounceGpsState(enabled)
-                            },
-                            overspeedWarningDeltaKmh = state.overspeedWarningDeltaKmh,
-                            onSetOverspeedWarningDelta = { delta ->
-                                viewModel.onSetOverspeedWarningDelta(delta)
-                            },
-                            longPressTimeoutMs = state.longPressTimeoutMs,
-                            onSetLongPressTimeoutMs = { timeoutMs ->
-                                viewModel.onSetLongPressTimeoutMs(timeoutMs)
-                            },
-                            renderMode = state.renderMode,
-                            onSetRenderMode = { mode ->
-                                viewModel.onSetRenderMode(mode)
-                            },
-                            availableStyles = state.availableStyleSheets,
-                            styleSheet = state.styleSheet,
-                            onSetStyleSheet = { style ->
-                                viewModel.onStyleSheetSelected(style)
-                            },
-                            preferSymbolPoiIcons = state.preferSymbolPoiIcons,
-                            onSetPreferSymbolPoiIcons = { preferSymbols ->
-                                viewModel.onSetPreferSymbolPoiIcons(preferSymbols)
-                            },
+                            state = QuickSheetState(
+                                mode = viewModel.mode,
+                                freeFormNorthUp = state.freeFormNorthUp,
+                                onSetFreeFormOrientation = { northUp ->
+                                    viewModel.onSetFreeFormOrientation(northUp)
+                                },
+                                navNorthUp = state.navNorthUp,
+                                onSetNavOrientation = { northUp ->
+                                    viewModel.onSetNavOrientation(northUp)
+                                },
+                                autoZoomEnabled = state.autoZoomEnabled,
+                                onToggleAutoZoom = { enabled ->
+                                    viewModel.onToggleAutoZoom(enabled)
+                                }
+                            ),
                             // The sheet's last row closes it and opens the surface, which is the
                             // map screen's own host (spec: `settings-surface` — "Three entry points,
                             // one surface at a time").
@@ -490,72 +404,29 @@ internal fun BoxScope.MapCanvasChromeBandContent(
                         overspeedWarningDeltaKmh = state.overspeedWarningDeltaKmh,
                         reserveSpeedSlot = true,
                         locationOptions = {
-                            LocationOptionsOverlay(
-                                mode = viewModel.mode,
-                                freeFormNorthUp = state.freeFormNorthUp,
-                                onSetFreeFormOrientation = { northUp ->
-                                    viewModel.onSetFreeFormOrientation(northUp)
-                                },
-                                navNorthUp = state.navNorthUp,
-                                onSetNavOrientation = { northUp ->
-                                    viewModel.onSetNavOrientation(northUp)
-                                },
-                                autoZoomEnabled = state.autoZoomEnabled,
-                                onToggleAutoZoom = { enabled ->
-                                    viewModel.onToggleAutoZoom(enabled)
-                                },
-                                keepScreenOn = state.keepScreenOn,
-                                onToggleKeepScreenOn = { enabled ->
-                                    viewModel.onToggleKeepScreenOn(enabled)
-                                },
-                                darkModePreference = state.darkModePreference,
-                                onSetDarkModePreference = { pref ->
-                                    viewModel.onSetDarkModePreference(pref)
-                                },
-                                ambientLightSensitivity = state.ambientLightSensitivity,
-                                onSetAmbientLightSensitivity = { level ->
-                                    viewModel.onSetAmbientLightSensitivity(level)
-                                },
-                                laneHintsEnabled = state.laneHintsEnabled,
-                                onToggleLaneHints = { enabled ->
-                                    viewModel.onToggleLaneHints(enabled)
-                                },
-                                voiceGuidanceEnabled = state.voiceGuidanceEnabled,
-                                onToggleVoiceGuidance = { enabled ->
-                                    viewModel.onToggleVoiceGuidance(enabled)
-                                },
-                                announceGpsState = state.announceGpsState,
-                                onToggleAnnounceGpsState = { enabled ->
-                                    viewModel.onToggleAnnounceGpsState(enabled)
-                                },
-                                // Long-press timeout: required by the sheet like the max-speed
-                                // rows below, because the control renders in every mode — the
-                                // routing view must wire it too (spec: location-options-ui —
-                                // Long-press timeout control).
-                                longPressTimeoutMs = state.longPressTimeoutMs,
-                                onSetLongPressTimeoutMs = { timeoutMs ->
-                                    viewModel.onSetLongPressTimeoutMs(timeoutMs)
-                                },
-                                renderMode = state.renderMode,
-                                onSetRenderMode = { mode ->
-                                    viewModel.onSetRenderMode(mode)
-                                },
-                                availableStyles = state.availableStyleSheets,
-                                styleSheet = state.styleSheet,
-                                onSetStyleSheet = { style ->
-                                    viewModel.onStyleSheetSelected(style)
-                                },
-                                preferSymbolPoiIcons = state.preferSymbolPoiIcons,
-                                onSetPreferSymbolPoiIcons = { preferSymbols ->
-                                    viewModel.onSetPreferSymbolPoiIcons(preferSymbols)
-                                },
-                                // The sheet's last row closes it and opens the surface, which is
-                                // the map screen's own host (spec: `settings-surface` — "Three
-                                // entry points, one surface at a time").
-                                onOpenSettings = {
-                                    viewModel.settingsController.openRoot()
-                                }
-                            )
+                                LocationOptionsOverlay(
+                                    state = QuickSheetState(
+                                        mode = viewModel.mode,
+                                        freeFormNorthUp = state.freeFormNorthUp,
+                                        onSetFreeFormOrientation = { northUp ->
+                                            viewModel.onSetFreeFormOrientation(northUp)
+                                        },
+                                        navNorthUp = state.navNorthUp,
+                                        onSetNavOrientation = { northUp ->
+                                            viewModel.onSetNavOrientation(northUp)
+                                        },
+                                        autoZoomEnabled = state.autoZoomEnabled,
+                                        onToggleAutoZoom = { enabled ->
+                                            viewModel.onToggleAutoZoom(enabled)
+                                        }
+                                    ),
+                                    // The sheet's last row closes it and opens the surface, which is
+                                    // the map screen's own host (spec: `settings-surface` — "Three
+                                    // entry points, one surface at a time").
+                                    onOpenSettings = {
+                                        viewModel.settingsController.openRoot()
+                                    }
+                                )
                         },
                         canZoomIn = state.viewport.magnification < MapCanvasViewModel.MAX_MAG,
                         canZoomOut = state.viewport.magnification > MapCanvasViewModel.MIN_MAG,

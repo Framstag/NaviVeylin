@@ -72,6 +72,7 @@ import com.naviveylin.ui.map.LocationOptionsOverlay
 import com.naviveylin.ui.map.MapCanvasViewModel
 import com.naviveylin.ui.map.MapMenu
 import com.naviveylin.ui.map.MapMode
+import com.naviveylin.ui.map.QuickSheetState
 import com.naviveylin.ui.map.enterFreeDrive
 import com.naviveylin.ui.map.openRoutePanelWithStart
 import com.naviveylin.ui.map.setNavigationViewModel
@@ -443,11 +444,9 @@ class SettingsSurfaceTest {
         composeRule.setContent {
             Box(Modifier.fillMaxSize()) {
                 LocationOptionsOverlay(
-                    mode = MapMode.BROWSE,
-                    // The required rows keep the sheet's signature honest; this case needs none of
-                    // them, only the entry row it puts last in every map state.
-                    longPressTimeoutMs = 500,
-                    onSetLongPressTimeoutMs = {},
+                    // BROWSE is enough: this case needs none of the mode-live controls, only the
+                    // entry row the sheet puts last in every map state.
+                    state = QuickSheetState(mode = MapMode.BROWSE),
                     onOpenSettings = { controller.openRoot() }
                 )
                 SettingsSurfaceHost(

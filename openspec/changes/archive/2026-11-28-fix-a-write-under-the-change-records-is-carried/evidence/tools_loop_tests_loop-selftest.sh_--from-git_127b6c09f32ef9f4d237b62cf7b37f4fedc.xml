@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 127b6c09f32ef9f4d237b62cf7b37f4fedca1598" tests="288" failures="1" errors="0" time="516" run="1458614">
+  <system-out>loop-selftest: census 1 cases 8.37 s loop-selftest: core 1 cases 3.36 s loop-selftest: 1 of 288 cases failed — 514.49 s</system-out>
+</testsuite>

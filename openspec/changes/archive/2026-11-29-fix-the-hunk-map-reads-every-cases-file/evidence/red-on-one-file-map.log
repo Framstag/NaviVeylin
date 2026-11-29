@@ -1,0 +1,7 @@
+loop-mutations: selected 1 of 475 records (labels: 1123.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.pou57M
+RED    1123.1  driver#aHunkInEachOfTwoCasesFilesSelectsBothCases   (the hunk→case map reading every cases file the delta names rather than pinning the set to the one file (issue #1123))
+       2026-11-29T09:09:54Z — case log line 1: and the narrowed leg names the two cases it read, not one file's: loop-selftest: selected 2 of 2 cases (files: tools/loop/tests/cases/second.sh tools/loop/tests/loop-cases.sh)
+restore 1123.1 driver#aHunkInEachOfTwoCasesFilesSelectsBothCases green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0

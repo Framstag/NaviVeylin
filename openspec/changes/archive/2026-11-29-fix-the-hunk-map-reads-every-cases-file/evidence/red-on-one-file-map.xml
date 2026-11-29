@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests (the hunk to case map on one hard-wired cases path)" tests="1" failures="1" errors="0" time="42" run="2026-11-29">
+  <testcase classname="tools/loop/tests" name="driver#aHunkInEachOfTwoCasesFilesSelectsBothCases">
+    <failure message="the case each file's hunk sits in ran, and neither file's other cases">loop-mutations: selected 1 of 475 records (labels: 1123.1)
+RED    1123.1  driver#aHunkInEachOfTwoCasesFilesSelectsBothCases
+       2026-11-29T09:09:54Z — and the narrowed leg names the two cases it read, not one file's: loop-selftest: selected 2 of 2 cases (files: tools/loop/tests/cases/second.sh tools/loop/tests/loop-cases.sh)
+       loop-selftest: the case file's hunks name 1 case(s): stub#one
+       FAIL driver#aHunkInEachOfTwoCasesFilesSelectsBothCases
+restore 1123.1 driver#aHunkInEachOfTwoCasesFilesSelectsBothCases green again</failure>
+  </testcase>
+</testsuite>

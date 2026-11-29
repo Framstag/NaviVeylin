@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests --group driver (on the change)" tests="50" failures="0" errors="0" time="96" run="2026-11-29">
+  <testcase classname="tools/loop/tests" name="driver#aHunkInEachOfTwoCasesFilesSelectsBothCases"/>
+  <testcase classname="tools/loop/tests" name="driver#aHunkInACaseBodySelectsThatCaseOnly"/>
+  <testcase classname="tools/loop/tests" name="driver#aHunkOutsideEveryCaseBodyOwesEveryCase"/>
+  <testcase classname="tools/loop/tests" name="driver#aFileFilterRunsOnlyTheCasesTheDeltaOwns"/>
+  <testcase classname="tools/loop/tests" name="driver#anEmptyDeltaIsStatedWhenTheCallerAllowsIt"/>
+  <testcase classname="tools/loop/tests" name="driver#aSecondCasesFileIsVisibleToBothStartUpReaders"/>
+  <testcase classname="tools/loop/tests" name="driver#everyCaseDeclaresTheFilesItCanReach"/>
+  <system-out>loop-selftest: driver 50 cases 95.41 s
+loop-selftest: all 50 cases passed (JDK 21, offline, no token, no sandbox) — 23.32 s, selection: --group driver</system-out>
+</testsuite>

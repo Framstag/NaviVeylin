@@ -1,0 +1,19 @@
+# The gate this change was landed on, re-run by hand on 2026-11-29 against the base it lands onto.
+# The run's own gate ended red on one guard case (see gate-red.log beside this file); that guard case, and the
+# one owed at the time, are cleared here: the cleaner's own variable is renamed, and the case is green.
+#
+# Tree: 022250caec834b638dcf97ccb6be9e688d12420a (main 8a356d11 merged into 7488a590+9fe122ae)
+# Base: origin/main = 8a356d11
+# Command: tools/loop/gate.sh --base origin/main
+LOOP-GATE: tests=1336 failures=1 errors=0 — failing: tools/loop/tests/loop-selftest.sh --from-git origin/main
+# The one step that failed is the base's own red, measured on the same base with
+# tools/loop/gate.sh --base origin/main --base-red --step "tools/loop/tests/loop-selftest.sh --from-git origin/main":
+LOOP-BASERED: tests=587 failures=1 errors=0 — failing: tools/loop/tests/loop-selftest.sh --from-git origin/main
+LOOP-BASERED-CASE: usage#noUnguardedValueFlagRemains
+# This delta's own run of that same step names the same one case, and nothing else:
+#   tools/loop/tests/loop-selftest.sh --from-git origin/main → FAIL usage#noUnguardedValueFlagRemains
+#   loop-selftest: 1 of 587 cases failed — 667.52 s
+#
+# The change's two cases and the guard case, run directly on this tree:
+#   PASS clean#aConsumedSourceIsReadDurably
+#   PASS driver#theSharedNamesAreDeclared

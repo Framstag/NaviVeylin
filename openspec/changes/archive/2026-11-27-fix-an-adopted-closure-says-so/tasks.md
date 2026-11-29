@@ -11,9 +11,11 @@ Spec: `agent-issue-loop`, the added requirement "A closure the run adopted says 
   records `true` beside the merge, a record written without the flag carries the key `null`, a second account carries
   the fact both ways with each item keeping one record, `--adopted maybe` exits `2` naming the value it takes, and the
   state file is left byte for byte as it was.
-  *Verified*: red on the base commit — `tools/loop/tests/loop-selftest.sh --case state#anAdoptedClosureIsRecordedAsOne`
-  fails with `loop: done: unknown argument --adopted`, log and XML in `evidence/red-on-base.{log,xml}`, and
-  `evidence/case-files-declaration.log` for the declaration.
+  *Verified*: red on `f4234e6a`, the base of the 27 Nov attempt that left the branch — an ancestor of this run's base
+  `a74e0e72`, so the case fails before the fix and not because the two trees differ elsewhere —
+  `tools/loop/tests/loop-selftest.sh --case state#anAdoptedClosureIsRecordedAsOne` fails with
+  `loop: done: unknown argument --adopted`, log and XML in `evidence/red-on-base.{log,xml}` (whose own words, "on the
+  base commit", name that attempt's base), and `evidence/case-files-declaration.log` for the declaration.
 
 ## 2. The writer
 
@@ -40,7 +42,8 @@ Spec: `agent-issue-loop`, the added requirement "A closure the run adopted says 
 - [x] 4.2 The gate was run over the landed tree and its record carried into `evidence/`.
   *Verified*: `LOOP-GATE: tests=1344 failures=0 errors=0` with `— base-red:
   tools/loop/tests/loop-selftest.sh --from-git a74e0e72…:1` beside it; the run's console is `evidence/gate.log`, whose
-  `LOOP-GATE-TREE:` line names the tree and the change it measured, the step tallies are `evidence/tallies/`, and the
+  `LOOP-GATE-TREE:` line names the revision and the change digest the gate measured (the change's name is the
+  `change:` field of the tallies under `evidence/tallies/`), the step tallies are `evidence/tallies/`, and the
   measurement the subtraction rests on is `evidence/gate-base-red.log`. The one case the first run failed,
   `usage#noUnguardedValueFlagRemains`, fails in the clean base tree at `a74e0e72` with the same three flags in
   `tools/route-hints.sh` and `tools/route-steps.sh`, files this diff does not touch: the base's own red, measured and

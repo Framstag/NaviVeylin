@@ -7251,14 +7251,11 @@ every verdict, count and cap figure as it stood.
 
 ### Requirement: A closure the run adopted says so
 
-The run's state record SHALL mark an item it closes by landing a previous attempt's finished branch, apart from an
-item a child of the run worked. `state.sh done` SHALL accept `--adopted yes`, SHALL refuse any other value before the
-state is written, and SHALL record `adopted: true` beside the `merged` branch the closure took. A closure recorded
-without the flag SHALL carry the key with the value `null`, so a reader tells an adoption, a closure this run's child
-worked, and a state written before the field existed apart without reading prose from the note. A second account of
-the same item SHALL carry the fact through the join in both directions — an account carrying it sets it on a record
-that has none, and an account carrying nothing keeps what the first record wrote. The one writer a finished attempt's
-adoption goes through SHALL pass the flag, so both paths that adopt carry the fact from one place.
+The run's state record SHALL mark a closure the run made by landing a previous attempt's finished branch apart from
+one a child worked. `state.sh done` SHALL accept `--adopted yes` and record `adopted: true` beside the `merged`
+branch, SHALL refuse any other value before the state is written, and a closure recorded without the flag SHALL
+carry the key as `null`. The writer an adoption goes through SHALL pass the flag, and a second account SHALL carry
+the fact through the join both ways.
 
 #### Scenario: An adopted closure records the fact beside the merge it took
 

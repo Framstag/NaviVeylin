@@ -38,15 +38,16 @@ Spec: `agent-issue-loop`, the added requirement "A closure the run adopted says 
   `tools/loop/evidence-check.sh`'s own result.
   *Verified*: `PASS` on its C1–C6 (`evidence/evidence-check.log`).
 - [x] 4.2 The gate was run over the landed tree and its record carried into `evidence/`.
-  *Verified*: `LOOP-GATE: tests=1344 failures=0 errors=0` for `LOOP-GATE-TREE: head=458f5044 diff=8e43f508`, with
-  `— base-red: tools/loop/tests/loop-selftest.sh --from-git a74e0e72…:1` beside it — the whole of `evidence/gate.log`
-  and the measurement the subtraction rests on in `evidence/gate-base-red.log` (suite 663 s on the item's tree). The
-  one case the first run failed, `usage#noUnguardedValueFlagRemains`, fails in the clean base tree at `a74e0e72` with
-  byte-identical output and names three flags in `tools/route-hints.sh` and `tools/route-steps.sh`, files this diff
-  does not touch: the base's own red, measured and subtracted, and filed as #1128 rather than repaired inside this
-  delta. An earlier attempt's gate was red on `run#theWorkerPromptFitsItsBudget` (`the composed worker prompt is
-  29012 B, over the recorded bound of 29000 B`) while this same change tree had measured green on it an hour before,
-  so the item was re-gated instead of the bound being moved in this delta.
+  *Verified*: `LOOP-GATE: tests=1344 failures=0 errors=0` with `— base-red:
+  tools/loop/tests/loop-selftest.sh --from-git a74e0e72…:1` beside it; the run's console is `evidence/gate.log`, whose
+  `LOOP-GATE-TREE:` line names the tree and the change it measured, the step tallies are `evidence/tallies/`, and the
+  measurement the subtraction rests on is `evidence/gate-base-red.log`. The one case the first run failed,
+  `usage#noUnguardedValueFlagRemains`, fails in the clean base tree at `a74e0e72` with the same three flags in
+  `tools/route-hints.sh` and `tools/route-steps.sh`, files this diff does not touch: the base's own red, measured and
+  subtracted, and filed as #1128 rather than repaired inside this delta. An earlier attempt's gate was red on
+  `run#theWorkerPromptFitsItsBudget` (`the composed worker prompt is 29012 B, over the recorded bound of 29000 B`),
+  whose output is in `.pi/issue-loop/items/1064/gate.log:865` and not retained in this change, so the item was re-gated
+  instead of the bound being moved in this delta.
 
 ## 5. Handed to its parent
 

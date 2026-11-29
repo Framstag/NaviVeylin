@@ -8,9 +8,10 @@ child of its own — is recorded as a plain closure. `adopt_finished_attempt` (`
 landed it; `cmd_done` builds `merged:{branch, commits, evidence, sha}` (`tools/loop/state.sh:1101`) with no sibling
 field, and its argument list could not carry one — an unknown flag is refused by the parser's `--*` arm.
 
-**Evidence.** Measured 2026-11-24 over `.pi/issue-loop/runs/*.json`: 7 archived rows carry `merged.sha` with
-`metrics.tokens: null` — `#902`, `#978`, `#900`, `#1005`, `#1006`, `#979`, `#1039`. Every one of the 7 notes
-*contains* `adopted`, and every one *ends* with the leftover file list, because a second account appends its note to
+**Evidence.** Measured 2026-11-24 over one snapshot of `.pi/issue-loop/runs/*.json` (the command is not carried in this
+change, and a later snapshot answers the same question with more rows): 7 rows of that snapshot carry `merged.sha`
+with `metrics.tokens: null` — `#902`, `#978`, `#900`, `#1005`, `#1006`, `#979`, `#1039`. Each of the 7 notes *contains*
+`adopted` in that snapshot, and each *ends* with the leftover file list, because a second account appends its note to
 the same record — so the word is prose, not a field, and reading it back out of a sentence is refused.
 
 **Fix.** `adopt_finished_attempt` passes `--adopted yes`; `done` accepts it in the parser

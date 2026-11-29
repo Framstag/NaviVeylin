@@ -32,7 +32,7 @@ missing half is one boolean beside it, written by the one writer both adoption p
   this one's.
 - **`false` for a closure a child worked.** Rejected: a state written before the field existed must keep the reading
   it has (`null`), so the key's absent-value is `null` and `true` is the only assertion anyone makes.
-- **Trimming `state.sh` by 18 lines to fit the old bound.** Rejected by the item's recorded decision: the case's own
-  assertions need ~9 net lines, so the offset would come from prose a reviewer cannot price, and the red returns
-  within an item or two. The bound is a recorded size guard meant to be re-measured when a change legitimately grows
-  the file, so it moves once, with its reason in the note cell.
+- **Trimming `state.sh` by 18 lines to fit the old bound.** Rejected by the item's recorded decision: the offset would
+  come from prose a reviewer cannot price, and the red returns within an item or two. The bound is a recorded size
+  guard meant to be re-measured when a change legitimately grows the file, so it moves once, with its reason in the
+  note cell.

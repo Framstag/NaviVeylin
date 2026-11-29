@@ -1,8 +1,10 @@
+note archived change: C1/C2 are report-only (archived artifacts keep their historical §-citations and a later run may have overwritten their XML); C3/C4/C5 stay strict
 ok   C1 §references: 0 checked, 0 exempted as archived pointers
-ok   C2 test tallies: 0 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+DRIFT C2 tests=1344 failures=0 is carried by no XML on disk today — a later run overwrote it (why the live rule is: copy the cited XML into <change>/evidence/ before archive)
+ok   C2 test tallies: 1 pairs confirmed, 0 exempted (not retained), 0 unparsable, 1 drift
 ok   C3 /tmp pointers: none cited
 ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
-ok   C5 file:line: 178 resolved and in range, 0 unresolved or ambiguous
-ok   C6 route: 1 of 1 route line(s) resolved against their documents' own headings
+ok   C5 file:line: 157 resolved and in range, 26 unresolved or ambiguous
+note C6 route: report-only on an archived change — the route is a rule of the live report
 ----
 evidence-check: PASS

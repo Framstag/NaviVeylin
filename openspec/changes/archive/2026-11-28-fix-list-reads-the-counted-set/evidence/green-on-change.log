@@ -1,0 +1,8 @@
+revert-check: green run of the guard case list#readsTheWholeSetNotTheNewestPage
+timestamp: 2026-11-28T10:32:31Z
+tree: head 225772fc0aa3a3f412b4d82e69bc202c06dd59a8 at /home/tim/projects/NaviVeylin/.pi/worktrees/loop
+mutation: none — the tree carries the fix (tools/issues/list.sh: limit defaults to empty, read_issues takes the counted set)
+command: bash tools/issues/tests/issue-tooling-selftest.sh --case list#readsTheWholeSetNotTheNewestPage
+PASS list#readsTheWholeSetNotTheNewestPage
+exit: 0
+expected: zero exit for the green run

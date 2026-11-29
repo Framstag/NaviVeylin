@@ -1,0 +1,10 @@
+revert-check: red run of the guard case list#readsTheWholeSetNotTheNewestPage
+timestamp: 2026-11-28T10:32:20Z
+tree: head 225772fc0aa3a3f412b4d82e69bc202c06dd59a8 at /home/tim/projects/NaviVeylin/.pi/worktrees/loop
+mutation: tools/issues/list.sh — the default window is 400 again (the base's line), so both reads ask for the newest page
+command: bash tools/issues/tests/issue-tooling-selftest.sh --case list#readsTheWholeSetNotTheNewestPage
+list: no issue carries <!-- nvid: 1 --> — the citation of §1 resolves to nothing
+  list --id 1 failed on a tracker larger than the newest page
+FAIL list#readsTheWholeSetNotTheNewestPage
+exit: 1
+expected: non-zero exit for the red run

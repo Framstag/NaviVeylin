@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="tools/check-openspec-hygiene.sh" tests="0" failures="0" errors="0" time="0" run="3127800">
+<testsuite name="tools/check-openspec-hygiene.sh" tests="0" failures="0" errors="0" time="0" run="767733">
   <system-out>Every open change names its issue: . Every capability spec states its Purpose. OpenSpec artifacts are consistent: 0 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, and every capability spec states its Purpose.</system-out>
 </testsuite>

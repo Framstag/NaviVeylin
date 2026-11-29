@@ -1,10 +1,20 @@
 note archived change: C1/C2 are report-only (archived artifacts keep their historical §-citations and a later run may have overwritten their XML); C3/C4/C5 stay strict
 ok   C1 §references: 0 checked, 0 exempted as archived pointers
 DRIFT C2 tests=1344 failures=0 is carried by no XML on disk today — a later run overwrote it (why the live rule is: copy the cited XML into <change>/evidence/ before archive)
-ok   C2 test tallies: 1 pairs confirmed, 0 exempted (not retained), 0 unparsable, 1 drift
-ok   C3 /tmp pointers: none cited
+DRIFT C2 tests=1344 failures=0 is carried by no XML on disk today — a later run overwrote it (why the live rule is: copy the cited XML into <change>/evidence/ before archive)
+DRIFT C2 tests=1344 failures=0 is carried by no XML on disk today — a later run overwrote it (why the live rule is: copy the cited XML into <change>/evidence/ before archive)
+DRIFT C2 tests=591 failures=1 is carried by no XML on disk today — a later run overwrote it (why the live rule is: copy the cited XML into <change>/evidence/ before archive)
+DRIFT C2 tests=1344 failures=0 is carried by no XML on disk today — a later run overwrote it (why the live rule is: copy the cited XML into <change>/evidence/ before archive)
+DRIFT C2 tests=1344 failures=0 is carried by no XML on disk today — a later run overwrote it (why the live rule is: copy the cited XML into <change>/evidence/ before archive)
+DRIFT C2 tests=1344 failures=0 is carried by no XML on disk today — a later run overwrote it (why the live rule is: copy the cited XML into <change>/evidence/ before archive)
+ok   C2 test tallies: 7 pairs confirmed, 0 exempted (not retained), 0 unparsable, 7 drift
+DRIFT C3 /tmp path cited: /home/tim/projects/NaviVeylin/.pi/worktrees/final-1064/openspec/changes/archive/2026-11-27-fix-an-adopted-closure-says-so/evidence
+DRIFT C3 /tmp path cited: /home/tim/projects/NaviVeylin/.pi/worktrees/final-1064/openspec/changes/archive/2026-11-27-fix-an-adopted-closure-says-so/evidence
+DRIFT C3 /tmp path cited: /home/tim/projects/NaviVeylin/.pi/worktrees/final-1064/openspec/changes/archive/2026-11-27-fix-an-adopted-closure-says-so/evidence
+DRIFT C3 /tmp path cited: /home/tim/projects/NaviVeylin/.pi/worktrees/final-1064/openspec/changes/archive/2026-11-27-fix-an-adopted-closure-says-so/evidence
+note C3: 4 line(s) cite a /tmp path — re-runnable only until the next run; the number they carry must also be in this artifact or in a retained XML (C2)
 ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
-ok   C5 file:line: 162 resolved and in range, 23 unresolved or ambiguous
+ok   C5 file:line: 362 resolved and in range, 89 unresolved or ambiguous
 note C6 route: report-only on an archived change — the route is a rule of the live report
 ----
 evidence-check: PASS

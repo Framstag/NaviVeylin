@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="tools/loop/tests/loop-selftest.sh --from-git a74e0e72a4cef17c00e5a732d55f9d260e9cd1ff" tests="592" failures="1" errors="0" time="640" run="3127800">
-  <system-out>loop-selftest: census 8 cases 16.82 s loop-selftest: core 14 cases 23.14 s loop-selftest: 1 of 592 cases failed — 638.40 s</system-out>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git a74e0e72a4cef17c00e5a732d55f9d260e9cd1ff" tests="592" failures="1" errors="0" time="575" run="767733">
+  <system-out>loop-selftest: census 8 cases 13.99 s loop-selftest: core 14 cases 19.86 s loop-selftest: 1 of 592 cases failed — 572.75 s</system-out>
 </testsuite>

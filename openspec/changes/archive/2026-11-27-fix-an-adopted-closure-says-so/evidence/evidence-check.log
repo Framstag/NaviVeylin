@@ -4,7 +4,7 @@ DRIFT C2 tests=1344 failures=0 is carried by no XML on disk today — a later ru
 ok   C2 test tallies: 1 pairs confirmed, 0 exempted (not retained), 0 unparsable, 1 drift
 ok   C3 /tmp pointers: none cited
 ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
-ok   C5 file:line: 159 resolved and in range, 26 unresolved or ambiguous
+ok   C5 file:line: 162 resolved and in range, 23 unresolved or ambiguous
 note C6 route: report-only on an archived change — the route is a rule of the live report
 ----
 evidence-check: PASS

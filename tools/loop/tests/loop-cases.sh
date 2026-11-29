@@ -602,6 +602,7 @@ LOOP_SHELL_CASES=(
   'run#aFactPrintedOnceIsRecordedOnce'
   'run#aConvertedSiteRendersFromItsRecord'
   'run#aFreeTextReasonSurvivesTheRoundTrip'
+  'driver#aSecondCasesFileIsVisibleToBothStartUpReaders'
 )
 
 loop_shell_cases() {
@@ -1359,6 +1360,7 @@ loop_run_shell_case() {
     'driver#everyCaseDeclaresTheFilesItCanReach') fn=case_driver_everyCaseDeclaresTheFilesItCanReach ;;
     'driver#aCaseWithNoSelectionRowIsRefused') fn=case_driver_aCaseWithNoSelectionRowIsRefused ;;
     'driver#anArmTableInASecondFileIsCompared') fn=case_driver_anArmTableInASecondFileIsCompared ;;
+    'driver#aSecondCasesFileIsVisibleToBothStartUpReaders') fn=case_driver_aSecondCasesFileIsVisibleToBothStartUpReaders ;;
     'driver#everyEngineScriptIsInTheTable') fn=case_driver_everyEngineScriptIsInTheTable ;;
     'driver#noEngineFileExceedsItsBound') fn=case_driver_noEngineFileExceedsItsBound ;;
     'driver#aFileWithoutABoundIsRefused') fn=case_driver_aFileWithoutABoundIsRefused ;;
@@ -20267,6 +20269,82 @@ ARMS
   return 0
 }
 
+
+# ── the cases files the profile names (issue #1122) ─────────────────────────────────────────────────────────────
+# The two readers the suite runs before it executes a case — the row/body/arm comparison (issue #929) and the
+# `# files:` declaration map — took one hard-wired path, and the profile named no set at all, so a second cases file
+# was invisible to both before any body moved: its cases read back as `undeclared`, `--list` never printed them and a
+# `--files` selection over them named nothing. The fixture below is the shape the group move (#1103) needs. The first
+# file keeps the one arm table and the row it owns; the second holds a row and a body of its own and no arm, because a
+# body is reached by name whichever file defines it.
+case_driver_aSecondCasesFileIsVisibleToBothStartUpReaders() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested conf out status
+  d=$(scratch)
+  mkdir -p "$d/tmp" || fail "could not create the nested suite's directory"
+  nested=$(nested_tree "$d")
+  mkdir -p "$nested/tools/loop/tests/cases" || fail "could not create the second cases file's directory"
+  cat > "$nested/tools/loop/tests/loop-cases.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#one')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  local fn
+  case "$1" in
+    'stub#one') fn=case_stub_one ;;
+    'stub#two') fn=case_stub_two ;;
+  esac
+  "$fn"
+}
+case_stub_one() {
+  # files: tools/loop/gate.sh
+  :
+}
+CASES
+  cat > "$nested/tools/loop/tests/cases/second.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#two')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+case_stub_two() {
+  # files: tools/loop/run.sh
+  :
+}
+CASES
+  conf="$d/loop.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" "$LOOP_CONF" > "$conf" \
+    || fail "could not write the loop configuration"
+  printf '%s\n' 'LOOP_CASE_FILES="tools/loop/tests/loop-cases.sh tools/loop/tests/cases/second.sh"' >> "$conf"
+
+  # The row the second file declares is a row of the suite: `--list` prints it, which it cannot if only the first file
+  # was sourced, and the comparison accepts the union because both rows have a body in the file that declares them.
+  out=$(LOOP_CONF="$conf" bash "$nested/tools/loop/tests/loop-selftest.sh" --list 2>&1); status=$?
+  assert_eq "0" "$status" "a profile naming two cases files is accepted: $out"
+  assert_contains "$out" 'stub#one' "and the first file's case is listed: $out"
+  assert_contains "$out" 'stub#two' "and the case only the second file declares is listed too: $out"
+  assert_not_contains "$out" 'no row in LOOP_SHELL_CASES' "the two files' rows and bodies compare as one set: $out"
+
+  # The declaration map is handed the same set: the second file's case answers with the files its own body declares,
+  # where a reader over one path leaves it `<undeclared>` and a `--files` selection over it names nothing.
+  out=$(LOOP_CONF="$conf" bash "$nested/tools/loop/tests/loop-selftest.sh" --case-files 2>&1); status=$?
+  assert_eq "0" "$status" "the declaration map is read over both files: $out"
+  assert_contains "$out" "$(printf 'stub#two\ttools/loop/run.sh')" \
+    "and the second file's case declares the file its body names: $out"
+  assert_not_contains "$out" '<undeclared>' "with no case left undeclared: $out"
+
+  # One file is the set the suite has today, so a profile that names it and a profile that names nothing must read the
+  # same: the default is that file, byte for byte, in both start-up readers.
+  one="$d/one.conf"; bare="$d/bare.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" "$LOOP_CONF" > "$one" \
+    || fail "could not write the one-file configuration"
+  printf '%s\n' 'LOOP_CASE_FILES="tools/loop/tests/loop-cases.sh"' >> "$one"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" "$LOOP_CONF" > "$bare" \
+    || fail "could not write the default configuration"
+  same_list=$(diff <(LOOP_CONF="$one" bash "$nested/tools/loop/tests/loop-selftest.sh" --list 2>&1) \
+    <(LOOP_CONF="$bare" bash "$nested/tools/loop/tests/loop-selftest.sh" --list 2>&1))
+  assert_eq '' "$same_list" "the default set is the one file the suite has today, byte for byte: $same_list"
+  same_decl=$(diff <(LOOP_CONF="$one" bash "$nested/tools/loop/tests/loop-selftest.sh" --case-files 2>&1) \
+    <(LOOP_CONF="$bare" bash "$nested/tools/loop/tests/loop-selftest.sh" --case-files 2>&1))
+  assert_eq '' "$same_decl" "in the declaration map too: $same_decl"
+  return 0
+}
 
 # ------------------------------------- cases: the engine's size bound, its order and the names it shares
 #

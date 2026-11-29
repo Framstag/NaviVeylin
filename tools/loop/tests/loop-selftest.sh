@@ -496,9 +496,23 @@ export GH_STUB_DIR="$LOOP_ISSUE_FIXTURES"
 chmod +x "$LOOP_FIXTURES/pi" "$LOOP_ISSUE_FIXTURES/gh" 2>/dev/null || true
 export PATH="$LOOP_FIXTURES:$LOOP_ISSUE_FIXTURES:$PATH"
 
-# shellcheck source=tools/loop/tests/loop-cases.sh
-source "$root/tools/loop/tests/loop-cases.sh"
-shell_cases=$(loop_shell_cases) || exit 1
+# The cases files the suite sources — `LOOP_CASE_FILES`, repository-relative and space-separated, from the profile
+# and read once, here and nowhere else (issue #1122). Each file is sourced in the order the value names it, and its own
+# `loop_shell_cases` is read immediately after its own source: the file that answers for a row is the file that defines
+# it, so a second cases file the group move (#1103) adds is a row of the suite the moment it is sourced, and never a
+# second declaration of the set. The default is the one file the suite has today.
+case_paths=()
+shell_cases=""
+for case_rel in ${LOOP_CASE_FILES:-tools/loop/tests/loop-cases.sh}; do
+  case_paths+=("$root/$case_rel")
+  # shellcheck source=tools/loop/tests/loop-cases.sh
+  source "$root/$case_rel"
+  rows=$(loop_shell_cases) || exit 1
+  [ -n "$rows" ] || continue
+  shell_cases="$shell_cases $(printf '%s' "$rows" | tr '\n' ' ')"
+done
+shell_cases="${shell_cases# }"
+shell_cases="${shell_cases% }"
 
 # ── the three sets that name a case, compared (issue #929) ──────────────────────────────────────────────────
 # `LOOP_SHELL_CASES` *is* the declared set, so the selection list is the suite: a delta that replaces a row instead of
@@ -510,9 +524,9 @@ shell_cases=$(loop_shell_cases) || exit 1
 #
 # The names are derived from the files that were just sourced, never from a second declaration of them: a body is a
 # `case_<group>_<Name>() {` line, an arm is a `'<group>#<Name>') fn=case_<group>_<Name> ;;` line, and the declared set
-# is what `loop_shell_cases` answered. The scan is handed the cases file and, when the tree carries one, the file a
-# dispatch arm table of its own is read from (`tools/loop/tests/loop-case-index.sh`, issue #1102), so the three sets are
-# compared once over the files the suite reads. Three shapes are not this suite's own and are not read: a cases file
+# is what `loop_shell_cases` answered. The scan is handed every cases file the profile names (`LOOP_CASE_FILES`, issue
+# #1122) and, when the tree carries one, the file a dispatch arm table of its own is read from
+# (`tools/loop/tests/loop-case-index.sh`, issue #1102), so the three sets are compared once over the files the suite reads. Three shapes are not this suite's own and are not read: a cases file
 # that defines no body at all dispatches by convention (`loop_run_shell_case` overridden, which is what the suite's own
 # nested fixtures write), a body or an arm inside a heredoc belongs to the nested suite that heredoc writes, and the
 # four `stub#owns*` bodies are inside a nested fixture's own quoted `LOOP_SHELL_CASES` string, so they are exempt by
@@ -520,7 +534,9 @@ shell_cases=$(loop_shell_cases) || exit 1
 # arm at all is that same tree: the bodies-only comparison is taken only when no scanned file carries an arm.
 # `driver#aCaseWithNoSelectionRowIsRefused` is the case that holds the refusal to a cases file whose row was replaced,
 # and `driver#anArmTableInASecondFileIsCompared` is the case that holds the scan to the second file the arms moved to.
-case_scan_files=("$root/tools/loop/tests/loop-cases.sh")
+# The set the suite sourced, not one path: a cases file the profile names second is a file whose bodies and rows are
+# part of the comparison, where a scan over one hard-wired path left every row it declares held to nothing (#1122).
+case_scan_files=("${case_paths[@]}")
 # A path the tree does not have cannot be handed to awk — it exits 2 on a file it cannot open — so the arm table's
 # own file is added only once the tree carries it (issue #1102's split is what writes it).
 if [ -f "$root/tools/loop/tests/loop-case-index.sh" ]; then
@@ -538,7 +554,7 @@ registration=$(awk -v declared="$shell_cases" -v q="'" '
     if ($0 ~ /^case_[a-z]+_[A-Za-z0-9_]+\(\) \{/) {
       fn = $0; sub(/\(\) \{.*/, "", fn); sub(/^case_/, "", fn)
       i = index(fn, "_"); nm = substr(fn, 1, i - 1) "#" substr(fn, i + 1)
-      body[nm] = 1; bname[++nb] = nm; next
+      body[nm] = 1; bname[++nb] = nm; bfile[nm] = FILENAME; next
     }
     if (substr($1, length($1) - 1) == q ")" && $2 ~ /^fn=case_/) {
       key = substr($1, 2, length($1) - 3); fn = $2; sub(/^fn=/, "", fn)
@@ -550,21 +566,22 @@ registration=$(awk -v declared="$shell_cases" -v q="'" '
     for (i = 1; i <= nb; i++) {
       nm = bname[i]
       if (nm ~ /^stub#owns/ || (nm in selected)) continue
-      printf "loop-selftest: case %s has a body in loop-cases.sh and no row in LOOP_SHELL_CASES — no selection can reach it (issue #929)\n", nm
+      f = bfile[nm]; sub(/.*\//, "", f)
+      printf "loop-selftest: case %s has a body in %s and no row in LOOP_SHELL_CASES — no selection can reach it (issue #929)\n", nm, f
     }
-    if (na == 0) {
-      for (nm in selected)
-        if (!(nm in body))
-          printf "loop-selftest: %s is a row of LOOP_SHELL_CASES with no body case_%s and no dispatch arm (issue #929)\n", nm, nm
-      exit 0
-    }
+    for (nm in selected)
+      if (!(nm in body)) {
+        b = nm; sub(/#/, "_", b)
+        printf "loop-selftest: %s is a row of LOOP_SHELL_CASES with no body case_%s in the cases files the suite reads (issue #929)\n", nm, b
+      }
+    if (na == 0) exit 0
     for (i = 1; i <= na; i++) {
       key = akey[i]
       want = "case_" substr(key, 1, index(key, "#") - 1) "_" substr(key, index(key, "#") + 1)
       if (!(key in selected))
         printf "loop-selftest: %s is a dispatch arm with no row in LOOP_SHELL_CASES — nothing can select it (issue #929)\n", key
       if (!(key in body))
-        printf "loop-selftest: %s is a dispatch arm whose body %s is not in this file (issue #929)\n", key, want
+        printf "loop-selftest: %s is a dispatch arm whose body %s is not in the cases files the suite reads (issue #929)\n", key, want
       else if (arm[key] != want)
         printf "loop-selftest: %s is reached by %s, which is not the body its name derives (%s) (issue #929)\n", key, arm[key], want
     }
@@ -601,9 +618,10 @@ while IFS=$'\t' read -r _decl_fn _decl_set; do
   _decl_name="${_decl_name%%_*}#${_decl_name#*_}"
   case_files[$_decl_name]=$_decl_set
 done < <(awk '
+  FNR == 1 { want = 0 }
   /^case_[a-z]*_[A-Za-z0-9_]*\(\) \{/ { fn = $0; sub(/\(\) \{.*/, "", fn); want = 1; next }
   want { if ($0 ~ /^  # files: /) { sub(/^  # files: /, ""); printf "%s\t%s\n", fn, $0 } want = 0 }
-' "$root/tools/loop/tests/loop-cases.sh")
+' "${case_paths[@]}")
 
 # The files a change must touch for every case to be owed: a case reaches behaviour through the suite's own
 # driver, its case file and the library and profile every engine script sources, so a delta to one of them is

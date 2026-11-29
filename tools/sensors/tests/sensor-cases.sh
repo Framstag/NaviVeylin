@@ -34,6 +34,7 @@ SENSOR_CASES=(
   'lib#theRecordIsNotACondition'
   'lib#aRowBoundIsACount'
   'lib#theRowReadCoversTheWholeSet'
+  'lib#theRowsItemsAreNotOnlyTheNewestPage'
   'report#printsACountingLinePerRow'
   'report#aGreenRowIsNotNever'
   'report#aFiledRowIsReported'
@@ -221,6 +222,7 @@ sensor_run_case() {
     'workflow#theFindingsRecordIsFetchedBeforeItsRowsRun') case_workflow_theFindingsRecordIsFetchedBeforeItsRowsRun ;;
     'workflow#theFindingsReadinessIsReportedApart') case_workflow_theFindingsReadinessIsReportedApart ;;
     'lib#theRowReadCoversTheWholeSet') case_lib_theRowReadCoversTheWholeSet ;;
+    'lib#theRowsItemsAreNotOnlyTheNewestPage') case_lib_theRowsItemsAreNotOnlyTheNewestPage ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
 }
@@ -1097,6 +1099,58 @@ case_lib_theRowReadCoversTheWholeSet() {
   status=$?
   assert_eq "3" "$status" "an uncoverable set is a policy refusal: $out"
   assert_contains "$out" "issue-set-uncovered" "the refusal names the set the read could not cover: $out"
+}
+
+# The row's read is scoped by the row's own label and its window is that label's set (#1097): the counted set is what
+# the label selects, one larger than itself, and the list is asked for at that width and scoped by the same label. A
+# row that counted the tracker instead would ask the tracker for every issue it holds, per row and per run — and
+# would call the tracker its selection, which the retraction of a read it could not cover then states out loud.
+case_lib_theRowsItemsAreNotOnlyTheNewestPage() {
+  local dir registry old_fp out status
+  dir=$(scratch)
+  registry=$(fixture registry.json)
+  old_fp=$(fingerprint_of case alpha)
+  # Two items carry the row's label and both are older than the newest page: the label selects them, the age of an
+  # item does not, so a read whose window is the row's own set reaches them and one whose window is the tracker's
+  # newest items does not.
+  issues_fixture "$dir" "$(jq -nc \
+    --argjson old "$(issue_record 5 OPEN "" fixture-emit \
+      "$(printf 'the row record\n<!-- fingerprint: %s -->' "$old_fp")" '[]' 2026-01-16T00:00:00Z)" \
+    --argjson second "$(issue_record 6 OPEN "" fixture-emit 'a second item' '[]' 2026-01-17T00:00:00Z)" \
+    '([range(1;401) as $i
+        | {number: (1000 + $i), title: "a fixture issue", state: "OPEN", stateReason: "",
+           body: "a fixture body", author: {login: "Framstag"},
+           labels: [{name: "class/bug"}, {name: "sensor/fixture-error"}], comments: [],
+           createdAt: (1790000000 + $i | todate)}]
+      + [$old, $second])')"
+
+  # Both of the row's own items are returned, and the marker lookup then reaches the record among them.
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" bash -c '
+    source "$SENSORS_ENGINE/lib.sh"
+    sensors_resolve --registry "$1"
+    sensors_issues_of_row fixture-emit | jq -r "map(.number) | @csv"' _ "$registry" 2>&1)
+  status=$?
+  assert_eq "0" "$status" "the row's read succeeds: $out"
+  assert_eq "5,6" "$out" "the row's own items are returned, oldest first: $out"
+
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" bash -c '
+    source "$SENSORS_ENGINE/lib.sh"
+    sensors_resolve --registry "$1"
+    sensors_issue_for_fingerprint "$(sensors_issues_of_row fixture-emit)" "$2" | jq -r ".number"' \
+    _ "$registry" "$old_fp" 2>&1)
+  assert_eq "5" "$out" "the fingerprint lookup reaches the row's oldest item: $out"
+
+  # The counted set is the row's own: one item between the count and the read fills a window of the row's set, and
+  # the refusal states the set it could not cover. A read over the tracker would state the tracker's 401 there, and
+  # take the tracker for the row's selection.
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" GH_STUB_COUNT_LAG=1 bash -c '
+    source "$SENSORS_ENGINE/lib.sh"
+    sensors_resolve --registry "$1"
+    sensors_issues_of_row fixture-emit' _ "$registry" 2>&1)
+  status=$?
+  assert_eq "3" "$status" "a set the read could not cover is a policy refusal: $out"
+  assert_contains "$out" "the tracker reports 1 issue(s)" \
+    "the counted set is the row's own, not the tracker's: $out"
 }
 
 case_report_printsACountingLinePerRow() {

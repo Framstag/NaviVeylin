@@ -311,22 +311,34 @@ issues_preflight() {
 }
 
 # How many items the tracker holds: the set a whole-tracker read has to cover (#1093). `all` counts every state,
-# `open` the backlog the repairs walk (#1096); no label scope, because this number is the size of a set and not of
-# one queue's slice of it.
-issues_set_count() { # [open|all] → how many items the tracker holds
-  local scope="${1:-all}" query repo="${ISSUES_REPO:-}" owner name set
+# `open` the backlog the repairs walk (#1096). A second argument scopes the count to one label's set — the set one
+# reader owns: the label a check row declares is the whole selection, so the window the row's read asks for is the
+# row's own set rather than the tracker's (#1097).
+issues_set_count() { # [open|all] [label] → how many items the set holds
+  local scope="${1:-all}" label="${2:-}" states query repo="${ISSUES_REPO:-}" owner name set
   case "$scope" in
-    all) query='query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { issues(states: [OPEN, CLOSED]) { totalCount } } }' ;;
-    open) query='query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { issues(states: [OPEN]) { totalCount } } }' ;;
+    all) states='[OPEN, CLOSED]' ;;
+    open) states='[OPEN]' ;;
     *) issues_die "issues_set_count: unknown scope '$scope' — it counts all or open" ;;
   esac
   [ -n "$repo" ] ||
     issues_die "the tooling could not resolve the repository — the issue set cannot be counted"
   owner="${repo%%/*}"; name="${repo#*/}"
-  set=$(gh api graphql \
-    -f query="$query" \
-    -f owner="$owner" -f name="$name" \
-    --jq '.data.repository.issues.totalCount') || return $?
+  # The label is a declared variable and a passed one, and both halves have to follow it: a query that names no
+  # `$label` refuses the variable it does not declare.
+  if [ -n "$label" ]; then
+    query='query($owner: String!, $name: String!, $label: String!) { repository(owner: $owner, name: $name) { issues(states: '"$states"', labels: [$label]) { totalCount } } }'
+    set=$(gh api graphql \
+      -f query="$query" \
+      -f owner="$owner" -f name="$name" -f label="$label" \
+      --jq '.data.repository.issues.totalCount') || return $?
+  else
+    query='query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { issues(states: '"$states"') { totalCount } } }'
+    set=$(gh api graphql \
+      -f query="$query" \
+      -f owner="$owner" -f name="$name" \
+      --jq '.data.repository.issues.totalCount') || return $?
+  fi
   case "$set" in
     ''|*[!0-9]*)
       issues_die "the tracker did not answer how many issues it holds (got '$set') — there is no set to cover" ;;
@@ -367,11 +379,12 @@ issues_issue_list_whole() { # → the counted set's issue list
   printf '%s\n' "$issues"
 }
 
-# The window a whole-set read asks for: the tracker's own count plus one, so that a read which comes back that
-# full is visible to `issues_set_covered` (#1093). `open` scopes it to the backlog, `all` to every state (#1096).
-issues_set_window() { # [open|all] → the counted set plus one
+# The window a whole-set read asks for: the counted set plus one, so that a read which comes back that full is
+# visible to `issues_set_covered` (#1093). `open` scopes it to the backlog, `all` to every state (#1096); a label
+# scopes it to that label's set, which is the set the read that follows is scoped by too (#1097).
+issues_set_window() { # [open|all] [label] → the counted set plus one
   local set
-  set=$(issues_set_count "${1:-all}") || exit $?
+  set=$(issues_set_count "${1:-all}" "${2:-}") || exit $?
   printf '%s\n' "$((set + 1))"
 }
 

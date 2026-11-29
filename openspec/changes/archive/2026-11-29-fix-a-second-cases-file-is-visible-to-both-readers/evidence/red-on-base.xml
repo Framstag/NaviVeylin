@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests (a second cases file is visible, comparison on the one hard-wired path)" tests="1" failures="1" errors="0" time="29" run="2026-11-29">
+  <testcase classname="tools/loop/tests" name="driver#aSecondCasesFileIsVisibleToBothStartUpReaders">
+    <failure message="a profile naming two cases files is accepted: loop-selftest: stub#two is a dispatch arm whose body case_stub_two is not in the cases files the suite reads (issue #929)">driver#aSecondCasesFileIsVisibleToBothStartUpReaders|   a profile naming two cases files is accepted: loop-selftest: stub#two is a row of LOOP_SHELL_CASES with no body case_stub_two in the cases files the suite reads (issue #929)
+driver#aSecondCasesFileIsVisibleToBothStartUpReaders| loop-selftest: stub#two is a dispatch arm whose body case_stub_two is not in the cases files the suite reads (issue #929)
+driver#aSecondCasesFileIsVisibleToBothStartUpReaders| loop-selftest: the cases file names a case in one of its three sets and not in another, and a row a delta replaces instead of inserting shrinks the suite in silence (issue #929): expected '0', got '1'
+--- driver#aSecondCasesFileIsVisibleToBothStartUpReaders[0] (exit 1)
+FAIL driver#aSecondCasesFileIsVisibleToBothStartUpReaders
+loop-selftest: 1 of 1 cases failed</failure>
+  </testcase>
+</testsuite>

@@ -340,13 +340,31 @@ issues_set_count() { # [open|all] → how many items the tracker holds
 # newest-created first, so the fixed 400 asked for here dropped the oldest items while every caller reported the
 # set as read. The one item beyond the count is what makes a full read visible — `issues_page_records` refuses a
 # read that comes back that full, and a caller that counts for itself passes the window it counted.
+#
+# `state` and `issueType` are asked for beside the fields the dedup reads, because `tools/issues/list.sh` answers its
+# closed and untyped selectors from this same answer rather than paying a second read of its own (#1095).
 issues_issue_list() { # [<window>] → the issue list
   local window="${1:-}" count
   if [ -z "$window" ]; then
     count=$(issues_set_count) || exit $?
     window=$((count + 1))
   fi
-  gh issue list --state all --limit "$window" --json number,title,labels,body,author
+  gh issue list --state all --limit "$window" --json number,title,labels,body,author,state,issueType
+}
+
+# The same list over the set the tracker counts, for a caller that answers with items rather than with a page
+# (#1095): the window is `issues_set_window all`, and an answer that comes back that full is refused as
+# `issue-set-uncovered` by `issues_set_covered` instead of being reported as the set. `issues_page_records` keeps
+# its own read because it decodes every body into a scratch directory, which a listing does not.
+issues_issue_list_whole() { # → the counted set's issue list
+  local window issues count
+  window=$(issues_set_window all) || return $?
+  issues=$(issues_issue_list "$window") || return $?
+  count=$(printf '%s' "$issues" | jq 'length')
+  # A diagnostic on stderr, for the reason `issues_page_records` gives: the read is taken inside a command
+  # substitution, and a refusal on stdout would be answered as if it were the list.
+  issues_set_covered "$((window - 1))" "$window" "$count"
+  printf '%s\n' "$issues"
 }
 
 # The window a whole-set read asks for: the tracker's own count plus one, so that a read which comes back that

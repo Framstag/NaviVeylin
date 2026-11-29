@@ -1,0 +1,230 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+=== hygiene step lines ===
+  tools/issues/core/TodoSections.java                      that grammar
+  Agentisches-Coding-NaviVeylin.md                         the untracked strategy document that proposed this migration
+check-todo-references: 202 line(s) scanned, 67 distinct citation(s), 162 in the recorded table
+check-todo-references: 67 citation(s) resolve through the recorded table; 13833 file(s) excluded by the allowlist above
+gate: tools/check-todo-references.sh — 2s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/check-openspec-hygiene.sh
+::error file=openspec/changes/the-bounds-are-typed/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', o
+::error file=openspec/changes/the-budget-is-typed/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or
+::error file=openspec/changes/the-spend-is-folded-once/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>
+Every capability spec states its Purpose.
+gate: tools/check-openspec-hygiene.sh — 0s
+LOOP-GATE-BASERED-MEASURE:tools/check-openspec-hygiene.sh — measuring this step on 26062427796e in /home/tim/projects/NaviVeylin; its output joins /home/tim/projects/NaviVeylin/.pi/issue-loop/base-red.log
+state: base state of tools/check-openspec-hygiene.sh recorded — 0 case(s) red at 26062427796e
+
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/check-openspec-hygiene.sh" tests="0" failures="0" errors="1" time="0" run="2079173">
+  <system-out>::error file=openspec/changes/the-budget-is-typed/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed ::error file=openspec/changes/the-spend-is-folded-once/.opensp</system-out>
+</testsuite>
+
+2:# 2026-11-29T06:43:29Z — tools/check-openspec-hygiene.sh on 26062427796e, gate exit 1
+9:gate: tools/check-openspec-hygiene.sh
+31:gate: tools/check-openspec-hygiene.sh — 0s
+32:LOOP-BASERED-STEP:tools/check-openspec-hygiene.sh|1
+33:LOOP-BASERED: tests=0 failures=0 errors=1 (tools/check-openspec-hygiene.sh 0s) — failing: tools/check-openspec-hygiene.sh
+
+-rw-r--r-- 1 tim tim    341 29. Nov 07:32 review-failed-round-2.md
+-rw-r--r-- 1 tim tim    344 29. Nov 07:32 review-round-1-requested.md
+-rw-r--r-- 1 tim tim    344 29. Nov 07:32 review-round-2-requested.md
+-rw-r--r-- 1 tim tim   8350 29. Nov 07:32 tooling-suite-landed.log
+-rw-r--r-- 1 tim tim   8350 29. Nov 07:32 tooling-suite.log
+-rw-r--r-- 1 tim tim  19761 29. Nov 07:32 worker-tail-report-gate-output.txt
+-rw-r--r-- 1 tim tim 412 29. Nov 07:43 /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1095/issue-tooling-selftest-gate.xml
+-rw-r--r-- 1 tim tim 471 29. Nov 07:43 /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1095/loop-selftest-gate.xml
+
+ok   C1 §references: 4 checked, 0 exempted as archived pointers
+ok   C2 test tallies: 0 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 249 resolved and in range, 0 unresolved or ambiguous
+ok   C6 route: 1 of 1 route line(s) resolved against their documents' own headings
+----
+evidence-check: PASS
+=== xml heads ===
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/issues/tests/issue-tooling-selftest.sh" tests="193" failures="0" errors="0" time="581" run="2079173">
+  <system-out>PASS create#writesTheDependencyItWasGiven PASS update#writesTheTypeItWasGiven issue-tooling-selftest: all 193 cases passed
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 26062427796e33056727a374e77c8d3ab73d7f15" tests="337" failures="0" errors="0" time="570" run="2079173">
+  <system-out>loop-selftest: census 1 cases 10.54 s loop-selftest: core 1 cases 3.85 s loop-sel
+openspec/changes/archive/2026-11-28-fix-list-reads-the-counted-set/proposal.md:25:LOOP-ROUTE: guidelines/Backlog.md §6
+openspec/changes/archive/2026-11-28-fix-list-reads-the-counted-set/evidence/worker-tail-report-gate-output.txt:172:LOOP-ROUTE: guidelines/Backlog.md §6
+openspec/changes/archive/2026-11-28-fix-list-reads-the-counted-set/evidence/worker-tail-report-gate-output.txt:175:LOOP-ROUTE: guidelines/Backlog.md §6
+openspec/changes/archive/2026-11-28-fix-list-reads-the-counted-set/evidence/worker-tail-report-gate-output.txt:221:LOOP-ROUTE: guidelines/Backlog.md §6
+=== red-on-HEAD ===
+revert-check: red run of the guard case list#readsTheWholeSetNotTheNewestPage
+timestamp: 2026-11-28T10:32:20Z
+tree: head 225772fc0aa3a3f412b4d82e69bc202c06dd59a8 at /home/tim/projects/NaviVeylin/.pi/worktrees/loop
+mutation: tools/issues/list.sh — the default window is 400 again (the base's line), so both reads ask for the newest page
+command: bash tools/issues/tests/issue-tooling-selftest.sh --case list#readsTheWholeSetNotTheNewestPage
+list: no issue carries <!-- nvid: 1 --> — the citation of §1 resolves to nothing
+  list --id 1 failed on a tracker larger than the newest page
+FAIL list#readsTheWholeSetNotTheNewestPage
+exit: 1
+expected: non-zero exit for the red run
+
+(no output)
+tools/loop/evidence.sh:510:  # `loop_change_identity`, derived from the run's own base whatever range this diff is taken over, so a correction
+tools/loop/evidence.sh:513:  loop_change_identity "$worktree" "${base:-$1}" > "$2.identity"
+tools/loop/gate.sh:156:# What the stream is needed for is the child's identity: the stream carries one `session` line per child, and a record
+tools/loop/gate.sh:294:# can set apart from the tree the gate saw. `run.sh` derives the same identity for the diff a round is handed, through
+tools/loop/gate.sh:295:# the same `loop_change_identity`, so the reviewer compares two recorded values instead of inferring one — and a
+tools/loop/gate.sh:297:tree_identity=""
+tools/loop/gate.sh:299:  tree_identity=$(loop_change_identity "$LOOP_ROOT" "$base")
+tools/loop/gate.sh:300:  [ -n "$tree_identity" ] || tree_identity="head=unknown diff=unknown"
+tools/loop/gate.sh:301:  say "LOOP-GATE-TREE: $tree_identity"
+tools/loop/gate.sh:431:    printf '%s\t%s\t%s\n' "$session_key" "$gate_argv" "${tree_identity:-head=unknown diff=unknown}" >> "$runs_record" 2>/dev/null || true
+
+File read blocked after first chunk. Harness trimmed read at 2000 chars, then refused all further reads (`LOOP-REPEAT-READ ... past the bound of 3`).
+
+What visible (lines 1–~25):
+
+- You are **tail worker**, phase F only, item **#1095**, change `fix-list-reads-the-counted-set`
+- Change root: `/home/tim/projects/NaviVeylin/.pi/issue-loop/…` — actual: `/home/tim/projects/NaviVeylin/.pi/worktrees/loop` — `cd` there, run all commands there
+- Do NOT: diagnose, plan, repair, archive, run gate (gate ran once, result quoted later in file)
+- Question unanswerable from tree → verdict `blocked` + reason, never guess
+- Work package includes tasks path `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspe…` (path cut mid-word at trim point)
+- Rationale: 78% of gated-item tokens spent after gate (loop-spend, 2026-11-02)
+
+Missing: gate result quote, phase F instructions, output/evidence format — all past char 2000.
+
+Rest of file unreachable via `ctx_read` (guard counts 3 reads). Options:
+
+1. You paste remaining lines (26–126)
+2. Permit shell read (`sed -n '26,126p'`) — breaks "no shell for reads" rule, need your OK
+3. Delete/rotate item file so guard resets
+
+Which?
+=== round2 worker report tail ===
+`issue-tooling-selftest-gate.xml`, `gate-tree-3991fbea.log` (the previous gate's record, kept for the base-red
+pair it measured). The same logs sit in the change's `evidence/`, copied as they were produced.
+
+## The tree
+
+Only the change's own files differ from `225772fc`: `design.md`, `proposal.md`, `tasks.md` and `evidence/`
+(three logs rewritten, two logs and two XMLs added, one stale log removed). No production file was touched in this
+round — the fix itself landed in round 1 and is unchanged.
+
+LOOP-CHANGE: fix-list-reads-the-counted-set
+LOOP-ROOT-CAUSE: one constant (`limit=400`) was at once the size of `tools/issues/list.sh`'s read and the set it claimed to select from, so both reads answered from the newest page and a marker below it became the exit-4 "this entry does not exist" answer.
+LOOP-ROUTE: guidelines/Backlog.md §6
+LOOP-RED-TEST: list#readsTheWholeSetNotTheNewestPage fails on HEAD — shell case, tests=1 failures=1 (2026-11-28T10:32:20Z, evidence/red-on-HEAD.log: `list: no issue carries <!-- nvid: 1 -->`, exit 4 → `FAIL list#readsTheWholeSetNotTheNewestPage`, suite exit 1)
+LOOP-GATE: tests=1084 failures=2 errors=0 (tools/loop/tests/loop-selftest.sh --from-git 72395feb76c14f8bfee223fba3aaef051c04da26 605s, bash tools/loop/tests/loop-mutations.sh --check 11s, tools/issues/tests/issue-tooling-selftest.sh 615s, tools/issues/check-metadata.sh 2s, tools/issues/tests/metadata-mutations.sh --list 2s, bash tools/gen-feature-list.sh --check-classification 5s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 9s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-todo-references.sh 2s, tools/check-openspec-hygiene.sh 0s, tools/tests/check-openspec-hygiene-selftest.sh 1s, tools/check-portability.sh 2s, tools/tests/check-portability-selftest.sh 33s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s) — failing: tools/loop/tests/loop-selftest.sh --from-git 72395feb76c14f8bfee223fba3aaef051c04da26
+
+# 112 lines of Kotlin. Which directories hold generated output is a fact about a project's change records,
+# so the exclusion is a recorded pathspec (`loop.conf`'s `LOOP_REVIEW_EXCLUDE_PATHSPEC`) and this phase names
+# no path of its own (D16). It excludes a *directory tree* and not a file extension on purpose: a `.txt` a
+# reviewer must read can live outside an evidence directory, and an `.md` blended into one is still generated.
+write_review_diff() { # write_review_diff <base> <file>
+  local spec
+  spec=$(loop_conf_value LOOP_REVIEW_EXCLUDE_PATHSPEC)
+  if [ -n "$spec" ]; then
+    git -C "$worktree" diff "$1"..HEAD -- . "$spec" > "$2"
+  else
+    git -C "$worktree" diff "$1"..HEAD > "$2"
+  fi
+  # The tree the diff was written from, beside it (issue #819): the commit and a digest of the change, which is what the
+  # gate's own record names for the tree it measured. A gate run before a correction and a diff written after it then
+  # read as two trees, which is the whole of what the reviewer's item 3 asks — and the digest is `lib.sh`'s
+  # `loop_change_identity`, derived from the run's own base whatever range this diff is taken over, so a correction
+  # round's narrower diff is still compared against the change the gate measured. Both moments take that one derivation,
+  # so both take one path set: the generated trees this diff leaves out leave the digest out too.
+  loop_change_identity "$worktree" "${base:-$1}" > "$2.identity"
+}
+
+# The round a corrective refusal buys is handed the corrections, not the change again (issue #245; the decision
+# recorded on the item, option 3). The refusing round said every finding was subtractive, so what the next
+# reviewer has to decide is whether those findings were answered — and the whole change since the base is the
+# wrong reading surface for it: it is the #204 measurement (9 935 changed lines, 9 364 of them generated output)
+# at a smaller scale, and two rounds have already graded it. So the range is the refused round's own HEAD
+
+785:loop_change_identity() { # <tree> <base> → `head=<sha> diff=<digest>` over what the round's diff carries
+1115:LOOP_REVIEW_EXCLUDE_PATHSPEC=":(exclude,glob)**/evidence/**"
+
+loop_change_identity() { # <tree> <base> → `head=<sha> diff=<digest>` over what the round's diff carries
+  loop_tree_identity "${1:-}" "${2:-}" "$(loop_conf_value LOOP_REVIEW_EXCLUDE_PATHSPEC)"
+}
+
+# A red gate is not a landing (issue #837): the change is completed and archived *before* the gate measures it, so a
+# gate that does not pass leaves a change nobody may read as archived, and this restores it to its unarchived name
+# before the run commits or a reader opens the item. It moves one directory and nothing else: the delta the archive
+# merged into the capability spec stays in the tree, because the change's own work is what the next attempt reads.
+loop_change_restore() { # <tree> <change name> → `LOOP-CHANGE-RESTORED:` or `LOOP-CHANGE-RESTORE-REFUSED:`
+  local tree="${1:-}" name="${2:-}" family archived target
+  family=$(loop_change_family)
+  case "$name" in
+    ''|.|..|*/*) printf 'LOOP-CHANGE-RESTORE-REFUSED: %s is not a change\047s name\n' "${name:-an empty value}"; return 1 ;;
+  esac
+  [ -d "$tree" ] || { printf 'LOOP-CHANGE-RESTORE-REFUSED: %s is not a tree\n' "${tree:-an empty value}"; return 1; }
+  target="$family/$name"
+  archived=$(loop_change_archive_dir "$tree" "$name")
+  if [ -z "$archived" ]; then
+    printf 'LOOP-CHANGE-RESTORE-REFUSED: no directory under %s/archive names %s\n' "$family" "$name"
+    return 1
+  fi
+  if [ -e "$tree/$target" ]; then
+    printf 'LOOP-CHANGE-RESTORE-REFUSED: %s already carries a directory\n' "$target"
+    return 1
+  fi
+  mkdir -p "$tree/$family" || return 1
+  if ! mv "$tree/$archived" "$tree/$target" 2>/dev/null; then
+    printf 'LOOP-CHANGE-RESTORE-REFUSED: %s could not be moved back to %s\n' "$archived" "$target"
+    return 1
+  fi
+  printf 'LOOP-CHANGE-RESTORED: %s → %s\n' "$archived" "$target"
+
+tools/loop/child.sh:715:  change_name=$(report_field "$gate_report" LOOP-CHANGE)
+tools/loop/child.sh:803:    printf 'LOOP-CHANGE-READY: refused gate-not-configured — the profile declares no checks.changeReady\n'
+tools/loop/child.sh:811:    printf 'LOOP-CHANGE-READY: refused gate-not-configured — checks.changeReady names %s and no file is there\n' "$gate"
+tools/loop/child.sh:815:  line=$(printf '%s\n' "$out" | grep -m1 '^LOOP-CHANGE-READY:' || true)
+tools/loop/child.sh:816:  printf '%s\n' "${line:-LOOP-CHANGE-READY: refused change-unreadable=$dir — the check at $gate printed no verdict line}"
+tools/loop/lib.sh:793:loop_change_restore() { # <tree> <change name> → `LOOP-CHANGE-RESTORED:` or `LOOP-CHANGE-RESTORE-REFUSED:`
+tools/loop/lib.sh:797:    ''|.|..|*/*) printf 'LOOP-CHANGE-RESTORE-REFUSED: %s is not a change\047s name\n' "${name:-an empty value}"; return 1 ;;
+tools/loop/lib.sh:799:  [ -d "$tree" ] || { printf 'LOOP-CHANGE-RESTORE-REFUSED: %s is not a tree\n' "${tree:-an empty value}"; return 1; }
+tools/loop/lib.sh:803:    printf 'LOOP-CHANGE-RESTORE-REFUSED: no directory under %s/archive names %s\n' "$family" "$name"
+tools/loop/lib.sh:807:    printf 'LOOP-CHANGE-RESTORE-REFUSED: %s already carries a directory\n' "$target"
+tools/loop/lib.sh:812:    printf 'LOOP-CHANGE-RESTORE-REFUSED: %s could not be moved back to %s\n' "$archived" "$target"
+tools/loop/lib.sh:815:  printf 'LOOP-CHANGE-RESTORED: %s → %s\n' "$archived" "$target"
+
+ M openspec/specs/issue-backlog/spec.md
+ M tools/issues/lib.sh
+ M tools/issues/list.sh
+ M tools/issues/tests/issue-tooling-cases.sh
+ M tools/loop/prescreen.sh
+ M tools/loop/run.sh
+?? openspec/changes/archive/2026-11-28-fix-list-reads-the-counted-set/
+=== gate last line ===
+LOOP-GATE: tests=1085 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --from-git 26062427796e33056727a374e77c8d3ab73d7f15 570s, bash 
+
+
+# the gate child's own closing answer
+Done. Delta restored from leftover `4992c844`, gate re-run green, archive complete.
+
+**What I did**
+
+| step | result |
+|---|---|
+| restore delta (decision A: don't re-derive) | 6 files from `4992c844` — `tools/issues/{lib,list}.sh`, `tools/issues/tests/issue-tooling-cases.sh`, `tools/loop/{prescreen,run}.sh`, `openspec/specs/issue-backlog/spec.md`; drift vs base checked: `diff 72395feb^..26062427` on those paths = empty |
+| archived change dir | restored `openspec/changes/archive/2026-11-28-fix-list-reads-the-counted-set/` with its evidence |
+| BLOCKING 2 fix | `tasks.md` 4.4 narrowed to the suite line the gate ran (`--from-git 2606…`, 337 of 582, `LOOP_QUOTA_CMD` unset → no exclusion owed); 4.1's citation of the red `loop-selftest-engine.log`/`quota-base-red-proof.log` replaced with the gate's own run; both stale logs removed from `evidence/` (nothing cites them now) |
+| item's own case | `PASS list#readsTheWholeSetNotTheNewestPage` on the restored tree |
+| `evidence-check.sh` | PASS — C1…C6 all `ok`, after the tasks edits and after the gate |
+| gate (once, detached, polled) | `LOOP-GATE-TREE: head=26062427… diff=7caba05436b9b4bb`, green below |
+| evidence copied as produced | `issue-tooling-selftest-gate.xml` (tests=193 failures=0), `loop-selftest-gate.xml` (tests=337 failures=0), `gate.log` → change `evidence/` + `items/1095` |
+
+**Gate**: `failures=0 errors=0` over 1085 tests, one base-red subtraction, measured not assumed — `LOOP-GATE-BASERED:tools/check-openspec-hygiene.sh:1`, base record in `.pi/issue-loop/base-red.log` (`errors=1`, the three pre-existing open changes `the-bounds-are-typed`, `the-budget-is-typed`, `the-spend-is-folded-once` missing `x-issue:`). Not ours, and it is the base's own measurement.
+
+**Left undone on purpose** (decision A: do not re-derive): round 2's four NOTEs stand, named here so the reviewer meets them named — the ADDED requirement sits beside the shipped "reads the set it counted" one unreconciled; the `issue-set-uncovered` refusal has no asserting case; `tools/loop/{run,prescreen}.sh` read the list with `2>/dev/null` so a refusal arrives as an empty set; `tools/check-todo-references.sh:161` is an unnamed caller now paying a count-then-whole-set read per citation.
+
+Tree carries only the delta: 6 modified files + the untracked archived change dir. Nothing staged, nothing committed — commit, publish and land are the run's.
+
+```
+LOOP-CHANGE: fix-list-reads-the-counted-set
+LOOP-ROOT-CAUSE: one constant (`limit=400`) was at once the size of `tools/issues/list.sh`'s read and the set it claimed to select from, so both reads answered from the newest page and a marker below it became the exit-4 "this entry does not exist" answer.
+LOOP-ROUTE: guidelines/Backlog.md §6
+LOOP-RED-TEST: list#readsTheWholeSetNotTheNewestPage fails on HEAD — shell case, tests=1 failures=1 (2026-11-28T10:32:20Z, evidence/red-on-HEAD.log: `list: no issue carries <!-- nvid: 1 -->`, exit 4 → `FAIL list#readsTheWholeSetNotTheNewestPage`, suite exit 1)
+LOOP-GATE: tests=1085 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --from-git 26062427796e33056727a374e77c8d3ab73d7f15 570s, bash tools/loop/tests/loop-mutations.sh --check 15s, tools/issues/tests/issue-tooling-selftest.sh 581s, tools/issues/check-metadata.sh 3s, tools/issues/tests/metadata-mutations.sh --list 1s, bash tools/gen-feature-list.sh --check-classification 4s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 9s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-todo-references.sh 2s, tools/check-openspec-hygiene.sh 0s, tools/tests/check-openspec-hygiene-selftest.sh 1s, tools/check-portability.sh 2s, tools/tests/check-portability-selftest.sh 33s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s) — base-red: tools/check-openspec-hygiene.sh:1
+```

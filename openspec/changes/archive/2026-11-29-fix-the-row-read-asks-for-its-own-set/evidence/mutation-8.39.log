@@ -1,0 +1,4 @@
+MUTATION 8.39: lib#theRowsItemsAreNotOnlyTheNewestPage red under the mutation, green after the restore — the row read asks the tracker for the set its declaration selects (issue #1097)
+
+sensor-mutations: 1 behaved, 0 did not
+exit=0

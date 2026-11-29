@@ -1,0 +1,16 @@
+# The declared set `--list` prints, base commit 5a3afc6d against the change.
+#
+# The base column is the base tree's own `--list`; the change column is `tools/loop/tests/loop-selftest.sh --list`
+# as this tree answers it now — one row more, this change's, inserted before the rows the core appends at run time.
+# The 14 `core#...` rows under it are the core's own: they live in no file and they are the same 14 on the base.
+
+--- base-5a3afc6d
++++ change
+@@ -572,6 +572,7 @@
+ run#aConvertedSiteRendersFromItsRecord
+ run#aFreeTextReasonSurvivesTheRoundTrip
+ driver#aSecondCasesFileIsVisibleToBothStartUpReaders
++driver#theCaseIndexIsItsOwnFile
+ core#theDigestIsTheCompileKey
+ core#theDigestReadsASymlinkedCore
+ core#oneCompilePerDigest

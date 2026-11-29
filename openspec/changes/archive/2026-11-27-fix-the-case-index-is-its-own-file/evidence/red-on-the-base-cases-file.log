@@ -1,0 +1,15 @@
+# The red, re-taken on the base commit 5a3afc6d. The case lives in the cases file, so a tree that still holds the
+# two regions cannot select it: this run keeps the case bodies and appends the index's own two regions to the
+# cases file's top level, deletes the index, and points the suite at that copy — LOOP_ENGINE is the harness's own
+# override (tools/loop/tests/loop-mutations.sh uses it for the same reason).
+#
+#   $ sed '36d' tools/loop/tests/loop-cases.sh > .b1108/tools/loop/tests/loop-cases.sh
+#   $ sed -n '9,1185p' tools/loop/tests/loop-case-index.sh >> …/loop-cases.sh   # the set and the arm table, back at the top level
+#   $ rm …/tools/loop/tests/loop-case-index.sh
+#   $ LOOP_ENGINE=…/.b1108/tools/loop bash tools/loop/tests/loop-selftest.sh --case driver#theCaseIndexIsItsOwnFile
+
+driver#theCaseIndexIsItsOwnFile|   the case index does not exist (/tmp/wt-1108/.b1108/tools/loop/tests/loop-case-index.sh): the declared set and the arm table are still in the cases file
+--- driver#theCaseIndexIsItsOwnFile[0] (exit 1)
+  the case index does not exist (/tmp/wt-1108/.b1108/tools/loop/tests/loop-case-index.sh): the declared set and the arm table are still in the cases file
+FAIL driver#theCaseIndexIsItsOwnFile
+loop-selftest: 1 of 1 cases failed

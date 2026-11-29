@@ -1,0 +1,10 @@
+loop-mutations: selected 2 of 477 records (labels: 1108.1 1108.2)
+loop-mutations: scratch /tmp/wt-1108/.pi/tmp/loop-mutations.vfTsBe
+RED    1108.1  driver#theCaseIndexIsItsOwnFile   (a second arm table put back at the cases file's top level, so one case row is answered by reading the file that holds every body again (issue #1108))
+       2026-11-29T12:00:38Z — case log line 1: and holds no arm table of its own: a second table is the read this move ended: expected '0', got '1'
+restore 1108.1 driver#theCaseIndexIsItsOwnFile green again
+RED    1108.2  driver#theCaseIndexIsItsOwnFile   (the row that bounds the index, so the file that is now the one path such a change edits is held to no number at all (issue #1108))
+       2026-11-29T12:00:38Z — case log line 1: tools/loop/layout.tsv carries no row for the index: census.sh child.sh evidence-check.sh evidence.sh gate.sh labels.sh leftovers.sh lib.sh loop-clean.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh 
+restore 1108.2 driver#theCaseIndexIsItsOwnFile green again
+
+red-when-mutated: 2 · not-noticed: 0 · restore-failures: 0

@@ -156,8 +156,10 @@ row of the declaration a reader points at, not a review note and not a suite fai
 
 Source: spec `dark-mode` (changes `aa-dark-mode-follow-host`, `phone-ambient-light-dark-mode`, `aa-chrome-theme-documentation`).
 
-- **Rule: the phone dark-mode preference is three-state with an ambient option.** Three-state preference (On / Off / Automatic) in the on-map
-  settings sheet, plus the "Adaptive by ambient light" toggle (default off).
+- **Rule: the phone dark-mode preference is three-state with an ambient option.** Three-state preference (On / Off / Automatic) on the
+  settings surface's Karte topic (`dark-mode` row), plus the "Adaptive by ambient light" toggle (default off), shown while the preference
+  is Automatic; the map's quick sheet carries neither row (spec `settings-surface` — "The quick sheet holds only the current mode's live
+  controls", case `LocationOptionsSheetTest#nothingElseLeaksIntoTheSheet`).
   Automatic follows the system night mode; with the ambient option enabled it
   follows the light sensor (hysteresis 10/50 lux, 10 s debounce) instead.
   Sensor listening is foreground-only and gated on Automatic + option enabled.

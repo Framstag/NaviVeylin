@@ -1,0 +1,14 @@
+# red on base 72a89c1c - the two prompt cases' phrases, counted absent in the base commit's own prompts
+base tools/loop/prompts/worker-gate.md  tools/feature-list/specs.json             0
+base tools/loop/prompts/worker-gate.md  tools/feature-list/areas.json             0
+base tools/loop/prompts/worker-gate.md  openspec/changes/                         1
+base tools/loop/prompts/worker-gate.md  specs/                                    1
+base tools/loop/prompts/worker-gate.md  userVisible                               0
+base tools/loop/prompts/worker-gate.md  not this step                             0
+base tools/loop/prompts/gate-own.md  tools/feature-list/specs.json             0
+base tools/loop/prompts/gate-own.md  tools/feature-list/areas.json             0
+base tools/loop/prompts/gate-own.md  openspec/changes/                         0
+base tools/loop/prompts/gate-own.md  specs/                                    0
+base tools/loop/prompts/gate-own.md  userVisible                               0
+base tools/loop/prompts/gate-own.md  not this step                             0
+# a zero is the red the cases assert (issue #914)

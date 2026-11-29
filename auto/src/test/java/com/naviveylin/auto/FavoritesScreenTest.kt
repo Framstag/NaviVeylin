@@ -24,11 +24,14 @@ import io.mockk.mockkStatic
 import io.mockk.Runs
 import io.mockk.verify
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
@@ -295,6 +298,92 @@ class FavoritesScreenTest {
         assertTrue(
             "an uninitialised store must not be reported as empty, got $titles",
             !titles.contains(carContext.getString(R.string.no_favorites_saved))
+        )
+    }
+
+    // --- The wait's bound and its exit (spec auto-favorites — A wait that publishes nothing is
+    // bounded and offers its own exit; issue #994; guidelines/UICar.md §3c) ---
+
+    /**
+     * A virtual advance past any bound the screen could arm. The bound is a `delay` on the screen's own
+     * scope, so the test scheduler owns it; a minute is past every value a car wait notice may carry, and
+     * the assertions name the row rather than the number, so a later bound under a minute still trips.
+     */
+    private val pastTheWaitBound = 60_000L
+
+    /** The titles of the header's end actions, in the order the host renders them. */
+    private fun endHeaderActionTitles(template: ListTemplate): List<String> =
+        template.header?.endHeaderActions?.map { it.title.toString() } ?: emptyList()
+
+    /**
+     * The store the bound is asserted against: readiness false, so the period resolves it, and an
+     * initialisation that never returns, so that resolution publishes nothing at all (issue #994).
+     */
+    private fun aStoreThatNeverPublishes() {
+        favoritesProvider.ready.value = false
+        favoritesProvider.blockInit = true
+    }
+
+    @Test
+    fun aWaitWithNoPublicationIsBoundedByTheUnavailableRow() = runTest(mainDispatcherRule.dispatcher) {
+        aStoreThatNeverPublishes()
+        val screen = newScreen()
+        // `runCurrent` and not `advanceUntilIdle`: the latter spends the bound this case is about.
+        runCurrent()
+
+        // Below the bound the loading row is the honest template: a slow store is not reported as gone.
+        assertEquals(listOf("Loading..."), singleTitles(screen.onGetTemplate()))
+
+        advanceTimeBy(pastTheWaitBound + 1)
+        runCurrent()
+
+        val template = screen.onGetTemplate()
+        assertEquals(
+            "a wait that published nothing must not outlive the loading row",
+            listOf(carContext.getString(R.string.favorites_unavailable)),
+            singleTitles(template)
+        )
+        assertEquals(
+            "the wait's exit is one titled header action beside the back action",
+            listOf(carContext.getString(R.string.refresh)),
+            endHeaderActionTitles(template)
+        )
+    }
+
+    @Test
+    fun theWaitsExitRestartsTheObservationInsideAFreshBound() = runTest(mainDispatcherRule.dispatcher) {
+        aStoreThatNeverPublishes()
+        val screen = newScreen()
+        advanceTimeBy(pastTheWaitBound + 1)
+        runCurrent()
+        assertEquals(
+            "the exit is only offered once the bound is spent",
+            listOf(carContext.getString(R.string.favorites_unavailable)),
+            singleTitles(screen.onGetTemplate())
+        )
+        val attemptsBeforeTheExit = favoritesProvider.initAttempts
+
+        // The host's action is not clickable from a test; the seam its listener calls is the same call.
+        screen.restartTheFavoritesObservation()
+        runCurrent()
+
+        assertEquals(
+            "the exit re-observes the store, so a second initialisation is attempted",
+            attemptsBeforeTheExit + 1,
+            favoritesProvider.initAttempts
+        )
+        assertEquals(
+            "the restarted period is a fresh wait, so its bound starts unspent",
+            listOf("Loading..."),
+            singleTitles(screen.onGetTemplate())
+        )
+
+        advanceTimeBy(pastTheWaitBound + 1)
+        runCurrent()
+        assertEquals(
+            "and the fresh bound is spent the same way, so the exit is not a one-off",
+            listOf(carContext.getString(R.string.favorites_unavailable)),
+            singleTitles(screen.onGetTemplate())
         )
     }
 
@@ -964,12 +1053,26 @@ class FavoritesScreenTest {
          */
         var failAccessors = false
 
+        /** How many times the store's initialisation was attempted (issue #994 — the exit re-observes). */
+        var initAttempts = 0
+            private set
+
+        /**
+         * When true the store's initialisation never returns, so the started period's resolution never
+         * reaches a publication — the wait the screen's bound must end (issue #994).
+         */
+        var blockInit = false
+
         override fun storeReady(): StateFlow<Boolean> {
             if (failAccessors) throw IllegalStateException("provider unavailable")
             return ready
         }
 
-        override suspend fun init(filePath: String) = true
+        override suspend fun init(filePath: String): Boolean {
+            initAttempts += 1
+            if (blockInit) awaitCancellation()
+            return true
+        }
         override suspend fun addFavorite(name: String, lat: Double, lon: Double) = true
         override suspend fun removeFavorite(lat: Double, lon: Double) = true
     }

@@ -7070,3 +7070,96 @@ no change, and a change carrying no route line, SHALL be outside the counted set
   resolves
 - **THEN** both the check's arm and the report's case fail, naming the two readers of the one function
 - **Case**: `check#aRouteSectionResolvesAgainstItsDocument`
+
+### Requirement: A difference left in the caller's tree is kept as a patch
+
+When a phase of the run whose report file is a plain name ends, the run SHALL write what that phase left in the
+caller's own tree to `<item_dir>/outside-write/<phase>.patch`, and SHALL name that file in the note it records for
+the phase, so the tree has a record of what a round left in it without a second reading of a tree nobody vouched
+for. The patch SHALL carry the tracked difference against `HEAD`, every path `git ls-files --others
+--exclude-standard` names, and every path `git ls-files --others --ignored --exclude-standard` names under the
+directory the profile names as the project's change records — which is the shape the kept worktree's own patch is
+written in, taken of the caller's tree — and a path above the recorded size bound SHALL be named in the patch
+rather than copied into it. Every other ignored path SHALL be named in the patch's own header at that same bound,
+so a reader is told a path was there even where its contents are not carried. The patch SHALL be written whether
+or not the comparison around the child reported a difference, because a write under an ignored path is exactly the
+write that comparison cannot see; the file SHALL be written under the item's directory, which the run ignores in
+the tree it records, so writing it SHALL NOT change that tree's status. The patch restores nothing, grades
+nothing and decides nothing: an entry whose path no child of the run could have written is still not a write, the
+comparison still leaves it out per `LOOP_WRITE_IGNORE`, and carrying a path is a record beside the phase and never
+a replacement for it.
+
+#### Scenario: A child's difference in the caller's tree is written down
+
+- **WHEN** the project's own tree differs from its reading before a child when that child ends, and the run records the
+  line naming the paths that changed
+- **THEN** the difference is also written to `<item_dir>/outside-write/<phase>.patch`, the patch carries the tracked
+  difference and each untracked path the tree's status names, `git apply --check` accepts it on the clean tree it was
+  taken against, and the note the run records for the phase names that file
+- **Case**: `run#childWriteOutsideTheWorktreeIsNoted`
+
+#### Scenario: An ignored write under the change records is carried, not decided
+
+- **WHEN** a child writes a path under the project's gitignored change records and the status reading taken around it
+  reports no difference at all
+- **THEN** the patch the phase keeps carries `+++ b/openspec/changes/<change>/<path>` while no line of the item records an outside write,
+  so the work is kept beside the phase and the run's verdict about the item is what it would have been without it
+- **Case**: `run#childWriteOutsideTheWorktreeIsNoted`
+
+### Requirement: The gate child names the capability its own change introduces
+
+The child that completes a change before the gate SHALL name in `tools/feature-list/specs.json` every capability id
+that change's own `openspec/changes/<change>/specs/` delta introduces and the file does not name, taking the `area`
+from `tools/feature-list/areas.json` and `userVisible` and `surfaces` from the requirement the delta writes, and
+SHALL do it in the completion that stands before the gate, so the gate's one run measures a tree in which the line
+the change owes is present.
+
+#### Scenario: The gate child's completion carries the classification line the change owes
+
+- **WHEN** each skeleton the gate child can be started from — the deferred shape's and the one-child shape's — is
+  read, before it completes a change and runs the gate
+- **THEN** each names the classification file `tools/feature-list/specs.json`, the area catalogue
+  `tools/feature-list/areas.json`, the change's own delta directory under `openspec/changes/<change>/specs/` and the
+  `userVisible` field the row carries
+- **Case**: `prompt#theGateChildClassifiesItsOwnDelta`
+
+### Requirement: The classification arm is bounded to the change's own delta
+
+That arm SHALL be bounded to the ids the change's own delta introduces: an id the change's delta does not introduce,
+a second failing check, or an area the catalogue does not hold SHALL be the gate's red and the item's `blocked`
+verdict, never an edit. The tail child SHALL NOT be handed the write, because its own rule is that it writes no path
+outside the change's `evidence/` directory.
+
+#### Scenario: A red outside the change's own ids is the item's blocked verdict, and not the tail's write
+
+- **WHEN** the same skeleton is read for the bound the arm carries, beside the tail child's own skeleton
+- **THEN** it states that an id this change does not introduce is not its step, keeps `blocked` as the verdict such a
+  red blocks on, and the tail's skeleton names no write of `tools/feature-list/specs.json` and keeps its rule that
+  the tail writes no path outside the change's `evidence/` directory
+- **Case**: `prompt#theClassificationArmIsBoundedToTheDelta`
+
+### Requirement: The profile's set of cases files is what the suite reads
+
+The self-test SHALL read the cases files the profile names, and not one path it hard-wires. `LOOP_CASE_FILES` SHALL
+hold the cases files repository-relative and space-separated, and the one value the suite has today SHALL be the
+default an empty key reads, so a project that never sets it reads as it did. Each named file SHALL be sourced in the
+order the value names it, with that file's own `loop_shell_cases` read immediately after its own source, and the rows
+the files declare together SHALL be the suite's selection list.
+
+The two readers the suite runs before it executes a case SHALL be handed the whole set. The row/body/arm comparison
+SHALL compare one set of rows against the bodies and the arms every named file carries, so a row a second file declares
+with a body of its own is neither a row without a body nor an arm without a row; a file that carries an arm table of
+its own SHALL be part of that comparison as it already is. The declaration map SHALL be read from each named file, so
+a case declared in the second file answers with the files its own body declares rather than `<undeclared>`, and a
+`--files` selection over it names it. Where the set holds the one file the suite has today, `--list` and
+`--case-files` SHALL print byte for byte what they printed before.
+
+#### Scenario: A profile naming two cases files is accepted and both files' cases are visible
+
+- **WHEN** a profile sets `LOOP_CASE_FILES` to two files, the first holding the one arm table and a row of its own and
+  the second holding a row and a body of its own and no arm, and the suite is run with `--list` and with
+  `--case-files`
+- **THEN** both runs exit `0`, `--list` prints the row of each file, `--case-files` prints the second file's case
+  against the file its body declares, no case reads back `<undeclared>`, and no row, body or arm is reported missing;
+  a profile naming only the first file and a profile naming nothing print the same output byte for byte
+- **Case**: `driver#aSecondCasesFileIsVisibleToBothStartUpReaders`

@@ -164,6 +164,10 @@ MUTATIONS=(
   # stops as it did until this change), 271.2 writes no record and the run stops over it instead of discarding.
   '271.1@-@tools/loop/leftovers.sh@run#aRecordedItemsLeftoversAreKeptAndTheStartGoesOn@the item this run recorded read out of its own state, so that item leftovers stop the run again — the 262 minutes of 2026-11-10T08:19:24Z@s|^  \[ "\$(jq -r --argjson i .*$|  [ 1 -eq 2 ]|'
   '271.2@-@tools/loop/leftovers.sh@run#aRecordedItemsLeftoversAreKeptAndTheStartGoesOn@the patch written before the work is discarded, so a tree is cleaned of work nothing records (issue #308)@s|^  keep_leftovers "\$1"$|  : # the mutation writes no record|'
+  # 1099.1 is the walk the caller's-tree patch owes its own ignored records (issue #1099): with the directory emptied the
+  # patch carries the untracked paths and nothing under `openspec/changes`, and the case fails on that arm alone — the
+  # line, the note and the patch's other arms are 12.3's and 12.4's.
+  '1099.1@-@tools/loop/leftovers.sh@run#childWriteOutsideTheWorktreeIsNoted@the record directory the caller.s-tree patch walks, so an ignored write under it is carried (issue #1099)@s|^  record_dir="\${LOOP_UNTRACKED_RECORD_DIR:-}"$|  record_dir=""|'
   # 13.11 is the reason a retry answered with, which is not the dirt it was retried over (issue #664, round 2): the
   # retry's line was printed and dropped, so a start refused for its branch was recorded as "the worktree is not
   # clean" with an empty list of files, on a tree the run had just cleaned itself.
@@ -445,7 +449,7 @@ MUTATIONS=(
   # 48.1 puts the compile back above the case list, which is where it was before a `--case` run of a shell-only case
   # paid for it (issue #261). It is the one call site a selection cannot skip: the driver reaches it before it knows
   # which cases it runs, so the poisoned `javac` the case installs is invoked whatever the selection is.
-  '48.1@-@tools/loop/tests/loop-selftest.sh@driver#aCaseThatAsksForNoCoreCompilesNothing@the compile at the first case that asks for it, not above the case list (issue #261)@s|^source "$root/tools/loop/tests/loop-cases.sh"$|core_ensure\nsource "$root/tools/loop/tests/loop-cases.sh"|'
+  '48.1@-@tools/loop/tests/loop-selftest.sh@driver#aCaseThatAsksForNoCoreCompilesNothing@the compile at the first case that asks for it, not above the case list (issue #261)@s|^  source "$root/$case_rel"$|core_ensure\n  source "$root/$case_rel"|'
   # 48.2 is the other half of 48.1: the marker is what makes the compile *once per suite* rather than once per
   # asking case. Without it a suite of two asking cases is still green — each case compiles again and is handed a
   # class path — so the invariant is invisible to an assertion and only a count catches it: the case installs a
@@ -514,6 +518,7 @@ MUTATIONS=(
   '53.8@-@tools/loop/tests/loop-selftest.sh@driver#aFileSetThatNamesNoCaseIsRefused@a file set that names no case refused rather than read as an empty suite (issue #276)@s|^if \[ "\$only_files" != " " \] && \[ "\$(count_files_matching)" -eq 0 \]; then$|if false; then|'
   '53.9@-@tools/loop/tests/loop-selftest.sh@driver#aCoreFileOwesEveryCase@a core file owing the whole set whatever the cases declare (issue #276)@s|^  core_files=\$(loop_case_core_files)$|  core_files=""|'
   '53.10@-@tools/loop/tests/loop-cases.sh@driver#everyCaseDeclaresTheFilesItCanReach@a declaration narrower than the case that carries it (issue #276)@s|^  # files: tools/loop/gate.sh tools/pi-child-events.sh tools/tooling.json$|  # files: tools/pi-child-events.sh tools/tooling.json|'
+  '1122.1@-@tools/loop/tests/loop-selftest.sh@driver#aSecondCasesFileIsVisibleToBothStartUpReaders@the comparison handed the whole set the profile names rather than the one path it hard-coded (issue #1122)@s|^case_scan_files=("${case_paths\[@\]}")$|case_scan_files=("$root/tools/loop/tests/loop-cases.sh")|'
   '53.11@-@tools/loop/tests/loop-selftest.sh@clean#suiteThatEndsNormallyEndsTheProcessItsCaseLeft@the sweep of the suite own scratch root on the way out, so a process a case left behind does not outlive it (issue #233)@s|^  loop_end_pids_under "\$tmp"$|  : # the mutation leaves the process behind|'
   # A delta no case declares (issue #779). The driver answered that file set with one outcome only — the refusal — and a
   # CI step handed a real delta needs the second: with `--allow-empty` the empty intersection is a statement naming the

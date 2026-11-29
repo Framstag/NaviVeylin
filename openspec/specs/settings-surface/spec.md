@@ -14,20 +14,20 @@ The quick sheet SHALL contain auto-zoom and orientation in FREE_DRIVE and NAVIGA
 - **WHEN** the map state is FREE_DRIVE or NAVIGATION and the quick sheet is open
 - **THEN** the sheet shows the auto-zoom switch and the orientation choice
 - **AND** its last row opens the settings surface
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `LocationOptionsSheetTest#theSheetHoldsOnlyAutoZoomOrientationAndTheEntryRow`
 
 #### Scenario: Browse shows orientation only
 
 - **WHEN** the map state is BROWSE and the quick sheet is open
 - **THEN** the sheet shows the orientation choice and the entry row to the settings surface
 - **AND** it shows no auto-zoom switch
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `LocationOptionsSheetTest#browseShowsOrientationOnly`
 
 #### Scenario: No other setting leaks into the sheet
 
 - **WHEN** the quick sheet is enumerated for controls
 - **THEN** every control it holds is either auto-zoom, orientation or the entry row
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `LocationOptionsSheetTest#nothingElseLeaksIntoTheSheet`
 
 ### Requirement: The settings surface is a full-height overlay inside the map screen
 

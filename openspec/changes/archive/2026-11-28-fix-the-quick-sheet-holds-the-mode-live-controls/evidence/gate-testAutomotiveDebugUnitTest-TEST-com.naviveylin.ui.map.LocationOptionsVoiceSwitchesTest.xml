@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.ui.map.LocationOptionsVoiceSwitchesTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-11-28T20:48:51.778Z" hostname="dingens" time="0.093">
+  <properties/>
+  <testcase name="oneSwitchLeavesTheOtherAlone" classname="com.naviveylin.ui.map.LocationOptionsVoiceSwitchesTest" time="0.043"/>
+  <testcase name="bothSwitchesAreShownAndPersisted" classname="com.naviveylin.ui.map.LocationOptionsVoiceSwitchesTest" time="0.047"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

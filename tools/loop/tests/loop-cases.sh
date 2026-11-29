@@ -176,6 +176,8 @@ LOOP_SHELL_CASES=(
   'prompt#thePhasePromptsCarryTheirOwnRoute'
   'prompt#thePhasePromptNamesWhatItsShellRefuses'
   'prompt#theGatePromptNamesTheWallAndTheWayThrough'
+  'prompt#theGateChildClassifiesItsOwnDelta'
+  'prompt#theClassificationArmIsBoundedToTheDelta'
   'prompt#aValueArrivesAsTheTextItWasHanded'
   'run#preflightRefusalStopsBeforeAnyWork'
   'run#aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen'
@@ -602,6 +604,7 @@ LOOP_SHELL_CASES=(
   'run#aFactPrintedOnceIsRecordedOnce'
   'run#aConvertedSiteRendersFromItsRecord'
   'run#aFreeTextReasonSurvivesTheRoundTrip'
+  'driver#aSecondCasesFileIsVisibleToBothStartUpReaders'
 )
 
 loop_shell_cases() {
@@ -1046,6 +1049,8 @@ loop_run_shell_case() {
     'prompt#thePhasePromptsCarryTheirOwnRoute') fn=case_prompt_thePhasePromptsCarryTheirOwnRoute ;;
     'prompt#thePhasePromptNamesWhatItsShellRefuses') fn=case_prompt_thePhasePromptNamesWhatItsShellRefuses ;;
     'prompt#theGatePromptNamesTheWallAndTheWayThrough') fn=case_prompt_theGatePromptNamesTheWallAndTheWayThrough ;;
+    'prompt#theGateChildClassifiesItsOwnDelta') fn=case_prompt_theGateChildClassifiesItsOwnDelta ;;
+    'prompt#theClassificationArmIsBoundedToTheDelta') fn=case_prompt_theClassificationArmIsBoundedToTheDelta ;;
     'prompt#aValueArrivesAsTheTextItWasHanded') fn=case_prompt_aValueArrivesAsTheTextItWasHanded ;;
     'run#preflightRefusalStopsBeforeAnyWork') fn=case_run_preflightRefusalStopsBeforeAnyWork ;;
     'run#aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen') fn=case_run_aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen ;;
@@ -1359,6 +1364,7 @@ loop_run_shell_case() {
     'driver#everyCaseDeclaresTheFilesItCanReach') fn=case_driver_everyCaseDeclaresTheFilesItCanReach ;;
     'driver#aCaseWithNoSelectionRowIsRefused') fn=case_driver_aCaseWithNoSelectionRowIsRefused ;;
     'driver#anArmTableInASecondFileIsCompared') fn=case_driver_anArmTableInASecondFileIsCompared ;;
+    'driver#aSecondCasesFileIsVisibleToBothStartUpReaders') fn=case_driver_aSecondCasesFileIsVisibleToBothStartUpReaders ;;
     'driver#everyEngineScriptIsInTheTable') fn=case_driver_everyEngineScriptIsInTheTable ;;
     'driver#noEngineFileExceedsItsBound') fn=case_driver_noEngineFileExceedsItsBound ;;
     'driver#aFileWithoutABoundIsRefused') fn=case_driver_aFileWithoutABoundIsRefused ;;
@@ -5745,6 +5751,54 @@ case_prompt_theGatePromptNamesTheWallAndTheWayThrough() {
     assert_contains "$text" 'tail -n' "…through the range read its own shell allows"
     assert_contains "$text" 'LOOP-GATE-REFUSED' "…naming the refusal a second gate meets instead of a restart"
   done
+  return 0
+}
+
+# The classification line is due while a change is open and red at the gate when it is missing: the check reads an
+# open change's delta specs as well as the shipped set (`tools/gen-feature-list.sh`, the `delta_origins` block), so a
+# change that introduces a capability owes the row before it archives. #898's gate went red on exactly that line —
+# `every shipped spec id must be named by tools/feature-list/specs.json … was:<[settings-surface,
+# settings-taxonomy]>`, two capability specs the change itself had added — and no phase was told to write it. The
+# tail may not repair (issue #914), so the line belongs to the gate child, the last child that writes the tree before
+# the gate, whose completion named no classification at all.
+case_prompt_theGateChildClassifiesItsOwnDelta() {
+  # files: tools/loop/prompts/ tools/feature-list/
+  local text f
+  # Both shapes hand the completion to the same child: `worker-gate.md` where a fresh child runs the gate and
+  # `gate-own.md` where the change child does, so a line only one of them owes is a line one shape never writes.
+  for f in "$LOOP_ENGINE/prompts/worker-gate.md" "$LOOP_ENGINE/prompts/gate-own.md"; do
+    text=$(cat "$f")
+    assert_contains "$text" 'tools/feature-list/specs.json' \
+      "the gate child is told the classification line its change owes (issue #914, $f)"
+    assert_contains "$text" 'tools/feature-list/areas.json' \
+      "…and the area catalogue the row's area is chosen from ($f)"
+    assert_contains "$text" 'openspec/changes/' \
+      "…and the change root its ids are read under ($f)"
+    assert_contains "$text" '/specs/' \
+      "…and the delta directory inside it, read before the archive moves it ($f)"
+    assert_contains "$text" 'userVisible' \
+      "…and the field the row's catalogue tag is read from the requirement the delta writes ($f)"
+  done
+  return 0
+}
+
+# The arm is bounded, and the bound is what keeps a repair from becoming a re-plan: an id the change does not
+# introduce, a second failing check or an area the catalogue does not hold stays the gate's red and the item's
+# `blocked` verdict. The tail keeps its refusal to write — its brief repairs nothing, and the tree the gate measured
+# and the tree a round reads have to be one (issue #837) — so the write is the gate child's and no case hands it to
+# the child that stands after the gate.
+case_prompt_theClassificationArmIsBoundedToTheDelta() {
+  # files: tools/loop/prompts/ tools/feature-list/
+  local gate tail
+  gate=$(cat "$LOOP_ENGINE/prompts/worker-gate.md")
+  tail=$(cat "$LOOP_ENGINE/prompts/worker-tail.md")
+  assert_contains "$gate" 'not this step' \
+    "the arm states that an id this change does not introduce is not its step (issue #914)"
+  assert_contains "$gate" 'blocked' "…and that such a red stays the item's blocked verdict"
+  assert_not_contains "$tail" 'tools/feature-list/specs.json' \
+    "the tail's skeleton names no write of the classification file"
+  assert_contains "$tail" "no path outside the change" \
+    "…and keeps its rule that the tail writes no path outside the change's evidence directory"
   return 0
 }
 
@@ -10878,9 +10932,15 @@ case_run_aStopWhoseChildWroteNothingGetsNoClause() {
 
 case_run_childWriteOutsideTheWorktreeIsNoted() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
-  local d p out note
+  local d p out note kept
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  # The change records are gitignored, so the status reading every difference is taken from cannot show a write there
+  # (issue #1099). The fixture ignores them the way the project does, so the round below can write one and the reading
+  # still reports nothing.
+  printf 'openspec/changes/*/\n!openspec/changes/archive/\n' >> "$p/.gitignore"
+  git -C "$p" commit -qam 'fixture: the change records are gitignored' >/dev/null 2>&1 ||
+    fail "could not commit the fixture's .gitignore"
   # The measured shape: another process wrote the project's own tree while a child ran, and took it back again
   # before the item landed. The run records the difference twice — the worker's write and the reviewer's
   # removal — and the item keeps the outcome its work earned, because a difference is not a verdict about the
@@ -10889,9 +10949,11 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   # second child's own write would go unrecorded.
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' \
     'case "$1" in
-       worker-prompt.md) printf "stray\n" >> "$LOOP_CHILD_ROOT/demo-owned.txt" ;;
+       worker-prompt.md) printf "stray\n" >> "$LOOP_CHILD_ROOT/demo-owned.txt"
+                         mkdir -p "$LOOP_CHILD_ROOT/openspec/changes/demo"
+                         printf "the change\n" > "$LOOP_CHILD_ROOT/openspec/changes/demo/x.md" ;;
        worker-tail*) printf "tail\n" >> "$LOOP_CHILD_ROOT/demo-tail.txt" ;;
-       reviewer*) rm -f "$LOOP_CHILD_ROOT/demo-owned.txt" "$LOOP_CHILD_ROOT/demo-tail.txt" ;;
+       reviewer*) rm -f "$LOOP_CHILD_ROOT/demo-owned.txt" "$LOOP_CHILD_ROOT/demo-tail.txt"; rm -rf "$LOOP_CHILD_ROOT/openspec/changes/demo" ;;
      esac'
   out=$(run_loop "$p" --items 1 --minutes 90 --review on 2>&1) || fail "the run itself failed"
   assert_eq "done" "$(jq -r '.items[0].result' "$(state_file "$p")")" \
@@ -10912,6 +10974,25 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   assert_contains "$out" "loop: note ·" "the difference is on the transcript a person tails, not only in the state"
   assert_contains "$(cat "$(find "$p/.pi/issue-loop/items" -name 'worker-report.md' | head -1)")" "LOOP-OUTSIDE-WRITE:" \
     "the child's own transcript carries it as a machine-readable line, not only the run's note"
+  # …and the difference itself is kept, not only counted (issue #1092). A person facing a round that wrote the
+  # project's own tree had the reading, the path and no diff: the four measured instances each cost the same repair,
+  # re-derived by hand. The patch is `git apply`-able because the run's pre-flight refuses a dirty project tree.
+  kept=$(find "$p/.pi/issue-loop/items" -path '*/outside-write/worker-prompt.patch' | head -1)
+  [ -n "$kept" ] || fail "the difference a round leaves in the caller's own tree is kept as a patch of it"
+  assert_contains "$(cat "$kept")" "+++ b/demo-owned.txt" "and the patch carries the path the round wrote"
+  git -C "$p" apply --check "$kept" || fail "the kept patch applies to the tree the run started on"
+  # …and the record directory is walked too (issue #1099): an ignored write is exactly the work a person cannot
+  # re-derive from the tree, and the comparison's own reading never names it, so the patch has to carry it.
+  assert_contains "$(cat "$kept")" "+++ b/openspec/changes/demo/x.md" \
+    "the patch carries a write under the ignored change records, which no status reading could name"
+  assert_not_contains "$note" "openspec/changes/demo" \
+    "while the comparison records nothing for it, so carrying it decides nothing"
+  assert_contains "$(cat "$(find "$p/.pi/issue-loop/items" -name 'worker-report.md' | head -1)")" "the difference is kept in" \
+    "and the note the item carries names the file, so the reading leads to what it recorded"
+  assert_contains "$out" "the difference is kept in" \
+    "and the note the run records names the file too, not only the line the report carries"
+  assert_eq "2" "$(find "$p/.pi/issue-loop/items" -path '*/outside-write/*.patch' | wc -l | tr -d ' ')" \
+    "one patch per difference that left something to keep, and none for the round that took it back"
   assert_eq "1" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "and the item is closed"
 }
 
@@ -20237,6 +20318,82 @@ ARMS
   return 0
 }
 
+
+# ── the cases files the profile names (issue #1122) ─────────────────────────────────────────────────────────────
+# The two readers the suite runs before it executes a case — the row/body/arm comparison (issue #929) and the
+# `# files:` declaration map — took one hard-wired path, and the profile named no set at all, so a second cases file
+# was invisible to both before any body moved: its cases read back as `undeclared`, `--list` never printed them and a
+# `--files` selection over them named nothing. The fixture below is the shape the group move (#1103) needs. The first
+# file keeps the one arm table and the row it owns; the second holds a row and a body of its own and no arm, because a
+# body is reached by name whichever file defines it.
+case_driver_aSecondCasesFileIsVisibleToBothStartUpReaders() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested conf out status
+  d=$(scratch)
+  mkdir -p "$d/tmp" || fail "could not create the nested suite's directory"
+  nested=$(nested_tree "$d")
+  mkdir -p "$nested/tools/loop/tests/cases" || fail "could not create the second cases file's directory"
+  cat > "$nested/tools/loop/tests/loop-cases.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#one')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  local fn
+  case "$1" in
+    'stub#one') fn=case_stub_one ;;
+    'stub#two') fn=case_stub_two ;;
+  esac
+  "$fn"
+}
+case_stub_one() {
+  # files: tools/loop/gate.sh
+  :
+}
+CASES
+  cat > "$nested/tools/loop/tests/cases/second.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#two')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+case_stub_two() {
+  # files: tools/loop/run.sh
+  :
+}
+CASES
+  conf="$d/loop.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" "$LOOP_CONF" > "$conf" \
+    || fail "could not write the loop configuration"
+  printf '%s\n' 'LOOP_CASE_FILES="tools/loop/tests/loop-cases.sh tools/loop/tests/cases/second.sh"' >> "$conf"
+
+  # The row the second file declares is a row of the suite: `--list` prints it, which it cannot if only the first file
+  # was sourced, and the comparison accepts the union because both rows have a body in the file that declares them.
+  out=$(LOOP_CONF="$conf" bash "$nested/tools/loop/tests/loop-selftest.sh" --list 2>&1); status=$?
+  assert_eq "0" "$status" "a profile naming two cases files is accepted: $out"
+  assert_contains "$out" 'stub#one' "and the first file's case is listed: $out"
+  assert_contains "$out" 'stub#two' "and the case only the second file declares is listed too: $out"
+  assert_not_contains "$out" 'no row in LOOP_SHELL_CASES' "the two files' rows and bodies compare as one set: $out"
+
+  # The declaration map is handed the same set: the second file's case answers with the files its own body declares,
+  # where a reader over one path leaves it `<undeclared>` and a `--files` selection over it names nothing.
+  out=$(LOOP_CONF="$conf" bash "$nested/tools/loop/tests/loop-selftest.sh" --case-files 2>&1); status=$?
+  assert_eq "0" "$status" "the declaration map is read over both files: $out"
+  assert_contains "$out" "$(printf 'stub#two\ttools/loop/run.sh')" \
+    "and the second file's case declares the file its body names: $out"
+  assert_not_contains "$out" '<undeclared>' "with no case left undeclared: $out"
+
+  # One file is the set the suite has today, so a profile that names it and a profile that names nothing must read the
+  # same: the default is that file, byte for byte, in both start-up readers.
+  one="$d/one.conf"; bare="$d/bare.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" "$LOOP_CONF" > "$one" \
+    || fail "could not write the one-file configuration"
+  printf '%s\n' 'LOOP_CASE_FILES="tools/loop/tests/loop-cases.sh"' >> "$one"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" "$LOOP_CONF" > "$bare" \
+    || fail "could not write the default configuration"
+  same_list=$(diff <(LOOP_CONF="$one" bash "$nested/tools/loop/tests/loop-selftest.sh" --list 2>&1) \
+    <(LOOP_CONF="$bare" bash "$nested/tools/loop/tests/loop-selftest.sh" --list 2>&1))
+  assert_eq '' "$same_list" "the default set is the one file the suite has today, byte for byte: $same_list"
+  same_decl=$(diff <(LOOP_CONF="$one" bash "$nested/tools/loop/tests/loop-selftest.sh" --case-files 2>&1) \
+    <(LOOP_CONF="$bare" bash "$nested/tools/loop/tests/loop-selftest.sh" --case-files 2>&1))
+  assert_eq '' "$same_decl" "in the declaration map too: $same_decl"
+  return 0
+}
 
 # ------------------------------------- cases: the engine's size bound, its order and the names it shares
 #

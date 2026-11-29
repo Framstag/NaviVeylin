@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.ui.map.LocationOptionsSheetTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-11-28T20:38:11.852Z" hostname="dingens" time="20.427">
+  <properties/>
+  <testcase name="theSheetHoldsOnlyAutoZoomOrientationAndTheEntryRow" classname="com.naviveylin.ui.map.LocationOptionsSheetTest" time="18.256"/>
+  <testcase name="browseShowsOrientationOnly" classname="com.naviveylin.ui.map.LocationOptionsSheetTest" time="0.666"/>
+  <testcase name="nothingElseLeaksIntoTheSheet" classname="com.naviveylin.ui.map.LocationOptionsSheetTest" time="0.497"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -56,11 +56,11 @@ case_figure() { # <milliseconds> → e.g. 1.03
 # owed before a change that owns `tools/loop/**` is archived: a case reaches behaviour through the scripts they
 # call, and only a hand-run of the whole set covers that.
 #
-# The cases file is the one path whose own hunks are read instead of its name (issue #917). It is a core file, so a
-# delta that added two cases owed the whole set — 853 s (#890) and 883 s (#861) of a gate whose other legs are
-# seconds. A hunk inside one `case_<group>_<name>() {` … `^}` span now owes that case, and a hunk no case body holds
-# (a shared helper, the top level) still owes the whole set; the mapping reads the base's own text and the working
-# tree's, so the narrowing is the delta's, not a token the change declares.
+# A cases file is read by its own hunks and not by its name (issue #917), and that holds for every file the profile's
+# set names (issue #1123): it is a core file, so a delta that added two cases owed the whole set — 853 s (#890) and
+# 883 s (#861) of a gate whose other legs are seconds. A hunk inside one `case_<group>_<name>() {` … `^}` span owes
+# that case, and a hunk no case body holds (a shared helper, the top level) still owes the whole set; the mapping
+# reads the base's own text and the working tree's, so the narrowing is the delta's, not a token the change declares.
 list_only=0
 only_case=""
 only_group=""
@@ -502,9 +502,11 @@ export PATH="$LOOP_FIXTURES:$LOOP_ISSUE_FIXTURES:$PATH"
 # it, so a second cases file the group move (#1103) adds is a row of the suite the moment it is sourced, and never a
 # second declaration of the set. The default is the one file the suite has today.
 case_paths=()
+case_rels=()
 shell_cases=""
 for case_rel in ${LOOP_CASE_FILES:-tools/loop/tests/loop-cases.sh}; do
   case_paths+=("$root/$case_rel")
+  case_rels+=("$case_rel")
   # shellcheck source=tools/loop/tests/loop-cases.sh
   source "$root/$case_rel"
   rows=$(loop_shell_cases) || exit 1
@@ -649,16 +651,18 @@ if [ -n "$from_git" ]; then
 fi
 
 # ── the case file's own hunks name the cases they sit in (issue #917) ───────────────────────────────────────
-# The cases file is a core file, so a delta that touched it owed the whole set: a change that added two cases and
+# A cases file is a core file, so a delta that touched it owed the whole set: a change that added two cases and
 # rewrote nothing paid `--from-git` over every case the suite holds — 853 s (#890) and 883 s (#861) of a gate whose
 # other legs are seconds, and the run's own suite asked 445 questions where the delta declared ten. The declaration
 # is fine enough for a hunk: one inside a `case_<group>_<name>() {` … `^}` span belongs to that case and owes that
 # case, while one anywhere else — a shared helper, the top level — owes the whole set, because nothing says which
-# cases reach that line. The mapping reads the base's own text and the working tree's, never a token the change
-# declares: a gate that trusts the change's declaration is a gate the change can narrow (issue #917, rejected
-# option B). A delta that names no declared case this way — a case body deleted, a hunk no span holds — keeps the
-# leg whole, which is the answer before this narrowing and the cheap side to be wrong on.
-case_file=tools/loop/tests/loop-cases.sh
+# cases reach that line. The spans and the hunks are read once per path the delta names, for every cases file the
+# profile's set holds, so a body a split puts in a second file keeps naming the case it sits in (issue #1123)
+# instead of leaving that file to owe the whole set. The mapping reads the base's own text and the working tree's,
+# never a token the change declares: a gate that trusts the change's declaration is a gate the change can narrow
+# (issue #917, rejected option B). A delta that names no declared case this way — a case body deleted, a hunk no span
+# holds — keeps the leg whole, which is the answer before this narrowing and the cheap side to be wrong on.
+narrow_files=""
 from_git_narrowed=0
 narrow_cases=""
 case_spans() { # < a cases file → "<first line>\t<last line>\t<group#name>" per case-body span
@@ -673,37 +677,60 @@ case_spans() { # < a cases file → "<first line>\t<last line>\t<group#name>" pe
     END { if (in_case) printf "%s\t%s\t%s\n", start, NR, name }
   '
 }
-if [ -n "$from_git" ] && case " $only_files " in *" $case_file "*) true ;; *) false ;; esac; then
+# The paths whose own hunks are read instead of their names: every cases file the delta carries, taken from the set
+# the profile names. One file is the tree the suite has today; a delta with one hunk in each of two cases files is
+# two files here, and its leg is the union of the cases the two files' hunks name (issue #1123).
+narrow_files=""
+for _case_rel in ${case_rels[@]+"${case_rels[@]}"}; do
+  case " $only_files " in *" $_case_rel "*) narrow_files="$narrow_files$_case_rel " ;; esac
+done
+narrow_files="${narrow_files% }"
+if [ -n "$from_git" ] && [ -n "$narrow_files" ]; then
   # A hunk carries both sides: its new lines live in the working tree and its deleted ones only in the base, so a
   # hunk with no new line is placed in the base's spans and its names are then looked up in the declared set.
-  hunks=$(git -C "$root" diff -U0 "$from_git" -- "$case_file" 2>/dev/null | awk '
-    /^@@ / {
-      o = substr($2, 2); n = substr($3, 2)
-      oc = (index(o, ",") ? substr(o, index(o, ",") + 1) : 1); sub(/,.*/, "", o)
-      nc = (index(n, ",") ? substr(n, index(n, ",") + 1) : 1); sub(/,.*/, "", n)
-      printf "%s\t%s\t%s\t%s\n", o, oc, n, nc
-    }')
+  # One hunk row per hunk of every changed cases file, each carrying the path it came from: a hunk is placed in the
+  # spans of its own file and no other, because a line number means nothing without the file it counts in.
+  hunks=""
+  for _case_rel in $narrow_files; do
+    # A file's own rows are kept apart from the next file's: a command substitution drops its output's last newline,
+    # so a chunk appended without one runs this file's last row into the next file's first (issue #1123).
+    _file_hunks=$(git -C "$root" diff -U0 "$from_git" -- "$_case_rel" 2>/dev/null | awk -v f="$_case_rel" '
+      /^@@ / {
+        o = substr($2, 2); n = substr($3, 2)
+        oc = (index(o, ",") ? substr(o, index(o, ",") + 1) : 1); sub(/,.*/, "", o)
+        nc = (index(n, ",") ? substr(n, index(n, ",") + 1) : 1); sub(/,.*/, "", n)
+        printf "%s\t%s\t%s\t%s\t%s\n", f, o, oc, n, nc
+      }')
+    [ -n "$_file_hunks" ] || continue
+    hunks="$hunks$_file_hunks
+"
+  done
   if [ -n "$hunks" ]; then
+    # Each file's spans are its own: the marker rows carry the path, and a hunk is looked up in the spans of the file
+    # its row names, in the working tree when it adds a line and in the base when it only deletes one.
     narrow_cases=$(
       {
-        printf 'W\t0\t0\n'
-        case_spans < "$root/$case_file"
-        printf 'B\t0\t0\n'
-        git -C "$root" show "$from_git:$case_file" 2>/dev/null | case_spans
-        printf 'H\t0\t0\n'
-        printf '%s\n' "$hunks"
+        for _case_rel in $narrow_files; do
+          printf 'W\t%s\n' "$_case_rel"
+          case_spans < "$root/$_case_rel"
+          printf 'B\t%s\n' "$_case_rel"
+          git -C "$root" show "$from_git:$_case_rel" 2>/dev/null | case_spans
+        done
+        printf 'H\t-\n'
+        printf '%s' "$hunks"
       } | awk -F'\t' '
-        $1 == "W" { rev = "W"; next }
-        $1 == "B" { rev = "B"; next }
+        $1 == "W" { rev = "W"; file = $2; next }
+        $1 == "B" { rev = "B"; file = $2; next }
         $1 == "H" { rev = "H"; next }
-        rev != "H" { n[rev]++; first[rev, n[rev]] = $1 + 0; last[rev, n[rev]] = $2 + 0; nm[rev, n[rev]] = $3; next }
+        rev != "H" { k = rev SUBSEP file; n[k]++; first[k, n[k]] = $1 + 0; last[k, n[k]] = $2 + 0; nm[k, n[k]] = $3; next }
         {
-          if ($4 + 0 > 0) { r = "W"; a = $3 + 0; b = a + $4 - 1 }
-          else { r = "B"; a = $1 + 0; b = a + $2 - 1 }
+          if ($5 + 0 > 0) { r = "W"; a = $4 + 0; b = a + $5 - 1 }
+          else { r = "B"; a = $2 + 0; b = a + $3 - 1 }
+          k = r SUBSEP $1
           hit = ""
-          for (i = 1; i <= n[r]; i++) if (a >= first[r, i] && a <= last[r, i]) hit = nm[r, i]
+          for (i = 1; i <= n[k]; i++) if (a >= first[k, i] && a <= last[k, i]) hit = nm[k, i]
           same = 0
-          for (i = 1; i <= n[r] && hit != ""; i++) if (b >= first[r, i] && b <= last[r, i] && nm[r, i] == hit) same = 1
+          for (i = 1; i <= n[k] && hit != ""; i++) if (b >= first[k, i] && b <= last[k, i] && nm[k, i] == hit) same = 1
           if (hit == "" || !same) exit 1
           if (!seen[hit]++) printf "%s\n", hit
         }'
@@ -897,11 +924,19 @@ count_matching() { # <pattern> → how many declared cases it names
   printf '%s' "$n"
 }
 
+# A path the narrowing answers for: a cases file the delta carried. It is not a path that owes the whole set through
+# the core set, because its own hunks already named the cases it owes (issue #917, and every file of the set since
+# issue #1123).
+is_narrow() { # <path> → the hunk→case map answers for this path
+  case " $narrow_files " in *" $1 "*) return 0 ;; esac
+  return 1
+}
+
 # A changed path owes a case when the case declares it. `*` owes every case, a token ending in `/` owns the paths
 # below it, and a core file owes the whole set whatever the cases declare — the three rules are read in that order
-# because the widest of them decides. The cases file is the one token whose own hunks are answered instead of the
-# file: when `--from-git` placed every one of them in a case body, that file owes the cases they sit in and nothing
-# more (issue #917).
+# because the widest of them decides. A cases file is the token whose own hunks are answered instead of its name:
+# when `--from-git` placed every one of them in a case body, that file owes the cases they sit in and nothing more —
+# for each cases file the delta carried, not one of them (issue #917, issue #1123).
 files_select() { # <case> → the file set names this case
   local tok p
   [ "$only_files" = " " ] && return 0
@@ -911,17 +946,17 @@ files_select() { # <case> → the file set names this case
   for tok in $core_files; do
     case "$tok" in
       */) for p in $only_files; do
-            [ "$from_git_narrowed" -eq 1 ] && [ "$p" = "$case_file" ] && continue
+            [ "$from_git_narrowed" -eq 1 ] && is_narrow "$p" && continue
             case "$p" in "$tok"*) return 0 ;; esac
           done ;;
-      *) [ "$from_git_narrowed" -eq 1 ] && [ "$tok" = "$case_file" ] && continue
+      *) [ "$from_git_narrowed" -eq 1 ] && is_narrow "$tok" && continue
          case " $only_files " in *" $tok "*) return 0 ;; esac ;;
     esac
   done
   for tok in ${case_files[$1]:-}; do
     [ "$tok" = '*' ] && return 0
     for p in $only_files; do
-      [ "$from_git_narrowed" -eq 1 ] && [ "$p" = "$case_file" ] && continue
+      [ "$from_git_narrowed" -eq 1 ] && is_narrow "$p" && continue
       case "$tok" in
         */) case "$p" in "$tok"*) return 0 ;; esac ;;
         *) [ "$p" = "$tok" ] && return 0 ;;
@@ -930,8 +965,8 @@ files_select() { # <case> → the file set names this case
   done
   return 1
 }
-# The second source beside the declarations: a case one of the cases file's own hunks sits in is owed by that hunk,
-# whether or not any path of the file set declares it (issue #917).
+# The second source beside the declarations: a case one of the cases files' own hunks sits in is owed by that hunk,
+# whether or not any path of the file set declares it (issue #917, issue #1123).
 narrowed_select() { # <case> → a case-file hunk sits in this case body
   [ "$from_git_narrowed" -eq 1 ] || return 1
   case " $narrow_cases " in *" $1 "*) return 0 ;; esac
@@ -995,8 +1030,15 @@ fi
 # A narrowed leg says so beside the file set: `tools/loop/tests/loop-cases.sh` is in that line and is not what the
 # leg asked, so the cases its hunks named are named here (issue #917).
 if [ "$from_git_narrowed" -eq 1 ]; then
-  printf 'loop-selftest: the case file'\''s hunks name %s case(s): %s\n' "$(printf '%s\n' $narrow_cases | wc -l)" \
-    "$narrow_cases" >&2
+  # One file reads as the sentence that stood before the second file could be narrowed (issue #1123); two or more
+  # say so, because the line names where the hunks were read from and the file set it stands against.
+  if [ "$(printf '%s\n' $narrow_files | wc -l)" -eq 1 ]; then
+    hunk_subject="the case file's"
+  else
+    hunk_subject="the cases files'"
+  fi
+  printf 'loop-selftest: %s hunks name %s case(s): %s\n' "$hunk_subject" \
+    "$(printf '%s\n' $narrow_cases | wc -l)" "$narrow_cases" >&2
 fi
 
 if [ "$list_only" -eq 1 ]; then

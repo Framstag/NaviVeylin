@@ -495,6 +495,7 @@ LOOP_SHELL_CASES=(
   'driver#aCoreFileOwesEveryCase'
   'driver#aHunkInACaseBodySelectsThatCaseOnly'
   'driver#aHunkOutsideEveryCaseBodyOwesEveryCase'
+  'driver#aHunkInEachOfTwoCasesFilesSelectsBothCases'
   'driver#everyCaseDeclaresTheFilesItCanReach'
   'driver#aCaseWithNoSelectionRowIsRefused'
   'driver#anArmTableInASecondFileIsCompared'
@@ -1361,6 +1362,7 @@ loop_run_shell_case() {
     'driver#aCoreFileOwesEveryCase') fn=case_driver_aCoreFileOwesEveryCase ;;
     'driver#aHunkInACaseBodySelectsThatCaseOnly') fn=case_driver_aHunkInACaseBodySelectsThatCaseOnly ;;
     'driver#aHunkOutsideEveryCaseBodyOwesEveryCase') fn=case_driver_aHunkOutsideEveryCaseBodyOwesEveryCase ;;
+    'driver#aHunkInEachOfTwoCasesFilesSelectsBothCases') fn=case_driver_aHunkInEachOfTwoCasesFilesSelectsBothCases ;;
     'driver#everyCaseDeclaresTheFilesItCanReach') fn=case_driver_everyCaseDeclaresTheFilesItCanReach ;;
     'driver#aCaseWithNoSelectionRowIsRefused') fn=case_driver_aCaseWithNoSelectionRowIsRefused ;;
     'driver#anArmTableInASecondFileIsCompared') fn=case_driver_anArmTableInASecondFileIsCompared ;;
@@ -20146,6 +20148,75 @@ case_driver_aHunkOutsideEveryCaseBodyOwesEveryCase() {
   assert_eq "stub#ownsGate
 stub#ownsRun" "$ran" "a hunk outside every case body owes every case: $(cat "$STUB_RUN_LOG")"
   assert_contains "$out" "selected 2 of 2 cases" "and the statement says the whole set: $out"
+  return 0
+}
+
+# A delta that lands in a body the split put in a second file (#1103) is a delta the map could not place: it read
+# one hard-wired path for its spans and one for its hunks, so a two-file delta narrowed to nothing, `--files`
+# selected nothing, and the focused run degraded to "no case owns this path" instead of the cases the hunks sit in
+# (issue #1123). The fixture is the shape the split produces: two cases files, each holding a body of its own, and a
+# delta that adds one line inside each — the leg is the union of the two cases and nothing else.
+case_driver_aHunkInEachOfTwoCasesFilesSelectsBothCases() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested driver conf base ran out status
+  d=$(scratch)
+  mkdir -p "$d/tmp" || fail "could not create the nested suite's directory"
+  nested=$(nested_tree "$d")
+  driver="$nested/tools/loop/tests/loop-selftest.sh"
+  mkdir -p "$nested/tools/loop/tests/cases" || fail "could not create the second cases file's directory"
+  cat > "$nested/tools/loop/tests/loop-cases.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#one')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_case_core_files() { printf '%s\n' "tools/loop/tests/loop-cases.sh tools/loop/tests/cases/second.sh"; }
+stub_ran() { printf '%s\n' "$1" >> "$STUB_RUN_LOG"; }
+loop_run_shell_case() {
+  local fn
+  case "$1" in
+    'stub#one') fn=case_stub_one ;;
+    'stub#two') fn=case_stub_two ;;
+  esac
+  "$fn"
+}
+case_stub_one() {
+  # files: tools/loop/gate.sh
+  stub_ran "stub#one"
+}
+CASES
+  cat > "$nested/tools/loop/tests/cases/second.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#two')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+case_stub_two() {
+  # files: tools/loop/run.sh
+  stub_ran "stub#two"
+}
+CASES
+  conf="$d/loop.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" "$LOOP_CONF" > "$conf" \
+    || fail "could not write the loop configuration"
+  printf '%s\n' 'LOOP_CASE_FILES="tools/loop/tests/loop-cases.sh tools/loop/tests/cases/second.sh"' >> "$conf"
+
+  export STUB_RUN_LOG="$d/ran.log"; : > "$STUB_RUN_LOG"
+  git -C "$nested" add -A >/dev/null 2>&1 || fail "could not stage the nested tree"
+  git -C "$nested" -c user.email=case@example.invalid -c user.name=case commit -qm base >/dev/null 2>&1 \
+    || fail "could not commit the nested tree's base"
+  base=$(git -C "$nested" rev-parse HEAD)
+
+  # One line added inside the body each file holds, and nothing else in the tree: the delta is the two cases' and no
+  # other's, so a run that names one of them or the whole set is the defect this case exists for.
+  sed '/^case_stub_one() {$/a\  # a line the delta adds inside a case body' \
+    "$nested/tools/loop/tests/loop-cases.sh" > "$d/one.sh" || fail "could not edit the first cases file"
+  mv "$d/one.sh" "$nested/tools/loop/tests/loop-cases.sh"
+  sed '/^case_stub_two() {$/a\  # a line the delta adds inside a case body' \
+    "$nested/tools/loop/tests/cases/second.sh" > "$d/two.sh" || fail "could not edit the second cases file"
+  mv "$d/two.sh" "$nested/tools/loop/tests/cases/second.sh"
+
+  out=$( cd "$nested" && LOOP_CONF="$conf" bash "$driver" --from-git "$base" 2>&1 ); status=$?
+  ran=$(sort "$STUB_RUN_LOG")
+  assert_eq "0" "$status" "a delta that lands in two cases files runs: $out"
+  assert_eq "stub#one
+stub#two" "$ran" "the case each file's hunk sits in ran, and neither file's other cases: $out"
+  assert_contains "$out" "the cases files' hunks name 2 case(s)" \
+    "and the narrowed leg names the two cases it read, not one file's: $out"
   return 0
 }
 

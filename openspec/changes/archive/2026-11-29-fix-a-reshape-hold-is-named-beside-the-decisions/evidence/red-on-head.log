@@ -1,0 +1,12 @@
+report#aReshapeHoldIsNamedBesideTheDecisions|   the report names the item a bound held for reshaping and the hold a later pre-screen excluded, and neither the parked item nor the escalation: expected '#21 · #22', got ''
+--- report#aReshapeHoldIsNamedBesideTheDecisions[0] (exit 1)
+  the report names the item a bound held for reshaping and the hold a later pre-screen excluded, and neither the parked item nor the escalation: expected '#21 · #22', got ''
+FAIL report#aReshapeHoldIsNamedBesideTheDecisions
+loop-selftest: 1 of 1 cases failed
+EXIT:1
+prescreen#aHoldForReshapingNamesItsShapingLabel|   and its evidence names the label that says the hold asks for a split: 'agent/needs-shaping' not found in: status/on-hold
+--- prescreen#aHoldForReshapingNamesItsShapingLabel[0] (exit 1)
+  and its evidence names the label that says the hold asks for a split: 'agent/needs-shaping' not found in: status/on-hold
+FAIL prescreen#aHoldForReshapingNamesItsShapingLabel
+loop-selftest: 1 of 1 cases failed
+EXIT:1

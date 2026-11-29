@@ -107,6 +107,12 @@ hold_status=$(loop_role holdStatus)
 # The label an escalation writes, and the state it leaves beside it: an item carrying either has already been
 # decided about, by this loop, and is its owner's until a person answers it (#183).
 decision_label="agent${separator}${decision_verdict}"
+# The label a shaping verdict writes beside its hold — the loop's own ask that the item be split. A hold a person
+# parked by hand leaves the same status and no such label, and the report reads this one to tell them apart (#1067),
+# from this record and never from the tracker. Empty is a project with no shaping inbox: then no request exists.
+shaping_agent=$(loop_role shapingAgent)
+shaping_label=""
+[ -z "$shaping_agent" ] || shaping_label="agent${separator}${shaping_agent}"
 settled_statuses="$(loop_role settledStatuses)"
 # The tracker's own classification, and the one value of it this project treats as a container (`guidelines/Backlog.md`
 # §3, capability `issue-backlog`). Empty is a tracker in which no type is a container: the guard below then never
@@ -679,6 +685,12 @@ the item is left open and no child was started: shape $changes_family/${named_ch
       verdict="$held_verdict"
       reason="the item is on hold with no recorded decision (status${separator}${hold_status}) — nobody has stated a question for it, so it is neither work nor a decision this run may take"
       evidence="status${separator}${hold_status}"
+      # …and a hold carrying the shaping label is the loop's own request to split the item, so the evidence names it
+      # and the report can raise the request beside the decisions (#1067); a bare hold's evidence reads as it did.
+      if [ -n "$shaping_label" ] &&
+         printf '%s' "$labels" | jq -e --arg l "$shaping_label" 'any(.[]; .name == $l)' >/dev/null; then
+        evidence="$evidence + $shaping_label"
+      fi
       already_escalated=0
     fi
   fi

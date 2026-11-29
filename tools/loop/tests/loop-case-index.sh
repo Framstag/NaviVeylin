@@ -56,6 +56,7 @@ LOOP_SHELL_CASES=(
   'prescreen#landedBranchIsNotADecision'
   'prescreen#itemAwaitingADecisionIsNotQueued'
   'prescreen#aHoldWithNoDecisionIsNotADecision'
+  'prescreen#aHoldForReshapingNamesItsShapingLabel'
   'prescreen#harnessItemsLeadTheQueue'
   'prescreen#theQueueIsWrittenInRankOrder'
   'prescreen#aPinnedItemLeadsTheQueue'
@@ -444,6 +445,7 @@ LOOP_SHELL_CASES=(
   'report#aCutItemIsNamedOnceAndItsKeptWorkWithIt'
   'report#anActionNamesAnItemPathThatExists'
   'report#theRunGroupsItsItemsByEpic'
+  'report#aReshapeHoldIsNamedBesideTheDecisions'
   'clean#interruptedSuiteRemovesItsScratchTree'
   'clean#reportsWithoutApplyAndRemovesWithIt'
   'clean#reportsAnAgedItemDirectory'
@@ -642,6 +644,7 @@ loop_run_shell_case() {
     'prescreen#landedBranchIsNotADecision') fn=case_prescreen_landedBranchIsNotADecision ;;
     'prescreen#itemAwaitingADecisionIsNotQueued') fn=case_prescreen_itemAwaitingADecisionIsNotQueued ;;
     'prescreen#aHoldWithNoDecisionIsNotADecision') fn=case_prescreen_aHoldWithNoDecisionIsNotADecision ;;
+    'prescreen#aHoldForReshapingNamesItsShapingLabel') fn=case_prescreen_aHoldForReshapingNamesItsShapingLabel ;;
     'prescreen#harnessItemsLeadTheQueue') fn=case_prescreen_harnessItemsLeadTheQueue ;;
     'prescreen#theQueueIsWrittenInRankOrder') fn=case_prescreen_theQueueIsWrittenInRankOrder ;;
     'prescreen#aPinnedItemLeadsTheQueue') fn=case_prescreen_aPinnedItemLeadsTheQueue ;;
@@ -1031,6 +1034,7 @@ loop_run_shell_case() {
     'report#aCutItemIsNamedOnceAndItsKeptWorkWithIt') fn=case_report_aCutItemIsNamedOnceAndItsKeptWorkWithIt ;;
     'report#anActionNamesAnItemPathThatExists') fn=case_report_anActionNamesAnItemPathThatExists ;;
     'report#theRunGroupsItsItemsByEpic') fn=case_report_theRunGroupsItsItemsByEpic ;;
+    'report#aReshapeHoldIsNamedBesideTheDecisions') fn=case_report_aReshapeHoldIsNamedBesideTheDecisions ;;
     'clean#interruptedSuiteRemovesItsScratchTree') fn=case_clean_interruptedSuiteRemovesItsScratchTree ;;
     'clean#reportsWithoutApplyAndRemovesWithIt') fn=case_clean_reportsWithoutApplyAndRemovesWithIt ;;
     'clean#reportsAnAgedItemDirectory') fn=case_clean_reportsAnAgedItemDirectory ;;

@@ -1,0 +1,7 @@
+REVERT-CHECK MUTATION: tools/loop/report.sh — the line's title renamed ('reshape requests:' -> 'reshape-mutation:')
+--- report#aReshapeHoldIsNamedBesideTheDecisions[0] (exit 1)
+  the report names the item a bound held for reshaping and the hold a later pre-screen excluded, and neither the parked item nor the escalation: expected '#21 · #22', got ''
+FAIL report#aReshapeHoldIsNamedBesideTheDecisions
+loop-selftest: 1 of 1 cases failed
+REVERT-CHECK RESTORED: the title back to 'reshape requests:'
+PASS report#aReshapeHoldIsNamedBesideTheDecisions

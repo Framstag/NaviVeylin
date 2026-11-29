@@ -54,5 +54,12 @@
       adds no warning (71 before the change, 71 after), `bash tools/check-openspec-hygiene.sh` reports every open change
       naming its issue, and `tools/loop/evidence-check.sh` reads this change's pointers.
 
-- [x] 7. The gate: `bash tools/loop/gate.sh --base 5a3afc6d` from this tree, once, after the archive. Verified by its
-      own `LOOP-GATE:` line in the run's record; its XMLs are copied into `evidence/` as they are produced.
+- [x] 7. The gate: `bash tools/loop/gate.sh --base 5a3afc6d` in this tree, once, after the archive — 23 steps, one
+      failing (`evidence/gate.log`, the run's own record; its verdict line names the step, its counts are that file's).
+      The one failure is the base's, not the delta's: `tools/gate-attribute.sh` names it `usage#noUnguardedValueFlagRemains`
+      at the `--from-git` step, whose XML carries `tests="589" failures="1"`
+      (`evidence/gate-loop-selftest-from-git.xml`), and
+      the same case fails alone in the main worktree at `5a3afc6d` on the same three unguarded flags —
+      `tools/route-hints.sh:50`, `tools/route-hints.sh:52`, `tools/route-steps.sh:97`, none of them in this change's
+      delta (`evidence/gate-attribution.log`). Every other step is green, this one included on 588 of the 589 cases it
+      selected.

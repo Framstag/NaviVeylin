@@ -1,0 +1,15 @@
+verdict: tests=1381 failures=1 errors=0 — 1 failing step
+step: tools/loop/tests/loop-selftest.sh --from-git 5a3afc6d
+case: usage#noUnguardedValueFlagRemains
+file:line: /tmp/wt-1108/tools/route-steps.sh:97
+error: 3 value flags still consume their value before checking it: /tmp/wt-1108/tools/route-steps.sh:97 /tmp/wt-1108/tools/route-hints.sh:50 /tmp/wt-1108/tools/route-hints.sh:52
+flake: not recorded — this tree keeps no flake list
+rerun: tools/loop/tests/loop-selftest.sh --from-git 5a3afc6d --case usage#noUnguardedValueFlagRemains
+
+# The base carries it: the same case, alone, run in the main worktree at the base commit 5a3afc6d.
+5a3afc6d
+usage#noUnguardedValueFlagRemains|   3 value flags still consume their value before checking it: /home/tim/projects/NaviVeylin/tools/route-hints.sh:50 /home/tim/projects/NaviVeylin/tools/route-hints.sh:52 /home/tim/projects/NaviVeylin/tools/route-steps.sh:97 
+--- usage#noUnguardedValueFlagRemains[0] (exit 1)
+  3 value flags still consume their value before checking it: /home/tim/projects/NaviVeylin/tools/route-hints.sh:50 /home/tim/projects/NaviVeylin/tools/route-hints.sh:52 /home/tim/projects/NaviVeylin/tools/route-steps.sh:97 
+FAIL usage#noUnguardedValueFlagRemains
+loop-selftest: 1 of 1 cases failed

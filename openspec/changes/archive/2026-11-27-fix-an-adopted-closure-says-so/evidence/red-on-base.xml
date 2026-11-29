@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests (an adopted closure says so, on the base commit)" tests="1" failures="1" errors="0" time="1" run="2026-11-27">
+  <testcase classname="tools/loop/tests" name="state#anAdoptedClosureIsRecordedAsOne">
+    <failure message="loop: done: unknown argument --adopted">state#anAdoptedClosureIsRecordedAsOne| loop: done: unknown argument --adopted
+state#anAdoptedClosureIsRecordedAsOne|   an adopted closure recording the fact was refused
+--- state#anAdoptedClosureIsRecordedAsOne[0] (exit 1)
+loop: done: unknown argument --adopted
+  an adopted closure recording the fact was refused
+FAIL state#anAdoptedClosureIsRecordedAsOne
+loop-selftest: 1 of 1 cases failed</failure>
+  </testcase>
+  <system-out>tools/loop/tests/loop-selftest.sh --case state#anAdoptedClosureIsRecordedAsOne: FAIL (1 of 1 cases failed)
+the production files were put back to f4234e6afe4134219e91664b701b2e5a4b80c7f6 for this run and restored afterwards</system-out>
+</testsuite>

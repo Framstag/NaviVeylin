@@ -23,6 +23,7 @@ LOOP_SHELL_CASES=(
   'state#setBaseRefusesACommitTheBaseBranchDoesNotCarry'
   'state#aBlockedItemNamesTheMechanismThatStoppedIt'
   'state#anAdoptionRefusalIsRecordedBesideTheExclusion'
+  'state#anAdoptedClosureIsRecordedAsOne'
   'state#defaultsComeFromLoopConf'
   'state#theRecordNamesTheBoundsItsNumbersWereMeasuredAgainst'
   'state#projectKeysAreReadFromLoopConf'
@@ -607,6 +608,7 @@ loop_run_shell_case() {
     'state#setBaseRefusesACommitTheBaseBranchDoesNotCarry') fn=case_state_setBaseRefusesACommitTheBaseBranchDoesNotCarry ;;
     'state#aBlockedItemNamesTheMechanismThatStoppedIt') fn=case_state_aBlockedItemNamesTheMechanismThatStoppedIt ;;
     'state#anAdoptionRefusalIsRecordedBesideTheExclusion') fn=case_state_anAdoptionRefusalIsRecordedBesideTheExclusion ;;
+    'state#anAdoptedClosureIsRecordedAsOne') fn=case_state_anAdoptedClosureIsRecordedAsOne ;;
     'state#defaultsComeFromLoopConf') fn=case_state_defaultsComeFromLoopConf ;;
     'state#theRecordNamesTheBoundsItsNumbersWereMeasuredAgainst') fn=case_state_theRecordNamesTheBoundsItsNumbersWereMeasuredAgainst ;;
     'state#projectKeysAreReadFromLoopConf') fn=case_state_projectKeysAreReadFromLoopConf ;;

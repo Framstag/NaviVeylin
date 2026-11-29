@@ -1,0 +1,49 @@
+# Tasks — a closure the run adopted says so
+
+Spec: `agent-issue-loop`, the added requirement "A closure the run adopted says so" (delta
+`specs/agent-issue-loop/spec.md`). Scope: `tools/loop/**` and the shipped spec, so the gate owes the shell suites of
+`tools/loop/tests/loop-selftest.sh` and the mutation check, and it is run once by this session.
+
+## 1. The red case, before the fix
+
+- [x] 1.1 `tools/loop/tests/loop-cases.sh`: `state#anAdoptedClosureIsRecordedAsOne`, declared in the case index
+  (`tools/loop/tests/loop-case-index.sh`), dispatched, and carrying its `# files:` declaration — `--adopted yes`
+  records `true` beside the merge, a record written without the flag carries the key `null`, a second account carries
+  the fact both ways with each item keeping one record, `--adopted maybe` exits `2` naming the value it takes, and the
+  state file is left byte for byte as it was.
+  *Verified*: red on the base commit — `tools/loop/tests/loop-selftest.sh --case state#anAdoptedClosureIsRecordedAsOne`
+  fails with `loop: done: unknown argument --adopted`, log and XML in `evidence/red-on-base.{log,xml}`, and
+  `evidence/case-files-declaration.log` for the declaration.
+
+## 2. The writer
+
+- [x] 2.1 `tools/loop/state.sh`: the `--adopted` arm in the parser (`tools/loop/state.sh:845`), one-value validation
+  beside the other flags' (`tools/loop/state.sh:985`), the field in the new-record builder
+  (`tools/loop/state.sh:1101`) and in the second-account join (`tools/loop/state.sh:1131`), `--arg adopted` at the
+  jq call, and the flag documented in the `done` usage block.
+  *Verified*: 1.1 asserts every half; `bash -n tools/loop/state.sh`.
+- [x] 2.2 `tools/loop/leftovers.sh`: `adopt_finished_attempt`'s one `loop_state done` passes `--adopted yes`
+  (`tools/loop/leftovers.sh:66`), with the reason beside it.
+  *Verified*: 1.1 counts the flag once in the file both adoption paths go through.
+
+## 3. The bound the file grew
+
+- [x] 3.1 `tools/loop/layout.tsv`: `state.sh`'s bound moves from 1 788 to 2 258 — the header's own formula, the file's
+  1 806 lines plus the quarter, rounded up — with the reason in the note cell.
+  *Verified*: `driver#noEngineFileExceedsItsBound` and `driver#everyEngineScriptIsInTheTable` run green in the gate.
+
+## 4. The change's own record
+
+- [x] 4.1 The archived change carries the red-on-base and green-on-change runs of 1.1, the case-declaration run and
+  `tools/loop/evidence-check.sh`'s own result.
+  *Verified*: `PASS` on its C1–C6 (`evidence/evidence-check.log`).
+- [x] 4.2 The gate was run over the landed tree and its record carried into `evidence/`.
+  *Verified*: the `LOOP-GATE:` line in `evidence/gate.log`, and the step tallies beside it. An earlier attempt's gate
+  was red on `run#theWorkerPromptFitsItsBudget` (`the composed worker prompt is 29012 B, over the recorded bound of
+  29000 B`) while this same change tree had measured green on it an hour before, so the item was re-gated instead of
+  the bound being moved in this delta.
+
+## 5. Handed to its parent
+
+- [ ] 5.1 The mutation records (1064.1–3) and the guideline paragraph that names them belong to #1068, the parent of
+  this item, which is blocked on it. Not this change's work and not in this delta.

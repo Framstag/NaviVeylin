@@ -1,0 +1,9 @@
+$ tools/loop/tests/loop-selftest.sh --case state#anAdoptedClosureIsRecordedAsOne
+state#anAdoptedClosureIsRecordedAsOne| loop: done: unknown argument --adopted
+state#anAdoptedClosureIsRecordedAsOne|   an adopted closure recording the fact was refused
+--- state#anAdoptedClosureIsRecordedAsOne[0] (exit 1)
+loop: done: unknown argument --adopted
+  an adopted closure recording the fact was refused
+FAIL state#anAdoptedClosureIsRecordedAsOne
+loop-selftest: 1 of 1 cases failed
+exit 1

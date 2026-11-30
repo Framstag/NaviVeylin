@@ -12,14 +12,16 @@
 # What it does, in one run:
 #   1. one `awk` pass over the cases file writes each selected `case_<group>_<Name>() { … }` block to
 #      `tools/loop/tests/cases/<group>.sh`, and the rest of the file to the remainder;
-#   2. the same pass collects the moved ids, and the split file's own `loop_shell_cases` prints exactly those ids —
-#      the file that answers for a row is the file that defines it (issue #1122);
+#   2. the split file's own `loop_shell_cases` prints exactly the bodies that landed in it, read back from that
+#      file and not from the pass's expectation of what it moved — the file that answers for a row is the file that
+#      defines it (issues #1122, #1138);
 #   3. the moved rows are removed from `LOOP_SHELL_CASES` in `tools/loop/tests/loop-case-index.sh`, and their
 #      dispatch arms are left where they are: an arm names a function, and the function still exists, one file over;
 #   4. the new files are appended to `LOOP_CASE_FILES` in the profile, after the cases file, so the cases file's
 #      `loop_shell_cases` — the only one that asks the core for its cases — is still read;
-#   5. it asserts that the set of case ids is identical before and after, and that every moved id now answers from
-#      exactly one file. A failure restores the three files it wrote and exits non-zero.
+#   5. it asserts that the set of case ids is identical before and after, that every moved id now answers from
+#      exactly one file, and that each file it wrote declares the bodies that file holds. A failure restores the
+#      three files it wrote and exits non-zero.
 #
 # What it does not do: it does not decide *which* groups move (#1129/#1130 keep that), it does not chunk a `run#`
 # case under its own bound (#1106), and it does not touch a case body — it moves text and proves the ids survived.
@@ -214,22 +216,27 @@ mkdir -p "$root/$cases_dir_rel" || { printf 'split-cases: cannot create %s\n' "$
 # ── one pass: each selected block to its group file, the rest to the remainder ───────────────────────────────
 want_list=" ${want[*]} "
 for g in "${want[@]}"; do : > "$root/$cases_dir_rel/$g.sh"; done
-awk -v dir="$root/$cases_dir_rel" -v want="$want_list" -v rows="$tmp/rows" -v rem="$tmp/cases.rem" -v q="'" "$scan_prelude"'
+awk -v dir="$root/$cases_dir_rel" -v want="$want_list" -v rem="$tmp/cases.rem" -v q="'" "$scan_prelude"'
   BEGIN { n = split(want, w, " "); for (i = 1; i <= n; i++) sel[w[i]] = 1; cur = "" }
   {
     text = scan_text()
     if (!text && cur == "" && $0 ~ /^case_[A-Za-z0-9]+_[A-Za-z0-9_]+\(\) \{/) {
       g = $0; sub(/^case_/, "", g); sub(/_.*$/, "", g)
-      if (g in sel) {
-        cur = g
-        nm = $0; sub(/^case_[A-Za-z0-9]+_/, "", nm); sub(/\(\).*$/, "", nm)
-        print g "#" nm >> rows
-      }
+      if (g in sel) cur = g
     }
     if (cur != "") { print $0 >> (dir "/" cur ".sh") } else { print $0 >> rem }
     if (cur != "" && !text && $0 == "}") cur = ""
   }
 ' "$root/$cases_rel" || { printf 'split-cases: the pass over %s failed\n' "$cases_rel" >&2; restore; exit 1; }
+
+# ── the rows this run moved, read back from the files that received the bodies (issue #1138) ─────────────────
+# The pass's end rule is the line `}`, so a body that closes on a shorter line — `  :; }` — leaves the pass inside it
+# and the lines that follow, another group's bodies among them, are written into the same file. A row log kept beside
+# the text cannot see that; the file that received the text can, and it is the set the suite will select from.
+: > "$tmp/rows"
+for g in "${want[@]}"; do
+  ids_of "$root/$cases_dir_rel/$g.sh" | awk -F'#' -v g="$g" '$1 == g' >> "$tmp/rows"
+done
 
 for g in "${want[@]}"; do
   {
@@ -273,7 +280,23 @@ awk -v new="LOOP_CASE_FILES=\"$current\"" '
 ' "$conf" > "$tmp/conf.new" && cp "$tmp/conf.new" "$conf" \
   || { printf 'split-cases: cannot rewrite %s\n' "$conf_rel" >&2; restore; exit 1; }
 
-# ── the assertion: the ids are the same set, and each answers from exactly one file ───────────────────────────
+# ── the declaration a file carries, read back from that file (issue #1138) ───────────────────────────────────
+# `declared_of` prints the rows a cases file's own `loop_shell_cases` block carries, in file order: the literal
+# `printf '%s\n' '<group>#<Name>'` lines between `loop_shell_cases() {` and its closing `}`. The block is read as
+# text, not sourced: the real cases file's declaration asks the core for its own list (`loop-cases.sh`, `loop_core
+# --cases`), so a source would pay a compile to answer a question about text this run just wrote. The files this
+# tool writes carry a literal list, and that list is the reading taken here.
+declared_of() {
+  awk -v q="'" '
+    !inb && /^loop_shell_cases\(\) \{/ { inb = 1; next }
+    inb && /^\}/ { inb = 0; next }
+    inb && index($0, "printf " q "%s") == 3 {
+      if (match($0, /[A-Za-z0-9_]+#[A-Za-z0-9_]+/)) print substr($0, RSTART, RLENGTH)
+    }
+  ' "$1"
+}
+
+# ── the assertion: the ids are the same set, each answers from exactly one file, and each file declares its own ──
 ids_after=$(ids_now)
 if [ "$ids_before" != "$ids_after" ]; then
   printf 'split-cases: the ids did not survive the move\n' >&2
@@ -299,6 +322,22 @@ if [ -n "$missing" ]; then
   restore
   exit 1
 fi
+
+# Each file this run wrote declares the bodies that file holds, and nothing else: a body the pass carried into a
+# file it did not declare, and a row that answers from no body, are both a set the suite cannot select from — the
+# failure shape the suite's own declaration check exists to refuse (issue #1138).
+for g in "${want[@]}"; do
+  rel="$cases_dir_rel/$g.sh"
+  declared=$(declared_of "$root/$rel" | sort -u)
+  held=$(ids_of "$root/$rel" | sort)
+  [ "$declared" = "$held" ] && continue
+  printf 'split-cases: %s declares %s row(s) and holds %s body/ies\n' "$rel" \
+    "$(printf '%s\n' "$declared" | grep -c .)" "$(printf '%s\n' "$held" | grep -c .)" >&2
+  printf 'split-cases: it declares:%s\n' "$(printf '%s\n' "$declared" | sed 's/^/ /' | tr '\n' ' ')" >&2
+  printf 'split-cases: it holds:%s\n' "$(printf '%s\n' "$held" | sed 's/^/ /' | tr '\n' ' ')" >&2
+  restore
+  exit 1
+done
 
 printf 'split-cases: moved %s case(s) of %s into %s\n' \
   "$(wc -l < "$tmp/rows")" "${want[*]}" "${new_files[*]}"

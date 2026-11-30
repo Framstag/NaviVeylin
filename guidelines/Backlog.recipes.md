@@ -1259,6 +1259,16 @@ one scan and not two, so an id the tool prints is an id a move can reach. Measur
 this tree — while a replica of the pass that selected all 23 groups cut **17** `case_` lines out of the strings that
 write them. `driver#aFixturesTextIsNotACaseBody` reads this rule.
 
+A **moved group's declaration** is read from the file that received the bodies, never from the pass that wrote them.
+The `awk` pass ends a body on the line `}`, so a body that closes on a shorter line — `  :; }` — leaves the pass inside
+it, and the lines that follow, the next group's bodies among them, land in the same file. A declaration printed from the
+pass's own row log then names one row for a file that holds three bodies: the suite selects one of them, and the move
+exits 0 over a file it cannot select from (issue #1138). `tools/loop/tests/split-cases.sh` SHALL print each group
+file's `loop_shell_cases` from that file's own `^case_<group>_<Name>() {` lines, in file order, SHALL drop the moved
+rows from the index's declared set from that same reading, and SHALL read a written file's declaration back and refuse
+a file whose rows are not the bodies it holds — restoring what it wrote, and naming the file, its rows and its ids.
+`driver#theCasesMoveWithoutARead` reads this rule.
+
 Which child runs a selection is one rule, and until issue #816 both prompts left it to be inferred: the change child
 was told the measuring block "runs none of them" while the round before its gate refused the checks no log carried,
 so the child ran the gate's own selection to satisfy the round and the gate ran it again. The split is stated in two

@@ -14075,6 +14075,11 @@ case_driver_theCasesMoveWithoutARead() {
     "$(printf '%s\n' $files_named | sort -u)" \
     "every id answers from a file the profile names, and no id from another one"
 
+  # The declaration a moved file carries is its own bodies (issue #1138): one row per body, read back from the file
+  # that received them, so the set the suite selects from is the set the file holds.
+  assert_eq 2 "$(grep -c "^  printf '%s.n' 'alpha#" "$d/tools/loop/tests/cases/alpha.sh")" \
+    "the moved file declares one row per body it holds"
+
   # Idempotent: a second run writes nothing at all.
   sums_before=$(md5sum "$d/tools/loop/tests/loop-cases.sh" "$d/tools/loop/tests/loop-case-index.sh" \
     "$d/tools/loop/tests/cases/alpha.sh" "$d/tools/loop/loop.conf" | awk '{print $1}' | tr '\n' ' ')
@@ -14098,6 +14103,33 @@ case_driver_theCasesMoveWithoutARead() {
 
   # A group the tree does not declare is a refusal, not a silent no-op.
   if bash "$tool" --root "$d" nosuchgroup >/dev/null 2>&1; then fail "an unknown group was accepted"; fi
+
+  # The declared rows are read from the file that received the bodies (issue #1138). A body that closes on the line
+  # carrying its last statement is one the pass never sees the end of — its end rule is the line `}` — so the next
+  # group's bodies are written into the first group's file with it: a declaration written from the pass's own log names
+  # one row for a file holding three bodies, and the suite would select one of them. The move is refused instead.
+  rm -rf "$d/tools/loop/tests"
+  mkdir -p "$d/tools/loop/tests"
+  printf 'LOOP_CASE_FILES=""\n' > "$d/tools/loop/loop.conf"
+  printf "LOOP_SHELL_CASES=('delta#One' 'epsilon#Two' 'epsilon#Three')\n" > "$d/tools/loop/tests/loop-case-index.sh"
+  printf 'case_delta_One() {\n  :; }\n\ncase_epsilon_Two() {\n  :\n}\n\ncase_epsilon_Three() {\n  :\n}\n\n' \
+    > "$d/tools/loop/tests/loop-cases.sh"
+  assert_eq 3 "$(bash "$tool" --root "$d" --list | awk 'END{print NR}')" "the second fixture holds three bodies"
+  sums_before=$(md5sum "$d/tools/loop/tests/loop-cases.sh" "$d/tools/loop/tests/loop-case-index.sh" \
+    "$d/tools/loop/loop.conf" | awk '{print $1}' | tr '\n' ' ')
+  if out=$(bash "$tool" --root "$d" delta 2>&1); then
+    fail "the move was accepted over a file declaring one row for three bodies: $out"
+  fi
+  case "$out" in *declares*) ;; *) fail "the refusal does not say what the file declares: $out" ;; esac
+  if [ -e "$d/tools/loop/tests/cases/delta.sh" ]; then fail "the refused move left its group file behind"; fi
+  sums_after=$(md5sum "$d/tools/loop/tests/loop-cases.sh" "$d/tools/loop/tests/loop-case-index.sh" \
+    "$d/tools/loop/loop.conf" | awk '{print $1}' | tr '\n' ' ')
+  assert_eq "$sums_before" "$sums_after" "a refused move restored the files it wrote"
+
+  # The suite's reading of this tree is the tool's list: one set of ids, however it is asked for.
+  assert_eq "$(bash "$tool" --list | cut -f1 | sort -u)" \
+    "$(bash "$LOOP_ENGINE/tests/loop-selftest.sh" --list | sort -u)" \
+    "the ids the tool lists are the ids the suite declares"
 }
 
 # A body is a line the cases file's own shell runs as a case (issue #1137): a `case_…() {` line inside a here-document,

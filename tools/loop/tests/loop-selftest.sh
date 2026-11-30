@@ -500,7 +500,8 @@ export PATH="$LOOP_FIXTURES:$LOOP_ISSUE_FIXTURES:$PATH"
 # and read once, here and nowhere else (issue #1122). Each file is sourced in the order the value names it, and its own
 # `loop_shell_cases` is read immediately after its own source: the file that answers for a row is the file that defines
 # it, so a second cases file the group move (#1103) adds is a row of the suite the moment it is sourced, and never a
-# second declaration of the set. The default is the one file the suite has today.
+# second declaration of the set. The profile names the split's files, in the order the packing rule gave them
+# (`tools/loop/loop.conf`, issue #1106); the default is the one file a project that splits nothing has.
 case_paths=()
 case_rels=()
 shell_cases=""

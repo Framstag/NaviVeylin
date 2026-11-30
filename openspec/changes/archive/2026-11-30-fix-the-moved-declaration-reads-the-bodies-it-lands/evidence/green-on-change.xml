@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest.sh --case driver#theCasesMoveWithoutARead (this tree, declaration read back from the file)" tests="1" failures="0" errors="0" time="5" run="1">
+  <testcase classname="driver" name="theCasesMoveWithoutARead"/>
+  <system-out>PASS driver#theCasesMoveWithoutARead — 2026-11-30T15:46:12Z</system-out>
+</testsuite>

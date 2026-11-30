@@ -1,0 +1,9 @@
+driver#theCasesMoveWithoutARead|   the move was accepted over a file declaring one row for three bodies: split-cases: moved 1 case(s) of delta into tools/loop/tests/cases/delta.sh
+driver#theCasesMoveWithoutARead| split-cases: LOOP_CASE_FILES=tools/loop/tests/loop-cases.sh tools/loop/tests/cases/delta.sh
+driver#theCasesMoveWithoutARead| split-cases: 3 case id(s) before, 3 after
+--- driver#theCasesMoveWithoutARead[0] (exit 1)
+  the move was accepted over a file declaring one row for three bodies: split-cases: moved 1 case(s) of delta into tools/loop/tests/cases/delta.sh
+split-cases: LOOP_CASE_FILES=tools/loop/tests/loop-cases.sh tools/loop/tests/cases/delta.sh
+split-cases: 3 case id(s) before, 3 after
+FAIL driver#theCasesMoveWithoutARead
+loop-selftest: 1 of 1 cases failed

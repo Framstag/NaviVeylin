@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest.sh --case driver#theCasesMoveWithoutARead (base tools/loop/tests/split-cases.sh, test arm applied)" tests="1" failures="1" errors="0" time="5" run="0">
+  <testcase classname="driver" name="theCasesMoveWithoutARead">
+    <failure message="the move was accepted over a file declaring one row for three bodies: split-cases: moved 1 case(s) of delta into tools/loop/tests/cases/delta.sh">The base tool prints a moved file's declaration from the pass's own row log, so the fixture whose body closes on `  :; }` keeps the pass inside it: epsilon#Two and epsilon#Three are written into delta.sh, that file holds three bodies and declares one row, and the move exits 0 — the suite can select one of the three.</failure>
+  </testcase>
+  <system-out>FAIL driver#theCasesMoveWithoutARead — 2026-11-30T15:45:29Z</system-out>
+</testsuite>

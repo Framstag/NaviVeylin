@@ -1,0 +1,7 @@
+driver#theCasesMoveWithoutARead| bash: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/split-cases.sh: Datei oder Verzeichnis nicht gefunden
+driver#theCasesMoveWithoutARead|   the fixture declares six cases: expected '6', got '1'
+--- driver#theCasesMoveWithoutARead[0] (exit 1)
+bash: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/split-cases.sh: Datei oder Verzeichnis nicht gefunden
+  the fixture declares six cases: expected '6', got '1'
+FAIL driver#theCasesMoveWithoutARead
+loop-selftest: 1 of 1 cases failed

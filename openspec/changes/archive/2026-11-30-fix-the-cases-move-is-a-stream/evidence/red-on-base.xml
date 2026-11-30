@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest.sh --case driver#theCasesMoveWithoutARead (base c79c3b06, the tool absent)" tests="1" failures="1" errors="0" time="1" run="0">
+  <system-out>loop-selftest: 1 of 1 cases failed — 2026-11-30T06:44:39Z</system-out>
+</testsuite>

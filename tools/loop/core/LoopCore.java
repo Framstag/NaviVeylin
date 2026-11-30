@@ -5,11 +5,12 @@ import java.util.List;
  *
  * The boundary this file opens is deliberately small. A phase of the run pays <b>one</b> JVM start, not one per
  * value read, so a verb answers in batches — <code>state counts</code> answers six counts at once. The scripts keep
- * their process boundary and every exit code they have today: nothing here is called by a script yet, and the
- * sibling change <code>the-run-state-is-typed</code> is the one that switches them on.
+ * their process boundary and every exit code they have today: the two bound readers in <code>tools/loop/child.sh</code>
+ * call <code>bounds</code>, and the sibling change <code>the-run-state-is-typed</code> is the one that switches the
+ * state's readers on.
  *
- * The dispatch is the whole of the extension point. <code>state</code> is the only verb today; a sibling adds a verb
- * as one arm and leaves the boundary where it is. An unknown verb is named on stderr and exits
+ * The dispatch is the whole of the extension point. <code>state</code> and <code>bounds</code> are the verbs today;
+ * a sibling adds a verb as one arm and leaves the boundary where it is. An unknown verb is named on stderr and exits
  * {@link #UNKNOWN_VERB}, never a silent success: a script that mistypes a verb must not read an empty answer as
  * a result.
  *
@@ -59,6 +60,8 @@ public final class LoopCore {
                 return OK;
             case "state":
                 return State.run(rest);
+            case "bounds":
+                return Bounds.run(rest);
             case "--help":
             case "help":
                 System.err.print(usage());
@@ -77,6 +80,8 @@ public final class LoopCore {
                 "  state counts --state <file>                     the six outcome counts, as one JSON document",
                 "  state write  --state <file> [--issue <n>] field=value…",
                 "                                                 write one item's fields, refusing an undeclared one",
+                "  bounds key --conf <profile> --ask <prefix>,<role>,<fallback>…",
+                "                                                 the key, the number and `fired` of every bound asked for",
                 "  --cases                                        list the cases the core owns, one per line",
                 "",
                 "exit: 0 ok, 2 usage, 3 unknown verb, 5 refused (malformed input or an undeclared field)",

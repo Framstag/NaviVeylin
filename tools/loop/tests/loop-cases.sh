@@ -13911,6 +13911,77 @@ case_core_aCoreCaseDeclaresItsFiles() {
   return 0
 }
 
+# The bound a role is held to is one answer the core gives (issue #1132): the key that role's number is read from,
+# the number itself, and whether a key the profile records answered it. One call answers every role the run header
+# names, so the role × shape walk is one JVM start rather than twelve, and what a recorded value may look like is
+# asserted here instead of being inferred from a run that has already started. The two readers in `child.sh` keep
+# their names, their printed number and their `0 = no bound` rule; what they stop doing is building the key.
+case_core_theRoleBoundIsOneAnswer() {
+  # files: tools/loop/core/ tools/loop/lib.sh
+  core_ensure
+  local conf out
+  conf="$LOOP_CASE_TMP/bounds.conf"
+  # Six shapes of one role's record — recorded, absent, recorded empty, recorded `0`, not a number, recorded with a
+  # hyphen in the role — and the item's context stop as the fallback a role without its own key inherits.
+  printf '%s\n' \
+    'LOOP_CHILD_TURNS_MAX_WORKER=200' \
+    'LOOP_CHILD_TURNS_MAX_WORKER_TAIL=' \
+    'LOOP_CHILD_TURNS_MAX_WORKER_REWORK=0' \
+    'LOOP_CHILD_TURNS_MAX_REVIEWER=plenty' \
+    'LOOP_CHILD_TURNS_MAX_REVIEWER_PRE_GATE=110' \
+    'LOOP_ITEM_CONTEXT_MAX_WORKER=250000' \
+    > "$conf" || fail "cannot write the profile fixture: $conf"
+  out=$(loop_core bounds key --conf "$conf" \
+    --ask LOOP_CHILD_TURNS_MAX,worker,0 \
+    --ask LOOP_CHILD_TURNS_MAX,worker-gate,0 \
+    --ask LOOP_CHILD_TURNS_MAX,worker-tail,0 \
+    --ask LOOP_CHILD_TURNS_MAX,worker-rework,0 \
+    --ask LOOP_CHILD_TURNS_MAX,reviewer,0 \
+    --ask LOOP_CHILD_TURNS_MAX,reviewer-pre-gate,0 \
+    --ask LOOP_ITEM_CONTEXT_MAX,worker,200000 \
+    --ask LOOP_ITEM_CONTEXT_MAX,reviewer,200000) || fail "the bounds verb refused: $out"
+  field() { # field <role> <prefix> <key of the answer> — one answer's field, found by the ask it belongs to
+    printf '%s\n' "$out" | jq -r --arg role "$1" --arg prefix "$2" --arg field "$3" \
+      '.bounds[] | select(.role == $role and .prefix == $prefix) | .[$field]'
+  }
+
+  assert_eq "8" "$(printf '%s\n' "$out" | jq -r '.bounds | length')" "one call answers every ask: $out"
+  assert_eq "number" "$(printf '%s\n' "$out" | jq -r '.bounds[0].value | type')" \
+    "the bound is a number and not a string: $out"
+
+  # A role the profile records a number for: its own key, that number, and the key fired.
+  assert_eq 'LOOP_CHILD_TURNS_MAX_WORKER' "$(field worker LOOP_CHILD_TURNS_MAX key)" \
+    "a recorded role's answer names the key it was read from: $out"
+  assert_eq '200' "$(field worker LOOP_CHILD_TURNS_MAX value)" "the recorded number: $out"
+  assert_eq 'true' "$(field worker LOOP_CHILD_TURNS_MAX fired)" "a recorded key answered: $out"
+
+  # The four shapes that are not a recorded number: absent, recorded empty, not a number — and a recorded `0`,
+  # which is an answer and not an absence, so it fires with no bound (`0 = no bound`).
+  assert_eq 'LOOP_CHILD_TURNS_MAX_WORKER_GATE' "$(field worker-gate LOOP_CHILD_TURNS_MAX key)" \
+    "the key a role records nothing for is still named: $out"
+  assert_eq '0' "$(field worker-gate LOOP_CHILD_TURNS_MAX value)" "an absent key answers the fallback: $out"
+  assert_eq 'false' "$(field worker-gate LOOP_CHILD_TURNS_MAX fired)" "no key answered an absent role: $out"
+  assert_eq '0' "$(field worker-tail LOOP_CHILD_TURNS_MAX value)" "a key recorded empty answers the fallback: $out"
+  assert_eq 'false' "$(field worker-tail LOOP_CHILD_TURNS_MAX fired)" "a key recorded empty did not answer: $out"
+  assert_eq 'false' "$(field reviewer LOOP_CHILD_TURNS_MAX fired)" \
+    "a value that is not a number is no answer, not a bound of 0: $out"
+  assert_eq '0' "$(field reviewer LOOP_CHILD_TURNS_MAX value)" "a value that is not a number answers the fallback: $out"
+  assert_eq 'true' "$(field worker-rework LOOP_CHILD_TURNS_MAX fired)" "a recorded zero answered: $out"
+  assert_eq '0' "$(field worker-rework LOOP_CHILD_TURNS_MAX value)" "a recorded zero is no bound: $out"
+  assert_eq '110' "$(field reviewer-pre-gate LOOP_CHILD_TURNS_MAX value)" \
+    "a role whose name carries a hyphen reads the key the profile writes it as: $out"
+
+  # The item's context stop: its own key where the role records one, the fallback where it records none.
+  assert_eq 'LOOP_ITEM_CONTEXT_MAX_WORKER' "$(field worker LOOP_ITEM_CONTEXT_MAX key)" \
+    "the context key is composed the same way the turns key is: $out"
+  assert_eq '250000' "$(field worker LOOP_ITEM_CONTEXT_MAX value)" "the role's own context stop: $out"
+  assert_eq 'true' "$(field worker LOOP_ITEM_CONTEXT_MAX fired)" "the role's own context key answered: $out"
+  assert_eq '200000' "$(field reviewer LOOP_ITEM_CONTEXT_MAX value)" \
+    "a role with no context key of its own inherits the item's: $out"
+  assert_eq 'false' "$(field reviewer LOOP_ITEM_CONTEXT_MAX fired)" "no role key answered the inherited stop: $out"
+  return 0
+}
+
 # The two largest groups are files of their own (issue #1129): `run#` and `report#` left the cases file for
 # `cases/run.sh` and `cases/report.sh`, and the profile names all three. What the move must keep is what this case
 # holds: each moved file answers for its own group and no row of another, the declarations the suite prints for those

@@ -45,11 +45,16 @@ child_cap() { # → the seconds a child may run
 # (`child_turns`), never from a child's claim. `0` is no bound, and a role this project records no key for has none:
 # a project with no such record owes nothing by it, the shape `LOOP_MIN_FREE_MIB` and `LOOP_ITEM_TOKENS_WARN`
 # already have. The derivation of this project's six values is beside them in `loop.conf`.
+#
+# The resolution itself is the core's, not this file's (issue #1132): `loop_core bounds key` names the key, answers the
+# number and says whether a key the profile records fired, so the two readers below are one call and one field each.
+# A core that cannot answer is refused rather than answered with an empty number — an empty turn bound read by
+# `[ "$turns" -ge "$turns_max" ]` is a child nothing bounds (design, "The single fix").
 child_turn_bound() { # child_turn_bound <role> → the turns that role may spend; 0 = no bound
-  local role="$1" value
-  value=$(loop_conf_value "LOOP_CHILD_TURNS_MAX_$(printf '%s' "$role" | tr '[:lower:]-' '[:upper:]_')")
-  case "$value" in ''|*[!0-9]*) value=0 ;; esac
-  printf '%s\n' "$value"
+  local answer
+  answer=$(loop_core bounds key --conf "$LOOP_CONF_PATH" --ask "LOOP_CHILD_TURNS_MAX,$1,0") \
+    || loop_refuse "child_turn_bound: the core could not answer the turn bound for role '$1'"
+  printf '%s\n' "$answer" | jq -r '.bounds[0].value'
 }
 
 # What the item's key above cannot say: the phases it bounds are not one population. Measured on 2026-11-10 over the
@@ -69,12 +74,11 @@ child_context_bound_key() { # child_context_bound_key <role> → the key that ro
 }
 
 child_context_bound() { # child_context_bound <role> → the tokens that role's child may reach; 0 = no bound
-  local role="$1" value
-  value=$(loop_conf_value "$(child_context_bound_key "$role")")
-  case "$value" in
-    ''|*[!0-9]*) value="$item_context_max" ;;
-  esac
-  printf '%s\n' "$value"
+  local ask answer
+  ask="LOOP_ITEM_CONTEXT_MAX,$1,$item_context_max"
+  answer=$(loop_core bounds key --conf "$LOOP_CONF_PATH" --ask "$ask") \
+    || loop_refuse "child_context_bound: the core could not answer the context bound for role '$1'"
+  printf '%s\n' "$answer" | jq -r '.bounds[0].value'
 }
 
 # Which bound ended a child, read back from the transcript the run wrote it into. Three of them end an item's worker

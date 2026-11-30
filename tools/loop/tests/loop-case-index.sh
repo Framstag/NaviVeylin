@@ -1211,6 +1211,7 @@ loop_run_shell_case() {
     'core#theStateIsWrittenByTheCore') fn=case_core_theStateIsWrittenByTheCore ;;
     'core#theStateAReadCannotParseIsRefused') fn=case_core_theStateAReadCannotParseIsRefused ;;
     'core#thePortabilityCheckReadsTheCore') fn=case_core_thePortabilityCheckReadsTheCore ;;
+    'core#theRoleBoundIsOneAnswer') fn=case_core_theRoleBoundIsOneAnswer ;;
     'core#theCoresCasesDeclareTheCore') fn=case_core_theCoresCasesDeclareTheCore ;;
     'core#theCoreListsItsOwnCases') fn=case_core_theCoreListsItsOwnCases ;;
     'core#oneSummaryCarriesBothSources') fn=case_core_oneSummaryCarriesBothSources ;;

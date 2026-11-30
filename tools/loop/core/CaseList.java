@@ -36,6 +36,7 @@ final class CaseList {
             "core#theStateIsWrittenByTheCore",
             "core#theStateAReadCannotParseIsRefused",
             "core#thePortabilityCheckReadsTheCore",
+            "core#theRoleBoundIsOneAnswer",
             "core#theCoresCasesDeclareTheCore",
             "core#theCoreListsItsOwnCases",
             "core#oneSummaryCarriesBothSources",

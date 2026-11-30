@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests (the run and report groups move out, on the change)" tests="1" failures="0" errors="0" time="1" run="2026-11-29">
+  <testcase classname="tools/loop/tests" name="driver#theMovedGroupsLiveInTheirOwnFiles"/>
+</testsuite>

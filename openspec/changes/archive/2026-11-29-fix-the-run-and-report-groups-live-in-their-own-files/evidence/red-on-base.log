@@ -1,0 +1,5 @@
+driver#theMovedGroupsLiveInTheirOwnFiles|   the profile names the suite's three cases files, the file that stayed first: expected 'LOOP_CASE_FILES="tools/loop/tests/loop-cases.sh tools/loop/tests/cases/run.sh tools/loop/tests/cases/report.sh"', got 'LOOP_CASE_FILES=""'
+--- driver#theMovedGroupsLiveInTheirOwnFiles[0] (exit 1)
+  the profile names the suite's three cases files, the file that stayed first: expected 'LOOP_CASE_FILES="tools/loop/tests/loop-cases.sh tools/loop/tests/cases/run.sh tools/loop/tests/cases/report.sh"', got 'LOOP_CASE_FILES=""'
+FAIL driver#theMovedGroupsLiveInTheirOwnFiles
+loop-selftest: 1 of 1 cases failed

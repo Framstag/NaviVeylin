@@ -1,0 +1,31 @@
+--- the glue file, at the base commit and on the change ---
+base   tools/loop/tests/loop-cases.sh: 25344 lines, 1728633 bytes
+change tools/loop/tests/loop-cases.sh: 13251 lines, 900946 bytes
+--- the group files, one per group, on the change (a case-adding change reads its own group's file) ---
+tools/loop/tests/cases/state.sh                 1437 lines   100436 bytes
+tools/loop/tests/cases/prescreen.sh             1201 lines    85915 bytes
+tools/loop/tests/cases/worktree.sh              1148 lines    81735 bytes
+tools/loop/tests/cases/evidence.sh                76 lines     5161 bytes
+tools/loop/tests/cases/check.sh                   55 lines     4445 bytes
+tools/loop/tests/cases/labels.sh                 255 lines    16681 bytes
+tools/loop/tests/cases/prompt.sh                 723 lines    54195 bytes
+tools/loop/tests/cases/gate.sh                  2178 lines   143897 bytes
+tools/loop/tests/cases/measure.sh                201 lines    12561 bytes
+tools/loop/tests/cases/usage.sh                   98 lines     6737 bytes
+tools/loop/tests/cases/adapter.sh                791 lines    54642 bytes
+tools/loop/tests/cases/trim.sh                   220 lines    15871 bytes
+tools/loop/tests/cases/clean.sh                  576 lines    37800 bytes
+tools/loop/tests/cases/mutation.sh                80 lines     5731 bytes
+tools/loop/tests/cases/driver.sh                1728 lines   103992 bytes
+tools/loop/tests/cases/look.sh                   250 lines    17053 bytes
+tools/loop/tests/cases/policy.sh                 183 lines    11959 bytes
+tools/loop/tests/cases/phase.sh                  224 lines    18618 bytes
+tools/loop/tests/cases/repeat.sh                 526 lines    40206 bytes
+tools/loop/tests/cases/census.sh                 136 lines     9125 bytes
+tools/loop/tests/cases/core.sh                   231 lines    13235 bytes
+--- the bodies left in the glue file, by group ---
+     53 report
+    199 run
+     10 stub
+--- the cases files the profile names and the suite reads ---
+LOOP_CASE_FILES names 22 files

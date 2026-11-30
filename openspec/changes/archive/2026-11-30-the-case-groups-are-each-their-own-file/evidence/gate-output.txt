@@ -1,0 +1,220 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+clean#reportsWithoutApplyAndRemovesWithIt| HEAD ist jetzt bei cb3a287 init
+PASS driver#theCoreIsCompiledOncePerSuite
+PASS driver#aHunkInACaseBodySelectsThatCaseOnly
+clean#reportsWithoutApplyAndRemovesWithIt| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+....
+PASS core#noPartialParseOnFailure
+PASS core#aMalformedInputIsARefusal
+PASS core#theStateIsWrittenByTheCore
+PASS core#theStateAReadCannotParseIsRefused
+PASS core#theDigestIsTheCompileKey
+core#theCoreListsItsOwnCases|   the core lists 'core#theDigestIsTheCompileKey' and no case body answers it
+--- run#eachRoleIsBoundedByItsOwnContext[3] (exre#aCoreCaseDeclaresItsFiles
+PASS run#aCutRunsItsGateOnTheKeptWork
+PASS run#aSecondChildIsNotEndedByAnEarlierSession
+PASS run#theRecordedZeroKeepsTheContextBoundOff
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+PASS run#aQuotaHoldPausesTheRunAndResumesIt
+PASS run#theQuotaSwitchIsExplicit
+PASS run#eachRoleIsBoundedByItsOwnContext
+loop-selftest: state 39 cases 467.47 s
+loop-selftest: prescreen 46 cases 357.27 s
+loop-selftest: worktree 35 cases 387.39 s
+loop-selftest: evidence 2 cases 1.02 s
+loop-selftest: check 1 cases 1.55 s
+loop-selftest: prompt 24 cases 652.69 s
+loop-selftest: run 199 cases 6002.68 s
+loop-selftest: clean 16 cases 257.71 s
+loop-selftest: labels 9 cases 126.76 s
+loop-selftest: gate 43 cases 98.86 s
+loop-selftest: driver 52 cases 209.02 s
+loop-selftest: mutation 3 cases 18.83 s
+loop-selftest: measure 5 cases 4.88 s
+loop-selftest: adapter 14 cases 66.88 s
+loop-selftest: trim 5 cases 1.47 s
+loop-selftest: look 5 cases 2.56 s
+loop-selftest: policy 3 cases 4.33 s
+loop-selftest: report 53 cases 338.18 s
+loop-selftest: usage 4 cases 2.10 s
+loop-selftest: phase 3 cases 6.77 s
+loop-selftest: repeat 10 cases 7.85 s
+loop-selftest: census 8 cases 15.69 s
+loop-selftest: core 14 cases 22.42 s
+loop-selftest: 2 of 593 cases failed — 613.05 s
+gate: tools/loop/tests/loop-selftest.sh --from-git c79c3b061d1a2114068a276d433fbb3cb5f2da43 — 614s
+LOOP-GATE-BASERED:tools/loop/tests/loop-selftest.sh --from-git c79c3b061d1a2114068a276d433fbb3cb5f2da43:1
+gate: bash tools/loop/tests/loop-mutations.sh --check
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.1uMCrM
+loop-mutations: all 477 cases passed — every selected record applies to the file it names
+gate: bash tools/loop/tests/loop-mutations.sh --check — 21s
+gate: tools/loop/tests/loop-mutations-selftest.sh
+ok   a non-matching mutation exits non-zero
+ok   and it is named as such
+ok   and the copy was restored after the non-matching probe
+ok   an unnoticed mutation exits non-zero
+[LOOP-TRIMMED: ctx_shell returned 4490 characters; the first 2000 and last 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+proposal.md:3:- LOOP-ROUTE: guidelines/Backlog.recipes.md §7c
+----
+# Improvement: every group of the suite's cases is a cases file of its own
+
+- LOOP-ROUTE: guidelines/Backlog.recipes.md §7c
+
+## Why
+
+Item #1130. The two plural readers landed (`#1122`, `#1123`, `#1108`), so a cases file named by the profile is
+sourced, listed and compared with every other — and the suite itself stayed one file. Measured on the base commit
+`c79c3b061d1a2114068a276d433fbb3cb5f2da43`:
+
+- `tools/loop/tests/loop-cases.sh` was 25 344 lines and 1 728 633 bytes, and it held every group's bodies: the
+  declared set at `tools/loop/tests/loop-case-index.sh:9` and the arm table at
+----
+driver#everyGroupIsItsOwnCasesFile|   census# answers one body in census.sh per row the index hands it (arm table 8, bodies 0) — a group is whole in its file or it is not moved: expected '8', got '0'
+--- driver#everyGroupIsItsOwnCasesFile[0] (exit 1)
+  census# answers one body in census.sh per row the index hands it (arm table 8, bodies 0) — a group is whole in its file or it is not moved: expected '8', got '0'
+FAIL driver#everyGroupIsItsOwnCasesFile
+loop-selftest: 1 of 1 cases failed
+
+Item #1130. The two plural readers landed (`#1122`, `#1123`, `#1108`), so a cases file named by the profile is
+sourced, listed and compared with every other — and the suite itself stayed one file. Measured on the base commit
+`c79c3b061d1a2114068a276d433fbb3cb5f2da43`:
+
+- `tools/loop/tests/loop-cases.sh` was 25 344 lines and 1 728 633 bytes, and it held every group's bodies: the
+  declared set at `tools/loop/tests/loop-case-index.sh:9` and the arm table at
+  `tools/loop/tests/loop-case-index.sh:1187` had moved out (issue #1108), but the 21 groups beside `run#`/`report#`
+  sat in the same file the index's arms dispatched into.
+- `tools/loop/loop.conf:451` named no cases file at all (`LOOP_CASE_FILES=""`), so the profile could not say that a
+  group answers from its own file even where one existed.
+- The read a case-adding change owes the suite — the suite's own rule, and the complaint epic #895 is named for — was
+  therefore the whole cases file: 25 344 lines to add one body, and every delta to one group paid for the 21 others.
+
+Root cause, one sentence: the suite's case bodies had no file per group, so the one path that held them all was also
+the only path a case-adding change could read.
+
+The red case, with one group's bodies put back in the glue file (the move reverted for `census#`) —
+`driver#everyGroupIsItsOwnCasesFile` fails because the group's own file holds no body while the arm table still hands
+it eight rows (`evidence/red-on-base.log`, `evidence/red-on-base.xml`, 2026-11-29T23:27:04Z):
+
+```
+$ tools/loop/tests/loop-selftest.sh --case driver#everyGroupIsItsOwnCasesFile
+--- driver#everyGroupIsItsOwnCasesFile[0] (exit 1)
+  census# answers one body in census.sh per row the index hands it (arm table 8, bodies 0) — a group is whole in its file or it is not moved: expected '8', got '0'
+FAIL driver#everyGroupIsItsOwnCasesFile
+```
+
+## What changes
+
+1. **One file per group.** The bodies of `state#`, `prescreen#`, `worktree#`, `evidence#`, `check#`, `labels#`,
+   `pro
+[LOOP-TRIMMED: ctx_shell returned 2436 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+shell `ls` is not how this tree is read: `ctx_ls` lists the directory, `tools/look.sh '<regex>' --files` names the files a pattern is in. A range read of a log outside the tree, an item artefact, `sed -e`/`sed -i` and a filter of another command's output (`… | grep`) stay the shell's.
+shell `tail` is not how this tree is read: `ctx_read path=<path> offset=<N> limit=<M>` reads the range — and it stops at about 2 000 lines or 50 kB, so a wider range is the shell's. A range read of a log outside the tree, an item artefact, `sed -e`/`sed -i` and a filter of another command's output (`… | grep`) stay the shell's.
+  openspec/specs/osmscout-jni/spec.md                      provenance: names where an item came from
+  openspec/specs/route-analysis/spec.md                    provenance: names where an item came from
+  openspec/specs/route-planning-session/spec.md            provenance: names where an item came from
+  tools/check-todo-references.sh                           the check itself: it names the file in order to look for it
+  tools/tests/check-todo-references-selftest.sh            the fixtures of that check: the citations it must resolve and refuse live in it
+  tools/issues/import/todo-md.sh                           the source adapter: the old record is its subject, not an instruction
+  tools/issues/core/TodoAdapter.java                       the adapter half of that grammar
+  tools/issues/core/TodoSections.java                      that grammar
+  Agentisches-Coding-NaviVeylin.md                         the untracked strategy document that proposed this migration
+check-todo-references: 202 line(s) scanned, 67 distinct citation(s), 162 in the recorded table
+check-todo-references: 67 citation(s) resolve through the recorded table; 13958 file(s) excluded by the allowlist above
+gate: tools/check-todo-references.sh — 1s
+gate: tools/check-openspec-hygiene.sh
+::error file=openspec/changes/fix-the-cases-move-is-a-stream/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+Every capability spec states its Purpose.
+gate: tools/check-openspec-hygiene.sh — 0s
+LOOP-GATE-BASERED:tools/check-openspec-hygiene.sh:1
+gate: tools/tests/check-openspec-hygiene-selftest.sh
+check-openspec-hygiene-selftest: all 12 cases passed (throwaway OpenSpec trees, no Gradle)
+gate: tools/tests/check-openspec-hygiene-selftest.sh — 0s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/check-portability.sh
+check-portability: engines checked (67 files):
+  tools/issues/answer.sh
+  tools/issues/check-metadata.sh
+  tools/issues/citations.awk
+  tools/issues/classify.sh
+  tools/issues/close.sh
+  tools/issues/core/Bands.java
+  tools/issues/core/Fingerprint.java
+  tools/issues/core/Json.java
+  tools/issues/core/Policy.java
+  tools/issues/core/Profile.java
+  tools/issues/core/Taxonomy.java
+  tools/issues/core/WorkPackage.java
+  tools/issues/create.sh
+  tools/issues/decisions.sh
+  tools/issues/duplicates.sh
+  tools/issues/import.sh
+  tools/issues/labels.sh
+  tools/issues/lib.sh
+insgesamt 72
+drwxr-xr-x   4 tim tim  4096 2026-11-30 07:44:14 .
+drwxr-xr-x   4 tim tim  4096 2026-11-28 01:59:48 ..
+drwxr-xr-x 806 tim tim 57344 2026-11-30 09:46:13 archive
+drwxr-xr-x   4 tim tim  4096 2026-11-30 09:46:13 fix-the-cases-move-is-a-stream
+insgesamt 28
+drwxr-xr-x 4 tim tim 4096 2026-11-30 09:46:13 .
+drwxr-xr-x 4 tim tim 4096 2026-11-30 07:44:14 ..
+-rw-r--r-- 1 tim tim 2843 2026-11-30 09:46:13 design.md
+drwxr-xr-x 2 tim tim 4096 2026-11-30 09:46:13 evidence
+-rw-r--r-- 1 tim tim 2522 2026-11-30 09:46:13 proposal.md
+drwxr-xr-x 3 tim tim 4096 2026-11-30 03:16:59 specs
+-rw-r--r-- 1 tim tim 2473 2026-11-30 09:46:13 tasks.md
+9
+26833:+++ b/openspec/changes/fix-the-cases-move-is-a-stream/design.md
+26880:+++ b/openspec/changes/fix-the-cases-move-is-a-stream/evidence/gate-failing-step-from-git.xml
+26887:+++ b/openspec/changes/fix-the-cases-move-is-a-stream/evidence/green-on-change.log
+26891:+++ b/openspec/changes/fix-the-cases-move-is-a-stream/evidence/green-on-change.xml
+26898:+++ b/openspec/changes/fix-the-cases-move-is-a-stream/evidence/red-on-base.log
+----
+# Proposal — moving part of the cases file is a stream, not a reading
+
+- LOOP-ROUTE: guidelines/Backlog.recipes.md §7c
+
+## Why
+
+`tools/loop/tests/loop-cases.sh` is 1.7 MB, about 432 000 tokens — more than twice the largest context a child of
+this loop may hold (`LOOP_ITEM_CONTEXT_MAX_WORKER`). Every item that asked a child to *move* part of it therefore
+failed before doing the work: #1129 ended at 90 892 tokens and #1130 at 90 432, both within four minutes, each leaving
+a five-file leftover patch; #1103's three attempts and its children's three more spent the same way, seven attempts
+and no commit.
+
+**Root cause.** The move was shaped as a reading: the only way to move a group of cases was for a child to open the
+cases file, hold it, and rewrite it. The artifact is larger than the reader may hold, so the shape, not the volume,
+is the defect — #1129 and #1130 were split by volume and died identically.
+87:case_usage_noUnguardedValueFlagRemains() {
+88-  # files: *
+89-  local offenders n
+90-  offenders=$(grep -rnF -e 'shift 2 ;;' -e '${2:-}' "$LOOP_PROJECT_ROOT/tools" --include='*.sh' 2>/dev/null |
+91-    grep -v -- '-cases.sh:' |
+92-    grep -E ':[[:space:]]*--[a-z0-9-]+\)' |
+93-    grep -v 'need_value' | grep -v 'needs a value' | grep -v '\$# -ge 2' || true)
+94-  n=$(printf '%s' "$offenders" | grep -c . || true)
+95-  [ "$n" -eq 0 ] ||
+96-    fail "$n value flags still consume their value before checking it: $(printf '%s\n' "$offenders" | head -3 | cut -d: -f1,2 | tr '\n' ' ')"
+97-  return 0
+98-}
+
+# the gate child's own closing answer
+Gate ran on the tree I was handed (`diff=b3a71eb27583ee9b`, the same identity the pre-continuation gate named) and came back **red**: two cases of the `--from-git` step fail, both of them readers that still assume the one-file shape the move removed.
+
+- `usage#noUnguardedValueFlagRemains` — its exclusion `grep -v -- '-cases.sh:'` (`tools/loop/tests/cases/usage.sh:91`) no longer covers the moved bodies, so the moved file's own line 82 is now counted as an offender.
+- `core#theCoreListsItsOwnCases` — `core#theDigestIsTheCompileKey` resolves to no body now that bodies live in `tools/loop/tests/cases/*.sh`.
+- Third red step is not this change's: `check-openspec-hygiene.sh` refuses `openspec/changes/fix-the-cases-move-is-a-stream/.openspec.yaml` — a second, unarchived change the killed process left in the change root (it is in `leftover-from-killed-run.patch`, has no `.openspec.yaml`). Left where it stands; the gate has run, so nothing outside the change's `evidence/` is written.
+
+The change's own guard is green (`driver#everyGroupIsItsOwnCasesFile`), evidence-check PASS, classification owed nothing (`agent-issue-loop` already in `tools/feature-list/specs.json`), archive merged into `openspec/specs/agent-issue-loop/spec.md`.
+
+NOTE: the surface count in `tasks.md` missed two cases that grep the glue file for bodies; a repair round must realign `tools/loop/tests/cases/usage.sh:91` and `core#theCoreListsItsOwnCases`, and remove or complete the foreign `fix-the-cases-move-is-a-stream` change.
+
+```
+LOOP-CHANGE: 2026-11-30-the-case-groups-are-each-their-own-file
+LOOP-ROOT-CAUSE: the suite's case bodies had no file per group, so the one 25 344-line path that held them all was also the only path a case-adding change could read
+LOOP-ROUTE: guidelines/Backlog.recipes.md §7c
+LOOP-RED-TEST: driver#everyGroupIsItsOwnCasesFile fails on HEAD — XML tests=1 failures=1 (2026-11-29T23:27:04Z)
+LOOP-GATE: tests=1385 failures=1 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 18s, tools/loop/tests/loop-selftest.sh --from-git c79c3b061d1a2114068a276d433fbb3cb5f2da43 614s, bash tools/loop/tests/loop-mutations.sh --check 21s, tools/loop/tests/loop-mutations-selftest.sh 132s, bash tools/gen-feature-list.sh --check-classification 20s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 8s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-todo-references.sh 1s, tools/check-openspec-hygiene.sh 0s, tools/tests/check-openspec-hygiene-selftest.sh 0s, tools/check-portability.sh 2s, tools/tests/check-portability-selftest.sh 33s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/issues/tests/issue-tooling-selftest.sh 162s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s) — failing: tools/loop/tests/loop-selftest.sh --from-git c79c3b061d1a2114068a276d433fbb3cb5f2da43 — base-red: tools/loop/tests/loop-selftest.sh --from-git c79c3b061d1a2114068a276d433fbb3cb5f2da43:1, tools/check-openspec-hygiene.sh:1
+```

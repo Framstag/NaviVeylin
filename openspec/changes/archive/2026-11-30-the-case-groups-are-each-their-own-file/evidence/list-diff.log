@@ -1,0 +1,16 @@
+list-after: 593 ids (2026-11-29T23:32:55Z)
+base c79c3b061d1a2114068a276d433fbb3cb5f2da43: the suite listed 592 ids (list-before.txt, taken from the base tree by the previous process)
+change   : the suite lists 593 ids (list-after.txt)
+--- diff list-before.txt list-after.txt ---
+  diff --git a/home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/the-case-groups-are-each-their-own-file/evidence/list-before.txt b/home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/the-case-groups-are-each-their-own-file/evidence/list-after.txt
+  index d194dfde..5d31eeb3 100644
+  --- a/home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/the-case-groups-are-each-their-own-file/evidence/list-before.txt
+  +++ b/home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/the-case-groups-are-each-their-own-file/evidence/list-after.txt
+  @@ -575,6 +575,7 @@ run#aFactPrintedOnceIsRecordedOnce
+   run#aConvertedSiteRendersFromItsRecord
+   run#aFreeTextReasonSurvivesTheRoundTrip
+   driver#aSecondCasesFileIsVisibleToBothStartUpReaders
+  +driver#everyGroupIsItsOwnCasesFile
+   driver#theCaseIndexIsItsOwnFile
+   core#theDigestIsTheCompileKey
+   core#theDigestReadsASymlinkedCore

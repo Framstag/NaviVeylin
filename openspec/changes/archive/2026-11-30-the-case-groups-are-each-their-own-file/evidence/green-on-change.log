@@ -1,0 +1,11 @@
+$ tools/loop/tests/loop-selftest.sh --case driver#everyGroupIsItsOwnCasesFile
+PASS driver#everyGroupIsItsOwnCasesFile
+$ tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+$ tools/loop/tests/loop-selftest.sh --case state#initAndShowRoundTrips
+PASS state#initAndShowRoundTrips
+$ tools/loop/tests/loop-selftest.sh --case driver#theCaseIndexIsItsOwnFile
+PASS driver#theCaseIndexIsItsOwnFile
+$ tools/loop/tests/loop-selftest.sh --case driver#aSecondCasesFileIsVisibleToBothStartUpReaders
+PASS driver#aSecondCasesFileIsVisibleToBothStartUpReaders
+loop-selftest: 5 of 5 guard cases passed — 338s (2026-11-29T23:32:42Z)

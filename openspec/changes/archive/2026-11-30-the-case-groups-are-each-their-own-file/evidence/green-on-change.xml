@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests (the case groups are each their own file, on the change)" tests="5" failures="0" errors="0" time="338" run="2026-11-29">
+  <testcase classname="tools/loop/tests" name="driver#everyGroupIsItsOwnCasesFile"/>
+  <testcase classname="tools/loop/tests" name="driver#everyCaseDeclaresTheFilesItCanReach"/>
+  <testcase classname="tools/loop/tests" name="state#initAndShowRoundTrips"/>
+  <testcase classname="tools/loop/tests" name="driver#theCaseIndexIsItsOwnFile"/>
+  <testcase classname="tools/loop/tests" name="driver#aSecondCasesFileIsVisibleToBothStartUpReaders"/>
+  <system-out>$ tools/loop/tests/loop-selftest.sh --case driver#everyGroupIsItsOwnCasesFile
+PASS driver#everyGroupIsItsOwnCasesFile
+$ tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+$ tools/loop/tests/loop-selftest.sh --case state#initAndShowRoundTrips
+PASS state#initAndShowRoundTrips
+$ tools/loop/tests/loop-selftest.sh --case driver#theCaseIndexIsItsOwnFile
+PASS driver#theCaseIndexIsItsOwnFile
+$ tools/loop/tests/loop-selftest.sh --case driver#aSecondCasesFileIsVisibleToBothStartUpReaders
+PASS driver#aSecondCasesFileIsVisibleToBothStartUpReaders
+loop-selftest: 5 of 5 guard cases passed — 338s (2026-11-29T23:32:42Z)</system-out>
+</testsuite>

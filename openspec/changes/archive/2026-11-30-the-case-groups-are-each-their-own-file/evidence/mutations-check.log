@@ -1,0 +1,7 @@
+$ bash tools/loop/tests/loop-mutations.sh --check
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.eX2ra6
+loop-mutations: all 477 cases passed — every selected record applies to the file it names
+--- the three records re-pointed off the old cases file ---
+  '54.11@-@tools/loop/tests/cases/gate.sh@gate#theMapCoversEveryPipelineStep@the strip that reads a leg'"'"'s group selection as the driver'"'"'s own 
+  '53.10@-@tools/loop/tests/cases/gate.sh@driver#everyCaseDeclaresTheFilesItCanReach@a declaration narrower than the case that carries it (issue #276)
+  '80.2@-@tools/loop/tests/cases/gate.sh@gate#theMapCoversEveryPipelineStep@the run-time substitution the pipeline makes stripped before the map is co

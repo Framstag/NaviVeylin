@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests (one group reverted into the glue file)" tests="1" failures="1" errors="0" time="2" run="2026-11-29">
+  <testcase classname="tools/loop/tests" name="driver#everyGroupIsItsOwnCasesFile">
+    <failure message="census# answers one body in census.sh per row the index hands it (arm table 8, bodies 0) — a group is whole in its file or it is not moved: expected '8', got '0'">driver#everyGroupIsItsOwnCasesFile|   census# answers one body in census.sh per row the index hands it (arm table 8, bodies 0) — a group is whole in its file or it is not moved: expected '8', got '0'
+--- driver#everyGroupIsItsOwnCasesFile[0] (exit 1)
+  census# answers one body in census.sh per row the index hands it (arm table 8, bodies 0) — a group is whole in its file or it is not moved: expected '8', got '0'
+FAIL driver#everyGroupIsItsOwnCasesFile
+loop-selftest: 1 of 1 cases failed</failure>
+  </testcase>
+</testsuite>

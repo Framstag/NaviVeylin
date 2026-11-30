@@ -1,0 +1,1728 @@
+#!/usr/bin/env bash
+# The `driver#` cases — bodies only (issue #1130). the driver itself: selection, layout, the readers.
+# The declared set and the arm table are `tools/loop/tests/loop-case-index.sh`'s, read once by
+# `tools/loop/tests/loop-cases.sh`; this file answers no row of its own (`loop_shell_cases` prints
+# nothing), so the suite's order is the declared set's order.
+
+loop_shell_cases() { :; }
+
+# The driver compiles the issue tooling's Java core when a case asks for it, not before the case list is known
+# (issue #261: a `--case` run that narrowed one shell case paid a fixed second for a compile nothing used). The
+# probe proves the compile did not happen rather than timing it: `javac` is a shim that records the invocation and
+# fails, so a compile the selection does not need shows up as a failed run, and a compile that should have
+# happened cannot pass silently.
+case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
+  # files: tools/loop/tests/loop-selftest.sh
+  local d bin log out status
+  d=$(scratch); bin="$d/bin"; log="$d/javac.log"
+  mkdir -p "$bin"
+  cat > "$bin/javac" <<SHIM
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$log"
+echo "javac: this probe does not compile anything" >&2
+exit 1
+SHIM
+  chmod +x "$bin/javac"
+  out=$(PATH="$bin:$PATH" bash "$LOOP_PROJECT_ROOT/tools/loop/tests/loop-selftest.sh" --case 'state#initAndShowRoundTrips' 2>&1); status=$?
+  assert_eq "0" "$status" "a case that asks for no core runs without one: $out"
+  assert_contains "$out" "PASS state#initAndShowRoundTrips" "and the case is the one that passed: $out"
+  assert_eq "" "$(cat "$log" 2>/dev/null)" "the driver compiled nothing for it (javac was invoked: $(cat "$log" 2>/dev/null))"
+  return 0
+}
+# The laziness removes neither the classpath nor the refusal: a case that asks for the core is handed the classes
+# the driver compiled for it, and when the core cannot compile the suite ends the way it did before — exit 1, with
+# the line that names the cause. The case runs in the driver's own scratch tree, so the compile is the only thing
+# under test.
+case_driver_aCaseThatAsksForTheCoreGetsItOrRefuses() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested tmp conf bin out status
+  d=$(scratch); nested="$d/nested"; tmp="$d/tmp"
+  mkdir -p "$tmp"
+  nested=$(nested_tree "$d")
+  cat > "$nested/tools/loop/tests/loop-cases.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#asksForTheCore')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  declare -F core_ensure >/dev/null || {
+    echo "the driver hands a case no way to ask for the core" >&2
+    exit 1
+  }
+  core_ensure
+  [ -f "${ISSUES_CORE_CLASSES:-/nonexistent}/Cases.class" ] || {
+    echo "the driver handed the case no compiled class path: '${ISSUES_CORE_CLASSES:-}'" >&2
+    exit 1
+  }
+}
+CASES
+  conf="$d/loop.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$tmp\"|" "$LOOP_CONF" > "$conf" || fail "could not write the loop configuration"
+  export LOOP_CONF="$conf"
+
+  # The suite this case runs inside may have compiled a core of its own (`ISSUES_CORE_CLASSES`); the nested
+  # driver is asked to compile its own, so what it hands the case is the nested driver's work.
+  out=$( ( unset ISSUES_CORE_CLASSES; bash "$nested/tools/loop/tests/loop-selftest.sh" --case 'stub#asksForTheCore' ) 2>&1); status=$?
+  assert_eq "0" "$status" "a case that asks for the core is handed the compiled class path: $out"
+  assert_contains "$out" "PASS stub#asksForTheCore" "and the case is the one that passed: $out"
+
+  # A scratch root of its own, so the classes the first half compiled are not what this half runs on. The broken
+  # configuration is a *second* file: writing it into `$conf` would truncate the file `sed` is reading, and the
+  # nested driver would then be handed an empty one (its isolation held by `lib.sh`'s fallback, not by this case).
+  broken_conf="$d/loop-broken.conf"
+  bin="$d/bin"; mkdir -p "$bin" "$tmp/broken"
+  cat > "$bin/javac" <<'SHIM'
+#!/usr/bin/env bash
+echo "javac: this probe does not compile anything" >&2
+exit 1
+SHIM
+  chmod +x "$bin/javac"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$tmp/broken\"|" "$conf" > "$broken_conf" || fail "could not write the loop configuration"
+  out=$( ( unset ISSUES_CORE_CLASSES; LOOP_CONF="$broken_conf" PATH="$bin:$PATH" bash "$nested/tools/loop/tests/loop-selftest.sh" --case 'stub#asksForTheCore' ) 2>&1); status=$?
+  assert_eq "1" "$status" "a case that asks for a core that cannot compile fails the suite: $out"
+  assert_contains "$out" "the issue tooling's Java core does not compile" "and the refusal names the cause: $out"
+  return 0
+}
+# The compile is once per *suite*, not once per asking case: the marker in the suite's own scratch tree is what a
+# later asking case reads, because a case runs in a subshell of the driver and a variable that subshell exports
+# does not come back to it. A suite with no marker is still green — every asking case would simply compile again —
+# so the number of invocations has to be counted: `javac` on PATH is a probe that records each invocation, writes
+# the class file the two stub cases look for, and exits 0.
+case_driver_theCoreIsCompiledOncePerSuite() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested tmp bin log out status conf invocations
+  d=$(scratch); nested="$d/nested"; tmp="$d/tmp"; bin="$d/bin"; log="$d/javac.log"
+  mkdir -p "$tmp" "$bin"
+  nested=$(nested_tree "$d")
+  cat > "$nested/tools/loop/tests/loop-cases.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#asksFirst' 'stub#asksSecond')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  declare -F core_ensure >/dev/null || {
+    echo "the driver hands a case no way to ask for the core" >&2
+    exit 1
+  }
+  core_ensure
+  [ -f "${ISSUES_CORE_CLASSES:-/nonexistent}/Cases.class" ] || {
+    echo "the driver handed the case $1 no compiled class path: '${ISSUES_CORE_CLASSES:-}'" >&2
+    exit 1
+  }
+}
+CASES
+  cat > "$bin/javac" <<SHIM
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$log"
+dir=""
+while [ \$# -gt 0 ]; do
+  if [ "\$1" = "-d" ]; then dir="\$2"; shift; fi
+  shift
+done
+[ -n "\$dir" ] || { echo "javac: this probe needs a -d directory" >&2; exit 1; }
+mkdir -p "\$dir" && : > "\$dir/Cases.class"
+SHIM
+  chmod +x "$bin/javac"
+  conf="$d/loop.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$tmp\"|" "$LOOP_CONF" > "$conf" || fail "could not write the loop configuration"
+
+  # Both stub cases are selected — the driver runs its whole two-case suite, which is the shape the invariant is
+  # about. `ISSUES_CORE_CLASSES` is unset so what they are handed is the nested driver's own compile, and the
+  # count is read from the probe's log rather than from anything the driver prints about itself.
+  out=$( ( unset ISSUES_CORE_CLASSES; LOOP_CONF="$conf" PATH="$bin:$PATH" bash "$nested/tools/loop/tests/loop-selftest.sh" ) 2>&1); status=$?
+  assert_eq "0" "$status" "a suite whose selection is two asking cases runs: $out"
+  assert_contains "$out" "PASS stub#asksFirst" "and the first asking case ran, handed the compiled class path: $out"
+  assert_contains "$out" "PASS stub#asksSecond" "and so did the second: $out"
+  assert_contains "$out" "loop-selftest: all 2 cases passed" "and the suite reported both of them: $out"
+  invocations=$(wc -l < "$log" 2>/dev/null | tr -d ' ')
+  assert_eq "1" "${invocations:-0}" "the core is compiled once for the suite, not once per asking case (javac ran ${invocations:-0} times, recorded in $log)"
+  return 0
+}
+# `--group` runs that group's cases and no other group's, and `--case` with a pattern selects the same set: the
+# two filters are one mechanism, so a change that narrows an iteration with either pays for what it selected.
+case_driver_aGroupFilterRunsOnlyItsOwnCases() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested out rc
+  d=$(scratch); driver_selection_probe "$d"; nested="$d/nested"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --group alpha 2>&1); rc=$?
+  assert_eq "0" "$rc" "the group's two cases pass: $out"
+  assert_contains "$out" "s, selection: --group alpha" \
+    "and the summary names the selection it ran beside what it cost, so a green filtered run never reads like the whole suite: $out"
+  # The pool runs the group's cases at once, so the order they recorded themselves in is the order they finished in:
+  # what the filter owes is the set (issue #260).
+  assert_eq "alpha#one alpha#two " "$(sort "$d/ran" 2>/dev/null | tr '\n' ' ')" \
+    "exactly the group's cases ran, and no case of the other group: $(cat "$d/ran" 2>/dev/null)"
+  : > "$d/ran"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --case 'alpha#*' 2>&1); rc=$?
+  assert_eq "0" "$rc" "the same selection by pattern passes: $out"
+  assert_eq "alpha#one alpha#two " "$(sort "$d/ran" 2>/dev/null | tr '\n' ' ')" \
+    "the pattern selected the same two cases: $(cat "$d/ran" 2>/dev/null)"
+  # Both filters at once are an intersection, not a union: a caller narrowing a group with a pattern gets the
+  # cases that pass both, which is what makes `--group run --case 'run#*Cap*'` mean what it reads as.
+  : > "$d/ran"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --group alpha --case 'alpha#one' 2>&1); rc=$?
+  assert_eq "0" "$rc" "a group narrowed by a pattern passes: $out"
+  assert_eq "alpha#one" "$(cat "$d/ran" 2>/dev/null)" \
+    "the intersection is one case, not the group: $(cat "$d/ran" 2>/dev/null)"
+  return 0
+}
+# A filter that names nothing is a refusal, and it is refused before a case runs: a caller who mistyped a group
+# would otherwise read exit 0 as "the cases I asked for all passed" — the same rule `tools/loop/tests/loop-mutations.sh`
+# applies to a file filter that names no record.
+case_driver_aFilterThatNamesNoCaseRefuses() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested out rc
+  d=$(scratch); driver_selection_probe "$d"; nested="$d/nested"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --group nope 2>&1); rc=$?
+  assert_eq "2" "$rc" "an unknown group is a usage refusal: $out"
+  assert_contains "$out" "no case carries the group: nope" "and it names the group it could not find: $out"
+  [ ! -e "$d/ran" ] || fail "a refused group still ran cases: $(cat "$d/ran")"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --case 'nope#*' 2>&1); rc=$?
+  assert_eq "2" "$rc" "a pattern that names no case is a usage refusal: $out"
+  assert_contains "$out" "no such case: nope#*" "and it names the pattern: $out"
+  [ ! -e "$d/ran" ] || fail "a refused pattern still ran cases: $(cat "$d/ran")"
+  return 0
+}
+# The list answers the same question the run does (this change): `--list --group` prints what that group would
+# run, so a worker can size an iteration before paying for it, and an unfiltered list still prints the whole
+# declared set.
+case_driver_theSuiteDoesNotInheritTheRunsRoots() {
+  # files: tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/pi-trim-result.mjs tools/loop/run.sh
+  # A root the run exported is not one a case declared: `readRoots` (`tools/pi-trim-result.mjs`) spells a path under
+  # `LOOP_WORKTREE` relative to it, so a case that types an absolute path is answered with a spelling it never wrote.
+  # The measurement this holds: started from inside the loop's own worktree, four cases went red on a green tree and
+  # green again from a shell that exported nothing (issue #1009, caught by item #1018's gate). The nested run below is
+  # the shape that fails — `LOOP_WORKTREE` set to the root the case's temp dir sits under — so this case is red where
+  # the driver forwards it and green where the driver drops it.
+  #
+  # The run's own state file is a root of the same kind (issue #1066): `tools/loop/run.sh:85` exports
+  # `LOOP_STATE_FILE`, and the record it names stands under this tree while a case's scratch project does too, so the
+  # engine's tree check keeps the path instead of refusing it. The run of 2026-11-24 wrote the suite's fixture items
+  # `#22` and `#32` into the live `run.json` that way, and the chain charged #984's attempt to `#22`. The fourth name
+  # in the guard below is red where the driver forwards that root and green where it drops it.
+  local out
+  for v in LOOP_WORKTREE LOOP_TOOL_RESULT_LEDGER LOOP_WORKTREE_SCRATCH_PATHS LOOP_STATE_FILE; do
+    [ -z "${!v:-}" ] || fail "the driver handed the run's own root to the suite: $v=${!v}"
+  done
+  out=$(LOOP_WORKTREE="$LOOP_PROJECT_ROOT" bash "$LOOP_PROJECT_ROOT/tools/loop/tests/loop-selftest.sh" \
+    --case 'repeat#aRepeatReadIsNamedNotHandedOverAgain' 2>&1)
+  assert_contains "$out" 'PASS repeat#aRepeatReadIsNamedNotHandedOverAgain' \
+    "a case run under a root the run exported still names the path it typed: $(printf '%s' "$out" | head -3)"
+  assert_not_contains "$out" 'not found in' "and the notice it read was not a relative spelling"
+  # The state root is held the same way, with the suite this case starts rather than the case itself: a suite started
+  # under a state path it never declared must not hand that path to the case it runs (issue #1066). The marker keeps
+  # the arm from nesting a third time.
+  if [ -z "${LOOP_SELFTEST_NESTED_ARM:-}" ]; then
+    out=$(LOOP_SELFTEST_NESTED_ARM=1 LOOP_STATE_FILE="$(scratch)/run.json" \
+      bash "$LOOP_PROJECT_ROOT/tools/loop/tests/loop-selftest.sh" \
+      --case 'driver#theSuiteDoesNotInheritTheRunsRoots' 2>&1)
+    assert_contains "$out" 'PASS driver#theSuiteDoesNotInheritTheRunsRoots' \
+      "a suite started under the run's state path hands no case that path: $(printf '%s' "$out" | head -3)"
+  fi
+  return 0
+}
+case_driver_theListIsFilteredTheSameWayASuiteRunIs() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested out
+  d=$(scratch); driver_selection_probe "$d"; nested="$d/nested"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --list --group alpha 2>&1)
+  assert_eq "$(printf 'alpha#one\nalpha#two')" "$out" \
+    "the list is the group's cases and only them: $out"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --list 2>&1)
+  assert_eq "$(printf 'alpha#one\nalpha#two\nbeta#three')" "$out" \
+    "and an unfiltered list is still the whole declared set: $out"
+  [ ! -e "$d/ran" ] || fail "listing runs no case, and one ran: $(cat "$d/ran")"
+  return 0
+}
+# The summary states what the run cost and what it ran (issue #782): one line per group this run executed, carrying
+# that group's case count and the time its cases paid, and the selection's own figure on its summary line. Before
+# this the suite named its count, its JDK and its selection and nothing about time, so a case's cost was invisible
+# at the place it is paid and every addition to the set was unpriced.
+case_driver_theSummaryNamesWhatEachGroupCost() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested out rc alpha beta all
+  d=$(scratch); driver_cost_probe "$d"; nested="$d/nested"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" 2>&1); rc=$?
+  assert_eq "0" "$rc" "the two-group suite passes: $out"
+  assert_eq "alpha#one alpha#two beta#three " "$(sort "$d/ran" 2>/dev/null | tr '\n' ' ')" \
+    "and the whole declared set ran: $(cat "$d/ran" 2>/dev/null)"
+  # One line per group, each with its count: the report is per group because a case's cost is paid by the group it
+  # belongs to, and a set that grew unevenly is what a reader has to be able to see.
+  assert_contains "$out" "loop-selftest: alpha 2 cases " "the alpha group's line names its two cases: $out"
+  assert_contains "$out" "loop-selftest: beta 1 cases " "and the beta group's line names its one: $out"
+  # The figure is this run's own measurement and not a constant: the case that sleeps a second is a second of its
+  # group's time, so a line that printed no figure, a zero, or one group's number for the other is red.
+  alpha=$(figure_of 'loop-selftest: alpha 2 cases ' "$out")
+  beta=$(figure_of 'loop-selftest: beta 1 cases ' "$out")
+  [ -n "$alpha" ] || fail "the alpha group's line carries no figure: $out"
+  [ -n "$beta" ] || fail "the beta group's line carries no figure: $out"
+  [ "${alpha%%.*}" -ge 1 ] || fail "the alpha group's figure is not what its cases paid (a second or more): $out"
+  [ "${beta%%.*}" -ge 1 ] || fail "the beta group's figure is not what its case paid (a second or more): $out"
+  # …and the selection's line carries the run's own figure beside the counts and the selection it already stated.
+  all=$(printf '%s\n' "$out" | sed -n 's/^loop-selftest: all 3 cases passed .*— \([0-9][0-9]*\)\.[0-9][0-9] s$/\1/p')
+  [ -n "$all" ] || fail "the summary line carries no figure for the selection: $out"
+  [ "$all" -ge 1 ] || fail "the selection's figure is not what this run paid (a second or more): $out"
+  return 0
+}
+# A passing case's line keeps its shape (issue #782): the figure is added to it only when the invocation asks with
+# `--times`, because two callers parse `PASS <name>` — the mutation harness's records and the leftovers cases — and a
+# number in the middle of that line is a contract change for a figure a reader needs only while investigating.
+case_driver_theTimesFigureIsAskedForNotAssumed() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested out rc name
+  d=$(scratch); driver_cost_probe "$d"; nested="$d/nested"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" 2>&1); rc=$?
+  assert_eq "0" "$rc" "the suite passes without --times, which is how the harness invokes it: $out"
+  assert_not_contains "$out" "PASS alpha#one (" "a passing case's line carries no figure unless one is asked for: $out"
+  assert_eq "3" "$(printf '%s\n' "$out" | grep -cE '^PASS [a-z]+#[A-Za-z0-9_]+$')" \
+    "every case's line is its PASS and its name and nothing else: $out"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --times 2>&1); rc=$?
+  assert_eq "0" "$rc" "and the same suite passes with --times: $out"
+  for name in alpha#one alpha#two beta#three; do
+    printf '%s\n' "$out" | grep -qE "^PASS $name \([0-9]+\.[0-9][0-9] s\)$" \
+      || fail "--times adds a figure to $name's line and changes nothing else about it: $out"
+  done
+  return 0
+}
+case_driver_aFileFilterRunsOnlyTheCasesTheDeltaOwns() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d driver conf ran out status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<< "$STUB_SELECTION_CASES") || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  export STUB_RUN_LOG="$d/ran.log"; : > "$STUB_RUN_LOG"
+
+  # Two paths a delta could carry: the script one case declares, and a file below the directory another declares.
+  out=$(LOOP_CONF="$conf" bash "$driver" --files 'tools/loop/gate.sh tools/loop/tests/fixtures/scenarios/one' 2>&1); status=$?
+  assert_eq "0" "$status" "a file set that names cases runs them: $out"
+  # The pool runs the selected cases at once, so the log's order is the order they finished in and not the order they
+  # were selected in: what the selection owes is the set it ran (issue #260).
+  ran=$(sort "$STUB_RUN_LOG")
+  assert_eq "stub#ownsFixtureDir
+stub#ownsGate" "$ran" "only the cases the delta's files declare ran"
+  assert_contains "$out" "selected 2 of 4 cases" "and the selection is stated against the declared set: $out"
+  assert_contains "$out" "all 2 cases passed" "with the count the run actually made: $out"
+
+  # …and the same selection is what `--list` answers, without running anything.
+  : > "$STUB_RUN_LOG"
+  out=$(LOOP_CONF="$conf" bash "$driver" --list --files tools/loop/run.sh 2>/dev/null)
+  assert_eq "stub#ownsRun" "$out" "the list is the file filter's cases and no others"
+  assert_eq "" "$(cat "$STUB_RUN_LOG")" "and listing runs none of them"
+
+  # A core token that names a directory owns the paths below it (issue #1104): a split puts the suite's cases files
+  # beside one another, so the set's core side is the directory they live in, and a delta to a file inside it owes
+  # the whole set rather than being refused for naming no declared case.
+  d=$(scratch)
+  out=$(nested_suite "$d" <<< "$STUB_CORE_DIR_CASES") || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  : > "$STUB_RUN_LOG"
+  out=$(LOOP_CONF="$conf" bash "$driver" --files tools/loop/tests/cases/run.sh 2>&1); status=$?
+  assert_eq "0" "$status" "a path below a core directory is not refused: $out"
+  assert_eq "4" "$(wc -l < "$STUB_RUN_LOG")" "the whole set ran for a path below a core directory: $out"
+  assert_contains "$out" "selected 4 of 4 cases" "and the selection is the whole set: $out"
+  return 0
+}
+case_driver_aFileSetThatNamesNoCaseIsRefused() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d driver conf out status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<< "$STUB_SELECTION_CASES") || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  export STUB_RUN_LOG="$d/ran.log"; : > "$STUB_RUN_LOG"
+
+  # A path that exists nowhere in the declaration — the typo a caller makes — and one that exists in the tree and
+  # belongs to no case: both are the same refusal, because the answer that must not be a pass is "nothing was
+  # selected".
+  out=$(LOOP_CONF="$conf" bash "$driver" --files tools/nobody-owns-this.sh 2>&1); status=$?
+  assert_eq "2" "$status" "a file set that names no case is refused: $out"
+  assert_contains "$out" "names no case of the 4 declared" "and the refusal names what it could not resolve: $out"
+  assert_eq "" "$(cat "$STUB_RUN_LOG")" "no case ran"
+
+  out=$(LOOP_CONF="$conf" bash "$driver" --files tools/loop/tests/loop-cases.sh 2>&1); status=$?
+  assert_eq "2" "$status" "a path in the tree that no case declares is the same refusal: $out"
+  return 0
+}
+# The refusal above is written for a caller who mistyped a path, and it is right there. A caller handed a real delta
+# asks a different question — "does this delta owe any case?" — and "no" is its ordinary answer: most paths in this
+# repository are declared by no case, because a case declares the engine scripts it can be reached through. The two
+# answers share one status and one sentence, so a caller that narrows cannot tell them apart and must refuse both.
+# `--allow-empty` is the caller saying which question it is asking: the empty intersection becomes a statement that
+# names the delta and the declared set, runs nothing and exits 0, while the same file set without the flag is the
+# refusal it always was. The flag states emptiness; it does not make a file set valid, and it does not swallow a
+# selection that is not empty.
+case_driver_anEmptyDeltaIsStatedWhenTheCallerAllowsIt() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d driver conf out status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<< "$STUB_SELECTION_CASES") || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  export STUB_RUN_LOG="$d/ran.log"; : > "$STUB_RUN_LOG"
+
+  # A real delta the case set does not declare — an application path, which no case reaches. With the flag it is a
+  # statement carrying the file set and the declared set it selected against, and no case runs.
+  out=$(LOOP_CONF="$conf" bash "$driver" --allow-empty \
+    --files app/src/main/java/com/naviveylin/MainActivity.kt 2>&1); status=$?
+  assert_eq "0" "$status" "an empty delta the caller declared is not a failure: $out"
+  assert_contains "$out" "LOOP-SELFTEST: no case declares the delta" "and it is stated, not swallowed: $out"
+  assert_contains "$out" "files: app/src/main/java/com/naviveylin/MainActivity.kt" "naming the file set it read: $out"
+  assert_contains "$out" "0 of 4 declared" "and the declared set it selected against: $out"
+  assert_eq "" "$(cat "$STUB_RUN_LOG")" "no case ran"
+
+  # The same file set without the flag is the refusal, byte for byte: a caller that has not said it expects emptiness
+  # cannot be told by the driver that emptiness is what it found.
+  out=$(LOOP_CONF="$conf" bash "$driver" \
+    --files app/src/main/java/com/naviveylin/MainActivity.kt 2>&1); status=$?
+  assert_eq "2" "$status" "the same file set without the flag is still refused: $out"
+  assert_contains "$out" "names no case of the 4 declared" "with the refusal it always printed: $out"
+  assert_eq "" "$(cat "$STUB_RUN_LOG")" "and neither invocation ran a case"
+
+  # The flag is about the intersection and never about the selection: a file set that does name a case still runs it.
+  out=$(LOOP_CONF="$conf" bash "$driver" --allow-empty --files tools/loop/gate.sh 2>&1); status=$?
+  assert_eq "0" "$status" "a delta that owes a case runs it under the flag: $out"
+  assert_eq "stub#ownsGate" "$(cat "$STUB_RUN_LOG")" "and the case it names is the one that ran"
+  assert_contains "$out" "selected 1 of 4 cases" "with the selection stated as the flag narrowed nothing: $out"
+  return 0
+}
+case_driver_aCoreFileOwesEveryCase() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d driver conf ran out status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<< "$STUB_SELECTION_CASES") || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  export STUB_RUN_LOG="$d/ran.log"; : > "$STUB_RUN_LOG"
+
+  # Every engine script sources the library and the profile, so a delta to one of them is owed the whole set however
+  # narrow the declarations are — the rule the nested cases file declares with `loop_case_core_files`.
+  out=$(LOOP_CONF="$conf" bash "$driver" --files tools/loop/lib.sh 2>&1); status=$?
+  assert_eq "0" "$status" "a core file runs the suite: $out"
+  assert_eq "4" "$(wc -l < "$STUB_RUN_LOG")" "every declared case ran for a core file: $(cat "$STUB_RUN_LOG")"
+  assert_contains "$out" "selected 4 of 4 cases" "and the statement says the whole set: $out"
+  return 0
+}
+# A hunk a delta adds inside one case body is that case's and no other's (issue #917). The cases file is a core file,
+# so the whole set it owed is the suite's longest leg — 853 s (#890) and 883 s (#861) of a gate whose other legs are
+# seconds — paid to prove two added cases. The delta here is one line inside `case_stub_ownsGate`'s body, against the
+# commit the nested tree was staged in, and what it owes is that case alone.
+case_driver_aHunkInACaseBodySelectsThatCaseOnly() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d driver conf nest base ran out status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<< "$STUB_HUNK_CASES") || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  nest="$d/nested"
+  export STUB_RUN_LOG="$d/ran.log"; : > "$STUB_RUN_LOG"
+  git -C "$nest" add -A >/dev/null 2>&1 || fail "could not stage the nested tree"
+  git -C "$nest" -c user.email=case@example.invalid -c user.name=case commit -qm base >/dev/null 2>&1 \
+    || fail "could not commit the nested tree's base"
+  base=$(git -C "$nest" rev-parse HEAD)
+
+  # One line added inside a case body, and nothing else in the tree: the delta is that case's and no other's.
+  sed '/^case_stub_ownsGate() {$/a\  # a line the delta adds inside one case body' \
+    "$nest/tools/loop/tests/loop-cases.sh" > "$d/cases.sh" || fail "could not edit the nested cases file"
+  mv "$d/cases.sh" "$nest/tools/loop/tests/loop-cases.sh"
+
+  out=$( cd "$nest" && LOOP_CONF="$conf" bash "$driver" --from-git "$base" 2>&1 ); status=$?
+  ran=$(sort "$STUB_RUN_LOG")
+  assert_eq "0" "$status" "a delta inside a case body runs: $out"
+  assert_eq "stub#ownsGate" "$ran" "only the case the hunk sits in ran, not the whole set: $(cat "$STUB_RUN_LOG")"
+  assert_contains "$out" "the case file's hunks name 1 case(s): stub#ownsGate" \
+    "and the selection names the case the hunk sits in: $out"
+  return 0
+}
+# The other half of the same rule: a hunk no case body holds owes the whole set, because nothing says which cases
+# reach that line — a shared helper, or the top level of the file. The delta here adds one line to `stub_ran`, which
+# both stub cases call, and the answer is the one this leg gave before the narrowing.
+case_driver_aHunkOutsideEveryCaseBodyOwesEveryCase() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d driver conf nest base ran out status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<< "$STUB_HUNK_CASES") || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  nest="$d/nested"
+  export STUB_RUN_LOG="$d/ran.log"; : > "$STUB_RUN_LOG"
+  git -C "$nest" add -A >/dev/null 2>&1 || fail "could not stage the nested tree"
+  git -C "$nest" -c user.email=case@example.invalid -c user.name=case commit -qm base >/dev/null 2>&1 \
+    || fail "could not commit the nested tree's base"
+  base=$(git -C "$nest" rev-parse HEAD)
+
+  # One line added to the helper both cases call: it sits in no case body, so the leg stays whole.
+  sed '/^stub_ran() {$/a\  # a line the delta adds to the helper both cases call' \
+    "$nest/tools/loop/tests/loop-cases.sh" > "$d/cases.sh" || fail "could not edit the nested cases file"
+  mv "$d/cases.sh" "$nest/tools/loop/tests/loop-cases.sh"
+
+  out=$( cd "$nest" && LOOP_CONF="$conf" bash "$driver" --from-git "$base" 2>&1 ); status=$?
+  ran=$(sort "$STUB_RUN_LOG")
+  assert_eq "0" "$status" "a delta in shared code runs the suite: $out"
+  assert_eq "stub#ownsGate
+stub#ownsRun" "$ran" "a hunk outside every case body owes every case: $(cat "$STUB_RUN_LOG")"
+  assert_contains "$out" "selected 2 of 2 cases" "and the statement says the whole set: $out"
+  return 0
+}
+# A delta that lands in a body the split put in a second file (#1103) is a delta the map could not place: it read
+# one hard-wired path for its spans and one for its hunks, so a two-file delta narrowed to nothing, `--files`
+# selected nothing, and the focused run degraded to "no case owns this path" instead of the cases the hunks sit in
+# (issue #1123). The fixture is the shape the split produces: two cases files, each holding a body of its own, and a
+# delta that adds one line inside each — the leg is the union of the two cases and nothing else.
+case_driver_aHunkInEachOfTwoCasesFilesSelectsBothCases() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested driver conf base ran out status
+  d=$(scratch)
+  mkdir -p "$d/tmp" || fail "could not create the nested suite's directory"
+  nested=$(nested_tree "$d")
+  driver="$nested/tools/loop/tests/loop-selftest.sh"
+  mkdir -p "$nested/tools/loop/tests/cases" || fail "could not create the second cases file's directory"
+  cat > "$nested/tools/loop/tests/loop-cases.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#one')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_case_core_files() { printf '%s\n' "tools/loop/tests/loop-cases.sh tools/loop/tests/cases/second.sh"; }
+stub_ran() { printf '%s\n' "$1" >> "$STUB_RUN_LOG"; }
+loop_run_shell_case() {
+  local fn
+  case "$1" in
+    'stub#one') fn=case_stub_one ;;
+    'stub#two') fn=case_stub_two ;;
+  esac
+  "$fn"
+}
+case_stub_one() {
+  # files: tools/loop/gate.sh
+  stub_ran "stub#one"
+}
+CASES
+  cat > "$nested/tools/loop/tests/cases/second.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#two')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+case_stub_two() {
+  # files: tools/loop/run.sh
+  stub_ran "stub#two"
+}
+CASES
+  conf="$d/loop.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" "$LOOP_CONF" > "$conf" \
+    || fail "could not write the loop configuration"
+  printf '%s\n' 'LOOP_CASE_FILES="tools/loop/tests/loop-cases.sh tools/loop/tests/cases/second.sh"' >> "$conf"
+
+  export STUB_RUN_LOG="$d/ran.log"; : > "$STUB_RUN_LOG"
+  git -C "$nested" add -A >/dev/null 2>&1 || fail "could not stage the nested tree"
+  git -C "$nested" -c user.email=case@example.invalid -c user.name=case commit -qm base >/dev/null 2>&1 \
+    || fail "could not commit the nested tree's base"
+  base=$(git -C "$nested" rev-parse HEAD)
+
+  # One line added inside the body each file holds, and nothing else in the tree: the delta is the two cases' and no
+  # other's, so a run that names one of them or the whole set is the defect this case exists for.
+  sed '/^case_stub_one() {$/a\  # a line the delta adds inside a case body' \
+    "$nested/tools/loop/tests/loop-cases.sh" > "$d/one.sh" || fail "could not edit the first cases file"
+  mv "$d/one.sh" "$nested/tools/loop/tests/loop-cases.sh"
+  sed '/^case_stub_two() {$/a\  # a line the delta adds inside a case body' \
+    "$nested/tools/loop/tests/cases/second.sh" > "$d/two.sh" || fail "could not edit the second cases file"
+  mv "$d/two.sh" "$nested/tools/loop/tests/cases/second.sh"
+
+  out=$( cd "$nested" && LOOP_CONF="$conf" bash "$driver" --from-git "$base" 2>&1 ); status=$?
+  ran=$(sort "$STUB_RUN_LOG")
+  assert_eq "0" "$status" "a delta that lands in two cases files runs: $out"
+  assert_eq "stub#one
+stub#two" "$ran" "the case each file's hunk sits in ran, and neither file's other cases: $out"
+  assert_contains "$out" "the cases files' hunks name 2 case(s)" \
+    "and the narrowed leg names the two cases it read, not one file's: $out"
+  return 0
+}
+# The declaration is only worth what it covers: a case that declares `tools/loop/gate.sh` and then starts the
+# worktree is owed for a `gate.sh` delta and skipped for a `worktree.sh` one, and a gate narrowed that way is green
+# on the delta that broke it (issue #276). So the declaration is checked against the case and not trusted: the
+# driver's `--case-files` is the declaration, the case's own body is the case, and the two must agree on every path
+# the body names — after the same `$LOOP_ENGINE/…` normalisation the declaration was written with — and on every
+# engine script one of the helpers it calls starts. A path the body names and the declaration lacks is the defect;
+# a declaration wider than the body is the over-approximation the rule is allowed to make.
+case_driver_everyCaseDeclaresTheFilesItCanReach() {
+  # files: tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh
+  local declared name files body p tok helper hfiles missing=""
+  declared=$(bash "$LOOP_PROJECT_ROOT/tools/loop/tests/loop-selftest.sh" --case-files 2>&1) \
+    || fail "the driver could not print the declared file set: $declared"
+
+  covers() { # covers <declared set> <path>
+    local t
+    for t in $1; do
+      [ "$t" = '*' ] && return 0
+      case "$t" in
+        */) case "$2" in "$t"*) return 0 ;; esac ;;
+        *) [ "$t" = "$2" ] && return 0 ;;
+      esac
+    done
+    return 1
+  }
+  # A path with a `..` segment is read as the normalised form the declaration was written with.
+  normalise() {
+    local q="$1"
+    while case "$q" in *'/../'*) true ;; *) false ;; esac; do
+      q="${q%%/../*}/${q#*/../}"
+    done
+    printf '%s' "$q"
+  }
+
+  while IFS=$'\t' read -r name files; do
+    [ -n "$name" ] || continue
+    case "$files" in '<undeclared>'|'') missing="$missing $name(no-declaration)"; continue ;; esac
+    body=$(awk -v fn="case_${name%%#*}_${name#*#}" '
+      $0 == fn "() {" { seen = 1; next }
+      seen && /^\}$/ { exit }
+      seen { print }
+    ' "$LOOP_PROJECT_ROOT/tools/loop/tests/loop-cases.sh")
+    # What the body names, read the way the declaration was: the engine's own variables resolved to their paths, a
+    # directory named as one (a case that builds a throwaway project owns the fixture directory, not its files).
+    while IFS= read -r p; do
+      [ -n "$p" ] || continue
+      p=$(normalise "$p")
+      if [ -d "$LOOP_PROJECT_ROOT/$p" ]; then p="$p/"; fi
+      [ -e "$LOOP_PROJECT_ROOT/${p%/}" ] || continue
+      covers "$files" "$p" || missing="$missing $name:$p"
+    done < <(printf '%s\n' "$body" | loop_case_body_paths)
+    # What it reaches by calling a helper, which starts a script the body never names.
+    while IFS='|' read -r helper hfiles; do
+      [ -n "$helper" ] || continue
+      printf '%s\n' "$body" | grep -qE "(^|[^A-Za-z0-9_.-])$helper([^A-Za-z0-9_-]|\$)" || continue
+      for p in $hfiles; do covers "$files" "$p" || missing="$missing $name:$p($helper)"; done
+    done < <(loop_case_helper_files)
+    # …and every token it declares is a path this tree has, so a renamed script is a red case rather than a
+    # selection that silently matches nothing.
+    for tok in $files; do
+      [ "$tok" = '*' ] && continue
+      [ -e "$LOOP_PROJECT_ROOT/${tok%/}" ] || missing="$missing $name:$tok(no-such-path)"
+    done
+  done <<< "$declared"
+
+  [ -z "$missing" ] || fail "a case does not declare what it can be reached by:$missing"
+  return 0
+}
+# `LOOP_SHELL_CASES` is the declared set, so a row a delta *replaces* instead of inserting leaves a case that parses,
+# has an arm, has a body and is selectable by nothing — and every refusal the driver carried was a filter over the
+# declared set, so the suite simply got smaller (issue #929: branch 922's `1eddc98c` swapped
+# `state#aCutRecordsTheFilesItsPatchCarries` for another name and five merges read green). The driver now derives the
+# three sets from the cases file it sourced and refuses a file they disagree about; this case holds that refusal to
+# the shape the commit wrote, in a nested suite whose cases file is two bodies, two arms and one row.
+case_driver_aCaseWithNoSelectionRowIsRefused() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d out driver conf status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<'CASES'
+LOOP_SHELL_CASES=('stub#kept')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  case "$1" in
+    'stub#kept') fn=case_stub_kept ;;
+    'stub#lost') fn=case_stub_lost ;;
+  esac
+  "$fn"
+}
+case_stub_kept() {
+  # files: tools/loop/gate.sh
+  :
+}
+case_stub_lost() {
+  # files: tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh
+  :
+}
+CASES
+  ) || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+
+  out=$(LOOP_CONF="$conf" bash "$driver" --case 'stub#kept' 2>&1); status=$?
+  assert_eq "1" "$status" "a cases file whose body has no row is refused, never read as a whole suite: $out"
+  assert_contains "$out" 'case stub#lost has a body in loop-cases.sh and no row in LOOP_SHELL_CASES' \
+    "and the refusal names the case no selection reaches: $out"
+  assert_not_contains "$out" 'PASS ' "and no case runs, so the row that survived cannot read as the suite: $out"
+  return 0
+}
+# The three sets are compared over every file the suite reads, not over one path (issue #1107): a tree that moves the
+# dispatch arm table out of its cases file — the direction issue #1102's change takes, the declared set and the arm
+# table moving to `tools/loop/tests/loop-case-index.sh` — leaves a scan that finds bodies and no arms, and the arm half
+# of the guard then compares nothing and exits 0. This case holds the scan to both files: the same nested suite twice,
+# its arm table in the second file beside its cases file, complete in the first run and one arm short in the second.
+case_driver_anArmTableInASecondFileIsCompared() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d driver conf index out status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<'CASES'
+LOOP_SHELL_CASES=('stub#kept' 'stub#lost')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+case_stub_kept() {
+  # files: tools/loop/gate.sh
+  :
+}
+case_stub_lost() {
+  # files: tools/loop/run.sh
+  :
+}
+. "${BASH_SOURCE[0]%/*}/loop-case-index.sh"
+CASES
+) || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  index="$d/nested/tools/loop/tests/loop-case-index.sh"
+
+  # The arm table in the second file reaches both rows, so the one case this run selects runs through it.
+  cat > "$index" <<'ARMS'
+loop_run_shell_case() {
+  local fn
+  case "$1" in
+    'stub#kept') fn=case_stub_kept ;;
+    'stub#lost') fn=case_stub_lost ;;
+  esac
+  "$fn"
+}
+ARMS
+  out=$(LOOP_CONF="$conf" bash "$driver" --case 'stub#kept' 2>&1); status=$?
+  assert_eq "0" "$status" "an arm table in a second file is accepted: $out"
+  assert_contains "$out" 'PASS ' "and the case it names runs through it: $out"
+
+  # One arm removed from that second file is the row no filter can reach, which the scan must refuse rather than skip.
+  cat > "$index" <<'ARMS'
+loop_run_shell_case() {
+  local fn
+  case "$1" in
+    'stub#kept') fn=case_stub_kept ;;
+  esac
+  "$fn"
+}
+ARMS
+  out=$(LOOP_CONF="$conf" bash "$driver" --case 'stub#kept' 2>&1); status=$?
+  assert_eq "1" "$status" "a lost arm in the second file is refused, never skipped: $out"
+  assert_contains "$out" 'stub#lost is a row of LOOP_SHELL_CASES with no dispatch arm' \
+    "and the refusal names the row nothing reaches: $out"
+  assert_not_contains "$out" 'PASS ' "and no case runs, so the surviving arm cannot read as the suite: $out"
+  return 0
+}
+# ── the cases files the profile names (issue #1122) ─────────────────────────────────────────────────────────────
+# The two readers the suite runs before it executes a case — the row/body/arm comparison (issue #929) and the
+# `# files:` declaration map — took one hard-wired path, and the profile named no set at all, so a second cases file
+# was invisible to both before any body moved: its cases read back as `undeclared`, `--list` never printed them and a
+# `--files` selection over them named nothing. The fixture below is the shape the group move (#1103) needs. The first
+# file keeps the one arm table and the row it owns; the second holds a row and a body of its own and no arm, because a
+# body is reached by name whichever file defines it.
+case_driver_aSecondCasesFileIsVisibleToBothStartUpReaders() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested conf out status
+  d=$(scratch)
+  mkdir -p "$d/tmp" || fail "could not create the nested suite's directory"
+  nested=$(nested_tree "$d")
+  mkdir -p "$nested/tools/loop/tests/cases" || fail "could not create the second cases file's directory"
+  cat > "$nested/tools/loop/tests/loop-cases.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#one')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  local fn
+  case "$1" in
+    'stub#one') fn=case_stub_one ;;
+    'stub#two') fn=case_stub_two ;;
+  esac
+  "$fn"
+}
+case_stub_one() {
+  # files: tools/loop/gate.sh
+  :
+}
+CASES
+  cat > "$nested/tools/loop/tests/cases/second.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#two')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+case_stub_two() {
+  # files: tools/loop/run.sh
+  :
+}
+CASES
+  conf="$d/loop.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" "$LOOP_CONF" > "$conf" \
+    || fail "could not write the loop configuration"
+  printf '%s\n' 'LOOP_CASE_FILES="tools/loop/tests/loop-cases.sh tools/loop/tests/cases/second.sh"' >> "$conf"
+
+  # The row the second file declares is a row of the suite: `--list` prints it, which it cannot if only the first file
+  # was sourced, and the comparison accepts the union because both rows have a body in the file that declares them.
+  out=$(LOOP_CONF="$conf" bash "$nested/tools/loop/tests/loop-selftest.sh" --list 2>&1); status=$?
+  assert_eq "0" "$status" "a profile naming two cases files is accepted: $out"
+  assert_contains "$out" 'stub#one' "and the first file's case is listed: $out"
+  assert_contains "$out" 'stub#two' "and the case only the second file declares is listed too: $out"
+  assert_not_contains "$out" 'no row in LOOP_SHELL_CASES' "the two files' rows and bodies compare as one set: $out"
+
+  # The declaration map is handed the same set: the second file's case answers with the files its own body declares,
+  # where a reader over one path leaves it `<undeclared>` and a `--files` selection over it names nothing.
+  out=$(LOOP_CONF="$conf" bash "$nested/tools/loop/tests/loop-selftest.sh" --case-files 2>&1); status=$?
+  assert_eq "0" "$status" "the declaration map is read over both files: $out"
+  assert_contains "$out" "$(printf 'stub#two\ttools/loop/run.sh')" \
+    "and the second file's case declares the file its body names: $out"
+  assert_not_contains "$out" '<undeclared>' "with no case left undeclared: $out"
+
+  # A profile that names no set at all falls back to that one file, so a profile naming it and a profile naming nothing
+  # must read the same: the fallback is that file, byte for byte, in both start-up readers (issue #1130 left this
+  # fallback as it was and moved the shipped set into the profile's own value).
+  one="$d/one.conf"; bare="$d/bare.conf"
+  sed -e "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" -e '/^LOOP_CASE_FILES=/d' "$LOOP_CONF" > "$one" \
+    || fail "could not write the one-file configuration"
+  printf '%s\n' 'LOOP_CASE_FILES="tools/loop/tests/loop-cases.sh"' >> "$one"
+  sed -e "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" -e '/^LOOP_CASE_FILES=/d' "$LOOP_CONF" > "$bare" \
+    || fail "could not write the default configuration"
+  same_list=$(diff <(LOOP_CONF="$one" bash "$nested/tools/loop/tests/loop-selftest.sh" --list 2>&1) \
+    <(LOOP_CONF="$bare" bash "$nested/tools/loop/tests/loop-selftest.sh" --list 2>&1))
+  assert_eq '' "$same_list" "a profile that names the one file reads as a profile that names no set: $same_list"
+  same_decl=$(diff <(LOOP_CONF="$one" bash "$nested/tools/loop/tests/loop-selftest.sh" --case-files 2>&1) \
+    <(LOOP_CONF="$bare" bash "$nested/tools/loop/tests/loop-selftest.sh" --case-files 2>&1))
+  assert_eq '' "$same_decl" "in the declaration map too: $same_decl"
+  return 0
+}
+case_driver_everyEngineFileHasOneOwner() {
+  # files: tools/loop/ tools/loop/layout.tsv
+  local out d
+  out=$(layout_source_owner_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "every file an engine script sources is a script the table names"
+
+  d=$(scratch)
+  printf ':\n' > "$d/sourced.sh"
+  printf 'run.sh\t10\t-\t-\t-\t-\n' > "$d/layout.tsv"
+  printf 'source "$here/sourced.sh"\n' > "$d/run.sh"
+  out=$(layout_source_owner_refusals "$d")
+  assert_contains "$out" "sourced.sh is sourced by an engine script and has no row" \
+    "a sourced file with no row is refused, by name: $out"
+  printf 'run.sh\t10\t-\t-\t-\t-\nsourced.sh\t10\t2\t-\t-\t-\n' > "$d/layout.tsv"
+  out=$(layout_source_owner_refusals "$d")
+  assert_eq "" "$out" "a row for the sourced file is what the case asks for"
+  return 0
+}
+case_driver_anOwnedFunctionIsInItsOwnersFile() {
+  # files: tools/loop/ tools/loop/layout.tsv
+  local out d
+  out=$(layout_owned_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "every function is defined in the file whose row owns it, and only there"
+
+  d=$(scratch)
+  printf 'one_fn() { :; }\ntwo_fn() { :; }\n' > "$d/a.sh"
+  printf 'true\n' > "$d/b.sh"
+  printf 'a.sh\t10\t1\t-\tone_fn\t-\nb.sh\t10\t2\t-\ttwo_fn\t-\n' > "$d/layout.tsv"
+  out=$(layout_owned_refusals "$d")
+  assert_contains "$out" "a.sh defines two_fn and its row does not own it" \
+    "a function its file does not own is refused, by name: $out"
+  assert_contains "$out" "b.sh owns two_fn and does not define it" \
+    "and an owner whose function is elsewhere is refused too: $out"
+  printf 'a.sh\t10\t1\t-\tone_fn two_fn\t-\nb.sh\t10\t2\t-\t-\t-\n' > "$d/layout.tsv"
+  out=$(layout_owned_refusals "$d")
+  assert_eq "" "$out" "each function in its own row's cell is what the case asks for"
+  return 0
+}
+case_driver_aKindIsEmittedOnlyByItsOwner() {
+  # files: tools/loop/ tools/loop/layout.tsv
+  local out d
+  out=$(layout_kind_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "every kind a file prints is a kind its row owns, and every kind it owns it prints"
+
+  d=$(scratch)
+  printf 'one_fn() {\n  progress item "one"\n}\n' > "$d/a.sh"
+  printf 'one_fn() {\n  progress gate "two"\n}\n' > "$d/b.sh"
+  printf 'a.sh\t10\t1\t-\tone_fn\tgate\nb.sh\t10\t2\t-\tone_fn\titem\n' > "$d/layout.tsv"
+  out=$(layout_kind_refusals "$d")
+  assert_contains "$out" "a.sh emits item and its row does not own that kind" \
+    "a kind an emitter's row does not own is refused, by name: $out"
+  assert_contains "$out" "b.sh owns the kind item and emits it nowhere" \
+    "and an owned kind the file never prints is refused too: $out"
+  printf 'a.sh\t10\t1\t-\tone_fn\titem\nb.sh\t10\t2\t-\tone_fn\tgate\n' > "$d/layout.tsv"
+  out=$(layout_kind_refusals "$d")
+  assert_eq "" "$out" "each kind in its own emitter's cell is what the case asks for"
+  return 0
+}
+# Every line the run makes visible is one the record carries (the change `the-print-sites-are-converted`, D2). The
+# case reads the five files the run is made of for a `printf` or an `echo` that is neither an emit nor a rendering
+# the vocabulary declares, and reads the declaration the other way round too, so a composer named for a function the
+# engine no longer has is red as well.
+case_driver_everyPrintOnlySiteIsConverted() {
+  # files: tools/loop/ tools/loop/events.tsv tools/loop/layout.tsv
+  local out d
+  out=$(print_site_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "every line the run prints is an emit, a rendering one owns, or a value handed to a file or a caller"
+
+  d=$(scratch)
+  printf 'run-start\titems:num\tagent-issue-loop: items=%s\n' > "$d/events.tsv"
+  printf 'one.sh\t10\t1\t-\t-\t-\n' > "$d/layout.tsv"
+  : > "$d/run.sh"
+  printf 'one() {\n  printf \047the run started with %%s items\\n\047 3\n}\n' > "$d/one.sh"
+  out=$(print_site_refusals "$d")
+  assert_contains "$out" "one.sh:2" \
+    "a print site the record does not carry is named by file and line: $out"
+  assert_contains "$out" "$(printf 'one.sh:2\tone\t')" "and by the function it sits in: $out"
+
+  printf 'one() {\n  loop_emit run-start items=3\n}\n' > "$d/one.sh"
+  out=$(print_site_refusals "$d")
+  assert_eq "" "$out" "an emit site is not a print site, and the run's own file prints nothing here"
+
+  # The two syntactic classes the case admits: a printf whose output is a file, and one handed to another command.
+  printf 'one() {\n  printf \047items=%%s\\n\047 3 >> "$2"\n  printf \047%%s\\n\047 3 | jq .\n  n=$(printf \047%%03d\047 3)\n}\n' > "$d/one.sh"
+  out=$(print_site_refusals "$d")
+  assert_eq "" "$out" "a print that writes a file, is piped, or is substituted composes a value and is admitted"
+
+  # …and the same line to a stream is a line the run makes visible, which the admission must not swallow.
+  printf 'one() {\n  printf \047items=%%s\\n\047 3 >&2\n}\n' > "$d/one.sh"
+  out=$(print_site_refusals "$d")
+  assert_contains "$out" "one.sh:2" "a line printed to stderr is no more recorded than one printed to stdout: $out"
+
+  # A rendering the vocabulary declares is one emit owns: `loop_note` prints another process's text.
+  printf '# renderers\tloop_note\nkind\tfields\tformat\nrun-start\titems:num\tagent-issue-loop: items=%%s\n' > "$d/events.tsv"
+  printf 'loop_note() {\n  printf \047%%s\\n\047 "$*" >&2\n}\n' > "$d/one.sh"
+  out=$(print_site_refusals "$d")
+  assert_eq "" "$out" "a declared rendering owns its printf"
+
+  # …but a declaration naming a function no file the run is made of defines grants that licence to nothing.
+  printf '# renderers\tloop_note loop_relay\nkind\tfields\tformat\nrun-start\titems:num\tagent-issue-loop: items=%%s\n' > "$d/events.tsv"
+  out=$(print_site_refusals "$d")
+  assert_contains "$out" "loop_relay" "a declared rendering the engine does not define is refused, by name: $out"
+  return 0
+}
+case_driver_aDeclarationNamingAnUnknownFileFails() {
+  # files: tools/loop/ tools/loop/layout.tsv tools/loop/tests/loop-selftest.sh
+  local out d declared
+  declared=$(bash "$LOOP_PROJECT_ROOT/tools/loop/tests/loop-selftest.sh" --case-files 2>&1) \
+    || fail "the driver could not print the declared file set: $declared"
+  out=$(printf '%s\n' "$declared" | layout_declaration_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "every engine file a case declares is a name the layout table carries"
+
+  d=$(scratch)
+  printf 'run.sh\t10\t-\t-\t-\t-\n' > "$d/layout.tsv"
+  out=$(printf 'stub#aCase\ttools/loop/run.sh tools/loop/nope.sh\n' | layout_declaration_refusals "$d")
+  assert_contains "$out" "stub#aCase declares tools/loop/nope.sh, which layout.tsv does not carry" \
+    "a declaration naming an unknown engine file is refused, with the case and the token: $out"
+  out=$(printf 'stub#aCase\ttools/loop/run.sh tools/loop/tests/fixtures/\n' | layout_declaration_refusals "$d")
+  assert_eq "" "$out" "a fixture directory and a declared row are not refused"
+  return 0
+}
+case_driver_theSelectionFollowsTheOwner() {
+  # files: tools/loop/ tools/loop/layout.tsv tools/loop/tests/loop-selftest.sh
+  local all own declared named n_all n_own
+  all=$(bash "$LOOP_PROJECT_ROOT/tools/loop/tests/loop-selftest.sh" --list 2>/dev/null) \
+    || fail "the driver could not list its cases"
+  own=$(bash "$LOOP_PROJECT_ROOT/tools/loop/tests/loop-selftest.sh" --list --files tools/loop/evidence.sh 2>/dev/null) \
+    || fail "the driver could not list the cases a delta to evidence.sh selects"
+  n_all=$(printf '%s\n' "$all" | grep -c .)
+  n_own=$(printf '%s\n' "$own" | grep -c .)
+  [ "$n_own" -gt 0 ] || fail "a delta naming tools/loop/evidence.sh selects no case at all"
+  [ "$n_own" -lt "$n_all" ] || fail "the selection for tools/loop/evidence.sh is the whole suite ($n_all cases)"
+
+  # …and the cases it selects are the ones whose declaration names that file, so the narrow selection is the
+  # declaration's doing and not the driver's.
+  declared=$(bash "$LOOP_PROJECT_ROOT/tools/loop/tests/loop-selftest.sh" --case-files 2>&1) \
+    || fail "the driver could not print the declared file set: $declared"
+  # A declaration of the engine's directory reaches every file in it, so it selects the owner's file too.
+  named=$(printf '%s\n' "$declared" | awk -F'\t' '
+    { n = split($2, t, " "); for (i = 1; i <= n; i++) if (t[i] == "tools/loop/evidence.sh" || t[i] == "tools/loop/") { print $1; break } }
+  ' | sort)
+  assert_eq "$named" "$(printf '%s\n' "$own" | sort)" "the owner's cases are the cases that declare it"
+  return 0
+}
+case_driver_theMovedEngineBehavesAsItDid() {
+  # files: tools/loop/ tools/loop/layout.tsv
+  local d order owned loaded f
+  d=$(scratch)
+  order=$(layout_rows "$LOOP_ENGINE" | awk -F'\t' '$3 ~ /^[0-9]+$/ { print $3 "\t" $1 }' | sort -n | cut -f2)
+  [ -n "$order" ] || fail "the table declares no order, so there is no chain to load"
+  {
+    printf 'set -uo pipefail\nhere=%s\n' "'$LOOP_ENGINE'"
+    for f in $order; do printf 'source "$here/%s"\n' "$f"; done
+    printf 'declare -F | awk %s\n' "'{print \$3}'"
+  } > "$d/load.sh"
+  loaded=$(bash "$d/load.sh" 2>"$d/load.err") || fail "the declared chain does not load: $(cat "$d/load.err")"
+  assert_eq "" "$(cat "$d/load.err")" "the chain loads in one shell and says nothing on stderr"
+
+  # Every function the chain's rows own is defined once it loads: a body the move left behind in the entry, or a
+  # file the order reads late enough to lose one, is red here. The behaviour proof itself is the whole suite, whose
+  # run this change's evidence cites — a case cannot run the suite it is a case of.
+  owned=$(layout_rows "$LOOP_ENGINE" | awk -F'\t' '$3 ~ /^[0-9]+$/ { print $5 }' | tr ' ' '\n' | grep -v -- '-' | sort -u)
+  assert_eq "" "$(comm -23 <(printf '%s\n' "$owned") <(printf '%s\n' "$loaded" | sort -u))" \
+    "every function the chain's rows own is defined once the chain loads"
+  return 0
+}
+case_driver_everyEngineScriptIsInTheTable() {
+  # files: tools/loop/ tools/loop/layout.tsv
+  local out d
+  out=$(layout_table_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "the table and the engine's scripts agree in both directions"
+
+  # …and the rule it just passed is not vacuous: a script the table does not carry is named, and so is a row the engine
+  # has no file for. Two lines of fixture are what turns "the suite is green" into "the suite can say no".
+  d=$(scratch)
+  printf ':\n' > "$d/a.sh"
+  printf ':\n' > "$d/b.sh"
+  printf 'a.sh\t10\t-\t-\n' > "$d/layout.tsv"
+  out=$(layout_table_refusals "$d")
+  assert_contains "$out" "b.sh is an engine script with no row" "a script with no row is refused, by name: $out"
+  printf 'a.sh\t10\t-\t-\nb.sh\t10\t-\t-\ngone.sh\t10\t-\t-\n' > "$d/layout.tsv"
+  out=$(layout_table_refusals "$d")
+  assert_contains "$out" "gone.sh names a file the engine does not have" \
+    "a row without a script is refused, by name: $out"
+  return 0
+}
+case_driver_noEngineFileExceedsItsBound() {
+  # files: tools/loop/ tools/loop/layout.tsv
+  local out d
+  out=$(layout_bound_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "every engine file is inside the bound its row records"
+
+  d=$(scratch)
+  printf 'one\ntwo\nthree\n' > "$d/a.sh"
+  printf 'a.sh\t2\t-\t-\n' > "$d/layout.tsv"
+  out=$(layout_bound_refusals "$d")
+  assert_contains "$out" "a.sh is 3 lines, past its bound of 2" \
+    "a file past its bound is refused with its count and its bound: $out"
+  # A file inside its bound is not refused, so the case is about the number and not about the fixture.
+  printf 'a.sh\t3\t-\t-\n' > "$d/layout.tsv"
+  out=$(layout_bound_refusals "$d")
+  assert_eq "" "$out" "a file exactly at its bound is inside it"
+  return 0
+}
+case_driver_aFileWithoutABoundIsRefused() {
+  # files: tools/loop/ tools/loop/layout.tsv
+  local out d
+  d=$(scratch)
+  printf 'one\ntwo\n' > "$d/a.sh"
+
+  printf 'a.sh\t\t-\t-\n' > "$d/layout.tsv"
+  out=$(layout_bound_refusals "$d")
+  assert_contains "$out" "a.sh carries no usable bound (none)" "a row with no bound is refused: $out"
+  assert_not_contains "$out" "is 2 lines" "and the file is not read as unbounded: $out"
+
+  printf 'a.sh\t0\t-\t-\n' > "$d/layout.tsv"
+  out=$(layout_bound_refusals "$d")
+  assert_contains "$out" "a.sh carries no usable bound (0)" "a bound of zero is refused: $out"
+
+  printf 'a.sh\tx\t-\t-\n' > "$d/layout.tsv"
+  out=$(layout_bound_refusals "$d")
+  assert_contains "$out" "a.sh carries no usable bound (x)" "a bound that is not a number is refused: $out"
+  return 0
+}
+case_driver_aNameAssignedTwiceIsRefused() {
+  # files: tools/loop/ tools/loop/shared.tsv
+  local out d
+  d=$(scratch)
+  printf 'shared_thing=1\n' > "$d/a.sh"
+  printf 'shared_thing=2\n' > "$d/b.sh"
+  printf 'printf "%%s\\n" "$shared_thing"\n' > "$d/c.sh"
+  out=$(layout_shared_awk "$d" doubles)
+  assert_contains "$out" "shared_thing is assigned by a.sh and by b.sh, and c.sh reads it" \
+    "a name two files assign while a third reads it is refused, naming the name and both files: $out"
+  # One assigner is the ordinary shape and is not refused: `shared.tsv` is what declares it.
+  printf 'other_thing=1\n' > "$d/a.sh"
+  printf 'printf "%%s\\n" "$other_thing"\n' > "$d/c.sh"
+  out=$(layout_shared_awk "$d" doubles)
+  assert_eq "" "$out" "a name one file assigns is not the ambiguity this refusal is about"
+  return 0
+}
+case_driver_anUndeclaredReadIsRefused() {
+  # files: tools/loop/ tools/loop/shared.tsv
+  local out d
+  d=$(scratch)
+  printf 'shared_thing=1\n' > "$d/a.sh"
+  printf 'printf "%%s\\n" "$shared_thing"\n' > "$d/b.sh"
+
+  printf '# name\tassigned by\tread by\n' > "$d/shared.tsv"
+  out=$(layout_shared_refusals "$d")
+  assert_contains "$out" "shared_thing is read by b.sh and no row declares it" \
+    "a read the declaration does not list is refused, naming the name and the file: $out"
+
+  # …and a row the files no longer share is the same refusal from the other side.
+  printf 'gone\tb.sh\tc.sh\n' > "$d/shared.tsv"
+  out=$(layout_shared_refusals "$d")
+  assert_contains "$out" "gone is declared and no file a second one reads assigns it" \
+    "a stale row is refused, by name: $out"
+  return 0
+}
+case_driver_aLocalIsNotAShareOfAnotherFilesName() {
+  # files: tools/loop/ tools/loop/shared.tsv
+  local out d
+  d=$(scratch)
+  # One file assigns the name; the other reads its own `local` of the same spelling. The two are not one name, so the
+  # declaration owes no row — the rule the header states and the mention pass used to miss.
+  printf 'shared_thing=1\n' > "$d/a.sh"
+  printf 'reader() {\n  local shared_thing=""\n  printf "%%s\\n" "$shared_thing"\n}\n' > "$d/b.sh"
+  out=$(layout_shared_awk "$d" rows)
+  assert_eq "" "$out" "a read inside the function that declares the name local is not a share: $out"
+
+  # …and a file's own loop counter is its own, whatever another file calls its column-0 assignment.
+  printf 'counted=1\n' > "$d/a.sh"
+  printf 'walk() {\n  for counted in one two; do printf "%%s\\n" "$counted"; done\n}\n' > "$d/b.sh"
+  out=$(layout_shared_awk "$d" rows)
+  assert_eq "" "$out" "a for-loop variable is the file's own counter, not a share: $out"
+  return 0
+}
+case_driver_aQuotedProgramIsNotAShellRead() {
+  # files: tools/loop/ tools/loop/shared.tsv
+  local out d
+  d=$(scratch)
+  printf 'col=1\n' > "$d/a.sh"
+  # A jq program opened on one line and closed on the next: the name is spelled on the second line, inside the run, so
+  # the shell never scans it and it is not a read.
+  {
+    printf 'render() {\n'
+    printf "  jq 'select(.issue == 1)\n"
+    printf "    | select(.count == \$col)' \"\$1\"\n"
+    printf '}\n'
+  } > "$d/b.sh"
+  out=$(layout_shared_awk "$d" rows)
+  assert_eq "" "$out" "a name inside a single-quoted run is not read, on any line of the run: $out"
+  return 0
+}
+case_driver_aCallInPipelinePositionIsARead() {
+  # files: tools/loop/ tools/loop/shared.tsv
+  local out d row
+  d=$(scratch)
+  printf 'shared_fn() { :; }\n' > "$d/a.sh"
+  row=$'shared_fn\ta.sh\tb.sh'
+  # A list separator opens a command, so the name after it is at a command position: a pipeline stage, the second
+  # operand of `&&` and of `||`, and the command after `;`. The word in front of the name is the previous command's
+  # last one, which is exactly why a derivation that reads the separator as whitespace loses the call (#963).
+  printf 'printf "%%s\\n" x | shared_fn\n' > "$d/b.sh"
+  out=$(layout_shared_awk "$d" rows)
+  assert_eq "$row" "$out" "a call in pipeline position is a read of the name: $out"
+  printf 'true && shared_fn\n' > "$d/b.sh"
+  out=$(layout_shared_awk "$d" rows)
+  assert_eq "$row" "$out" "a call after && is a read of the name: $out"
+  printf 'false || shared_fn\n' > "$d/b.sh"
+  out=$(layout_shared_awk "$d" rows)
+  assert_eq "$row" "$out" "a call after || is a read of the name: $out"
+  printf 'true; shared_fn\n' > "$d/b.sh"
+  out=$(layout_shared_awk "$d" rows)
+  assert_eq "$row" "$out" "a call opened by ; is a read of the name: $out"
+  # …and the derivation the declaration is compared against accepts the row such a read owes, in both directions: the
+  # row alone cannot be the fix, because a census that cannot see the read refuses the row as one nothing assigns.
+  printf '%s\n' "$row" > "$d/shared.tsv"
+  out=$(layout_shared_refusals "$d")
+  assert_eq "" "$out" "the row a pipeline read owes is accepted, in both directions: $out"
+  return 0
+}
+case_driver_theSharedNamesAreDeclared() {
+  # files: tools/loop/ tools/loop/layout.tsv tools/loop/shared.tsv
+  local out
+  out=$(layout_shared_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "the declaration equals the names the engine's files share, in both directions"
+  return 0
+}
+case_driver_theReaderOrderIsNotPartOfTheComparison() {
+  # files: tools/loop/ tools/loop/shared.tsv
+  local out d
+  d=$(scratch)
+  printf 'shared_thing=1\n' > "$d/a.sh"
+  printf 'printf "%%s\\n" "$shared_thing"\n' > "$d/b.sh"
+  printf 'printf "%%s\\n" "$shared_thing"\n' > "$d/c.sh"
+  printf 'printf "%%s\\n" "$shared_thing"\n' > "$d/d.sh"
+  # The reader column is a set. A row written in descending order declares the same share as one written in
+  # ascending order, so the comparison sorts both sides and reads no order as a disagreement (#1048).
+  printf '# one row per name\nshared_thing\ta.sh\td.sh c.sh b.sh\n' > "$d/shared.tsv"
+  out=$(layout_shared_refusals "$d")
+  assert_eq "" "$out" "the reader column's order is not part of the comparison: $out"
+  return 0
+}
+case_driver_theSourceOrderIsDeclared() {
+  # files: tools/loop/ tools/loop/layout.tsv
+  local out d
+  out=$(layout_order_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "every engine script sources the declared order"
+
+  d=$(scratch)
+  printf 'a_fn() { :; }\n' > "$d/a.sh"
+  printf 'b_fn() { :; }\n' > "$d/b.sh"
+  printf 'run.sh\t10\t-\t-\na.sh\t10\t1\t-\nb.sh\t10\t2\t-\n' > "$d/layout.tsv"
+  printf 'source "$here/a.sh"\nsource "$here/b.sh"\n' > "$d/run.sh"
+  out=$(layout_order_refusals "$d")
+  assert_eq "" "$out" "an entry that sources the declared order is accepted"
+  printf 'source "$here/b.sh"\nsource "$here/a.sh"\n' > "$d/run.sh"
+  out=$(layout_order_refusals "$d")
+  assert_contains "$out" 'run.sh sources "b.sh a.sh" and the table declares "a.sh b.sh"' \
+    "an entry that sources them in another order is refused: $out"
+  return 0
+}
+case_driver_aCallToALaterFilesFunctionFails() {
+  # files: tools/loop/ tools/loop/layout.tsv
+  local out d
+  out=$(layout_call_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "no engine script calls a function of a file it has not sourced yet"
+
+  d=$(scratch)
+  printf 'later_fn() { :; }\n' > "$d/later.sh"
+  printf 'run.sh\t10\t-\t-\nlater.sh\t10\t1\t-\ncaller.sh\t10\t2\t-\n' > "$d/layout.tsv"
+  printf 'source "$here/later.sh"\n' > "$d/run.sh"
+  printf 'source "$here/later.sh"\ncaller_fn() {\n  later_fn\n}\n' > "$d/caller.sh"
+  out=$(layout_call_refusals "$d")
+  assert_eq "" "$out" "a call after the line that sources the defining file is accepted"
+
+  printf 'caller_fn() {\n  later_fn\n}\nsource "$here/later.sh"\n' > "$d/caller.sh"
+  out=$(layout_call_refusals "$d")
+  assert_contains "$out" "caller.sh calls later_fn at line 2, which later.sh defines and it only sources at line 4" \
+    "a call to a file sourced later is refused, naming the caller, the function and the file: $out"
+
+  printf 'caller_fn() {\n  later_fn\n}\n' > "$d/caller.sh"
+  out=$(layout_call_refusals "$d")
+  assert_contains "$out" "caller.sh calls later_fn at line 2, which later.sh defines and it never sources" \
+    "a call to a file the caller never sources is refused: $out"
+  # …and the call is the name at a command position whatever opens the command: a stage of a pipeline, and the
+  # second operand of `&&`, are calls of it as much as the first word of a line is (#963).
+  printf 'caller_fn() {\n  printf "%%s\\n" x | later_fn\n}\n' > "$d/caller.sh"
+  out=$(layout_call_refusals "$d")
+  assert_contains "$out" "caller.sh calls later_fn at line 2, which later.sh defines and it never sources" \
+    "a call in pipeline position to a file the caller never sources is refused: $out"
+  printf 'caller_fn() {\n  true && later_fn\n}\n' > "$d/caller.sh"
+  out=$(layout_call_refusals "$d")
+  assert_contains "$out" "caller.sh calls later_fn at line 2, which later.sh defines and it never sources" \
+    "a call after && to a file the caller never sources is refused: $out"
+  return 0
+}
+# Two suites in one repository redden a different set of cases each run — measured 2026-10-24, a run of 210 cases
+# and a control run of the same suite from a pristine base, same host and same day, failed two triples of cases
+# whose intersection was one case, and that one was another item's stable red (issue #295). The victim moves
+# between the runs, so the failing set of a suite depends on the other suite, and a red gate reads as a defect in
+# the change under test. The driver therefore refuses the second suite in one repository and names the lock it found
+# — the interference is never silently attributed to the change — takes a lock over when its owner is gone, and
+# keeps the shape that runs one named case working, which is what the mutation harness and the cases that start a
+# nested suite use.
+case_driver_aSecondSuiteInOneRepositoryIsRefused() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d driver conf own_conf lock hold_log quick_log holder pid_a dead out status i
+  d=$(scratch)
+  # A nested suite over stub cases, run with this repository's *own* scratch root: that root, and the lock beside
+  # it, is what two suites of one repository share and what the second one is refused by.
+  mkdir -p "$d/tmp"
+  nested_tree "$d" >/dev/null
+  hold_log="$d/hold.log"; quick_log="$d/quick.log"
+  cat > "$d/nested/tools/loop/tests/loop-cases.sh" <<CASES
+LOOP_SHELL_CASES=('hold#sleeps' 'quick#a' 'quick#b')
+loop_shell_cases() { printf '%s\n' "\${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  case "\$1" in
+    hold#*) printf '%s\n' "\$1" >> "$hold_log"; sleep 30 ;;
+    *) printf '%s\n' "\$1" >> "$quick_log" ;;
+  esac
+  return 0
+}
+CASES
+  driver="$d/nested/tools/loop/tests/loop-selftest.sh"
+  # This repository's own scratch root, so the nested suite is a suite of *this* repository; and a root of its own
+  # for the lease below, so a locked root is never one another suite is standing in.
+  conf="$d/loop.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$LOOP_TMP_DIR\"|" "$LOOP_CONF" > "$conf" || fail "could not write the loop configuration"
+  own_conf="$d/own.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$d/tmp\"|" "$LOOP_CONF" > "$own_conf" || fail "could not write the loop configuration"
+  lock="$LOOP_TMP_DIR/.loop-selftest.lock"
+
+  # A *whole* suite holds this repository's lock, and only a live owner is one: when this invocation is such a
+  # suite that is this suite, and when it runs one named case it holds nothing and starts the suite it needs — a
+  # second suite in this repository, which is the deliberate reproduction the issue asks for.
+  holder=""
+  if [ -f "$lock/owner" ]; then
+    holder=$(cut -d' ' -f1 < "$lock/owner" 2>/dev/null)
+    case "$holder" in ''|*[!0-9]*) holder="" ;; esac
+    [ -z "$holder" ] || kill -0 "$holder" 2>/dev/null || holder=""
+  fi
+  pid_a=""
+  if [ -z "$holder" ]; then
+    LOOP_CONF="$conf" bash "$driver" --group hold >/dev/null 2>&1 &
+    pid_a=$!
+    # The suite's own way out sweeps what stood under *its* scratch root, and this suite is parked in the
+    # repository's root on purpose: a case that fails between here and the lease half below would leave it holding
+    # this repository's lock, so the case ends it on every way out rather than on the one path that reaches the kill.
+    # The pid is written into the trap rather than read from it: the trap runs when the case's subshell exits, which
+    # is after the function that declared it returned, and a `local` read there is unset (the same trap the driver
+    # documents for its own `tmp`).
+    trap "kill -TERM $pid_a 2>/dev/null || true" EXIT
+    # 200 × 0.1 s: about twenty times the start of a nested driver (a java version check and sourcing), measured
+    # 2026-10-24 — the bound a red poll has to be read against.
+    for i in $(seq 1 200); do
+      holder=""
+      [ -f "$lock/owner" ] && holder=$(cut -d' ' -f1 < "$lock/owner")
+      [ "$holder" = "$pid_a" ] && break
+      sleep 0.1
+    done
+    [ -n "$holder" ] || { kill -9 "$pid_a" 2>/dev/null; fail "the suite this case started never took the lock at $lock"; }
+  fi
+
+  # The second suite of this repository refuses before it runs a case, and the refusal names the process that holds
+  # the lock, with the moment it took it.
+  out=$(LOOP_CONF="$conf" bash "$driver" --group quick 2>&1); status=$?
+  assert_eq "2" "$status" "a second suite in this repository refuses instead of running: $out"
+  assert_contains "$out" "one suite per repository" "and the refusal names the rule: $out"
+  # The owner as the lock records it: the refusal repeats the file rather than reformatting it, so this is the same
+  # reading `cut` made above.
+  assert_eq "$holder" "$(printf '%s\n' "$out" | sed -n 's/.*(owner \([0-9][0-9]*\)[ )].*/\1/p' | head -1)" \
+    "and the refusal names the suite that holds $lock: $out"
+  assert_eq "" "$(cat "$quick_log" 2>/dev/null)" "a refused suite ran no case"
+  [ -f "$lock/owner" ] || fail "the refused suite removed the lock it did not take"
+
+  # The selection decides, never a case's cost: one named case is one behaviour and runs while the lock is held,
+  # and a pattern may select more than one, so it is a suite like any other.
+  out=$(LOOP_CONF="$conf" bash "$driver" --case 'quick#a' 2>&1); status=$?
+  assert_eq "0" "$status" "one named case runs while a suite holds this repository: $out"
+  assert_eq "quick#a" "$(cat "$quick_log")" "and it is the case that ran: $(cat "$quick_log")"
+  out=$(LOOP_CONF="$conf" bash "$driver" --case 'quick#*' 2>&1); status=$?
+  assert_eq "2" "$status" "a pattern that may select more than one case is a suite: $out"
+  assert_eq "quick#a" "$(cat "$quick_log")" "and it ran no case either: $(cat "$quick_log")"
+
+  # A suite ended by a signal no trap can catch leaves its lock behind, and a lock whose owner is gone is taken
+  # over and named rather than refusing every suite that follows it — the lease `state#aDeadOwnersLockIsTakenOver`
+  # already asserts of the run's own lock. This half stands in the root the nested suite resolves for itself, and
+  # the suite that held this repository's lock is ended first.
+  if [ -n "$pid_a" ]; then
+    kill -TERM "$pid_a" 2>/dev/null
+    wait "$pid_a" 2>/dev/null
+    trap - EXIT   # the suite above is ended and waited for; a second signal to a reaped pid could be a reused one
+  fi
+  lock="$d/tmp/.loop-selftest.lock"
+  mkdir -p "$lock"
+  dead=999999999   # the ceiling of the pid space: a process that cannot be running
+  printf '%s\n' "$dead" > "$lock/owner"
+  out=$(LOOP_CONF="$own_conf" bash "$driver" --group quick 2>&1); status=$?
+  assert_eq "0" "$status" "a lock whose owner is gone is taken over and the suite runs: $out"
+  assert_contains "$out" "took over the lock" "the takeover is announced: $out"
+  assert_contains "$out" "$dead" "and it names the process that is gone: $out"
+  [ ! -e "$lock" ] || fail "the suite that took the lock over did not release it"
+  assert_eq "quick#a
+quick#b" "$(tail -2 "$quick_log" | sort)" "and the suite the lock was released for ran its cases: $(cat "$quick_log")"
+  return 0
+}
+# A profile's suite command may carry `{base}`, and the gate replaces it with the base it resolved — the same base
+# whose diff produced the pathspec — so a suite narrows itself to the delta being measured. The engine knows no
+# suite by name: it hands over the base and nothing else.
+# A case that stages a child blocked on a fifo holds the fifo's writer side for its whole life, and the child is the
+# only reader. A write-only open waits for that reader: when the run has already ended the child — which is exactly
+# what a case about a child the run ended stages — no reader will ever arrive, so the case waits on the harness's
+# per-case bound, and an hour of runner time is reported as `exceeded 3600 s` instead of as the defect (issue #774,
+# main's run 41828847613). The read-write open never waits, still holds the writer side the case needs, and still
+# blocks the child in its `read`.
+case_driver_noFixtureFifoIsOpenedWriteOnly() {
+  # files: tools/loop/tests/loop-cases.sh
+  local src hits opens
+  src="$LOOP_PROJECT_ROOT/tools/loop/tests/loop-cases.sh"
+  [ -f "$src" ] || fail "the suite's own case file is not where the check looks for it: $src"
+  # The positive control: a check that finds no read-write open at all would pass on a tree that dropped the idiom
+  # instead of one that wrote it, so the count is asserted before the refusal.
+  opens=$(grep -c 'exec [0-9][0-9]*<> "\$fifo"' "$src" || true)
+  [ "${opens:-0}" -gt 0 ] || fail "no case holds a fixture fifo's writer side any more, so this check reads nothing: $src"
+  # Comments name the rejected form on purpose (this very case explains it), so only code lines are read.
+  hits=$(grep -nE 'exec [0-9][0-9]*> *"\$' "$src" | grep -vE '^[0-9]+:[[:space:]]*#' | grep -vE 'exec [0-9][0-9]*<>' || true)
+  [ -z "$hits" ] || fail "a case opens a fixture fifo write-only, so it waits for a reader that may never come: $hits"
+  return 0
+}
+# The suite ran one case after another (issue #260). Measured 2026-10-22: 163 cases, 723 s, and the serialization was
+# the whole of that cost — every case already owned a throwaway repository, a scratch tree under `.pi/tmp/` and a
+# process group of its own, and they share nothing but the read-only engine. The probe is four stub cases that each
+# record `start` and `stop` around a one-second sleep: the log arrives in real order, so the largest running count
+# over it is how wide the pool ran, and no timestamp is read. With the suite's own worker count at least two cases
+# run at once; `--jobs 1` bounds the same selection to one case at a time, and both runs print one `PASS` line per
+# case, the same summary and the same exit status.
+case_driver_theSuiteRunsItsCasesInAPool() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested tmp conf out status overlap_width
+  d=$(scratch); nested="$d/nested"; tmp="$d/tmp"
+  mkdir -p "$tmp"
+  nested=$(nested_tree "$d")
+  cat > "$nested/tools/loop/tests/loop-cases.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#one' 'stub#two' 'stub#three' 'stub#four')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  printf 'start %s\n' "$1" >> "$POOL_LOG"
+  sleep 1
+  printf 'stop %s\n' "$1" >> "$POOL_LOG"
+}
+CASES
+  conf="$d/loop.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$tmp\"|" "$LOOP_CONF" > "$conf" || fail "could not write the loop configuration"
+  export POOL_LOG="$d/pool.log"
+
+  # How wide the pool ran, read from the log's order: one `start` adds a running case, its `stop` takes it away, and
+  # the largest count is the number that were running at the same moment.
+  overlap_width() {
+    awk '$1 == "start" { n++; if (n > max) max = n } $1 == "stop" { n-- } END { printf "%d", max }' "$1"
+  }
+
+  : > "$POOL_LOG"
+  out=$(LOOP_CONF="$conf" bash "$nested/tools/loop/tests/loop-selftest.sh" 2>&1); status=$?
+  assert_eq "0" "$status" "a suite of four stub cases passes: $out"
+  assert_eq "4" "$(printf '%s\n' "$out" | grep -c '^PASS stub#')" "one PASS line per case: $out"
+  assert_contains "$out" "loop-selftest: all 4 cases passed" "and the summary counts the whole selection: $out"
+  assert_eq "4" "$(grep -c '^start ' "$POOL_LOG" || true)" "every case started: $(cat "$POOL_LOG")"
+  total_ran=$(overlap_width "$POOL_LOG")
+  [ "$total_ran" -ge 2 ] ||
+    fail "the suite ran its cases one after another (at most $total_ran was running at any moment): $(cat "$POOL_LOG")"
+
+  # …and the bound is real rather than "everything at once": one worker is one case at a time.
+  : > "$POOL_LOG"
+  out=$(LOOP_CONF="$conf" bash "$nested/tools/loop/tests/loop-selftest.sh" --jobs 1 2>&1); status=$?
+  assert_eq "0" "$status" "a suite bounded to one worker passes: $out"
+  assert_eq "1" "$(overlap_width "$POOL_LOG")" "one worker runs one case at a time: $(cat "$POOL_LOG")"
+  assert_contains "$out" "loop-selftest: all 4 cases passed" "and reports the same summary: $out"
+  return 0
+}
+# A case that never returns held a whole suite — and the gate behind it — for **56 minutes** on 2026-10-25, and the
+# work of the item whose gate it was had to be repaired by hand afterwards. The pool started the case and then
+# waited for it with no clock of its own (`grep -n 'timeout ' tools/loop/tests/loop-selftest.sh` → no hit), so nothing could
+# end it. The bound belongs to the pool and not to the case: this case drives the pool with a stub case that blocks
+# far past `LOOP_CASE_MAX_SECONDS` and asserts that the suite answers it, keeps counting and runs the case queued
+# behind it — and the `timeout` around the nested suite is the case's own guard, because a case that hangs the
+# suite it is testing would repeat the defect it exists to catch.
+case_driver_aCaseThatBlocksIsEndedByItsOwnBound() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d out driver conf status
+  d=$(scratch)
+  # The nested suite is the library's own (`nested_suite`, the shape the filter cases use): it takes the stub case
+  # library on stdin and answers the driver and the configuration it wrote. The bound is appended to that
+  # configuration, which the driver sources after the project's, so the last assignment wins.
+  out=$(nested_suite "$d" <<'CASES'
+LOOP_SHELL_CASES=('stub#blocks' 'stub#after')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  case "$1" in
+    stub#blocks) sleep 600 ;;
+    stub#after) printf 'the case queued behind the bound ran\n' ;;
+  esac
+}
+CASES
+  ) || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  printf 'LOOP_CASE_MAX_SECONDS=2\n' >> "$conf"
+  # `--jobs 1`, because this case is about the bound itself: the bound a run applies follows its pool (issue #766), so
+  # a case that asserts the printed "exceeded 2 s" asks for the serial run it measured.
+  out=$(cd "$d" && LOOP_CONF="$conf" timeout 60 bash "$driver" --jobs 1 2>&1); status=$?
+  [ "$status" -ne 124 ] || fail "the suite was still inside a case that never returned after 60 s: $out"
+  assert_eq "1" "$status" "the suite fails on the case its own bound ended: $out"
+  assert_contains "$out" "FAIL stub#blocks (exceeded 2 s)" "and the line names the case with the bound that ended it"
+  assert_contains "$out" "PASS stub#after" "the case queued behind the bounded one ran"
+  assert_contains "$out" "1 of 2 cases failed" "the summary counts the bounded case as a failure"
+  return 0
+}
+# The bound must answer only a case that outran it: a case that finishes inside its clock keeps its own verdict —
+# including a failure of its own — and no line of the bound's appears. This case is green against the unfixed driver
+# by construction: it is the guard that a bound cannot be turned into "everything failed", and mutation `61.2` is
+# what makes it red (`tools/loop/tests/loop-mutations.sh`).
+case_driver_aCaseInsideItsBoundKeepsItsOwnVerdict() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d out driver conf status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<'CASES'
+LOOP_SHELL_CASES=('stub#quick' 'stub#fails')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  case "$1" in
+    stub#quick) sleep 1 ;;
+    stub#fails) return 3 ;;
+  esac
+}
+CASES
+  ) || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  printf 'LOOP_CASE_MAX_SECONDS=5\n' >> "$conf"
+  out=$(cd "$d" && LOOP_CONF="$conf" timeout 60 bash "$driver" --jobs 1 2>&1); status=$?
+  assert_eq "1" "$status" "the suite fails on the case that failed by itself: $out"
+  assert_contains "$out" "PASS stub#quick" "a case inside its bound keeps its own pass"
+  assert_contains "$out" "FAIL stub#fails" "and a case that failed inside its bound keeps its own failure"
+  assert_eq "0" "$(printf '%s\n' "$out" | grep -c 'exceeded' || true)" "the bound answers neither of them"
+  return 0
+}
+# The harness a child runs under kills one tool call at a ceiling of its own — `Error: Tool 'ctx_shell' exceeded its
+# timeout of 900000ms.` — and no project file can see it (issue #692). Measured twice on 2026-10-28: a suite call the
+# project budgets at 500 s was killed mid-run with the child's work uncommitted, and the project's own bounds (900,
+# 1 800, 2 700, 3 900 s) were every one of them above that ceiling. So the caller names its ceiling at the call site
+# and the suite ends itself at it, naming what it covered, instead of being killed with the pool still running. This
+# case gives four cases of 6 s to a caller ceiling of 3 s: on the base the suite runs all 24 s of them and reads
+# green, because nothing read a ceiling.
+case_driver_aSuiteEndsInsideTheCeilingItsCallerNamed() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d out driver conf status started elapsed
+  d=$(scratch)
+  out=$(nested_suite "$d" <<'CASES'
+LOOP_SHELL_CASES=('stub#slowOne' 'stub#slowTwo' 'stub#slowThree' 'stub#slowFour')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() { sleep 6; }
+CASES
+  ) || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  # One worker, so the suite's own length is the sum of its cases and the ceiling falls inside it.
+  printf 'LOOP_CASE_MAX_SECONDS=600\n' >> "$conf"
+  started=$(date +%s)
+  out=$(cd "$d" && LOOP_CONF="$conf" LOOP_CALL_CEILING_SECONDS=3 timeout 120 bash "$driver" --jobs 1 2>&1); status=$?
+  elapsed=$(( $(date +%s) - started ))
+  [ "$status" -ne 124 ] || fail "the suite was still running at the ceiling its caller named after 120 s: $out"
+  assert_eq "1" "$status" "a suite its caller's ceiling cut is a failure, never a green suite: $out"
+  assert_contains "$out" "LOOP-SUITE-CEILING: the caller's ceiling of 3s was reached — 1 of 4 cases started" \
+    "the suite ends itself at the ceiling and names how much of the selection it covered: $out"
+  assert_contains "$out" "3 never started" "and how many cases the ceiling left unrun: $out"
+  assert_not_contains "$out" "all 4 cases passed" "a cut suite reports no green summary"
+  [ "$elapsed" -lt 20 ] || fail "the suite outlived the ceiling its caller named: ${elapsed}s"
+  # …and the other half of that THEN: the case that was still running goes with the suite, together with what it
+  # started, and the suite's scratch tree goes too. The running case is a `sleep 6` in a process group of its own,
+  # standing at a working directory under this case's scratch root — `loop_pids_under` is the reader of exactly that
+  # (issue #213) — so a suite that ends only itself leaves one process and one tree behind, and both are counted here
+  # rather than inferred from `$elapsed`. `loop_pids_under` reads `/proc`, so these two counts are a Linux bound: on a
+  # platform without it the reader reports nothing and the pair says nothing either way.
+  assert_eq "0" "$(loop_pids_under "$d" | grep -c . || true)" \
+    "no process of a cut suite outlives it: $(loop_pids_under "$d" | tr '\n' ' ')"
+  assert_eq "0" "$(find "$d/tmp" -mindepth 1 2>/dev/null | grep -c . || true)" \
+    "and the cut suite removed its own scratch tree: $(find "$d/tmp" -mindepth 1 2>/dev/null | tr '\n' ' ')"
+  return 0
+}
+# The ceiling is a bound only when it is the smaller one: a caller that names a ceiling the whole selection fits
+# inside gets exactly the suite it got before, green summary and all. This case is green against the unfixed driver by
+# construction — it is the guard that a ceiling cannot be turned into "everything ended early" — and the mutation
+# `70.2` is what makes it red.
+# The bound a case may run is measured on **one** case at a time, and the pool is one case per CPU, so on a 4-vCPU
+# runner the cases that wait — for a child's timeout, a heartbeat interval, a report window — are starved past a bound
+# that never moved. Measured 2026-11-04 (issue #766): three CI runs of one tree, a different case red in each, every
+# one of them green when run alone, and `LOOP_SELFTEST_JOBS=4 bash tools/loop/tests/loop-selftest.sh` reproduced it on a 16-vCPU
+# host (`FAIL run#aReviewerEndedAtItsTurnBoundIsNotARefusal (exceeded 900 s)`). The bound therefore follows the pool,
+# and the run says which bound it applied: a run whose bound nobody can read cannot be told from one that applied the
+# serial value on a machine four times slower.
+case_driver_theCaseBoundScalesWithThePool() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d out driver conf status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<'CASES'
+LOOP_SHELL_CASES=('stub#quick' 'stub#alsoQuick')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() { sleep 1; }
+CASES
+  ) || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  printf 'LOOP_CASE_MAX_SECONDS=600\n' >> "$conf"
+  out=$(cd "$d" && LOOP_CONF="$conf" timeout 60 bash "$driver" --print-bound --jobs 4 2>&1); status=$?
+  assert_eq "0" "$status" "a pool of four keeps the suite green: $out"
+  assert_contains "$out" "loop-selftest: 4 case(s) at a time, 2400 s per case" \
+    "the bound a four-way run applies is the profile's value times the pool: $out"
+  out=$(cd "$d" && LOOP_CONF="$conf" timeout 60 bash "$driver" --print-bound --jobs 1 2>&1); status=$?
+  assert_eq "0" "$status" "one case at a time keeps the suite green: $out"
+  assert_contains "$out" "loop-selftest: 1 case(s) at a time, 600 s per case" \
+    "and a serial run keeps the profile's own value, unmultiplied: $out"
+  return 0
+}
+case_driver_aCeilingTheSuiteFitsInsideChangesNothing() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d out driver conf status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<'CASES'
+LOOP_SHELL_CASES=('stub#quick' 'stub#alsoQuick')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() { sleep 1; }
+CASES
+  ) || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  printf 'LOOP_CASE_MAX_SECONDS=600\n' >> "$conf"
+  out=$(cd "$d" && LOOP_CONF="$conf" LOOP_CALL_CEILING_SECONDS=600 timeout 60 bash "$driver" --jobs 1 2>&1); status=$?
+  assert_eq "0" "$status" "a ceiling the selection fits inside leaves the suite green: $out"
+  assert_contains "$out" "PASS stub#quick" "every case keeps its own verdict"
+  assert_contains "$out" "loop-selftest: all 2 cases passed" "and the suite reports the summary it always reported: $out"
+  assert_eq "0" "$(printf '%s\n' "$out" | grep -c 'LOOP-SUITE-CEILING' || true)" "the ceiling answered nothing"
+  # The ceiling's watcher sleeps for the whole of it (`loop-selftest.sh`'s `ceiling_watch`), so a suite that ends
+  # inside its ceiling is the case where `on_exit` has something to end: without that one `loop_end_group` the guard
+  # leaves a `sleep 600` at this scratch root for ten minutes. So the THEN is counted, not assumed: no process, and
+  # no scratch tree (issue #692).
+  assert_eq "0" "$(loop_pids_under "$d" | grep -c . || true)" \
+    "a suite that ends inside its ceiling leaves no process behind: $(loop_pids_under "$d" | tr '\n' ' ')"
+  assert_eq "0" "$(find "$d/tmp" -mindepth 1 2>/dev/null | grep -c . || true)" \
+    "nor its scratch tree: $(find "$d/tmp" -mindepth 1 2>/dev/null | tr '\n' ' ')"
+  return 0
+}
+# A case's output was held in a file until the case ended (`loop-selftest.sh`'s `finish_case` cat-ed it), so the log of
+# the hung gate was 222 `PASS` lines and then fifty minutes of nothing, and the case that hung was named nowhere —
+# reconstructing which case it was took a session (issue #308). The line must reach the suite's own output as it
+# arrives, prefixed with the case's name, while the case is still running, and the case's own file must still carry
+# it unaltered for its failure text.
+case_driver_aRunningCasePrintsItsOwnLines() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d out driver conf status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<'CASES'
+LOOP_SHELL_CASES=('stub#slow')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  printf 'a line from a case that has not ended\n'
+  sleep 600
+}
+CASES
+  ) || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  printf 'LOOP_CASE_MAX_SECONDS=3\n' >> "$conf"
+  # `--jobs 1`: the bound a run applies follows its pool (issue #766), and this case asserts the 3 s it measured.
+  out=$(cd "$d" && LOOP_CONF="$conf" timeout 60 bash "$driver" --jobs 1 2>&1); status=$?
+  [ "$status" -ne 124 ] || fail "the suite was still inside the printing case after 60 s: $out"
+  assert_contains "$out" "stub#slow| a line from a case that has not ended" \
+    "the running case's own line reaches the suite's output, prefixed with the case"
+  assert_contains "$out" "FAIL stub#slow (exceeded 3 s)" "and the case's bound still answers it"
+  return 0
+}
+# The exit trap's `/proc` sweep was per suite, and a suite that runs its cases at once cannot keep it there: a process
+# a case left behind would stand beside every case after it, at a scratch root its suite had already given away
+# (issue #213 left 44 of them, 2 to 4.6 hours old, at trees that no longer existed). The probe leaves one behind on
+# purpose — a `sleep` in a process group of its own (`set -m`, the shape `run_child` uses) at the case's own scratch
+# root — and the second stub case waits for the first to end, then polls for that process. What the driver owes is
+# that the answer arrives when the case ends, not when the suite does.
+case_driver_aCaseThatLeavesAProcessBehindIsSweptWithIt() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested tmp conf out status pid alive i
+  d=$(scratch); nested="$d/nested"; tmp="$d/tmp"
+  mkdir -p "$tmp"
+  nested=$(nested_tree "$d")
+  cat > "$nested/tools/loop/tests/loop-cases.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#leavesOne' 'stub#watchesForIt')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  local i pid alive
+  # The root the driver gives this case, which is what the case's own trees are created under (`scratch()`), and
+  # what the case's sweep reads: a driver that runs its cases at once must hand each of them one of its own.
+  [ -n "${LOOP_CASE_TMP:-}" ] || { printf 'the driver hands the case no scratch root of its own\n'; return 1; }
+  case "$1" in
+    stub#leavesOne)
+      # The two things the suite's sweep reads and a group signal cannot reach: a process in a group of its own, at a
+      # working directory inside this case's own scratch root.
+      set -m
+      ( cd "$LOOP_CASE_TMP" && exec sleep 300 ) &
+      printf '%s' "$!" > "$SWEEP_PID"
+      : > "$SWEEP_DONE"
+      ;;
+    stub#watchesForIt)
+      for i in $(seq 1 400); do [ -f "$SWEEP_DONE" ] && break; sleep 0.05; done
+      [ -f "$SWEEP_PID" ] || { printf 'the first case never recorded the process it left behind\n'; return 1; }
+      pid=$(cat "$SWEEP_PID")
+      alive=1
+      for i in $(seq 1 200); do
+        kill -0 "$pid" 2>/dev/null || { alive=0; break; }
+        sleep 0.05
+      done
+      [ "$alive" -eq 0 ] || {
+        printf 'the process a case left at its own scratch root was still running when the next case ran (pid %s)\n' "$pid"
+        return 1
+      }
+      ;;
+  esac
+  return 0
+}
+CASES
+  conf="$d/loop.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$tmp\"|" "$LOOP_CONF" > "$conf" || fail "could not write the loop configuration"
+  export SWEEP_PID="$d/sweep-pid" SWEEP_DONE="$d/sweep-done"
+
+  out=$(LOOP_CONF="$conf" bash "$nested/tools/loop/tests/loop-selftest.sh" 2>&1); status=$?
+  assert_eq "0" "$status" "a suite whose case leaves a process behind still passes: $out"
+  assert_contains "$out" "PASS stub#watchesForIt" "and the case that watched for it passed: $out"
+  [ -f "$SWEEP_PID" ] || fail "the first stub case never recorded the process it left behind: $out"
+  pid=$(cat "$SWEEP_PID")
+  case "$pid" in ''|*[!0-9]*) fail "the first stub case recorded no pid: $(cat "$SWEEP_PID")" ;; esac
+  alive=1
+  for i in $(seq 1 50); do
+    kill -0 "$pid" 2>/dev/null || { alive=0; break; }
+    sleep 0.1
+  done
+  [ "$alive" -eq 0 ] || { kill -9 "$pid" 2>/dev/null; fail "the process the case left behind outlived the suite (pid $pid)"; }
+  return 0
+}
+# The rule has two surfaces, and the vocabulary is the one a reviewer cannot read at a glance: a row declaring a
+# latitude-, longitude-, pixel-, magnification-, accuracy- or bearing-shaped field is a position in the record before
+# any call site can hand it one.
+case_driver_noEventCarriesACoordinate() {
+  # files: tools/loop/events.tsv
+  local out
+  # The field's own name is what a reader sees before the type it carries, so the check reads the names: a row that
+  # declares `lat:num` declares a position, and the type column (`num`) is what a value arrives as either way.
+  out=$(sed -n 's/^[^#][^\t]*\t\([^\t]*\)\t.*/\1/p' "$LOOP_ENGINE/events.tsv" | tr '+' '\n' |
+    grep -E '^(lat|latitude|lon|long|longitude|lng|pixel|pixels|px|magnification|zoom|accuracy|bearing):')
+  assert_eq "" "$out" "no vocabulary row declares a position-shaped field"
+}
+# The suite's case index is its own file (issue #1108). The declared set and the arm table are the two regions a
+# case-adding change must edit, and until this change they sat inside the 25 897-line cases file beside every case
+# body — so the read a worker owed them was the read of the whole suite. This case holds the move: both regions in
+# `tools/loop/tests/loop-case-index.sh` exactly once, neither at the cases file's top level, the index sourced once
+# from the cases file, named as a core file, carrying its own row in the layout table, and its set and its arm table
+# still answering for the rows the suite runs.
+case_driver_theCaseIndexIsItsOwnFile() {
+  # files: tools/loop/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-case-index.sh tools/loop/layout.tsv
+  local index cases core first last
+
+  index="$LOOP_ENGINE/tests/loop-case-index.sh"
+  cases="$LOOP_ENGINE/tests/loop-cases.sh"
+
+  [ -f "$index" ] || fail "the case index does not exist ($index): the declared set and the arm table are still in the cases file"
+
+  # The two regions are in the index, and only there. The index holds no case body and no heredoc of its own, so its
+  # own text is read plainly; the cases file writes nested suites in heredocs, so its *top level* is what is counted.
+  assert_eq 1 "$(grep -cFx 'LOOP_SHELL_CASES=(' "$index")" "the declared set is in the index once"
+  assert_eq 1 "$(grep -cFx 'loop_run_shell_case() {' "$index")" "the dispatcher is in the index once"
+  assert_eq 0 "$(top_level_count "$index" '^case_[a-z]+_[A-Za-z]+[(][)] [{]')" "the index holds no case body"
+  assert_eq 0 "$(top_level_count "$cases" '^LOOP_SHELL_CASES=[(]')" "the cases file no longer declares the set"
+  assert_eq 0 "$(top_level_count "$cases" "^    '[a-z0-9-]*#[A-Za-z0-9]*') fn=case_")" \
+    "and holds no arm table of its own: a second table is the read this move ended"
+  assert_eq 1 "$(sed -n '1,40p' "$cases" | grep -cFx '. "${BASH_SOURCE[0]%/*}/loop-case-index.sh"')" \
+    "the cases file sources the index exactly once, at its top"
+
+  # The set the suite answers is the index's: the base commit's first row, and this change's row last.
+  first=$(printf '%s\n' "${LOOP_SHELL_CASES[@]}" | sed -n 1p)
+  last=$(printf '%s\n' "${LOOP_SHELL_CASES[@]}" | tail -n 1)
+  assert_eq "state#initAndShowRoundTrips" "$first" "the declared set still opens with the row it opened with"
+  assert_eq "driver#theCaseIndexIsItsOwnFile" "$last" "and ends with the row this change added"
+
+  # The dispatcher reaches its rows: one arm per row in the index, and none at the cases file's top level (asserted
+  # above), so which table the suite runs is not a question of the source order.
+  assert_eq 1 "$(grep -cFx "    'state#initAndShowRoundTrips') fn=case_state_initAndShowRoundTrips ;;" "$index")" \
+    "the first row is one arm in the index"
+  assert_eq 1 "$(grep -cFx "    'driver#theCaseIndexIsItsOwnFile') fn=case_driver_theCaseIndexIsItsOwnFile ;;" "$index")" \
+    "and so is the row this change added"
+
+  # A delta to the index owes the whole suite: it is a core file beside the cases file.
+  core=$(loop_case_core_files | tr ' ' '\n')
+  printf '%s\n' "$core" | grep -qxF 'tools/loop/tests/loop-case-index.sh' \
+    || fail "loop_case_core_files does not name the index: $(printf '%s ' $core)"
+
+  # …and the table bounds it, so growth against the size this change wrote is a red case instead of a fact.
+  layout_rows "$LOOP_ENGINE" | cut -f1 | grep -qxF 'tests/loop-case-index.sh' \
+    || fail "tools/loop/layout.tsv carries no row for the index: $(layout_rows "$LOOP_ENGINE" | cut -f1 | tr '\n' ' ')"
+  layout_rows "$LOOP_ENGINE" | awk -F'\t' '$1 == "tests/loop-case-index.sh" && $2 !~ /^[0-9]+$/' | grep -q . \
+    && fail "the index's layout row carries no bound"
+  return 0
+}
+
+# Every remaining group is a cases file of its own (issue #1130). Until this change the 21 groups beside `run#`/`report#`
+# all sat in the one 25 344-line cases file, so the read a case-adding change owed was the read of the whole suite — the
+# epic #895's complaint. This case holds the move: a group's bodies in `tools/loop/tests/cases/<group>.sh`, that file named
+# by the profile's `LOOP_CASE_FILES`, one body per row the index hands the group, and no body of it left at the glue
+# file's top level. A group is whole in its file or it is not moved.
+case_driver_everyGroupIsItsOwnCasesFile() {
+  # files: tools/loop/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-case-index.sh tools/loop/tests/cases/ tools/loop/loop.conf
+  local groups g arms bodies left glue dir index named f
+
+  groups="state prescreen worktree evidence check labels prompt gate measure usage adapter trim clean mutation driver look policy phase repeat census core"
+  index="$LOOP_ENGINE/tests/loop-case-index.sh"
+  glue="$LOOP_ENGINE/tests/loop-cases.sh"
+  dir="$LOOP_ENGINE/tests/cases"
+
+  [ -f "$glue" ] || fail "the cases file does not exist ($glue)"
+  [ -f "$index" ] || fail "the case index does not exist ($index): the declared set and the arm table are not beside the cases file"
+  named=$(sed -n 's|^LOOP_CASE_FILES="\(.*\)"$|\1|p' "$LOOP_CONF" | tr ' ' '\n')
+
+  for g in $groups; do
+    [ -f "$dir/$g.sh" ] \
+      || fail "the cases of $g# have no file of their own ($dir/$g.sh): the whole suite is still the one file a case-adding change reads"
+    printf '%s\n' "$named" | grep -qxF "tools/loop/tests/cases/$g.sh" \
+      || fail "LOOP_CASE_FILES does not name $g#'s own file ($dir/$g.sh), so the suite sources no row's body from it"
+
+    arms=$(sed -n "s/^    '${g}#[A-Za-z0-9_]*') fn=case_[A-Za-z0-9_]* ;;$//p" "$index" | wc -l | tr -d ' ')
+    bodies=$(sed -n "s/^\(case_${g}_[A-Za-z0-9_]*()\).*/\1/p" "$dir/$g.sh" | wc -l | tr -d ' ')
+    assert_eq "$arms" "$bodies" \
+      "$g# answers one body in $g.sh per row the index hands it (arm table $arms, bodies $bodies) — a group is whole in its file or it is not moved"
+
+    left=$(sed -n "s/^\(case_${g}_[A-Za-z0-9_]*()\).*/\1/p" "$glue" | wc -l | tr -d ' ')
+    assert_eq 0 "$left" "no $g# body is left at the glue file's top level ($glue holds $left)"
+  done
+
+  # …and the move answers the same set in both directions: every file the directory holds is one the profile names, so a
+  # group added beside the suite without a `LOOP_CASE_FILES` entry is a red case rather than a file nobody sources.
+  for f in "$dir"/*.sh; do
+    [ -e "$f" ] || continue
+    printf '%s\n' "$named" | grep -qxF "tools/loop/tests/cases/$(basename "$f")" \
+      || fail "the cases directory holds $(basename "$f") and LOOP_CASE_FILES does not name it: $(printf '%s ' $named)"
+  done
+  return 0
+}

@@ -584,6 +584,7 @@ LOOP_SHELL_CASES=(
   'run#aConvertedSiteRendersFromItsRecord'
   'run#aFreeTextReasonSurvivesTheRoundTrip'
   'driver#aSecondCasesFileIsVisibleToBothStartUpReaders'
+  'driver#everyGroupIsItsOwnCasesFile'
   'driver#theCaseIndexIsItsOwnFile'
 )
 
@@ -1183,6 +1184,7 @@ loop_run_shell_case() {
     'core#theCoreListsItsOwnCases') fn=case_core_theCoreListsItsOwnCases ;;
     'core#oneSummaryCarriesBothSources') fn=case_core_oneSummaryCarriesBothSources ;;
     'core#aCoreCaseDeclaresItsFiles') fn=case_core_aCoreCaseDeclaresItsFiles ;;
+    'driver#everyGroupIsItsOwnCasesFile') fn=case_driver_everyGroupIsItsOwnCasesFile ;;
     'driver#theCaseIndexIsItsOwnFile') fn=case_driver_theCaseIndexIsItsOwnFile ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac

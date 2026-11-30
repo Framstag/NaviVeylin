@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # The suite's case index: the two regions a case-adding change must read before it can add or select a case — the
-# declared set (`LOOP_SHELL_CASES`) and the dispatcher's arm table (`loop_run_shell_case`) — kept out of the 25 230-line
-# file that holds every case body, so that read is this file's size and not the suite's (issue #1108).
+# declared set (`LOOP_SHELL_CASES`) and the dispatcher's arm table (`loop_run_shell_case`) — kept out of the files that
+# hold the case bodies, so that read is this file's size and not the suite's (issue #1108), and read once from this
+# file whichever of those files asks (issue #1129).
 #
-# Sourced once, from the top of `tools/loop/tests/loop-cases.sh`, before anything calls the set or the dispatcher; the
-# two regions below are byte-identical to the lines the cases file carried before the move, and a delta to this file
-# owes the whole suite, exactly as a delta to the cases file does (`loop_case_core_files`).
+# Sourced from the top of every cases file the profile names (`LOOP_CASE_FILES`), before anything calls the set or the
+# dispatcher; the two regions below are byte-identical to the lines the cases file carried before the move, and a
+# delta to this file owes the whole suite, exactly as a delta to a cases file does (`loop_case_core_files`).
 LOOP_SHELL_CASES=(
   'state#initAndShowRoundTrips'
   'state#nextHonoursEveryStopCondition'
@@ -585,8 +586,37 @@ LOOP_SHELL_CASES=(
   'run#aFreeTextReasonSurvivesTheRoundTrip'
   'driver#aSecondCasesFileIsVisibleToBothStartUpReaders'
   'driver#theCasesMoveWithoutARead'
+  'driver#theMovedGroupsLiveInTheirOwnFiles'
   'driver#theCaseIndexIsItsOwnFile'
 )
+
+# The rows of the groups a move took out of the file the suite began in (issue #1129). Each cases file the profile
+# names declares its own rows and nothing else, and the rows themselves are the one declaration above: a group's file
+# asks for its group here, and the file that stayed asks for the same names to be left out. A row is `<group>#<Name>`, so
+# the group is the part before the one `#`, and the order of the declaration is kept in both reads.
+loop_shell_cases_moved() { # <group> … → the rows whose group is one of these
+  local row group
+  for row in "${LOOP_SHELL_CASES[@]}"; do
+    for group in "$@"; do
+      case "$row" in
+        "$group"#*) printf '%s\n' "$row"; continue 2 ;;
+      esac
+    done
+  done
+}
+
+loop_shell_cases_kept() { # <group> … → the rows whose group is none of these
+  local row group moved
+  for row in "${LOOP_SHELL_CASES[@]}"; do
+    moved=0
+    for group in "$@"; do
+      case "$row" in
+        "$group"#*) moved=1; break ;;
+      esac
+    done
+    [ "$moved" -eq 1 ] || printf '%s\n' "$row"
+  done
+}
 
 # The dispatcher resolves a name to a function and then returns 0 unconditionally: a case signals failure
 # by calling `fail` (which exits the case's subshell), never by the status of its last statement.
@@ -1185,6 +1215,7 @@ loop_run_shell_case() {
     'core#oneSummaryCarriesBothSources') fn=case_core_oneSummaryCarriesBothSources ;;
     'core#aCoreCaseDeclaresItsFiles') fn=case_core_aCoreCaseDeclaresItsFiles ;;
     'driver#theCasesMoveWithoutARead') fn=case_driver_theCasesMoveWithoutARead ;;
+    'driver#theMovedGroupsLiveInTheirOwnFiles') fn=case_driver_theMovedGroupsLiveInTheirOwnFiles ;;
     'driver#theCaseIndexIsItsOwnFile') fn=case_driver_theCaseIndexIsItsOwnFile ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac

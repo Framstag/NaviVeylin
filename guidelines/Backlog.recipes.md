@@ -1227,11 +1227,13 @@ the declaration was generated once from the case bodies and is kept honest by
 `driver#everyCaseDeclaresTheFilesItCanReach`, which reads every body and refuses a declaration narrower than the
 case it describes.
 
-The declared set and the arm table are the index's, in `tools/loop/tests/loop-case-index.sh`, sourced once from the top
-of the cases file (issue #1108): the registration guard reads the arms from both files, and the two regions a
-case-adding change must read are that file's whole text rather than the suite's, so a delta to it owes the whole suite
-exactly as a delta to the cases file does — `loop_case_core_files` names it and `tools/loop/layout.tsv` bounds it, which
-is what keeps the index from growing back into a file nobody can read.
+The declared set and the arm table are the index's, in `tools/loop/tests/loop-case-index.sh`, sourced from the top of
+each cases file the profile names (issue #1108): the registration guard reads the arms from every file, and the two
+regions a case-adding change must read are that file's whole text rather than the suite's, so a delta to it owes the
+whole suite exactly as a delta to a cases file does — `loop_case_core_files` names it and `tools/loop/layout.tsv` bounds
+it, which is what keeps the index from growing back into a file nobody can read. The rows stay declared once there: the
+file a split moved out asks for its group (`loop_shell_cases_moved`) and the file that stayed asks for the others
+(`loop_shell_cases_kept`), so no cases file spells a row a second time.
 
 That case is the suite's cheapest and was, until 2026-11-06, reachable only through the suite's most expensive command
 (issue #792): a delta that wrote a declaration owed `tools/loop/tests/loop-selftest.sh --from-git <base>` and nothing cheaper, so
@@ -1239,8 +1241,9 @@ That case is the suite's cheapest and was, until 2026-11-06, reachable only thro
 declaration twelve minutes into its gate — `1 of 320 cases failed`, reported by `tools/loop/tests/loop-selftest.sh --from-git
 528d8e2a` (435 s) after `./gradlew test` (285 s) — over one path token missing from a comment, and the attempt was
 recorded `blocked` with nothing archived. The profile's `LOOP_GATE_FIRST_STEPS` has the suite map's `<glob>|<command>`
-shape and the gate reads it before the build and before every suite, so a cases file of the suite's set —
-`tools/loop/tests/loop-cases.sh` today, and any `*.sh` a split puts under `tools/loop/tests/cases/` (issue #1104) —
+shape and the gate reads it before the build and before every suite, so a cases file of the suite's set — the three
+files `LOOP_CASE_FILES` names since `run#` and `report#` moved into `tools/loop/tests/cases/` (issue #1129), and any
+`*.sh` under that directory (issue #1104) —
 owes `tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach` first. The child's own step is written the other
 way round: `tools/loop/prompts/worker.md` is an engine template, so it sends the child to the plan's first line and
 names neither this case nor this command — a project value in the template would arrive in another project's child

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest.sh --case driver#aFixturesTextIsNotACaseBody (base, no scan)" tests="1" failures="1" errors="0" time="2" run="0">
+  <testcase classname="driver" name="aFixturesTextIsNotACaseBody">
+    <failure message="only the lines whose shell runs them as cases are ids: expected &apos;alpha#One beta#Two &apos;, got &apos;alpha#Nested alpha#One alpha#One beta#Two &apos;">the scan reads raw lines, so the body a here-document hands to a nested suite and the body a quoted assignment holds are counted as this file&apos;s cases: on this tree that is 613 ids for the 594 the suite declares, and the duplicate id it produces is the refusal every move ends on.</failure>
+  </testcase>
+  <system-out>FAIL driver#aFixturesTextIsNotACaseBody — 2026-11-30T14:33:00Z</system-out>
+</testsuite>

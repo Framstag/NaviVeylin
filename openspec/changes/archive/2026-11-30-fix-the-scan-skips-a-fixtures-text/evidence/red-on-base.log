@@ -1,0 +1,8 @@
+--- driver#aFixturesTextIsNotACaseBody on the base 5aa960b1, no scan in tools/loop/tests/split-cases.sh ---
+--- 2026-11-30T14:31:21Z ---
+driver#aFixturesTextIsNotACaseBody|   only the lines whose shell runs them as cases are ids: expected 'alpha#One beta#Two ', got 'alpha#Nested alpha#One alpha#One beta#Two '
+--- driver#aFixturesTextIsNotACaseBody[0] (exit 1)
+  only the lines whose shell runs them as cases are ids: expected 'alpha#One beta#Two ', got 'alpha#Nested alpha#One alpha#One beta#Two '
+FAIL driver#aFixturesTextIsNotACaseBody
+loop-selftest: 1 of 1 cases failed
+exit=1

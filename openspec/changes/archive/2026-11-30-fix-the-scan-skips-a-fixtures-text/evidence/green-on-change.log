@@ -1,0 +1,14 @@
+--- the gate of this tree, run once by the item's own session (2026-11-30) ---
+LOOP-GATE: tests=1347 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 18s, tools/loop/tests/loop-selftest.sh --from-git 5aa960b1367a860c98ba9c8bfe5b2c1c4c60df3b 585s, bash tools/loop/tests/loop-mutations.sh --check 18s, bash tools/gen-feature-list.sh --check-classification 17s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 8s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-todo-references.sh 2s, tools/check-openspec-hygiene.sh 0s, tools/tests/check-openspec-hygiene-selftest.sh 1s, tools/check-portability.sh 1s, tools/tests/check-portability-selftest.sh 42s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 1s, tools/issues/tests/issue-tooling-selftest.sh 170s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s) — base-red: tools/loop/tests/loop-selftest.sh --from-git 5aa960b1367a860c98ba9c8bfe5b2c1c4c60df3b:2, tools/check-openspec-hygiene.sh:1
+
+--- the red case on this tree ---
+PASS driver#aFixturesTextIsNotACaseBody
+
+--- the suite's own tally on this tree, and the two failures it carries ---
+loop-selftest: 2 of 595 cases failed — 584.09 s
+596:FAIL usage#noUnguardedValueFlagRemains
+684:FAIL driver#anOwnedFunctionIsInItsOwnersFile
+both are attributed base-red by the gate: see the LOOP-GATE line above and evidence/gate-suite-tally.xml (tests=595 failures=2 errors=0 — the failures are the two above, which fail on 5aa960b1 as well)
+
+--- mutations on this tree ---
+477 tests, 0 failures — evidence/green-mutations.xml

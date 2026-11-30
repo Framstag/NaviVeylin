@@ -7344,3 +7344,18 @@ while the text that writes the nested suite keeps its `case_` lines.
   with its own `case_alpha_One()` line, `--list` after the move prints the same two ids, and on this tree
   `tools/loop/tests/split-cases.sh --list` prints the ids `tools/loop/tests/loop-selftest.sh --list` declares
 - **Case**: `driver#aFixturesTextIsNotACaseBody`
+
+### Requirement: The branch question is asked of a branch's shape, not of the commits it carries
+
+The pre-screen SHALL decide a previous attempt's branch by the shape its commits make against the run's base, not
+by their presence. A branch the run's base is an ancestor of SHALL be work: the item SHALL be queued, the branch
+SHALL be its evidence, and no `agent/needs-decision` SHALL be written. The question SHALL stay for a branch cut from
+another base, where a replay can conflict, and for one this run cannot classify.
+
+#### Scenario: A branch one ahead of the base and none behind it is work, and one behind it is still a question
+
+- **WHEN** the pre-screen meets an item whose branch carries a finished attempt that is 1 commit ahead of the run's
+  base and 0 behind it, and a second item whose branch carries a finished attempt that is 1 ahead and 1 behind it
+- **THEN** the first item is `eligible` with its branch recorded as the evidence and no exclusion for it, and the
+  second is `needs-decision` with the branch question as its reason
+- **Case**: `prescreen#anAdoptableBranchAheadOfTheBaseIsWork`

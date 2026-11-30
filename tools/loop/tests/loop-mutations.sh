@@ -311,7 +311,8 @@ MUTATIONS=(
   # change another item's commit added is the branch's own, which is how #230's refusal came to name an
   # unrelated change. 33.2 is the verdict: a blocked attempt is work, not a question nobody asked.
   '33.1@-@tools/loop/worktree.sh@worktree#doesNotAdoptAChangeCreditedToAnotherIssue@the commit subject that credits an archived change to this branch and its issue (issue #232)@s|^  gitr log -1 --format=%s "\$added" 2>/dev/null \| grep -qF "(#\$issue)" \|\| return 0$|  : # the mutation credits the branch with any change it holds|'
-  '33.2@-@tools/loop/prescreen.sh@prescreen#aBlockedAttemptBranchIsWork@the verdict that reads a blocked attempt as work instead of as a decision (issue #232)@s|^        unfinished\|rework-cut)$|        unfinished-set-aside)|'
+  '33.2@-@tools/loop/prescreen.sh@prescreen#aBlockedAttemptBranchIsWork@the verdict that reads a blocked attempt as work instead of as a decision (issue #232)@s|^        unfinished\|rework-cut\|fast-forward)$|        unfinished-set-aside)|'
+  '1135.1@-@tools/loop/prescreen.sh@prescreen#anAdoptableBranchAheadOfTheBaseIsWork@the fast-forward shape, so that an adoptable branch is read by its state alone and asked about again (issue #1135)@s|^        attempt_shape="fast-forward"$|        attempt_shape=""|'
   # 34.x — the four properties of issue #191's phase lines, one mutation each: the text is streamed while the
   # pre-screen runs, the same bytes are kept, a line has an elapsed field, and no line is ever read back into
   # the state file. Each is exercised by the case that owns its scenario, so a property that stops being true

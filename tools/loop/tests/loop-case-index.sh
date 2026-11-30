@@ -55,6 +55,7 @@ LOOP_SHELL_CASES=(
   'prescreen#readsTheVerdictsFromTheProfile'
   'prescreen#aFinishedAttemptBranchIsADecision'
   'prescreen#aBlockedAttemptBranchIsWork'
+  'prescreen#anAdoptableBranchAheadOfTheBaseIsWork'
   'prescreen#landedBranchIsNotADecision'
   'prescreen#itemAwaitingADecisionIsNotQueued'
   'prescreen#aHoldWithNoDecisionIsNotADecision'
@@ -671,6 +672,7 @@ loop_run_shell_case() {
     'prescreen#deviceItemIsAVerdictNotWork') fn=case_prescreen_deviceItemIsAVerdictNotWork ;;
     'prescreen#readsTheVerdictsFromTheProfile') fn=case_prescreen_readsTheVerdictsFromTheProfile ;;
     'prescreen#aFinishedAttemptBranchIsADecision') fn=case_prescreen_aFinishedAttemptBranchIsADecision ;;
+    'prescreen#anAdoptableBranchAheadOfTheBaseIsWork') fn=case_prescreen_anAdoptableBranchAheadOfTheBaseIsWork ;;
     'prescreen#aBlockedAttemptBranchIsWork') fn=case_prescreen_aBlockedAttemptBranchIsWork ;;
     'prescreen#aReworkCutBranchIsWork') fn=case_prescreen_aReworkCutBranchIsWork ;;
     'prescreen#anAnsweredBranchIsWorkNotADecision') fn=case_prescreen_anAnsweredBranchIsWorkNotADecision ;;

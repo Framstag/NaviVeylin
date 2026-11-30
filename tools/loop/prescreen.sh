@@ -572,8 +572,23 @@ the item is left open and no child was started: shape $changes_family/${named_ch
       # A branch this run cannot classify is treated as the owner's, never as work: the failure mode of a
       # misread is a discarded attempt, and that is the one thing the branch rule exists to prevent.
       attempt_state=$(bash "$LOOP_DIR/worktree.sh" branch-state "$number" "$attempt_branch" 2>/dev/null | cut -f1)
-      case "$attempt_state" in
-        unfinished|rework-cut)
+      # The shape, not the presence (#1135): a branch the run's base is an ancestor of is a fast-forward — ahead of
+      # the base and not behind it — and that is the shape an answer to the branch question leaves behind, because
+      # the answer sets the attempt aside and the item is worked again from the same base. Such a branch is work,
+      # and asking about it again spends the answer that was given: measured 2026-11-30, #1129 and #1130 were
+      # answered `--continue` at 11:05Z and excluded again at 11:22Z by this question. A branch cut from another
+      # base stays the owner's, because a replay of it can conflict; so does one this run cannot classify.
+      attempt_ff=0
+      if [ -n "$run_base" ] &&
+         git -C "$LOOP_ROOT" merge-base --is-ancestor "$run_base" "refs/heads/$attempt_branch" 2>/dev/null; then
+        attempt_ff=1
+      fi
+      attempt_shape=$attempt_state
+      if [ "$attempt_state" = "adoptable" ] && [ "$attempt_ff" -eq 1 ]; then
+        attempt_shape="fast-forward"
+      fi
+      case "$attempt_shape" in
+        unfinished|rework-cut|fast-forward)
           # A stated question outranks the branch (#110, #193): an item that already awaits a decision is its
           # owner's, and a blocked attempt beside that question is more of the same item's evidence, not a
           # licence to work it again. Only the item nobody asked about is work.
@@ -585,6 +600,11 @@ the item is left open and no child was started: shape $changes_family/${named_ch
               reason="the item awaits a decision (${awaiting_why}) — a blocked attempt's branch is on it too, so the question its owner was asked still decides"
             fi
             [ "$awaiting_label" -eq 1 ] && already_escalated=1
+          elif [ "$attempt_shape" = "fast-forward" ]; then
+            # A finished attempt that is a clean fast-forward of the run's base states no question a person has not
+            # already answered (#1135): the commits replay onto the base without a conflict, and the run works the
+            # item on the branch instead of asking its owner a second time.
+            reason="branch $attempt_branch is ahead of the run's base and not behind it — a fast-forward, so the run works the item on it instead of asking"
           elif [ "$attempt_state" = "rework-cut" ]; then
             # The reviewer refused, and the run's own bound ended the rework of that refusal (issue #788): the
             # branch holds a phase and not a verdict, so it states no question a person could answer, and the

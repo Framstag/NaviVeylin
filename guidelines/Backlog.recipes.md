@@ -1684,6 +1684,21 @@ commit it carries — and an answer to an earlier attempt's question leaves the 
 refuses, because another worktree stands on that branch, is named on the item and the question stays: a set-aside
 that did not happen must not read as one that did.
 
+The branch rule classifies by **shape, not by presence** (issue #1135). A branch the run's base is an ancestor of is
+a fast-forward — ahead of the base and not behind it — and that is the shape an answer to the question leaves
+behind, because the answer keeps the attempt under a leftover name and the item is worked again from the same base.
+Reading it by its `branch-state` alone asked a second time about work a person had just released: measured
+2026-11-30, #1129 and #1130 were answered `--continue` at 11:05Z and both were excluded again at 11:22Z by the
+branch question, the epic's head vanished from the ready set and the chain's focus guard stopped the run within
+seconds — the third restart of that day from an item that was already answered. So `prescreen.sh` asks git whether
+the base is an ancestor of the attempt's branch (`merge-base --is-ancestor`, the same reading `worktree.sh adopt-item`
+makes)
+and, when it is and the branch reads `adoptable`, records the branch as the item's evidence and queues the item
+instead of writing the question. The question stays for the two shapes a person is needed for: a branch whose
+commits were made on another base, where a replay can conflict — the divergence is what the question is about — and
+an attempt whose tree this run cannot classify, because the failure mode of a misread is a discarded attempt
+(`prescreen#anAdoptableBranchAheadOfTheBaseIsWork` holds both arms).
+
 A number a change carries is the output of a command in its record, or it is not a claim. The worker's package
 hands it the block that reads the change's own numbers — the paths, the checks the pathspec owes, the tallies the
 tree carries, the suite's declared case count with the command that printed it, the gate's own timing, and the

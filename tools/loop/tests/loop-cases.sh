@@ -2254,7 +2254,7 @@ landed_branch() { # <repo> <issue> <slug> → the branch the base's history carr
 # picked and before a budget slot is spent on it; the start's own check stays the authoritative one.
 case_prescreen_aFinishedAttemptBranchIsADecision() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
-  local p out base branch
+  local p out base branch moved
   p=$(new_project)
   init_state "$p" 3 90
   base=$(git -C "$p" rev-parse HEAD)
@@ -2271,6 +2271,14 @@ case_prescreen_aFinishedAttemptBranchIsADecision() {
   git -C "$p" checkout -q main
   # …and one whose branch carries nothing of its own: the verdict is about the commits, not about the name
   git -C "$p" branch fix/issue-22-carried-nothing "$base"
+  # …and the base moves on, so the attempt is one a replay cannot fast-forward (#1135): a branch whose commits were
+  # made on another base is the shape the question is for, and a finished attempt is still a decision there.
+  printf 'the base moved on\n' > "$p/base-moved.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "chore: the base moves on" >/dev/null 2>&1 ||
+    fail "could not advance the base"
+  moved=$(git -C "$p" rev-parse HEAD)
+  run_state "$p" set-base "$moved" >/dev/null 2>&1 || fail "could not advance the recorded base"
 
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
   out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
@@ -2294,6 +2302,72 @@ case_prescreen_aFinishedAttemptBranchIsADecision() {
 # A branch that carries commits but no archived change of *its own* is a blocked attempt, not a finished one:
 # nothing on it states a question a person could answer, and the work it holds is not thrown away by starting
 # over because the run renames the branch aside (`start-item`). The pre-screen therefore queues the item.
+# The shape, not the presence (#1135): a branch of which the run's base is an ancestor is a fast-forward — ahead of
+# the base and not behind it — and that is exactly what an answer to the branch question leaves behind, because the
+# answer sets the attempt aside and the item is worked again from the same base. Asked a second time, the question
+# spends the answer a person gave and drops the item out of the ready set: measured 2026-11-30, #1129 and #1130 were
+# answered `--continue` at 11:05Z and both were excluded again at 11:22Z, and the chain's focus guard stopped the run
+# within seconds. The shape a replay can conflict with keeps its question.
+case_prescreen_anAdoptableBranchAheadOfTheBaseIsWork() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  local p out base branch diverged moved
+  p=$(new_project)
+  init_state "$p" 3 90
+  base=$(git -C "$p" rev-parse HEAD)
+  # A finished attempt on a branch cut from the base that stands now, before the base moves on.
+  diverged="fix/issue-22-a-diverged-attempt"
+  git -C "$p" checkout -q -b "$diverged" "$base"
+  mkdir -p "$p/openspec/changes/archive/2026-01-02-fix-diverged/evidence"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-02-fix-diverged/proposal.md"
+  printf '<testsuite tests="2" failures="0" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-02-fix-diverged/evidence/TEST-diverged.xml"
+  printf 'review round 1 passed\n' \
+    > "$p/openspec/changes/archive/2026-01-02-fix-diverged/evidence/review-round-1-passed.md"
+  printf 'the diverged attempt\n' > "$p/attempt-22.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the other attempt (#22)" >/dev/null 2>&1 ||
+    fail "could not commit the diverged attempt"
+  git -C "$p" checkout -q main
+  # …then the base moves on, so that branch is 1 ahead and 1 behind: a replay of it can conflict, and it stays a
+  # question for its owner.
+  printf 'the base moved on\n' > "$p/base-moved.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "chore: the base moves on" >/dev/null 2>&1 ||
+    fail "could not advance the base"
+  moved=$(git -C "$p" rev-parse HEAD)
+  run_state "$p" set-base "$moved" >/dev/null 2>&1 || fail "could not advance the recorded base"
+  # …and a finished attempt cut from the base as it stands: 1 ahead of it and not behind it, the shape an answer
+  # leaves behind.
+  branch="fix/issue-21-a-fast-forward"
+  git -C "$p" checkout -q -b "$branch" "$moved"
+  mkdir -p "$p/openspec/changes/archive/2026-01-03-fix-attempted/evidence"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-03-fix-attempted/proposal.md"
+  printf '<testsuite tests="2" failures="0" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-03-fix-attempted/evidence/TEST-attempted.xml"
+  printf 'review round 1 passed\n' \
+    > "$p/openspec/changes/archive/2026-01-03-fix-attempted/evidence/review-round-1-passed.md"
+  printf 'the previous attempt\n' > "$p/attempt.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the previous attempt (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the previous attempt"
+  git -C "$p" checkout -q main
+
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "a finished attempt that is a fast-forward of the base is work, not a second question"
+  assert_eq "$branch" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .evidence')" \
+    "the fast-forward branch is the record's evidence, so the run can work or adopt it"
+  assert_eq "0" "$(jq -r '[.excluded[] | select(.issue == 21)] | length' "$(state_file "$p")")" \
+    "so it is not recorded as awaiting a decision"
+  assert_eq "21" "$(jq -r '.queue[] | select(.issue == 21) | .issue' "$(state_file "$p")")" \
+    "it is queued as work instead"
+  assert_eq "needs-decision" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .verdict')" \
+    "a branch whose commits were made on another base stays a question: a replay of it can conflict"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .reason')" \
+    "carries a commit the run's base does not" "and that question is the branch question"
+}
+
 # #230 is the measured shape (issue #232): its branch carried four commits, nothing in `openspec/changes/archive`
 # of its own — and the one archived change its history did add came in on an unrelated item's commit, which made
 # the adoption refusal name a change with no relation to the item.

@@ -25342,3 +25342,80 @@ case_driver_theCaseIndexIsItsOwnFile() {
     && fail "the index's layout row carries no bound"
   return 0
 }
+
+# The move of a case group out of this file is a stream, not a reading (issue #1131): the cases file is 25 344
+# lines, more than twice the context the largest child may hold, so every item that asked a child to move part of
+# it died before doing the work. `tools/loop/tests/split-cases.sh` is the shape that fits in a context: it scans the
+# file with `awk`, writes `cases/<group>.sh`, rewrites the remainder, moves the group's rows out of the index's
+# declared set, appends the new file to `LOOP_CASE_FILES`, and asserts that the id set survived. The tree here is a
+# fixture of three small groups, so the case costs seconds and the real 25 344-line file is never read by anyone.
+case_driver_theCasesMoveWithoutARead() {
+  # files: tools/loop/tests/ tools/loop/tests/split-cases.sh tools/loop/tests/loop-cases.sh tools/loop/tests/loop-case-index.sh tools/loop/loop.conf
+  local d tool ids_before ids_after files_named sums_before sums_after out
+  d=$(scratch)
+  tool=$LOOP_ENGINE/tests/split-cases.sh
+  mkdir -p "$d/tools/loop/tests"
+  printf 'LOOP_CASE_FILES=""\n' > "$d/tools/loop/loop.conf"
+  # The fixture's bodies and its declared set are written with `printf`, so that no `case_<group>_<Name>() {` line of
+  # the fixture is read as a body of this file by the driver's own scan.
+  {
+    printf 'LOOP_SHELL_CASES=(\n'
+    for g in alpha beta gamma; do
+      for n in One Two; do printf "  '%s#%s'\n" "$g" "$n"; done
+    done
+    printf ')\n'
+  } > "$d/tools/loop/tests/loop-case-index.sh"
+  : > "$d/tools/loop/tests/loop-cases.sh"
+  for g in alpha beta gamma; do
+    for n in One Two; do
+      printf 'case_%s_%s() {\n  :\n}\n\n' "$g" "$n" >> "$d/tools/loop/tests/loop-cases.sh"
+    done
+  done
+  ids_before=$(bash "$tool" --root "$d" --list | cut -f1 | sort)
+  assert_eq 6 "$(printf '%s\n' "$ids_before" | wc -l)" "the fixture declares six cases"
+
+  # The move: one group, its own file, and its ids still answering for the suite.
+  out=$(bash "$tool" --root "$d" alpha) || fail "the move of one group failed: $out"
+  [ -s "$d/tools/loop/tests/cases/alpha.sh" ] || fail "the moved group has no file of its own"
+  if grep -q '^case_alpha_' "$d/tools/loop/tests/loop-cases.sh"; then
+    fail "the moved bodies are still in the cases file"
+  fi
+  if grep -q 'alpha#' "$d/tools/loop/tests/loop-case-index.sh"; then
+    fail "the moved rows are still in the index's declared set"
+  fi
+  ids_after=$(bash "$tool" --root "$d" --list | cut -f1 | sort)
+  assert_eq "$ids_before" "$ids_after" "the set of case ids is identical after the move"
+
+  # The two readings of the tree agree: the files `--list` names are the files `--case-files` names.
+  files_named=$(bash "$tool" --root "$d" --case-files)
+  assert_eq "tools/loop/tests/loop-cases.sh tools/loop/tests/cases/alpha.sh" "$files_named" \
+    "the profile names the new file after the cases file"
+  assert_eq "$(bash "$tool" --root "$d" --list | cut -f2 | sort -u)" \
+    "$(printf '%s\n' $files_named | sort -u)" \
+    "every id answers from a file the profile names, and no id from another one"
+
+  # Idempotent: a second run writes nothing at all.
+  sums_before=$(md5sum "$d/tools/loop/tests/loop-cases.sh" "$d/tools/loop/tests/loop-case-index.sh" \
+    "$d/tools/loop/tests/cases/alpha.sh" "$d/tools/loop/loop.conf" | awk '{print $1}' | tr '\n' ' ')
+  out=$(bash "$tool" --root "$d" alpha) || fail "the second run refused: $out"
+  case "$out" in 'nothing to do'*) ;; *) fail "the second run did not report nothing to do: $out" ;; esac
+  sums_after=$(md5sum "$d/tools/loop/tests/loop-cases.sh" "$d/tools/loop/tests/loop-case-index.sh" \
+    "$d/tools/loop/tests/cases/alpha.sh" "$d/tools/loop/loop.conf" | awk '{print $1}' | tr '\n' ' ')
+  assert_eq "$sums_before" "$sums_after" "a second run on a split tree changes nothing"
+
+  # `--all-but` takes the rest, and the group it keeps stays where it was.
+  out=$(bash "$tool" --root "$d" --all-but beta) || fail "--all-but did not move the rest: $out"
+  [ -s "$d/tools/loop/tests/cases/gamma.sh" ] || fail "--all-but did not move gamma"
+  if ! grep -q '^case_beta_' "$d/tools/loop/tests/loop-cases.sh"; then
+    fail "--all-but moved the group it was told to keep"
+  fi
+  if grep -q '^case_gamma_' "$d/tools/loop/tests/loop-cases.sh"; then
+    fail "--all-but left a moved body in the cases file"
+  fi
+  assert_eq "$ids_before" "$(bash "$tool" --root "$d" --list | cut -f1 | sort)" \
+    "the id set survives both moves"
+
+  # A group the tree does not declare is a refusal, not a silent no-op.
+  if bash "$tool" --root "$d" nosuchgroup >/dev/null 2>&1; then fail "an unknown group was accepted"; fi
+}
+

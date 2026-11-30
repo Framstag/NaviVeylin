@@ -586,6 +586,7 @@ LOOP_SHELL_CASES=(
   'run#aFreeTextReasonSurvivesTheRoundTrip'
   'driver#aSecondCasesFileIsVisibleToBothStartUpReaders'
   'driver#theCasesMoveWithoutARead'
+  'driver#aFixturesTextIsNotACaseBody'
   'driver#theMovedGroupsLiveInTheirOwnFiles'
   'driver#theCaseIndexIsItsOwnFile'
 )
@@ -1215,6 +1216,7 @@ loop_run_shell_case() {
     'core#oneSummaryCarriesBothSources') fn=case_core_oneSummaryCarriesBothSources ;;
     'core#aCoreCaseDeclaresItsFiles') fn=case_core_aCoreCaseDeclaresItsFiles ;;
     'driver#theCasesMoveWithoutARead') fn=case_driver_theCasesMoveWithoutARead ;;
+    'driver#aFixturesTextIsNotACaseBody') fn=case_driver_aFixturesTextIsNotACaseBody ;;
     'driver#theMovedGroupsLiveInTheirOwnFiles') fn=case_driver_theMovedGroupsLiveInTheirOwnFiles ;;
     'driver#theCaseIndexIsItsOwnFile') fn=case_driver_theCaseIndexIsItsOwnFile ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;

@@ -1250,6 +1250,15 @@ names neither this case nor this command — a project value in the template wou
 and order it to run a case that project does not have — because the order saves the gate's tail and only the child's
 step saves the attempt. Measured on `528d8e2a`: the case alone is 10 s.
 
+A **cases file's** bodies are the lines its own shell runs. A `case_<group>_<Name>() {` line that a here-document a
+body writes, or a quoted assignment, holds is the text of a nested suite the fixture writes, not a body of the file,
+and a tool that scans a cases file SHALL skip it — in the list it prints and in the pass that moves a group, which are
+one scan and not two, so an id the tool prints is an id a move can reach. Measured 2026-11-30 on `5aa960b1` (issue
+#1137): `tools/loop/tests/split-cases.sh --list` printed **613** ids, **603** of them distinct, where
+`tools/loop/tests/loop-selftest.sh --list` declares **594**, and the tool's own duplicate check refused every move on
+this tree — while a replica of the pass that selected all 23 groups cut **17** `case_` lines out of the strings that
+write them. `driver#aFixturesTextIsNotACaseBody` reads this rule.
+
 Which child runs a selection is one rule, and until issue #816 both prompts left it to be inferred: the change child
 was told the measuring block "runs none of them" while the round before its gate refused the checks no log carried,
 so the child ran the gate's own selection to satisfy the round and the gate ran it again. The split is stated in two

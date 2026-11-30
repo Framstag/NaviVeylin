@@ -75,10 +75,35 @@ case_files() {
   ' "$conf"
 }
 
-# The ids a cases file holds, in file order: one `group#Name` per `case_<group>_<Name>() {` line. This is a scan, not
-# a read: the shell never holds the file, and awk prints only the ids.
+# The scan both of this tool's readers share (issue #1137): a body is a `case_<group>_<Name>() {` line the cases file's
+# own shell runs, and a line inside a here-document or inside a quoted assignment is the text of a nested suite that
+# fixture writes — `tools/loop/tests/loop-cases.sh` writes its fixtures both ways, and a scan that counted those lines
+# printed 613 ids where the suite declares 594. `scan_text` answers 1 for such a line, and leaves `hd` holding the
+# terminator of an open here-document and `sq` set while a quoted assignment is open; `q` is the quote the shell uses,
+# handed in with `-v q`.
+scan_prelude='
+  function scan_text(   p, line) {
+    if (hd != "") { if ($0 == hd) hd = ""; return 1 }
+    if (sq) { line = $0; sub(/[ \t]+$/, "", line); if (substr(line, length(line), 1) == q) sq = 0; return 1 }
+    if ((p = index($0, "<<")) > 0) {
+      line = substr($0, p + 2); sub(/^-/, "", line)
+      if (substr(line, 1, 1) == q || substr(line, 1, 1) == "\"") line = substr(line, 2)
+      if (match(line, /^[A-Za-z_][A-Za-z0-9_]*/)) { hd = substr(line, 1, RLENGTH); return 1 }
+    }
+    if ((p = index($0, "=")) > 1 && substr($0, 1, p - 1) ~ /^[A-Za-z_][A-Za-z0-9_]*$/ && substr($0, p + 1, 1) == q) {
+      line = $0; sub(/[ \t]+$/, "", line)
+      if (substr(line, length(line), 1) != q) sq = 1
+      return 1
+    }
+    return 0
+  }
+'
+
+# The ids a cases file holds, in file order: one `group#Name` per body line. This is a scan, not a read: the shell
+# never holds the file, and awk prints only the ids.
 ids_of() {
-  awk '
+  awk -v q="'" "$scan_prelude"'
+    scan_text() { next }
     match($0, /^case_[A-Za-z0-9]+_[A-Za-z0-9_]+\(\) \{/) {
       g = $0; sub(/^case_/, "", g); sub(/_.*$/, "", g)
       n = $0; sub(/^case_[A-Za-z0-9]+_/, "", n); sub(/\(\).*$/, "", n)
@@ -189,10 +214,11 @@ mkdir -p "$root/$cases_dir_rel" || { printf 'split-cases: cannot create %s\n' "$
 # ── one pass: each selected block to its group file, the rest to the remainder ───────────────────────────────
 want_list=" ${want[*]} "
 for g in "${want[@]}"; do : > "$root/$cases_dir_rel/$g.sh"; done
-awk -v dir="$root/$cases_dir_rel" -v want="$want_list" -v rows="$tmp/rows" -v rem="$tmp/cases.rem" '
+awk -v dir="$root/$cases_dir_rel" -v want="$want_list" -v rows="$tmp/rows" -v rem="$tmp/cases.rem" -v q="'" "$scan_prelude"'
   BEGIN { n = split(want, w, " "); for (i = 1; i <= n; i++) sel[w[i]] = 1; cur = "" }
   {
-    if (cur == "" && $0 ~ /^case_[A-Za-z0-9]+_/) {
+    text = scan_text()
+    if (!text && cur == "" && $0 ~ /^case_[A-Za-z0-9]+_[A-Za-z0-9_]+\(\) \{/) {
       g = $0; sub(/^case_/, "", g); sub(/_.*$/, "", g)
       if (g in sel) {
         cur = g
@@ -201,7 +227,7 @@ awk -v dir="$root/$cases_dir_rel" -v want="$want_list" -v rows="$tmp/rows" -v re
       }
     }
     if (cur != "") { print $0 >> (dir "/" cur ".sh") } else { print $0 >> rem }
-    if (cur != "" && $0 == "}") cur = ""
+    if (cur != "" && !text && $0 == "}") cur = ""
   }
 ' "$root/$cases_rel" || { printf 'split-cases: the pass over %s failed\n' "$cases_rel" >&2; restore; exit 1; }
 

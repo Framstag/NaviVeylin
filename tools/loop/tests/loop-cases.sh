@@ -14100,3 +14100,75 @@ case_driver_theCasesMoveWithoutARead() {
   if bash "$tool" --root "$d" nosuchgroup >/dev/null 2>&1; then fail "an unknown group was accepted"; fi
 }
 
+# A body is a line the cases file's own shell runs as a case (issue #1137): a `case_…() {` line inside a here-document,
+# or inside a quoted assignment, is the text of a nested suite that fixture writes, and a scan that counted it as a
+# body printed 613 ids over the 594 the suite declares — the duplicate id that the tool's own duplicate check then
+# refused every move on, and the move that would have cut those lines out of the text that writes them. The fixture
+# below is one real group `alpha` body, one body inside a here-document, and one body inside a quoted assignment.
+case_driver_aFixturesTextIsNotACaseBody() {
+  # files: tools/loop/tests/ tools/loop/tests/split-cases.sh tools/loop/tests/loop-cases.sh tools/loop/tests/loop-case-index.sh tools/loop/loop.conf tools/loop/gate.sh
+  local d tool out
+  d=$(scratch)
+  tool=$LOOP_ENGINE/tests/split-cases.sh
+  mkdir -p "$d/tools/loop/tests"
+  printf 'LOOP_CASE_FILES=""\n' > "$d/tools/loop/loop.conf"
+  cat > "$d/tools/loop/tests/loop-case-index.sh" <<'INDEX'
+LOOP_SHELL_CASES=('alpha#One' 'beta#Two')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() { "case_${1%%#*}_${1#*#}"; }
+INDEX
+  cat > "$d/tools/loop/tests/loop-cases.sh" <<'FIXTURE'
+case_beta_Two() {
+  # files: tools/loop/gate.sh
+  :
+}
+
+# The nested suite this body writes: the `case_` line below is that suite's, not this file's.
+case_alpha_One() {
+  # files: tools/loop/gate.sh
+  cat > "$LOOP_TMP_DIR/nested.sh" <<'NESTED'
+case_alpha_Nested() {
+  :
+}
+NESTED
+  :
+}
+
+# The shape the tree's own fixtures use for the same purpose, as `stub#ownsGate` and its three siblings are written:
+# a quoted assignment, whose text no shell runs as this file.
+STUB_CASES='LOOP_SHELL_CASES=("alpha#One")
+stub_ran() { printf '%s\n' "$1"; }
+case_alpha_One() {
+  :
+}
+loop_run_shell_case() { "case_${1%%#*}_${1#*#}"; }'
+FIXTURE
+
+  assert_eq "alpha#One beta#Two " "$(bash "$tool" --root "$d" --list | cut -f1 | sort | tr '\n' ' ')" \
+    "only the lines whose shell runs them as cases are ids"
+
+  out=$(bash "$tool" --root "$d" alpha) || fail "the move was refused: $out"
+  [ -s "$d/tools/loop/tests/cases/alpha.sh" ] || fail "the moved group has no file of its own"
+  assert_eq 1 "$(grep -c '^case_alpha_One() {' "$d/tools/loop/tests/cases/alpha.sh")" \
+    "the group's one real body moved to its own file"
+  assert_contains "$(cat "$d/tools/loop/tests/cases/alpha.sh")" "NESTED
+  :
+}" \
+    "the here-document's } ended no block: the body's own closing lines followed it into its file"
+  # The here-document stands inside `case_alpha_One`'s body, so its text travels with that body: it is intact in one
+  # file, its `}` did not end the block it stands in, and no copy of it was left behind as a body of the cases file.
+  assert_eq 1 "$(grep -c '^case_alpha_Nested() {' "$d/tools/loop/tests/cases/alpha.sh")" \
+    "the here-document's text travelled with the body that writes it"
+  assert_eq 0 "$(grep -c '^case_alpha_Nested() {' "$d/tools/loop/tests/loop-cases.sh")" \
+    "and none of it was left behind as a body of the cases file"
+  assert_eq 1 "$(grep -c '^case_alpha_One() {' "$d/tools/loop/tests/loop-cases.sh")" \
+    "the body the quoted assignment holds stayed in the string that holds it"
+  assert_eq "alpha#One beta#Two " "$(bash "$tool" --root "$d" --list | cut -f1 | sort | tr '\n' ' ')" \
+    "the id set is the same after the move"
+
+  # The guard the item names, on the tree itself: the ids the tool prints are the ids the suite declares.
+  assert_eq "$(bash "$LOOP_ROOT/tools/loop/tests/loop-selftest.sh" --list | sort | tr '\n' ' ')" \
+    "$(bash "$LOOP_ROOT/tools/loop/tests/split-cases.sh" --list | cut -f1 | sort | tr '\n' ' ')" \
+    "the tool prints the ids the suite declares"
+}
+

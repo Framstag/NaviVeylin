@@ -3,6 +3,8 @@ package com.naviveylin.ui.settings
 import com.naviveylin.R
 import com.naviveylin.data.AppSettings
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -151,7 +153,102 @@ class SettingsRegistryTest {
         )
     }
 
+    /**
+     * Every persisted setting is either edited by a declared row or named as a value no surface
+     * edits, and the eleven the quick sheet drops each keep a row that a topic page renders
+     * (#1118; spec: `settings-surface` — "Every persisted phone setting is editable from the
+     * surface").
+     *
+     * The registry's keys and [AppSettings]' fields are two lists with no declared relation, so a
+     * row that loses its home — the first sign #903's own decision names — fails no case and only
+     * the on-device check would notice. The mapping below is that relation: every field names the
+     * row that edits it, or is one of the values no surface edits, so a new field has to be
+     * classified rather than silently left without an editor.
+     */
+    @Test
+    fun everySheetDroppedSettingHasARowAndAPage() {
+        assertEquals(
+            "every AppSettings field is named — as a row, or as a value no surface edits",
+            appSettingsFields(),
+            sheetDroppedRows.keys + otherRows.keys + fieldsWithoutARow
+        )
+
+        val rowsByKey = SettingsRegistry.all.associateBy { it.key }
+        for ((field, key) in sheetDroppedRows) {
+            val row = rowsByKey[key]
+            assertNotNull("the row that edits $field is still declared: $key", row)
+            assertTrue(
+                "the $key row is rendered on its phone topic page, so $field stays reachable",
+                SettingsRegistry
+                    .rowsFor(SettingScope.PHONE, SettingsRegistry.rowsOf(row!!.topic))
+                    .any { it.key == key }
+            )
+        }
+    }
+
     // ---- the table harness: the rule, and the fixtures that show it is not vacuous ----
+
+    /**
+     * The eleven settings the quick sheet drops, each with the registry row that edits it (spec:
+     * `settings-surface` — "The quick sheet holds only the current mode's live controls").
+     */
+    private val sheetDroppedRows: Map<String, String> = mapOf(
+        "keepScreenOn" to "keep-screen-on",
+        "laneHintsEnabled" to "lane-hints",
+        "voiceGuidanceEnabled" to "voice-guidance-phone",
+        "announceGpsState" to "gps-announcements",
+        "overspeedWarningDeltaKmh" to "overspeed-warning",
+        "longPressTimeoutMs" to "long-press-timeout",
+        "darkMode" to "dark-mode",
+        "ambientLightSensitivity" to "ambient-sensitivity",
+        "renderMode" to "render-mode",
+        "styleSheet" to "map-style",
+        "preferSymbolPoiIcons" to "poi-symbols"
+    )
+
+    /** The rows that already live on another topic's page, with the same field-to-key relation. */
+    private val otherRows: Map<String, String> = mapOf(
+        "carMaxSpeedKmh" to "car-max-speed",
+        "bicycleMaxSpeedKmh" to "bicycle-max-speed",
+        "footMaxSpeedKmh" to "foot-max-speed",
+        "avoidTolls" to "avoid-tolls",
+        "avoidFerries" to "avoid-ferries",
+        "avoidUnpaved" to "avoid-unpaved",
+        "routingAnchorId" to "routing-anchor",
+        "freeDrivingAnchorId" to "free-driving-anchor",
+        "autoRoutingAnchorId" to "car-routing-anchor",
+        "autoFreeDrivingAnchorId" to "car-free-driving-anchor",
+        "autoVoiceGuidanceEnabled" to "voice-guidance-car"
+    )
+
+    /**
+     * [AppSettings] fields no settings surface edits — follow state, the quick sheet's own live
+     * controls, the map source bookkeeping and the persisted update state. Named so the coverage
+     * case demands no editor for a value nobody edits.
+     */
+    private val fieldsWithoutARow: Set<String> = setOf(
+        "followMode",
+        "autoZoomEnabled",
+        "freeFormNorthUp",
+        "navNorthUp",
+        "mapSourceKind",
+        "mapRepositoryUrl",
+        "lastMapPath",
+        "mapUpdateCheckAt",
+        "mapUpdates"
+    )
+
+    /**
+     * The backing fields of [AppSettings], one per persisted value. The companion and every
+     * compiler-added static (the serializer, its `\$stable` flag) are dropped, so the set is the
+     * 31 constructor properties and nothing else.
+     */
+    private fun appSettingsFields(): Set<String> =
+        AppSettings::class.java.declaredFields
+            .filterNot { java.lang.reflect.Modifier.isStatic(it.modifiers) }
+            .filterNot { it.isSynthetic }
+            .map { it.name }
+            .toSet()
 
     /**
      * One row, with the surface description its scope owes unless a case overrides it. The label and

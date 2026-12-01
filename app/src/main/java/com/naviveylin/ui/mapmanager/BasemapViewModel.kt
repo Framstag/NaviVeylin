@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 /** Availability of the world basemap on the active source. */
@@ -97,6 +98,25 @@ class BasemapViewModel @Inject constructor(
      */
     internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 
+    /**
+     * Dispatcher every UI-state change is published on. The section renders [uiState] while it composes,
+     * so a value written from a probe, a download callback or the native download listener's own thread
+     * applies a snapshot on that thread and the recomposition it triggers touches the view hierarchy from
+     * there (`Only the original thread that created a view hierarchy can touch its views`, issue #1024).
+     * A test may replace it, as with [ioDispatcher].
+     */
+    internal var mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate
+
+    /** Publish one UI-state change on the main dispatcher, from a coroutine on any dispatcher. */
+    private suspend fun publish(transform: (BasemapUiState) -> BasemapUiState) {
+        withContext(mainDispatcher) { _uiState.value = transform(_uiState.value) }
+    }
+
+    /** The same publish for a callback that is not a coroutine (the native download listener). */
+    private fun publishFromCallback(transform: (BasemapUiState) -> BasemapUiState) {
+        viewModelScope.launch(mainDispatcher) { _uiState.value = transform(_uiState.value) }
+    }
+
     private var downloadHandle: String? = null
 
     /** The probe whose result may still arrive; a new probe or a source change retires it. */
@@ -133,7 +153,7 @@ class BasemapViewModel @Inject constructor(
             val variants = newestPerVariant(archives)
             val outdated = outdatedFormat()
             if (registryHasMovedOn(source)) return@launch
-            _uiState.value = BasemapUiState(
+            val probed = BasemapUiState(
                 availability = if (archives.isEmpty()) {
                     BasemapAvailability.Unavailable
                 } else {
@@ -146,6 +166,7 @@ class BasemapViewModel @Inject constructor(
                 updateAvailable = updateAvailable,
                 source = source
             )
+            publish { probed }
         }
     }
 
@@ -161,7 +182,7 @@ class BasemapViewModel @Inject constructor(
         // nothing to compare, so it reports no update (spec `basemap-discovery` — "No basemap installed").
         val installedMetadata = if (installed != null) installedBasemapMetadata() else null
         val outdated = outdatedFormat()
-        _uiState.value = BasemapUiState(
+        val probed = BasemapUiState(
             availability = when (availability) {
                 is RepositoryAvailability.Available -> BasemapAvailability.Available
                 RepositoryAvailability.Unavailable, is RepositoryAvailability.Failed ->
@@ -174,6 +195,7 @@ class BasemapViewModel @Inject constructor(
             source = source,
             repositoryVersion = offered
         )
+        publish { probed }
     }
 
     /**
@@ -249,7 +271,7 @@ class BasemapViewModel @Inject constructor(
                 isCancelled = { repositoryInstallCancelled },
                 onProgress = { done, total ->
                     val pct = if (total > 0L) ((done * 100) / total).toInt().coerceIn(0, 99) else 0
-                    _uiState.value = _uiState.value.copy(progress = pct)
+                    publishFromCallback { it.copy(progress = pct) }
                     MapDownloadService.update(application, 1)
                 }
             )
@@ -270,20 +292,22 @@ class BasemapViewModel @Inject constructor(
                     ) {
                         Log.w(TAG, "could not record the basemap's source in $basemapDirectory")
                     }
-                    _uiState.value = _uiState.value.copy(isDownloading = false, progress = 100)
+                    publish { it.copy(isDownloading = false, progress = 100) }
                     applyBasemapChange(basemapDirectory.toString())
                     refresh()
                 }
                 DownloadOutcome.Cancelled -> {
-                    _uiState.value = _uiState.value.copy(isDownloading = false, progress = 0)
+                    publish { it.copy(isDownloading = false, progress = 0) }
                     refresh()
                 }
                 is DownloadOutcome.Failed -> {
-                    _uiState.value = _uiState.value.copy(
-                        isDownloading = false,
-                        progress = 0,
-                        error = failureMessage(outcome)
-                    )
+                    publish {
+                        it.copy(
+                            isDownloading = false,
+                            progress = 0,
+                            error = failureMessage(outcome)
+                        )
+                    }
                     refresh()
                 }
             }
@@ -300,14 +324,14 @@ class BasemapViewModel @Inject constructor(
         object : MapDownloadListener {
             override fun onProgress(m: String, bytes: Long, total: Long) {
                 val pct = if (total > 0L) ((bytes * 100) / total).toInt().coerceIn(0, 99) else 0
-                _uiState.value = _uiState.value.copy(progress = pct)
+                publishFromCallback { it.copy(progress = pct) }
                 MapDownloadService.update(application, 1)
             }
 
             override fun onComplete(m: String, dir: String) {
                 Log.d(TAG, "onComplete: $dir")
                 downloadHandle = null
-                _uiState.value = _uiState.value.copy(isDownloading = false, progress = 100)
+                publishFromCallback { it.copy(isDownloading = false, progress = 100) }
                 MapDownloadService.stop(application)
                 // The shipped provider installed this basemap; record that, so a source switch can
                 // tell whose data it is (design D4). A marker that cannot be written does not fail
@@ -372,9 +396,9 @@ class BasemapViewModel @Inject constructor(
                 applyBasemapChange("")
                 refresh()
             } else {
-                _uiState.value = _uiState.value.copy(
-                    error = application.getString(R.string.basemap_delete_failed)
-                )
+                publish {
+                    it.copy(error = application.getString(R.string.basemap_delete_failed))
+                }
             }
         }
     }

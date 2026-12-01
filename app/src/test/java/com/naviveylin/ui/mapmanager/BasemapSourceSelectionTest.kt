@@ -16,6 +16,7 @@ import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.withSelectedMapSource
 import com.naviveylin.test.MainDispatcherRule
 import com.sun.net.httpserver.HttpServer
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -31,6 +32,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.net.InetSocketAddress
 import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.CoroutineContext
 import java.nio.file.Path
 
 /**
@@ -115,6 +118,34 @@ class BasemapSourceSelectionTest {
         assertTrue("no tar.gz archive is offered", state.variants.isEmpty())
         assertTrue("no tar.gz archive is treated as a basemap", state.archives.isEmpty())
     }
+
+    @Test
+    fun theProbesResultIsPublishedOnTheMainDispatcher() =
+        runTest(mainDispatcherRule.dispatcher) {
+            // The section renders `uiState` while it composes, so a state written on the probe's own
+            // dispatcher applies its snapshot on that thread and the recomposition it triggers touches
+            // the view hierarchy from there — `BasemapSectionComposeTest#installedShowsDeleteButton`
+            // failed on exactly that in the scan of main (issue #1024). Every publish therefore goes
+            // through the main dispatcher; a dispatcher that counts the hops is the proof.
+            val hops = AtomicInteger()
+            val main = object : CoroutineDispatcher() {
+                override fun dispatch(context: CoroutineContext, block: Runnable) {
+                    hops.incrementAndGet()
+                    mainDispatcherRule.dispatcher.dispatch(context, block)
+                }
+            }
+            val (viewModel, _) = viewModel(activeSource = repository())
+            viewModel.mainDispatcher = main
+            viewModel.ioDispatcher = mainDispatcherRule.dispatcher
+
+            viewModel.refresh()
+            advanceUntilIdle()
+
+            assertTrue(
+                "the probe's result is published through the main dispatcher",
+                hops.get() >= 1
+            )
+        }
 
     @Test
     fun switchingSourceInvalidatesThePreviousProbeResult() = runTest(mainDispatcherRule.dispatcher) {

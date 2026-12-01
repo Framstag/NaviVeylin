@@ -1,0 +1,69 @@
+# Copied from the gate's own log: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/37/gate.log
+# (the gate child's output; the gate was run once).
+
+== module summaries ==
+gate.log:9842:  681 tests completed, 77 failed
+gate.log:10643: 681 tests completed, 77 failed
+gate.log:7427:  > Task :core:testDebugUnitTest FAILED
+
+== distinct failing classes, count of FAILED case-lines (248 lines incl. the
+   doubled output and the one '> Task' line above) ==
+32 NavigationNotificationBuilderTest
+28 MapUpdateCheckTest
+16 FitVerificationTest
+13 SharedLocationParserTest
+12 MapSourceMarkerTest
+12 LicensesViewModelTest
+9  CompassButtonComposeTest
+9  BasemapUpdateComparisonTest
+8  RepositoryDownloadTest
+8  OsmAttributionComposeTest
+8  DiagnosticsCoordinatePrivacyTest
+8  AutoMapRendererFrameWaitTest
+8  AboutDialogComposeTest
+7  EmbeddedResultMapFitTest
+7  AreaFitViewModelTest
+6  RepositoryDatabaseInstallerTest
+6  MapTreeDiscoveryTest
+6  BackGestureComposeTest
+6  AddressBookSheetComposeTest
+5  StaleInstallTest
+5  RepositoryBasemapTest
+5  KeepScreenOnEffectTest
+4  NotificationHostSendLoggingTest
+4  NavigationNotificationServiceTapTargetTest
+4  CarSessionIndicatorComposeTest
+3  DarkModeLateRestoreTest
+2  FreeDrivingBackgroundLeaseTest
+2  AutoMapRendererLifecycleTest
+1  ComposeSandboxSnapshotPipelineTest
+1  CompassNeedleStrokeTest
+1  AutomotiveDeviceTest
+1  AutoMapRendererFollowAnchorTest
+
+FreeDrivingStreetPillComposeTest: 0 FAILED lines — the change's own class is
+green at the gate (its focused green XML in this directory: tests=7 failures=0).
+
+== gate-only classes: of these 32 classes, 23 also appear among the base run's
+   failing classes; these 9 do not (52 failing cases) ==
+AddressBookSheetComposeTest
+AreaFitViewModelTest
+AutoMapRendererFollowAnchorTest
+CompassNeedleStrokeTest
+FreeDrivingBackgroundLeaseTest
+KeepScreenOnEffectTest
+LicensesViewModelTest
+NavigationNotificationBuilderTest
+OsmAttributionComposeTest
+
+None of the nine executes any of the change's four measured paths
+(evidence/measure.log: MapCanvasScreenChromeBand.kt, MapCanvasScreen.kt,
+StreetNamePill.kt, FreeDrivingStreetPillComposeTest.kt).
+
+== the hygiene step's errors, from worker-tail-report-gate-output.txt ==
+::error file=openspec/changes/fix-the-bounds-are-one-answer/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name
+::error file=openspec/changes/fix-the-bounds-are-typed/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name
+::error file=openspec/changes/fix-the-branch-question-reads-the-shape/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name
+::error file=openspec/changes/fix-the-remaining-case-groups-live-in-their-own-files/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name
+(the base hygiene pass on 6d0ef290aa19 listed 36 open changes and carried none
+ of these four — see base-red-excerpt.txt)

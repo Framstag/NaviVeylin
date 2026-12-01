@@ -1,0 +1,13 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=6d0ef290aa192a36b75c09e73278ea8625ee7a32 paths=4 insertions=50 deletions=15
+LOOP-MEASURE-PATH app/src/main/java/com/naviveylin/ui/map/MapCanvasScreenChromeBand.kt
+LOOP-MEASURE-PATH app/src/main/java/com/naviveylin/ui/map/MapCanvasScreen.kt
+LOOP-MEASURE-PATH app/src/main/java/com/naviveylin/ui/map/StreetNamePill.kt
+LOOP-MEASURE-PATH app/src/test/java/com/naviveylin/ui/map/FreeDrivingStreetPillComposeTest.kt
+LOOP-MEASURE-CHECK ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+LOOP-MEASURE-CHECK tools/check-compose-sandbox-rule.sh
+LOOP-MEASURE-CHECK tools/tests/check-compose-sandbox-rule-selftest.sh
+LOOP-MEASURE-SUITE cases=597 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE ambiguous open=fix-the-bounds-are-one-answer,fix-the-bounds-are-typed,fix-the-branch-question-reads-the-shape,fix-the-phone-street-pill-reads-the-mode,fix-the-remaining-case-groups-live-in-their-own-files — 5 changes are open, so the block names them and measures none: pass --change <name>
+LOOP-MEASURE-END

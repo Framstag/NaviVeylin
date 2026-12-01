@@ -1,0 +1,38 @@
+# Copied from /home/tim/projects/NaviVeylin/.pi/issue-loop/base-red.log — the pre-change
+# measurements of this item's base 6d0ef290aa192a36b75c09e73278ea8625ee7a32.
+
+== gradle step (base-red.log:198451 header, :675002 tally, :203675 app summary) ==
+# 2026-12-01T07:52:45Z — ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache on 6d0ef290aa19, gate exit 1
+LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-GATE-STEP-BOUND: 1800s per step — a step that reaches it is ended, named and counted as an error
+LOOP-GATE-POOL: at most 4 suite step(s) in flight at once — the first steps and the build run alone
+LOOP-GATE-BASE: 6d0ef290aa192a36b75c09e73278ea8625ee7a32 (from --base)
+LOOP-GATE-TREE: head=6d0ef290aa192a36b75c09e73278ea8625ee7a32 diff=2c4079ad5a75e804
+LOOP-BASERED: measuring the profile's 1 step(s) on 6d0ef290aa192a36b75c09e73278ea8625ee7a32 — this pre-flight writes no tally
+gate: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+681 tests completed, 77 failed
+LOOP-BASERED-STEP:./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache|1484
+LOOP-BASERED: tests=0 failures=1484 errors=0 (./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 92s) — failing: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+
+The gate run printed the same app summary twice: gate.log:9842 and gate.log:10643
+both read `681 tests completed, 77 failed`.
+
+== hygiene step on the same base (base-red.log:675004 header, :675017 tally) ==
+# 2026-12-01T07:5x:xxZ — tools/check-openspec-hygiene.sh on 6d0ef290aa19, gate exit 0
+LOOP-GATE-BASE: 6d0ef290aa192a36b75c09e73278ea8625ee7a32 (from --base)
+LOOP-GATE-TREE: head=6d0ef290aa192a36b75c09e73278ea8625ee7a32 diff=2c4079ad5a75e804
+LOOP-BASERED: measuring the profile's 1 step(s) on 6d0ef290aa192a36b75c09e73278ea8625ee7a32 — this pre-flight writes no tally
+gate: tools/check-openspec-hygiene.sh
+Every open change names its issue: openspec/changes/al-prefixed-loop-skills=none, openspec/changes/a-role-bound-ends-its-own-round=#1015, openspec/changes/a-rotated-stream-keeps-every-turn=#971, openspec/changes/dedupe-stylesheet-loads=none, openspec/changes/every-check-row-convicts-a-path=#1014, openspec/changes/fix-a-case-wait-decided-by-its-record=none, openspec/changes/fix-car-follow-reengage-render=none, openspec/changes/fix-car-menu-row-capacity=#1112, openspec/changes/fix-compound-name-matching=none, openspec/changes/fix-details-screen-observation-scope=none, openspec/changes/fix-map-data-version-mismatch=none, openspec/changes/fix-navigation-engine-fault-isolation=none, openspec/changes/fix-open-database-path-validation=none, openspec/changes/fix-phone-pan-display-window=none, openspec/changes/fix-poi-symbol-icons=none, openspec/changes/fix-start-map-selection=none, openspec/changes/fix-the-result-bound-is-the-tail=#1004, openspec/changes/idea-shape=none, openspec/changes/pin-the-decision-answer-shape=none, openspec/changes/shape-idea=none, openspec/changes/sonar-findings-as-sensor-signals=none, openspec/changes/store-assets-from-the-emulators=none, openspec/changes/the-bounds-are-typed=#1119, openspec/changes/the-budget-is-typed=#1120, openspec/changes/the-child-window-is-its-own-reading=#1013, openspec/changes/the-device-evidence-nobody-could-collect=#1017, openspec/changes/the-free-text-index-matches-words=#1016, openspec/changes/the-item-table-names-the-session-model=#972, openspec/changes/the-run-state-is-typed=#1038, openspec/changes/the-spend-is-folded-once=#1121.
+OpenSpec artifacts are consistent: 36 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, and every capability spec states its Purpose.
+gate: tools/check-openspec-hygiene.sh — 1s
+LOOP-BASERED: tests=0 failures=0 errors=0 (tools/check-openspec-hygiene.sh 1s) — failing:none
+
+None of the four changes the gate's hygiene step later failed
+(fix-the-bounds-are-one-answer, fix-the-bounds-are-typed,
+fix-the-branch-question-reads-the-shape,
+fix-the-remaining-case-groups-live-in-their-own-files) appears in this
+base listing — the base hygiene pass was green.
+
+== distinct failing cases at base: 1487 (grep ' FAILED$' over the base gradle
+   run's output, base-red.log:198451-675010) ==

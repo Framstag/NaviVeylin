@@ -340,6 +340,7 @@ internal fun BoxScope.MapCanvasChromeBandContent(
     if (!navState.isNavigating) {
         FreeDrivingStreetPill(
             roadText = freeDrivingStatus?.roadText,
+            mode = viewModel.mode,
             anchor = state.activeFollowAnchor,
             onPillInset = onPillInset
         )

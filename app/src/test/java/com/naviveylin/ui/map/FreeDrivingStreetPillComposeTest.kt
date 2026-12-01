@@ -22,9 +22,10 @@ import org.robolectric.RobolectricTestRunner
 
 /**
  * Compose tests for [FreeDrivingStreetPill] (spec: current-road-info —
- * row rule: bottom-center by default, top-center when the active follow
- * anchor preset is in the bottom row (`fy == 0.9`), bottom again for the top
- * row; nothing rendered for blank text).
+ * row rule: bottom-center by default, top-center in the driving modes when the
+ * active follow anchor preset is in the bottom row (`fy == 0.9`), bottom again
+ * for the top row and in BROWSE whatever the preset (spec: map-modes:70);
+ * nothing rendered for blank text).
  */
 @RunWith(RobolectricTestRunner::class)
 class FreeDrivingStreetPillComposeTest {
@@ -35,10 +36,14 @@ class FreeDrivingStreetPillComposeTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private fun setContent(anchor: VehicleAnchorPosition, roadText: String? = "Hauptstrasse") {
+    private fun setContent(
+        anchor: VehicleAnchorPosition,
+        roadText: String? = "Hauptstrasse",
+        mode: MapMode = MapMode.FREE_DRIVE
+    ) {
         composeRule.setContent {
             Box(Modifier.fillMaxSize()) {
-                FreeDrivingStreetPill(roadText = roadText, anchor = anchor)
+                FreeDrivingStreetPill(roadText = roadText, mode = mode, anchor = anchor)
             }
         }
         composeRule.waitForIdle()
@@ -95,7 +100,11 @@ class FreeDrivingStreetPillComposeTest {
         var anchor by mutableStateOf(bottomRow.first())
         composeRule.setContent {
             Box(Modifier.fillMaxSize()) {
-                FreeDrivingStreetPill(roadText = "Hauptstrasse", anchor = anchor)
+                FreeDrivingStreetPill(
+                    roadText = "Hauptstrasse",
+                    mode = MapMode.FREE_DRIVE,
+                    anchor = anchor
+                )
             }
         }
         bottomRow.forEach { a ->
@@ -115,6 +124,17 @@ class FreeDrivingStreetPillComposeTest {
         composeRule.onNodeWithTag("free-driving-street-pill").assertIsDisplayed()
         val bounds = composeRule.onNodeWithTag("free-driving-street-pill").getBoundsInRoot()
         assertTrue("pill must stay at the bottom edge, was $bounds", bounds.bottom >= 450.dp)
+    }
+
+    @Test
+    fun browseKeepsPillAtBottomForBottomRowAnchor() {
+        // Mode boundary (spec: map-modes:70 — "Browse re-center"): BROWSE
+        // applies no vehicle anchor preset, so the free-driving picker's
+        // bottom-row preset must not move the pill to the top.
+        setContent(VehicleAnchorPosition.BOTTOM_CENTER, mode = MapMode.BROWSE)
+        val bounds = composeRule.onNodeWithTag("free-driving-street-pill").getBoundsInRoot()
+        assertTrue("pill must stay at the bottom edge in BROWSE, was $bounds", bounds.bottom >= 450.dp)
+        assertTrue("pill must be horizontally centered, was $bounds", centerX(bounds) in 150f..170f)
     }
 
     @Test

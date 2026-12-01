@@ -1036,7 +1036,7 @@ var showAddressBookRationale by showAddressBookRationaleState
         // the pill sits on top (bottom-row anchor), the bottom inset is zeroed.
         // Keyed on [pillAtTop] too — the pill size does not change on an anchor
         // toggle, so the inset decision must not depend on a size callback alone.
-        val pillAtTop = state.activeFollowAnchor.fy == 0.9
+        val pillAtTop = streetPillAtTop(viewModel.mode, state.activeFollowAnchor)
         LaunchedEffect(navState.isNavigating, overlayTopInset, overlayBottomInset, overlayRightInset, overlayPillInset, pillAtTop) {
             viewModel.setMapOverlayInsets(
                 top = if (navState.isNavigating) overlayTopInset else 0,

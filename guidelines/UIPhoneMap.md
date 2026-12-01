@@ -64,6 +64,15 @@ Source: spec `map-modes`.
   `SettingsSurfaceTest#theMapMenuOpensTheRoot`, `#theStartScreenMenuOpensTheRoot`,
   `#theSheetRowClosesTheSheetAndOpensTheSurface`,
   `SettingsSurfaceBackTest#backLeavesTheTopicThenTheSurface`).
+- **Rule: BROWSE applies no vehicle anchor preset to any map overlay.** The anchor presets
+  (`VehicleAnchorPosition`) configure the driving modes only (spec `map-modes` — "Browse re-center"), so in
+  BROWSE the vehicle sits at the centre of the map and every overlay keeps its default placement: the street
+  label stays bottom-center whatever preset the free-driving picker holds, and the inset that reserves space
+  below the vehicle stays in force. In the driving modes the bottom-row rule stands — the whole bottom row
+  (`fy == 0.9`) parks the label at the top so it never covers the marker — and the inset that follows the
+  placement reads the same rule, so the two cannot disagree (spec `current-road-info`; cases
+  `FreeDrivingStreetPillComposeTest#browseKeepsPillAtBottomForBottomRowAnchor`,
+  `#pillMovesToTopForWholeBottomRow`).
 
 ## 7a. Phone map re-center button (per-mode)
 

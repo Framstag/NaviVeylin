@@ -41,11 +41,13 @@ fun StreetNamePill(text: String, modifier: Modifier = Modifier) {
 }
 
 /**
- * Free-driving street label with anchor-row placement (spec:
+ * Free-driving street label with row placement (spec:
  * current-road-info — "Street label moves to the top for bottom-row
- * anchors"): bottom-center pill by default (top row and middle row);
- * top-center when the active follow anchor preset is in the bottom row, so
- * the pill never covers the vehicle marker nor lies in the travel corridor
+ * anchors in free driving"): bottom-center pill by default (top row and
+ * middle row); top-center in the driving modes when the active follow anchor
+ * preset is in the bottom row, so the pill never covers the vehicle marker nor
+ * lies in the travel corridor — BROWSE keeps the bottom placement, because it
+ * applies no anchor preset at all (spec: map-modes:70)
  * (parity with the Android Auto street-name label — same rows, same
  * behavior). Blank text draws nothing.
  *
@@ -58,14 +60,12 @@ fun StreetNamePill(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun FreeDrivingStreetPill(
     roadText: String?,
+    mode: MapMode,
     anchor: VehicleAnchorPosition,
     onPillInset: (Int) -> Unit = {}
 ) {
     if (roadText.isNullOrBlank()) return
-    // Row rule (design D6, street-name-host-views): the whole bottom row
-    // (`fy == 0.9`) parks the label at the top; top row and middle row keep
-    // the bottom placement.
-    val atTop = anchor.fy == 0.9
+    val atTop = streetPillAtTop(mode, anchor)
     // Top placement must clear the status bar / front camera on edge-to-edge
     // phones (spec: current-road-info — "Street label clears the status
     // bar/camera area"): status-bar insets are the outer modifier, the 16.dp
@@ -83,3 +83,17 @@ fun FreeDrivingStreetPill(
         )
     }
 }
+
+/**
+ * Row rule for the phone street label (spec: current-road-info — "Street label
+ * moves to the top for bottom-row anchors in free driving"): the whole bottom
+ * row (`fy == 0.9`, design D6 in `street-name-host-views`) parks the label at
+ * the top so it never covers the vehicle marker; the top and middle rows keep
+ * the bottom placement. The anchor presets configure the driving modes only
+ * (spec: map-modes:70 — "Browse re-center"), so BROWSE keeps the bottom
+ * placement whatever preset the free-driving picker holds. The inset the label
+ * reserves below the vehicle reads this same answer, so the two cannot
+ * disagree.
+ */
+internal fun streetPillAtTop(mode: MapMode, anchor: VehicleAnchorPosition): Boolean =
+    mode != MapMode.BROWSE && anchor.fy == 0.9

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.ui.mapmanager.BasemapSectionComposeTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-01T21:55:58.373Z" hostname="dingens" time="3.084">
+  <properties/>
+  <testcase name="downloadingShowsCompactStatus" classname="com.naviveylin.ui.mapmanager.BasemapSectionComposeTest" time="2.067"/>
+  <testcase name="availableShowsDownloadButton" classname="com.naviveylin.ui.mapmanager.BasemapSectionComposeTest" time="0.468"/>
+  <testcase name="installedShowsDeleteButton" classname="com.naviveylin.ui.mapmanager.BasemapSectionComposeTest" time="0.253"/>
+  <testcase name="anOutdatedInstalledBasemapSaysWhyItIsNotUsed" classname="com.naviveylin.ui.mapmanager.BasemapSectionComposeTest" time="0.139"/>
+  <testcase name="unavailableShowsSubtleStatus" classname="com.naviveylin.ui.mapmanager.BasemapSectionComposeTest" time="0.144"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.tmp/byteBuddyAgent864428732535079685.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[BasemapManager] Server returned 404 for http://127.0.0.1:42261/basemap/
+[BasemapManager] Server returned 404 for http://127.0.0.1:42261/basemap/
+[BasemapManager] Server returned 404 for http://127.0.0.1:43673/basemap/
+]]></system-err>
+</testsuite>

@@ -1,0 +1,797 @@
+Scan main	UNKNOWN STEP	﻿2026-12-01T19:39:36.3236594Z Current runner version: '2.338.2'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3261294Z ##[group]Runner Image Provisioner
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3262230Z Hosted Compute Agent
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3262871Z Version: 20261111.635
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3263576Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3264308Z Build Date: 2026-11-11T01:49:01Z
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3265065Z Worker ID: {d3e7de39-d201-400e-b133-57fb84704bd5}
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3265791Z Region: us-east-1
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3266425Z Cloud: AWS
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3266949Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3268833Z ##[group]Operating System
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3269513Z Ubuntu
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3270041Z 24.04.5
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3270555Z LTS
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3271078Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3271714Z ##[group]Runner Image
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3272372Z Image: ubuntu-24.04
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3272932Z Version: 20261122.23.1
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3274316Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3275994Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3277045Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3278538Z ##[group]GITHUB_TOKEN Permissions
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3280961Z Contents: read
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3281614Z Metadata: read
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3282203Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3284385Z Secret source: Actions
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3285399Z Cache mode: write
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3286090Z Prepare workflow directory
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3725359Z Prepare all required actions
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.3778174Z Getting action download info
+Scan main	UNKNOWN STEP	2026-12-01T19:39:36.6761228Z Download action repository 'actions/checkout@v5' (SHA:fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09)
+Scan main	UNKNOWN STEP	2026-12-01T19:39:38.4606914Z Download action repository 'actions/setup-java@v5' (SHA:b6effb05e454b25005698d916606bdc6ffcbf961)
+Scan main	UNKNOWN STEP	2026-12-01T19:39:38.6523991Z Download action repository 'actions/cache@v5' (SHA:caa296126883cff596d87d8935842f9db880ef25)
+Scan main	UNKNOWN STEP	2026-12-01T19:39:38.9121539Z Download action repository 'SonarSource/sonarqube-scan-action@v7' (SHA:c7ee0f9df90b7aa20e8dcf9695dcfe2e7da5b4f2)
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.0823676Z Download action repository 'actions/upload-artifact@v7' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4204781Z Complete job name: Scan main
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4954482Z ##[group]Run actions/checkout@v5
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4955597Z with:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4956292Z   submodules: recursive
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4957046Z   fetch-depth: 0
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4958084Z   repository: Framstag/NaviVeylin
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4964087Z   token: ***
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4964798Z   ssh-strict: true
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4965510Z   ssh-user: git
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4966240Z   persist-credentials: true
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4967018Z   clean: true
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4967887Z   sparse-checkout-cone-mode: true
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4968759Z   fetch-tags: false
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4969459Z   show-progress: true
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4970188Z   lfs: false
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4970890Z   set-safe-directory: true
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4971702Z   allow-unsafe-pr-checkout: false
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4972724Z env:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4973582Z   ANDROID_HOME: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4975012Z   ANDROID_SDK_ROOT: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:39:39.4976218Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:42.7730041Z Syncing repository: Framstag/NaviVeylin
+Scan main	UNKNOWN STEP	2026-12-01T19:39:42.7731190Z ##[group]Getting Git version info
+Scan main	UNKNOWN STEP	2026-12-01T19:39:42.7731518Z Working directory is '/home/runner/work/NaviVeylin/NaviVeylin'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:42.7732036Z [command]/usr/bin/git version
+Scan main	UNKNOWN STEP	2026-12-01T19:39:42.9950870Z git version 2.56.1
+Scan main	UNKNOWN STEP	2026-12-01T19:39:42.9965177Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:42.9978566Z Temporarily overriding HOME='/home/runner/work/_temp/695b3522-c70d-404d-84c8-aeb87b990341' before making global git config changes
+Scan main	UNKNOWN STEP	2026-12-01T19:39:42.9979640Z Adding repository directory to the temporary git global config as a safe directory
+Scan main	UNKNOWN STEP	2026-12-01T19:39:42.9982762Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/NaviVeylin/NaviVeylin
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0422175Z Deleting the contents of '/home/runner/work/NaviVeylin/NaviVeylin'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0424910Z ##[group]Initializing the repository
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0428770Z [command]/usr/bin/git init /home/runner/work/NaviVeylin/NaviVeylin
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0911570Z hint: Using 'master' as the name for the initial branch. This default branch name
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0912174Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0912619Z hint: to use in all of your new repositories, which will suppress this warning,
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0913004Z hint: call:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0913203Z hint:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0913534Z hint: 	git config --global init.defaultBranch <name>
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0913849Z hint:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0914274Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0914685Z hint: 'development'. The just-created branch can be renamed via this command:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0914986Z hint:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0915143Z hint: 	git branch -m <name>
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0915338Z hint:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0915610Z hint: Disable this message with "git config set advice.defaultBranchName false"
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0926003Z Initialized empty Git repository in /home/runner/work/NaviVeylin/NaviVeylin/.git/
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0934839Z [command]/usr/bin/git remote add origin https://github.com/Framstag/NaviVeylin
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0974656Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0975015Z ##[group]Disabling automatic garbage collection
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.0977855Z [command]/usr/bin/git config --local gc.auto 0
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.1001169Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.1001488Z ##[group]Setting up auth
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.1005534Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.1034614Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.4813297Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.4839298Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.4988738Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.5014790Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.5165781Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.5193877Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.5194387Z ##[group]Fetching the repository
+Scan main	UNKNOWN STEP	2026-12-01T19:39:43.5206502Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5462007Z From https://github.com/Framstag/NaviVeylin
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5462731Z  * [new branch]        fix/issue-1004-the-result-bound-cuts-only-the-tail-and -> origin/fix/issue-1004-the-result-bound-cuts-only-the-tail-and
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5463446Z  * [new branch]        fix/issue-1006-the-refusal-leaves-sed-out-and-sed-is-no -> origin/fix/issue-1006-the-refusal-leaves-sed-out-and-sed-is-no
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5464183Z  * [new branch]        fix/issue-1007-the-worker-prompt-names-sed-beside-ctx-r -> origin/fix/issue-1007-the-worker-prompt-names-sed-beside-ctx-r
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5464921Z  * [new branch]        fix/issue-1009-the-repeat-read-ledger-keys-the-path-as -> origin/fix/issue-1009-the-repeat-read-ledger-keys-the-path-as
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5465649Z  * [new branch]        fix/issue-1010-a-child-s-context-bound-is-decided-by-a -> origin/fix/issue-1010-a-child-s-context-bound-is-decided-by-a
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5466611Z  * [new branch]        fix/issue-1028-the-two-skills-that-file-children-pass-n -> origin/fix/issue-1028-the-two-skills-that-file-children-pass-n
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5467339Z  * [new branch]        fix/issue-1037-the-loop-s-core-exists-one-typed-core-co -> origin/fix/issue-1037-the-loop-s-core-exists-one-typed-core-co
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5468276Z  * [new branch]        fix/issue-1064-the-loop-s-state-records-a-closure-s-ado -> origin/fix/issue-1064-the-loop-s-state-records-a-closure-s-ado
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5469286Z  * [new branch]        fix/issue-1066-loop-selftest-does-not-unset-loop-state -> origin/fix/issue-1066-loop-selftest-does-not-unset-loop-state
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5489463Z  * [new branch]        fix/issue-1067-a-round-that-merged-nothing-still-ends-t -> origin/fix/issue-1067-a-round-that-merged-nothing-still-ends-t
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5498524Z  * [new branch]        fix/issue-1071-the-record-issue-a-green-row-files-drops -> origin/fix/issue-1071-the-record-issue-a-green-row-files-drops
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5499525Z  * [new branch]        fix/issue-1088-the-rework-prompt-is-the-largest-one-the -> origin/fix/issue-1088-the-rework-prompt-is-the-largest-one-the
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5500526Z  * [new branch]        fix/issue-1091-the-tracker-check-reads-only-the-newest -> origin/fix/issue-1091-the-tracker-check-reads-only-the-newest
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5501258Z  * [new branch]        fix/issue-1092-a-round-that-leaves-a-difference-in-the -> origin/fix/issue-1092-a-round-that-leaves-a-difference-in-the
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5501949Z  * [new branch]        fix/issue-1095-list-sh-s-two-reads-cap-at-400-issues-so -> origin/fix/issue-1095-list-sh-s-two-reads-cap-at-400-issues-so
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5502644Z  * [new branch]        fix/issue-1098-a-round-that-ends-with-a-difference-in-t -> origin/fix/issue-1098-a-round-that-ends-with-a-difference-in-t
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5503333Z  * [new branch]        fix/issue-1101-the-suite-s-three-case-readers-take-one -> origin/fix/issue-1101-the-suite-s-three-case-readers-take-one
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5504197Z  * [new branch]        fix/issue-1104-the-census-and-the-gate-s-first-step-map -> origin/fix/issue-1104-the-census-and-the-gate-s-first-step-map
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5505461Z  * [new branch]        fix/issue-1106-the-suite-s-run-group-is-199-bodies-and -> origin/fix/issue-1106-the-suite-s-run-group-is-199-bodies-and
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5506548Z  * [new branch]        fix/issue-1107-the-suite-s-registration-guard-reads-one -> origin/fix/issue-1107-the-suite-s-registration-guard-reads-one
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5507686Z  * [new branch]        fix/issue-1108-the-suite-s-case-index-and-its-dispatch -> origin/fix/issue-1108-the-suite-s-case-index-and-its-dispatch
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5508477Z  * [new branch]        fix/issue-1111-the-car-map-menu-carries-six-rows-the-st -> origin/fix/issue-1111-the-car-map-menu-carries-six-rows-the-st
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5509169Z  * [new branch]        fix/issue-1114-a-consumed-change-source-outlives-the-ru -> origin/fix/issue-1114-a-consumed-change-source-outlives-the-ru
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5509842Z  * [new branch]        fix/issue-1127-the-restore-s-two-named-arms-and-its-pat -> origin/fix/issue-1127-the-restore-s-two-named-arms-and-its-pat
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5510769Z  * [new branch]        fix/issue-1130-the-remaining-22-case-groups-still-live -> origin/fix/issue-1130-the-remaining-22-case-groups-still-live
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5511772Z  * [new branch]        fix/issue-1131-the-cases-file-is-432-000-tokens-so-movi -> origin/fix/issue-1131-the-cases-file-is-432-000-tokens-so-movi
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5512545Z  * [new branch]        fix/issue-1132-the-per-role-bound-key-is-answered-once -> origin/fix/issue-1132-the-per-role-bound-key-is-answered-once
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5513225Z  * [new branch]        fix/issue-1135-a-branch-that-is-ahead-of-the-base-and-n -> origin/fix/issue-1135-a-branch-that-is-ahead-of-the-base-and-n
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5514092Z  * [new branch]        fix/issue-1140-a-round-cut-at-the-reviewer-s-bound-reco -> origin/fix/issue-1140-a-round-cut-at-the-reviewer-s-bound-reco
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5514763Z  * [new branch]        fix/issue-892-run-child-is-393-lines-inside-a-3793-lin -> origin/fix/issue-892-run-child-is-393-lines-inside-a-3793-lin
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5515420Z  * [new branch]        fix/issue-894-the-run-prints-131-facts-that-only-print -> origin/fix/issue-894-the-run-prints-131-facts-that-only-print
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5516102Z  * [new branch]        fix/issue-901-the-navigation-route-topic-holds-speeds -> origin/fix/issue-901-the-navigation-route-topic-holds-speeds
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5516973Z  * [new branch]        fix/issue-911-a-container-s-child-with-no-issue-type-i -> origin/fix/issue-911-a-container-s-child-with-no-issue-type-i
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5517903Z  * [new branch]        fix/issue-912-an-item-s-issue-type-is-invisible-to-eve -> origin/fix/issue-912-an-item-s-issue-type-is-invisible-to-eve
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5518572Z  * [new branch]        fix/issue-914-the-tail-may-not-repair-so-a-gate-red-on -> origin/fix/issue-914-the-tail-may-not-repair-so-a-gate-red-on
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5519240Z  * [new branch]        fix/issue-916-gate-sh-tallies-a-gradle-assertion-failu -> origin/fix/issue-916-gate-sh-tallies-a-gradle-assertion-failu
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5519993Z  * [new branch]        fix/issue-938-a-run-spends-its-largest-slots-on-an-epi -> origin/fix/issue-938-a-run-spends-its-largest-slots-on-an-epi
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5520705Z  * [new branch]        fix/issue-939-the-karte-topic-holds-the-dark-mode-row -> origin/fix/issue-939-the-karte-topic-holds-the-dark-mode-row
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5521417Z  * [new branch]        fix/issue-943-a-path-no-glob-names-is-gated-by-nothing -> origin/fix/issue-943-a-path-no-glob-names-is-gated-by-nothing
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5522124Z  * [new branch]        fix/issue-945-the-compiled-step-is-one-command-for-the -> origin/fix/issue-945-the-compiled-step-is-one-command-for-the
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5523003Z  * [new branch]        fix/issue-946-raising-the-gate-s-pool-buys-nothing-mea -> origin/fix/issue-946-raising-the-gate-s-pool-buys-nothing-mea
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5524029Z  * [new branch]        fix/issue-948-a-step-stopped-from-outside-prints-nothi -> origin/fix/issue-948-a-step-stopped-from-outside-prints-nothi
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5524734Z  * [new branch]        fix/issue-950-the-outside-write-reading-reports-no-pro -> origin/fix/issue-950-the-outside-write-reading-reports-no-pro
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5525433Z  * [new branch]        fix/issue-956-a-continuation-child-that-hits-the-same -> origin/fix/issue-956-a-continuation-child-that-hits-the-same
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5526097Z  * [new branch]        fix/issue-959-the-eligibility-gate-asks-whether-an-ite -> origin/fix/issue-959-the-eligibility-gate-asks-whether-an-ite
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5526778Z  * [new branch]        fix/issue-961-a-fault-of-the-run-s-own-child-escalates -> origin/fix/issue-961-a-fault-of-the-run-s-own-child-escalates
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5527649Z  * [new branch]        fix/issue-964-a-mutation-record-quotes-the-fixture-s-f -> origin/fix/issue-964-a-mutation-record-quotes-the-fixture-s-f
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5528579Z  * [new branch]        fix/issue-965-the-clause-that-exempts-a-refusal-s-loop -> origin/fix/issue-965-the-clause-that-exempts-a-refusal-s-loop
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5529548Z  * [new branch]        fix/issue-971-rotation-deletes-whole-turns-so-every-pe -> origin/fix/issue-971-rotation-deletes-whole-turns-so-every-pe
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5530594Z  * [new branch]        fix/issue-972-the-per-item-table-names-no-model-so-thr -> origin/fix/issue-972-the-per-item-table-names-no-model-so-thr
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5531634Z  * [new branch]        fix/issue-979-a-finished-attempt-whose-green-proof-is -> origin/fix/issue-979-a-finished-attempt-whose-green-proof-is
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5532616Z  * [new branch]        fix/issue-988-a-run-works-items-on-a-base-tree-that-is -> origin/fix/issue-988-a-run-works-items-on-a-base-tree-that-is
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5533799Z  * [new branch]        fix/issue-994-the-car-favourites-screen-s-loading-row -> origin/fix/issue-994-the-car-favourites-screen-s-loading-row
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5534637Z  * [new branch]        fix/issue-999-open-changes-predate-the-x-issue-field-s -> origin/fix/issue-999-open-changes-predate-the-x-issue-field-s
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5535205Z  * [new branch]        main       -> origin/main
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5535921Z [command]/usr/bin/git branch --list --remote origin/main
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5536195Z   origin/main
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5536683Z [command]/usr/bin/git rev-parse refs/remotes/origin/main
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5556368Z 709baf77237104ef325afdd63c5215e5d5cea70c
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5558149Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5558614Z ##[group]Determining the checkout info
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5559716Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5563133Z [command]/usr/bin/git sparse-checkout disable
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5619915Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5642044Z ##[group]Checking out the ref
+Scan main	UNKNOWN STEP	2026-12-01T19:39:46.5644998Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1229598Z Switched to a new branch 'main'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1234858Z branch 'main' set up to track 'origin/main'.
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1271963Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1272397Z ##[group]Setting up auth for fetching submodules
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1276425Z [command]/usr/bin/git config --global http.https://github.com/.extraheader AUTHORIZATION: basic ***
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1313848Z [command]/usr/bin/git config --global --unset-all url.https://github.com/.insteadOf
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1338050Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf git@github.com:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1360681Z [command]/usr/bin/git config --global --add url.https://github.com/.insteadOf org-14061582@github.com:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1380790Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1381276Z ##[group]Fetching submodules
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1384290Z [command]/usr/bin/git submodule sync --recursive
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1563459Z [command]/usr/bin/git -c protocol.version=2 submodule update --init --force --recursive
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1746270Z Submodule 'app/src/main/cpp/libosmscout' (https://github.com/Framstag/libosmscout) registered for path 'app/src/main/cpp/libosmscout'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:47.1765194Z Cloning into '/home/runner/work/NaviVeylin/NaviVeylin/app/src/main/cpp/libosmscout'...
+Scan main	UNKNOWN STEP	2026-12-01T19:39:49.9363212Z Submodule path 'app/src/main/cpp/libosmscout': checked out 'b97029223cadeb71f3f6ef9940afacbe6bd13bdf'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:49.9401125Z [command]/usr/bin/git submodule foreach --recursive git config --local gc.auto 0
+Scan main	UNKNOWN STEP	2026-12-01T19:39:49.9572445Z Entering 'app/src/main/cpp/libosmscout'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:49.9614109Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:49.9614535Z ##[group]Persisting credentials for submodules
+Scan main	UNKNOWN STEP	2026-12-01T19:39:49.9620168Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'url\.https\:\/\/github\.com\/\.insteadOf' && git config --local --unset-all 'url.https://github.com/.insteadOf' || :"
+Scan main	UNKNOWN STEP	2026-12-01T19:39:49.9784494Z Entering 'app/src/main/cpp/libosmscout'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:49.9831523Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local 'http.https://github.com/.extraheader' 'AUTHORIZATION: basic ***' && git config --local --show-origin --name-only --get-regexp remote.origin.url"
+Scan main	UNKNOWN STEP	2026-12-01T19:39:49.9995521Z Entering 'app/src/main/cpp/libosmscout'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0024467Z file:/home/runner/work/NaviVeylin/NaviVeylin/.git/modules/app/src/main/cpp/libosmscout/config	remote.origin.url
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0055484Z [command]/usr/bin/git submodule foreach --recursive git config --local --add 'url.https://github.com/.insteadOf' 'git@github.com:'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0216208Z Entering 'app/src/main/cpp/libosmscout'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0261019Z [command]/usr/bin/git submodule foreach --recursive git config --local --add 'url.https://github.com/.insteadOf' 'org-14061582@github.com:'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0419616Z Entering 'app/src/main/cpp/libosmscout'
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0459090Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0494326Z [command]/usr/bin/git log -1 --format=%H
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0512529Z 709baf77237104ef325afdd63c5215e5d5cea70c
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0723648Z ##[group]Run actions/setup-java@v5
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0723865Z with:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0724031Z   distribution: temurin
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0724202Z   java-version: 21
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0724413Z   java-package: jdk
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0724577Z   check-latest: false
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0724743Z   set-default: true
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0724911Z   verify-signature: false
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0725085Z   server-id: github
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0725263Z   server-username: GITHUB_ACTOR
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0725459Z   server-password: GITHUB_TOKEN
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0725653Z   overwrite-settings: true
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0725863Z   job-status: success
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0727869Z   token: ***
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0728059Z   show-download-progress: false
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0728252Z env:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0728479Z   ANDROID_HOME: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0728805Z   ANDROID_SDK_ROOT: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.0729146Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.1912973Z ##[group]Installed distributions
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3842630Z Resolved Java 21.0.13+2 from tool-cache
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3842943Z Setting Java 21.0.13+2 as the default
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3851134Z Creating toolchains.xml for JDK version 21 from temurin
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3902953Z Writing to /home/runner/.m2/toolchains.xml
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3903214Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3903332Z Java configuration:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3903570Z   Distribution: temurin
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3903823Z   Version: 21.0.13+2
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3904166Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3904466Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3904931Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3934622Z Creating settings.xml with server-id: github
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3947900Z Writing to /home/runner/.m2/settings.xml
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.3950463Z Configured MAVEN_ARGS to include -ntp to suppress Maven transfer progress logs. Set 'show-download-progress: true' to keep the download progress output.
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.4063103Z ##[group]Run cat > local.properties <<EOF
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.4063538Z ^[[36;1mcat > local.properties <<EOF^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.4063833Z ^[[36;1msdk.dir=$ANDROID_HOME^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.4064118Z ^[[36;1morg.gradle.java.home=$JAVA_HOME^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:39:50.4064412Z ^[[36;1mEOF^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0256092Z shell: /usr/bin/bash -e {0}
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0256341Z env:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0256582Z   ANDROID_HOME: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0256952Z   ANDROID_SDK_ROOT: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0257671Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0258058Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0258349Z   MAVEN_ARGS: -ntp
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0258506Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0389694Z ##[group]Run actions/cache@v5
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0389896Z with:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0390101Z   path: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0390406Z   key: android-sdk-Linux-api36-bt36-sonar
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0390638Z   enableCrossOsArchive: false
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0390883Z   fail-on-cache-miss: false
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0391088Z   lookup-only: false
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0391256Z   save-always: false
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0391427Z env:
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0391648Z   ANDROID_HOME: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0391973Z   ANDROID_SDK_ROOT: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0392303Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0392753Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0393043Z   MAVEN_ARGS: -ntp
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.0393216Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:39:51.2247842Z Cache hit for: android-sdk-Linux-api36-bt36-sonar
+Scan main	UNKNOWN STEP	2026-12-01T19:39:52.3136271Z Received 184549376 of 874362428 (21.1%), 176.0 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:39:53.3348683Z Received 402653184 of 874362428 (46.1%), 190.0 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:39:54.3389168Z Received 654311424 of 874362428 (74.8%), 206.4 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:39:55.3479260Z Received 874362428 of 874362428 (100.0%), 206.9 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:39:55.3488230Z Cache Size: ~834 MB (874362428 B)
+Scan main	UNKNOWN STEP	2026-12-01T19:39:55.3532056Z [command]/usr/bin/tar -xf /home/runner/work/_temp/75da4d0c-a9a8-48b1-9ead-daeda898060a/cache.tzst -P -C /home/runner/work/NaviVeylin/NaviVeylin --use-compress-program unzstd
+Scan main	UNKNOWN STEP	2026-12-01T19:40:00.6641525Z Cache restored successfully
+Scan main	UNKNOWN STEP	2026-12-01T19:40:01.0417994Z Cache restored from key: android-sdk-Linux-api36-bt36-sonar
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1641919Z ##[group]Run actions/cache@v5
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1642127Z with:
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1642394Z   path: ~/.gradle/caches
+Scan main	UNKNOWN STEP	~/.gradle/wrapper/dists
+Scan main	UNKNOWN STEP	~/.gradle/jdks
+Scan main	UNKNOWN STEP	~/.m2/repository
+Scan main	UNKNOWN STEP	
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1642826Z   key: gradle-Linux-m2-v1-707a6709bc788b497664f07f99ebd00f63b7b7bc11b4d2ab0e3f22678c407262
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1643175Z   restore-keys: gradle-Linux-
+Scan main	UNKNOWN STEP	
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1643379Z   enableCrossOsArchive: false
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1643579Z   fail-on-cache-miss: false
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1643762Z   lookup-only: false
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1643933Z   save-always: false
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1644086Z env:
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1644302Z   ANDROID_HOME: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1644629Z   ANDROID_SDK_ROOT: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1645010Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1645400Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1645695Z   MAVEN_ARGS: -ntp
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.1645855Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:40:03.3482850Z Cache hit for: gradle-Linux-m2-v1-707a6709bc788b497664f07f99ebd00f63b7b7bc11b4d2ab0e3f22678c407262
+Scan main	UNKNOWN STEP	2026-12-01T19:40:04.3862931Z Received 201326592 of 2004144505 (10.0%), 191.6 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:40:05.3865995Z Received 457179136 of 2004144505 (22.8%), 217.7 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:40:06.3866334Z Received 666894336 of 2004144505 (33.3%), 211.8 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:40:07.3919206Z Received 880803840 of 2004144505 (43.9%), 209.8 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:40:08.3872357Z Received 1119879168 of 2004144505 (55.9%), 213.5 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:40:09.3875026Z Received 1354760192 of 2004144505 (67.6%), 215.2 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:40:10.3882642Z Received 1610612736 of 2004144505 (80.4%), 219.3 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:40:11.3910932Z Received 1837105152 of 2004144505 (91.7%), 218.9 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:40:12.1093095Z Received 2004144505 of 2004144505 (100.0%), 219.0 MBs/sec
+Scan main	UNKNOWN STEP	2026-12-01T19:40:12.1094720Z Cache Size: ~1911 MB (2004144505 B)
+Scan main	UNKNOWN STEP	2026-12-01T19:40:12.1202803Z [command]/usr/bin/tar -xf /home/runner/work/_temp/3bb79dcd-17c5-4f83-9bed-103f87280e3b/cache.tzst -P -C /home/runner/work/NaviVeylin/NaviVeylin --use-compress-program unzstd
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.0417230Z Cache restored successfully
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.2848983Z Cache restored from key: gradle-Linux-m2-v1-707a6709bc788b497664f07f99ebd00f63b7b7bc11b4d2ab0e3f22678c407262
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3007722Z ##[group]Run set -uo pipefail
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3008022Z ^[[36;1mset -uo pipefail^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3008328Z ^[[36;1mrepo="$HOME/.m2/repository/org/robolectric/android-all-instrumented"^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3008769Z ^[[36;1mfor v in 5.0.2_r3-robolectric-r0-i7 14-robolectric-10818077-i7 16-robolectric-13921718-i7; do^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3009151Z ^[[36;1m  jar="$repo/$v/android-all-instrumented-$v.jar"^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3009403Z ^[[36;1m  if [ -s "$jar" ]; then^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3009736Z ^[[36;1m    echo "present: $jar"^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3009945Z ^[[36;1m    continue^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3010127Z ^[[36;1m  fi^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3010406Z ^[[36;1m  # Guarded for the reason `build.yml` states: `run:` steps execute under `bash -e`, so an^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3010858Z ^[[36;1m  # unguarded `mkdir` would abort the step and the build on a read-only or full cache volume.^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3011210Z ^[[36;1m  if ! mkdir -p "$repo/$v"; then^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3011576Z ^[[36;1m    echo "::warning::could not create $repo/$v; the test-time fetch will ask Maven Central itself"^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3011898Z ^[[36;1m    continue^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3012073Z ^[[36;1m  fi^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3012498Z ^[[36;1m  url="https://repo1.maven.org/maven2/org/robolectric/android-all-instrumented/$v/android-all-instrumented-$v.jar"^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3012913Z ^[[36;1m  echo "fetching: $url"^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3013158Z ^[[36;1m  if curl --fail --silent --show-error --location \^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3013496Z ^[[36;1m       --retry 8 --retry-delay 5 --retry-max-time 300 --retry-all-errors \^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3013795Z ^[[36;1m       --output "$jar.part" "$url"; then^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3014145Z ^[[36;1m    # Guarded for the reason `build.yml` states: `run:` steps execute under `bash -e`, so a failed^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3014526Z ^[[36;1m    # `mv` would abort the step and the build rather than warn.^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3014804Z ^[[36;1m    if ! mv "$jar.part" "$jar"; then^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3015021Z ^[[36;1m      rm -f "$jar.part"^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3015357Z ^[[36;1m      echo "::warning::could not move $v into place; the test-time fetch will ask Maven Central itself"^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3015682Z ^[[36;1m    fi^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3015836Z ^[[36;1m  else^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3016007Z ^[[36;1m    rm -f "$jar.part"^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3016303Z ^[[36;1m    echo "::warning::could not warm $v; the test-time fetch will ask Maven Central itself"^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3016613Z ^[[36;1m  fi^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3016763Z ^[[36;1mdone^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3041794Z shell: /usr/bin/bash -e {0}
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3042025Z env:
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3042277Z   ANDROID_HOME: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3042618Z   ANDROID_SDK_ROOT: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3042973Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3043343Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3043631Z   MAVEN_ARGS: -ntp
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3043796Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3115673Z present: /home/runner/.m2/repository/org/robolectric/android-all-instrumented/5.0.2_r3-robolectric-r0-i7/android-all-instrumented-5.0.2_r3-robolectric-r0-i7.jar
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3116921Z present: /home/runner/.m2/repository/org/robolectric/android-all-instrumented/14-robolectric-10818077-i7/android-all-instrumented-14-robolectric-10818077-i7.jar
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3118057Z present: /home/runner/.m2/repository/org/robolectric/android-all-instrumented/16-robolectric-13921718-i7/android-all-instrumented-16-robolectric-13921718-i7.jar
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3146763Z ##[group]Run bash tools/gradlew-retry.sh ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" test -PforceTests -PjvmTestsOnly --no-build-cache
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3147643Z ^[[36;1mbash tools/gradlew-retry.sh ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" test -PforceTests -PjvmTestsOnly --no-build-cache^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3165998Z shell: /usr/bin/bash -e {0}
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3166211Z env:
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3166447Z   ANDROID_HOME: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3166794Z   ANDROID_SDK_ROOT: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3167141Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3167724Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3168189Z   MAVEN_ARGS: -ntp
+Scan main	UNKNOWN STEP	2026-12-01T19:40:22.3168373Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:40:26.0151341Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:40:26.0152094Z Welcome to Gradle 9.6.1!
+Scan main	UNKNOWN STEP	2026-12-01T19:40:26.0152442Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:40:26.0167285Z Here are the highlights of this release:
+Scan main	UNKNOWN STEP	2026-12-01T19:40:26.0168129Z  - Improved Configuration Cache hit rates
+Scan main	UNKNOWN STEP	2026-12-01T19:40:26.0168591Z  - Additional CLI rendering options
+Scan main	UNKNOWN STEP	2026-12-01T19:40:26.0169097Z  - Important project hierarchy lookup deprecations
+Scan main	UNKNOWN STEP	2026-12-01T19:40:26.0169406Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:40:26.0169716Z For more details see https://docs.gradle.org/9.6.1/release-notes.html
+Scan main	UNKNOWN STEP	2026-12-01T19:40:26.0170140Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:40:26.1145623Z Starting a Gradle Daemon (subsequent builds will be faster)
+Scan main	UNKNOWN STEP	2026-12-01T19:40:37.0166814Z > Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Scan main	UNKNOWN STEP	2026-12-01T19:40:37.4149646Z > Task :buildSrc:pluginDescriptors
+Scan main	UNKNOWN STEP	2026-12-01T19:40:37.5167159Z > Task :buildSrc:processResources NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:47.2169267Z > Task :buildSrc:compileKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:40:47.2170148Z > Task :buildSrc:compileJava NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:47.2198870Z > Task :buildSrc:compileGroovy NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:47.2214085Z > Task :buildSrc:classes UP-TO-DATE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:47.3146202Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:40:47.3178453Z > Task :buildSrc:jar
+Scan main	UNKNOWN STEP	2026-12-01T19:40:47.3179698Z :jar: No valid plugin descriptors were found in META-INF/gradle-plugins
+Scan main	UNKNOWN STEP	2026-12-01T19:40:50.4146426Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:40:50.4153516Z > Configure project :app
+Scan main	UNKNOWN STEP	2026-12-01T19:40:50.4154982Z app/release.keystore not found — release builds will be UNSIGNED. Generate it and app/keystore.properties before shipping.
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.1146421Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.1168799Z > Task :app:checkCleartextTransportPolicy
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.2195674Z > Task :core:checkHardcodedStrings
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.3172907Z > Task :auto:checkHardcodedStrings
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.4158547Z > Task :core:checkNoWallClockWaits
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.4208895Z > Task :core:preBuild
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.4228823Z > Task :core:preDebugBuild
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.4258285Z > Task :auto:checkNoWallClockWaits
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.4288269Z > Task :core:processDebugNavigationResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.5162898Z > Task :core:generateDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.5163973Z > Task :auto:checkTripSendGate
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.5164660Z > Task :auto:preBuild
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.5165296Z > Task :auto:preDebugBuild
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.5165871Z > Task :auto:processDebugNavigationResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.5166446Z > Task :auto:generateDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.7182092Z > Task :app:checkHardcodedStrings
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.7198826Z > Task :core:packageDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.7278536Z > Task :auto:packageDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:53.7308652Z > Task :app:checkNativeParity
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.1157187Z > Task :app:checkNoCoordinatesInLogs
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7159124Z > Task :app:checkNoWallClockWaits
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7198629Z > Task :app:checkSubmoduleFeatureHeaders
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7228629Z > Task :app:checkSubmoduleIcons
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7266616Z > Task :app:checkSubmoduleStylesheets
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7291724Z > Task :auto:parseDebugLocalResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7295163Z > Task :core:parseDebugLocalResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7367681Z > Task :app:syncSubmoduleIcons
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7382087Z > Task :app:syncSubmoduleStylesheets
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7408246Z > Task :app:preBuild
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7432536Z > Task :app:preAutomotiveDebugBuild
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7436756Z > Task :app:generateAutomotiveDebugBuildConfig
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.7437226Z > Task :app:generateAutomotiveDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.8205863Z > Task :core:generateDebugRFile
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.8228608Z > Task :auto:generateDebugRFile
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.8245908Z > Task :auto:javaPreCompileDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.8259827Z > Task :auto:writeDebugAarMetadata
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.8295115Z > Task :auto:extractDeepLinksDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.8295787Z > Task :core:javaPreCompileDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.9157611Z > Task :core:writeDebugAarMetadata
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.9228402Z > Task :core:extractDeepLinksDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:40:54.9263672Z > Task :app:packageAutomotiveDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0149049Z > Task :auto:processDebugManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0208864Z > Task :core:processDebugManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0209499Z > Task :auto:mapDebugSourceSetPaths
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0210028Z > Task :core:mapDebugSourceSetPaths
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0210582Z > Task :auto:compileDebugLibraryResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0211216Z > Task :auto:generateDebugAssets UP-TO-DATE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0211865Z > Task :core:compileDebugLibraryResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0212336Z > Task :core:generateDebugAssets UP-TO-DATE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0212823Z > Task :core:mergeDebugAssets
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0213187Z > Task :auto:mergeDebugAssets
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0213749Z > Task :architecture:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.0214351Z > Task :auto:preDebugUnitTestBuild
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.1160630Z > Task :osmscout-client-java:compileVendoredJava
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.1162603Z > Task :osmscout-client-java:processVendoredResources NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.1188678Z > Task :osmscout-client-java:vendoredClasses
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.2169207Z > Task :auto:checkDebugUnitTestAarMetadata
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.2199146Z > Task :auto:mapDebugUnitTestSourceSetPaths
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.2208751Z > Task :auto:generateDebugUnitTestResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.3159163Z > Task :app:processAutomotiveDebugNavigationResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.4159643Z > Task :app:parseAutomotiveDebugLocalResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.4160327Z > Task :app:generateAutomotiveDebugRFile
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.4228541Z > Task :app:javaPreCompileAutomotiveDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.5199190Z > Task :app:checkAutomotiveDebugAarMetadata
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.5219663Z > Task :app:mapAutomotiveDebugSourceSetPaths
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.6179410Z > Task :app:compileAutomotiveDebugNavigationResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.9159029Z > Task :osmscout-client-java:compileJava
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.9199186Z > Task :osmscout-client-java:processResources NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:55.9228342Z > Task :osmscout-client-java:classes
+Scan main	UNKNOWN STEP	2026-12-01T19:40:56.0153352Z > Task :osmscout-client-java:jar
+Scan main	UNKNOWN STEP	2026-12-01T19:40:56.5174197Z > Task :auto:mergeDebugUnitTestResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:56.5178719Z > Task :architecture:processResources NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:56.5179833Z > Task :architecture:processTestResources NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:56.7149090Z > Task :auto:mergeDebugUnitTestManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:56.7208869Z > Task :auto:processDebugUnitTestManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:57.5189265Z > Task :auto:processDebugUnitTestResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:57.5248774Z > Task :app:createAutomotiveDebugCompatibleScreenManifests
+Scan main	UNKNOWN STEP	2026-12-01T19:40:57.6210449Z > Task :app:extractDeepLinksAutomotiveDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:40:57.9217887Z > Task :app:processAutomotiveDebugMainManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.0150215Z > Task :app:processAutomotiveDebugManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.0178667Z > Task :app:processAutomotiveDebugManifestForPackage
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.0211446Z > Task :app:generateAutomotiveDebugAssets UP-TO-DATE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.2160692Z > Task :app:mergeAutomotiveDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.2189398Z > Task :auto:javaPreCompileDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.2248930Z > Task :auto:generateDebugUnitTestAssets UP-TO-DATE
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.2367150Z > Task :auto:mergeDebugUnitTestAssets
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.3199615Z > Task :auto:packageDebugUnitTestForUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.3200465Z > Task :auto:generateDebugUnitTestConfig
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.3259181Z > Task :app:mergeAutomotiveDebugAssets
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.3281046Z > Task :auto:koverFindJar
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.3281663Z > Task :core:preDebugUnitTestBuild
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.5148156Z > Task :core:generateDebugUnitTestStubRFile
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.5178753Z > Task :core:koverFindJar
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.6194063Z > Task :core:javaPreCompileDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.9199105Z > Task :app:processAutomotiveDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:58.9227224Z > Task :app:preAutomotiveDebugUnitTestBuild
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.0180396Z > Task :app:packageAutomotiveDebugUnitTestForUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.2158337Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.2208928Z > Task :app:mergeAutomotiveDebugUnitTestManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.2256372Z /home/runner/work/NaviVeylin/NaviVeylin/app/build/intermediates/tmp/manifest/test/automotive/debug/tempFile2ProcessTestManifest5202409192651898787.xml:83:9-85:35 Warning:
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.2258628Z 	meta-data#com.google.android.gms.car.application was tagged at tempFile2ProcessTestManifest5202409192651898787.xml:83 to remove other declarations but no other declaration present
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.2327868Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.2378706Z > Task :app:processAutomotiveDebugUnitTestManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.2408690Z > Task :app:generateAutomotiveDebugUnitTestConfig
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.3168098Z > Task :app:koverFindJar
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.3199768Z > Task :app:javaPreCompileAutomotiveDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.3208668Z > Task :app:preMobileDebugBuild
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.3236417Z > Task :app:generateMobileDebugBuildConfig
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.3238208Z > Task :app:generateMobileDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.4198644Z > Task :app:packageMobileDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.5168929Z > Task :app:processMobileDebugNavigationResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.6187266Z > Task :app:parseMobileDebugLocalResources
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.6258910Z > Task :app:generateMobileDebugRFile
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.6298560Z > Task :app:javaPreCompileMobileDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.7166263Z > Task :app:checkMobileDebugAarMetadata
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.7208975Z > Task :app:mapMobileDebugSourceSetPaths
+Scan main	UNKNOWN STEP	2026-12-01T19:40:59.7228483Z > Task :app:compileMobileDebugNavigationResources
+Scan main	UNKNOWN STEP	2026-12-01T19:41:00.1199647Z > Task :osmscout-client-java:compileTestJava
+Scan main	UNKNOWN STEP	2026-12-01T19:41:00.1268293Z > Task :osmscout-client-java:processTestResources
+Scan main	UNKNOWN STEP	2026-12-01T19:41:00.1269276Z > Task :osmscout-client-java:testClasses
+Scan main	UNKNOWN STEP	2026-12-01T19:41:01.7179334Z > Task :app:mergeMobileDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:41:01.7288887Z > Task :app:createMobileDebugCompatibleScreenManifests
+Scan main	UNKNOWN STEP	2026-12-01T19:41:01.7378702Z > Task :app:extractDeepLinksMobileDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:41:01.9218542Z > Task :app:processMobileDebugMainManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:41:01.9278714Z > Task :app:processMobileDebugManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:41:01.9350332Z > Task :app:processMobileDebugManifestForPackage
+Scan main	UNKNOWN STEP	2026-12-01T19:41:02.5169170Z > Task :app:processMobileDebugResources
+Scan main	UNKNOWN STEP	2026-12-01T19:41:02.5199002Z > Task :app:generateMobileDebugAssets UP-TO-DATE
+Scan main	UNKNOWN STEP	2026-12-01T19:41:02.6219432Z > Task :app:mergeMobileDebugAssets
+Scan main	UNKNOWN STEP	2026-12-01T19:41:02.6228914Z > Task :app:preMobileDebugUnitTestBuild
+Scan main	UNKNOWN STEP	2026-12-01T19:41:02.7184726Z > Task :app:packageMobileDebugUnitTestForUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:41:02.9178733Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:41:02.9229143Z > Task :app:mergeMobileDebugUnitTestManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:41:02.9258923Z /home/runner/work/NaviVeylin/NaviVeylin/app/src/debug/AndroidManifest.xml Warning:
+Scan main	UNKNOWN STEP	2026-12-01T19:41:02.9288961Z 	uses-feature#android.hardware.type.automotive was tagged at AndroidManifest.xml:0 to remove other declarations but no other declaration present
+Scan main	UNKNOWN STEP	2026-12-01T19:41:02.9361767Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:41:02.9412354Z > Task :app:processMobileDebugUnitTestManifest
+Scan main	UNKNOWN STEP	2026-12-01T19:41:03.0167255Z > Task :app:generateMobileDebugUnitTestConfig
+Scan main	UNKNOWN STEP	2026-12-01T19:41:03.0198639Z > Task :app:javaPreCompileMobileDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:41:04.6147722Z > Task :osmscout-client-java:test
+Scan main	UNKNOWN STEP	2026-12-01T19:41:07.8147928Z > Task :core:kspDebugKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:41:07.9150648Z > Task :architecture:compileKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:41:07.9152150Z > Task :architecture:compileJava NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:41:07.9152741Z > Task :architecture:classes UP-TO-DATE
+Scan main	UNKNOWN STEP	2026-12-01T19:41:07.9153269Z > Task :architecture:jar
+Scan main	UNKNOWN STEP	2026-12-01T19:41:10.5199312Z > Task :architecture:compileTestKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:41:10.5218974Z > Task :architecture:compileTestJava NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:41:10.5248492Z > Task :architecture:testClasses UP-TO-DATE
+Scan main	UNKNOWN STEP	2026-12-01T19:41:15.5149761Z > Task :architecture:test
+Scan main	UNKNOWN STEP	2026-12-01T19:41:19.9156356Z > Task :core:compileDebugKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:41:22.0148032Z > Task :core:compileDebugJavaWithJavac
+Scan main	UNKNOWN STEP	2026-12-01T19:41:22.0148553Z > Task :core:processDebugJavaRes
+Scan main	UNKNOWN STEP	2026-12-01T19:41:22.1180563Z > Task :core:transformDebugClassesWithAsm
+Scan main	UNKNOWN STEP	2026-12-01T19:41:22.1245749Z > Task :core:bundleLibRuntimeToJarDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:41:22.1268367Z > Task :core:bundleLibCompileToJarDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:41:22.1308030Z > Task :core:createFullJarDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:41:24.6170026Z > Task :core:kspDebugUnitTestKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:41:32.3199624Z > Task :core:compileDebugUnitTestKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:41:32.3229066Z > Task :core:processDebugUnitTestJavaRes
+Scan main	UNKNOWN STEP	2026-12-01T19:41:32.3279689Z > Task :core:compileDebugUnitTestJavaWithJavac NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:41:32.4206027Z > Task :core:hiltSyncDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:41:32.6159777Z > Task :core:hiltAggregateDepsDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:41:32.6178809Z > Task :core:hiltJavaCompileDebugUnitTest NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:41:33.0159454Z > Task :core:transformDebugUnitTestClassesWithAsm
+Scan main	UNKNOWN STEP	2026-12-01T19:41:33.2149781Z > Task :auto:compileDebugKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:41:33.2177598Z > Task :auto:compileDebugJavaWithJavac NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:41:33.2218553Z > Task :auto:processDebugJavaRes
+Scan main	UNKNOWN STEP	2026-12-01T19:41:33.2219465Z > Task :auto:bundleLibCompileToJarDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:41:33.2248602Z > Task :auto:bundleLibRuntimeToJarDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:41:53.0274952Z > Task :app:kspAutomotiveDebugKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:41:53.0298878Z > Task :app:kspMobileDebugKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:41:53.1178622Z > Task :auto:createFullJarDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:41:56.4236145Z > Task :auto:compileDebugUnitTestKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:41:56.4289094Z > Task :auto:compileDebugUnitTestJavaWithJavac NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:41:56.4328638Z > Task :auto:processDebugUnitTestJavaRes
+Scan main	UNKNOWN STEP	2026-12-01T19:41:58.5160536Z > Task :core:testDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:41:58.5248745Z > Task :core:test
+Scan main	UNKNOWN STEP	2026-12-01T19:42:05.6159894Z OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Scan main	UNKNOWN STEP	2026-12-01T19:42:23.0179775Z > Task :app:compileAutomotiveDebugKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:42:23.4169218Z > Task :app:compileMobileDebugKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:42:26.4147215Z > Task :auto:testDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:42:29.8169854Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:42:29.8179407Z OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Scan main	UNKNOWN STEP	2026-12-01T19:42:33.9147113Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:42:33.9152524Z > Task :app:compileMobileDebugJavaWithJavac
+Scan main	UNKNOWN STEP	2026-12-01T19:42:34.7149302Z > Task :app:compileAutomotiveDebugJavaWithJavac
+Scan main	UNKNOWN STEP	2026-12-01T19:42:34.9209056Z > Task :app:hiltSyncAutomotiveDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:42:35.2170586Z > Task :app:hiltAggregateDepsAutomotiveDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:42:35.2178878Z > Task :app:processAutomotiveDebugJavaRes
+Scan main	UNKNOWN STEP	2026-12-01T19:42:39.5209235Z > Task :app:hiltJavaCompileAutomotiveDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:42:39.7149398Z > Task :app:bundleAutomotiveDebugClassesToCompileJar
+Scan main	UNKNOWN STEP	2026-12-01T19:42:40.0149139Z > Task :app:hiltSyncMobileDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:42:40.1199432Z > Task :app:transformAutomotiveDebugClassesWithAsm
+Scan main	UNKNOWN STEP	2026-12-01T19:42:40.7159396Z > Task :app:bundleAutomotiveDebugClassesToRuntimeJar
+Scan main	UNKNOWN STEP	2026-12-01T19:42:40.8149701Z > Task :app:hiltAggregateDepsMobileDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:42:40.9179568Z > Task :app:processMobileDebugJavaRes
+Scan main	UNKNOWN STEP	2026-12-01T19:42:44.7159113Z > Task :app:kspAutomotiveDebugUnitTestKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:42:44.9149250Z > Task :app:hiltJavaCompileMobileDebug
+Scan main	UNKNOWN STEP	2026-12-01T19:42:45.8209036Z > Task :app:bundleMobileDebugClassesToCompileJar
+Scan main	UNKNOWN STEP	2026-12-01T19:42:46.5169036Z > Task :app:transformMobileDebugClassesWithAsm
+Scan main	UNKNOWN STEP	2026-12-01T19:42:46.6169424Z > Task :app:bundleMobileDebugClassesToRuntimeJar
+Scan main	UNKNOWN STEP	2026-12-01T19:42:51.2169321Z > Task :app:kspMobileDebugUnitTestKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:43:04.7149593Z > Task :auto:test
+Scan main	UNKNOWN STEP	2026-12-01T19:43:14.9165713Z > Task :app:compileAutomotiveDebugUnitTestKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:43:15.3149923Z w: file:///home/runner/work/NaviVeylin/NaviVeylin/app/src/test/java/com/naviveylin/ui/settings/SettingsSurfaceTest.kt:218:98 'static field yes: Int' is deprecated. Deprecated in Java.
+Scan main	UNKNOWN STEP	2026-12-01T19:43:15.3168667Z w: file:///home/runner/work/NaviVeylin/NaviVeylin/app/src/test/java/com/naviveylin/ui/settings/SettingsSurfaceTest.kt:256:57 'static field yes: Int' is deprecated. Deprecated in Java.
+Scan main	UNKNOWN STEP	2026-12-01T19:43:15.3177766Z w: file:///home/runner/work/NaviVeylin/NaviVeylin/app/src/test/java/com/naviveylin/ui/settings/SettingsSurfaceTest.kt:263:57 'static field no: Int' is deprecated. Deprecated in Java.
+Scan main	UNKNOWN STEP	2026-12-01T19:43:15.4168762Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:43:15.4194553Z > Task :app:processAutomotiveDebugUnitTestJavaRes
+Scan main	UNKNOWN STEP	2026-12-01T19:43:15.4248920Z > Task :app:compileAutomotiveDebugUnitTestJavaWithJavac NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:43:15.9179383Z > Task :app:hiltSyncAutomotiveDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:43:16.2199304Z > Task :app:hiltAggregateDepsAutomotiveDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:43:16.2248987Z > Task :app:hiltJavaCompileAutomotiveDebugUnitTest NO-SOURCE
+Scan main	UNKNOWN STEP	2026-12-01T19:43:16.7146711Z > Task :app:transformAutomotiveDebugUnitTestClassesWithAsm
+Scan main	UNKNOWN STEP	2026-12-01T19:43:17.4147689Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:43:17.4179403Z > Task :app:compileMobileDebugUnitTestKotlin
+Scan main	UNKNOWN STEP	2026-12-01T19:43:17.4180883Z w: file:///home/runner/work/NaviVeylin/NaviVeylin/app/src/test/java/com/naviveylin/ui/settings/SettingsSurfaceTest.kt:218:98 'static field yes: Int' is deprecated. Deprecated in Java.
+Scan main	UNKNOWN STEP	2026-12-01T19:43:17.4208869Z w: file:///home/runner/work/NaviVeylin/NaviVeylin/app/src/test/java/com/naviveylin/ui/settings/SettingsSurfaceTest.kt:256:57 'static field yes: Int' is deprecated. Deprecated in Java.
+Scan main	UNKNOWN STEP	2026-12-01T19:43:17.4239065Z w: file:///home/runner/work/NaviVeylin/NaviVeylin/app/src/test/java/com/naviveylin/ui/settings/SettingsSurfaceTest.kt:263:57 'static field no: Int' is deprecated. Deprecated in Java.
+Scan main	UNKNOWN STEP	2026-12-01T19:43:46.7148294Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:43:46.7170974Z > Task :app:testAutomotiveDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:44:26.3148141Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:44:26.3169788Z OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9185056Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9186724Z > Task :app:testAutomotiveDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9187730Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9188202Z BasemapSectionComposeTest > installedShowsDeleteButton FAILED
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9189489Z     android.view.ViewRootImpl$CalledFromWrongThreadException: Only the original thread that created a view hierarchy can touch its views. Expected: SDK 36 Main Thread Calling: DefaultDispatcher-worker-5 @coroutine#15072
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9190825Z         at android.view.ViewRootImpl.checkThread(ViewRootImpl.java:11357)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9191509Z         at android.view.ViewRootImpl.requestLayout(ViewRootImpl.java:2602)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9192938Z         at android.view.View.requestLayout(View.java:28315)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9193785Z         at java.base@21.0.13.1/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9194821Z         at org.robolectric.shadows.ShadowView$ViewReflector$$Reflector45.requestLayout(Unknown Source)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9195699Z         at org.robolectric.shadows.ShadowView.requestLayout(ShadowView.java:268)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9196417Z         at android.view.View.requestLayout(View.java)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9197287Z         at android.view.View.requestLayout(View.java:28315)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9198192Z         at java.base@21.0.13.1/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9199212Z         at org.robolectric.shadows.ShadowView$ViewReflector$$Reflector45.requestLayout(Unknown Source)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9204404Z         at org.robolectric.shadows.ShadowView.requestLayout(ShadowView.java:268)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9205295Z         at android.view.View.requestLayout(View.java)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9205895Z         at android.view.View.requestLayout(View.java:28315)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9206841Z         at java.base@21.0.13.1/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9208004Z         at org.robolectric.shadows.ShadowView$ViewReflector$$Reflector45.requestLayout(Unknown Source)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9209211Z         at org.robolectric.shadows.ShadowView.requestLayout(ShadowView.java:268)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9209906Z         at android.view.View.requestLayout(View.java)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9210477Z         at android.view.View.requestLayout(View.java:28315)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9211369Z         at java.base@21.0.13.1/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9212412Z         at org.robolectric.shadows.ShadowView$ViewReflector$$Reflector45.requestLayout(Unknown Source)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9213318Z         at org.robolectric.shadows.ShadowView.requestLayout(ShadowView.java:268)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9213991Z         at android.view.View.requestLayout(View.java)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9214621Z         at android.view.View.requestLayout(View.java:28315)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9215475Z         at java.base@21.0.13.1/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9216483Z         at org.robolectric.shadows.ShadowView$ViewReflector$$Reflector45.requestLayout(Unknown Source)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9217312Z         at org.robolectric.shadows.ShadowView.requestLayout(ShadowView.java:268)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9218362Z         at android.view.View.requestLayout(View.java)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9219448Z         at androidx.compose.ui.platform.AndroidComposeView.scheduleMeasureAndLayout(AndroidComposeView.android.kt:1237)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9220662Z         at androidx.compose.ui.platform.AndroidComposeView.onRequestMeasure(AndroidComposeView.android.kt:1317)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9221552Z         at androidx.compose.ui.node.Owner.onRequestMeasure$default(Owner.kt:177)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9222393Z         at androidx.compose.ui.node.LayoutNode.requestRemeasure$ui_release(LayoutNode.kt:1082)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9223304Z         at androidx.compose.ui.node.LayoutNode.requestRemeasure$ui_release$default(LayoutNode.kt:1075)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9224311Z         at androidx.compose.ui.node.LayoutNode.invalidateMeasurements$ui_release(LayoutNode.kt:1128)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9225241Z         at androidx.compose.ui.node.LayoutNode.attach$ui_release(LayoutNode.kt:508)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9226494Z         at androidx.compose.ui.node.LayoutNode.insertAt$ui_release(LayoutNode.kt:315)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9227558Z         at androidx.compose.ui.node.UiApplier.insertBottomUp(UiApplier.android.kt:31)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9228483Z         at androidx.compose.ui.node.UiApplier.insertBottomUp(UiApplier.android.kt:21)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9229415Z         at androidx.compose.runtime.changelist.Operation$PostInsertNodeFixup.execute(Operation.kt:621)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9230511Z         at androidx.compose.runtime.changelist.Operations.executeAndFlushAllPendingOperations(Operations.kt:310)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9231674Z         at androidx.compose.runtime.changelist.FixupList.executeAndFlushAllPendingFixups(FixupList.kt:50)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9232759Z         at androidx.compose.runtime.changelist.Operation$InsertSlotsWithFixups.execute(Operation.kt:552)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9234342Z         at androidx.compose.runtime.changelist.Operations.executeAndFlushAllPendingOperations(Operations.kt:310)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9235593Z         at androidx.compose.runtime.changelist.ChangeList.executeAndFlushAllPendingChanges(ChangeList.kt:81)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9236676Z         at androidx.compose.runtime.CompositionImpl.applyChangesInLocked(Composition.kt:984)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9237802Z         at androidx.compose.runtime.CompositionImpl.applyChanges(Composition.kt:1013)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9238776Z         at androidx.compose.runtime.Recomposer$runRecomposeAndApplyChanges$2$1.invoke(Recomposer.kt:685)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9239780Z         at androidx.compose.runtime.Recomposer$runRecomposeAndApplyChanges$2$1.invoke(Recomposer.kt:585)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9240875Z         at androidx.compose.ui.test.TestMonotonicFrameClock$withFrameNanos$2$1$1.invoke(TestMonotonicFrameClock.jvm.kt:104)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9242162Z         at androidx.compose.ui.test.TestMonotonicFrameClock$withFrameNanos$2$1$1.invoke(TestMonotonicFrameClock.jvm.kt:103)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9243327Z         at androidx.compose.ui.test.TestMonotonicFrameClock$performFrame$1.invoke(TestMonotonicFrameClock.jvm.kt:149)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9244499Z         at androidx.compose.ui.test.TestMonotonicFrameClock$performFrame$1.invoke(TestMonotonicFrameClock.jvm.kt:132)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9245869Z         at androidx.compose.ui.test.FrameDeferringContinuationInterceptor.runWithoutResumingCoroutines(FrameDeferringContinuationInterceptor.jvm.kt:60)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9247235Z         at androidx.compose.ui.test.TestMonotonicFrameClock.performFrame(TestMonotonicFrameClock.jvm.kt:132)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9248425Z         at androidx.compose.ui.test.TestMonotonicFrameClock.access$performFrame(TestMonotonicFrameClock.jvm.kt:53)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9249442Z         at androidx.compose.ui.test.TestMonotonicFrameClock$withFrameNanos$2$1$2.invokeSuspend(TestMonotonicFrameClock.jvm.kt:110)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9250516Z         at app//kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9251678Z         at kotlinx.coroutines.internal.DispatchedContinuationKt.resumeCancellableWith(DispatchedContinuation.kt:359)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9252727Z         at kotlinx.coroutines.intrinsics.CancellableKt.startCoroutineCancellable(Cancellable.kt:26)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9253605Z         at kotlinx.coroutines.CoroutineStart.invoke(CoroutineStart.kt:358)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9254359Z         at kotlinx.coroutines.AbstractCoroutine.start(AbstractCoroutine.kt:124)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9255139Z         at kotlinx.coroutines.BuildersKt__Builders_commonKt.launch(Builders.common.kt:52)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9255860Z         at kotlinx.coroutines.BuildersKt.launch(Unknown Source)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9256850Z         at kotlinx.coroutines.BuildersKt__Builders_commonKt.launch$default(Builders.common.kt:43)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9257911Z         at kotlinx.coroutines.BuildersKt.launch$default(Unknown Source)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9258815Z         at androidx.compose.ui.test.TestMonotonicFrameClock.withFrameNanos(TestMonotonicFrameClock.jvm.kt:108)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9259943Z         at androidx.compose.runtime.Recomposer$runRecomposeAndApplyChanges$2.invokeSuspend(Recomposer.kt:585)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9260957Z         at app//kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9262172Z         at androidx.compose.ui.test.ApplyingContinuationInterceptor$SendApplyContinuation.resumeWith(ApplyingContinuationInterceptor.kt:65)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9263485Z         at androidx.compose.ui.test.FrameDeferringContinuationInterceptor$FrameDeferredContinuation.resumeWith(FrameDeferringContinuationInterceptor.jvm.kt:194)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9264657Z         at kotlinx.coroutines.DispatchedTaskKt.resume(DispatchedTask.kt:165)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9265436Z         at kotlinx.coroutines.DispatchedTaskKt.dispatch(DispatchedTask.kt:154)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9266615Z         at kotlinx.coroutines.CancellableContinuationImpl.dispatchResume(CancellableContinuationImpl.kt:470)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9267963Z         at kotlinx.coroutines.CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core(CancellableContinuationImpl.kt:504)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9269196Z         at kotlinx.coroutines.CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core$default(CancellableContinuationImpl.kt:493)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9270234Z         at kotlinx.coroutines.CancellableContinuationImpl.resumeWith(CancellableContinuationImpl.kt:359)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9271297Z         at androidx.compose.runtime.Recomposer$recompositionRunner$2$unregisterApplyObserver$1.invoke(Recomposer.kt:1042)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9272494Z         at androidx.compose.runtime.Recomposer$recompositionRunner$2$unregisterApplyObserver$1.invoke(Recomposer.kt:1026)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:27.9273512Z         at androidx.compose.runtime.snapshots.SnapshotKt.advanceGlobalSnapshot(Snapshot.kt:1945)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0160891Z         at androidx.compose.runtime.snapshots.SnapshotKt.advanceGlobalSnapshot(Snapshot.kt:1960)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0219134Z         at androidx.compose.runtime.snapshots.SnapshotKt.access$advanceGlobalSnapshot(Snapshot.kt:1)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0248694Z         at androidx.compose.runtime.snapshots.Snapshot$Companion.sendApplyNotifications(Snapshot.kt:692)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0288723Z         at androidx.compose.ui.test.ApplyingContinuationInterceptor$SendApplyContinuation.resumeWith(ApplyingContinuationInterceptor.kt:66)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0298689Z         at androidx.compose.ui.test.FrameDeferringContinuationInterceptor$FrameDeferredContinuation.resumeWith(FrameDeferringContinuationInterceptor.jvm.kt:194)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0299974Z         at kotlinx.coroutines.DispatchedTaskKt.resume(DispatchedTask.kt:165)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0300789Z         at kotlinx.coroutines.DispatchedTaskKt.dispatch(DispatchedTask.kt:154)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0301722Z         at kotlinx.coroutines.CancellableContinuationImpl.dispatchResume(CancellableContinuationImpl.kt:470)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0302861Z         at kotlinx.coroutines.CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core(CancellableContinuationImpl.kt:504)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0304082Z         at kotlinx.coroutines.CancellableContinuationImpl.resumeImpl$kotlinx_coroutines_core$default(CancellableContinuationImpl.kt:493)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0305324Z         at kotlinx.coroutines.CancellableContinuationImpl.resumeWith(CancellableContinuationImpl.kt:359)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0306244Z         at kotlinx.coroutines.flow.StateFlowSlot.makePending(StateFlow.kt:290)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0307010Z         at kotlinx.coroutines.flow.StateFlowImpl.updateState(StateFlow.kt:354)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0307912Z         at kotlinx.coroutines.flow.StateFlowImpl.setValue(StateFlow.kt:321)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0308734Z         at com.naviveylin.ui.mapmanager.BasemapViewModel$refresh$1.invokeSuspend(BasemapViewModel.kt:136)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0309786Z         at app//kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0310665Z         at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0311510Z         at kotlinx.coroutines.internal.LimitedDispatcher$Worker.run(LimitedDispatcher.kt:113)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0312336Z         at kotlinx.coroutines.scheduling.TaskImpl.run(Tasks.kt:89)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0313188Z         at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:589)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0314168Z         at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:823)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0315221Z         at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:720)
+Scan main	UNKNOWN STEP	2026-12-01T19:44:28.0316219Z         at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:707)
+Scan main	UNKNOWN STEP	2026-12-01T19:45:02.9145172Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:45:02.9146317Z OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.3145058Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.3146445Z > Task :app:testAutomotiveDebugUnitTest
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.3147052Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.3147238Z 2327 tests completed, 1 failed
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.5148665Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.5173054Z > Task :app:testAutomotiveDebugUnitTest FAILED
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6144790Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6148130Z FAILURE: Build failed with an exception.
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6148762Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6149012Z * What went wrong:
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6149699Z Execution failed for task ':app:testAutomotiveDebugUnitTest'.
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6150818Z > There were failing tests. See the report at: file:///home/runner/work/NaviVeylin/NaviVeylin/app/build/reports/tests/testAutomotiveDebugUnitTest/index.html
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6151687Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6151885Z * Try:
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6152744Z > Run with --scan to get full insights from a Build Scan (powered by Develocity).
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6153241Z 
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6153501Z BUILD FAILED in 5m 5s
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.6153947Z 166 actionable tasks: 166 executed
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.9935966Z gradlew-retry: attempt 1 failed (exit 1) for a reason other than a 429; not retrying
+Scan main	UNKNOWN STEP	2026-12-01T19:45:29.9973182Z ##[error]Process completed with exit code 1.
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0036432Z ##[group]Run bash tools/build-inputs.sh --scan-result --status "$SCAN_STATUS" --steps "$SCAN_STEPS"
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0037045Z ^[[36;1mbash tools/build-inputs.sh --scan-result --status "$SCAN_STATUS" --steps "$SCAN_STEPS"^[[0m
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0114529Z shell: /usr/bin/bash -e {0}
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0114822Z env:
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0115134Z   ANDROID_HOME: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0115585Z   ANDROID_SDK_ROOT: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0116035Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0116487Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0116850Z   MAVEN_ARGS: -ntp
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0117092Z   SCAN_STATUS: failure
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0118455Z   SCAN_STEPS: [{"id":"Run unit tests","command":"./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache","outcome":"failure"},
+Scan main	UNKNOWN STEP	 {"id":"Generate coverage reports","command":"./gradlew :koverXmlReport :app:koverXmlReport :auto:koverXmlReport :core:koverXmlReport :osmscout-client-java:jacocoTestReport -PjvmTestsOnly","outcome":"skipped"},
+Scan main	UNKNOWN STEP	 {"id":"Scan","command":"SonarSource/sonarqube-scan-action@v7","outcome":"skipped"}]
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0119576Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0299859Z build-inputs: wrote the scan record scan-result.json
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0448271Z ##[group]Run actions/upload-artifact@v7
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0448504Z with:
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0448667Z   name: scan-inputs
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0448850Z   path: scan-result.json
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0449061Z   if-no-files-found: error
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0449246Z   compression-level: 6
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0449415Z   overwrite: false
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0449594Z   include-hidden-files: false
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0449785Z   archive: true
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0449927Z env:
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0450148Z   ANDROID_HOME: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0450472Z   ANDROID_SDK_ROOT: /home/runner/work/NaviVeylin/NaviVeylin/android-sdk
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0450819Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0451161Z   JAVA_HOME_21_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/21.0.13-2/x64
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0451444Z   MAVEN_ARGS: -ntp
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.0451600Z ##[endgroup]
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.1542923Z With the provided path, there will be 1 file uploaded
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.1556963Z Artifact name is valid!
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.1568205Z Root directory input is valid!
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.3673132Z Uploading artifact: scan-inputs.zip
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.3699334Z Beginning upload of artifact content to blob storage
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.4207735Z Uploaded bytes 258
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.4383973Z Finished uploading artifact content to blob storage!
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.4384650Z SHA256 digest of uploaded artifact is a048d1dd169369e3809d6ca9ac74dde9444cac1f8e40fef1abcd768c8d2f2496
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.4385187Z Finalizing artifact upload
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.8277105Z Artifact scan-inputs successfully finalized. Artifact ID 15530809452
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.8277958Z Artifact scan-inputs has been successfully uploaded! Final size is 258 bytes. Artifact ID is 15530809452
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.8283107Z Artifact download URL: https://github.com/Framstag/NaviVeylin/actions/runs/46728802458/artifacts/15530809452
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.8440374Z Post job cleanup.
+Scan main	UNKNOWN STEP	2026-12-01T19:45:30.9499531Z Post job cleanup.
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0182576Z [command]/usr/bin/git version
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0216952Z git version 2.56.1
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0242874Z Temporarily overriding HOME='/home/runner/work/_temp/c65c751d-59d9-4b46-bf78-cf4e61cba838' before making global git config changes
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0243807Z Adding repository directory to the temporary git global config as a safe directory
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0247847Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/NaviVeylin/NaviVeylin
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0278336Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0303748Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0513981Z Entering 'app/src/main/cpp/libosmscout'
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0590901Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0620388Z http.https://github.com/.extraheader
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0632720Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0683862Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.0978407Z Entering 'app/src/main/cpp/libosmscout'
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.1002678Z http.https://github.com/.extraheader
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.1075779Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.1103581Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.1271336Z Entering 'app/src/main/cpp/libosmscout'
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.1285327Z file:/home/runner/work/NaviVeylin/NaviVeylin/.git/modules/app/src/main/cpp/libosmscout/config	remote.origin.url
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.1316235Z [command]/usr/bin/git config --file /home/runner/work/NaviVeylin/NaviVeylin/.git/modules/app/src/main/cpp/libosmscout/config --name-only --get-regexp ^includeIf\.gitdir:
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.1451356Z Cleaning up orphan processes
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.1708214Z Terminate orphan process: pid (2633) (java)
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.1730655Z Terminate orphan process: pid (2697) (java)
+Scan main	UNKNOWN STEP	2026-12-01T19:45:31.1752142Z Terminate orphan process: pid (2747) (java)

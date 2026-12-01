@@ -263,16 +263,23 @@ loop_conf_value() { # print one configuration key's value by name
   eval "printf '%s' \"\${$key:-}\""
 }
 
-loop_is_project_residue() { # <path> → 0 when the path is the run's own residue, not a work path (issue #1144)
-  # The one reading that is decidable without guessing: a path the run's own children leave behind — a scratch note, a
-  # temporary read directory, a language's cache — is matched by name against `LOOP_PROJECT_RESIDUE_PATTERNS`, and no
-  # owner's file carries one of those names. A tracked modification never reaches this test, and an untracked path the
-  # patterns do not name is left for the refusal that has always carried it.
+loop_is_project_residue() { # <path> → 0 when the path is the run's own residue, not a work path (issues #1144, #1148)
+  # Two readings, and both are decidable without guessing. A path the run's own children leave behind is either a name
+  # `LOOP_PROJECT_RESIDUE_PATTERNS` records — a scratch note, a temporary read directory, a language's cache — or a
+  # **dot-entry of the repository root**: the repository's own dot-entries are tracked, so an untracked one at the root
+  # cannot be a person's file. The second clause is the one that survives a new filename: the list was derived from one
+  # night's evidence, and the sixth name (`.tmp-children.md`, measured on the project root on 2026-12-01) was visible
+  # hours after the five were written, while a child invents names freely. A tracked modification never reaches this test
+  # at all, and an untracked path neither clause names is left for the refusal that has always carried it.
   local p="${1%/}" pat
   [ -n "$p" ] || return 1
   for pat in ${LOOP_PROJECT_RESIDUE_PATTERNS:-}; do
     case "$p" in $pat) return 0 ;; esac
   done
+  case "$p" in
+    */*) return 1 ;;
+    .*) return 0 ;;
+  esac
   return 1
 }
 

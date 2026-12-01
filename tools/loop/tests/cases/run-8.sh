@@ -643,6 +643,10 @@ case_run_theRunsOwnResidueIsQuarantinedAndTheStartGoesOn() {
   # start: measured, `.wp1111.md` stopped 58 rounds and about 3.5 h on the night of 2026-11-27.
   printf 'a scratch note\n' > "$p/.wp7.md"
   mkdir -p "$p/__pycache__" && printf 'x\n' > "$p/__pycache__/mod.cpython-311.pyc"
+  # …and a name no list carries (issue #1148): measured on the project root on 2026-12-01, a child's dot-note whose name
+  # the five patterns do not hold. The repository's own dot-entries are tracked, so an untracked one at the root is
+  # residue by shape and not by name.
+  printf 'the children of one round\n' > "$p/.tmp-children.md"
   stub_success "$d"
 
   out=$(run_loop "$p" --items 1 --minutes 90 2>&1); status=$?
@@ -651,6 +655,9 @@ case_run_theRunsOwnResidueIsQuarantinedAndTheStartGoesOn() {
   assert_contains "$out" "moved its own residue" "and the run says what it moved, by kind"
   [ ! -e "$p/.wp7.md" ] || fail "the residue file was left in the project tree"
   [ ! -e "$p/__pycache__" ] || fail "the cache directory was left in the project tree"
+  [ ! -e "$p/.tmp-children.md" ] || fail "a root dot-note the pattern list does not name was left in the project tree"
+  [ -n "$(find "$p/.pi/issue-loop/quarantine" -name '.tmp-children.md' 2>/dev/null | head -1)" ] \
+    || fail "and it is quarantined by its shape, not by a name a list would have to carry"
   residue=$(find "$p/.pi/issue-loop/quarantine" -name '.wp7.md' 2>/dev/null | head -1)
   [ -n "$residue" ] || fail "the residue is moved into the quarantine, not deleted: $(find "$p/.pi/issue-loop" -name '.wp*' 2>/dev/null | head -3)"
   assert_contains "$(cat "$residue")" "a scratch note" "and it is kept byte for byte"

@@ -1,0 +1,23 @@
+run#childWriteOutsideTheWorktreeIsNoted|   a path the restore could not put back is named as the tree still reads it, and the function reports it: 'LOOP-OUTSIDE-WRITE-KEPT:  D caller/demo-theirs.txt' not found in: LOOP-VERDICT: closed
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-CHANGE: fix-demo
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-ROOT-CAUSE: the fixture has exactly one cause
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-RED-TEST: Demo#case fails on HEAD — XML tests=1 failures=1 (2026-01-01T00:00:00Z)
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-GATE: tests=1 failures=0 (fixture)
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-OUTSIDE-WRITE-FIRST: the project tree changed while this process ran:  D caller/demo-theirs.txt; ?? demo-owned.txt — read while the child was alive at 2026-12-01T03:54:39Z
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-OUTSIDE-WRITE-ALIVE: (none) · attributed=none
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-OUTSIDE-WRITE-COST: procs=498 attributed_ms=73 standers_ms=37
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-OUTSIDE-WRITE: the project tree changed while this process ran:  D caller/demo-theirs.txt; ?? demo-owned.txt; the difference is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.KV53vQ/cases/0/tree/case.50xCfr/repo/.pi/issue-loop/items/21/outside-write/worker-prompt.patch
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-OUTSIDE-WRITE-RESTORED: caller/demo-theirs.txt demo-owned.txt openspec/changes/demo/x.md
+--- run#childWriteOutsideTheWorktreeIsNoted[0] (exit 1)
+  a path the restore could not put back is named as the tree still reads it, and the function reports it: 'LOOP-OUTSIDE-WRITE-KEPT:  D caller/demo-theirs.txt' not found in: LOOP-VERDICT: closed
+LOOP-CHANGE: fix-demo
+LOOP-ROOT-CAUSE: the fixture has exactly one cause
+LOOP-RED-TEST: Demo#case fails on HEAD — XML tests=1 failures=1 (2026-01-01T00:00:00Z)
+LOOP-GATE: tests=1 failures=0 (fixture)
+LOOP-OUTSIDE-WRITE-FIRST: the project tree changed while this process ran:  D caller/demo-theirs.txt; ?? demo-owned.txt — read while the child was alive at 2026-12-01T03:54:39Z
+LOOP-OUTSIDE-WRITE-ALIVE: (none) · attributed=none
+LOOP-OUTSIDE-WRITE-COST: procs=498 attributed_ms=73 standers_ms=37
+LOOP-OUTSIDE-WRITE: the project tree changed while this process ran:  D caller/demo-theirs.txt; ?? demo-owned.txt; the difference is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.KV53vQ/cases/0/tree/case.50xCfr/repo/.pi/issue-loop/items/21/outside-write/worker-prompt.patch
+LOOP-OUTSIDE-WRITE-RESTORED: caller/demo-theirs.txt demo-owned.txt openspec/changes/demo/x.md
+FAIL run#childWriteOutsideTheWorktreeIsNoted
+loop-selftest: 1 of 1 cases failed

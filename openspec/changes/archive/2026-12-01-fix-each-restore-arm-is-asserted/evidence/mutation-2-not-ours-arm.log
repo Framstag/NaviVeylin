@@ -1,0 +1,15 @@
+run#childWriteOutsideTheWorktreeIsNoted|   a path the caller had already changed is named before this round began and left where it stands: 'LOOP-OUTSIDE-WRITE-NOT-OURS: caller/demo-theirs.txt' not found in: VERDICT: PASS
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-OUTSIDE-WRITE-FIRST: the project tree changed while this process ran: ?? demo-review.txt — read while the child was alive at 2026-12-01T03:54:52Z
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-OUTSIDE-WRITE-ALIVE: (none) · attributed=none
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-OUTSIDE-WRITE-COST: procs=499 attributed_ms=63 standers_ms=28
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-OUTSIDE-WRITE: the project tree changed while this process ran: ?? demo-review.txt; the difference is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.Gdn0JW/cases/0/tree/case.fYtoOq/repo/.pi/issue-loop/items/21/outside-write/reviewer-prompt-1.patch
+run#childWriteOutsideTheWorktreeIsNoted| LOOP-OUTSIDE-WRITE-RESTORED: caller/demo-theirs.txt demo-review.txt
+--- run#childWriteOutsideTheWorktreeIsNoted[0] (exit 1)
+  a path the caller had already changed is named before this round began and left where it stands: 'LOOP-OUTSIDE-WRITE-NOT-OURS: caller/demo-theirs.txt' not found in: VERDICT: PASS
+LOOP-OUTSIDE-WRITE-FIRST: the project tree changed while this process ran: ?? demo-review.txt — read while the child was alive at 2026-12-01T03:54:52Z
+LOOP-OUTSIDE-WRITE-ALIVE: (none) · attributed=none
+LOOP-OUTSIDE-WRITE-COST: procs=499 attributed_ms=63 standers_ms=28
+LOOP-OUTSIDE-WRITE: the project tree changed while this process ran: ?? demo-review.txt; the difference is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.Gdn0JW/cases/0/tree/case.fYtoOq/repo/.pi/issue-loop/items/21/outside-write/reviewer-prompt-1.patch
+LOOP-OUTSIDE-WRITE-RESTORED: caller/demo-theirs.txt demo-review.txt
+FAIL run#childWriteOutsideTheWorktreeIsNoted
+loop-selftest: 1 of 1 cases failed

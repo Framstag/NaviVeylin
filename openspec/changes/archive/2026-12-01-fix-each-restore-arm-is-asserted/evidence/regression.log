@@ -1,0 +1,15 @@
+=== run#theRoundAfterAWriteStarts
+PASS run#theRoundAfterAWriteStarts
+
+=== run#anEmptyTreeWithAnOutsideWriteNamesThePaths
+PASS run#anEmptyTreeWithAnOutsideWriteNamesThePaths
+
+=== run#strictOutsideWriteBlocksTheItem
+PASS run#strictOutsideWriteBlocksTheItem
+
+=== run#strictOutsideWriteDiscardsTheReviewRound
+PASS run#strictOutsideWriteDiscardsTheReviewRound
+
+=== run#treeOfACapEndedChildIsKeptAsAPatch
+PASS run#treeOfACapEndedChildIsKeptAsAPatch
+

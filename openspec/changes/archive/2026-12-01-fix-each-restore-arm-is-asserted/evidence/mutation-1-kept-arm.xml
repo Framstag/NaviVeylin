@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests (the restore's three arms)" tests="1" failures="1" errors="0" time="1" run="2026-12-01T03:54:20Z">
+  <testcase classname="tools/loop/tests" name="run#childWriteOutsideTheWorktreeIsNoted">
+    <failure message="KEPT arm deleted from restore_project_difference: no LOOP-OUTSIDE-WRITE-KEPT line on the round's transcript">a path the restore could not put back is named as the tree still reads it, and the function reports it: 'LOOP-OUTSIDE-WRITE-KEPT:  D caller/demo-theirs.txt' not found in: LOOP-VERDICT: closed</failure>
+  </testcase>
+</testsuite>

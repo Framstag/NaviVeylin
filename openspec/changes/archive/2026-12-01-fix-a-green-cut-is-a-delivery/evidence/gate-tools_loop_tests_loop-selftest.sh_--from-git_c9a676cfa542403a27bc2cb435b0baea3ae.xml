@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git c9a676cfa542403a27bc2cb435b0baea3ae60f3f" tests="0" failures="0" errors="1" time="1800" run="2192827">
+  <system-out>PASS trim#theTrimIsRecorded PASS trim#aResultOlderThanTheAgeIsStubbedAndNamed LOOP-GATE-STEP: tools/loop/tests/loop-selftest.sh --from-git c9a676cfa542403a27bc2cb435b0baea3ae60f3f exceeded 1800 s — the gate ended it and everything it started</system-out>
+</testsuite>

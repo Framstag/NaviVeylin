@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-mutations-selftest.sh" tests="0" failures="0" errors="1" time="1" run="2192827">
+  <system-out>loop-mutations-selftest: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/loop-mutations.sh is missing or not executable</system-out>
+</testsuite>

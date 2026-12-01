@@ -545,6 +545,16 @@ change.
   item's change
 - **Case**: `run#strictOutsideWriteBlocksTheItem`
 
+#### Scenario: The round after a write starts
+
+- **WHEN** one item's round wrote a difference into the project's own tree, took every path it named back, and the item
+  landed with the run still holding a second item
+- **THEN** the second item's round starts and the run's transcript carries no `project-dirty` line, because the
+  start-time refusal reads the tree the first round handed back and a difference already taken back is no refusal;
+  both items close on the work their own children did, and the first item's record names the path its round took back
+  under `LOOP-OUTSIDE-WRITE-RESTORED:`
+- **Case**: `run#theRoundAfterAWriteStarts`
+
 #### Scenario: The reviewer is not the writer
 
 - **WHEN** a review is run

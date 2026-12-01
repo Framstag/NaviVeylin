@@ -125,6 +125,10 @@ MUTATIONS=(
   '12.1@-@tools/loop/worktree.sh@run#commitsWithoutAnAmbientIdentity@the commit is attributed to the run'"'"'s own identity@s|-c user.name="\$who_name" -c user.email="\$who_email" ||'
   '12.2@-@tools/loop/child.sh@run#childStartsInTheProjectRoot@the child started in the project, where the project'"'"'s own policy is resolved@s|^  ( cd "$LOOP_ROOT" \&\& $child_cmd "$1"; printf|  ( cd "$worktree" \&\& $child_cmd "$1"; printf|'
   '12.3@-@tools/loop/child.sh@run#childWriteOutsideTheWorktreeIsNoted@the run recording a child write left outside the worktree@s|^    outside_write_line "$before" "$after" >> "$2"$|    : # the mutation carries the write instead|'
+  # 1125.1 is issue #1125's invariant: the round takes back the difference it wrote, and the *next item of the same run*
+  # starts on the tree it was handed rather than meeting the start-time refusal (#1098's round 1). The record removes
+  # only the restore call, so the case fails on the second item never starting and not on the recording of the write.
+  '1125.1@-@tools/loop/child.sh@run#theRoundAfterAWriteStarts@the round handing the next item of its run the tree it was given, by taking back the difference it wrote (issue #1125)@s|^    restore_project_difference "$2" "$before" "$after" "$outside_write_patch" \|\| true$|    : # the mutation leaves the difference standing|'
   '12.4@-@tools/loop/run.sh@run#strictOutsideWriteDiscardsTheReviewRound@the round discarded on a difference the run can place or was told to judge@s|^      if outside_write_decides; then$|      if false; then|'
   '12.9@-@tools/loop/run.sh@run#strictOutsideWriteBlocksTheItem@the strict run turning the difference into a verdict about the item@s|^  elif outside_write_decides; then$|  elif false; then|'
   '12.10@-@tools/loop/child.sh@run#aWriterTheRunCanPlaceBlocksTheItem@the reading taken while the child runs, which is what ties a write to it@s|^          outside_write_seen "$before" "$now" "$child" "$hb_pid" > "$2.outside-write" 2>/dev/null \|\| true$|          : # the mutation takes no reading while the child runs|'

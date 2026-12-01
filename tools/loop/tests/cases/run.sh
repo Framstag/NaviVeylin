@@ -3403,6 +3403,50 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   assert_eq "1" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "and the item is closed"
 }
 
+# The round after a write starts (issue #1125): the arm that keeps the run's chain alive is the start-time refusal
+# (`tools/loop/run.sh:655-662`), and no case survived it — the one case that names the refusal asserts its message, so
+# "a following item starts instead of refusing" was inferred from the code, which is what the parent item's own
+# reviewer recorded (#1098, round 1). A child of one item writes the project's own tree, the round takes that path
+# back (#1124), and the *next item* of the same run starts on the tree it was handed. With the restore gone the
+# difference still stands when the first item lands, the landing refuses over it, the item is recorded unmergeable,
+# and the second item's work has no tree to land into.
+case_run_theRoundAfterAWriteStarts() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out report
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario two)
+  # Each item's child archives a change of its own and writes a file of its own, so both items close on their own
+  # work. The first item's child also writes a path in the project's own tree — outside the worktree, the way
+  # `run#childWriteOutsideTheWorktreeIsNoted` makes its stub write — and the second one writes none there, so the
+  # difference the run meets at its second item is one the first round was supposed to take back.
+  stub_per_item_worker "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' '
+    change="openspec/changes/archive/2026-01-01-fix-item$n"
+    mkdir -p "$change/evidence" app/build/test-results/loop-gate
+    printf "archived\n" > "$change/proposal.md"
+    printf "<testsuite tests=\"1\" failures=\"0\"></testsuite>\n" > app/build/test-results/loop-gate/TEST-demo.xml
+    cp app/build/test-results/loop-gate/TEST-demo.xml "$change/evidence/TEST-demo.xml"
+    printf "the fix for item %s\n" "$n" > "item$n-fix.txt"
+    if [ "$n" = "1" ]; then printf "stray\n" >> "$LOOP_CHILD_ROOT/demo-owned.txt"; fi
+  '
+  out=$(run_loop "$p" --items 2 --minutes 90 --review off 2>&1)
+  assert_eq "2" "$(grep -c '^prompt: worker-prompt.md$' "$PI_STUB_LOG" || true)" \
+    "the item that follows the write starts, so one round's difference does not end the run's chain: $out"
+  assert_not_contains "$out" "project-dirty" \
+    "and the run never reads the start-time refusal, on the transcript a person tails as in the record"
+  assert_eq "done" "$(jq -r '.items[0].result' "$(state_file "$p")")" \
+    "the item whose child wrote the project's own tree keeps the outcome its work earned"
+  assert_eq "closed" "$(jq -r '.items[0].verdict' "$(state_file "$p")")" \
+    "and it closes, because the landing merges into the tree its round handed back"
+  assert_eq "done" "$(jq -r '.items[1].result' "$(state_file "$p")")" "the second item is worked too"
+  assert_eq "closed" "$(jq -r '.items[1].verdict' "$(state_file "$p")")" "and closes on its own work"
+  report=$(cat "$p/.pi/issue-loop/items/21/worker-report.md")
+  assert_contains "$report" "LOOP-OUTSIDE-WRITE-RESTORED:" \
+    "the first item's record names what its round took back, so the difference leads to a line"
+  assert_contains "$report" "demo-owned.txt" "and the line names the path the child wrote"
+  assert_eq "" "$(git -C "$p" status --porcelain -- demo-owned.txt)" \
+    "the tree the second item is handed carries nothing of the first round's write"
+}
+
 # The landing step is where the run disagreed with its own rule (issue #862): a worker's write that the reading
 # could not place is recorded and decides nothing (#704), so the merge onto the project's own tree has to record it
 # too and land anyway. Issue #862's count over this loop's archive: 5 of 145 states carry `stopReason: unmergeable`,

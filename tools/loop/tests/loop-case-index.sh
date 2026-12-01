@@ -276,6 +276,7 @@ LOOP_SHELL_CASES=(
   'run#hostWithoutTheReadingPasses'
   'run#aHostWithoutThePlacementReadingIsRefused'
   'run#childWriteOutsideTheWorktreeIsNoted'
+  'run#theRoundAfterAWriteStarts'
   'run#aWriterTheRunCanPlaceBlocksTheItem'
   'run#aChildIsGivenOneScratchDirectory'
   'run#aPeerWriteWhileAChildStandsDoesNotDecideTheItem'
@@ -900,6 +901,7 @@ loop_run_shell_case() {
     'run#hostWithoutTheReadingPasses') fn=case_run_hostWithoutTheReadingPasses ;;
     'run#aHostWithoutThePlacementReadingIsRefused') fn=case_run_aHostWithoutThePlacementReadingIsRefused ;;
     'run#childWriteOutsideTheWorktreeIsNoted') fn=case_run_childWriteOutsideTheWorktreeIsNoted ;;
+    'run#theRoundAfterAWriteStarts') fn=case_run_theRoundAfterAWriteStarts ;;
     'run#aWriterTheRunCanPlaceBlocksTheItem') fn=case_run_aWriterTheRunCanPlaceBlocksTheItem ;;
     'run#aChildIsGivenOneScratchDirectory') fn=case_run_aChildIsGivenOneScratchDirectory ;;
     'run#aPeerWriteWhileAChildStandsDoesNotDecideTheItem') fn=case_run_aPeerWriteWhileAChildStandsDoesNotDecideTheItem ;;

@@ -263,6 +263,19 @@ loop_conf_value() { # print one configuration key's value by name
   eval "printf '%s' \"\${$key:-}\""
 }
 
+loop_is_project_residue() { # <path> → 0 when the path is the run's own residue, not a work path (issue #1144)
+  # The one reading that is decidable without guessing: a path the run's own children leave behind — a scratch note, a
+  # temporary read directory, a language's cache — is matched by name against `LOOP_PROJECT_RESIDUE_PATTERNS`, and no
+  # owner's file carries one of those names. A tracked modification never reaches this test, and an untracked path the
+  # patterns do not name is left for the refusal that has always carried it.
+  local p="${1%/}" pat
+  [ -n "$p" ] || return 1
+  for pat in ${LOOP_PROJECT_RESIDUE_PATTERNS:-}; do
+    case "$p" in $pat) return 0 ;; esac
+  done
+  return 1
+}
+
 # The run's own record (issue #894): one fact, one write. Every line `run.sh` makes visible is rendered from a row of
 # `tools/loop/events.tsv` and appended to `$LOOP_RUN_EVENTS` in the same call, so the line a person watches and the
 # record a reader counts cannot disagree. The vocabulary is read once, into the three arrays below; a row is the whole

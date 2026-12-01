@@ -1685,6 +1685,7 @@ MUTATIONS=(
   '1108.1@-@tools/loop/tests/loop-cases.sh@driver#theCaseIndexIsItsOwnFile@a second arm table put back at the cases file'"'"'s top level, so one case row is answered by reading the file that holds every body again (issue #1108)@s|^set -uo pipefail$|set -uo pipefail\nloop_gone() {\n  case "\$1" in\n    '"'"'state#initAndShowRoundTrips'"'"') fn=case_state_initAndShowRoundTrips\n  esac\n}|'
   '1108.2@-@tools/loop/layout.tsv@driver#theCaseIndexIsItsOwnFile@the row that bounds the index, so the file that is now the one path such a change edits is held to no number at all (issue #1108)@s|^tests/loop-case-index\.sh.*|# the mutation removes the row that bounds the index|'
   '1105.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the bound of a cases file lowered under its own length: the row is there and says nothing, which was the whole gap this bound closes (issue #1105)@s|^tests/cases/driver.sh[[:space:]][0-9]*[[:space:]]|tests/cases/driver.sh	1	|'
+  '1144.1@-@tools/loop/run.sh@run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn@the pattern test that decides a path is the run own residue, so every start refuses on a scratch note again — the 58 rounds and 3.5 h the night of 2026-11-27 lost (issue #1144)@s|if loop_is_project_residue "\$dirt_path"; then|if false; then|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

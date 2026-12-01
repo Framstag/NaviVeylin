@@ -6,25 +6,13 @@
 #
 # assigned by  the file whose column-0 definition assigns the name — `NAME=…`, `export NAME=…`, `readonly NAME=…`
 #              or `name() {`. A `local`, and an assignment inside a body, is not state a second file reads, so
-#              a name only those assign needs no row. Harvested by reading the scripts and never written by the
-#              suite: a generator that parsed bash would agree with whatever the code does, including the defect
-#              this table exists to catch.
-# read by      the files whose code reads it — a variable as `$name` or `${name…}`, a function at a command
-#              position. A word in a comment, a flag that spells the name, and a jq field are none of these.
-#              A mention inside the function that declares the name `local`, or binds it as the variable of its
-#              `for` loop, is that file's own state and not a read of another file's assignment — which is also
-#              what a value handed across a process boundary on a command line is: the receiver's `local`.
-#              A single-quoted run is carried across lines (a jq program is one), so a name on a line inside it
-#              is not a read either.
-#
-# name	assigned by	read by
 adopt_finished_attempt	leftovers.sh	run.sh
 adopt_finished_exclusions	leftovers.sh	run.sh
 adoption_refusal	run.sh	leftovers.sh
 answer_complete	evidence.sh	run.sh
 attribute_red_gate	evidence.sh	run.sh
-blocked	report.sh	prescreen.sh
 block	evidence.sh	run.sh
+blocked	report.sh	prescreen.sh
 blocking_count	evidence.sh	run.sh
 blocking_findings	evidence.sh	run.sh
 body	phase.sh	prescreen.sh
@@ -64,10 +52,10 @@ gate_tally_state	lib.sh	evidence.sh run.sh state.sh worktree.sh
 gate_the_kept_work	leftovers.sh	run.sh
 host_free_mib	child.sh	run.sh
 issue	labels.sh	prescreen.sh child.sh evidence.sh leftovers.sh phase.sh report.sh run.sh
+item	measure.sh	report.sh
 item_context_max	run.sh	child.sh
 item_context_warn	run.sh	child.sh
 item_outside_write_clause	evidence.sh	run.sh
-item	measure.sh	report.sh
 keep_leftovers	leftovers.sh	child.sh run.sh
 last_line	evidence.sh	run.sh
 leftover_patch	run.sh	child.sh leftovers.sh
@@ -77,8 +65,8 @@ loop_bound_under_ceiling	lib.sh	gate.sh
 loop_bytes_of	lib.sh	worktree.sh loop-clean.sh
 loop_change_archive_dir	lib.sh	child.sh evidence.sh run.sh
 loop_change_family	lib.sh	evidence.sh report.sh
-loop_change_path	lib.sh	report.sh
 loop_change_identity	lib.sh	gate.sh evidence.sh
+loop_change_path	lib.sh	report.sh
 loop_change_restore	lib.sh	run.sh
 LOOP_CHILD_TIMEOUT	lib.sh	run.sh child.sh
 loop_commit_identity	lib.sh	worktree.sh
@@ -89,18 +77,19 @@ loop_die	lib.sh	prescreen.sh gate.sh labels.sh leftovers.sh measure.sh phase.sh 
 LOOP_DIR	lib.sh	child.sh evidence.sh leftovers.sh prescreen.sh report.sh run.sh worktree.sh
 loop_drop_ignorable_writes	lib.sh	evidence.sh worktree.sh
 loop_emit	lib.sh	leftovers.sh child.sh evidence.sh run.sh
-LOOP_EVENT_DEFAULT_MAX_BYTES	lib.sh	run.sh
 loop_end_group	lib.sh	gate.sh run.sh
 loop_end_pid	lib.sh	gate.sh child.sh loop-clean.sh run.sh
 loop_end_pids_under	lib.sh	child.sh
+LOOP_EVENT_DEFAULT_MAX_BYTES	lib.sh	run.sh
 LOOP_HOLD	lib.sh	run.sh state.sh
 LOOP_HOLD_READ	lib.sh	state.sh
+loop_indent	lib.sh	run.sh leftovers.sh
+loop_is_project_residue	lib.sh	run.sh
 loop_issue_json	lib.sh	run.sh prescreen.sh
 loop_issue_tool	lib.sh	labels.sh prescreen.sh run.sh
 loop_labels	lib.sh	prescreen.sh leftovers.sh run.sh
 loop_landed_on_base	lib.sh	labels.sh
 loop_leftover_patch_of	lib.sh	leftovers.sh run.sh worktree.sh
-loop_indent	lib.sh	run.sh leftovers.sh
 loop_main_worktree	lib.sh	gate.sh
 loop_note	lib.sh	leftovers.sh run.sh state.sh worktree.sh
 LOOP_OK	lib.sh	run.sh prescreen.sh report.sh
@@ -108,17 +97,17 @@ loop_open_pull_request_heads	lib.sh	worktree.sh
 loop_own_branches	lib.sh	loop-clean.sh worktree.sh
 loop_pids_under	lib.sh	evidence.sh
 loop_profile	lib.sh	run.sh child.sh prescreen.sh
-LOOP_REFUSE	lib.sh	run.sh leftovers.sh state.sh worktree.sh
 loop_refuse	lib.sh	state.sh worktree.sh
+LOOP_REFUSE	lib.sh	run.sh leftovers.sh state.sh worktree.sh
 loop_remote_branches	lib.sh	worktree.sh
 loop_render	lib.sh	child.sh
 loop_resolve	lib.sh	prescreen.sh gate.sh labels.sh loop-clean.sh measure.sh phase.sh report.sh run.sh state.sh worktree.sh
 loop_role	lib.sh	prescreen.sh labels.sh report.sh run.sh state.sh
+loop_roles_load	lib.sh	report.sh labels.sh prescreen.sh run.sh state.sh
+LOOP_ROOT	lib.sh	prescreen.sh child.sh evidence.sh gate.sh leftovers.sh loop-clean.sh phase.sh report.sh run.sh state.sh worktree.sh
 loop_route_ids	lib.sh	evidence-check.sh
 loop_route_lines	lib.sh	evidence-check.sh report.sh
 loop_route_resolves	lib.sh	evidence-check.sh report.sh
-loop_roles_load	lib.sh	report.sh labels.sh prescreen.sh run.sh state.sh
-LOOP_ROOT	lib.sh	prescreen.sh child.sh evidence.sh gate.sh leftovers.sh loop-clean.sh phase.sh report.sh run.sh state.sh worktree.sh
 loop_same_dir	lib.sh	loop-clean.sh
 LOOP_SCRATCH_LINE	lib.sh	worktree.sh loop-clean.sh
 loop_scratch_paths	lib.sh	loop-clean.sh worktree.sh
@@ -127,12 +116,12 @@ LOOP_SELFTEST_PREFIX	lib.sh	loop-clean.sh
 loop_shaping_verdicts	lib.sh	labels.sh
 loop_state	lib.sh	prescreen.sh gate.sh leftovers.sh run.sh
 LOOP_STOP	lib.sh	state.sh prescreen.sh run.sh
-loop_tmp_dir_for	lib.sh	loop-clean.sh
 LOOP_TMP_DIR	lib.sh	loop-clean.sh
+loop_tmp_dir_for	lib.sh	loop-clean.sh
 loop_unlanded_commits	lib.sh	prescreen.sh loop-clean.sh report.sh worktree.sh
 LOOP_USAGE	lib.sh	phase.sh state.sh
-loop_worktree_branches	lib.sh	worktree.sh loop-clean.sh
 LOOP_WORKTREE	lib.sh	evidence.sh child.sh leftovers.sh loop-clean.sh phase.sh report.sh run.sh worktree.sh
+loop_worktree_branches	lib.sh	worktree.sh loop-clean.sh
 merge_committed_branch	leftovers.sh	run.sh
 merge_refusal	run.sh	leftovers.sh
 outside_write_clause_of	evidence.sh	child.sh leftovers.sh
@@ -142,22 +131,22 @@ outside_write_patch	leftovers.sh	child.sh evidence.sh
 outside_write_patch_of	leftovers.sh	child.sh
 outside_write_seen	evidence.sh	child.sh
 owner_of_marker	leftovers.sh	run.sh
-own_leftovers_of	leftovers.sh	run.sh
 own_leftovers	run.sh	child.sh leftovers.sh
+own_leftovers_of	leftovers.sh	run.sh
 path_count	measure.sh	report.sh
 place_submodule_pin	leftovers.sh	run.sh
 progress	lib.sh	leftovers.sh run.sh
+project_state	evidence.sh	child.sh leftovers.sh
 project_state_diff	evidence.sh	leftovers.sh
 project_state_differs	lib.sh	child.sh evidence.sh leftovers.sh
-project_state	evidence.sh	child.sh leftovers.sh
 push_branch	leftovers.sh	run.sh
 read_err	prescreen.sh	run.sh
 reason	labels.sh	prescreen.sh report.sh state.sh
 record_cut_round	child.sh	run.sh
-relay	lib.sh	run.sh leftovers.sh
 record_dir	run.sh	leftovers.sh
 recorded_leftovers_of	leftovers.sh	run.sh
 record_rework_cut	child.sh	run.sh
+relay	lib.sh	run.sh leftovers.sh
 render_prompt	child.sh	run.sh
 render_reviewer_prompt	child.sh	run.sh
 report_field	evidence.sh	child.sh run.sh
@@ -167,8 +156,8 @@ retry_delay_at	child.sh	run.sh
 retry_start_item	leftovers.sh	run.sh
 review_correction_scope	evidence.sh	run.sh
 review_findings_for_double_cut	evidence.sh	run.sh
-review_input_cut_scale	run.sh	evidence.sh
 review_input_cut_halved	evidence.sh	run.sh
+review_input_cut_scale	run.sh	evidence.sh
 review_input_scale_of	evidence.sh	run.sh
 review_notes	evidence.sh	run.sh
 review_restart_before_deadline	evidence.sh	run.sh

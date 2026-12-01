@@ -652,6 +652,39 @@ project_dirt=$(printf '%s\n' "$project_dirt" | awk -v sd="$state_dir_rel" 'NF {
   p = $0; sub(/^.../, "", p); sub(/\/$/, "", p)
   if (p == sd || index(p, sd "/") == 1 || index(sd, p "/") == 1) next
   print }')
+# …and the run's own residue, which *is* decidable (#1144): an **untracked** path whose name matches a declared pattern
+# is not an edit an owner made — an owner's file is not called `.wp<issue>.md`, and a Python cache is not work — so it is
+# moved into the quarantine and named, and the start goes on. Nothing is discarded: the quarantine is a move, and its
+# directory is the record of what it moved. A tracked modification, or an untracked path outside the patterns, is left in
+# the list and refuses below exactly as it did before this rule existed.
+project_residue=""
+if [ -n "$project_dirt" ] && [ -n "${LOOP_PROJECT_RESIDUE_PATTERNS:-}" ]; then
+  residue_dir="$(dirname "$LOOP_STATE_FILE")/quarantine/$(date -u +%Y%m%dT%H%M%SZ)"
+  residue_kept_lines=""
+  while IFS= read -r dirt_line; do
+    [ -n "$dirt_line" ] || continue
+    case "$dirt_line" in
+      '?? '*)
+        dirt_path=${dirt_line#?? }
+        if loop_is_project_residue "$dirt_path"; then
+          mkdir -p "$residue_dir/$(dirname "$dirt_path")" 2>/dev/null || true
+          if mv "$LOOP_ROOT/$dirt_path" "$residue_dir/$dirt_path" 2>/dev/null; then
+            project_residue="$project_residue $dirt_path"
+            continue
+          fi
+        fi
+        ;;
+    esac
+    residue_kept_lines="$residue_kept_lines$dirt_line"$'\n'
+  done <<< "$project_dirt"
+  project_dirt=${residue_kept_lines%$'\n'}
+  if [ -n "$project_residue" ]; then
+    loop_emit project-residue-quarantined dir="${residue_dir#"$LOOP_ROOT"/}"
+    loop_indent "$(printf '%s' "$project_residue" | tr ' ' '\n' | grep . || true)"
+    project_residue=${project_residue# }
+    project_residue="" # the list is reported above; the refusal below is about what is left
+  fi
+fi
 if [ -n "$project_dirt" ]; then
   loop_emit project-dirty
   loop_indent "$project_dirt"

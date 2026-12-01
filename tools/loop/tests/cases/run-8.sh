@@ -23,6 +23,8 @@ loop_shell_cases() {
   printf '%s\n' 'run#aFactPrintedOnceIsRecordedOnce'
   printf '%s\n' 'run#aConvertedSiteRendersFromItsRecord'
   printf '%s\n' 'run#aFreeTextReasonSurvivesTheRoundTrip'
+  printf '%s
+' 'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn'
 }
 
 case_run_aChainOfZeroContinuationsEndsAtTheCheckpoint() {
@@ -631,4 +633,30 @@ case_run_aFreeTextReasonSurvivesTheRoundTrip() {
   assert_contains "$(cat "$rec")" '\nand the run ended' "the record carries the newline escaped, as JSON needs it"
   assert_eq "$(printf 'stop: %s\n' "$reason")" "$out" "the printed line is the text the record carries, unescaped"
   assert_not_contains "$out" '\nand the run ended' "and no escape reaches the printed line: $out"
+}
+case_run_theRunsOwnResidueIsQuarantinedAndTheStartGoesOn() {
+  # files: tools/loop/ tools/loop/tests/fixtures/scenarios/ tools/pi-child-events.sh tools/tooling.json
+  local d p out status f residue
+  d=$(scratch); p=$(new_project)
+  # The shape a child leaves behind (issue #1144): a note written with a relative path, so it lands in the project's own
+  # tree. It is not work — no owner names a file `.wp<issue>.md` — and before this rule one such file refused every later
+  # start: measured, `.wp1111.md` stopped 58 rounds and about 3.5 h on the night of 2026-11-27.
+  printf 'a scratch note\n' > "$p/.wp7.md"
+  mkdir -p "$p/__pycache__" && printf 'x\n' > "$p/__pycache__/mod.cpython-311.pyc"
+  stub_success "$d"
+
+  out=$(run_loop "$p" --items 1 --minutes 90 2>&1); status=$?
+  f=$(state_file "$p")
+  assert_eq "0" "$status" "a tree whose only dirt is the run's own residue is not refused: $out"
+  assert_contains "$out" "moved its own residue" "and the run says what it moved, by kind"
+  [ ! -e "$p/.wp7.md" ] || fail "the residue file was left in the project tree"
+  [ ! -e "$p/__pycache__" ] || fail "the cache directory was left in the project tree"
+  residue=$(find "$p/.pi/issue-loop/quarantine" -name '.wp7.md' 2>/dev/null | head -1)
+  [ -n "$residue" ] || fail "the residue is moved into the quarantine, not deleted: $(find "$p/.pi/issue-loop" -name '.wp*' 2>/dev/null | head -3)"
+  assert_contains "$(cat "$residue")" "a scratch note" "and it is kept byte for byte"
+  assert_contains "$out" ".wp7.md" "the report names the path it moved"
+  # …and the start really went on: the pre-screen ran, which is what a refusal never reaches.
+  assert_contains "$out" "loop: pre-screen ·" "the round went on to its pre-screen"
+  assert_eq "" "$(jq -r '.run.stop.reason // ""' "$f" | grep -v 'residue' || true)" "no stop was recorded for the residue"
+  return 0
 }

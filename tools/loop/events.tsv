@@ -136,3 +136,4 @@ review-failed-unrecorded	-	run: the failed review could not be recorded on the b
 review-refusal-unrecorded	round:num+change:ident	run: the refusal of round %s could not be recorded on the branch — a later run reads %s as a round nobody answered\n
 record-rotated	bound:num+kept:path	run: the record passed %s bytes and is rotated — the file it replaced is kept at %s\n
 progress	phase:ident+elapsed:text+what:text	loop: %s · %s · %s\n
+project-residue-quarantined	dir:path	run: the run moved its own residue out of the project tree into %s and goes on\n

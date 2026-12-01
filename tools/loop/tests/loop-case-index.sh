@@ -694,6 +694,7 @@ loop_run_shell_case() {
     'driver#theMovedGroupsLiveInTheirOwnFiles') fn=case_driver_theMovedGroupsLiveInTheirOwnFiles ;;
     'driver#theCaseIndexIsItsOwnFile') fn=case_driver_theCaseIndexIsItsOwnFile ;;
     'driver#theGroupIsCutIntoChunksItCanBeReadIn') fn=case_driver_theGroupIsCutIntoChunksItCanBeReadIn ;;
+    'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn') fn=case_run_theRunsOwnResidueIsQuarantinedAndTheStartGoesOn ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

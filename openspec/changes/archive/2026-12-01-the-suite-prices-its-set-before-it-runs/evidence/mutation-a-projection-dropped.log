@@ -1,0 +1,17 @@
+driver#theSetIsPricedBeforeItRuns|   the second run prices its set, naming the count and the pool it assumed: PASS alpha#two
+driver#theSetIsPricedBeforeItRuns| PASS alpha#one
+driver#theSetIsPricedBeforeItRuns| loop-selftest: alpha 2 cases 2.07 s
+driver#theSetIsPricedBeforeItRuns| loop-selftest: all 2 cases passed (JDK 21, offline, no token, no sandbox) — 1.12 s: 'loop-selftest: set priced: 2 case(s) at 2 worker(s) — projection ' not found in: PASS alpha#two
+driver#theSetIsPricedBeforeItRuns| PASS alpha#one
+driver#theSetIsPricedBeforeItRuns| loop-selftest: alpha 2 cases 2.07 s
+driver#theSetIsPricedBeforeItRuns| loop-selftest: all 2 cases passed (JDK 21, offline, no token, no sandbox) — 1.12 s
+--- driver#theSetIsPricedBeforeItRuns[0] (exit 1)
+  the second run prices its set, naming the count and the pool it assumed: PASS alpha#two
+PASS alpha#one
+loop-selftest: alpha 2 cases 2.07 s
+loop-selftest: all 2 cases passed (JDK 21, offline, no token, no sandbox) — 1.12 s: 'loop-selftest: set priced: 2 case(s) at 2 worker(s) — projection ' not found in: PASS alpha#two
+PASS alpha#one
+loop-selftest: alpha 2 cases 2.07 s
+loop-selftest: all 2 cases passed (JDK 21, offline, no token, no sandbox) — 1.12 s
+FAIL driver#theSetIsPricedBeforeItRuns
+loop-selftest: 1 of 1 cases failed

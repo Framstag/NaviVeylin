@@ -304,6 +304,12 @@ loop_run_shell_case() {
     'driver#theListIsFilteredTheSameWayASuiteRunIs') fn=case_driver_theListIsFilteredTheSameWayASuiteRunIs ;;
     'driver#theSummaryNamesWhatEachGroupCost') fn=case_driver_theSummaryNamesWhatEachGroupCost ;;
     'driver#theTimesFigureIsAskedForNotAssumed') fn=case_driver_theTimesFigureIsAskedForNotAssumed ;;
+    'driver#theSetIsPricedBeforeItRuns') fn=case_driver_theSetIsPricedBeforeItRuns ;;
+    'driver#aCaseWhoseInputsMovedIsUnpriced') fn=case_driver_aCaseWhoseInputsMovedIsUnpriced ;;
+    'driver#theProjectionIsThePoolNotTheSum') fn=case_driver_theProjectionIsThePoolNotTheSum ;;
+    'driver#aSetOverItsBoundRunsNothing') fn=case_driver_aSetOverItsBoundRunsNothing ;;
+    'driver#aCeilingThatCoversTheSetIsRecorded') fn=case_driver_aCeilingThatCoversTheSetIsRecorded ;;
+    'driver#theRefusalNamesThePoolItAssumed') fn=case_driver_theRefusalNamesThePoolItAssumed ;;
     'gate#anArchivedArtefactOwesNoBuild') fn=case_gate_anArchivedArtefactOwesNoBuild ;;
     'gate#aModuleResourceOwesTheBuild') fn=case_gate_aModuleResourceOwesTheBuild ;;
     'gate#theGateNamesTheProfileItRead') fn=case_gate_theGateNamesTheProfileItRead ;;

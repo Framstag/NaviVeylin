@@ -226,6 +226,37 @@ The baseline, the levers measured against it and the aggregate gate's numbers ar
 `guidelines/BuildGate.why.md` §2c — quote the wall clock and the per-suite windows, and read a phase sum as
 work, never as elapsed time.
 
+**Rule: a self-test selection is priced from what its cases last cost, and one that cannot fit its bound is refused
+before it is paid (issue #1146).** The suite already measured every case it ran — `--times` prints the figure beside the
+case and the summary names what each group cost — and threw the figure away, so the `tools/loop/**` item that owed the
+whole set learned what that cost only by paying it. Each run now keeps one row per case beside the suite's scratch root
+(`$LOOP_TMP_DIR/selftest-costs.tsv`, `<case>\t<digest>\t<seconds>`) keyed by the digest of the files the case's
+`# files:` declaration names, so a figure is reused only while that case's own inputs are unchanged. A selection whose
+cases all carry a figure prints `loop-selftest: set priced: <n> case(s) at <pool> worker(s) — projection <P> s, ceiling
+<C> s` before its first case's process group exists; one whose projection exceeds the bound is refused at exit 2
+(`LOOP-SELFTEST-SET: …`), naming the bound, the projection, the dearest cases and the same selection at the host's CPU
+count, so the cost is read as the pool's and not as the set's. `LOOP_SELFTEST_SET_MAX_SECONDS` is the bound and defaults
+to `LOOP_GATE_STEP_MAX_SECONDS`, because a selection one gate step cannot finish is not a gate step.
+
+The baseline that bound is read against — 2026-12-01, a detached worktree at `d0de2cc8`, 16 vCPU under load 45–50,
+597 cases, reproduced with `bash tools/loop/tests/loop-selftest.sh --times`:
+
+| group | cases | elapsed sum | share |
+|---|---|---|---|
+| `run#` | 199 | 15 245 s | 68.9 % |
+| `prompt#` | — | 1 394 s | 6.3 % |
+| `report#` | — | 983 s | 4.4 % |
+| `state#` | — | 979 s | 4.4 % |
+| `worktree#` | — | 843 s | 3.8 % |
+| `prescreen#` | — | 832 s | 3.8 % |
+| `clean#` | — | 586 s | 2.6 % |
+| the other 15 groups | — | 1 276 s | 5.8 % |
+| **all** | 597 | **22 138 s** | quiet host: **883 s** |
+
+Two neighbours this change names and does not absorb: **#1145** (the pool a caller may name — what the projection is
+divided by, and what the refusal names) and **#908** (the protocol's move to the core, which is what shortens `run#`,
+the 68.9 % above).
+
 ## 2d. The build JVM (daemon JVM criteria)
 
 The daemon JVM is **not** selected by `JAVA_HOME` or by the `-Dorg.gradle.java.home` in the recipes below:

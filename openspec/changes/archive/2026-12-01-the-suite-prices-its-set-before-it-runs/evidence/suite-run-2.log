@@ -1,0 +1,1418 @@
+loop-selftest: set priced: 607 case(s) at 7 worker(s) — projection 940.57 s, ceiling 1800 s
+PASS core#theDigestReadsASymlinkedCore (0.08 s)
+PASS driver#aPoolWiderThanTheHostIsRefused (0.18 s)
+PASS driver#theDerivedPoolLeavesTheHostsLoadItsRoom (0.23 s)
+PASS core#noPartialParseOnFailure (1.86 s)
+PASS core#theAnswerIsOneJsonDocument (2.11 s)
+PASS core#aMissingCompilerIsOneRefusal (2.34 s)
+PASS driver#theGroupIsCutIntoChunksItCanBeReadIn (2.57 s)
+PASS core#aMalformedInputIsARefusal (2.34 s)
+PASS core#theStateAReadCannotParseIsRefused (0.28 s)
+PASS core#theStateIsWrittenByTheCore (0.48 s)
+PASS core#theCoreListsItsOwnCases (0.52 s)
+PASS core#theCoresCasesDeclareTheCore (1.43 s)
+PASS core#theDigestIsTheCompileKey (5.01 s)
+PASS core#oneCompilePerDigest (5.37 s)
+PASS core#thePortabilityCheckReadsTheCore (2.98 s)
+PASS core#oneSummaryCarriesBothSources (2.67 s)
+PASS core#aCoreCaseDeclaresItsFiles (2.56 s)
+PASS core#theRoleBoundIsOneAnswer (4.55 s)
+PASS run#aVerdictOutsideTheListWritesNoLabel (6.49 s)
+PASS run#aShapingVerdictWritesTheLabel (7.98 s)
+PASS run#preflightRefusalStopsBeforeAnyWork (3.23 s)
+PASS run#theShapingInboxDoesNotCountAgainstTheCeiling (9.79 s)
+PASS run#aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen (5.35 s)
+PASS run#aDirtyProjectTreeIsRefusedBeforeThePreScreen (5.36 s)
+PASS run#aForkTheChangeDoesNotAnswerIsNamed (20.34 s)
+PASS run#aChangeWhosePremiseMovedIsNotRePlanned (20.42 s)
+PASS run#aNeedsDiagnosisSkipCarriesTheLabelsTheProfileNames (19.91 s)
+PASS run#aTierBItemWritesNoSecondChange (24.97 s)
+PASS run#blockedItemAsksItsOwnQuestion (20.44 s)
+PASS run#aBlockedItemCarriesTheWorkersDecision (19.16 s)
+PASS run#aReviewersDecisionOutranksTheWorkers (22.80 s)
+PASS run#decisionCapRefusesToStart (7.36 s)
+PASS run#falsifiedSkipClosesWithItsMeasurement (20.23 s)
+PASS run#falsificationWithoutAMeasurementIsEscalated (19.37 s)
+PASS run#anEditorSwapFileIsNotAChildsWrite (21.89 s)
+PASS run#refusesARepositoryThatIsNotAWorkTree (0.30 s)
+PASS run#mayCloseNoKeepsAFalsificationOpen (18.91 s)
+PASS run#aFailedPreScreenRecordsItsStopReason (7.74 s)
+PASS run#theDecisionCapRecordsItsStopReason (8.57 s)
+run#oneItemOrderIsFixed| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150233')
+run#oneItemOrderIsFixed| HEAD ist jetzt bei b0ddd2b init
+run#oneItemOrderIsFixed| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+PASS run#anUnreadableItemIsNotTheEndOfTheRun (10.52 s)
+PASS run#falsificationWithAChangedTreeIsBlocked (23.71 s)
+run#oneItemOrderIsFixed| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (07a3153)
+run#oneItemOrderIsFixed| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (c670600)
+run#oneItemOrderIsFixed| HEAD ist jetzt bei c670600 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#oneItemOrderIsFixed| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war c670600).
+run#oneItemOrderIsFixed| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+run#oneItemOrderIsFixed| closed #21 (completed)
+run#oneItemOrderIsFixed|   landing #21 c67060043232ba6569f0b58e41f0e233ac83ea0c: unscored — the pipeline runs of this commit could not be read
+PASS run#childClaimWithoutCommitIsBlocked (20.43 s)
+run#oneItemOrderIsFixed| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#oneItemOrderIsFixed|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#oneItemOrderIsFixed| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#oneItemOrderIsFixed (23.67 s)
+PASS run#anEmptyTreeIsRefusedBeforeTheGateChild (20.05 s)
+PASS run#blockedItemIsEscalatedWithItsReason (20.36 s)
+PASS run#decisionCapCountsOnlyCandidates (31.58 s)
+run#childStartsInTheProjectRoot| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150254')
+run#childStartsInTheProjectRoot| HEAD ist jetzt bei 695e423 init
+run#childStartsInTheProjectRoot| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS run#aFailedEscalationWriteIsNamed (20.28 s)
+run#childStartsInTheProjectRoot| stub gh: recorded `gh issue edit`
+PASS run#aFailedUnpickIsNamed (20.48 s)
+run#childStartsInTheProjectRoot| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (dfc1b2e)
+run#childStartsInTheProjectRoot| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (d074ea3)
+run#childStartsInTheProjectRoot| HEAD ist jetzt bei d074ea3 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#childStartsInTheProjectRoot| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war d074ea3).
+run#childStartsInTheProjectRoot| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+PASS run#headerNamesTheLiveView (8.11 s)
+run#childStartsInTheProjectRoot| stub gh: recorded `gh issue edit`
+run#childStartsInTheProjectRoot| stub gh: recorded `gh issue edit`
+run#childStartsInTheProjectRoot| closed #21 (completed)
+run#childStartsInTheProjectRoot|   landing #21 d074ea372c935f958ec8ddeb0559993fa2cbcb70: unscored — the pipeline runs of this commit could not be read
+run#childStartsInTheProjectRoot| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#childStartsInTheProjectRoot|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#childStartsInTheProjectRoot| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#childStartsInTheProjectRoot (22.19 s)
+run#theWaitEndsWhenTheChildDoes| the wait for a 150 ms child cost 358 ms
+PASS run#theWaitEndsWhenTheChildDoes (20.71 s)
+PASS run#prescreenAnnouncesItselfBeforeItReturns (17.83 s)
+PASS run#childReportsWhileItWaits (25.74 s)
+PASS run#childOutlastingTheWallClockIsCut (16.04 s)
+PASS run#everyPhaseBoundaryIsPrinted (21.31 s)
+run#theProgressLineKeepsItsInterval| 2 running line(s) for a 4 s child at a 2 s interval
+PASS run#theProgressLineKeepsItsInterval (29.21 s)
+PASS run#aVanishedWriterEndsTheWait (15.72 s)
+PASS run#childIsEndedAtTheRunsDeadline (17.69 s)
+PASS run#theChildCapIsNeverBelowWhatOneItemsGateOwes (23.33 s)
+PASS run#reviewerEndedAtTheRunsDeadlineIsNotADecision (20.40 s)
+PASS run#aBoundEndedItemRecordsItsBound (18.38 s)
+PASS run#aSlowChildIsNotMistakenForAVanishedWriter (26.55 s)
+PASS run#aReviewerEndedAtItsTurnBoundIsNotARefusal (22.76 s)
+PASS run#aBoundCutItemAtTheWorkerTurnBoundIsHeldAsTooWide (18.12 s)
+PASS run#aRoundTheRunEndedRecordsItsBound (21.56 s)
+PASS run#detachedProcessInTheWorktreeIsEndedByTheCap (17.62 s)
+PASS run#aBoundCutRoundIsRestartedWithItsFindings (26.46 s)
+PASS run#treeOfAChildTheCapEndedIsNotCommitted (17.25 s)
+PASS run#aReviewRoundBoundIsTheItemsStopClass (20.90 s)
+PASS run#treeOfACapEndedChildIsKeptAsAPatch (17.27 s)
+PASS run#theStopWaitIsDecidedByTheStateTheRunWrites (6.72 s)
+PASS run#aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase (16.21 s)
+PASS run#noProcessOfASignalledRunOutlivesIt (12.21 s)
+PASS run#aHupEndedRunRecordsItsStopAndUnpicksItsItem (12.43 s)
+PASS run#aHupTheRunNeverTookIsAnsweredAtTheCasesOwnClock (15.38 s)
+PASS run#childThatNeverStartedIsTheRunsFault (14.11 s)
+PASS run#aBoundEndedItemsKeptWorkIsResumedByTheNextStart (33.71 s)
+PASS run#treeOfACapEndedReworkOfARefusingRoundIsNotCommitted (22.28 s)
+PASS run#aChildThatExitsZeroWithAnEmptyAnswerIsTheRunsFault (14.55 s)
+PASS run#aChildTheRunEndedIsNotAskedAgain (14.51 s)
+PASS run#anEmptyAnswerOverACommitIsTheChangePhasesFailure (19.32 s)
+PASS run#aPhaseThatWroteNothingIsAskedOnceMore (22.88 s)
+PASS run#hostBelowTheFloorBlocksTheItemAndStops (9.43 s)
+PASS run#aPhaseThatAnswersNothingIsThatPhasesFailure (22.92 s)
+PASS run#theRetryCapIsSpentAndTheRunStops (25.76 s)
+PASS run#aChildThatNeverStartedIsRetriedBeforeTheRunStops (27.59 s)
+PASS run#anEmptyAnswerOverWorkIsRetriedBeforeTheStop (26.86 s)
+PASS run#hostAboveTheFloorRunsTheItem (21.43 s)
+PASS run#aHostWithoutThePlacementReadingIsRefused (14.74 s)
+PASS run#hostWithoutTheReadingPasses (21.49 s)
+PASS run#childWriteOutsideTheWorktreeIsNoted (23.90 s)
+PASS run#aChildIsGivenOneScratchDirectory (21.56 s)
+PASS run#aWriterTheRunCanPlaceBlocksTheItem (27.16 s)
+PASS run#anEmptyTreeWithAnOutsideWriteNamesThePaths (19.52 s)
+PASS run#theRoundAfterAWriteStarts (31.44 s)
+PASS run#theWorkersOwnShellWriteIsRecordedAndNotPlaced (29.15 s)
+PASS run#aStopThatNamesAChildReadsThatChildsOwnWrite (17.91 s)
+PASS run#aStopWhoseChildWroteNothingGetsNoClause (17.16 s)
+PASS run#strictOutsideWriteBlocksTheItem (19.35 s)
+PASS run#mergesOverADifferenceItCannotPlace (23.83 s)
+PASS run#strictOutsideWriteDiscardsTheReviewRound (21.45 s)
+PASS run#aPeerWriteWhileAChildStandsDoesNotDecideTheItem (51.44 s)
+PASS run#mergesAFinishedAttemptAndClosesTheItem (13.86 s)
+PASS run#doesNotMergeAnAttemptWithoutAGreenVerification (11.83 s)
+PASS run#theRemoteSweepKeepsAnOpenPullRequest (1.37 s)
+PASS run#theSweepComparesAgainstTheFetchedBase (0.66 s)
+PASS run#leftoverBranchIsRecordedNotDropped (31.34 s)
+PASS run#anAdoptionLandsOverADifferenceItCannotPlace (23.62 s)
+PASS run#branchThatAppearsWhileTheRunIsOpenIsSetAside (35.93 s)
+PASS run#mergesItsCommittedBranchBeforeClosing (23.63 s)
+PASS run#aMergedBranchIsRemoved (23.63 s)
+PASS run#theEndSweepsTheLandedBranchesItMade (24.24 s)
+PASS run#theBaseAdvancesWithEveryMerge (36.12 s)
+PASS run#announcesAndRecordsTheReviewRound (23.56 s)
+PASS run#staleTestResultsAreNotThisChildsGate (33.37 s)
+PASS run#recordsAFailedReviewOnTheBranch (26.59 s)
+PASS run#aRefusedRoundLeavesAnAnswerBesideItsAnnouncement (27.68 s)
+PASS run#thePreGateReviewRunsBeforeTheGate (26.08 s)
+PASS run#aPreGateRoundItsCapHalvedIsSkipped (25.80 s)
+run#dirtyKeptWorktreeIsARecordedRefusal| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150641')
+run#dirtyKeptWorktreeIsARecordedRefusal| HEAD ist jetzt bei 5033c78 init
+run#dirtyKeptWorktreeIsARecordedRefusal| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#dirtyKeptWorktreeIsARecordedRefusal| stub gh: recorded `gh issue edit`
+PASS run#aPreGateReviewEndedAtItsBoundNamesIt (17.58 s)
+run#dirtyKeptWorktreeIsARecordedRefusal| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (cd6c14e)
+PASS run#aRoundCutTwiceKeepsBothReadingsFindings (17.37 s)
+run#dirtyKeptWorktreeIsARecordedRefusal| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (3d8c842)
+run#dirtyKeptWorktreeIsARecordedRefusal| HEAD ist jetzt bei 3d8c842 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#dirtyKeptWorktreeIsARecordedRefusal| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 3d8c842).
+run#dirtyKeptWorktreeIsARecordedRefusal| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+PASS run#aRestartQuotesTheRetriedReadingItReplaced (18.26 s)
+PASS run#aPreGateRoundUnderHalfItsCapStillRuns (24.47 s)
+run#dirtyKeptWorktreeIsARecordedRefusal| stub gh: recorded `gh issue edit`
+PASS run#aPreGateReviewCutTwiceIsUnansweredAndTheGateDecides (23.41 s)
+run#dirtyKeptWorktreeIsARecordedRefusal| stub gh: recorded `gh issue edit`
+run#dirtyKeptWorktreeIsARecordedRefusal| closed #21 (completed)
+run#resetWorktreeDiscardsWhatItNames| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150653')
+run#resetWorktreeDiscardsWhatItNames| HEAD ist jetzt bei fde6371 init
+PASS run#aRetriedRestartQuotesTheReadingItRetried (19.93 s)
+run#dirtyKeptWorktreeIsARecordedRefusal|   landing #21 3d8c8426a578169e26012a43895937bfb01135cf: unscored — the pipeline runs of this commit could not be read
+run#resetWorktreeDiscardsWhatItNames| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150655')
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| HEAD ist jetzt bei 2850bd5 the submodule the loop configuration names
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.ptXxbP/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.H9zNxV/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.ptXxbP/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Fehler beim Klonen von 'app/src/main/cpp/libosmscout'. Weiterer Versuch geplant
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.ptXxbP/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.H9zNxV/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.ptXxbP/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Zweiter Versuch 'app/src/main/cpp/libosmscout' zu klonen fehlgeschlagen, breche ab.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.ptXxbP/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.H9zNxV/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.ptXxbP/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Fehler beim Klonen von 'app/src/main/cpp/libosmscout'. Weiterer Versuch geplant
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.ptXxbP/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.H9zNxV/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.ptXxbP/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Zweiter Versuch 'app/src/main/cpp/libosmscout' zu klonen fehlgeschlagen, breche ab.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| worktree: the submodule could not be checked out — the build may not be able to run
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#resetWorktreeDiscardsWhatItNames| stub gh: recorded `gh issue edit`
+run#dirtyKeptWorktreeIsARecordedRefusal| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#dirtyKeptWorktreeIsARecordedRefusal|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#dirtyKeptWorktreeIsARecordedRefusal| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| stub gh: recorded `gh issue edit`
+run#resetWorktreeNamesTheDirtItCannotDiscard| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150658')
+run#resetWorktreeNamesTheDirtItCannotDiscard| HEAD ist jetzt bei 0570be3 the submodule the loop configuration names
+run#resetWorktreeNamesTheDirtItCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.Jt09HY/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.93OqWT/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.Jt09HY/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Fehler beim Klonen von 'app/src/main/cpp/libosmscout'. Weiterer Versuch geplant
+run#resetWorktreeNamesTheDirtItCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.Jt09HY/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.93OqWT/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.Jt09HY/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Zweiter Versuch 'app/src/main/cpp/libosmscout' zu klonen fehlgeschlagen, breche ab.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.Jt09HY/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.93OqWT/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.Jt09HY/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Fehler beim Klonen von 'app/src/main/cpp/libosmscout'. Weiterer Versuch geplant
+run#resetWorktreeNamesTheDirtItCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.Jt09HY/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.93OqWT/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.Jt09HY/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Zweiter Versuch 'app/src/main/cpp/libosmscout' zu klonen fehlgeschlagen, breche ab.
+run#resetWorktreeNamesTheDirtItCannotDiscard| worktree: the submodule could not be checked out — the build may not be able to run
+run#resetWorktreeNamesTheDirtItCannotDiscard| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS run#aPinNoCloneHoldsIsRefusedBeforeThePrescreen (5.30 s)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150659')
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| HEAD ist jetzt bei 53e64b3 the submodule the loop configuration names
+run#resetWorktreeDiscardsWhatItNames| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (be90d7e)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/4/tree/case.i0TnL7/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| Fertig.
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| Submodul-Pfad 'app/src/main/cpp/libosmscout': 'd664f57f0b7adf04fd245ca1eae7104e4e4f880a' ausgecheckt
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#resetWorktreeNamesTheDirtItCannotDiscard| stub gh: recorded `gh issue edit`
+run#resetWorktreeDiscardsWhatItNames| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (a7b1b73)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (980caca)
+run#resetWorktreeDiscardsWhatItNames| HEAD ist jetzt bei a7b1b73 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#resetWorktreeDiscardsWhatItNames| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war a7b1b73).
+run#resetWorktreeDiscardsWhatItNames| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| stub gh: recorded `gh issue edit`
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (7cb5433)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| HEAD ist jetzt bei 7cb5433 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 7cb5433).
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#resetWorktreeDiscardsWhatItNames| stub gh: recorded `gh issue edit`
+run#resetWorktreeNamesTheDirtItCannotDiscard| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (9cd3c96)
+PASS run#dirtyKeptWorktreeIsARecordedRefusal (31.06 s)
+run#resetWorktreeDiscardsWhatItNames| stub gh: recorded `gh issue edit`
+run#resetWorktreeDiscardsWhatItNames| closed #21 (completed)
+run#resetWorktreeNamesTheDirtItCannotDiscard| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (977f1dc)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| stub gh: recorded `gh issue edit`
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (43e6bbc)
+run#resetWorktreeDiscardsWhatItNames|   landing #21 a7b1b73f6dfc71595c3d4dff0fcd499f4d7eccfe: unscored — the pipeline runs of this commit could not be read
+run#resetWorktreeNamesTheDirtItCannotDiscard| HEAD ist jetzt bei 977f1dc review: 2026-01-01-fix-demo round 1 passed (#21)
+run#resetWorktreeNamesTheDirtItCannotDiscard| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 977f1dc).
+run#resetWorktreeNamesTheDirtItCannotDiscard| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (c6befe1)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| stub gh: recorded `gh issue edit`
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| closed #21 (completed)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| HEAD ist jetzt bei c6befe1 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war c6befe1).
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard|   landing #21 7cb5433e88f5e67e7478b05556456f08b584bc9c: unscored — the pipeline runs of this commit could not be read
+run#resetWorktreeDiscardsWhatItNames| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#resetWorktreeDiscardsWhatItNames|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#resetWorktreeNamesTheDirtItCannotDiscard| stub gh: recorded `gh issue edit`
+run#resetWorktreeDiscardsWhatItNames| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| stub gh: recorded `gh issue edit`
+run#resetWorktreeNamesTheDirtItCannotDiscard| stub gh: recorded `gh issue edit`
+run#resetWorktreeNamesTheDirtItCannotDiscard| closed #21 (completed)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#resetWorktreeNamesTheDirtItCannotDiscard|   landing #21 977f1dcd16502a212f72257171ae02d1bdd2f109: unscored — the pipeline runs of this commit could not be read
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| stub gh: recorded `gh issue edit`
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| closed #21 (completed)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin|   landing #21 c6befe1f67bc7bf235e6bcae34e0a5eb6104a40a: unscored — the pipeline runs of this commit could not be read
+run#resetWorktreeNamesTheDirtItCannotDiscard| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#resetWorktreeNamesTheDirtItCannotDiscard|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#resetWorktreeNamesTheDirtItCannotDiscard| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#resetWorktreeDiscardsWhatItNames (31.40 s)
+PASS run#resetWorktreeNamesTheDirtItCannotDiscard (29.09 s)
+PASS run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard (32.02 s)
+PASS run#aRecordedItemsLeftoversAreKeptAndTheStartGoesOn (30.55 s)
+PASS run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin (31.91 s)
+PASS run#aRetriedStartStopsWithItsOwnReason (19.24 s)
+PASS run#theStartAfterTheRunsOwnEndedChildIsNotRefused (27.95 s)
+PASS run#aSkipClearsTheInProgressMark (19.75 s)
+PASS run#staleSkipAsksItsQuestion (19.67 s)
+PASS run#staleSkipKeepsTheWorkersQuestion (19.67 s)
+PASS run#aSkipIsNoGateToRerun (2.45 s)
+PASS run#skipEscalationCarriesTheDecision (19.81 s)
+PASS run#stateNamesTheItemInProgress (21.97 s)
+PASS run#workPackageCarriesTheRecordedDecision (23.33 s)
+run#noGateStillRuns| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150753')
+run#noGateStillRuns| HEAD ist jetzt bei bf73922 init
+run#noGateStillRuns| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#noGateStillRuns| stub gh: recorded `gh issue edit`
+PASS run#claimedGateWithoutEvidenceIsBlocked (20.64 s)
+run#dryRunTouchesNothing| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/6/tree/case.6EoW3M/repo/.pi/issue-loop/runs/2026-12-01T15:07:54Z.json
+run#dryRunTouchesNothing| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+run#dryRunTouchesNothing| HEAD ist jetzt bei 252fad6 init
+run#noGateStillRuns| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (cb2189e)
+run#noGateStillRuns| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (0c798f7)
+PASS run#aSkipPrintsTheReasonTheChildGave (39.56 s)
+run#noGateStillRuns| HEAD ist jetzt bei 0c798f7 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#noGateStillRuns| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 0c798f7).
+run#noGateStillRuns| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#noGateStillRuns| stub gh: recorded `gh issue edit`
+PASS run#citedEvidenceMustTravelWithTheChange (20.99 s)
+PASS run#needsDecisionIsEscalatedWithTheWork (19.93 s)
+run#noGateStillRuns| stub gh: recorded `gh issue edit`
+run#noGateStillRuns| closed #21 (completed)
+PASS run#aZeroRoundBudgetIsRefused (0.42 s)
+run#noGateStillRuns|   landing #21 0c798f786baf3d6f288b58cfeae9938840e1d25a: unscored — the pipeline runs of this commit could not be read
+PASS run#dryRunTouchesNothing (16.45 s)
+run#noGateStillRuns| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#noGateStillRuns|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#noGateStillRuns| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#noGateStillRuns (23.28 s)
+run#theWorkerPromptFitsItsBudget| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150810')
+run#theWorkerPromptFitsItsBudget| HEAD ist jetzt bei 6db4762 init
+run#theWorkerPromptFitsItsBudget| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS run#theGateColumnNamesThisItemsGateResult (33.23 s)
+run#theWorkerPromptFitsItsBudget| stub gh: recorded `gh issue edit`
+run#theWorkerPromptFitsItsBudget| HEAD ist jetzt bei bbcf9f3 fix: an-eligible-bug-whose-cited-path-still-e (#21) — archive with its evidence
+run#theWorkerPromptFitsItsBudget| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war bbcf9f3).
+run#theWorkerPromptFitsItsBudget| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#theWorkerPromptFitsItsBudget| stub gh: recorded `gh issue edit`
+run#theWorkerPromptFitsItsBudget| stub gh: recorded `gh issue edit`
+run#theWorkerPromptFitsItsBudget| closed #21 (completed)
+run#theWorkerPromptFitsItsBudget|   landing #21 bbcf9f336afc4eca80360cd6914070911421fcdf: unscored — the pipeline runs of this commit could not be read
+run#theWorkerPromptFitsItsBudget| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#theWorkerPromptFitsItsBudget|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#theWorkerPromptFitsItsBudget| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#reviewRoundsCapAtTwo (27.02 s)
+PASS run#reviewBudgetIsARecordedValue (31.80 s)
+PASS run#aZeroBlockingRefusalClosesWithItsNotes (23.52 s)
+PASS run#aCorrectiveRefusalEarnsOneMoreRound (31.41 s)
+PASS run#aCorrectiveRoundIsHandedTheCorrections (32.09 s)
+PASS run#aBlockingRefusalStillTakesTheRoundTwoPath (26.60 s)
+run#mayCloseNoLeavesTheIssueOpen| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150847')
+run#mayCloseNoLeavesTheIssueOpen| HEAD ist jetzt bei b268223 init
+run#mayCloseNoLeavesTheIssueOpen| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS run#theWorkerPromptFitsItsBudget (44.62 s)
+run#mayCloseNoLeavesTheIssueOpen| stub gh: recorded `gh issue edit`
+run#mayCloseNoLeavesTheIssueOpen| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (06fb27b)
+run#mayCloseNoLeavesTheIssueOpen| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (1ecdc8f)
+run#mayCloseNoLeavesTheIssueOpen| HEAD ist jetzt bei 1ecdc8f review: 2026-01-01-fix-demo round 1 passed (#21)
+run#mayCloseNoLeavesTheIssueOpen| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 1ecdc8f).
+run#mayCloseNoLeavesTheIssueOpen| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#metricsRecordedPerItem| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150855')
+run#metricsRecordedPerItem| HEAD ist jetzt bei 612e5c8 init
+run#metricsRecordedPerItem| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS run#aReportCutTwiceBlocksAsTheTransportsFault (23.25 s)
+run#mayCloseNoLeavesTheIssueOpen| stub gh: recorded `gh issue edit`
+run#mayCloseNoLeavesTheIssueOpen| commented on #21 (left open)
+PASS run#aCutReportIsRetriedInsteadOfRefused (24.40 s)
+run#metricsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#mayCloseNoLeavesTheIssueOpen|   landing #21 1ecdc8f55ec3ce171558994f6823f4f1a13d2f72: unscored — the pipeline runs of this commit could not be read
+run#mayCloseNoLeavesTheIssueOpen| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#mayCloseNoLeavesTheIssueOpen|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+PASS run#aFencedClosingBlockIsACompleteAnswer (23.47 s)
+run#metricsRecordedPerItem| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (d81000e)
+run#mayCloseNoLeavesTheIssueOpen| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#mayCloseNoLeavesTheIssueOpen (22.26 s)
+PASS run#escalationCarriesTheDecision (22.72 s)
+run#metricsRecordedPerItem| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (d57ebcd)
+run#metricsRecordedPerItem| HEAD ist jetzt bei d57ebcd review: 2026-01-01-fix-demo round 1 passed (#21)
+run#metricsRecordedPerItem| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war d57ebcd).
+run#metricsRecordedPerItem| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#childUsageIsRecordedPerItem| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150904')
+run#childUsageIsRecordedPerItem| HEAD ist jetzt bei b31362e init
+run#childUsageIsRecordedPerItem| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#metricsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#metricsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#metricsRecordedPerItem| closed #21 (completed)
+run#metricsRecordedPerItem|   landing #21 d57ebcd990d0a12804e849415f0a7fc2dc81e478: unscored — the pipeline runs of this commit could not be read
+run#metricsRecordedPerItem| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#metricsRecordedPerItem|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#childUsageIsRecordedPerItem| HEAD ist jetzt bei fc8c43d fix: an-eligible-bug-whose-cited-path-still-e (#21) — archive with its evidence
+run#childUsageIsRecordedPerItem| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war fc8c43d).
+run#childUsageIsRecordedPerItem| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#metricsRecordedPerItem| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#metricsRecordedPerItem (23.43 s)
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#childUsageIsRecordedPerItem| closed #21 (completed)
+run#childUsageIsRecordedPerItem|   landing #21 fc8c43d65ec537c67315d039902c9fe3e28eee36: unscored — the pipeline runs of this commit could not be read
+run#childUsageIsRecordedPerItem| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#childUsageIsRecordedPerItem|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#childUsageIsRecordedPerItem| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#aRedGateIsBlockedByTheTail (21.93 s)
+PASS run#aBlockedItemRecordsTheRoundThatReadIt (24.18 s)
+run#childUsageIsRecordedPerItem| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150926')
+run#childUsageIsRecordedPerItem| HEAD ist jetzt bei e402e32 init
+run#childUsageIsRecordedPerItem| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#plainTextChildStillReports| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-150927')
+run#plainTextChildStillReports| HEAD ist jetzt bei 765ce92 init
+run#plainTextChildStillReports| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#plainTextChildStillReports| stub gh: recorded `gh issue edit`
+run#childUsageIsRecordedPerItem| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (daa53e6)
+run#plainTextChildStillReports| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (d5d8643)
+run#childUsageIsRecordedPerItem| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (063456f)
+run#plainTextChildStillReports| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (b486d0e)
+run#childUsageIsRecordedPerItem| HEAD ist jetzt bei 063456f review: 2026-01-01-fix-demo round 1 passed (#21)
+run#childUsageIsRecordedPerItem| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 063456f).
+run#childUsageIsRecordedPerItem| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#plainTextChildStillReports| HEAD ist jetzt bei b486d0e review: 2026-01-01-fix-demo round 1 passed (#21)
+run#plainTextChildStillReports| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war b486d0e).
+run#plainTextChildStillReports| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#plainTextChildStillReports| stub gh: recorded `gh issue edit`
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#childUsageIsRecordedPerItem| closed #21 (completed)
+run#plainTextChildStillReports| stub gh: recorded `gh issue edit`
+run#plainTextChildStillReports| closed #21 (completed)
+run#childUsageIsRecordedPerItem|   landing #21 063456f21ad9a11d84b33d66f43bd96ac59cccca: unscored — the pipeline runs of this commit could not be read
+PASS run#emptyQueueIsNotAFailure (13.71 s)
+run#plainTextChildStillReports|   landing #21 b486d0e78a6863a58c90e1997a5edb2b498b6332: unscored — the pipeline runs of this commit could not be read
+run#childUsageIsRecordedPerItem| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#childUsageIsRecordedPerItem|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#plainTextChildStillReports| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#plainTextChildStillReports|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#childUsageIsRecordedPerItem| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+run#plainTextChildStillReports| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#childUsageIsRecordedPerItem (45.94 s)
+PASS run#plainTextChildStillReports (23.98 s)
+PASS run#awaitingDecisionIsNotEscalatedAgain (9.08 s)
+PASS run#aFlakedCaseIsOffTheBlockedPath (44.09 s)
+run#commitsWithoutAnAmbientIdentity| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151000')
+run#commitsWithoutAnAmbientIdentity| HEAD ist jetzt bei 7eca066 init
+run#commitsWithoutAnAmbientIdentity| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#commitsWithoutAnAmbientIdentity| stub gh: recorded `gh issue edit`
+PASS run#stopReasonIsPrintedAndReported (24.45 s)
+PASS run#aReviewThatNamedNothingTakesNoSecondRound (98.67 s)
+PASS run#staleBaseStopsTheRunWithItsReason (21.79 s)
+run#commitsWithoutAnAmbientIdentity| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (f2db4cd)
+PASS run#aRedGateIsAttributedToTheTreeThatFailsIt (63.55 s)
+run#commitsWithoutAnAmbientIdentity| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (7c46942)
+run#commitsWithoutAnAmbientIdentity| HEAD ist jetzt bei 7c46942 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#commitsWithoutAnAmbientIdentity| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 7c46942).
+run#commitsWithoutAnAmbientIdentity| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#commitsWithoutAnAmbientIdentity| stub gh: recorded `gh issue edit`
+run#commitsWithoutAnAmbientIdentity| stub gh: recorded `gh issue edit`
+run#commitsWithoutAnAmbientIdentity| closed #21 (completed)
+run#commitsWithoutAnAmbientIdentity|   landing #21 7c4694209b1eea9202ee94e014ab1ae5993f267d: unscored — the pipeline runs of this commit could not be read
+run#engineNamesNoProjectFact| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151013')
+run#engineNamesNoProjectFact| HEAD ist jetzt bei 84df3e8 init
+run#engineNamesNoProjectFact| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#commitsWithoutAnAmbientIdentity| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#commitsWithoutAnAmbientIdentity|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#engineNamesNoProjectFact| stub gh: recorded `gh issue edit`
+run#commitsWithoutAnAmbientIdentity| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#commitsWithoutAnAmbientIdentity (23.43 s)
+PASS run#reviewerWriteInvalidatesTheRound (22.05 s)
+run#engineNamesNoProjectFact| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (a15aba3)
+run#engineNamesNoProjectFact| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (89ecb54)
+run#engineNamesNoProjectFact| HEAD ist jetzt bei 89ecb54 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#engineNamesNoProjectFact| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 89ecb54).
+run#engineNamesNoProjectFact| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+PASS run#theRotationNamesTheTurnsItSummarised (4.11 s)
+run#engineNamesNoProjectFact| stub gh: recorded `gh issue edit`
+run#engineNamesNoProjectFact| stub gh: recorded `gh issue edit`
+run#engineNamesNoProjectFact| closed #21 (completed)
+run#engineNamesNoProjectFact|   landing #21 89ecb54396e327a20368e01c1097ba28260900a4: unscored — the pipeline runs of this commit could not be read
+PASS run#reviewReadOnlyOffOnlyForDiagnosis (23.29 s)
+PASS run#aRotatedStreamKeepsEveryTurn (10.11 s)
+run#engineNamesNoProjectFact| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#engineNamesNoProjectFact|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+PASS run#aReviewDiffNamesTheTreeItWasWrittenFrom (23.01 s)
+PASS run#reviewDiffExcludesTheEvidenceArchive (23.22 s)
+PASS run#aChildCheckSkipsTheGatesOwnSuite (0.20 s)
+PASS run#aFocusedCaseIsStillAChildCheck (0.14 s)
+run#engineNamesNoProjectFact| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#aCloseOverARedGateIsWaivedOrBlocked (86.73 s)
+PASS run#engineNamesNoProjectFact (23.27 s)
+PASS run#interruptedRunEndsTheChildItStarted (13.12 s)
+PASS run#childPastItsCheckBoundIsCut (16.12 s)
+PASS run#childPastItsTurnBoundIsCut (19.35 s)
+PASS run#aRotatedStreamStillCountsTheTurnsItDropped (17.78 s)
+PASS run#theRecordedZeroKeepsTheTurnBoundOff (17.75 s)
+PASS run#eachChildIsBoundedByItsOwnRolesTurns (22.18 s)
+PASS run#aRoleWithNoRecordedTurnBoundRunsUnbounded (21.24 s)
+PASS run#childPastItsContextBoundIsCut (23.31 s)
+PASS run#aContextCutWorkerIsContinuedByItsOwnRun (22.35 s)
+run#aSecondChildIsNotEndedByAnEarlierSession| mv: Fehlender Dateioperand
+run#aSecondChildIsNotEndedByAnEarlierSession| „mv --help“ liefert weitere Informationen.
+PASS run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound (22.35 s)
+PASS run#aContinuationEndedOnTheSameCeilingStopsTooWide (23.09 s)
+PASS run#theCheckpointIsTheSplitsOwnReading (22.06 s)
+PASS run#aContinuationRunsToTheStop (23.72 s)
+PASS run#aChainOfZeroContinuationsEndsAtTheCheckpoint (15.03 s)
+PASS run#theContinuationIsToldWhatItsFirstWorkerRead (20.60 s)
+PASS run#aWorkerBelowItsCheckpointIsNotSplit (20.71 s)
+PASS run#aWorkerAtTheCheckpointWithNoWorkRunsOn (16.99 s)
+PASS run#aCutWhosePatchDoesNotApplyIsLeftCut (15.77 s)
+PASS run#anUndeclaredKindStopsTheRun (0.16 s)
+PASS run#aDeclaredKindMissingAFieldStopsTheRun (0.15 s)
+run#aFullRecordRotatesAndSaysSo| run: the record passed 50 bytes and is rotated — the file it replaced is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.5Yggmv/run-events.jsonl.1
+PASS run#aFullRecordRotatesAndSaysSo (0.21 s)
+run#theRotationKeepsTheOlderFile| run: the record passed 50 bytes and is rotated — the file it replaced is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.pybnjZ/run-events.jsonl.1
+PASS run#theRotationKeepsTheOlderFile (0.19 s)
+PASS run#theBoundIsARecordedValue (0.07 s)
+PASS run#anEventNamesAnIssueAndAPhaseNeverAPosition (0.22 s)
+PASS run#aSecondChildIsNotEndedByAnEarlierSession (29.90 s)
+PASS run#theRecordedZeroKeepsTheContextBoundOff (15.83 s)
+PASS run#aFreeTextReasonSurvivesTheRoundTrip (0.18 s)
+PASS run#aFactPrintedOnceIsRecordedOnce (5.36 s)
+PASS run#aCutRunsItsGateOnTheKeptWork (19.95 s)
+PASS run#aConvertedSiteRendersFromItsRecord (5.66 s)
+PASS report#yieldIsCountedFromState (2.14 s)
+report#headerAndTableShape| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151150')
+report#headerAndTableShape| HEAD ist jetzt bei 2207f21 init
+report#headerAndTableShape| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn (7.46 s)
+PASS run#aQuotaHoldPausesTheRunAndResumesIt (21.48 s)
+report#headerAndTableShape| stub gh: recorded `gh issue edit`
+PASS report#aVerdictAloneIsNoEscalation (1.92 s)
+PASS report#misdiagnosedIsCountedApart (1.63 s)
+PASS run#eachRoleIsBoundedByItsOwnContext (85.09 s)
+PASS report#impossibleBudgetNamesAnotherRun (1.91 s)
+report#headerAndTableShape| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (ecb4456)
+report#aKilledRunIsNotALiveRun| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/6/tree/case.etevtD/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (6b486dd9a82276b8 → d6832ab78b2c5288); a field was edited outside this script
+PASS report#aKilledRunIsNotALiveRun (2.19 s)
+report#headerAndTableShape| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (5b04729)
+PASS report#archivedStateIsReported (4.07 s)
+report#headerAndTableShape| HEAD ist jetzt bei 5b04729 review: 2026-01-01-fix-demo round 1 passed (#21)
+report#headerAndTableShape| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 5b04729).
+report#headerAndTableShape| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+PASS report#wallTimeAndReasonInTheTable (2.36 s)
+report#zeroUsagePrintsDashNotZero| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/6/tree/case.3o5nGa/repo/.pi/issue-loop/runs/2026-12-01T15:11:57Z.json
+PASS report#actionsNameDecisionAndBranch (2.08 s)
+report#headerAndTableShape| stub gh: recorded `gh issue edit`
+PASS report#theActionListLeadsWithItsCounts (2.43 s)
+PASS report#zeroUsagePrintsDashNotZero (3.44 s)
+PASS report#escalatedSkipNamesTheLabelWritten (16.63 s)
+report#landedBranchIsNoAction| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/4/tree/case.CsnQ0Q/repo/.pi/issue-loop/runs/2026-12-01T15:12:01Z.json
+report#headerAndTableShape| stub gh: recorded `gh issue edit`
+report#headerAndTableShape| closed #21 (completed)
+report#headerAndTableShape|   landing #21 5b04729c48333a3c310f4bba90b292501c4da5d6: unscored — the pipeline runs of this commit could not be read
+PASS report#landedBranchIsNoAction (1.50 s)
+PASS report#landedBranchesAreNamedAsRemovable (1.28 s)
+PASS report#theFullActionListIsPrintedOnRequest (3.12 s)
+PASS report#anUnmergeableItemNamesItsLanding (2.44 s)
+PASS report#emptyRunSaysNone (1.13 s)
+report#headerAndTableShape| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+report#headerAndTableShape|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+report#headerAndTableShape| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS report#anItemOverTheTokenBoundIsFlagged (2.88 s)
+PASS report#theRouteShareIsPrinted (2.11 s)
+PASS report#anItemWithNoRouteIsOutsideTheCount (2.77 s)
+PASS report#headerAndTableShape (22.68 s)
+PASS report#theRouteShareNamesItsDenominator (1.44 s)
+PASS report#theArchivesClassesAreDerivedNotInvented (2.20 s)
+PASS report#failedReviewEscalationIsNamed (22.77 s)
+report#anItemRecordsItsRepeatReads| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.I0hhb1/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (a5204bead4128984 → 59e159dcc1a7ab7b); a field was edited outside this script
+PASS report#theBoundRateIsNamed (6.84 s)
+report#theRuleRecordsTheSecondReadsItCounted| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/5/tree/case.G3qgMU/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (6a659556d3ebe2be → e1e7feaa5453b244); a field was edited outside this script
+PASS report#theRuleRecordsTheSecondReadsItCounted (3.13 s)
+report#anItemRecordsItsRepeatReads| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.I0hhb1/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (a5204bead4128984 → 003d402a654f327a); a field was edited outside this script
+report#aTruncatedStreamSaysSo| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/6/tree/case.wtYEIB/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (e6ad6a1e3a61f6b2 → 96a1dbab108ed8bd); a field was edited outside this script
+PASS report#theSpendIsSplitByPhaseRoleAndGate (1.76 s)
+report#anItemRecordsItsRepeatReads| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.I0hhb1/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (a5204bead4128984 → e119f999de2c4c68); a field was edited outside this script
+report#aTruncatedStreamSaysSo| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/6/tree/case.wtYEIB/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (e6ad6a1e3a61f6b2 → 96a1dbab108ed8bd); a field was edited outside this script
+PASS report#thePreGateRoundIsChargedToItsOwnRole (1.73 s)
+report#anItemRecordsItsRepeatReads| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.I0hhb1/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (a5204bead4128984 → 30463609e2923cbe); a field was edited outside this script
+report#anItemRecordsItsRepeatReads| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/2/tree/case.I0hhb1/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (a5204bead4128984 → 30463609e2923cbe); a field was edited outside this script
+PASS report#anItemBelowTheCallsPerTurnFloorIsNamed (6.51 s)
+PASS report#aCallThatNamesTheGateIsNotAGateRun (3.66 s)
+PASS report#anItemRecordsItsRepeatReads (7.49 s)
+PASS report#aCheckTheGateWouldRunIsTheGateTime (3.67 s)
+PASS report#aRolesTokensRecordTheModelThatAnswered (1.67 s)
+PASS report#aTruncatedStreamSaysSo (7.13 s)
+PASS report#aStreamWithoutDurationsPrintsDash (3.59 s)
+PASS report#aSessionThatSwitchedModelRecordsBothTallies (1.73 s)
+PASS report#aRoleWhoseTurnNamedNoModelKeepsItsRow (1.75 s)
+PASS report#aStateWithoutAModelKeepsItsRoleTotals (2.46 s)
+PASS report#aTurnNoSessionRecordReachesIsItsOwnBucket (1.76 s)
+PASS report#thePhaseLineNamesTheClockItIsAShareOf (2.41 s)
+PASS report#theRefusedLandingIsReadFromTheRecord (2.09 s)
+PASS report#aRunWhoseRecordIsAbsentSaysSo (1.68 s)
+PASS report#theRecordAndTheStateAgree (2.01 s)
+PASS report#aDifferenceIsNamedBesideTheFigures (1.99 s)
+PASS report#theTrendBlockNamesTheGateShareAndTheOutsideWindow (3.68 s)
+report#aCutRoundIsCountedBesideTheRate| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/5/tree/case.HyK3xb/repo/.pi/issue-loop/runs/2026-12-01T15:12:18Z.json
+report#noRoundOrWallPrintsDashNotZero| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/4/tree/case.74Lp4z/repo/.pi/issue-loop/runs/2026-12-01T15:12:19Z.json
+PASS report#aCutItemIsNamedOnceAndItsKeptWorkWithIt (1.92 s)
+report#trendFiguresFromState| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/6/tree/case.77Lfei/repo/.pi/issue-loop/runs/2026-12-01T15:12:18Z.json
+PASS report#landingsAreTheStoredNumber (2.87 s)
+PASS report#aCutRoundIsCountedBesideTheRate (3.83 s)
+PASS report#noRoundOrWallPrintsDashNotZero (3.72 s)
+PASS report#anActionNamesAnItemPathThatExists (3.45 s)
+PASS report#trendFiguresFromState (5.41 s)
+state#nextHonoursEveryStopCondition| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS report#theSpendIsWorkNotWaiting (1.33 s)
+PASS report#aReshapeHoldIsNamedBesideTheDecisions (1.87 s)
+state#aBlockAtTheRunsBoundIsNoRefusal| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS state#initAndShowRoundTrips (1.88 s)
+state#aBlockAtTheRunsBoundIsNoRefusal| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+state#aBlockAtTheRunsBoundIsNoRefusal| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS report#theRunGroupsItsItemsByEpic (4.09 s)
+PASS state#theStreakIsTheRecordedCount (2.35 s)
+PASS state#floorWithNoHistoryIsTheConfiguredMinimum (1.92 s)
+state#nextHonoursEveryStopCondition| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+state#floorIsDerivedFromTheFinishedItemsWallTimes| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS state#aBlockAtTheRunsBoundIsNoRefusal (3.87 s)
+PASS state#aDeadOwnersLockIsTakenOver (0.80 s)
+state#nextHonoursEveryStopCondition| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+state#floorIsDerivedFromTheFinishedItemsWallTimes| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS state#initAnnouncesARunWithoutAStop (1.43 s)
+state#nextHonoursEveryStopCondition| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS state#initKeepsTheStateItReplaces (2.15 s)
+state#recordsTheBaseBranchNotTheCheckout| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+state#recordsTheBaseBranchNotTheCheckout| HEAD ist jetzt bei 4ebb99d a change landed on main
+state#floorIsDerivedFromTheFinishedItemsWallTimes| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS state#recordsTheBaseBranchNotTheCheckout (1.30 s)
+PASS state#nextHonoursEveryStopCondition (7.78 s)
+PASS run#theQuotaSwitchIsExplicit (59.68 s)
+PASS state#floorIsDerivedFromTheFinishedItemsWallTimes (6.84 s)
+PASS state#baseBranchIsAConfigurationKey (1.31 s)
+PASS state#setBaseRefusesACommitTheBaseBranchDoesNotCarry (1.33 s)
+PASS state#defaultsComeFromLoopConf (1.31 s)
+PASS state#anAdoptedClosureIsRecordedAsOne (1.69 s)
+PASS state#anAdoptionRefusalIsRecordedBesideTheExclusion (2.00 s)
+PASS state#aBlockedItemNamesTheMechanismThatStoppedIt (2.13 s)
+PASS state#agentCommandRefusesAnEmptyValue (0.46 s)
+state#theRecordNamesTheBoundsItsNumbersWereMeasuredAgainst| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/4/tree/case.he2w1i/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (4782e84306cbc230 → a625b64f4dbafd0b); a field was edited outside this script
+PASS state#theRecordNamesTheBoundsItsNumbersWereMeasuredAgainst (3.85 s)
+state#projectKeysAreReadFromLoopConf| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151239')
+state#projectKeysAreReadFromLoopConf| HEAD ist jetzt bei 8eb1eb2 init
+state#projectKeysAreReadFromLoopConf| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+state#projectKeysAreReadFromLoopConf| stub gh: recorded `gh issue edit`
+state#projectKeysAreReadFromLoopConf| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (e3185c1)
+state#projectKeysAreReadFromLoopConf| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (8aee458)
+state#projectKeysAreReadFromLoopConf| HEAD ist jetzt bei 8aee458 review: 2026-01-01-fix-demo round 1 passed (#21)
+state#projectKeysAreReadFromLoopConf| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 8aee458).
+state#projectKeysAreReadFromLoopConf| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+state#projectKeysAreReadFromLoopConf| stub gh: recorded `gh issue edit`
+PASS state#secondRunRefusesWithExit5 (24.50 s)
+PASS state#aRefusedRunLeavesTheLiveStateAlone (24.78 s)
+state#projectKeysAreReadFromLoopConf| stub gh: recorded `gh issue edit`
+state#projectKeysAreReadFromLoopConf| closed #21 (completed)
+state#projectKeysAreReadFromLoopConf|   landing #21 8aee458291a47ad8fa29b1fab7abce9c204b1f75: unscored — the pipeline runs of this commit could not be read
+state#doneRecordsTheCommitItLanded| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/5/tree/case.BjDagT/repo/.pi/issue-loop/runs/2026-12-01T15:12:51Z.json
+PASS state#doneRecordsTheCommitItLanded (1.71 s)
+state#projectKeysAreReadFromLoopConf| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+state#projectKeysAreReadFromLoopConf|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+PASS state#theLandingScoreIsReadOnceAndStored (1.81 s)
+state#projectKeysAreReadFromLoopConf| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS state#projectKeysAreReadFromLoopConf (23.45 s)
+PASS state#agentCommandIsTheOnlyIndirection (23.52 s)
+PASS state#aRolesOwnCommandStartsOnlyThatRolesChild (23.20 s)
+PASS state#aLandingWithNoRunIsUnscored (1.75 s)
+PASS state#theItemFloorIsOnlyBelowWhatOneItemsGateOwes (0.09 s)
+PASS state#theReworkRoundIsARoleOfItsOwn (21.11 s)
+PASS state#inheritedStatePathOutsideTheTreeIsIgnored (0.42 s)
+PASS state#theSpendSurvivesTheLossOfItsDeltaLines (1.27 s)
+PASS state#aCloseOverARedGateRecordsWhyItWasWaived (1.98 s)
+PASS state#aQuotaWindowIsAHoldNotAStop (0.83 s)
+PASS state#aCutRecordsTheFilesItsPatchCarries (1.46 s)
+PASS state#aCloseOverARedGateWithoutAWaiverIsRefused (2.41 s)
+PASS state#noQuotaCommandAsksNothing (0.82 s)
+PASS state#aRolesChildInheritsTheCommandOfTheRoleItBelongsTo (25.44 s)
+PASS state#aQuotaCheckThatCannotBeMadeIsNotARefusal (1.11 s)
+PASS state#aHoldMovesTheDeadlineWithIt (1.27 s)
+PASS prescreen#missingPathIsReportedNotRefused (2.53 s)
+PASS prescreen#ranksBugsFirstAndKeepsFeatures (3.56 s)
+PASS prescreen#doesNotClaimJudgementGates (3.57 s)
+PASS prescreen#oneHarnessImprovementPerFourAppItems (4.30 s)
+prescreen#aRefusedClassStillStopsTheScreen| stub gh: recorded `gh issue edit`
+prescreen#aRefusedClassStillStopsTheScreen| exclude-feature #25
+prescreen#theRefusedVerdictNamesNoClassValue| stub gh: recorded `gh issue edit`
+prescreen#theRefusedVerdictNamesNoClassValue| exclude-feature #24
+PASS prescreen#aRefusedClassStillStopsTheScreen (4.87 s)
+PASS prescreen#theRefusedVerdictNamesNoClassValue (4.79 s)
+PASS prescreen#refusesReservedLabelInSelection (2.38 s)
+PASS prescreen#aBlockedCandidateWaitsForItsPredecessor (2.96 s)
+PASS prescreen#withoutTheOptInIsNeverQueued (4.26 s)
+PASS prescreen#deviceItemIsAVerdictNotWork (2.44 s)
+prescreen#anEmptyBlockedVerdictBlocksNothing| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/1/tree/case.bIPJOK/repo/.pi/issue-loop/runs/2026-12-01T15:13:04Z.json
+PASS prescreen#settledItemIsDropped (3.83 s)
+PASS prescreen#theRunHoldsWhatItsBlockedItemShares (3.51 s)
+prescreen#landedBranchIsNotADecision| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/0/tree/case.ExdFa1/repo/.pi/issue-loop/runs/2026-12-01T15:13:07Z.json
+PASS prescreen#readsTheVerdictsFromTheProfile (2.44 s)
+PASS prescreen#anEmptyBlockedVerdictBlocksNothing (5.60 s)
+PASS prescreen#aFinishedAttemptBranchIsADecision (4.01 s)
+PASS prescreen#aBlockedAttemptBranchIsWork (3.98 s)
+PASS prescreen#landedBranchIsNotADecision (3.86 s)
+PASS prescreen#itemAwaitingADecisionIsNotQueued (3.56 s)
+PASS prescreen#harnessItemsLeadTheQueue (4.00 s)
+PASS prescreen#theQueueIsWrittenInRankOrder (4.08 s)
+PASS prescreen#aPinnedItemLeadsTheQueue (3.96 s)
+PASS prescreen#aHoldForReshapingNamesItsShapingLabel (6.01 s)
+PASS prescreen#aProfileWithNoPinPinsNothing (7.00 s)
+PASS prescreen#anUndeclaredRoleStopsTheScreen (0.43 s)
+PASS prescreen#aRenamedLeadingCategoryLeads (3.89 s)
+PASS prescreen#priorityCategoriesAreReadFromTheProfile (3.95 s)
+PASS prescreen#anUndeclaredLeadingIntervalStopsTheScreen (0.49 s)
+PASS prescreen#aHoldWithNoDecisionIsNotADecision (10.50 s)
+PASS state#anItemsClassSelectsTheWorkerCommand (29.66 s)
+PASS prescreen#priorityDoesNotBypassTheGate (3.95 s)
+PASS prescreen#aContainerTypeIsNotWork (4.83 s)
+PASS prescreen#oneUnreadableCandidateDoesNotStopTheScreen (2.57 s)
+PASS prescreen#escalatedItemKeepsItsBranchAsEvidence (3.34 s)
+PASS prescreen#anUnansweredTrackerIsNotAnEmptyQueue (2.48 s)
+PASS prescreen#aTierAItemPassesUnchanged (2.58 s)
+PASS prescreen#aFixInTheSubmoduleIsAPersonsPatch (3.35 s)
+PASS prescreen#aQuotedSubmodulePathIsEvidenceNotAClaim (3.35 s)
+prescreen#anAnsweredBranchIsWorkNotADecision| set-aside: branch fix/issue-21-a-refused-attempt renamed to loop/leftover/issue-21-a-refused-attempt-20261201T151325Z, its commits are kept
+PASS prescreen#anAnswerToAnotherAttemptDoesNotReworkTheBranch (3.98 s)
+PASS prescreen#anAnsweredBranchIsWorkNotADecision (4.21 s)
+PASS prescreen#refusalLeavesATraceInTheTracker (7.80 s)
+PASS prescreen#aChangeThatIsNoLongerReadyIsRefused (4.76 s)
+PASS prescreen#aReworkCutBranchIsWork (4.61 s)
+PASS prescreen#anIssueTwoOpenChangesNameIsRefused (5.11 s)
+PASS prescreen#aClosedItemIsNotSelected (4.93 s)
+worktree#seedsAllFourInputs| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#seedsAllFourInputs| HEAD ist jetzt bei efef099 init
+PASS worktree#seedsAllFourInputs (0.57 s)
+PASS worktree#checksOutTheSubmoduleTheLoopConfigNames (0.80 s)
+worktree#oneBranchPerItemOffTheBase| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#oneBranchPerItemOffTheBase| HEAD ist jetzt bei 8664433 init
+PASS worktree#placesAPinOnlyTheRootCheckoutHolds (1.09 s)
+worktree#refusesWhenMainAdvanced| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#refusesWhenMainAdvanced| HEAD ist jetzt bei 8664433 init
+PASS worktree#checksOutTheNewPinWhenItReusesTheWorktree (1.53 s)
+worktree#refusesWhenMainAdvanced| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#oneBranchPerItemOffTheBase| Zu neuem Branch 'fix/issue-22-other' gewechselt
+PASS worktree#oneBranchPerItemOffTheBase (1.74 s)
+PASS worktree#refusesWhenMainAdvanced (1.57 s)
+PASS prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot (3.66 s)
+PASS prescreen#theScreenRecordsTheItemsEpic (4.95 s)
+PASS prescreen#aContainerCutAtABoundTakesNoFurtherSlot (7.93 s)
+worktree#reusesABranchThatCarriesNoWorkOfItsOwn| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#reusesABranchThatCarriesNoWorkOfItsOwn| HEAD ist jetzt bei fe98bda init
+worktree#keepsByDefaultAndRemovesOnRequest| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151336')
+worktree#keepsByDefaultAndRemovesOnRequest| HEAD ist jetzt bei 6f4b987 init
+worktree#reusesABranchThatCarriesNoWorkOfItsOwn| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#keepsByDefaultAndRemovesOnRequest| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+worktree#reusesABranchThatCarriesNoWorkOfItsOwn| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/0/tree/case.3kXkEg/repo/.pi/issue-loop/runs/2026-12-01T15:13:35Z.json
+worktree#noPushWithoutTheFlag| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151337')
+worktree#noPushWithoutTheFlag| HEAD ist jetzt bei f8fedce init
+PASS worktree#reusesABranchThatCarriesNoWorkOfItsOwn (1.81 s)
+worktree#noPushWithoutTheFlag| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+worktree#reusesABranchWhoseWorkAlreadyLanded| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#reusesABranchWhoseWorkAlreadyLanded| HEAD ist jetzt bei e715cd7 init
+worktree#reusesABranchWhoseWorkAlreadyLanded| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/0/tree/case.6ibuXr/repo/.pi/issue-loop/runs/2026-12-01T15:13:37Z.json
+worktree#keepsByDefaultAndRemovesOnRequest| stub gh: recorded `gh issue edit`
+PASS worktree#reusesABranchWhoseWorkAlreadyLanded (1.45 s)
+worktree#noPushWithoutTheFlag| stub gh: recorded `gh issue edit`
+worktree#refusesABranchCarryingAPreviousAttempt| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#refusesABranchCarryingAPreviousAttempt| HEAD ist jetzt bei d3f22ef init
+worktree#refusesABranchCarryingAPreviousAttempt| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+PASS worktree#refusesABranchCarryingAPreviousAttempt (1.72 s)
+worktree#setsAsideABlockedAttemptAndStartsFresh| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#setsAsideABlockedAttemptAndStartsFresh| HEAD ist jetzt bei 5ab5b92 init
+worktree#setsAsideABlockedAttemptAndStartsFresh| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#keepsByDefaultAndRemovesOnRequest| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (8372448)
+PASS worktree#setsAsideABlockedAttemptAndStartsFresh (1.94 s)
+worktree#noPushWithoutTheFlag| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (e2da9ed)
+worktree#keepsByDefaultAndRemovesOnRequest| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (fad5400)
+PASS worktree#doesNotAdoptAChangeCreditedToAnotherIssue (0.92 s)
+worktree#keepsByDefaultAndRemovesOnRequest| HEAD ist jetzt bei fad5400 review: 2026-01-01-fix-demo round 1 passed (#21)
+worktree#keepsByDefaultAndRemovesOnRequest| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war fad5400).
+worktree#keepsByDefaultAndRemovesOnRequest| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+worktree#noPushWithoutTheFlag| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (e7d9f6b)
+PASS worktree#refusesABranchWhoseReviewFailed (0.98 s)
+worktree#noPushWithoutTheFlag| HEAD ist jetzt bei e7d9f6b review: 2026-01-01-fix-demo round 1 passed (#21)
+worktree#noPushWithoutTheFlag| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war e7d9f6b).
+worktree#noPushWithoutTheFlag| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+worktree#keepsByDefaultAndRemovesOnRequest| stub gh: recorded `gh issue edit`
+PASS worktree#refusesABranchWhoseReviewRoundNeverAnswered (1.44 s)
+worktree#noPushWithoutTheFlag| stub gh: recorded `gh issue edit`
+PASS worktree#aRepairedRefusalDoesNotKeepALandedBranch (0.81 s)
+worktree#keepsByDefaultAndRemovesOnRequest| stub gh: recorded `gh issue edit`
+worktree#keepsByDefaultAndRemovesOnRequest| closed #21 (completed)
+worktree#refusesToMergeOverADirtyProjectTree| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#refusesToMergeOverADirtyProjectTree| HEAD ist jetzt bei d19d2ce init
+worktree#keepsByDefaultAndRemovesOnRequest|   landing #21 fad54008abfcb9a04f13ae766515ffb631e4a400: unscored — the pipeline runs of this commit could not be read
+worktree#noPushWithoutTheFlag| stub gh: recorded `gh issue edit`
+worktree#noPushWithoutTheFlag| closed #21 (completed)
+worktree#refusesToMergeOverADirtyProjectTree| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#noPushWithoutTheFlag|   landing #21 e7d9f6b868e88e01b0f59c6240b9a474268eb077: unscored — the pipeline runs of this commit could not be read
+PASS worktree#refusesToMergeOverADirtyProjectTree (2.39 s)
+worktree#keepsByDefaultAndRemovesOnRequest| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+worktree#keepsByDefaultAndRemovesOnRequest|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+worktree#theLandingDecidesByTheReadingItIsHanded| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#theLandingDecidesByTheReadingItIsHanded| HEAD ist jetzt bei ec055c9 init
+worktree#theLandingDecidesByTheReadingItIsHanded| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#noPushWithoutTheFlag| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+worktree#noPushWithoutTheFlag|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+worktree#keepsByDefaultAndRemovesOnRequest| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS worktree#theLandingDecidesByTheReadingItIsHanded (2.20 s)
+PASS worktree#keepsSourcesNotBuildOutput (23.08 s)
+worktree#noPushWithoutTheFlag| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom| HEAD ist jetzt bei 450ba1f init
+worktree#theRefusalNamesThePathsTheRecordCarries| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#theRefusalNamesThePathsTheRecordCarries| HEAD ist jetzt bei 450ba1f init
+PASS worktree#noPushWithoutTheFlag (22.98 s)
+PASS worktree#pushSkipsABranchItAlreadyMerged (23.08 s)
+worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#theRefusalNamesThePathsTheRecordCarries| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#refusesToMergeIntoATreeOffTheBaseBranch| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#refusesToMergeIntoATreeOffTheBaseBranch| HEAD ist jetzt bei 1644b5d init
+PASS worktree#theRefusalNamesThePathsTheRecordCarries (1.72 s)
+worktree#theNamedChangeIsCopiedIntoTheItem| change add-prepared-change copied into the worktree for #31 (4 file(s), 32768 B) — source openspec/changes/add-prepared-change
+PASS worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom (1.96 s)
+worktree#refusesToMergeIntoATreeOffTheBaseBranch| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#theNamedChangeIsCopiedIntoTheItem| Zu neuem Branch 'fix/issue-31-a-prepared-change' gewechselt
+PASS worktree#theNamedChangeIsCopiedIntoTheItem (1.62 s)
+PASS worktree#aMissingChangeRefusesTheItem (1.06 s)
+PASS worktree#refusesToMergeIntoATreeOffTheBaseBranch (2.31 s)
+PASS worktree#aSetAsideBranchWhosePatchesLandedIsRemoved (1.26 s)
+PASS worktree#aSetAsideBranchThatCarriesWorkIsNamedNotRemoved (0.84 s)
+worktree#anIdeBuildDirectoryDoesNotBlockTheMerge| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#anIdeBuildDirectoryDoesNotBlockTheMerge| HEAD ist jetzt bei 9298b15 init
+worktree#aTrackedEditStillBlocksTheMerge| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#aTrackedEditStillBlocksTheMerge| HEAD ist jetzt bei 7acada7 chore: a tracked file the ignore list would match
+worktree#anIdeBuildDirectoryDoesNotBlockTheMerge| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+PASS worktree#aSingleCasesLogIsNotTheChangesGate (1.39 s)
+worktree#aTrackedEditStillBlocksTheMerge| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+PASS worktree#aShellSuiteLogIsAVerificationRecord (1.83 s)
+PASS worktree#anIdeBuildDirectoryDoesNotBlockTheMerge (1.74 s)
+worktree#theGatesTallyTravelsWithTheChangeItMeasured| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#theGatesTallyTravelsWithTheChangeItMeasured| HEAD ist jetzt bei bf922ac init
+worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable| HEAD ist jetzt bei bf922ac init
+PASS worktree#aTrackedEditStillBlocksTheMerge (1.75 s)
+worktree#theGatesTallyTravelsWithTheChangeItMeasured| Zu neuem Branch 'fix/issue-21-the-gate-tally-travels' gewechselt
+worktree#setsAsideAReworkCutBranchAndStartsFresh| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#setsAsideAReworkCutBranchAndStartsFresh| HEAD ist jetzt bei bf922ac init
+worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable| Zu neuem Branch 'fix/issue-31-a-blocked-item' gewechselt
+PASS evidence#scansWhatTheProfileNames (0.35 s)
+evidence#aCutAtTheCapKeepsEveryWholeLine| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/5/tree/case.NBlDfn/repo/findings-cut.sh: Zeile 6: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/loop-case-index.sh: Datei oder Verzeichnis nicht gefunden
+evidence#aCutAtTheCapKeepsEveryWholeLine| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.kH3uFH/cases/5/tree/case.NBlDfn/repo/findings-cut.sh: Zeile 6: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/loop-case-index.sh: Datei oder Verzeichnis nicht gefunden
+PASS worktree#aRejectedPushIsRecordedOnTheItem (26.24 s)
+worktree#setsAsideAReworkCutBranchAndStartsFresh| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+PASS evidence#aCutAtTheCapKeepsEveryWholeLine (0.25 s)
+worktree#keepsByDefaultAndRemovesOnRequest| Zu neuem Branch 'loop-20261201-151358' gewechselt
+worktree#keepsByDefaultAndRemovesOnRequest| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+worktree#theGatesTallyTravelsWithTheChangeItMeasured| Zu neuem Branch 'fix/issue-22-the-gate-that-did-not-pass' gewechselt
+PASS check#aRouteSectionResolvesAgainstItsDocument (0.77 s)
+PASS worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable (2.27 s)
+PASS worktree#setsAsideAReworkCutBranchAndStartsFresh (1.98 s)
+worktree#theGatesTallyTravelsWithTheChangeItMeasured| Zu neuem Branch 'fix/issue-23-a-change-that-answers-for-its-own-gate' gewechselt
+PASS labels#neverWritesReservedLabel (0.65 s)
+PASS worktree#theGatesTallyTravelsWithTheChangeItMeasured (3.51 s)
+worktree#keepsByDefaultAndRemovesOnRequest| stub gh: recorded `gh issue edit`
+PASS labels#holdCarriesItsReason (2.48 s)
+PASS labels#closeRemovesTheDecisionLabel (4.47 s)
+worktree#keepsByDefaultAndRemovesOnRequest| stub gh: recorded `gh issue edit`
+worktree#keepsByDefaultAndRemovesOnRequest| unpick #21
+PASS labels#closeRemovesTheShapingLabel (3.83 s)
+worktree#keepsByDefaultAndRemovesOnRequest| stub gh: recorded `gh issue edit`
+worktree#keepsByDefaultAndRemovesOnRequest| commented on #21 (left open)
+worktree#keepsByDefaultAndRemovesOnRequest| escalate #21
+labels#writesOnlyBetweenChildren| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151407')
+labels#writesOnlyBetweenChildren| HEAD ist jetzt bei 028aa9c init
+labels#writesOnlyBetweenChildren| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS labels#closeNamesTheSettledTransition (3.84 s)
+worktree#keepsByDefaultAndRemovesOnRequest| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+worktree#keepsByDefaultAndRemovesOnRequest|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+labels#writesOnlyBetweenChildren| stub gh: recorded `gh issue edit`
+PASS labels#closeRefusesACommitTheBaseDoesNotCarry (4.62 s)
+worktree#keepsByDefaultAndRemovesOnRequest| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS worktree#keepsByDefaultAndRemovesOnRequest (42.91 s)
+PASS labels#trapRemovesInProgressOnSignal (13.26 s)
+labels#writesOnlyBetweenChildren| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (088fe70)
+labels#writesOnlyBetweenChildren| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (7230763)
+labels#writesOnlyBetweenChildren| HEAD ist jetzt bei 7230763 review: 2026-01-01-fix-demo round 1 passed (#21)
+labels#writesOnlyBetweenChildren| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 7230763).
+labels#writesOnlyBetweenChildren| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+PASS worktree#publishesTheBaseItLandedOn (46.63 s)
+labels#writesOnlyBetweenChildren| stub gh: recorded `gh issue edit`
+prompt#aTierAItemSaysSo| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151417')
+prompt#aTierAItemSaysSo| HEAD ist jetzt bei 6ec0b05 init
+prompt#aTierAItemSaysSo| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS labels#verdictToLabelMatrix (20.07 s)
+prompt#workerNamesEveryPhaseAndSkill| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151419')
+prompt#workerNamesEveryPhaseAndSkill| HEAD ist jetzt bei 4837e24 init
+labels#writesOnlyBetweenChildren| stub gh: recorded `gh issue edit`
+labels#writesOnlyBetweenChildren| closed #21 (completed)
+prompt#workerNamesEveryPhaseAndSkill| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+labels#writesOnlyBetweenChildren|   landing #21 7230763ad889fdda5a2423b985087df8d6061884: unscored — the pipeline runs of this commit could not be read
+prompt#workerCarriesTheFeaturePath| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151420')
+prompt#workerCarriesTheFeaturePath| HEAD ist jetzt bei 35f6899 init
+prompt#aTierAItemSaysSo| stub gh: recorded `gh issue edit`
+prompt#workerCarriesTheFeaturePath| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#workerNamesEveryPhaseAndSkill| stub gh: recorded `gh issue edit`
+labels#writesOnlyBetweenChildren| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+labels#writesOnlyBetweenChildren|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#workerCarriesTheFeaturePath| stub gh: recorded `gh issue edit`
+labels#writesOnlyBetweenChildren| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+prompt#aTierAItemSaysSo| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (d62cbe3)
+PASS labels#writesOnlyBetweenChildren (23.71 s)
+prompt#workerNamesTheDecisionField| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151424')
+prompt#workerNamesTheDecisionField| HEAD ist jetzt bei f1da242 init
+prompt#workerNamesEveryPhaseAndSkill| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (d211bfa)
+prompt#workerNamesTheDecisionField| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#aTierAItemSaysSo| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (a232a5b)
+prompt#workerCarriesTheFeaturePath| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (7a4a720)
+prompt#workerGradesItsOwnDiffBeforeItReports| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151425')
+prompt#workerGradesItsOwnDiffBeforeItReports| HEAD ist jetzt bei 08132b0 init
+prompt#aTierAItemSaysSo| HEAD ist jetzt bei a232a5b review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#aTierAItemSaysSo| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war a232a5b).
+prompt#aTierAItemSaysSo| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#workerNamesEveryPhaseAndSkill| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (177f52e)
+prompt#workerGradesItsOwnDiffBeforeItReports| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#workerNamesTheDecisionField| stub gh: recorded `gh issue edit`
+prompt#workerNamesEveryPhaseAndSkill| HEAD ist jetzt bei 177f52e review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#workerNamesEveryPhaseAndSkill| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 177f52e).
+prompt#workerNamesEveryPhaseAndSkill| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#workerCarriesTheFeaturePath| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (b44ecc2)
+prompt#aTierAItemSaysSo| stub gh: recorded `gh issue edit`
+prompt#workerCarriesTheFeaturePath| HEAD ist jetzt bei b44ecc2 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#workerCarriesTheFeaturePath| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war b44ecc2).
+prompt#workerCarriesTheFeaturePath| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#workerGradesItsOwnDiffBeforeItReports| stub gh: recorded `gh issue edit`
+prompt#workerNamesEveryPhaseAndSkill| stub gh: recorded `gh issue edit`
+prompt#aTierAItemSaysSo| stub gh: recorded `gh issue edit`
+prompt#aTierAItemSaysSo| closed #21 (completed)
+prompt#workerCarriesTheFeaturePath| stub gh: recorded `gh issue edit`
+prompt#aTierAItemSaysSo|   landing #21 a232a5bfea350f37b4bbc4f4c319a050213e32ee: unscored — the pipeline runs of this commit could not be read
+prompt#workerNamesTheDecisionField| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (9f6e216)
+prompt#workerNamesEveryPhaseAndSkill| stub gh: recorded `gh issue edit`
+prompt#workerNamesEveryPhaseAndSkill| closed #21 (completed)
+prompt#workerTreatsARecordedDecisionAsSettled| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151431')
+prompt#workerTreatsARecordedDecisionAsSettled| HEAD ist jetzt bei 76225a1 init
+prompt#workerNamesEveryPhaseAndSkill|   landing #21 177f52e864d214532d0b456209b0467ae6d684c2: unscored — the pipeline runs of this commit could not be read
+prompt#workerCarriesTheFeaturePath| stub gh: recorded `gh issue edit`
+prompt#workerCarriesTheFeaturePath| closed #21 (completed)
+prompt#workerTreatsARecordedDecisionAsSettled| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#workerGradesItsOwnDiffBeforeItReports| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (ec51bcf)
+prompt#workerNamesTheDecisionField| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (e9f2d41)
+prompt#aTierAItemSaysSo| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#aTierAItemSaysSo|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#workerCarriesTheFeaturePath|   landing #21 b44ecc2f8d6f9f07cdf8e3966ef82eccc2efcdcd: unscored — the pipeline runs of this commit could not be read
+prompt#workerNamesTheDecisionField| HEAD ist jetzt bei e9f2d41 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#workerNamesTheDecisionField| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war e9f2d41).
+prompt#workerNamesTheDecisionField| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#workerGradesItsOwnDiffBeforeItReports| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (1b313d3)
+prompt#workerNamesEveryPhaseAndSkill| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#workerNamesEveryPhaseAndSkill|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#workerTreatsARecordedDecisionAsSettled| stub gh: recorded `gh issue edit`
+prompt#aTierAItemSaysSo| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS prompt#thePackageCarriesTheChange (24.24 s)
+prompt#workerGradesItsOwnDiffBeforeItReports| HEAD ist jetzt bei 1b313d3 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#workerGradesItsOwnDiffBeforeItReports| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 1b313d3).
+prompt#workerGradesItsOwnDiffBeforeItReports| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+PASS prompt#aTierAItemSaysSo (23.28 s)
+prompt#workerCarriesTheFeaturePath| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#workerCarriesTheFeaturePath|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#workerNamesTheDecisionField| stub gh: recorded `gh issue edit`
+prompt#workerNamesEveryPhaseAndSkill| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS prompt#workerNamesEveryPhaseAndSkill (23.68 s)
+prompt#workerCarriesTheFeaturePath| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+prompt#workerGradesItsOwnDiffBeforeItReports| stub gh: recorded `gh issue edit`
+prompt#workerNamesTheDecisionField| stub gh: recorded `gh issue edit`
+prompt#workerNamesTheDecisionField| closed #21 (completed)
+PASS prompt#workerCarriesTheFeaturePath (23.25 s)
+PASS prompt#iterationProtocolHandsTheReviewerTheSameSkeleton (0.09 s)
+prompt#workerNamesTheDecisionField|   landing #21 e9f2d412cdc0f2ac4d7ba76e8a033da7e6461af3: unscored — the pipeline runs of this commit could not be read
+prompt#workerTreatsARecordedDecisionAsSettled| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (0e1b6b6)
+prompt#workerGradesItsOwnDiffBeforeItReports| stub gh: recorded `gh issue edit`
+prompt#workerGradesItsOwnDiffBeforeItReports| closed #21 (completed)
+prompt#workerGradesItsOwnDiffBeforeItReports|   landing #21 1b313d300da5ee211c71fc31af8c9caba69363ed: unscored — the pipeline runs of this commit could not be read
+prompt#workerTreatsARecordedDecisionAsSettled| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (7ea6b99)
+prompt#workerNamesTheDecisionField| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#workerNamesTheDecisionField|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#workerTreatsARecordedDecisionAsSettled| HEAD ist jetzt bei 7ea6b99 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#workerTreatsARecordedDecisionAsSettled| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 7ea6b99).
+prompt#workerTreatsARecordedDecisionAsSettled| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#workerGradesItsOwnDiffBeforeItReports| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#workerGradesItsOwnDiffBeforeItReports|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#workerNamesTheDecisionField| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+prompt#reviewerCarriesTheEightItems| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151440')
+prompt#reviewerCarriesTheEightItems| HEAD ist jetzt bei b66dbf4 init
+prompt#reviewerCarriesTheEightItems| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS prompt#workerNamesTheDecisionField (23.51 s)
+PASS prompt#iterationProtocolNamesTheChangeSurface (0.08 s)
+prompt#reviewerIsBoundedToReading| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151441')
+prompt#reviewerIsBoundedToReading| HEAD ist jetzt bei 9c34642 init
+prompt#workerTreatsARecordedDecisionAsSettled| stub gh: recorded `gh issue edit`
+prompt#workerGradesItsOwnDiffBeforeItReports| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+prompt#reviewerIsBoundedToReading| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS prompt#workerGradesItsOwnDiffBeforeItReports (23.35 s)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151442')
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| HEAD ist jetzt bei 573fbf6 init
+prompt#reviewerCarriesTheEightItems| stub gh: recorded `gh issue edit`
+prompt#workerTreatsARecordedDecisionAsSettled| stub gh: recorded `gh issue edit`
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#workerTreatsARecordedDecisionAsSettled| closed #21 (completed)
+prompt#reviewerIsBoundedToReading| stub gh: recorded `gh issue edit`
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151443')
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| HEAD ist jetzt bei 0a83e2c init
+prompt#workerTreatsARecordedDecisionAsSettled|   landing #21 7ea6b9948a0ab5f8c218c7731a9d9a8539da249b: unscored — the pipeline runs of this commit could not be read
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| stub gh: recorded `gh issue edit`
+prompt#workerTreatsARecordedDecisionAsSettled| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#workerTreatsARecordedDecisionAsSettled|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| stub gh: recorded `gh issue edit`
+prompt#reviewerCarriesTheEightItems| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (b1425b0)
+prompt#reviewerIsBoundedToReading| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (55c967d)
+prompt#workerTreatsARecordedDecisionAsSettled| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+prompt#reviewerCarriesTheEightItems| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (c9b6086)
+PASS prompt#workerTreatsARecordedDecisionAsSettled (23.70 s)
+prompt#reviewerIsBoundedToReading| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (ed0cfee)
+prompt#packageIsAFileAndNotInlined| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151448')
+prompt#packageIsAFileAndNotInlined| HEAD ist jetzt bei eb58c3c init
+PASS prompt#thePhasePromptsCarryTheirOwnRoute (0.48 s)
+prompt#reviewerCarriesTheEightItems| HEAD ist jetzt bei c9b6086 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#reviewerCarriesTheEightItems| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war c9b6086).
+prompt#reviewerCarriesTheEightItems| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (5a729d0)
+prompt#packageIsAFileAndNotInlined| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#reviewerIsBoundedToReading| HEAD ist jetzt bei ed0cfee review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#reviewerIsBoundedToReading| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war ed0cfee).
+prompt#reviewerIsBoundedToReading| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (6c286a9)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (6f07747)
+prompt#reviewerCarriesTheEightItems| stub gh: recorded `gh issue edit`
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (a6864c9)
+prompt#packageIsAFileAndNotInlined| stub gh: recorded `gh issue edit`
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| HEAD ist jetzt bei 6f07747 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 6f07747).
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#reviewerIsBoundedToReading| stub gh: recorded `gh issue edit`
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| HEAD ist jetzt bei a6864c9 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war a6864c9).
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#reviewerCarriesTheEightItems| stub gh: recorded `gh issue edit`
+prompt#reviewerCarriesTheEightItems| closed #21 (completed)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| stub gh: recorded `gh issue edit`
+prompt#reviewerIsBoundedToReading| stub gh: recorded `gh issue edit`
+prompt#reviewerCarriesTheEightItems|   landing #21 c9b608667c8a2856713aa0ef579e338059216fb0: unscored — the pipeline runs of this commit could not be read
+prompt#reviewerIsBoundedToReading| closed #21 (completed)
+prompt#reviewerIsBoundedToReading|   landing #21 ed0cfee688d3cc96fbba8e1c2ec28aa0bdc22743: unscored — the pipeline runs of this commit could not be read
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| stub gh: recorded `gh issue edit`
+prompt#packageIsAFileAndNotInlined| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (d68c369)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| stub gh: recorded `gh issue edit`
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| closed #21 (completed)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed|   landing #21 6f077474267417be4cde9aaa80bf19f6cfe2a83b: unscored — the pipeline runs of this commit could not be read
+prompt#reviewerCarriesTheEightItems| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#reviewerCarriesTheEightItems|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| stub gh: recorded `gh issue edit`
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| closed #21 (completed)
+prompt#reviewerIsBoundedToReading| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#reviewerIsBoundedToReading|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#packageIsAFileAndNotInlined| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (00149b1)
+prompt#workerNamesTheChangeSurfaceBeforeThePlan|   landing #21 a6864c94ec8bbb9bff55c6cf51e849b81b371964: unscored — the pipeline runs of this commit could not be read
+prompt#thePhasePromptNamesWhatItsShellRefuses| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151455')
+prompt#thePhasePromptNamesWhatItsShellRefuses| HEAD ist jetzt bei 83e5d20 init
+prompt#thePhasePromptNamesWhatItsShellRefuses| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#reviewerCarriesTheEightItems| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+prompt#packageIsAFileAndNotInlined| HEAD ist jetzt bei 00149b1 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#packageIsAFileAndNotInlined| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 00149b1).
+prompt#packageIsAFileAndNotInlined| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#reviewerIsBoundedToReading| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+PASS prompt#reviewerCarriesTheEightItems (23.35 s)
+PASS prompt#theGatePromptNamesTheWallAndTheWayThrough (0.10 s)
+PASS prompt#reviewerIsBoundedToReading (23.16 s)
+PASS prompt#theGateChildClassifiesItsOwnDelta (0.12 s)
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#workerNamesTheChangeSurfaceBeforeThePlan|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+PASS prompt#theClassificationArmIsBoundedToTheDelta (0.10 s)
+PASS prompt#aValueArrivesAsTheTextItWasHanded (0.18 s)
+prompt#thePhasePromptNamesWhatItsShellRefuses| stub gh: recorded `gh issue edit`
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+prompt#packageIsAFileAndNotInlined| stub gh: recorded `gh issue edit`
+prompt#workerNamesTheChangeSurfaceBeforeThePlan| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS prompt#workerNamesTheChangeSurfaceBeforeThePlan (23.11 s)
+prompt#packageIsAFileAndNotInlined| stub gh: recorded `gh issue edit`
+prompt#packageIsAFileAndNotInlined| closed #21 (completed)
+prompt#packageIsAFileAndNotInlined|   landing #21 00149b1d0e583b038d7ef6b7884293ebac56ab10: unscored — the pipeline runs of this commit could not be read
+prompt#thePhasePromptNamesWhatItsShellRefuses| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (d7ae91f)
+prompt#thePhasePromptNamesWhatItsShellRefuses| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (475a257)
+prompt#packageIsAFileAndNotInlined| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#packageIsAFileAndNotInlined|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#thePhasePromptNamesWhatItsShellRefuses| HEAD ist jetzt bei 475a257 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#thePhasePromptNamesWhatItsShellRefuses| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 475a257).
+prompt#thePhasePromptNamesWhatItsShellRefuses| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#packageIsAFileAndNotInlined| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+prompt#workerIsHandedTheMeasureBlock| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151504')
+prompt#workerIsHandedTheMeasureBlock| HEAD ist jetzt bei 3218480 init
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151504')
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| HEAD ist jetzt bei 3218480 init
+PASS prompt#packageIsAFileAndNotInlined (23.64 s)
+prompt#workerIsHandedTheMeasureBlock| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#thePhasePromptNamesWhatItsShellRefuses| stub gh: recorded `gh issue edit`
+PASS gate#theDeltaSelectsTheSuitesItTouches (0.50 s)
+PASS prompt#inlineInjectionCannotReachTheInstructionPosition (23.55 s)
+PASS gate#theMapCoversEveryPipelineStep (0.13 s)
+PASS gate#aPipelineCheckIsOwedByItsPaths (0.26 s)
+PASS gate#anEnginePathOwesTheRecordCheck (0.25 s)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151506')
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| HEAD ist jetzt bei 89d1c4b init
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151506')
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| HEAD ist jetzt bei 7e13346 init
+prompt#workerIsHandedTheMeasureBlock| stub gh: recorded `gh issue edit`
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| stub gh: recorded `gh issue edit`
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#thePhasePromptNamesWhatItsShellRefuses| stub gh: recorded `gh issue edit`
+prompt#thePhasePromptNamesWhatItsShellRefuses| closed #21 (completed)
+PASS gate#aPathACheckReadsOwesThatStepsCommandSet (1.21 s)
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+prompt#thePhasePromptNamesWhatItsShellRefuses|   landing #21 475a257f2879c5ac72a7f009ccb130f9a4adca4f: unscored — the pipeline runs of this commit could not be read
+PASS gate#aStepEndsWithItsCommandNotWithItsWatchers (0.48 s)
+PASS gate#aStepCannotReadTheCallersStdin (0.48 s)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| stub gh: recorded `gh issue edit`
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| stub gh: recorded `gh issue edit`
+prompt#thePhasePromptNamesWhatItsShellRefuses| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#thePhasePromptNamesWhatItsShellRefuses|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+PASS gate#theSuitesOutputReachesTheConsoleWhileItRuns (3.46 s)
+PASS gate#aStepIsBoundedAndTheOverrunNamesIt (1.63 s)
+prompt#workerIsHandedTheMeasureBlock| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (ffa67bb)
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (0eeb422)
+prompt#thePhasePromptNamesWhatItsShellRefuses| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS gate#aFailingSuiteIsReadFromTheSameStream (0.52 s)
+PASS gate#aFailingSuiteWithNoSummaryInventsNoTest (0.63 s)
+prompt#workerIsHandedTheMeasureBlock| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (0b6864e)
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (49d3818)
+PASS gate#aCompiledStepsTallyIsNotHidden (0.50 s)
+PASS gate#aTestFailureIsAFailureNotAnError (0.57 s)
+PASS prompt#thePhasePromptNamesWhatItsShellRefuses (23.02 s)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (e184d10)
+prompt#workerIsHandedTheMeasureBlock| HEAD ist jetzt bei 0b6864e review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#workerIsHandedTheMeasureBlock| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 0b6864e).
+prompt#workerIsHandedTheMeasureBlock| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+PASS gate#aLoneAssertionErrorIsNotACase (0.50 s)
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| HEAD ist jetzt bei 49d3818 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 49d3818).
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+PASS gate#aRedGateWritesTheLogItIsAttributedFrom (0.58 s)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (1b87e88)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| HEAD ist jetzt bei 1b87e88 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 1b87e88).
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| stub gh: recorded `gh issue edit`
+prompt#workerIsHandedTheMeasureBlock| stub gh: recorded `gh issue edit`
+PASS gate#aFailingSuitesTallyIsUnchangedByItsNeighbours (1.46 s)
+PASS gate#theSummaryNamesWhatEachSuiteCost (2.51 s)
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (ad636c1)
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| stub gh: recorded `gh issue edit`
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| closed #21 (completed)
+prompt#workerIsHandedTheMeasureBlock| stub gh: recorded `gh issue edit`
+prompt#workerIsHandedTheMeasureBlock| closed #21 (completed)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| stub gh: recorded `gh issue edit`
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (314df09)
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite|   landing #21 49d38188ea40a6f56ebccc033b9279d6a0d7e395: unscored — the pipeline runs of this commit could not be read
+prompt#workerIsHandedTheMeasureBlock|   landing #21 0b6864e13495e7e2020e2bfa880b2e95ce2e07da: unscored — the pipeline runs of this commit could not be read
+PASS gate#independentStepsRunTogether (3.50 s)
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| HEAD ist jetzt bei 314df09 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 314df09).
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+PASS gate#aStepIsNotHandedTheItemsSession (0.51 s)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| stub gh: recorded `gh issue edit`
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| closed #21 (completed)
+PASS gate#aBaseRedStepIsSubtractedAndNamed (3.16 s)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed|   landing #21 1b87e88d29b1973eda4c0770e9c477196e160605: unscored — the pipeline runs of this commit could not be read
+PASS gate#theBaseStateIsMeasuredWhenTheGateFirstNeedsIt (3.18 s)
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#workerIsHandedTheMeasureBlock| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#workerIsHandedTheMeasureBlock|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+PASS gate#aCarrierAnotherRunWroteIsNotReadAsThisOnes (0.51 s)
+PASS gate#aSecondGateRefusesWhileOneRuns (0.32 s)
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| stub gh: recorded `gh issue edit`
+PASS gate#anArchivedArtefactOwesNoBuild (0.40 s)
+PASS gate#aModuleResourceOwesTheBuild (0.37 s)
+PASS gate#theGateNamesTheProfileItRead (0.40 s)
+prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+prompt#workerIsHandedTheMeasureBlock| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite (21.60 s)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| stub gh: recorded `gh issue edit`
+PASS prompt#workerIsHandedTheMeasureBlock (21.74 s)
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| closed #21 (completed)
+PASS gate#aThirdFullRunInOneSessionIsRefused (1.02 s)
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle|   landing #21 314df09db9e677849673b07f1b2ff71bafbd0558: unscored — the pipeline runs of this commit could not be read
+PASS gate#aPooledWavePrintsEachStepWholeWhenItEnds (3.52 s)
+PASS gate#theGateAndTheRoundNameOneTree (0.69 s)
+PASS gate#aRedGateRestoresTheChangeToItsUnarchivedName (0.39 s)
+PASS gate#aMovedChangeNamesTheSameTree (0.78 s)
+PASS gate#theGateCompletesTheChangeBeforeTheGate (0.31 s)
+PASS gate#theDeltaHandsASuiteTheBaseItMeasured (0.25 s)
+prompt#reviewerInputsAreBoundedAndTheCutIsNamed| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS gate#aGreenLogNamesNoFailingCase (0.11 s)
+PASS gate#theDeclarationCaseIsOwedFirst (0.37 s)
+PASS gate#aFailingCaseCarriesItsFactsAndItsRerun (0.15 s)
+PASS gate#twoFailuresNameTheFirstAndCountTheRest (0.15 s)
+PASS gate#aStepThatNamesNoCaseIsAttributedByItsStep (0.15 s)
+PASS gate#runsUnderTheWorktreeEnvironment (1.10 s)
+PASS gate#theBlockStaysInsideTheRecordedBound (0.20 s)
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+PASS measure#namesTheOwedChecksInOneBlock (0.34 s)
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+PASS prompt#reviewerInputsAreBoundedAndTheCutIsNamed (46.39 s)
+PASS measure#printsTheNumbersTheReviewerAsksFor (0.38 s)
+PASS gate#theBaseIsReadFromTheRunNotFromTheRemote (1.85 s)
+PASS measure#refusesToGuessWhichChangeItMeasures (0.67 s)
+PASS measure#printsTheSuiteCountAndTheGateTiming (0.57 s)
+PASS measure#saysHowManyTalliesItWithheld (0.76 s)
+PASS usage#bareValueFlagAtTheEndOfArgvIsAUsageError (0.50 s)
+prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS usage#bareValueFlagDoesNotSwallowTheNextFlag (0.36 s)
+PASS usage#bareValueFlagInASingleShotHarnessIsAUsageError (0.32 s)
+PASS gate#theStepBoundIsClampedByTheCeilingTheCallerNamed (1.83 s)
+PASS usage#noUnguardedValueFlagRemains (0.11 s)
+PASS adapter#modeFlagIsItsOwnArgument (0.20 s)
+PASS adapter#theChildIsStartedWithoutContextFiles (0.27 s)
+PASS adapter#theChildIsStartedWithTheResultBound (0.35 s)
+PASS prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle (24.06 s)
+PASS adapter#theChildIsStartedWithTheItemsLedger (0.14 s)
+PASS adapter#theRecordedRepeatArmIsRefuse (0.18 s)
+PASS adapter#aPathIsRefusedAfterItsRepeatBound (0.24 s)
+PASS adapter#theResultBoundExemptsGateEvidence (0.75 s)
+PASS adapter#theChildIsStartedWithTheRepeatReadArm (0.43 s)
+PASS adapter#theChildIsStartedWithItsToolDirectoryOnPath (0.18 s)
+PASS adapter#theChildIsStartedWithTheShellPolicy (0.14 s)
+PASS adapter#anUpdateOnlyStreamKeepsItsUpdates (0.32 s)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151524')
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| HEAD ist jetzt bei 8a825b0 an engine of its own
+PASS adapter#aRotatedStreamKeepsEveryTurnEnd (0.45 s)
+PASS trim#aResultAboveTheBoundIsTrimmedAndNamed (0.16 s)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS trim#aResultUnderTheBoundIsHandedOverWhole (0.26 s)
+PASS trim#theTrimIsRecorded (0.22 s)
+PASS trim#aResultBetweenTheNewBoundAndTheOldOneArrivesCut (0.40 s)
+PASS trim#aResultOlderThanTheAgeIsStubbedAndNamed (0.24 s)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| stub gh: recorded `gh issue edit`
+PASS adapter#aStreamStillOverItsBoundAfterTheDeltaPassIsCutAndRecorded (7.49 s)
+PASS clean#interruptedSuiteRemovesItsScratchTree (0.75 s)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (66f6ff4)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (dc03e40)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| HEAD ist jetzt bei dc03e40 review: 2026-01-01-fix-demo round 1 passed (#21)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war dc03e40).
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| stub gh: recorded `gh issue edit`
+clean#reportsWithoutApplyAndRemovesWithIt| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151539')
+clean#reportsWithoutApplyAndRemovesWithIt| HEAD ist jetzt bei 79b4cf0 init
+clean#reportsWithoutApplyAndRemovesWithIt| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| stub gh: recorded `gh issue edit`
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| closed #21 (completed)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn|   landing #21 dc03e408cece336bf18ed498417bac015b5c3f0e: unscored — the pipeline runs of this commit could not be read
+clean#reportsWithoutApplyAndRemovesWithIt| stub gh: recorded `gh issue edit`
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+clean#reportsWithoutApplyAndRemovesWithIt| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (4583522)
+PASS gate#theChildReadsTheProfileOfTheTreeItWorksIn (26.74 s)
+PASS clean#reportsAnAgedItemDirectory (0.89 s)
+clean#reportsWithoutApplyAndRemovesWithIt| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (7a53586)
+PASS clean#sweepsOnlyWhatIsInTheBase (0.43 s)
+clean#reportsWithoutApplyAndRemovesWithIt| HEAD ist jetzt bei 7a53586 review: 2026-01-01-fix-demo round 1 passed (#21)
+clean#reportsWithoutApplyAndRemovesWithIt| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 7a53586).
+clean#reportsWithoutApplyAndRemovesWithIt| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+PASS clean#interruptedSuiteEndsItsProcessGroup (0.68 s)
+PASS clean#aConsumedChangeIsReported (23.45 s)
+PASS clean#aSecondRunFindsNothing (23.60 s)
+PASS clean#aConsumedSourceIsReadDurably (23.83 s)
+clean#reportsWithoutApplyAndRemovesWithIt| stub gh: recorded `gh issue edit`
+PASS clean#aChangeWorkedInSlicesIsKept (23.87 s)
+PASS clean#endsARunWhoseTreeIsAlreadyDeleted (0.33 s)
+clean#reportsAWorktreeNoRunKeeps| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+clean#reportsAWorktreeNoRunKeeps| HEAD ist jetzt bei 1078a75 init
+clean#reportsWithoutApplyAndRemovesWithIt| stub gh: recorded `gh issue edit`
+clean#reportsWithoutApplyAndRemovesWithIt| closed #21 (completed)
+PASS clean#reportsAWorktreeNoRunKeeps (1.13 s)
+PASS clean#worktreeDotSweepsTheOneRootOnce (2.09 s)
+PASS clean#aTreeWhoseNameIsAPatternIsStillRead (0.30 s)
+clean#reportsWithoutApplyAndRemovesWithIt|   landing #21 7a53586622a15d5d8d68f39fab04e16f5f2a3301: unscored — the pipeline runs of this commit could not be read
+PASS clean#suiteThatEndsNormallyEndsTheProcessItsCaseLeft (1.68 s)
+PASS mutation#theFileSetLegScopesByTheCheapestFile (0.11 s)
+PASS mutation#aStaleRecordIsNamed (0.32 s)
+PASS adapter#theKeptStreamIsBoundedAndItsRotationIsRecorded (27.41 s)
+PASS clean#reportsAndEndsAProcessLeftInAScratchTree (4.14 s)
+PASS driver#aFilterThatNamesNoCaseRefuses (0.74 s)
+PASS driver#theListIsFilteredTheSameWayASuiteRunIs (0.75 s)
+clean#reportsWithoutApplyAndRemovesWithIt| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+clean#reportsWithoutApplyAndRemovesWithIt|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+PASS driver#aGroupFilterRunsOnlyItsOwnCases (1.76 s)
+clean#reportsWithoutApplyAndRemovesWithIt| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS driver#theSummaryNamesWhatEachGroupCost (1.92 s)
+clean#reportsTheWorktreesScratchTreesToo| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261201-151554')
+clean#reportsTheWorktreesScratchTreesToo| HEAD ist jetzt bei d4926c0 init
+PASS driver#theSuiteDoesNotInheritTheRunsRoots (3.37 s)
+clean#reportsTheWorktreesScratchTreesToo| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS driver#theCoreIsCompiledOncePerSuite (0.86 s)
+PASS driver#aCaseThatAsksForNoCoreCompilesNothing (2.80 s)
+PASS driver#theTimesFigureIsAskedForNotAssumed (3.62 s)
+clean#reportsTheWorktreesScratchTreesToo| stub gh: recorded `gh issue edit`
+PASS driver#aFileSetThatNamesNoCaseIsRefused (0.96 s)
+PASS driver#anEmptyDeltaIsStatedWhenTheCallerAllowsIt (1.54 s)
+PASS driver#aCaseThatAsksForTheCoreGetsItOrRefuses (4.22 s)
+PASS driver#aCoreFileOwesEveryCase (1.46 s)
+PASS driver#aFileFilterRunsOnlyTheCasesTheDeltaOwns (2.80 s)
+PASS driver#aHunkInACaseBodySelectsThatCaseOnly (0.83 s)
+PASS clean#reportsWithoutApplyAndRemovesWithIt (26.73 s)
+PASS driver#aCaseWithNoSelectionRowIsRefused (0.51 s)
+PASS driver#aHunkOutsideEveryCaseBodyOwesEveryCase (0.98 s)
+PASS driver#aHunkInEachOfTwoCasesFilesSelectsBothCases (0.85 s)
+PASS driver#aFileWithoutABoundIsRefused (0.11 s)
+PASS driver#noEngineFileExceedsItsBound (0.42 s)
+PASS driver#anArmTableInASecondFileIsCompared (0.91 s)
+PASS driver#aNameAssignedTwiceIsRefused (0.28 s)
+clean#reportsTheWorktreesScratchTreesToo| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (8dd6287)
+PASS driver#everyEngineScriptIsInTheTable (0.74 s)
+PASS driver#anUndeclaredReadIsRefused (0.22 s)
+PASS driver#aLocalIsNotAShareOfAnotherFilesName (0.30 s)
+PASS mutation#everyDeclaredRecordApplies (9.81 s)
+PASS driver#aQuotedProgramIsNotAShellRead (0.17 s)
+PASS driver#aCallInPipelinePositionIsARead (0.24 s)
+PASS driver#theReaderOrderIsNotPartOfTheComparison (0.29 s)
+PASS driver#theSourceOrderIsDeclared (0.38 s)
+clean#reportsTheWorktreesScratchTreesToo| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (36eacb0)
+PASS driver#everyEngineFileHasOneOwner (0.21 s)
+clean#reportsTheWorktreesScratchTreesToo| HEAD ist jetzt bei 36eacb0 review: 2026-01-01-fix-demo round 1 passed (#21)
+clean#reportsTheWorktreesScratchTreesToo| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 36eacb0).
+clean#reportsTheWorktreesScratchTreesToo| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+PASS driver#aKindIsEmittedOnlyByItsOwner (0.94 s)
+PASS driver#everyPrintOnlySiteIsConverted (0.94 s)
+PASS driver#aCallToALaterFilesFunctionFails (1.55 s)
+PASS driver#theMovedEngineBehavesAsItDid (0.21 s)
+clean#reportsTheWorktreesScratchTreesToo| stub gh: recorded `gh issue edit`
+PASS driver#anOwnedFunctionIsInItsOwnersFile (3.03 s)
+clean#reportsTheWorktreesScratchTreesToo| stub gh: recorded `gh issue edit`
+clean#reportsTheWorktreesScratchTreesToo| closed #21 (completed)
+PASS driver#theSelectionFollowsTheOwner (2.97 s)
+clean#reportsTheWorktreesScratchTreesToo|   landing #21 36eacb0a49dacaae70e4fbd0f51b3a9aa9c79c15: unscored — the pipeline runs of this commit could not be read
+PASS driver#theSharedNamesAreDeclared (6.15 s)
+clean#reportsTheWorktreesScratchTreesToo| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+clean#reportsTheWorktreesScratchTreesToo|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+PASS driver#aCaseThatBlocksIsEndedByItsOwnBound (2.72 s)
+clean#reportsTheWorktreesScratchTreesToo| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS driver#theCaseBoundScalesWithThePool (4.37 s)
+PASS driver#aDeclarationNamingAnUnknownFileFails (6.38 s)
+PASS driver#aCaseInsideItsBoundKeepsItsOwnVerdict (1.89 s)
+PASS driver#aCaseThatLeavesAProcessBehindIsSweptWithIt (1.66 s)
+PASS driver#theSuiteRunsItsCasesInAPool (7.86 s)
+PASS driver#noFixtureFifoIsOpenedWriteOnly (0.29 s)
+PASS clean#reportsTheWorktreesScratchTreesToo (22.92 s)
+PASS driver#noEventCarriesACoordinate (0.07 s)
+PASS driver#aCeilingTheSuiteFitsInsideChangesNothing (2.88 s)
+PASS driver#aSecondSuiteInOneRepositoryIsRefused (1.19 s)
+PASS driver#aSuiteEndsInsideTheCeilingItsCallerNamed (3.64 s)
+PASS driver#aSecondCasesFileIsVisibleToBothStartUpReaders (1.05 s)
+PASS driver#aRunningCasePrintsItsOwnLines (3.70 s)
+PASS driver#theCaseIndexIsItsOwnFile (1.20 s)
+PASS driver#aFixturesTextIsNotACaseBody (1.66 s)
+PASS driver#theCasesMoveWithoutARead (2.14 s)
+PASS driver#aCaseWhoseInputsMovedIsUnpriced (2.02 s)
+PASS driver#theMovedGroupsLiveInTheirOwnFiles (3.90 s)
+PASS driver#aSetOverItsBoundRunsNothing (2.43 s)
+PASS look#oneCallAnswersTheWholeTree (0.23 s)
+PASS look#aResultOverTheBoundIsCutAndNamed (0.28 s)
+PASS look#aPathScopesTheWalkToIt (0.13 s)
+PASS look#aSectionIsPrintedAndTheOtherSectionsAreNot (0.20 s)
+PASS look#aCaseIsPrintedByItsName (0.15 s)
+PASS policy#aRangeReadOfATrackedFileIsRefusedAndALogIsNot (0.53 s)
+PASS policy#aShellTreeSearchIsRefusedAndARecipeIsNot (0.88 s)
+PASS driver#theSetIsPricedBeforeItRuns (4.95 s)
+PASS policy#aTailRangeReadOfATrackedFileIsRefusedAndALogTailIsNot (0.39 s)
+PASS driver#theRefusalNamesThePoolItAssumed (3.91 s)
+PASS driver#aCeilingThatCoversTheSetIsRecorded (4.98 s)
+PASS phase#aResultOverTheBoundIsCutAndNamed (1.12 s)
+PASS phase#oneCallPrintsThePhaseState (1.46 s)
+PASS repeat#aRepeatReadIsNamedNotHandedOverAgain (0.36 s)
+PASS phase#theIdentitySurvivesTheBoundOnAnyRoot (1.50 s)
+PASS repeat#theRecordedZeroKeepsTheRepeatRuleOff (0.26 s)
+PASS repeat#aRepeatReadIsCountedAndTheRefusalArmWithholdsIt (0.40 s)
+PASS repeat#aBrokenLedgerLeavesTheResultAsReturned (0.39 s)
+PASS repeat#aVerificationReadIsBoundedNotHandedOverWhole (0.63 s)
+PASS repeat#aRepeatIsRecordedAsWhatItWithheld (0.34 s)
+PASS repeat#anItemsLedgerSpansItsChildren (0.40 s)
+PASS repeat#theHookWritesTheItemsLedger (0.32 s)
+PASS repeat#aPathUnderTheWorktreeIsOneKeyInTwoSpellings (0.38 s)
+PASS driver#theProjectionIsThePoolNotTheSum (6.83 s)
+PASS census#aClosedPatronWithNoCaseIsCounted (0.30 s)
+PASS repeat#aShellRangeReadFeedsTheTally (0.44 s)
+PASS census#everyGuardNamesItsPatron (0.33 s)
+PASS census#theCensusIsANumber (0.62 s)
+PASS census#theCitationFormIsRead (0.29 s)
+PASS census#aGuardWithoutAPatronIsCounted (0.40 s)
+PASS census#anUnreadCountIsNamed (0.67 s)
+PASS census#theCensusRefusesNothing (0.19 s)
+PASS census#aRunDoesNotConsultTheCensus (3.99 s)
+PASS driver#everyCaseDeclaresTheFilesItCanReach (28.64 s)
+loop-selftest: driver 63 cases 153.63 s
+loop-selftest: core 15 cases 34.64 s
+loop-selftest: run 200 cases 4248.77 s
+loop-selftest: report 53 cases 204.55 s
+loop-selftest: state 39 cases 257.12 s
+loop-selftest: prescreen 46 cases 189.33 s
+loop-selftest: worktree 36 cases 233.28 s
+loop-selftest: evidence 2 cases 0.60 s
+loop-selftest: check 1 cases 0.77 s
+loop-selftest: labels 9 cases 76.97 s
+loop-selftest: prompt 24 cases 419.88 s
+loop-selftest: gate 43 cases 67.80 s
+loop-selftest: measure 5 cases 2.74 s
+loop-selftest: usage 4 cases 1.30 s
+loop-selftest: adapter 14 cases 38.59 s
+loop-selftest: trim 5 cases 1.31 s
+loop-selftest: clean 16 cases 156.90 s
+loop-selftest: mutation 3 cases 10.24 s
+loop-selftest: look 5 cases 1.02 s
+loop-selftest: policy 3 cases 1.81 s
+loop-selftest: phase 3 cases 4.09 s
+loop-selftest: repeat 10 cases 3.95 s
+loop-selftest: census 8 cases 6.82 s
+loop-selftest: all 607 cases passed (JDK 21, offline, no token, no sandbox) — 942.40 s

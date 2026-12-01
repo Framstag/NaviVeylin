@@ -1,0 +1,21 @@
+driver#aCaseWhoseInputsMovedIsUnpriced|   a case whose inputs moved is named as the one it cannot price: loop-selftest: set priced: 2 case(s) at 2 worker(s) — projection 0.09 s, ceiling 1800 s
+driver#aCaseWhoseInputsMovedIsUnpriced| PASS alpha#one
+driver#aCaseWhoseInputsMovedIsUnpriced| PASS alpha#two
+driver#aCaseWhoseInputsMovedIsUnpriced| loop-selftest: alpha 2 cases 0.14 s
+driver#aCaseWhoseInputsMovedIsUnpriced| loop-selftest: all 2 cases passed (JDK 21, offline, no token, no sandbox) — 0.14 s: 'set unpriced: 1 of 2 case(s) carry no figure (alpha#one)' not found in: loop-selftest: set priced: 2 case(s) at 2 worker(s) — projection 0.09 s, ceiling 1800 s
+driver#aCaseWhoseInputsMovedIsUnpriced| PASS alpha#one
+driver#aCaseWhoseInputsMovedIsUnpriced| PASS alpha#two
+driver#aCaseWhoseInputsMovedIsUnpriced| loop-selftest: alpha 2 cases 0.14 s
+driver#aCaseWhoseInputsMovedIsUnpriced| loop-selftest: all 2 cases passed (JDK 21, offline, no token, no sandbox) — 0.14 s
+--- driver#aCaseWhoseInputsMovedIsUnpriced[0] (exit 1)
+  a case whose inputs moved is named as the one it cannot price: loop-selftest: set priced: 2 case(s) at 2 worker(s) — projection 0.09 s, ceiling 1800 s
+PASS alpha#one
+PASS alpha#two
+loop-selftest: alpha 2 cases 0.14 s
+loop-selftest: all 2 cases passed (JDK 21, offline, no token, no sandbox) — 0.14 s: 'set unpriced: 1 of 2 case(s) carry no figure (alpha#one)' not found in: loop-selftest: set priced: 2 case(s) at 2 worker(s) — projection 0.09 s, ceiling 1800 s
+PASS alpha#one
+PASS alpha#two
+loop-selftest: alpha 2 cases 0.14 s
+loop-selftest: all 2 cases passed (JDK 21, offline, no token, no sandbox) — 0.14 s
+FAIL driver#aCaseWhoseInputsMovedIsUnpriced
+loop-selftest: 1 of 1 cases failed

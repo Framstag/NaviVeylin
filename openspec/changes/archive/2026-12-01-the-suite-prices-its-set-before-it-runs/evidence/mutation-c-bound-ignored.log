@@ -1,0 +1,17 @@
+driver#aSetOverItsBoundRunsNothing|   a set whose projection exceeds the bound is refused with exit 2: loop-selftest: set priced: 4 case(s) at 2 worker(s) — projection 2.15 s, ceiling 1800 s (raised: 1 s accepted)
+driver#aSetOverItsBoundRunsNothing| PASS alpha#one
+driver#aSetOverItsBoundRunsNothing| PASS alpha#two
+driver#aSetOverItsBoundRunsNothing| PASS alpha#three
+driver#aSetOverItsBoundRunsNothing| PASS alpha#four
+driver#aSetOverItsBoundRunsNothing| loop-selftest: alpha 4 cases 4.13 s
+driver#aSetOverItsBoundRunsNothing| loop-selftest: all 4 cases passed (JDK 21, offline, no token, no sandbox) — 2.27 s: expected '2', got '0'
+--- driver#aSetOverItsBoundRunsNothing[0] (exit 1)
+  a set whose projection exceeds the bound is refused with exit 2: loop-selftest: set priced: 4 case(s) at 2 worker(s) — projection 2.15 s, ceiling 1800 s (raised: 1 s accepted)
+PASS alpha#one
+PASS alpha#two
+PASS alpha#three
+PASS alpha#four
+loop-selftest: alpha 4 cases 4.13 s
+loop-selftest: all 4 cases passed (JDK 21, offline, no token, no sandbox) — 2.27 s: expected '2', got '0'
+FAIL driver#aSetOverItsBoundRunsNothing
+loop-selftest: 1 of 1 cases failed

@@ -271,6 +271,22 @@ fi
 case_max="${LOOP_CASE_MAX_SECONDS:-900}"
 case "$case_max" in ''|*[!0-9]*|0) case_max=900 ;; esac
 case_max=$((case_max * workers))
+# How long a whole selection may be *projected* to cost before the suite refuses to start it (issue #1146). The
+# per-case bound above ends a case that runs long; this one ends a run that has not started, because the set is the wall
+# a `tools/loop/**` item pays: measured 2026-12-01 on 16 cores under load, all 597 cases were an elapsed sum of 22 138 s
+# and the same set is 883 s quiet, while the gate's step bound is 1 800 s — so a step that ran the set blind outlived
+# its bound and the gate was started again. Validated like the per-case bound: empty, non-numeric or `0` falls back to
+# the gate's step bound, and the suite says which reading it used.
+default_bound="${LOOP_GATE_STEP_MAX_SECONDS:-1800}"
+case "$default_bound" in ''|*[!0-9]*|0) default_bound=1800 ;; esac
+set_bound="${LOOP_SELFTEST_SET_MAX_SECONDS:-$default_bound}"
+case "$set_bound" in
+  ''|*[!0-9]*|0)
+    set_bound="$default_bound"
+    printf "loop-selftest: LOOP_SELFTEST_SET_MAX_SECONDS=%s is not a positive whole number — reading %s s (the gate's step bound)\n" \
+      "${LOOP_SELFTEST_SET_MAX_SECONDS:-}" "$default_bound" >&2
+    ;;
+esac
 # …and the pool's width is what a case's own waits are scaled by, the same multiplier and for the same reason (issue
 # #949): `tools/loop/tests/loop-cases.sh`'s `stop_wait_deadline` reads it to derive how long a wait for a run the case
 # signalled may take — 30 s for every case this pool starts beside that one. It is the one figure in a case's clock
@@ -929,6 +945,7 @@ finish_case() { # <slot> → the case's own status
   elapsed=$(( case_slot_ended[slot] - case_slot_started[slot] ))
   case_slot_started[slot]=""
   case_last_elapsed_ms=$elapsed
+  case_ms[${case_slot_name[$slot]}]=$elapsed
   case_group="${case_slot_name[$slot]%%#*}"
   group_cases[$case_group]=$(( ${group_cases[$case_group]:-0} + 1 ))
   group_ms[$case_group]=$(( ${group_ms[$case_group]:-0} + elapsed ))
@@ -1132,6 +1149,149 @@ fi
 # running, and the next one starts the moment one finishes — no barrier, because a batch waits for its slowest case
 # and the `run#*` cases are the suite's longest. `wait -n` is the reaper; which slot finished is read from the record
 # the case's subshell wrote, so a status is never attributed to the wrong case.
+# --- what a selection costs, and the bound it may not exceed (issue #1146) ---
+# The suite has always measured what it ran — `--times` prints the figure beside a case, the summary names what each
+# group cost — and thrown the figure away, so every selection was paid blind. One row per case is kept beside the
+# suite's scratch root, keyed by the case and by a digest of the files its `# files:` declaration names, so a figure is
+# reused only while that case's own inputs stand unchanged.
+declare -A case_ms=()   # each case's own figure this run, keyed by `<group>#<name>`
+
+selftest_costs_path() { printf '%s/selftest-costs.tsv' "$LOOP_TMP_DIR"; }
+
+# One path's content id. A tracked path is the blob its index entry already names, so no file is read; a path the index
+# does not hold is the sha256 of its bytes, which is what a nested tree the suite built carries (it tracks nothing) and
+# what a case that edits one of its own inputs must still move. A directory is its index listing, and a path that is
+# not there is named absent rather than read as an empty file.
+selftest_path_id() { # <path> → "<source>:<id>"
+  local p="$1" s
+  case "$p" in
+    */) printf 'tree:%s' "$(git -C "$root" ls-files -s -- "$p" 2>/dev/null | LC_ALL=C sort | sha256sum | cut -c1-16)"
+        return 0 ;;
+  esac
+  if [ -d "$root/$p" ]; then
+    printf 'tree:%s' "$(git -C "$root" ls-files -s -- "$p" 2>/dev/null | LC_ALL=C sort | sha256sum | cut -c1-16)"
+    return 0
+  fi
+  s=$(git -C "$root" ls-files -s -- "$p" 2>/dev/null | awk -v p="$p" '$NF == p { print $2; exit }')
+  if [ -n "$s" ]; then printf 'blob:%s' "$s"; return 0; fi
+  if [ -f "$root/$p" ]; then printf 'file:%s' "$(sha256sum < "$root/$p" 2>/dev/null | cut -c1-16)"; return 0; fi
+  printf 'absent:'
+}
+
+selftest_tree_id=""   # the whole tree's id, hashed once per run for the cases that declare `*`
+selftest_tree_digest() {
+  [ -n "$selftest_tree_id" ] ||
+    selftest_tree_id=$(git -C "$root" ls-files -s 2>/dev/null | LC_ALL=C sort | sha256sum | cut -c1-16)
+  [ -n "$selftest_tree_id" ] || selftest_tree_id=empty
+  printf 'tree:%s' "$selftest_tree_id"
+}
+
+# The digest a case's figure is recorded under: its declared set, each token spelled to its own id, sorted and hashed.
+# Empty when the case declares nothing, and a case nothing prices is never priced from another case's figure.
+selftest_case_digest() { # <case> → 16 hex, or empty
+  local case_name="$1" tok toks lines=""
+  toks=$(printf '%s\n' ${case_files[$case_name]:-} | LC_ALL=C sort)
+  for tok in $toks; do
+    if [ "$tok" = '*' ]; then selftest_tree_digest; return 0; fi
+    lines="$lines$tok	$(selftest_path_id "$tok")"$'\n'
+  done
+  [ -n "$lines" ] || return 0
+  printf '%s' "$lines" | sha256sum | cut -c1-16
+}
+
+declare -A cost_digest=()
+declare -A cost_seconds=()
+selftest_read_costs() {
+  local file case_name digest seconds
+  file=$(selftest_costs_path)
+  [ -f "$file" ] || return 0
+  while IFS=$'\t' read -r case_name digest seconds; do
+    [ -n "$case_name" ] || continue
+    cost_digest[$case_name]="$digest"
+    cost_seconds[$case_name]="$seconds"
+  done < "$file"
+}
+
+# The wall the pool implies: the measured work split over the workers, and never less than the dearest case, because a
+# pool of four cannot finish three cases in less than the slowest of them.
+selftest_projection_ms() { # <sum ms> <dearest ms> <pool> → the wall in ms
+  local sum="$1" dearest="$2" pool="$3" p
+  p=$(( sum / pool ))
+  [ $(( sum % pool )) -gt 0 ] && p=$(( p + 1 ))
+  [ "$p" -lt "$dearest" ] && p=$dearest
+  printf '%s' "$p"
+}
+
+# What this selection is projected to cost, stated before the first case's process group exists — or the refusal of a
+# selection that cannot fit the bound, which names both pools so the cost is read as the pool's and not as the set's.
+selftest_price_selection() {
+  local case_name digest ms priced=0 unpriced="" n sum=0 dearest_ms=0
+  local projection_ms projection_nproc_ms nproc_n dearest raised=""
+  selftest_read_costs
+  n=${#selftest_queue[@]}
+  : > "$tmp/priced"
+  for case_name in "${selftest_queue[@]}"; do
+    digest=$(selftest_case_digest "$case_name")
+    if [ -n "$digest" ] && [ -n "${cost_seconds[$case_name]:-}" ] && [ "${cost_digest[$case_name]:-}" = "$digest" ]; then
+      priced=$(( priced + 1 ))
+      ms=$(awk -v s="${cost_seconds[$case_name]}" 'BEGIN { printf "%d", s * 1000 + 0.5 }')
+      sum=$(( sum + ms ))
+      [ "$ms" -gt "$dearest_ms" ] && dearest_ms=$ms
+      printf '%s\t%s\t%s\n' "$ms" "$case_name" "${cost_seconds[$case_name]}" >> "$tmp/priced"
+    else
+      unpriced="$unpriced${unpriced:+, }$case_name"
+    fi
+  done
+  projection_ms=$(selftest_projection_ms "$sum" "$dearest_ms" "$workers")
+  if [ "$priced" -eq 0 ]; then
+    printf 'loop-selftest: set unpriced: %s of %s case(s) carry no figure — running %s s of measured cases, ceiling %s s\n' \
+      "$n" "$n" "$(case_figure "$projection_ms")" "$default_bound" >&2
+    return 0
+  fi
+  if [ "$priced" -lt "$n" ]; then
+    printf 'loop-selftest: set unpriced: %s of %s case(s) carry no figure (%s) — running %s s of measured cases, ceiling %s s\n' \
+      "$(( n - priced ))" "$n" "$unpriced" "$(case_figure "$projection_ms")" "$default_bound" >&2
+    return 0
+  fi
+  if [ "$set_bound" -ne "$default_bound" ]; then raised=" (raised: $set_bound s accepted)"; fi
+  if [ $(( (projection_ms + 999) / 1000 )) -gt "$set_bound" ]; then
+    nproc_n=$(selftest_nproc)
+    projection_nproc_ms=$(selftest_projection_ms "$sum" "$dearest_ms" "$nproc_n")
+    dearest=$(LC_ALL=C sort -rn "$tmp/priced" |
+      awk -F'\t' 'NR <= 3 { printf "%s%s=%s s", (NR > 1 ? ", " : ""), $2, $3 }')
+    printf 'LOOP-SELFTEST-SET: a projection of %s s at %s worker(s) over the %s s bound — %s case(s), dearest: %s; the same selection at %s worker(s) is %s s — raise LOOP_SELFTEST_SET_MAX_SECONDS to run it\n' \
+      "$(case_figure "$projection_ms")" "$workers" "$set_bound" "$n" "$dearest" "$nproc_n" \
+      "$(case_figure "$projection_nproc_ms")" >&2
+    exit 2
+  fi
+  printf 'loop-selftest: set priced: %s case(s) at %s worker(s) — projection %s s, ceiling %s s%s\n' \
+    "$priced" "$workers" "$(case_figure "$projection_ms")" "$default_bound" "$raised" >&2
+}
+
+# One row per case this run measured, merged into the table: a row for a case this run did not run is kept, so a
+# filtered iteration never throws away the figures the whole set paid for. A run that holds no lock measures nothing
+# that outlives it (a single named case) and writes nothing.
+selftest_record_costs() {
+  local file staging case_name digest seconds
+  [ "$total" -gt 0 ] || return 0
+  [ -n "$selftest_lock" ] || return 0
+  file=$(selftest_costs_path)
+  staging="$file.new.$$"
+  {
+    if [ -f "$file" ]; then
+      while IFS=$'\t' read -r case_name digest seconds; do
+        [ -n "$case_name" ] || continue
+        [ -n "${case_ms[$case_name]:-}" ] && continue
+        printf '%s\t%s\t%s\n' "$case_name" "$digest" "$seconds"
+      done < "$file"
+    fi
+    for case_name in "${selftest_queue[@]}"; do
+      [ -n "${case_ms[$case_name]:-}" ] || continue
+      printf '%s\t%s\t%s\n' "$case_name" "$(selftest_case_digest "$case_name")" "$(case_figure "${case_ms[$case_name]}")"
+    done
+  } > "$staging" 2>/dev/null && mv "$staging" "$file" || rm -f "$staging"
+}
+
 # The selection's own clock (issue #782): the summary states what the whole run cost, which is the number a reader
 # used to take off a person's stopwatch or off the CI UI's step durations.
 suite_started=$(now_ms)
@@ -1141,6 +1301,10 @@ while IFS= read -r _case_name; do
   selftest_queue+=("$_case_name")
  done <<< "$selected"
 queued=${#selftest_queue[@]}
+# The selection is priced before its first case starts, and one that cannot fit the bound is refused here — no case's
+# process group, no case scratch tree (issue #1146). A listing and a single named case are not selections and are not
+# priced here.
+selftest_runs_one_named_case || selftest_price_selection
 started=0
 running=0
 while [ "$started" -lt "$queued" ] || [ "$running" -gt 0 ]; do
@@ -1182,6 +1346,8 @@ while [ "$started" -lt "$queued" ] || [ "$running" -gt 0 ]; do
   # that write and not a busy loop: it costs one pass over the slots and at most one short sleep.
   [ "$finished" -gt 0 ] || sleep 0.02
 done
+
+selftest_record_costs
 
 if [ "$total" -eq 0 ]; then
   echo "no cases"

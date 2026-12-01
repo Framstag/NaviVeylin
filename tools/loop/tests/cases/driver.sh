@@ -61,6 +61,12 @@ loop_shell_cases() {
   printf '%s\n' 'driver#aFixturesTextIsNotACaseBody'
   printf '%s\n' 'driver#theMovedGroupsLiveInTheirOwnFiles'
   printf '%s\n' 'driver#theCaseIndexIsItsOwnFile'
+  printf '%s\n' 'driver#theSetIsPricedBeforeItRuns'
+  printf '%s\n' 'driver#aCaseWhoseInputsMovedIsUnpriced'
+  printf '%s\n' 'driver#theProjectionIsThePoolNotTheSum'
+  printf '%s\n' 'driver#aSetOverItsBoundRunsNothing'
+  printf '%s\n' 'driver#aCeilingThatCoversTheSetIsRecorded'
+  printf '%s\n' 'driver#theRefusalNamesThePoolItAssumed'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -1459,8 +1465,9 @@ CASES
   # no scratch tree (issue #692).
   assert_eq "0" "$(loop_pids_under "$d" | grep -c . || true)" \
     "a suite that ends inside its ceiling leaves no process behind: $(loop_pids_under "$d" | tr '\n' ' ')"
-  assert_eq "0" "$(find "$d/tmp" -mindepth 1 2>/dev/null | grep -c . || true)" \
-    "nor its scratch tree: $(find "$d/tmp" -mindepth 1 2>/dev/null | tr '\n' ' ')"
+  # …and the one file a run leaves by design is its cost record and not a scratch tree (issue #1146).
+  assert_eq "selftest-costs.tsv " "$(find "$d/tmp" -mindepth 1 -maxdepth 1 2>/dev/null | sed -e "s|^$d/tmp/||" | sort | tr '\n' ' ')" \
+    "only the row per case it measured stays beside the scratch root: $(find "$d/tmp" -mindepth 1 2>/dev/null | tr '\n' ' ')"
   return 0
 }
 case_driver_aRunningCasePrintsItsOwnLines() {
@@ -1905,5 +1912,195 @@ case_driver_theDerivedPoolLeavesTheHostsLoadItsRoom() {
   out=$(LOOP_SELFTEST_NPROC=2 LOOP_SELFTEST_LOAD1=15 bash "$LOOP_ENGINE/tests/loop-selftest.sh" --print-pool 2>&1)
   assert_contains "$out" "pool 2 of the 2 core(s) this host offers (load 15)" \
     "and never falls below the floor of two, whatever the host carries: $out"
+  return 0
+}
+
+# A nested suite whose cases carry figures, and whose every case declares one file of its own so that a case can move
+# its own input (issue #1146). `case_files[]` is read from a case body, so unlike `driver_cost_probe` each case needs a
+# body here, and the one file it declares is written beside the tree so a second run reads the same id. Prints
+# "<driver>\n<conf>" as `nested_suite` does, and leaves what the cases recorded at "$d/ran".
+driver_price_probe() { # <dir> <sleep seconds> <case name>... → "<driver>\n<conf>"
+  local d="$1" nap="$2" nested cs out i g nm
+  shift 2
+  cs="$d/probe-cases.sh"
+  {
+    printf 'LOOP_SHELL_CASES=('
+    for i in "$@"; do printf "'%s' " "$i"; done
+    printf ')\n'
+    printf 'loop_shell_cases() { printf "%%s\\n" "${LOOP_SHELL_CASES[@]}"; }\n'
+    printf 'loop_run_shell_case() { "case_${1%%#*}_${1#*#}"; }\n'
+    for i in "$@"; do
+      g=${i%%#*}; nm=${i#*#}
+      printf 'case_%s_%s() {\n' "$g" "$nm"
+      printf '  # files: %s-%s.txt\n' "$g" "$nm"
+      printf '  printf "%%s\\n" "%s" >> "%s/ran"\n' "$i" "$d"
+      printf '  sleep %s\n' "$nap"
+      printf '}\n'
+    done
+  } > "$cs" || fail "could not write the price probe's cases file"
+  out=$(nested_suite "$d" < "$cs") || fail "could not build the price probe"
+  nested="$d/nested"
+  for i in "$@"; do
+    g=${i%%#*}; nm=${i#*#}
+    printf 'the input of %s\n' "$i" > "$nested/$g-$nm.txt" || fail "could not write a declared input"
+  done
+  printf '%s\n' "$out"
+}
+
+# A selection is priced from what its cases last cost before its first case starts, so a `tools/loop/**` item no longer
+# pays for the set blind (issue #1146). The figures are the ones this suite already measured, kept beside its scratch
+# root under the case id and the digest of the files the case's declaration names.
+case_driver_theSetIsPricedBeforeItRuns() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested conf out rc rows order
+  d=$(scratch)
+  out=$(driver_price_probe "$d" 1 alpha#one alpha#two) || fail "could not build the priced probe"
+  nested=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+
+  # The measuring run: it records what its cases cost, and its own line is the subject of the last assertion below.
+  : > "$d/ran"
+  LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 >/dev/null 2>&1
+
+  # The identical run that follows prices the same set before its first case's process group exists.
+  : > "$d/ran"
+  out=$(LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 2>&1); rc=$?
+  assert_eq "0" "$rc" "an identical second run passes: $out"
+  assert_contains "$out" "loop-selftest: set priced: 2 case(s) at 2 worker(s) — projection " \
+    "the second run prices its set, naming the count and the pool it assumed: $out"
+  order=$(printf '%s\n' "$out" | awk '/set priced:/ { if (!p) p = NR } /^PASS / { if (!f) f = NR } END { if (p && f && p < f) print "before" }')
+  assert_eq "before" "$order" "and the projection precedes the first case's own line: $out"
+  assert_eq "2" "$(awk 'END { print NR + 0 }' "$d/ran")" "with the whole selection run: $(cat "$d/ran")"
+
+  rows=$(awk 'END { print NR + 0 }' "$d/tmp/selftest-costs.tsv" 2>/dev/null)
+  assert_eq "2" "$rows" "and the measuring run left one row per case it measured: $(cat "$d/tmp/selftest-costs.tsv" 2>/dev/null)"
+  assert_eq "0" "$(awk -F'\t' 'NF != 3 { bad++ } END { print bad + 0 }' "$d/tmp/selftest-costs.tsv" 2>/dev/null)" \
+    "each row is a case, a digest and a figure: $(cat "$d/tmp/selftest-costs.tsv" 2>/dev/null)"
+
+  # A selection no figure covers runs, and says that it is unpriced rather than stating a number it does not have.
+  rm -f "$d/tmp/selftest-costs.tsv"
+  out=$(LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 2>&1); rc=$?
+  assert_eq "0" "$rc" "a selection with no figures runs: $out"
+  assert_contains "$out" "loop-selftest: set unpriced: 2 of 2 case(s) carry no figure" \
+    "and is stated as unpriced: $out"
+  return 0
+}
+
+# A figure is reused only while the case's own inputs are unchanged: a case whose declared file moved is the one the
+# selection names, and its old figure is not printed as the set's projection.
+case_driver_aCaseWhoseInputsMovedIsUnpriced() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested conf out priced
+  d=$(scratch)
+  out=$(driver_price_probe "$d" 0 alpha#one alpha#two) || fail "could not build the priced probe"
+  nested=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 >/dev/null 2>&1
+  out=$(LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 2>&1)
+  assert_contains "$out" "set priced: 2 case(s) at 2 worker(s)" \
+    "both cases are priced while their inputs stand: $out"
+
+  printf 'moved\n' > "$d/nested/alpha-one.txt" || fail "could not move the case's input"
+  out=$(LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 2>&1)
+  assert_contains "$out" "set unpriced: 1 of 2 case(s) carry no figure (alpha#one)" \
+    "a case whose inputs moved is named as the one it cannot price: $out"
+  priced=$(printf '%s\n' "$out" | awk '/set priced:/ { n++ } END { print n + 0 }')
+  assert_eq "0" "$priced" "and the figure the case was recorded with is not printed for the set: $out"
+  return 0
+}
+
+# The projection is the wall the pool implies and not the sum of the figures: the same figures read at two pools give two
+# projections, the wider pool's the smaller, and each line names the pool it was computed for.
+case_driver_theProjectionIsThePoolNotTheSum() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested conf out2 out4 p2 p4
+  d=$(scratch)
+  out2=$(driver_price_probe "$d" 1 alpha#one alpha#two alpha#three alpha#four) || fail "could not build the priced probe"
+  nested=$(printf '%s\n' "$out2" | sed -n 1p)
+  conf=$(printf '%s\n' "$out2" | sed -n 2p)
+  LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 4 >/dev/null 2>&1
+  out2=$(LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 2>&1)
+  out4=$(LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 4 2>&1)
+  assert_contains "$out2" "set priced: 4 case(s) at 2 worker(s) — projection " \
+    "the line names the pool it was computed for: $out2"
+  assert_contains "$out4" "set priced: 4 case(s) at 4 worker(s) — projection " \
+    "and the same selection at the wider pool is a line of its own: $out4"
+  p2=$(printf '%s\n' "$out2" | sed -n 's/.* — projection \([0-9][0-9]*\.[0-9][0-9]\) s,.*/\1/p')
+  p4=$(printf '%s\n' "$out4" | sed -n 's/.* — projection \([0-9][0-9]*\.[0-9][0-9]\) s,.*/\1/p')
+  [ -n "$p2" ] && [ -n "$p4" ] || fail "both projections carry a figure: $out2 / $out4"
+  assert_eq "wider" "$(awk -v a="$p2" -v b="$p4" 'BEGIN { print ((a + 0) > (b + 0) ? "wider" : "not-wider") }')" \
+    "the wider pool is the smaller projection: $p2 s at 2 workers, $p4 s at 4"
+  assert_eq "under" "$(awk -v a="$p4" 'BEGIN { print (a + 0) < 4 ? "under" : "over" }')" \
+    "and the projection is the pool's wall, not the four seconds the figures add up to: $out4"
+  return 0
+}
+
+# A selection that cannot fit the bound is refused before it is paid: exit 2, the bound, the projection, the dearest
+# cases, no case's process group and no case's scratch tree.
+case_driver_aSetOverItsBoundRunsNothing() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested conf out rc
+  d=$(scratch)
+  out=$(driver_price_probe "$d" 1 alpha#one alpha#two alpha#three alpha#four) || fail "could not build the priced probe"
+  nested=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 4 >/dev/null 2>&1
+  sed -i 's|^LOOP_SELFTEST_SET_MAX_SECONDS=.*|LOOP_SELFTEST_SET_MAX_SECONDS=1|' "$conf" || fail "could not lower the bound"
+  : > "$d/ran"
+  out=$(LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 2>&1); rc=$?
+  assert_eq "2" "$rc" "a set whose projection exceeds the bound is refused with exit 2: $out"
+  assert_contains "$out" "LOOP-SELFTEST-SET: a projection of " "the refusal names its projection: $out"
+  assert_contains "$out" " at 2 worker(s) over the 1 s bound " "and the pool it assumed, over the bound it exceeded: $out"
+  assert_contains "$out" "case(s), dearest: alpha#" "and the dearest cases by figure: $out"
+  assert_contains "$out" " — raise LOOP_SELFTEST_SET_MAX_SECONDS to run it" "with the one thing a caller can change: $out"
+  assert_eq "" "$(cat "$d/ran" 2>/dev/null)" "no case's process group was started: $(cat "$d/ran" 2>/dev/null)"
+  assert_eq "$d/tmp/case.*" "$(printf '%s\n' "$d"/tmp/case.*)" \
+    "and no case's scratch tree was created: $(printf '%s\n' "$d"/tmp/case.*)"
+  return 0
+}
+
+# A caller whose own ceiling covers the projection gets its run, and the line records the ceiling it accepted it for; a
+# bound that is not a positive whole number is the default, and the suite says which reading it used.
+case_driver_aCeilingThatCoversTheSetIsRecorded() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested conf out rc
+  d=$(scratch)
+  out=$(driver_price_probe "$d" 1 alpha#one alpha#two) || fail "could not build the priced probe"
+  nested=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 >/dev/null 2>&1
+  out=$(LOOP_CONF="$conf" LOOP_SELFTEST_SET_MAX_SECONDS=9000 LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 2>&1); rc=$?
+  assert_eq "0" "$rc" "a ceiling that covers the projection runs the set: $out"
+  assert_contains "$out" "set priced: 2 case(s) at 2 worker(s) — projection " "the projection is still stated: $out"
+  assert_contains "$out" "(raised: 9000 s accepted)" "and the ceiling it accepted the projection for is recorded beside it: $out"
+
+  out=$(LOOP_CONF="$conf" LOOP_SELFTEST_SET_MAX_SECONDS=lots LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 2>&1); rc=$?
+  assert_eq "0" "$rc" "a malformed bound is the default rather than a refused suite: $out"
+  assert_contains "$out" "LOOP_SELFTEST_SET_MAX_SECONDS=lots is not a positive whole number — reading 1800 s (the gate's step bound)" \
+    "and the suite says which bound it read instead: $out"
+  return 0
+}
+
+# The refusal names the pool as one of its causes: the same figures at the host's CPU count fit the bound the caller's
+# pool exceeds, so the cost is read as the pool's and not as the set's (issue #1145 is the pool, named and not absorbed).
+case_driver_theRefusalNamesThePoolItAssumed() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested conf out rc at2 at16
+  d=$(scratch)
+  out=$(driver_price_probe "$d" 2 alpha#one alpha#two alpha#three alpha#four alpha#five alpha#six alpha#seven alpha#eight) ||
+    fail "could not build the priced probe"
+  nested=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=16 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 8 >/dev/null 2>&1
+  sed -i 's|^LOOP_SELFTEST_SET_MAX_SECONDS=.*|LOOP_SELFTEST_SET_MAX_SECONDS=4|' "$conf" || fail "could not lower the bound"
+  out=$(LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=16 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 2>&1); rc=$?
+  assert_eq "2" "$rc" "eight two-second cases do not fit four seconds at two workers: $out"
+  assert_contains "$out" " at 2 worker(s) over the 4 s bound " "the refusal names the pool its projection was computed at: $out"
+  assert_contains "$out" "the same selection at 16 worker(s) is " "and the same selection at the host's CPU count: $out"
+  at2=$(printf '%s\n' "$out" | sed -n 's/.*projection of \([0-9][0-9]*\.[0-9][0-9]\) s at 2 worker.*/\1/p')
+  at16=$(printf '%s\n' "$out" | sed -n 's/.*at 16 worker(s) is \([0-9][0-9]*\.[0-9][0-9]\) s.*/\1/p')
+  [ -n "$at2" ] && [ -n "$at16" ] || fail "both figures are printed, each beside its own pool: $out"
+  assert_eq "fits" "$(awk -v a="$at16" 'BEGIN { print (a + 0) <= 4 ? "fits" : "over" }')" \
+    "the figure at the host's CPU count fits the bound the caller's pool exceeds: $out"
   return 0
 }

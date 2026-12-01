@@ -2500,6 +2500,16 @@ layout_table_refusals() { # <engine dir> → one line per row without a script, 
     layout_rows "$dir" | cut -f1 | grep -qxF -- "${f##*/}" \
       || printf 'layout.tsv: %s is an engine script with no row\n' "${f##*/}"
   done
+  # The case files are rowed too (issue #1105): a cases file is a file the suite sources, so it grows by the same
+  # appetite as an engine script and against nothing unless a number says where it may stop. A group split (#1130) and
+  # a chunk (#1106) both add files, and an unrowed one would be the size nobody measures. Only the cases files are
+  # counted — the suite's own scripts under `tests/` are its tools, rowed as engine scripts above.
+  for f in "$dir"/tests/cases/*.sh "$dir"/tests/loop-cases.sh; do
+    [ -e "$f" ] || continue
+    rel=${f#"$dir"/}
+    layout_rows "$dir" | cut -f1 | grep -qxF -- "$rel" \
+      || printf 'layout.tsv: %s is a cases file with no row\n' "$rel"
+  done
 }
 
 layout_bound_refusals() { # <engine dir> → one line per row whose bound is unusable, or already passed
@@ -2548,6 +2558,10 @@ layout_owned_refusals() { # <engine dir> → one line per function whose definit
   local dir=$1 f owns defined n seen=""
   layout_rows "$dir" | while IFS= read -r row; do
     f=${row%%$'\t'*}
+    # A cases file's functions are its case bodies, and its own rows are what declare them (#1105): the owner column is
+    # the engine's, where a function is machinery one file may reach for. So a case file is held to being rowed and
+    # bounded, never to naming every case body in a column.
+    case "$f" in tests/*) continue ;; esac
     owns=$(printf '%s\n' "$row" | cut -f5)
     defined=$(awk '/^[A-Za-z_][A-Za-z0-9_]*\(\) *\{/ { n=$1; sub(/\(\).*/, "", n); print n }' "$dir/$f" 2>/dev/null | sort -u)
     for n in $defined; do

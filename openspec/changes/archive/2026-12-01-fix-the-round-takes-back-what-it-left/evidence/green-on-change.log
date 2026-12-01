@@ -1,0 +1,18 @@
+PASS run#childWriteOutsideTheWorktreeIsNoted
+
+=== run#mergesOverADifferenceItCannotPlace
+PASS run#mergesOverADifferenceItCannotPlace
+=== run#doesNotCloseOnAMergeTheBaseCannotTake
+run#doesNotCloseOnAMergeTheBaseCannotTake|   and the path it merged over is still uncommitted in the project's own tree: expected '?? uncommitted.txt', got ''
+--- run#doesNotCloseOnAMergeTheBaseCannotTake[0] (exit 1)
+  and the path it merged over is still uncommitted in the project's own tree: expected '?? uncommitted.txt', got ''
+FAIL run#doesNotCloseOnAMergeTheBaseCannotTake
+loop-selftest: 1 of 1 cases failed
+
+=== driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+=== worktree#theRefusalNamesThePathsTheRecordCarries
+worktree#theRefusalNamesThePathsTheRecordCarries| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#theRefusalNamesThePathsTheRecordCarries| HEAD ist jetzt bei 5bb0874 init
+worktree#theRefusalNamesThePathsTheRecordCarries| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+PASS worktree#theRefusalNamesThePathsTheRecordCarries

@@ -573,7 +573,6 @@ MUTATIONS=(
   # `58.4` mutated the whole interpolation, which produced an invalid jq escape so the report died instead of the
   # column going missing, and nothing mutated the `-` a row with no mechanism prints (issue #280, round 1).
   '58.1@-@tools/loop/run.sh@run#reviewRoundsCapAtTwo@the refusing last round named as the mechanism that stopped the item (issue #280)@s|^      block refused "${refusal_named_nothing:-the change failed its last review round|      block "" "${refusal_named_nothing:-the change failed its last review round|'
-  '58.2@-@tools/loop/run.sh@run#doesNotCloseOnAMergeTheBaseCannotTake@a base that would not take the branch named as the other mechanism (issue #280)@s|^      block unmergeable "|      block "" "|'
   # 862.1 — the landing is handed the reading the run already took (issue #862): `cmd_merge_item` re-judged the
   # project tree with a stricter rule than `outside_write_decides`, so a difference the run had placed in nothing
   # dropped a finished item. The record removes the reading, so the landing refuses a difference it cannot place
@@ -1485,12 +1484,13 @@ MUTATIONS=(
   '883.1@-@tools/loop/report.sh@report#theTrendBlockNamesTheGateShareAndTheOutsideWindow@the window read as the clock since the run started instead of the stop the state recorded, so a run reports a span no record holds and the figure dates itself from the moment the report ran (issue #883)@s|--argjson window "\${window_secs:-null}"|--argjson window "$(( $(date +%s) - ${run_epoch:-0} ))"|'
   '883.2@-@tools/loop/report.sh@report#theRefusedLandingIsReadFromTheRecord@the refused landing read back out of the note the block quoted rather than the refusal the run recorded, so the branch and the paths a caller is handed are a second reading of prose (issue #883)@s|^  if \[ "$refusal_kind" = record \]; then$|  if false; then|'
   '883.3@-@tools/loop/state.sh@report#theRefusedLandingIsReadFromTheRecord@the arm that writes a refusal the run handed to its item, so the branch and the paths a block was given are recorded as no refusal at all and the report re-derives them from the note (issue #883)@s|^  if \[ -n "$merge_refused_branch" \]; then$|  if false; then|'
-  # 883.4 — the production side of the same record (issue #883): the block hands the refusal to `state.sh done` only
-  # through this guard, so removing it leaves the item `unmergeable` with no `mergeRefused` at all and the report
-  # re-deriving a landing from the note. 883.2 and 883.3 pin the two reading ends; this one pins the run's own merge
-  # attempt, which no case drove until `run#doesNotCloseOnAMergeTheBaseCannotTake` — record 58.2's case, whose name
-  # the tree had lost with the case #862 replaced.
-  '883.4@-@tools/loop/run.sh@run#doesNotCloseOnAMergeTheBaseCannotTake@the guard that hands the refused landing to the item record, so the block still says `unmergeable` and nothing the merge refused travels into the record the report prints (issue #883)@s|^      if \[ -n "$merge_refused_branch" \]; then$|      if false; then|'
+  # 883.4 and 58.2 stood here and were removed with the run-level refusal case (issue #1124): that case measured a
+  # refusal whose paths were still standing in the project's tree, and the round now takes them back
+  # before it ends (#1098), so the refusal it drove no longer exists. The refusal itself is measured where it is
+  # decided — `worktree#theRefusalNamesThePathsTheRecordCarries` hands `merge-item` the paths of the item's own record
+  # and reads the `onto the base:` list back — and the reading ends 883.2 and 883.3 still pin the record on the
+  # report's side. No mutation is recorded for the removed case: a record whose case the suite does not hold is a
+  # red `--check`, not a reading.
   # 920.x — the epic a run's items belong to, one record per hop the fact takes (issue #920): the screen's own record,
   # the queue the writer reads it out of, the item's record, and the line the report groups by. Each is a place a
   # later edit can drop the field while every other figure the record carries stays intact — which is exactly the

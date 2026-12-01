@@ -743,9 +743,10 @@ cmd_set_aside() { # <issue> <branch>
 # exclusive — and the note names the paths, because a record that names none is a sentence nobody can act on (#285).
 # A call that carries no reading still refuses: a difference the run never read is not one it can place, and the two
 # merges' own safety rule is unchanged.
-landing_args() { # <option>… → sets `landing_decides` and `landing_note`
+landing_args() { # <option>… → sets `landing_decides`, `landing_note` and `landing_recorded`
   landing_decides=""
   landing_note=""
+  landing_recorded=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --outside-write-decides)
@@ -754,7 +755,12 @@ landing_args() { # <option>… → sets `landing_decides` and `landing_note`
       --outside-write-note)
         [ $# -ge 2 ] || loop_die "landing: --outside-write-note needs a value"
         landing_note="$2"; shift 2 ;;
-      *) loop_die "landing: unknown option '$1' — the landing takes --outside-write-decides and --outside-write-note" ;;
+      --outside-write-recorded)
+        [ $# -ge 2 ] || loop_die "landing: --outside-write-recorded needs a value"
+        # One path a line, because the refusing arm below prints them that way and `run.sh` reads one path a line back
+        # out of that message (#883).
+        landing_recorded=$(printf '%s\n' "$2" | tr ' ' '\n' | sed '/^$/d'); shift 2 ;;
+      *) loop_die "landing: unknown option '$1' — the landing takes --outside-write-decides, --outside-write-note and --outside-write-recorded" ;;
     esac
   done
   case "$landing_decides" in
@@ -765,8 +771,18 @@ landing_args() { # <option>… → sets `landing_decides` and `landing_note`
 
 # The dirt the merge would land over, decided by the reading the run handed it (issue #862): recorded and merged
 # over where the run placed the difference in nothing of its own, refused where it did or where nothing was read.
-landing_refuses_the_dirt() { # <dirty> → prints the record or exits 5 with the refusal
-  local clause
+#
+# Since issue #1098 the round takes its own difference back before it ends, so the tree this step reads is clean of it
+# and the live reading alone would name nothing. The paths the round took back travel with the call
+# (`--outside-write-recorded`), and they are the difference this step records and merges over — the reading, not the
+# tree, is what the run decides on. The live reading is still read first as a fact: a path neither recorded nor placed
+# is the caller's own work, and a refusal names it.
+landing_reads_the_difference() { # <the live dirt> → prints the record, or exits 5 with the refusal
+  local clause paths
+  paths="${landing_recorded:-}"
+  if [ -n "$paths" ] && [ -n "$1" ]; then paths=$(printf '%s\n%s\n' "$paths" "$1"); fi
+  [ -n "$paths" ] || paths="$1"
+  [ -n "$paths" ] || return 0
   if [ "$landing_decides" = "no" ]; then
     # The paths are the ones this step read, bounded as every note the run prints is (`run.sh`'s
     # `outside_write_clause`): a damaged tree carries thousands of `git status` lines and a note is a sentence a
@@ -774,7 +790,7 @@ landing_refuses_the_dirt() { # <dirty> → prints the record or exits 5 with the
     # what the run made of it. **The refusing arm below keeps one path per line**: `run.sh` reads the paths it records
     # from that message, and a joined clause would record one path where two were read (measured: the gate red on
     # `run#doesNotCloseOnAMergeTheBaseCannotTake`, `expected '2', got '1'`).
-    clause=$(printf '%s\n' "$1" | cut -c1-120 |
+    clause=$(printf '%s\n' "$paths" | cut -c1-120 |
       awk -v cap=10 'NF { n++; if (n <= cap) printf "%s%s", (n > 1 ? "; " : ""), $0 }
                      END { if (n > cap) printf "%s and %d more", (cap > 0 ? "; " : ""), n - cap }')
     printf 'LOOP-OUTSIDE-WRITE: the landing merges over a difference no process of this run was tied to: %s%s\n' \
@@ -782,7 +798,7 @@ landing_refuses_the_dirt() { # <dirty> → prints the record or exits 5 with the
     return 0
   fi
   loop_refuse "the project tree is not clean — refusing to merge onto the base:
-$1"
+$paths"
 }
 
 # The branch of a finished attempt is merged onto the run's base and the item is closed by the run's own
@@ -831,7 +847,7 @@ cmd_adopt_item() {
   # (#862): a difference the run placed in no process of its own is recorded and merged over, exactly as it decides
   # nothing anywhere else (#286).
   dirty=$(gitr status --porcelain -uall | loop_drop_ignorable_writes untracked)
-  [ -z "$dirty" ] || landing_refuses_the_dirt "$dirty"
+  landing_reads_the_difference "$dirty"
   if gitr merge-base --is-ancestor "$base" "$branch"; then
     gitr merge --ff-only "$branch" >&2 || loop_die "adopt-item: the fast-forward failed"
   else
@@ -874,7 +890,7 @@ cmd_merge_item() { # <issue> <branch>
   # difference the run tied to no process of its own is recorded and merged over instead of ending the item (#862),
   # which is what `run.sh`'s own `outside_write_decides` says about that same reading (#286).
   dirty=$(gitr status --porcelain -uall | loop_drop_ignorable_writes untracked)
-  [ -z "$dirty" ] || landing_refuses_the_dirt "$dirty"
+  landing_reads_the_difference "$dirty"
   gitr merge --ff-only "$branch" >&2 || loop_die "merge-item: the fast-forward failed"
   printf 'merged: branch %s -> %s · commits %s\n' \
     "$branch" "$(gitr rev-parse --short HEAD)" "$(printf '%s' "$commits" | sed 's/ /,/g')"

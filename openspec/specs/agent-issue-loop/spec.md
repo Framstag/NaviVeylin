@@ -496,9 +496,9 @@ change.
   landing step that merges the item's branch is handed that same recorded reading: a difference it can place
   nowhere is recorded with the paths and merged over, while one the run placed in its own process tree is refused;
   a difference the run *can* place in the child's own tree does decide, and that placement is the attribution this
-  requirement states
+  requirement states. The round that made that difference SHALL take every path it names back before the round ends, so the tree the next round reads is the one it was handed; it SHALL leave a path the caller had already changed where it stands and name that path, and SHALL name what it took back under `LOOP-OUTSIDE-WRITE-RESTORED:`. The landing step reads that difference from the item's own record and not from the live tree, so a path the round took back is still named where the item lands.
 - **Case**: `run#aPeerWriteWhileAChildStandsDoesNotDecideTheItem`, `run#mergesOverADifferenceItCannotPlace`,
-  `worktree#theLandingDecidesByTheReadingItIsHanded`
+  `worktree#theLandingDecidesByTheReadingItIsHanded`, `worktree#theRefusalNamesThePathsTheRecordCarries`
 
 #### Scenario: A difference is attributed while the writer is alive
 
@@ -535,8 +535,8 @@ change.
 - **THEN** the difference is recorded with the path that changed, the reading taken while the child was alive names
   that shell among the processes standing in the project and places no process of that tree, and the item keeps the
   outcome its own work earned, because the narrow rule is the deliberate trade that keeps a peer's write from
-  deciding an item whose work was never touched
-- **Case**: `run#theWorkersOwnShellWriteIsRecordedAndNotPlaced`
+  deciding an item whose work was never touched The round that made that difference SHALL take every path it names back before the round ends, so the tree the next round reads is the one it was handed; it SHALL leave a path the caller had already changed where it stands and name that path, and SHALL name what it took back under `LOOP-OUTSIDE-WRITE-RESTORED:`.
+- **Case**: `run#theWorkersOwnShellWriteIsRecordedAndNotPlaced`, `run#childWriteOutsideTheWorktreeIsNoted`
 
 #### Scenario: `--strict-outside-write yes` makes the difference decide the item
 

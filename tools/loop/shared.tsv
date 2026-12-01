@@ -135,7 +135,7 @@ loop_worktree_branches	lib.sh	worktree.sh loop-clean.sh
 LOOP_WORKTREE	lib.sh	evidence.sh child.sh leftovers.sh loop-clean.sh phase.sh report.sh run.sh worktree.sh
 merge_committed_branch	leftovers.sh	run.sh
 merge_refusal	run.sh	leftovers.sh
-outside_write_clause_of	evidence.sh	child.sh
+outside_write_clause_of	evidence.sh	child.sh leftovers.sh
 outside_write_decides	evidence.sh	run.sh leftovers.sh
 outside_write_line	evidence.sh	child.sh
 outside_write_patch	leftovers.sh	child.sh evidence.sh
@@ -147,8 +147,9 @@ own_leftovers	run.sh	child.sh leftovers.sh
 path_count	measure.sh	report.sh
 place_submodule_pin	leftovers.sh	run.sh
 progress	lib.sh	leftovers.sh run.sh
-project_state_differs	lib.sh	child.sh evidence.sh
-project_state	evidence.sh	child.sh
+project_state_diff	evidence.sh	leftovers.sh
+project_state_differs	lib.sh	child.sh evidence.sh leftovers.sh
+project_state	evidence.sh	child.sh leftovers.sh
 push_branch	leftovers.sh	run.sh
 read_err	prescreen.sh	run.sh
 reason	labels.sh	prescreen.sh report.sh state.sh
@@ -161,6 +162,7 @@ render_prompt	child.sh	run.sh
 render_reviewer_prompt	child.sh	run.sh
 report_field	evidence.sh	child.sh run.sh
 report_verdict	evidence.sh	run.sh
+restore_project_difference	leftovers.sh	child.sh
 retry_delay_at	child.sh	run.sh
 retry_start_item	leftovers.sh	run.sh
 review_correction_scope	evidence.sh	run.sh

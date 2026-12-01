@@ -100,6 +100,7 @@ LOOP_SHELL_CASES=(
   'worktree#aRepairedRefusalDoesNotKeepALandedBranch'
   'worktree#refusesToMergeOverADirtyProjectTree'
   'worktree#theLandingDecidesByTheReadingItIsHanded'
+  'worktree#theRefusalNamesThePathsTheRecordCarries'
   'worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom'
   'worktree#refusesToMergeIntoATreeOffTheBaseBranch'
   'worktree#theNamedChangeIsCopiedIntoTheItem'
@@ -283,7 +284,6 @@ LOOP_SHELL_CASES=(
   'run#aStopThatNamesAChildReadsThatChildsOwnWrite'
   'run#aStopWhoseChildWroteNothingGetsNoClause'
   'run#mergesOverADifferenceItCannotPlace'
-  'run#doesNotCloseOnAMergeTheBaseCannotTake'
   'run#strictOutsideWriteBlocksTheItem'
   'run#strictOutsideWriteDiscardsTheReviewRound'
   'run#leftoverBranchIsRecordedNotDropped'
@@ -721,6 +721,7 @@ loop_run_shell_case() {
     'worktree#aRepairedRefusalDoesNotKeepALandedBranch') fn=case_worktree_aRepairedRefusalDoesNotKeepALandedBranch ;;
     'worktree#refusesToMergeOverADirtyProjectTree') fn=case_worktree_refusesToMergeOverADirtyProjectTree ;;
     'worktree#theLandingDecidesByTheReadingItIsHanded') fn=case_worktree_theLandingDecidesByTheReadingItIsHanded ;;
+    'worktree#theRefusalNamesThePathsTheRecordCarries') fn=case_worktree_theRefusalNamesThePathsTheRecordCarries ;;
     'worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom') fn=case_worktree_refusesToReplayABranchTheBaseDoesNotDescendFrom ;;
     'worktree#refusesToMergeIntoATreeOffTheBaseBranch') fn=case_worktree_refusesToMergeIntoATreeOffTheBaseBranch ;;
     'worktree#theNamedChangeIsCopiedIntoTheItem') fn=case_worktree_theNamedChangeIsCopiedIntoTheItem ;;
@@ -907,7 +908,6 @@ loop_run_shell_case() {
     'run#anEmptyTreeWithAnOutsideWriteNamesThePaths') fn=case_run_anEmptyTreeWithAnOutsideWriteNamesThePaths ;;
     'run#aStopThatNamesAChildReadsThatChildsOwnWrite') fn=case_run_aStopThatNamesAChildReadsThatChildsOwnWrite ;;
     'run#aStopWhoseChildWroteNothingGetsNoClause') fn=case_run_aStopWhoseChildWroteNothingGetsNoClause ;;
-    'run#doesNotCloseOnAMergeTheBaseCannotTake') fn=case_run_doesNotCloseOnAMergeTheBaseCannotTake ;;
     'run#strictOutsideWriteBlocksTheItem') fn=case_run_strictOutsideWriteBlocksTheItem ;;
     'run#strictOutsideWriteDiscardsTheReviewRound') fn=case_run_strictOutsideWriteDiscardsTheReviewRound ;;
     'run#leftoverBranchIsRecordedNotDropped') fn=case_run_leftoverBranchIsRecordedNotDropped ;;

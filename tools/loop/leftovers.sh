@@ -78,7 +78,7 @@ merge_committed_branch() { # <issue> <branch> → 0 merged and the line printed,
   # `base` is deliberately not in this list: the merge moves the run's own base, and every later item is cut from
   # it. Declared here, the assignment below wrote a copy — the state file advanced and the run kept the commit it
   # read once at its start, so the next item was handed a base several merges old (issue #252).
-  local issue="$1" branch="$2" out landing_line landing_write_note landing_write_decides refused_path
+  local issue="$1" branch="$2" out landing_line landing_write_note landing_write_decides landing_write_paths landing_write_path refused_path
   # What the landing hands `merge-item` about the project's own tree (#862): the item's own readings, as its children
   # took them — the first one that recorded a difference names the paths, and whether the difference decides is what
   # those readings said about it, never a second judgement taken here.
@@ -96,6 +96,22 @@ merge_committed_branch() { # <issue> <branch> → 0 merged and the line printed,
   [ "$strict_outside_write" != yes ] || landing_write_decides=yes
   [ -z "$landing_write_decides" ] || land_args+=(--outside-write-decides "$landing_write_decides")
   [ -z "$landing_write_note" ] || land_args+=(--outside-write-note "$landing_write_note")
+  # The difference itself, not only the sentence about it (#1098): every path a round took back is gone from the tree
+  # by the time this merge reads it, so the landing is handed the paths as the item's transcripts recorded them, and
+  # names those. A landing that consulted the live tree alone would merge over nothing and record nothing, and the item
+  # would close with no reading of the difference the run was handed — which is what the shipped
+  # `run#mergesOverADifferenceItCannotPlace` measures. Empty when no round of the item took a path back, and then the
+  # live reading decides as it always did.
+  landing_write_paths=""
+  while IFS= read -r landing_write_path; do
+    [ -n "$landing_write_path" ] || continue
+    case " $landing_write_paths " in *" $landing_write_path "*) continue ;; esac
+    landing_write_paths="$landing_write_paths $landing_write_path"
+  done <<EOF
+$(sed -n 's/^LOOP-OUTSIDE-WRITE-RESTORED: //p' "$(dirname "$LOOP_STATE_FILE")/items/$issue"/*.md 2>/dev/null | tr ' ' '\n')
+EOF
+  landing_write_paths="${landing_write_paths# }"
+  [ -z "$landing_write_paths" ] || land_args+=(--outside-write-recorded "$landing_write_paths")
   merge_refusal=""
   out=$(bash "$LOOP_DIR/worktree.sh" merge-item "$issue" "$branch" ${land_args[@]+"${land_args[@]}"} 2>&1) || {
     merge_refusal="$out"
@@ -480,6 +496,81 @@ discard_kept_worktree() { # discard_kept_worktree <the name this repair prints i
     return 1
   fi
   loop_emit reset-clean label="$label" worktree="$worktree"
+}
+
+# The caller's tree, put back where the round found it (issue #1098). A phase can write the project's own tree by
+# absolute path, and the run's only answer to that was a sentence: the difference was recorded and left standing, so
+# the next run's start-time check read its own child's leftover as an edit made while it was not running and stopped
+# (`tools/loop/run.sh:645-665`). Two such refusals in a row stop the chain — measured four times in two days, #1080's
+# `tools/loop/evidence-check.sh` and its spec hunk, #1034's five files and its archive directory. So the difference is
+# removed where it is recorded: tracked paths restored with `git checkout --`, untracked paths removed, the record
+# taken *before* the restore because that line is what a person acts on.
+#
+# The paths are the difference's — from the patch the round kept beside the item when there is one, and from the two
+# readings otherwise. Every one of them is removed, placed or not: the writes this was measured on all read
+# `attributed=none`, because a worker's own shell in the project is deliberately unplaced, so a restore limited to
+# placed differences would remove none of them — the owner's decision of 2026-11-26 on #1098. Two exclusions are owed
+# and are not a judgement about the write: a path the caller had already changed before the round began is left where
+# it is and named, because `checkout --` would discard the caller's own edit with the child's (that tree is what the
+# start-time refusal still owes a reader, #988); and the run's own state directory is left alone, for the reason the
+# same refusal leaves it alone — this process wrote it (`run.sh:649-654`).
+restore_project_difference() { # restore_project_difference <report file> <before> <after> [kept patch] → 0 when every path is back
+  local report="$1" before="$2" after="$3"
+  local patch paths p entry now clause restored="" kept="" state_rel state_dir_rel rc=0
+  patch="${4:-}"
+  # Without the caller's own patch the file is looked for under the report's name; `child.sh` hands the one
+  # `outside_write_patch_of` just wrote, which is keyed by the phase (`worker-prompt.patch`) and not by the transcript.
+  [ -n "$patch" ] || patch="$(dirname "$report")/outside-write/$(basename "$report" .md).patch"
+  if [ -f "$patch" ]; then
+    # What the round kept (#1092): the paths its patch names, taken from the two headers `git diff` writes for a file.
+    # `#` as the delimiter and an empty replacement: `s{…}{}` is not an expression GNU sed parses (measured — the
+    # restore then removed nothing and named nothing, and only the kept patch's own refusal found it).
+    paths=$(sed -n 's#^diff --git a/.* b/##p;s#^+++ b/##p' "$patch" | sed 's/\t.*$//' | sort -u)
+  else
+    paths=$(project_state_diff "$before" "$after" | sed '/^work-tree=/d;s/^...//;s/ -> /\n/' | sort -u)
+  fi
+  state_rel="${LOOP_STATE_FILE#"$LOOP_ROOT"/}"
+  state_dir_rel=$(dirname "$state_rel")
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    case "$p" in \"*\") p=$(printf '%s' "$p" | sed 's/^"/";s/"$//') ;; esac
+    # the run's own record, which is the tree's dirt only because a project need not gitignore `.pi/`
+    [ -n "$state_dir_rel" ] && [ "$state_dir_rel" != "." ] || state_dir_rel=""
+    case "$p" in "$state_dir_rel"|"$state_dir_rel"/*) continue ;; esac
+    # a path the caller had already changed is theirs, not the round's
+    entry=$(printf '%s\n' "$before" | sed '/^work-tree=/d;s/^...//' | grep -F -x -- "$p" | head -1)
+    if [ -n "$entry" ]; then kept="$kept$p "; continue; fi
+    case "$p" in /*|*..*|"") continue ;; esac
+    # Tracked or not is asked of the index, not of the reading: a path the project ignores (`openspec/changes/*/` is)
+    # appears in no `git status` line at all, and `git clean` leaves it standing where it is — so a restore that read the
+    # status would name it and leave it (measured: the kept patch then failed to apply, #1098).
+    if git -C "$LOOP_ROOT" ls-files --error-unmatch -- "$p" >/dev/null 2>&1; then
+      git -C "$LOOP_ROOT" checkout -- "$p" >/dev/null 2>&1
+    else
+      git -C "$LOOP_ROOT" clean -qfd -- "$p" >/dev/null 2>&1
+      if [ -e "$LOOP_ROOT/$p" ]; then rm -rf -- "$LOOP_ROOT/$p"; fi
+    fi
+    restored="$restored$p "
+  done <<EOF
+$paths
+EOF
+  # What the tree still reads as a difference after the restore is a path this could not take back — a permission, a
+  # path outside the root, or a writer that wrote again while it ran — and it is named rather than assumed clean: the
+  # next round's start-time check reads this same reading and refuses on it.
+  now=$(project_state)
+  if project_state_differs "$before" "$now"; then
+    clause=$(outside_write_clause_of "$before" "$now")
+    printf 'LOOP-OUTSIDE-WRITE-KEPT: %s\n' "$clause" >> "$report"
+    rc=1
+  fi
+  if [ -n "$restored" ]; then
+    printf 'LOOP-OUTSIDE-WRITE-RESTORED: %s\n' "${restored% }" >> "$report"
+  fi
+  if [ -n "$kept" ]; then
+    printf 'LOOP-OUTSIDE-WRITE-NOT-OURS: %s — changed before this round began, so nothing of it was removed\n' "${kept% }" \
+      >> "$report"
+  fi
+  return "$rc"
 }
 
 # The only push in the loop, and only when the run asked to publish (D4): no pull request is opened by

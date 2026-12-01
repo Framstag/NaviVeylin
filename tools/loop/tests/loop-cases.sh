@@ -6496,6 +6496,35 @@ case_worktree_theLandingDecidesByTheReadingItIsHanded() {
 # calls the tree dirty for as long as the IDE is open — so `merge-item` refused a landing on `?? architecture/bin/`
 # while the extension recreated the directory inside the same command. The item's work is on the base, and the tree the
 # IDE is writing in is left exactly as it was.
+case_worktree_theRefusalNamesThePathsTheRecordCarries() {
+  # files: tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  local p w base out status branch
+  p=$(new_project); w="$p/.pi/worktrees/loop"
+  init_state "$p" 1 90
+  base=$(run_state "$p" get run.base)
+  run_worktree "$p" create --branch loop-test >/dev/null || fail "worktree create failed"
+  run_worktree "$p" start-item 21 demo >/dev/null || fail "the item did not start"
+  branch=fix/issue-21-demo
+  printf 'the fix\n' > "$w/demo-fix.txt"
+  git -C "$w" add -A >/dev/null 2>&1
+  git -C "$w" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: demo (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the fix"
+  # The round takes its own difference back before it ends (issue #1098), so the tree this landing reads is clean of
+  # it: the paths travel with the call, taken from the item's own record, and the refusal names them — one path a line,
+  # which is the shape `run.sh` reads the recorded paths back out of (#883). A landing that read only the live tree
+  # would merge over nothing here and the refusal a person acts on would name no path at all.
+  out=$(run_worktree "$p" merge-item 21 "$branch" \
+    --outside-write-recorded "uncommitted.txt left-behind.txt" 2>&1); status=$?
+  assert_eq "5" "$status" "a landing handed a difference it did not read still refuses the merge"
+  assert_contains "$out" "onto the base:" "with the refusal the run's own record is read from"
+  assert_contains "$out" "uncommitted.txt" "naming the first path the item's record carries"
+  assert_contains "$out" "left-behind.txt" "and every further path beside it"
+  assert_eq "2" "$(printf '%s\n' "$out" | sed -n '/onto the base:/,$p' | tail -n +2 | sed '/^$/d' | wc -l | tr -d ' ')" \
+    "one path a line, so the run records two paths and not one joined clause"
+  assert_eq "$base" "$(git -C "$p" rev-parse main)" "and the base did not move"
+  [ ! -f "$p/demo-fix.txt" ] || fail "the fix reached the base although the merge was refused"
+}
+
 case_worktree_anIdeBuildDirectoryDoesNotBlockTheMerge() {
   # files: tools/loop/worktree.sh tools/loop/lib.sh tools/loop/loop.conf tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
   local p w base branch tip out

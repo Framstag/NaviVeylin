@@ -129,6 +129,11 @@ MUTATIONS=(
   # starts on the tree it was handed rather than meeting the start-time refusal (#1098's round 1). The record removes
   # only the restore call, so the case fails on the second item never starting and not on the recording of the write.
   '1125.1@-@tools/loop/child.sh@run#theRoundAfterAWriteStarts@the round handing the next item of its run the tree it was given, by taking back the difference it wrote (issue #1125)@s|^    restore_project_difference "$2" "$before" "$after" "$outside_write_patch" \|\| true$|    : # the mutation leaves the difference standing|'
+  # 1126.1 is issue #1126's record for the arm 1125.1 does not name: the same restore call, with the case that reads
+  # the tree the round made its difference in. The record removes the call, so the case fails on the paths still
+  # standing in the project's own tree and on the `LOOP-OUTSIDE-WRITE-RESTORED:` line it owes — not on the recording
+  # 12.3 owns, and not on the second item 1125.1 reaches.
+  '1126.1@-@tools/loop/child.sh@run#childWriteOutsideTheWorktreeIsNoted@the round taking back the difference it recorded, so the tree the next child reads is the one it was handed (issue #1126)@s|^    restore_project_difference "$2" "$before" "$after" "$outside_write_patch" \|\| true$|    : # the mutation leaves the difference standing|'
   '12.4@-@tools/loop/run.sh@run#strictOutsideWriteDiscardsTheReviewRound@the round discarded on a difference the run can place or was told to judge@s|^      if outside_write_decides; then$|      if false; then|'
   '12.9@-@tools/loop/run.sh@run#strictOutsideWriteBlocksTheItem@the strict run turning the difference into a verdict about the item@s|^  elif outside_write_decides; then$|  elif false; then|'
   '12.10@-@tools/loop/child.sh@run#aWriterTheRunCanPlaceBlocksTheItem@the reading taken while the child runs, which is what ties a write to it@s|^          outside_write_seen "$before" "$now" "$child" "$hb_pid" > "$2.outside-write" 2>/dev/null \|\| true$|          : # the mutation takes no reading while the child runs|'
@@ -172,6 +177,10 @@ MUTATIONS=(
   # patch carries the untracked paths and nothing under `openspec/changes`, and the case fails on that arm alone — the
   # line, the note and the patch's other arms are 12.3's and 12.4's.
   '1099.1@-@tools/loop/leftovers.sh@run#childWriteOutsideTheWorktreeIsNoted@the record directory the caller.s-tree patch walks, so an ignored write under it is carried (issue #1099)@s|^  record_dir="\${LOOP_UNTRACKED_RECORD_DIR:-}"$|  record_dir=""|'
+  # 1126.2 is issue #1126's record for the landing's half of #1098: every path a round took back is gone from the live
+  # tree by the time the item lands, so the landing can only read the difference from the item's own record. The
+  # record empties that hand-over, so the case fails on a landing that merges over nothing and records nothing.
+  '1126.2@-@tools/loop/leftovers.sh@run#mergesOverADifferenceItCannotPlace@the landing handed the paths the item.s rounds took back, since none of them stands in the live tree it merges into (issue #1126)@s|^  landing_write_paths="\${landing_write_paths# \}"$|  landing_write_paths=""|'
   # 13.11 is the reason a retry answered with, which is not the dirt it was retried over (issue #664, round 2): the
   # retry's line was printed and dropped, so a start refused for its branch was recorded as "the worktree is not
   # clean" with an empty list of files, on a tree the run had just cleaned itself.

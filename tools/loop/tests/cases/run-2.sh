@@ -169,6 +169,9 @@ case "\$1" in
 esac
 EOF
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "$(cat "$action")"
+  # The gate measured nothing here, so the round this case ends keeps its cut (issue #1140): the arm that adopts a
+  # bound-ended round reads a *green* tally, and this case is about the cut.
+  sed -i 's/^LOOP-GATE: .*/LOOP-GATE: skipped (no gate configured)/' "$d/worker-report.txt" "$d/gate-report.txt"
   set -m
   ( export LOOP_CONF="$conf"
     run_loop "$p" --items 1 --minutes 90 --review on > "$d/out" 2>&1 ) &
@@ -252,6 +255,9 @@ case_run_aBoundEndedItemRecordsItsBound() {
   # answered here, and what the arm puts on the item beside it is the sibling case's subject (issue #1040).
   export GH_STUB_RECORD="$d/gh.log"; : > "$GH_STUB_RECORD"
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  # The gate measured nothing here, so the bound-ended round keeps the cut this case is about (issue #1140): the arm
+  # that adopts a green cut reads a *green* tally.
+  sed -i 's/^LOOP-GATE: .*/LOOP-GATE: skipped (no gate configured)/' "$d/worker-report.txt" "$d/gate-report.txt"
   fixture="$d/events.jsonl"
   for i in 1 2 3; do printf '{"type":"turn_end","message":{"role":"assistant"}}\n'; done > "$fixture"
   action="$d/turn-child.sh"
@@ -412,6 +418,9 @@ case "\$1" in
 esac
 EOF
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "$(cat "$action")"
+  # The gate measured nothing here, so the round this case ends keeps its cut (issue #1140): the arm that adopts a
+  # bound-ended round reads a *green* tally, and this case is about the cut.
+  sed -i 's/^LOOP-GATE: .*/LOOP-GATE: skipped (no gate configured)/' "$d/worker-report.txt" "$d/gate-report.txt"
   set -m
   ( export LOOP_CONF="$conf"
     run_loop "$p" --items 1 --minutes 90 --review on > "$d/out" 2>&1 ) &
@@ -562,6 +571,9 @@ case "\$1" in
 esac
 EOF
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "$(cat "$action")"
+  # The gate measured nothing here, so the bound-ended round keeps the cut this case is about (issue #1140): the arm
+  # that adopts a green cut reads a *green* tally.
+  sed -i 's/^LOOP-GATE: .*/LOOP-GATE: skipped (no gate configured)/' "$d/worker-report.txt" "$d/gate-report.txt"
   set -m
   ( export LOOP_CONF="$conf"
     run_loop "$p" --items 1 --minutes 90 --review on > "$d/out" 2>&1 ) &

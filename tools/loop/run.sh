@@ -2280,6 +2280,10 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   # The attribution the waiver refusal reads is taken above, before that refusal (issue #861).
 
   review_rounds=0
+  # The bound that ended a round on a tree the gate passed, with no finding named, is the item's delivery rather
+  # than its loss (issue #1140), and the sentence it leaves travels into the closure this attempt writes.
+  green_cut_note=""
+  green_cut_blocking=0
   review_verdict="${pre_gate_refusal_verdict:-off}"
   # The round that read the diff is one this run read and paid for, and it is not a round `--max-review-rounds` bounds
   # (issue #813): when it answered and no refusal took precedence, the record carries its verdict and its count, so the
@@ -2451,6 +2455,19 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       reviewer_timeout_line=$(report_field "$reviewer_report" LOOP-TIMEOUT)
       if [ -n "$reviewer_timeout_line" ]; then
         review_verdict="cut-short"
+        # A bound that ends the reading of a tree the gate passed, with no finding named, is the item's delivery and
+        # not its loss (issue #1140): three rounds of one afternoon ended exactly this way — #1137 with
+        # `LOOP-GATE: tests=1347 failures=0 errors=0` — and each of the three was landed and closed by hand, for 10
+        # to 15 minutes of a person's attention apiece. The two facts are already here: the tally the round's tree
+        # was measured by, and the `BLOCKING:` lines the report did or did not write (the findings, #1085, of which
+        # `LOOP-BLOCKING:` is only the reviewer's own count). Nothing here raises the bound, lands a red gate or
+        # closes an item whose review named something: a red or unknown tally, or one `BLOCKING:` line, keeps the
+        # cut below exactly as it stands.
+        green_cut_blocking=$(blocking_findings "$reviewer_report" 2>/dev/null || true)
+        if [ "$(gate_tally_state "$gate_field")" = green ] && [ "${green_cut_blocking:-0}" -eq 0 ]; then
+          green_cut_note="the reviewer of round $round ended at one of its spend bounds and named no BLOCKING: finding, so the tree it read is the item's — $reviewer_timeout_line"
+          break
+        fi
         outcome="cut"
         # The round the run ended is the item's own cut, with the class the bound leaves on it (the run's item #898): `bound`
         # reaches the record through the field a child's ending does, and the key is read from the round's fields below
@@ -2697,6 +2714,15 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       [ -z "$merged_branch" ] || evidence_paths="$evidence_paths, merged $merged_branch (commits $merged_commits) onto the base"
       close_reason="${root_cause:-closed by the run}"
       note_field=""
+      # …and the round the run's own bound ended is named in the closure it closed over (issue #1140): the reviewer's
+      # bound is a fact about the reading, not a finding about the change, and a closure that keeps it out of its own
+      # account is the record a person reads to learn the review never finished.
+      if [ -n "$green_cut_note" ]; then
+        note_field="$green_cut_note"
+        close_reason="$close_reason
+
+**The round's bound:** $green_cut_note"
+      fi
       if [ -n "$review_notes_text" ]; then
         # A refusal that blocked nothing carries its notes into the tracker, in the closure comment and in the
         # state: the round would otherwise have cost the item a decision and lost what the reviewer found (#205).

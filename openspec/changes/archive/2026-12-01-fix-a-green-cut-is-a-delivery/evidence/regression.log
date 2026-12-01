@@ -1,0 +1,22 @@
+loop-selftest: set unpriced: 17 of 19 case(s) carry no figure (run#aReviewerEndedAtItsTurnBoundIsNotARefusal, run#aBoundEndedItemRecordsItsBound, run#aBoundCutItemAtTheWorkerTurnBoundIsHeldAsTooWide, run#aRoundTheRunEndedRecordsItsBound, run#aBoundCutRoundIsRestartedWithItsFindings, run#aReviewRoundBoundIsTheItemsStopClass, run#aPreGateReviewEndedAtItsBoundNamesIt, run#childPastItsTurnBoundIsCut, run#childPastItsCheckBoundIsCut, run#theRecordedZeroKeepsTheTurnBoundOff, run#eachChildIsBoundedByItsOwnRolesTurns, run#eachRoleIsBoundedByItsOwnContext, run#aRoleWithNoRecordedTurnBoundRunsUnbounded, run#childPastItsContextBoundIsCut, run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound, run#theRecordedZeroKeepsTheContextBoundOff, run#theBoundIsARecordedValue) — running 35.11 s of measured cases, ceiling 1800 s
+PASS run#everyPhaseBoundaryIsPrinted
+PASS run#aReviewerEndedAtItsTurnBoundIsNotARefusal
+PASS run#aBoundCutItemAtTheWorkerTurnBoundIsHeldAsTooWide
+PASS run#aBoundEndedItemRecordsItsBound
+PASS run#aRoundTheRunEndedRecordsItsBound
+PASS run#aBoundCutRoundIsRestartedWithItsFindings
+PASS run#aReviewRoundBoundIsTheItemsStopClass
+PASS run#aPreGateReviewEndedAtItsBoundNamesIt
+PASS run#aBoundEndedItemsKeptWorkIsResumedByTheNextStart
+PASS run#childPastItsCheckBoundIsCut
+PASS run#childPastItsTurnBoundIsCut
+PASS run#theRecordedZeroKeepsTheTurnBoundOff
+PASS run#eachChildIsBoundedByItsOwnRolesTurns
+PASS run#aRoleWithNoRecordedTurnBoundRunsUnbounded
+PASS run#childPastItsContextBoundIsCut
+PASS run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound
+PASS run#eachRoleIsBoundedByItsOwnContext
+PASS run#theBoundIsARecordedValue
+PASS run#theRecordedZeroKeepsTheContextBoundOff
+loop-selftest: run 19 cases 532.15 s
+loop-selftest: all 19 cases passed (JDK 21, offline, no token, no sandbox) — 281.53 s, selection: --case run#*Bound*

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests (the restore's three arms)" tests="1" failures="1" errors="0" time="1" run="2026-12-01T03:54:40Z">
+  <testcase classname="tools/loop/tests" name="run#childWriteOutsideTheWorktreeIsNoted">
+    <failure message="the before-reading branch deleted: the caller's own path is not named LOOP-OUTSIDE-WRITE-NOT-OURS">a path the caller had already changed is named before this round began and left where it stands: 'LOOP-OUTSIDE-WRITE-NOT-OURS: caller/demo-theirs.txt' not found in: VERDICT: PASS</failure>
+  </testcase>
+</testsuite>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests (the restore's three arms)" tests="1" failures="0" errors="0" time="1" run="2026-12-01T03:56:00Z">
+  <testcase classname="tools/loop/tests" name="run#childWriteOutsideTheWorktreeIsNoted"/>
+</testsuite>

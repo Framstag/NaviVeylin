@@ -1578,19 +1578,29 @@ case_driver_theMovedGroupsLiveInTheirOwnFiles() {
   done <<< "$named"
 
   # A moved file answers for its own group: its own `loop_shell_cases`, read in a shell of its own, is every row of
-  # that group and no row of another — the rows are the one declaration in the index (issue #1108), read by group.
-  run_out=$( cd "$root" && bash -c '. tools/loop/tests/cases/run.sh; loop_shell_cases' 2>&1 ) \
-    || fail "the run cases file does not answer as a cases file on its own: $run_out"
+  # that group and no row of another — the rows are the declaration the file carries (issue #1108), read by group. The
+  # run group is no longer one file but a run of chunks (issue #1106), so the group's answer is every chunk's, in the
+  # profile's order, and the index no longer declares a single `run#` row to compare against.
+  run_all=$(grep -E '^LOOP_CASE_FILES=' "$LOOP_CONF" | tail -n 1 | sed -e 's/^[^\"]*\"//' -e 's/\"$//')
+  run_out=""
+  for rel in $run_all; do
+    case "$rel" in
+      tools/loop/tests/cases/run-[0-9]*.sh)
+        one=$( cd "$root" && bash -c ". \"$rel\"; loop_shell_cases" 2>&1 ) \
+          || fail "$rel does not answer as a cases file on its own: $one"
+        run_out="$run_out$one"$'\n' ;;
+    esac
+  done
   report_out=$( cd "$root" && bash -c '. tools/loop/tests/cases/report.sh; loop_shell_cases' 2>&1 ) \
     || fail "the report cases file does not answer as a cases file on its own: $report_out"
   assert_eq "$(printf '%s\n' "$run_out" | grep -c '^run#')" "$(printf '%s\n' "$run_out" | grep -c .)" \
-    "cases/run.sh declares only rows of its own group"
+    "the run chunks declare only rows of their own group"
   assert_eq "$(printf '%s\n' "$report_out" | grep -c '^report#')" "$(printf '%s\n' "$report_out" | grep -c .)" \
     "cases/report.sh declares only rows of its own group"
-  assert_eq "$(printf '%s\n' "${LOOP_SHELL_CASES[@]}" | grep -c '^run#')" "$(printf '%s\n' "$run_out" | grep -c .)" \
-    "and every row the index declares for run# is one of them"
-  assert_eq "$(printf '%s\n' "${LOOP_SHELL_CASES[@]}" | grep -c '^report#')" "$(printf '%s\n' "$report_out" | grep -c .)" \
-    "and every row the index declares for report# is one of them"
+  assert_eq "$(printf '%s\n' "$(bash "$root/tools/loop/tests/loop-selftest.sh" --list | grep '^run#')" | grep -c .)" \
+    "$(printf '%s\n' "$run_out" | grep -c .)" "and every run# row the suite lists is one of the chunks'"
+  assert_eq "$(printf '%s\n' "$(bash "$root/tools/loop/tests/loop-selftest.sh" --list | grep '^report#')" | grep -c .)" \
+    "$(printf '%s\n' "$report_out" | grep -c .)" "and every report# row is the file's"
 
   # An id a moved file holds is still selectable and still declares the files it could be affected by: the `# files:`
   # line its body carries is read after the move exactly as it was before, and no case reads back `<undeclared>`.
@@ -1823,4 +1833,44 @@ FIXTURE
   assert_eq "$(bash "$LOOP_ROOT/tools/loop/tests/loop-selftest.sh" --list | sort | tr '\n' ' ')" \
     "$(bash "$LOOP_ROOT/tools/loop/tests/split-cases.sh" --list | cut -f1 | sort | tr '\n' ' ')" \
     "the tool prints the ids the suite declares"
+}
+case_driver_theGroupIsCutIntoChunksItCanBeReadIn() {
+  # files: tools/loop/ tools/loop/tests/cases/ tools/loop/tests/chunk-cases.sh tools/loop/tests/loop-case-index.sh tools/loop/tests/loop-selftest.sh tools/loop/loop.conf
+  local files rel rows bodies lines n lines_of listed want
+  # The `run#` group is cut into chunks (issue #1106): the group was 9 151 lines, more than twice the context the largest
+  # child may hold, so every item that touched one of its cases paid a read it could not finish. Each chunk must now be
+  # inside the bound, declare exactly the rows whose bodies it carries, and the suite must list them in the profile's
+  # order — the sequence the suite ran before the cut, because a cut that re-ordered the set changes behaviour behind the
+  # appearance of a text move (issue #1130's lesson).
+  files=$(grep -E '^LOOP_CASE_FILES=' "$LOOP_CONF" | tail -n 1 | sed -e 's/^[^"]*"//' -e 's/"$//')
+  n=0
+  for rel in $files; do
+    case "$rel" in "tools/loop/tests/cases"/run-[0-9]*.sh) n=$((n + 1)) ;; esac
+  done
+  [ "$n" -gt 1 ] || fail "the run group is not cut into chunks the profile names: $(printf '%s ' $files)"
+
+  for rel in $files; do
+    case "$rel" in
+      "tools/loop/tests/cases"/run-[0-9]*.sh)
+        rows=$(sed -n '/^loop_shell_cases() {/,/^}/p' "$LOOP_PROJECT_ROOT/$rel" | grep -oE 'run#[A-Za-z0-9]+' | sort)
+        bodies=$(grep -oE '^case_run_[A-Za-z0-9_]+' "$LOOP_PROJECT_ROOT/$rel" | sed -e 's/^case_run_/run#/' | sort)
+        assert_eq "$bodies" "$rows" "the chunk $rel declares exactly the rows whose bodies it carries"
+        lines=$(grep -c . "$LOOP_PROJECT_ROOT/$rel")
+        [ "$lines" -le 1200 ] || fail "the chunk $rel is $lines lines, past the 1 200 its cut is bounded by"
+        ;;
+    esac
+  done
+
+  # The tool's reader and the suite agree about the set, and the suite's order is the profile's order of chunks — not
+  # sorted, not the order of another group: that is what makes a chunk a slice rather than a reshuffle.
+  assert_eq "$(bash "$LOOP_ROOT/tools/loop/tests/loop-selftest.sh" --list | sort)" \
+    "$(bash "$LOOP_ROOT/tools/loop/tests/chunk-cases.sh" --list | cut -f1 | sort)" \
+    "the cut tool and the suite read the same case files"
+  listed=$(bash "$LOOP_ROOT/tools/loop/tests/loop-selftest.sh" --list | grep '^run#')
+  want=$(for rel in $files; do
+    case "$rel" in
+      "tools/loop/tests/cases"/run-[0-9]*.sh) sed -n '/^loop_shell_cases() {/,/^}/p' "$LOOP_PROJECT_ROOT/$rel" | grep -oE 'run#[A-Za-z0-9]+' ;;
+    esac
+  done)
+  assert_eq "$want" "$listed" "the suite lists the chunks' rows in the order the profile names them"
 }

@@ -75,6 +75,19 @@ child_context_bound() { # child_context_bound <role> → the tokens that role's 
     --fallback "$item_context_max" --value
 }
 
+# How many of the gate's own checks one child may start by hand (issue #882, and the read belongs here since issue
+# #1134). It was the one bound resolved **outside** a reader: a bare `loop_conf_value` and a digit `case` in the run's
+# prelude, exported and consumed by `run_child` — so the next bound added was copied from the prelude rather than from
+# this file. There is no role matrix here: `LOOP_CHILD_CHECKS_MAX` is one key for every phase, because what a child
+# iterates on is the case its own diagnosis named and that count is the same work in every phase. Unrecorded, empty or
+# non-numeric is `0`, which bounds no check — the rule every other bound in the profile follows (D16).
+child_checks_bound() { # → the gate's own checks one child may start by hand; 0 = no bound
+  local bound
+  bound=$(loop_conf_value LOOP_CHILD_CHECKS_MAX)
+  case "$bound" in ''|*[!0-9]*) bound=0 ;; esac
+  printf '%s\n' "$bound"
+}
+
 # Which bound ended a child, read back from the transcript the run wrote it into. Three of them end an item's worker
 # and two of them are a phase a fresh session is the cheaper half of (issues #851, #856): the context bound and the
 # checkpoint above it are what a *new* session pays instead of the re-read of a grown one, while the turn bound and

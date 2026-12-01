@@ -175,9 +175,10 @@ done
 # child had ended, as `metrics.gateRepeat` (issue #857), and no arm acted on it. Measured on run
 # 2026-11-13T05:47:11Z — 226 hand-run checks holding 1.3 h of its 3.1 h gate bucket, and the walls of #853, #865 and
 # #864 80 %, 60.4 % and 58.8 % gate — so the count is read while the child runs, from the stream it appends to,
-# exactly as its turns are. Unrecorded or `0` is no bound, the rule every other bound in the profile follows (D16).
-child_checks_bound=$(loop_conf_value LOOP_CHILD_CHECKS_MAX)
-case "$child_checks_bound" in ''|*[!0-9]*) child_checks_bound=0 ;; esac
+# exactly as its turns are. The read is `child_checks_bound` in `child.sh`, beside the turn and the context readers
+# (issue #1134): the key, its coercion and what an unrecorded or `0` bound means (no bound, D16) are one reader's
+# answer, so the value the header names cannot drift from the rule that resolves it.
+child_checks_bound=$(child_checks_bound)
 
 # A bound priced in what a turn costs, not in how many turns there are (issue #760). The turn bound above counts
 # turns, and a turn is a unit of shape rather than of cost: every turn re-reads the whole conversation, so the same

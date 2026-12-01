@@ -26,6 +26,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aGreenCutIsTheItemsDelivery'
   printf '%s
 ' 'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn'
+  printf '%s\n' 'run#theChecksBoundIsReadByItsReader'
 }
 
 case_run_aChainOfZeroContinuationsEndsAtTheCheckpoint() {
@@ -769,4 +770,43 @@ EOF
   assert_eq "cut" "$(jq -r '.items[0].result' "$state3")" \
     "a restart that ends at its bound writing nothing does not answer the finding its first reading named: $out3"
   assert_not_contains "$log3" "status/fixed-by" "and nothing is closed over finding A"
+}
+
+case_run_theChecksBoundIsReadByItsReader() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p conf out
+  # The read is one a reader in `child.sh` owns, beside the turn and the context readers (issue #1134). The bound was
+  # the one resolved outside a reader — a bare `loop_conf_value` and a digit `case` in the run's prelude, exported and
+  # consumed by `run_child` — so the next bound added was copied from the prelude rather than from this file. What the
+  # case asserts is the resolution, not the value: the prelude holds no read of the key, and the value the header
+  # names is the one that reader answered.
+  assert_contains "$(cat "$LOOP_ENGINE/child.sh")" 'child_checks_bound() {' \
+    "the checks bound is read in child.sh, beside the bounds whose readers already live there"
+  assert_eq "0" "$(grep -c 'loop_conf_value LOOP_CHILD_CHECKS_MAX' "$LOOP_ENGINE/run.sh" || true)" \
+    "and the run's prelude holds no read of that key of its own"
+  assert_contains "$(cat "$LOOP_ENGINE/run.sh")" 'child_checks_bound=$(child_checks_bound)' \
+    "the prelude takes the value the header names from that reader"
+  # Two arms the cut case cannot reach: it records 2, and what a bound does when it bounds nothing is what a reader
+  # copied from the prelude loses first. Both are read where they apply — the run's own header.
+  d=$(scratch)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  conf="$d/zero.conf"
+  sed -e 's/^LOOP_CHILD_CHECKS_MAX=.*/LOOP_CHILD_CHECKS_MAX=0/' "$LOOP_CONF" > "$conf" ||
+    fail "could not record a check bound of 0"
+  grep -qx 'LOOP_CHILD_CHECKS_MAX=0' "$conf" ||
+    fail "this case could not record a check bound of 0 in loop.conf"
+  p=$(new_project)
+  out=$( export LOOP_CONF="$conf"; run_loop "$p" --items 1 --minutes 90 --review off --dry-run 2>&1 ) ||
+    fail "the run itself failed: $out"
+  assert_contains "$out" "child-checks-max=0" "a recorded 0 bounds no check, and the header names it"
+  conf="$d/absent.conf"
+  sed -e '/^LOOP_CHILD_CHECKS_MAX=/d' "$LOOP_CONF" > "$conf" ||
+    fail "could not copy loop.conf without the checks key"
+  if grep -q '^LOOP_CHILD_CHECKS_MAX=' "$conf"; then
+    fail "this case could not remove the checks key from loop.conf"
+  fi
+  p=$(new_project)
+  out=$( export LOOP_CONF="$conf"; run_loop "$p" --items 1 --minutes 90 --review off --dry-run 2>&1 ) ||
+    fail "the run itself failed: $out"
+  assert_contains "$out" "child-checks-max=0" "and an absent key bounds no check either, as every unrecorded bound"
 }

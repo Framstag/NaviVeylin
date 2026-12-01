@@ -5294,7 +5294,10 @@ A child's hand-run checks SHALL be counted while it runs, from the lines its str
 the recorded `LOOP_CHILD_CHECKS_MAX`: the `LOOP-TIMEOUT` line SHALL name that key and the count that reached it. A
 counted call is one that **runs** a program the gate's own checks start, narrowed to one case, less the gate's own
 run; a call that only names such a path, a `--plan` call, and a call that runs one of those programs whole SHALL NOT
-count. No key, or `0`, SHALL bound nothing.
+count. No key, or `0`, SHALL bound nothing. The key SHALL be resolved by one reader in `tools/loop/child.sh`, beside
+the readers of the run's other bounds, and the run's prelude SHALL hold no read of it of its own: the value the run's
+header names and the count `run_child` enforces SHALL both be that reader's answer, so a bound added later is copied
+from the file that owns one.
 
 #### Scenario: A child past the recorded check bound is ended
 
@@ -5313,6 +5316,15 @@ count. No key, or `0`, SHALL bound nothing.
 - **THEN** the transcript's count reads `2 check(s)` and not `4`, so reading the gate's own file neither pays the
   gate's clock nor ends the child
 - **Case**: `run#childPastItsCheckBoundIsCut`
+
+#### Scenario: The checks bound is resolved by one reader
+
+- **WHEN** the engine is read on a tree whose bound readers live in `tools/loop/child.sh`, and the loop is asked for a
+  dry run with `LOOP_CHILD_CHECKS_MAX` recorded `0` and again with the key absent
+- **THEN** `tools/loop/child.sh` carries `child_checks_bound()`, `tools/loop/run.sh` holds no `loop_conf_value
+  LOOP_CHILD_CHECKS_MAX` of its own and takes `child_checks_bound` from the reader, and the run's header names
+  `child-checks-max=0` in both arms — a recorded `0` and an absent key each bound no check
+- **Case**: `run#theChecksBoundIsReadByItsReader`
 
 ### Requirement: The gate measures the diff from a base this tree resolves
 

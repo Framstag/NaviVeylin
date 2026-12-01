@@ -1,4 +1,4 @@
-package com.naviveylin.share
+package com.naviveylin.feature.share
 
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest

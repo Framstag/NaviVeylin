@@ -2,8 +2,8 @@ package com.naviveylin
 
 import android.content.Intent
 import android.net.Uri
-import com.naviveylin.share.SharedLocationOutcome
-import com.naviveylin.share.SharedLocationRequest
+import com.naviveylin.feature.share.SharedLocationOutcome
+import com.naviveylin.feature.share.SharedLocationRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

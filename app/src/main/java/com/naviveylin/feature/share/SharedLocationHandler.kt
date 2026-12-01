@@ -1,4 +1,4 @@
-package com.naviveylin.share
+package com.naviveylin.feature.share
 
 import javax.inject.Inject
 import javax.inject.Singleton

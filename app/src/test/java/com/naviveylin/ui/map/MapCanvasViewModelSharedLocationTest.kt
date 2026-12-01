@@ -16,9 +16,9 @@ import com.naviveylin.data.SettingsStorage
 import com.naviveylin.ui.settings.SettingsController
 import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationService
-import com.naviveylin.share.SharedLocationHandler
-import com.naviveylin.share.SharedLocationOutcome
-import com.naviveylin.share.SharedLocationRequest
+import com.naviveylin.feature.share.SharedLocationHandler
+import com.naviveylin.feature.share.SharedLocationOutcome
+import com.naviveylin.feature.share.SharedLocationRequest
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -91,7 +91,7 @@ class MapCanvasViewModelSharedLocationTest {
         viewModel.cancelScopeForTest()
     }
 
-    /** Queue a usable share, the way [com.naviveylin.share.SharedLocationParser] hands one over. */
+    /** Queue a usable share, the way [com.naviveylin.platform.share.SharedLocationParser] hands one over. */
     private fun submit(request: SharedLocationRequest) {
         handler.submit(SharedLocationOutcome.Request(request))
     }

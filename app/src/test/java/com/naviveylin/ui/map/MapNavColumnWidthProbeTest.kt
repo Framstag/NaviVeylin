@@ -21,7 +21,7 @@ import com.naviveylin.location.GpsFix
 import com.naviveylin.location.LocationService
 import com.naviveylin.navigation.CarSessionPresenceImpl
 import com.naviveylin.navigation.NavigationViewModel
-import com.naviveylin.share.SharedLocationHandler
+import com.naviveylin.feature.share.SharedLocationHandler
 import com.naviveylin.test.ComposeSandboxRule
 import com.naviveylin.test.MainDispatcherRule
 import com.naviveylin.test.engineUnderTest

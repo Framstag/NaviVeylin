@@ -16,7 +16,7 @@ import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.navigation.NavigationEngine
 import com.naviveylin.navigation.NavigationViewModel
-import com.naviveylin.share.SharedLocationHandler
+import com.naviveylin.feature.share.SharedLocationHandler
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

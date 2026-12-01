@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Roll-up of the gate run, produced by evidence/tally.sh over */build/test-results/TEST-*.xml. -->
+<testsuites name="naviveylin-gate-rollup">
+  <testsuite name="app" suites="660" tests="4650" failures="0" errors="0" skipped="0"/>
+  <testsuite name="auto" suites="102" tests="1001" failures="0" errors="0" skipped="0"/>
+  <testsuite name="core" suites="70" tests="681" failures="0" errors="0" skipped="0"/>
+  <testsuite name="architecture" suites="12" tests="38" failures="0" errors="0" skipped="0"/>
+  <testsuite name="total" suites="844" tests="6370" failures="0" errors="0" skipped="0"/>
+</testsuites>

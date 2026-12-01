@@ -16,7 +16,7 @@ import com.naviveylin.data.SettingsStorage
 import com.naviveylin.ui.settings.SettingsController
 import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationService
-import com.naviveylin.share.SharedLocationHandler
+import com.naviveylin.feature.share.SharedLocationHandler
 import com.naviveylin.test.MainDispatcherRule
 import com.naviveylin.ui.route.RoutePanelViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi

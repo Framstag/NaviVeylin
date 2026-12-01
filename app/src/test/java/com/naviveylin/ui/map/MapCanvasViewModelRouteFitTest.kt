@@ -20,7 +20,7 @@ import com.naviveylin.ui.settings.SettingsController
 import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.navigation.NavigationViewModel
-import com.naviveylin.share.SharedLocationHandler
+import com.naviveylin.feature.share.SharedLocationHandler
 import com.naviveylin.test.MainDispatcherRule
 import com.naviveylin.ui.route.RouteOverlayAnchor
 import com.naviveylin.ui.route.RoutePanelViewModel

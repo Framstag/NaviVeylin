@@ -23,8 +23,8 @@ import com.naviveylin.core.search.filterPoiEntries
 import com.naviveylin.core.search.resolveRegionScope
 import com.naviveylin.data.StructuredAddressSearch
 import com.naviveylin.location.GpsFix
-import com.naviveylin.share.SharedLocationOutcome
-import com.naviveylin.share.SharedLocationRequest
+import com.naviveylin.feature.share.SharedLocationOutcome
+import com.naviveylin.feature.share.SharedLocationRequest
 import java.util.Locale
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.debounce

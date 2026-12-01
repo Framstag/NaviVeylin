@@ -1,7 +1,8 @@
-package com.naviveylin.share
+package com.naviveylin.platform.share
 
 import android.content.Intent
 import android.net.Uri
+import com.naviveylin.feature.share.SharedLocationOutcome
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

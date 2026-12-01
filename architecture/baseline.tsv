@@ -39,6 +39,10 @@
 # platform/<name> — the pilot lands one feature per change (design D8), and the name is reserved the way
 # `package-structure-concept-migration` above is: the entry is the ratchet's record, not a claim that the change
 # is filed.
+# Measured 2026-12-01 by the share migration (item #1052): the com.naviveylin.share row became two —
+# com.naviveylin.feature.share (the outcome types and the handler) and com.naviveylin.platform.share (the intent
+# parser). The parser's entry is gone: its file imports android.content.Intent, which its platform row may, so
+# 44 entries remain where 45 stood and the green figure drops by one.
 core/src/main/java/com/naviveylin/core/CarSurfaceHost.kt	concept imports no Android type	package-structure-concept-migration
 core/src/main/java/com/naviveylin/core/DeepLinkParser.kt	concept imports no Android type	package-structure-concept-migration
 core/src/main/java/com/naviveylin/core/DiagnosticsLog.kt	concept imports no Android type	package-structure-concept-migration
@@ -65,7 +69,6 @@ app/src/main/java/com/naviveylin/navigation/NavigationViewModel.kt	feature impor
 app/src/main/java/com/naviveylin/navigation/NavigationViewModel.kt	feature imports no Android type	package-structure-feature-migration
 app/src/main/java/com/naviveylin/navigation/VoiceGuidance.kt	feature imports no Android type	package-structure-feature-migration
 app/src/main/java/com/naviveylin/navigation/VoiceGuidance.kt	feature imports nothing upward	package-structure-feature-migration
-app/src/main/java/com/naviveylin/share/SharedLocationParser.kt	feature imports no Android type	package-structure-feature-migration
 app/src/main/java/com/naviveylin/ui/route/FavoritePickerDialog.kt	feature imports no Android type	package-structure-feature-migration
 app/src/main/java/com/naviveylin/ui/route/FavoritePickerDialog.kt	feature imports nothing upward	package-structure-feature-migration
 app/src/main/java/com/naviveylin/ui/route/RoutePanel.kt	feature imports another feature	package-structure-feature-migration

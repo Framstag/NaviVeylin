@@ -24,9 +24,9 @@ import com.naviveylin.data.DarkModeController
 import com.naviveylin.data.DarkModePreference
 import com.naviveylin.data.StartMapResolver
 import com.naviveylin.navigation.NavGraph
-import com.naviveylin.share.SharedLocationHandler
-import com.naviveylin.share.SharedLocationOutcome
-import com.naviveylin.share.SharedLocationParser
+import com.naviveylin.feature.share.SharedLocationHandler
+import com.naviveylin.feature.share.SharedLocationOutcome
+import com.naviveylin.platform.share.SharedLocationParser
 import com.naviveylin.ui.theme.NaviVeylinTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -157,7 +157,7 @@ class MainActivity : ComponentActivity() {
  * Identity-only message for a parsed share/deep link (spec: auto-diagnostics —
  * Diagnostics carry no coordinates): the outcome's shape and whether it carries a
  * name hint, never the request object —
- * [com.naviveylin.share.SharedLocationRequest]'s `toString()` prints `lat`/`lon`
+ * [com.naviveylin.feature.share.SharedLocationRequest]'s `toString()` prints `lat`/`lon`
  * and a label that is a coordinate pair when a share carries no subject. Pure seam
  * for unit testing.
  */

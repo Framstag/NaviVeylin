@@ -3329,7 +3329,7 @@ case_run_aStopWhoseChildWroteNothingGetsNoClause() {
 
 case_run_childWriteOutsideTheWorktreeIsNoted() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
-  local d p out note kept
+  local d p out note kept worker_report tail_report
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
   # The change records are gitignored, so the status reading every difference is taken from cannot show a write there
@@ -3338,6 +3338,16 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   printf 'openspec/changes/*/\n!openspec/changes/archive/\n' >> "$p/.gitignore"
   git -C "$p" commit -qam 'fixture: the change records are gitignored' >/dev/null 2>&1 ||
     fail "could not commit the fixture's .gitignore"
+  # A tracked path of the caller's own, clean when the run starts (issue #1127): a round can leave it in a state the
+  # restore cannot put back, and that remainder is the arm no case read before this one. It sits in a directory of its
+  # own because the restore's `git checkout --` fails only when the file's own directory refuses the write — a path
+  # replaced by a directory is restored by git on this host (measured: checkout removes even a non-empty one), so a
+  # directory in the file's place proves nothing about the arm.
+  mkdir -p "$p/caller"
+  printf 'the caller\''s own file\n' > "$p/caller/demo-theirs.txt"
+  git -C "$p" add caller/demo-theirs.txt >/dev/null 2>&1
+  git -C "$p" commit -qm 'fixture: a path of the caller own' >/dev/null 2>&1 ||
+    fail "could not commit the fixture's own path"
   # The measured shape: another process wrote the project's own tree while a child ran, and took it back again
   # before the item landed. The run records the difference twice — the worker's write and the reviewer's
   # removal — and the item keeps the outcome its work earned, because a difference is not a verdict about the
@@ -3348,7 +3358,9 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
     'case "$1" in
        worker-prompt.md) printf "stray\n" >> "$LOOP_CHILD_ROOT/demo-owned.txt"
                          mkdir -p "$LOOP_CHILD_ROOT/openspec/changes/demo"
-                         printf "the change\n" > "$LOOP_CHILD_ROOT/openspec/changes/demo/x.md" ;;
+                         printf "the change\n" > "$LOOP_CHILD_ROOT/openspec/changes/demo/x.md"
+                         rm -f "$LOOP_CHILD_ROOT/caller/demo-theirs.txt"
+                         chmod a-w "$LOOP_CHILD_ROOT/caller" ;;
        worker-tail*) printf "tail\n" >> "$LOOP_CHILD_ROOT/demo-tail.txt" ;;
        reviewer*) printf "review\n" >> "$LOOP_CHILD_ROOT/demo-review.txt" ;;
      esac'
@@ -3377,7 +3389,12 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   kept=$(find "$p/.pi/issue-loop/items" -path '*/outside-write/worker-prompt.patch' | head -1)
   [ -n "$kept" ] || fail "the difference a round leaves in the caller's own tree is kept as a patch of it"
   assert_contains "$(cat "$kept")" "+++ b/demo-owned.txt" "and the patch carries the path the round wrote"
-  git -C "$p" apply --check "$kept" || fail "the kept patch applies to the tree the run started on"
+  # The tree the patch is checked against is HEAD's own copy (issue #1127): the round's one unrestorable path is still
+  # missing from the tree the run left, and a `--check` against that tree would read the restore's own remainder as a
+  # defect of the patch. `git apply` reads a patch outside a repository, so a copy of HEAD is enough.
+  start_tree=$(scratch)
+  git -C "$p" archive HEAD | tar -x -C "$start_tree" || fail "could not take the tree the run started on"
+  ( cd "$start_tree" && git apply --check "$kept" ) || fail "the kept patch applies to the tree the run started on"
   # …and the record directory is walked too (issue #1099): an ignored write is exactly the work a person cannot
   # re-derive from the tree, and the comparison's own reading never names it, so the patch has to carry it.
   assert_contains "$(cat "$kept")" "+++ b/openspec/changes/demo/x.md" \
@@ -3398,6 +3415,27 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
     "the tree the run reads carries none of the paths its rounds wrote"
   assert_contains "$(cat "$(find "$p/.pi/issue-loop/items" -name 'worker-report.md' | head -1)")" \
     "LOOP-OUTSIDE-WRITE-RESTORED:" "and the transcript names every path the round took back"
+  # …and each of the three arms is read on its own, not only their aggregate effect (issue #1127). A change that
+  # deleted either named arm, or took the path list from the two readings instead of the kept patch, left this case
+  # green, so each is asserted at the printer that produces it. The worker's round removed a tracked path of the
+  # caller's and put a directory in its place, which `git checkout --` cannot unlink: the remainder is what the tree
+  # still reads as a difference, named and reported rather than assumed clean.
+  worker_report=$(find "$p/.pi/issue-loop/items" -name 'worker-report.md' | head -1)
+  assert_contains "$(cat "$worker_report")" "LOOP-OUTSIDE-WRITE-KEPT:  D caller/demo-theirs.txt" \
+    "a path the restore could not put back is named as the tree still reads it, and the function reports it"
+  # The round that follows reads that path in its own start reading, so it is the caller's and nothing of it is
+  # removed — the arm that keeps a person's own edit from being discarded with the child's (#988).
+  assert_contains "$(cat "$(find "$p/.pi/issue-loop/items" -name 'reviewer-report-1.md' | head -1)")" \
+    "LOOP-OUTSIDE-WRITE-NOT-OURS: caller/demo-theirs.txt" \
+    "a path the caller had already changed is named before this round began and left where it stands"
+  assert_eq " D caller/demo-theirs.txt" "$(git -C "$p" status --porcelain -uall -- caller/demo-theirs.txt)" \
+    "and the deletion still stands in the tree, which is what the next round's own reading refuses on"
+  # A write under the gitignored change records is in neither status reading: only the round's kept patch names it, so
+  # the transcript naming it back and the path being gone are what tell the patch arm from the two readings.
+  assert_contains "$(cat "$worker_report")" \
+    "LOOP-OUTSIDE-WRITE-RESTORED: caller/demo-theirs.txt demo-owned.txt openspec/changes/demo/x.md" \
+    "a path only the round's kept patch names is taken back too, and the line says so"
+  [ ! -e "$p/openspec/changes/demo/x.md" ] || fail "the patch arm's path is still standing in the tree"
   assert_eq "3" "$(find "$p/.pi/issue-loop/items" -path '*/outside-write/*.patch' | wc -l | tr -d ' ')" \
     "one patch per difference that left something to keep, so the paths survive where a person can re-apply them"
   assert_eq "1" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "and the item is closed"

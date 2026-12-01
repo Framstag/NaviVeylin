@@ -1,0 +1,7 @@
+loop-mutations: selected 1 of 478 records (labels: 1126.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.oNm35E
+RED    1126.1  run#childWriteOutsideTheWorktreeIsNoted   (the round taking back the difference it recorded, so the tree the next child reads is the one it was handed (issue #1126))
+       2026-12-01T02:56:34Z — case log line 3: the kept patch applies to the tree the run started on
+restore 1126.1 run#childWriteOutsideTheWorktreeIsNoted green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0

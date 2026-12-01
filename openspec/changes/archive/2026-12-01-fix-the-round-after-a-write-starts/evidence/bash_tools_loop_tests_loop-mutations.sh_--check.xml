@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bash tools/loop/tests/loop-mutations.sh --check" tests="476" failures="0" errors="0" time="21" run="4092864">
+  <system-out>loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.1ZfafX loop-mutations: all 476 cases passed — every selected record applies to the file it names</system-out>
+</testsuite>

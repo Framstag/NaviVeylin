@@ -1,0 +1,5 @@
+RED    1125.1  run#theRoundAfterAWriteStarts   (the round handing the next item of its run the tree it was given, by taking back the difference it wrote (issue #1125))
+       2026-12-01T01:41:43Z — case log line 1: the second item is worked too: expected 'done', got 'blocked'
+restore 1125.1 run#theRoundAfterAWriteStarts green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0

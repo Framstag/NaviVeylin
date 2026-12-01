@@ -92,6 +92,7 @@ while [ $# -gt 0 ]; do
     --jobs) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; only_jobs="${2:-}"; shift 2 ;;
     --case-files) list_declared=1; shift ;;
     --print-bound) print_bound=1; shift ;;
+    --print-pool) print_pool=1; shift ;;
     --times) times=1; shift ;;
     -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
     *) echo "loop-selftest: unknown argument $1" >&2; exit 2 ;;
@@ -178,25 +179,80 @@ unset LOOP_CHILD_EVENTS
 # `driver#theSuiteDoesNotInheritTheRunsRoots` holds this.
 unset LOOP_WORKTREE LOOP_TOOL_RESULT_LEDGER LOOP_WORKTREE_SCRATCH_PATHS LOOP_STATE_FILE
 
-# How many cases run at once (issue #260). The value is the invocation's `--jobs`, else the profile's
-# `LOOP_SELFTEST_JOBS`, else the host's CPU count — a host that cannot answer is a pool of one, never a suite that
-# runs nothing.
-selftest_workers() { # <value or nothing> → a positive worker count
-  local n="${1:-}"
+# How many cases run at once (issue #260, #1145). The value is the invocation's `--jobs`, else the profile's
+# `LOOP_SELFTEST_JOBS`, else the count the host can carry *now* — its cores minus the load they already carry. A host
+# that cannot answer is a pool of one, never a suite that runs nothing.
+#
+# Why the host is consulted at all (issue #1145): measured 2026-12-01, the pool was the number a caller typed and nothing
+# related it to the machine. The full set takes 883 s quiet at 16 workers and 22 138 s under a load of 45–50, and on a
+# loaded host the widest pool is the most flaky one — 25 `run#` cases failed at `--jobs 8` that all passed at 4. So a
+# caller's number is honoured only up to what the host offers (a bigger one is refused, naming both), and the count that
+# is *derived* leaves the room the host's own load already takes. `LOOP_SELFTEST_NPROC` and `LOOP_SELFTEST_LOAD1` are the
+# readings a case sets to pin this, so the rule is testable without a host of a given size.
+selftest_nproc() { # → the cores the host offers, 1 when it cannot answer
+  local n="${LOOP_SELFTEST_NPROC:-}"
   case "$n" in
-    ''|*[!0-9]*) n="" ;;
+    ''|*[!0-9]*)
+      n=$(nproc 2>/dev/null) || n=""
+      case "$n" in ''|*[!0-9]*) n=$(getconf _NPROCESSORS_ONLN 2>/dev/null) || n="" ;; esac
+      ;;
   esac
-  if [ -n "$n" ] && [ "$n" -gt 0 ]; then printf '%s' "$n"; return 0; fi
-  n=$(nproc 2>/dev/null) || n=""
-  case "$n" in
-    ''|*[!0-9]*) n=$(getconf _NPROCESSORS_ONLN 2>/dev/null) || n="" ;;
-  esac
-  case "$n" in
-    ''|*[!0-9]*|0) n=1 ;;
-  esac
+  case "$n" in ''|*[!0-9]*|0) n=1 ;; esac
   printf '%s' "$n"
 }
+
+selftest_load() { # → the whole-number load the host carries now, 0 when it cannot answer
+  local l="${LOOP_SELFTEST_LOAD1:-}"
+  case "$l" in
+    ''|*[!0-9]*)
+      l=$(awk '{ printf "%d", $1 + 0.5 }' /proc/loadavg 2>/dev/null) || l=""
+      ;;
+  esac
+  case "$l" in ''|*[!0-9]*) l=0 ;; esac
+  printf '%s' "$l"
+}
+
+selftest_workers() { # <value or nothing> → a positive worker count, or 2 with the refusal on stderr
+  local typed="${1:-}" n load room
+  n=$(selftest_nproc)
+  case "$typed" in
+    ''|*[!0-9]*) typed="" ;;
+  esac
+  if [ -n "$typed" ] && [ "$typed" -gt 0 ]; then
+    if [ "$typed" -gt "$n" ]; then
+      printf 'loop-selftest: --jobs %s is more workers than this host offers (%s cores) — a pool wider than the cores\n' "$typed" "$n" >&2
+      printf 'loop-selftest: thrashes instead of running faster; name %s or fewer, or leave --jobs out and let the host decide\n' "$n" >&2
+      printf 'refuse:%s' "$typed"
+      return 0
+    fi
+    printf '%s' "$typed"
+    return 0
+  fi
+  load=$(selftest_load)
+  # Half the cores, not all of them: a case is heavier than a core — it starts engine scripts, children and a nested gate
+  # of its own — and the measured width that survives a full set is half the host. 2026-12-01: 15 workers on 16 cores at
+  # load 1 failed three cases (`core#aMissingCompilerIsOneRefusal`, `driver#theListIsFilteredTheSameWayASuiteRunIs`,
+  # `driver#everyCaseDeclaresTheFilesItCanReach`) while 4 workers ran the same set green twice. The load takes its room
+  # from the half, and two is the floor: the set is 22 138 s serially under load and the gate step's bound is 1 800 s.
+  room=$(( n / 2 - load ))
+  [ "$room" -ge 2 ] || room=2
+  [ "$room" -le "$n" ] || room=$n
+  printf '%s' "$room"
+}
 workers=$(selftest_workers "${only_jobs:-${LOOP_SELFTEST_JOBS:-}}")
+# A pool the host cannot carry is refused before a case is started (issue #1145): the answer is `2`, the same status a
+# malformed `--jobs` gets, and the two lines above it name the number typed and the number the host offers. The marker is
+# a prefixed answer and not a bare number, because a pool of two is a pool like any other.
+case "$workers" in
+  refuse:*) exit 2 ;;
+esac
+# …and the pool is named only when asked, for the reason `--print-bound` is (issue #1145): `--list`'s output is parsed by
+# the pipeline and by the suite's own cases, so a line a run always printed would land in a list nobody expected.
+if [ "${print_pool:-0}" = 1 ]; then
+  printf 'loop-selftest: pool %s of the %s core(s) this host offers (load %s)\n' \
+    "$workers" "$(selftest_nproc)" "$(selftest_load)" >&2
+  exit 0
+fi
 # How long one case may run before the suite ends it (issue #308). Whole seconds, validated like the profile's other
 # bounds: empty, non-numeric or `0` is the default rather than a refused suite. Measured 2026-10-25: a case that
 # never returned held a suite — and the gate behind it — for 56 minutes, and the item whose gate it was had to be

@@ -1686,6 +1686,7 @@ MUTATIONS=(
   '1108.2@-@tools/loop/layout.tsv@driver#theCaseIndexIsItsOwnFile@the row that bounds the index, so the file that is now the one path such a change edits is held to no number at all (issue #1108)@s|^tests/loop-case-index\.sh.*|# the mutation removes the row that bounds the index|'
   '1105.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the bound of a cases file lowered under its own length: the row is there and says nothing, which was the whole gap this bound closes (issue #1105)@s|^tests/cases/driver.sh[[:space:]][0-9]*[[:space:]]|tests/cases/driver.sh	1	|'
   '1144.1@-@tools/loop/run.sh@run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn@the pattern test that decides a path is the run own residue, so every start refuses on a scratch note again — the 58 rounds and 3.5 h the night of 2026-11-27 lost (issue #1144)@s|if loop_is_project_residue "\$dirt_path"; then|if false; then|'
+  '1145.1@-@tools/loop/tests/loop-selftest.sh@driver#aPoolWiderThanTheHostIsRefused@the refusal a pool wider than the host gets, so a caller number wider than the cores is taken and the suite thrashes as it did on 2026-12-01 when 25 run cases failed at --jobs 8 and all passed at 4 (issue #1145)@s|if \[ "\$typed" -gt "\$n" \]; then|if [ "\$typed" -gt 99999 ]; then|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

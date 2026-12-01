@@ -1874,3 +1874,36 @@ case_driver_theGroupIsCutIntoChunksItCanBeReadIn() {
   done)
   assert_eq "$want" "$listed" "the suite lists the chunks' rows in the order the profile names them"
 }
+case_driver_aPoolWiderThanTheHostIsRefused() {
+  # files: tools/loop/ tools/loop/tests/loop-selftest.sh
+  local out status
+  # The pool is a fact about the host, not a free number (issue #1145): the full set takes 883 s quiet at 16 workers and
+  # 22 138 s under a load of 45–50, and on a loaded host the widest pool is the most flaky one — 25 `run#` cases failed
+  # at `--jobs 8` on 2026-12-01 that all passed at `--jobs 4`. So a caller's number is honoured only up to what the host
+  # offers; beyond it the suite refuses before a case is started, and names both numbers.
+  out=$(LOOP_SELFTEST_NPROC=4 bash "$LOOP_ENGINE/tests/loop-selftest.sh" --jobs 8 --list 2>&1); status=$?
+  assert_eq "2" "$status" "a pool wider than the host is refused: $out"
+  assert_contains "$out" "--jobs 8 is more workers than this host offers (4 cores)" "the refusal names the number typed and the number the host offers: $out"
+  assert_not_contains "$out" "driver#" "and no case was listed, so nothing was started: $out"
+
+  # …and a pool the host can carry is taken as typed, without the derivation's arithmetic being applied to it.
+  out=$(LOOP_SELFTEST_NPROC=4 LOOP_SELFTEST_LOAD1=3 bash "$LOOP_ENGINE/tests/loop-selftest.sh" --jobs 4 --print-pool 2>&1)
+  assert_contains "$out" "pool 4 of the 4 core(s)" "a pool the host can carry is applied as typed: $out"
+  return 0
+}
+case_driver_theDerivedPoolLeavesTheHostsLoadItsRoom() {
+  # files: tools/loop/ tools/loop/tests/loop-selftest.sh
+  local out
+  # The count nobody typed is the one that must relate to the host: its cores, minus the load they already carry, and
+  # never below two — a pool of one cannot finish the set inside the gate's own step bound (issue #1145).
+  out=$(LOOP_SELFTEST_NPROC=16 LOOP_SELFTEST_LOAD1=0 bash "$LOOP_ENGINE/tests/loop-selftest.sh" --print-pool 2>&1)
+  assert_contains "$out" "pool 8 of the 16 core(s) this host offers (load 0)" \
+    "the derived pool is half the host, because a case is heavier than a core: $out"
+  out=$(LOOP_SELFTEST_NPROC=16 LOOP_SELFTEST_LOAD1=5 bash "$LOOP_ENGINE/tests/loop-selftest.sh" --print-pool 2>&1)
+  assert_contains "$out" "pool 3 of the 16 core(s) this host offers (load 5)" \
+    "and the host's own load takes its room from that half: $out"
+  out=$(LOOP_SELFTEST_NPROC=2 LOOP_SELFTEST_LOAD1=15 bash "$LOOP_ENGINE/tests/loop-selftest.sh" --print-pool 2>&1)
+  assert_contains "$out" "pool 2 of the 2 core(s) this host offers (load 15)" \
+    "and never falls below the floor of two, whatever the host carries: $out"
+  return 0
+}

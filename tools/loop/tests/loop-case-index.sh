@@ -62,6 +62,8 @@ LOOP_SHELL_CASES=(
   'report#aReshapeHoldIsNamedBesideTheDecisions'
   'report#theSpendIsWorkNotWaiting'
   'driver#theGroupIsCutIntoChunksItCanBeReadIn'
+  'driver#aPoolWiderThanTheHostIsRefused'
+  'driver#theDerivedPoolLeavesTheHostsLoadItsRoom'
 )
 
 # The rows of the groups a move took out of the file the suite began in (issue #1129). Each cases file the profile
@@ -695,6 +697,8 @@ loop_run_shell_case() {
     'driver#theCaseIndexIsItsOwnFile') fn=case_driver_theCaseIndexIsItsOwnFile ;;
     'driver#theGroupIsCutIntoChunksItCanBeReadIn') fn=case_driver_theGroupIsCutIntoChunksItCanBeReadIn ;;
     'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn') fn=case_run_theRunsOwnResidueIsQuarantinedAndTheStartGoesOn ;;
+    'driver#aPoolWiderThanTheHostIsRefused') fn=case_driver_aPoolWiderThanTheHostIsRefused ;;
+    'driver#theDerivedPoolLeavesTheHostsLoadItsRoom') fn=case_driver_theDerivedPoolLeavesTheHostsLoadItsRoom ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

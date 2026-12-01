@@ -38,6 +38,7 @@ final class CaseList {
             "core#thePortabilityCheckReadsTheCore",
             "core#theCoresCasesDeclareTheCore",
             "core#theCoreListsItsOwnCases",
+            "core#theRoleBoundIsOneAnswer",
             "core#oneSummaryCarriesBothSources",
             "core#aCoreCaseDeclaresItsFiles");
 }

@@ -46,10 +46,10 @@ child_cap() { # → the seconds a child may run
 # a project with no such record owes nothing by it, the shape `LOOP_MIN_FREE_MIB` and `LOOP_ITEM_TOKENS_WARN`
 # already have. The derivation of this project's six values is beside them in `loop.conf`.
 child_turn_bound() { # child_turn_bound <role> → the turns that role may spend; 0 = no bound
-  local role="$1" value
-  value=$(loop_conf_value "LOOP_CHILD_TURNS_MAX_$(printf '%s' "$role" | tr '[:lower:]-' '[:upper:]_')")
-  case "$value" in ''|*[!0-9]*) value=0 ;; esac
-  printf '%s\n' "$value"
+  # One answer from the core (issue #1132): the key, the value and whether the recorded key fired are resolved in
+  # `tools/loop/core/Bounds.java`, so the two readers cannot drift and a role whose key stopped matching the profile is
+  # a number a case can see rather than a silent fallback. The profile is read by the core, the fork and the kill stay here.
+  loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "$1" --prefix LOOP_CHILD_TURNS_MAX --fallback 0 --value
 }
 
 # What the item's key above cannot say: the phases it bounds are not one population. Measured on 2026-11-10 over the
@@ -65,16 +65,14 @@ child_turn_bound() { # child_turn_bound <role> → the turns that role may spend
 # phase may spend is a fact about that phase. A role whose key is absent inherits the item's, so a project that
 # records nothing new is bounded exactly as before, and a role recorded `0` is unbounded by it, as the item's `0` is.
 child_context_bound_key() { # child_context_bound_key <role> → the key that role's context stop is read from
-  printf 'LOOP_ITEM_CONTEXT_MAX_%s' "$(printf '%s' "$1" | tr '[:lower:]-' '[:upper:]_')"
+  # …read through the core for the same reason `child_turn_bound` is (issue #1132): one answer, and the key the answer
+  # names is the key the value came from.
+  loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "$1" --prefix LOOP_ITEM_CONTEXT_MAX --key
 }
 
 child_context_bound() { # child_context_bound <role> → the tokens that role's child may reach; 0 = no bound
-  local role="$1" value
-  value=$(loop_conf_value "$(child_context_bound_key "$role")")
-  case "$value" in
-    ''|*[!0-9]*) value="$item_context_max" ;;
-  esac
-  printf '%s\n' "$value"
+  loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "$1" --prefix LOOP_ITEM_CONTEXT_MAX \
+    --fallback "$item_context_max" --value
 }
 
 # Which bound ended a child, read back from the transcript the run wrote it into. Three of them end an item's worker

@@ -1221,7 +1221,7 @@ MUTATIONS=(
   # Every one belonged to a role whose work is reading the item — the rework worker and the review round. Three rules,
   # one case each: the role's key is read first (`270.1`), the key the transcript names is the one that fired (`270.2`),
   # and the header prints every role's figure (`270.3`).
-  '270.1@-@tools/loop/child.sh@run#eachRoleIsBoundedByItsOwnContext@the role key read before the item key, so a review round is ended by the item number however much of the item its work may read (measured 2026-11-10: 8 of 9 cuts)@s|^  value=$(loop_conf_value "$(child_context_bound_key "$role")")$|  value=""|'
+  '270.1@-@tools/loop/child.sh@run#eachRoleIsBoundedByItsOwnContext@the role key read before the item key, so a review round is ended by the item number however much of the item its work may read (measured 2026-11-10: 8 of 9 cuts)@s|--prefix LOOP_ITEM_CONTEXT_MAX|--prefix LOOP_ITEM_CONTEXT_UNREAD|'
   '270.2@-@tools/loop/child.sh@run#eachRoleIsBoundedByItsOwnContext@the key the transcript names, so a child ended by its role reading bound is recorded as having reached the item bound — the field a person reads to know which bound fired (measured 2026-11-10)@s|^  if \[ "$ctx_bound" != "$item_context_max" \]; then ctx_bound_key=$(child_context_bound_key "$role"); fi$|  : # the mutation names the item key for every role|'
   '270.3@-@tools/loop/run.sh@run#eachRoleIsBoundedByItsOwnContext@the per-role figures the header prints, so a bound a run enforces on six roles is a bound it names nowhere and cannot be audited for (issue #842, the same rule the turn bounds follow)@s|^  child_context_bounds="${child_context_bounds:+$child_context_bounds,}$role:$(child_context_bound "$role")"$|  child_context_bounds=""|'
   # …and the rate the cuts are judged by counts them (`270.4`): `cut` exists for exactly one reason, while the
@@ -1687,6 +1687,7 @@ MUTATIONS=(
   '1105.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the bound of a cases file lowered under its own length: the row is there and says nothing, which was the whole gap this bound closes (issue #1105)@s|^tests/cases/driver.sh[[:space:]][0-9]*[[:space:]]|tests/cases/driver.sh	1	|'
   '1144.1@-@tools/loop/run.sh@run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn@the pattern test that decides a path is the run own residue, so every start refuses on a scratch note again — the 58 rounds and 3.5 h the night of 2026-11-27 lost (issue #1144)@s|if loop_is_project_residue "\$dirt_path"; then|if false; then|'
   '1145.1@-@tools/loop/tests/loop-selftest.sh@driver#aPoolWiderThanTheHostIsRefused@the refusal a pool wider than the host gets, so a caller number wider than the cores is taken and the suite thrashes as it did on 2026-12-01 when 25 run cases failed at --jobs 8 and all passed at 4 (issue #1145)@s|if \[ "\$typed" -gt "\$n" \]; then|if [ "\$typed" -gt 99999 ]; then|'
+  '1132.1@-@tools/loop/core/Bounds.java@core#theRoleBoundIsOneAnswer@whether the recorded key fired inverted, so a role whose key the profile records is reported as reading the fallback and the run header can no longer say which bound it applied (issue #1132)@s|value == null ? fallback : value, value != null);|value == null ? fallback : value, value == null);|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

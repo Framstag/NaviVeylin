@@ -3470,3 +3470,66 @@ top_level_count() { # <file> <awk `$0 ~` pattern> → the count, 0 for a file th
 # refused every move on, and the move that would have cut those lines out of the text that writes them. The fixture
 # below is one real group `alpha` body, one body inside a here-document, and one body inside a quoted assignment.
 
+case_core_theRoleBoundIsOneAnswer() {
+  # files: tools/loop/core/ tools/loop/child.sh tools/loop/run.sh tools/loop/loop.conf
+  core_ensure
+  local role out value key fired conf expect
+  # One call answers the three facts the shell used to derive twice (issue #1132): the key a role's bound is read from,
+  # the value it answers, and whether the recorded key fired. The roles are the header's own (`run.sh:169`), so a role
+  # the run prints a bound for is a role this verb answers for.
+  for role in worker worker-gate worker-tail worker-rework reviewer reviewer-pre-gate; do
+    out=$(loop_core bounds --profile "$LOOP_CONF" --role "$role" --prefix LOOP_CHILD_TURNS_MAX --fallback 0) \
+      || fail "the core refused the turns bound of $role: $out"
+    key=$(printf '%s' "$out" | jq -r .key)
+    value=$(printf '%s' "$out" | jq -r .value)
+    assert_eq "LOOP_CHILD_TURNS_MAX_$(printf '%s' "$role" | tr '[:lower:]-' '[:upper:]_')" "$key" \
+      "the key $role's bound is read from is the prefix and the role"
+    assert_eq "$(loop_core bounds --profile "$LOOP_CONF" --role "$role" --prefix LOOP_CHILD_TURNS_MAX --fallback 0 --value)" \
+      "$value" "and the value-only answer is the same number"
+  done
+
+  # A role the profile records no key for answers the fallback and says the key did not fire: `worker-tail` is that role
+  # in this project, and the run's own header prints its bound as 0 — a number a case can now see rather than infer.
+  out=$(loop_core bounds --profile "$LOOP_CONF" --role no-such-role --prefix LOOP_CHILD_TURNS_MAX --fallback 9)
+  assert_eq "9" "$(printf '%s' "$out" | jq -r .value)" "an absent key answers the fallback it was given"
+  assert_eq "false" "$(printf '%s' "$out" | jq -r .fired)" "and says the recorded key did not fire"
+
+  # A recorded `0` is a value, not an absence: it fires, and it means "no bound" exactly as the reader's rule says.
+  conf=$(scratch)/bounds.conf
+  {
+    printf 'LOOP_CHILD_TURNS_MAX_WORKER=0\n'
+    printf 'LOOP_CHILD_TURNS_MAX_REVIEWER=\n'
+    printf 'LOOP_CHILD_TURNS_MAX_WORKER_TAIL=not-a-number\n'
+    printf 'LOOP_ITEM_CONTEXT_MAX=200000\n'
+    printf 'LOOP_ITEM_CONTEXT_MAX_REVIEWER=90000\n'
+  } > "$conf"
+  out=$(loop_core bounds --profile "$conf" --role worker --prefix LOOP_CHILD_TURNS_MAX --fallback 7)
+  assert_eq "0" "$(printf '%s' "$out" | jq -r .value)" "a recorded 0 answers 0 rather than the fallback"
+  assert_eq "true" "$(printf '%s' "$out" | jq -r .fired)" "and it fired, because it is a value the project recorded"
+
+  out=$(loop_core bounds --profile "$conf" --role reviewer --prefix LOOP_CHILD_TURNS_MAX --fallback 7)
+  assert_eq "7" "$(printf '%s' "$out" | jq -r .value)" "an empty record answers the fallback"
+  assert_eq "false" "$(printf '%s' "$out" | jq -r .fired)" "and did not fire"
+
+  out=$(loop_core bounds --profile "$conf" --role worker-tail --prefix LOOP_CHILD_TURNS_MAX --fallback 7)
+  assert_eq "7" "$(printf '%s' "$out" | jq -r .value)" "a record that is not a number answers the fallback"
+  assert_eq "false" "$(printf '%s' "$out" | jq -r .fired)" "and did not fire"
+
+  # The context reader is the same call with the other prefix, and its fallback is the item's own bound — the one
+  # difference between the two readers the shell carried, and the reason the fallback is an argument.
+  out=$(loop_core bounds --profile "$conf" --role reviewer --prefix LOOP_ITEM_CONTEXT_MAX --fallback 150000)
+  assert_eq "90000" "$(printf '%s' "$out" | jq -r .value)" "the context reader answers the role's own key"
+  assert_eq "true" "$(printf '%s' "$out" | jq -r .fired)" "and it fired"
+  out=$(loop_core bounds --profile "$conf" --role worker-tail --prefix LOOP_ITEM_CONTEXT_MAX --fallback 150000)
+  assert_eq "150000" "$(printf '%s' "$out" | jq -r .value)" "and an unrecorded role inherits the item's bound"
+
+  # One line per answer and the whole document is one JSON object, so a caller that pays the JVM once can read all three
+  # facts (design D2) — and a key with no value is a usage refusal, never a silent 0.
+  out=$(loop_core bounds --profile "$conf" --role worker --prefix LOOP_CHILD_TURNS_MAX)
+  assert_eq 1 "$(printf '%s\n' "$out" | grep -c .)" "the answer is one line"
+  printf '%s' "$out" | jq -e 'has("key") and has("value") and has("fired")' >/dev/null \
+    || fail "the answer is one JSON object carrying key, value and fired: $out"
+  out=$(loop_core bounds --profile "$conf" --role worker 2>&1); status=$?
+  assert_eq "2" "$status" "a call without a prefix is a usage refusal: $out"
+  return 0
+}

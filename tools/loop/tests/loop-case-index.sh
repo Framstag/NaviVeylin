@@ -699,6 +699,7 @@ loop_run_shell_case() {
     'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn') fn=case_run_theRunsOwnResidueIsQuarantinedAndTheStartGoesOn ;;
     'driver#aPoolWiderThanTheHostIsRefused') fn=case_driver_aPoolWiderThanTheHostIsRefused ;;
     'driver#theDerivedPoolLeavesTheHostsLoadItsRoom') fn=case_driver_theDerivedPoolLeavesTheHostsLoadItsRoom ;;
+    'core#theRoleBoundIsOneAnswer') fn=case_core_theRoleBoundIsOneAnswer ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

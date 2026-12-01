@@ -59,6 +59,10 @@ public final class LoopCore {
                 return OK;
             case "state":
                 return State.run(rest);
+            case "bounds":
+                // Which bound applies to a child of a role, the value it answers and whether the recorded key fired
+                // (issue #1132): one call, because a phase pays one JVM start and not one per value (design D2).
+                return Bounds.run(rest);
             case "--help":
             case "help":
                 System.err.print(usage());
@@ -77,6 +81,8 @@ public final class LoopCore {
                 "  state counts --state <file>                     the six outcome counts, as one JSON document",
                 "  state write  --state <file> [--issue <n>] field=value…",
                 "                                                 write one item's fields, refusing an undeclared one",
+                "  bounds --profile <file> --role <r> --prefix <KEY> [--fallback <n>] [--value|--key]",
+                "                                                 the bound a role's child is read under: {key, value, fired}",
                 "  --cases                                        list the cases the core owns, one per line",
                 "",
                 "exit: 0 ok, 2 usage, 3 unknown verb, 5 refused (malformed input or an undeclared field)",

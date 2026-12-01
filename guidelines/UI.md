@@ -150,6 +150,10 @@ row of the declaration a reader points at, not a review note and not a suite fai
   inheriting from the phone. The car's two rows are the car-owned values the phone edits from that topic;
   the overspeed delta is the other value a car surface also edits, and the map long-press delay is
   phone-only, because no car surface has a long-press gesture.
+- **Rule: dark mode's two rows split by scope.** `dark-mode` is **shared** — the phone edits it on the
+  settings surface's Karte topic and the car from its own preferences topic — while `ambient-sensitivity`
+  is **phone-only**, because only the phone surface listens to a light sensor. §9 states where each
+  row lives and what the car's map surface follows.
 
 
 ## 9. Dark mode (phone + Android Auto)
@@ -157,9 +161,9 @@ row of the declaration a reader points at, not a review note and not a suite fai
 Source: spec `dark-mode` (changes `aa-dark-mode-follow-host`, `phone-ambient-light-dark-mode`, `aa-chrome-theme-documentation`).
 
 - **Rule: the phone dark-mode preference is three-state with an ambient option.** Three-state preference (On / Off / Automatic) on the
-  settings surface's Karte topic (`dark-mode` row), plus the "Adaptive by ambient light" toggle (default off), shown while the preference
-  is Automatic; the map's quick sheet carries neither row (spec `settings-surface` — "The quick sheet holds only the current mode's live
-  controls", case `LocationOptionsSheetTest#nothingElseLeaksIntoTheSheet`).
+  settings surface's Karte topic (`dark-mode` row), plus the "Adaptive by ambient light" choice (`ambient-sensitivity` row, default off),
+  shown while the preference is Automatic; the map's quick sheet carries neither row (spec `settings-surface` — "The quick sheet holds
+  only the current mode's live controls", case `LocationOptionsSheetTest#nothingElseLeaksIntoTheSheet`).
   Automatic follows the system night mode; with the ambient option enabled it
   follows the light sensor (hysteresis 10/50 lux, 10 s debounce) instead.
   Sensor listening is foreground-only and gated on Automatic + option enabled.

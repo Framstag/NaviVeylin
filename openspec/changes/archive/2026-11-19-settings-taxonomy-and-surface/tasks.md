@@ -121,17 +121,17 @@ are open, one tracker item each (#900–#905).
 
 ## 6. The quick sheet shrinks
 
-- [ ] 6.1 Reduce `LocationOptionsSheetContent` to the mode-live group plus the entry row and
+- [x] 6.1 Reduce `LocationOptionsSheetContent` to the mode-live group plus the entry row and
       collapse its parameter list to a state object and one `onOpenSettings` callback; verify
       `LocationOptionsSheetTest#theSheetHoldsOnlyAutoZoomOrientationAndTheEntryRow` and
       `#browseShowsOrientationOnly`.
-- [ ] 6.2 Update the three call sites in `MapCanvasScreenChromeBand.kt` (lines 151, 331, 545) to
+- [x] 6.2 Update the three call sites in `MapCanvasScreenChromeBand.kt` (lines 151, 331, 545) to
       the collapsed signature and verify the build compiles and the three per-mode sheet cases
       pass.
-- [ ] 6.3 Delete the moved control cases from `LocationOptionsOverlayComposeTest` and keep its
+- [x] 6.3 Delete the moved control cases from `LocationOptionsOverlayComposeTest` and keep its
       button, sheet-open, orientation, auto-zoom, mode-header and navigation-reachability cases;
       verify the class compiles and its remaining cases pass.
-- [ ] 6.4 Update `guidelines/UI.md` §9 (the on-map settings sheet: the location-options-only rule
+- [x] 6.4 Update `guidelines/UI.md` §9 (the on-map settings sheet: the location-options-only rule
       becomes a scope rule over the registry, and where the dark-mode control lives); verify
       `tools/check-doc-routes.sh` reports no unpriced or mispriced row. `UI.md` carries no §8 — its
       sections are 1, 6, 8d, 9, 10 and 20, and §8d is cross-variant map presentation.

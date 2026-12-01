@@ -2464,6 +2464,14 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
         # closes an item whose review named something: a red or unknown tally, or one `BLOCKING:` line, keeps the
         # cut below exactly as it stands.
         green_cut_blocking=$(blocking_findings "$reviewer_report" 2>/dev/null || true)
+        # …and the reading a restart replaced, because a restart *replaces* the report this round is read from
+        # (`review_replaced_report`, set where the restart begins): a first reading that named a `BLOCKING:` line and ended
+        # at its bound, followed by a restart that ended at its bound writing none, is not the item's delivery — the
+        # finding was named and nothing answered it. The double-cut path below treats the two reports the same way for the
+        # same reason (issue #1140, review round 1).
+        if [ -n "${review_replaced_report:-}" ]; then
+          green_cut_blocking=$(( ${green_cut_blocking:-0} + $(blocking_findings "$review_replaced_report" 2>/dev/null || echo 0) ))
+        fi
         if [ "$(gate_tally_state "$gate_field")" = green ] && [ "${green_cut_blocking:-0}" -eq 0 ]; then
           green_cut_note="the reviewer of round $round ended at one of its spend bounds and named no BLOCKING: finding, so the tree it read is the item's — $reviewer_timeout_line"
           break

@@ -146,6 +146,10 @@ case "${prompt##*/}" in
   *-tail*) report="${PI_STUB_REPORT_TAIL:-${PI_STUB_REPORT_WORKER:-$report}}" ;;
   *continuation*) report="${PI_STUB_REPORT_CONTINUATION:-${PI_STUB_REPORT_WORKER:-$report}}" ;;
   worker-gate*) report="${PI_STUB_REPORT_GATE:-${PI_STUB_REPORT_WORKER:-$report}}" ;;
+  # A review round the run restarts is a child of its own (issue #1140): its prompt ends `-restart`, so a fixture can
+  # give the first reading and the reading that replaced it different reports — the shape in which one named a finding
+  # and the other ended at its bound writing none.
+  *-restart*) report="${PI_STUB_REPORT_RESTART:-${PI_STUB_REPORT_REVIEWER:-$report}}" ;;
   worker*) [ -n "${PI_STUB_REPORT_WORKER:-}" ] && report="$PI_STUB_REPORT_WORKER" ;;
   reviewer*) [ -n "${PI_STUB_REPORT_REVIEWER:-}" ] && report="$PI_STUB_REPORT_REVIEWER" ;;
 esac

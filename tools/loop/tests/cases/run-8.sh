@@ -745,4 +745,28 @@ EOF
   [ -n "$branch" ] || fail "the second run left no item branch to read: $out2"
   assert_eq "1" "$(git -C "$p2" ls-tree -r --name-only "$branch" | grep -c 'review-round-1-cut' || true)" \
     "the branch keeps the cut its next run resumes from"
+
+  # …and the restart (issue #1140, review round 1): the first reading names a `BLOCKING:` line and ends at its bound, the
+  # reading that replaced it ends at its bound writing none, and the gate is green. The arm reads **both** reports, so the
+  # finding the first reading named is still an answer nobody gave — the item keeps its cut and nothing is closed.
+  local d3 p3 out3 state3 log3 restart_report first_report
+  d3=$(scratch); p3=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  conf="$d3/loop.conf"
+  sed -e 's/^LOOP_REVIEW_RESTART_MAX=.*/LOOP_REVIEW_RESTART_MAX=1/' \
+      -e 's/^LOOP_CHILD_TURNS_MAX_REVIEWER=.*/LOOP_CHILD_TURNS_MAX_REVIEWER=3/' "$LOOP_CONF" > "$conf" ||
+    fail "could not record the two facts in the third project's loop.conf"
+  first_report="$d3/reviewer-first.md"
+  restart_report="$d3/reviewer-restart.md"
+  printf 'BLOCKING: the round names finding A\n%s\n' "$bound_line" > "$first_report"
+  printf '%s\n' "$bound_line" > "$restart_report"
+  stub_write "$d3" "$STUB_WORKER_REPORT" "$(cat "$first_report")"
+  out3=$( ( export LOOP_CONF="$conf" PI_STUB_REPORT_RESTART="$restart_report"; \
+             run_loop "$p3" --items 1 --minutes 90 --review on ) 2>&1 ) ||
+    fail "the third run itself failed: $out3"
+  state3=$(state_file "$p3")
+  log3=$(cat "$GH_STUB_RECORD")
+  assert_eq "cut" "$(jq -r '.items[0].result' "$state3")" \
+    "a restart that ends at its bound writing nothing does not answer the finding its first reading named: $out3"
+  assert_not_contains "$log3" "status/fixed-by" "and nothing is closed over finding A"
 }

@@ -123,20 +123,16 @@ host_free_mib() { # → MiB the host has available, or nothing when this host pu
 #
 # `<HEAD>` is the role up to its first hyphen, so a qualifier inherits the command of the role it qualifies by one rule
 # and not by a case per family. The class is a refinement of the role it is spelled after, which is why a role that
-# records a command of its own still beats its head's class key. The spelling is derived and not invented: the role's
-# transform is the one `run_child` already applied, extended to the class.
+# records a command of its own still beats its head's class key. The chain itself is built where a case can walk it —
+# the `agent-command` verb of `tools/loop/core/AgentCommand.java` answers the candidates in their order and the key that
+# fired (issue #1133) — and this reader keeps the name and the call site it already had.
 child_agent_cmd_key() { # child_agent_cmd_key <role> <class> → the key recording that child's command
-  local head candidate cls
-  head="${1%%-*}"
-  cls=$(printf '%s' "$2" | tr '[:lower:]' '[:upper:]' | tr -c 'A-Z0-9' '_' | sed 's/_*$//')
-  for candidate in \
-    "LOOP_AGENT_CMD_$(printf '%s' "$1" | tr '[:lower:]-' '[:upper:]_')${cls:+_$cls}" \
-    "LOOP_AGENT_CMD_$(printf '%s' "$1" | tr '[:lower:]-' '[:upper:]_')" \
-    "LOOP_AGENT_CMD_$(printf '%s' "$head" | tr '[:lower:]-' '[:upper:]_')${cls:+_$cls}" \
-    "LOOP_AGENT_CMD_$(printf '%s' "$head" | tr '[:lower:]-' '[:upper:]_')"; do
-    if [ -n "$(loop_conf_value "$candidate" | tr -d '[:space:]')" ]; then printf '%s' "$candidate"; return 0; fi
-  done
-  printf 'LOOP_AGENT_CMD'
+  # One answer from the core (issue #1133): the four candidates, their order, and the project's single command when none
+  # of them records a value, are resolved in `tools/loop/core/AgentCommand.java`. What the chain used to be — four keys
+  # built with `tr` and `sed` and read by `loop_conf_value` here — no case could see without starting a whole run, and
+  # no project records a class-refined command, so the class arm had no recorded value anywhere.
+  loop_core agent-command --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "$1" --class "${2:-}" \
+    --prefix LOOP_AGENT_CMD --key
 }
 
 # How many turns the child running now has taken, read from the stream the adapter keeps for it (issue #686):

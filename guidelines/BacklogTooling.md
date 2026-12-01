@@ -194,6 +194,19 @@ LOOP_QUOTA_CMD   the command that answers whether another item may start    empt
 LOOP_WORKER_SKILLS   which of this project's skills the worker is told to use
 ```
 
+The chain those keys are read from is **answered by the core**, in one call, and not spelt again by each reader:
+
+```
+java -cp <classes> LoopCore agent-command --profile <file> --role <role> [--class <class>] --prefix LOOP_AGENT_CMD
+→ {"candidates":[…four keys, in the order they are read…],"key":"<the key that fired>","fired":true}
+```
+
+The four candidates are the role refined by the item's class, the role, the role's head refined by the class and the
+head; the key is `LOOP_AGENT_CMD` when none of them records a value, and `fired` says which of the two happened
+(`tools/loop/core/AgentCommand.java`, issue #1133). A reader keeps the name and the call site it already had and asks
+for the key, so the order that decides which model a child runs on is a value a case reads rather than one shell
+loop's construction.
+
 Five properties make that true, and each is required by another decision anyway: one injectable child
 command (I15); git, labels, state and closure on the script's side (§5); a reviewer that needs no write
 access, so a read-only mount can later enforce what a prompt enforces today (I9); work needing a **device**

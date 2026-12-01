@@ -153,10 +153,11 @@ final class Bounds {
 
     /**
      * The profile as one map: <code>KEY=value</code> lines, the last record winning, quotes and a leading
-     * <code>export</code> tolerated, comments and blank lines skipped. Only what a bound needs — this is not a shell
-     * and must not try to be one.
+     * <code>export</code> tolerated, comments and blank lines skipped. Only what the two readers of it need — the
+     * <code>bounds</code> verb and the <code>agent-command</code> verb beside it — because this is not a shell and must
+     * not try to be one.
      */
-    private static Map<String, String> readProfile(String path) throws IOException {
+    static Map<String, String> readProfile(String path) throws IOException {
         Map<String, String> values = new LinkedHashMap<>();
         if (path.isEmpty()) {
             return values;

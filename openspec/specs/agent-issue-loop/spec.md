@@ -4687,7 +4687,10 @@ command when the role it belongs to records one. The rework round a refusal buys
 own command and turn-bound keys, rather than the worker's. An item's class SHALL be able to select a command for the
 role it is spelled after, and the most specific key SHALL win: a role's own key beats its head's class key. The run's
 header SHALL name every role whose command, resolved without the item's class, is not the project's one; a
-class-qualified command is named by the child's own transcript.
+class-qualified command is named by the child's own transcript. The chain of candidates SHALL be answered by the loop's
+core in one call — the candidates in the order they are read, the key that fired, and the project's single command when
+none of them records a value — so the order that decides a child's command is a value a case reads rather than one
+shell reader's construction.
 
 #### Scenario: A role inherits the command of the role it belongs to
 
@@ -4718,6 +4721,15 @@ class-qualified command is named by the child's own transcript.
 - **THEN** every child of the run — the change child, the tail and the reviewer — is started on it, and the header
   names no role
 - **Case**: `state#agentCommandIsTheOnlyIndirection`
+
+#### Scenario: The chain is answered in one call, in the order it is read
+
+- **WHEN** the core is asked for the chain at the hyphenated role `reviewer-pre-gate` with the class `improvement`, then
+  with an empty class, then against a profile that records none of the chain
+- **THEN** one call answers the four candidates in the order they are read — the role's class key, the role's, the
+  head's class key, the head's — and the key that fired, an empty class answers the role's key and its head's only, and a
+  profile that records none answers `LOOP_AGENT_CMD` with `fired` false
+- **Case**: `core#theAgentCommandChainIsOneAnswer`
 
 ### Requirement: The spend report charges a session to the role its prompt names
 

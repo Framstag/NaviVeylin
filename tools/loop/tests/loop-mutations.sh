@@ -1689,6 +1689,10 @@ MUTATIONS=(
   '1145.1@-@tools/loop/tests/loop-selftest.sh@driver#aPoolWiderThanTheHostIsRefused@the refusal a pool wider than the host gets, so a caller number wider than the cores is taken and the suite thrashes as it did on 2026-12-01 when 25 run cases failed at --jobs 8 and all passed at 4 (issue #1145)@s|if \[ "\$typed" -gt "\$n" \]; then|if [ "\$typed" -gt 99999 ]; then|'
   '1132.1@-@tools/loop/core/Bounds.java@core#theRoleBoundIsOneAnswer@whether the recorded key fired inverted, so a role whose key the profile records is reported as reading the fallback and the run header can no longer say which bound it applied (issue #1132)@s|value == null ? fallback : value, value != null);|value == null ? fallback : value, value == null);|'
   '1148.1@-@tools/loop/lib.sh@run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn@the dot clause that makes a root dot-note residue by its shape, so a scratch name no pattern list carries refuses the next start again — the shape that cost 3.5 h on the night of 2026-11-27 (issue #1148)@s|^    \.\*) return 0|    .*) return 1|'
+  # 1140.1 — the arm that reads a bound-ended review round on a green gate as the item's delivery. Without it the
+  # round the run's own bound ended is recorded `cut` and the item stays open although its gate passed and its branch
+  # is ready to land — the shape three items of one afternoon were landed and closed by hand from (#1137, #1131, #1129).
+  '1140.1@-@tools/loop/run.sh@run#aGreenCutIsTheItemsDelivery@the arm that adopts a review round the run%ss own bound ended on a green gate, so a finished item is recorded cut and sits on a commit nobody closes (issue #1140)@s|^        if \[ "\$(gate_tally_state "\$gate_field")" = green \] && \[ "\${green_cut_blocking:-0}" -eq 0 \]; then$|        if false; then|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

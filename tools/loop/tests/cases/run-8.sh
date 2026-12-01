@@ -23,6 +23,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aFactPrintedOnceIsRecordedOnce'
   printf '%s\n' 'run#aConvertedSiteRendersFromItsRecord'
   printf '%s\n' 'run#aFreeTextReasonSurvivesTheRoundTrip'
+  printf '%s\n' 'run#aGreenCutIsTheItemsDelivery'
   printf '%s
 ' 'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn'
 }
@@ -666,4 +667,82 @@ case_run_theRunsOwnResidueIsQuarantinedAndTheStartGoesOn() {
   assert_contains "$out" "loop: pre-screen ·" "the round went on to its pre-screen"
   assert_eq "" "$(jq -r '.run.stop.reason // ""' "$f" | grep -v 'residue' || true)" "no stop was recorded for the residue"
   return 0
+}
+
+case_run_aGreenCutIsTheItemsDelivery() {
+  # files: tools/loop/tests/fixtures/ tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p conf bound_line extra out state branch log d2 p2 out2 state2 log2
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  conf="$d/loop.conf"
+  # One bound decides this case, so the round is not restarted first: the run restarts a bound-ended reading once
+  # (`LOOP_REVIEW_RESTART_MAX`), and that restart is a case of its own.
+  sed -e 's/^LOOP_REVIEW_RESTART_MAX=.*/LOOP_REVIEW_RESTART_MAX=0/' \
+      -e 's/^LOOP_CHILD_TURNS_MAX_REVIEWER=.*/LOOP_CHILD_TURNS_MAX_REVIEWER=3/' "$LOOP_CONF" > "$conf" ||
+    fail "could not record the two facts in loop.conf"
+  grep -qx 'LOOP_REVIEW_RESTART_MAX=0' "$conf" || fail "this case could not keep the round from being restarted"
+  bound_line='LOOP-TIMEOUT: the child reached the recorded turn bound of 3 turns (LOOP_CHILD_TURNS_MAX_REVIEWER for the reviewer role) after 3 turn(s) — the run ended it and everything it started'
+  # The round after the gate ends at the reviewer's own bound and names nothing: the report is the stub's, carrying
+  # the line the run reads as the bound and no `VERDICT:` — the shape the 81 turns of item #1137 left behind.
+  extra=$(cat <<EOF
+case "\$1" in
+  reviewer-prompt-1*) printf '%s\\n' $(printf '%q' "$bound_line") > "\$PI_STUB_REPORT_REVIEWER" ;;
+esac
+EOF
+)
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "$extra"
+  out=$( ( export LOOP_CONF="$conf"; run_loop "$p" --items 1 --minutes 90 --review on ) 2>&1 ) ||
+    fail "the run itself failed: $out"
+  state=$(state_file "$p")
+  log=$(cat "$GH_STUB_RECORD")
+
+  assert_eq "done" "$(jq -r '.items[0].result' "$state")" \
+    "a round the reviewer's bound ended on a green gate and no BLOCKING: line is the item's delivery: $out"
+  assert_eq "cut-short" "$(jq -r '.items[0].metrics.reviewVerdict' "$state")" \
+    "and the record still says which way the round ended"
+  assert_contains "$(jq -r '.items[0].note' "$state")" \
+    "the reviewer of round 1 ended at one of its spend bounds and named no BLOCKING: finding" \
+    "the closure names the bound it closed over"
+  assert_contains "$(jq -r '.items[0].note' "$state")" "LOOP_CHILD_TURNS_MAX_REVIEWER" \
+    "quoting the key that fired, from the child's own line"
+  assert_contains "$log" "issue close 21" "the item is closed on the tracker"
+  assert_contains "$log" "status/fixed-by" "with the fixed-by label"
+  assert_contains "$log" "bound:** the reviewer of round 1 ended at one of its spend bounds" \
+    "and the closure comment carries it beside the reason"
+  merged=$(jq -r '.items[0].merged.sha // ""' "$state")
+  [ -n "$merged" ] || fail "the item records no landing: $out"
+  git -C "$p" merge-base --is-ancestor "$merged" main ||
+    fail "the commit the run landed is not on the base: $out"
+  assert_contains "$(jq -r '.items[0].merged.branch // ""' "$state")" "fix/issue-21-" \
+    "the branch the round never answered is the one the run landed"
+  assert_eq "0" "$(git -C "$p" ls-tree -r --name-only "$merged" | grep -c 'review-round-1-cut' || true)" \
+    "and no cut is written on the tree the run landed"
+
+  # The same round with one `BLOCKING:` line in its report is not this case: the bound leaves a cut to resume, and
+  # the run lands nothing over a finding it never read.
+  d2=$(scratch); p2=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  conf="$d2/loop.conf"
+  sed -e 's/^LOOP_REVIEW_RESTART_MAX=.*/LOOP_REVIEW_RESTART_MAX=0/' \
+      -e 's/^LOOP_CHILD_TURNS_MAX_REVIEWER=.*/LOOP_CHILD_TURNS_MAX_REVIEWER=3/' "$LOOP_CONF" > "$conf" ||
+    fail "could not record the two facts in the second project's loop.conf"
+  extra=$(cat <<EOF
+case "\$1" in
+  reviewer-prompt-1*) printf '%s\\n' 'BLOCKING: the round names finding A' $(printf '%q' "$bound_line") > "\$PI_STUB_REPORT_REVIEWER" ;;
+esac
+EOF
+)
+  stub_write "$d2" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "$extra"
+  out2=$( ( export LOOP_CONF="$conf"; run_loop "$p2" --items 1 --minutes 90 --review on ) 2>&1 ) ||
+    fail "the second run itself failed: $out2"
+  state2=$(state_file "$p2")
+  log2=$(cat "$GH_STUB_RECORD")
+  assert_eq "cut" "$(jq -r '.items[0].result' "$state2")" \
+    "a bound-ended round whose report names a finding stays the item's cut: $out2"
+  assert_eq "bound" "$(jq -r '.items[0].stopReason' "$state2")" "with the bound as its stop class"
+  assert_not_contains "$log2" "status/fixed-by" "and nothing is closed over finding A"
+  branch=$(git -C "$p2" for-each-ref --format='%(refname:short)' 'refs/heads/fix/issue-21-*' | head -1)
+  [ -n "$branch" ] || fail "the second run left no item branch to read: $out2"
+  assert_eq "1" "$(git -C "$p2" ls-tree -r --name-only "$branch" | grep -c 'review-round-1-cut' || true)" \
+    "the branch keeps the cut its next run resumes from"
 }

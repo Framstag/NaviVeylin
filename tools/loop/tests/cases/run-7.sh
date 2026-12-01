@@ -152,6 +152,8 @@ case "\${1##*/}" in
  esac
 EOF
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "$(cat "$action")"
+  # The gate measured nothing here, so the bound-ended round keeps the cut this case is about (issue #1140).
+  sed -i 's/^LOOP-GATE: .*/LOOP-GATE: skipped (no gate configured)/' "$d/worker-report.txt" "$d/gate-report.txt"
   set -m
   ( export LOOP_CONF="$conf"
     run_loop "$p" --items 1 --minutes 90 --review on > "$d/out" 2>&1 ) &
@@ -247,6 +249,8 @@ case "\${1##*/}" in
 esac
 EOF
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "$(cat "$action")"
+  # The gate measured nothing here, so the bound-ended round keeps the cut this case is about (issue #1140).
+  sed -i 's/^LOOP-GATE: .*/LOOP-GATE: skipped (no gate configured)/' "$d/worker-report.txt" "$d/gate-report.txt"
   out=$(run_loop "$p" --items 1 --minutes 90 --review on 2>&1); status=$?
   state=$(state_file "$p")
   assert_eq "0" "$status" "a run whose reviewer read past the item's key is not a failed run"
@@ -284,6 +288,8 @@ esac
 EOF
   over=$(new_project); over_fifo="$d/over.fifo"; mkfifo "$over_fifo"
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "$(cat "$action")"
+  # The gate measured nothing here either, so the second round keeps its cut (issue #1140).
+  sed -i 's/^LOOP-GATE: .*/LOOP-GATE: skipped (no gate configured)/' "$d/worker-report.txt" "$d/gate-report.txt"
   set -m
   ( run_loop "$over" --items 1 --minutes 90 --review on > "$d/over-out" 2>&1 ) &
   over_pid=$!

@@ -47,9 +47,9 @@ usage() {
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    --routes) routes="${2:-}"; shift ;;
+    --routes) [ $# -ge 2 ] || { echo "ERROR: --routes needs a value" >&2; exit 2; }; routes="$2"; shift ;;
     --record) mode="record" ;;
-    --replay) mode="replay"; fixture="${2:-}"; shift ;;
+    --replay) [ $# -ge 2 ] || { echo "ERROR: --replay needs a value" >&2; exit 2; }; mode="replay"; fixture="$2"; shift ;;
     --no-build) build=0 ;;
     --help|-h) usage; exit 0 ;;
     *) echo "ERROR: unknown argument '$1'" >&2; exit 1 ;;

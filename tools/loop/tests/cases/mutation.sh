@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# The cases of group `mutation`, moved out of `tools/loop/tests/loop-cases.sh` by `tools/loop/tests/split-cases.sh` (issue #1131).
+# Sourced by `tools/loop/tests/loop-cases.sh` through `LOOP_CASE_FILES`; the bodies below are byte-identical to the text the
+# cases file carried, and their dispatch arms stay in `tools/loop/tests/loop-case-index.sh` because an arm names a function that
+# still exists.
+#
+# The declared set of this file alone: the driver reads `loop_shell_cases` immediately after this source
+# (issue #1122), so a row here is a row of the suite and never a second declaration of it.
+loop_shell_cases() {
+  printf '%s\n' 'mutation#everyDeclaredRecordApplies'
+  printf '%s\n' 'mutation#aStaleRecordIsNamed'
+  printf '%s\n' 'mutation#theFileSetLegScopesByTheCheapestFile'
+}
+
+case_mutation_everyDeclaredRecordApplies() {
+  # files: tools/loop/tests/loop-mutations.sh
+  local declared out status
+  declared=$(sed -n '/^MUTATIONS=(/,/^)/p' "$LOOP_ENGINE/tests/loop-mutations.sh" | grep -c "^  '")
+  [ "$declared" -gt 0 ] || fail "could not read the declared set out of $LOOP_ENGINE/tests/loop-mutations.sh"
+  out=$(bash "$LOOP_ENGINE/tests/loop-mutations.sh" --check --engine "$LOOP_ENGINE" 2>&1)
+  status=$?
+  assert_eq "0" "$status" "every declared record applies to the file it names — the check printed: $out"
+  assert_not_contains "$out" "MUTATION-PATTERN-STALE" "no record of the set is stale: $out"
+  assert_contains "$out" "all $declared cases passed" "and the count is the set the harness declares: $out"
+  return 0
+}
+case_mutation_aStaleRecordIsNamed() {
+  # files: tools/loop/tests/loop-mutations.sh
+  local d harness at label file out status
+  d=$(scratch)
+  harness="$d/loop-mutations.sh"
+  cp "$LOOP_ENGINE/tests/loop-mutations.sh" "$harness" || fail "could not copy the mutation set"
+  # The first record of the declared set, read from the set rather than spelled here: a record that is renumbered
+  # moves this case with it instead of turning it red for a reason nobody is looking for.
+  at=$(grep -n '^MUTATIONS=(' "$harness" | cut -d: -f1)
+  at=$((at + 1))
+  label=$(sed -n "${at}s/^  '\([^@]*\)@.*/\1/p" "$harness")
+  file=$(sed -n "${at}s/^  '[^@]*@[^@]*@\([^@]*\)@.*/\1/p" "$harness")
+  [ -n "$label" ] && [ -n "$file" ] || fail "could not read the first record of the declared set"
+  # One more expression, naming a line the file does not have: the record now applies only in part.
+  sed -i "${at}s#'\$#;;s|^a line this file does not have\$|  mutation|'#" "$harness" || fail "could not stale the record"
+  out=$(TMPDIR="$d" bash "$harness" --check --only "$label" --engine "$LOOP_ENGINE" 2>&1)
+  status=$?
+  assert_eq "1" "$status" "a record whose expression names no line fails the check: $out"
+  assert_contains "$out" "MUTATION-PATTERN-STALE $label" "and the record is named by its own label: $out"
+  case "$out" in
+    *"MUTATION-PATTERN-STALE $label"*"$file"*) ;;
+    *) fail "the stale record's file should be named with it: $out" ;;
+  esac
+  return 0
+}
+case_mutation_theFileSetLegScopesByTheCheapestFile() {
+  # files: tools/loop/tests/loop-mutations-selftest.sh tools/loop/tests/loop-mutations.sh
+  local selftest scoped counts cheapest scoped_count
+  selftest="$LOOP_ENGINE/tests/loop-mutations-selftest.sh"
+  scoped=$(sed -n 's/^scoped_file="\([^"]*\)"$/\1/p' "$selftest")
+  [ -n "$scoped" ] || fail "could not read the file-set leg's scoped file out of $selftest"
+  # The declaration, counted per file it names by the same `@`-separated fields the leg derives its own set from. Only
+  # a file that owns at least two is a candidate — a set of one is no set — and a tie goes to the path that sorts
+  # first, so the answer is the same on every run.
+  counts=$(sed -n '/^MUTATIONS=(/,/^)/p' "$LOOP_ENGINE/tests/loop-mutations.sh" |
+    awk -F'@' 'NF >= 6 && $3 != "" { c[$3]++ } END { for (f in c) if (c[f] >= 2) printf "%d %s\n", c[f], f }' |
+    sort -n -k1,1 -k2,2)
+  cheapest=$(printf '%s\n' "$counts" | head -1 | cut -d' ' -f2)
+  [ -n "$cheapest" ] || fail "could not read the declared set's per-file counts out of $LOOP_ENGINE/tests/loop-mutations.sh"
+  scoped_count=$(printf '%s\n' "$counts" | awk -v f="$scoped" '$2 == f { print $1 }')
+  [ -n "$scoped_count" ] || fail "the file-set leg scopes by $scoped, which the declared set gives no two records to — the cheapest file that owns at least two is $cheapest"
+  assert_eq "$cheapest" "$scoped" \
+    "the file-set leg scopes by the file the declaration gives fewest records to (at least two of them) — $scoped owns $scoped_count of them"
+  return 0
+}

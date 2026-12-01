@@ -235,7 +235,16 @@ awk -v dir="$root/$cases_dir_rel" -v want="$want_list" -v rem="$tmp/cases.rem" -
 # the text cannot see that; the file that received the text can, and it is the set the suite will select from.
 : > "$tmp/rows"
 for g in "${want[@]}"; do
-  ids_of "$root/$cases_dir_rel/$g.sh" | awk -F'#' -v g="$g" '$1 == g' >> "$tmp/rows"
+  # The row order is the *index's*, not the body order: the declared set is what the suite lists and runs, so a move that
+  # re-ordered it would change the suite's behaviour behind the appearance of a pure text move (the case
+  # `driver#theCaseIndexIsItsOwnFile` is what caught this). A row only the file declares keeps its file position, after
+  # the declared ones.
+  declared=$(sed -n '/^LOOP_SHELL_CASES=(/,/^)/p' "$root/$index_rel" |
+    grep -oE "[a-z0-9-]+#[A-Za-z0-9]+" | awk -F'#' -v g="$g" '$1 == g')
+  in_file=$(ids_of "$root/$cases_dir_rel/$g.sh" | awk -F'#' -v g="$g" '$1 == g')
+  { printf '%s\n' "$declared" | grep -v '^$'
+    printf '%s\n' "$in_file" | grep -v '^$' | grep -vxF -f <(printf '%s\n' "$declared" | grep -v '^$') || true
+  } >> "$tmp/rows"
 done
 
 for g in "${want[@]}"; do

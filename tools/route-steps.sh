@@ -94,7 +94,7 @@ while [ $# -gt 0 ]; do
       exit 0
       ;;
     --help|-h) usage; exit 0 ;;
-    --map-dir) have_map_dir=1; pass_through+=("$1" "${2:-}"); shift ;;
+    --map-dir) [ $# -ge 2 ] || { printf 'route-steps: --map-dir needs a value\n' >&2; exit 2; }; have_map_dir=1; pass_through+=("$1" "$2"); shift ;;
     *) pass_through+=("$1") ;;
   esac
   shift

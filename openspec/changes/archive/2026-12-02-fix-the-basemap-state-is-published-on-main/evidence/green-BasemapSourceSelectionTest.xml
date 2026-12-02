@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.ui.mapmanager.BasemapSourceSelectionTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-02T05:19:48.652Z" hostname="dingens" time="19.255">
+  <properties/>
+  <testcase name="probesTheActiveSourceOnly" classname="com.naviveylin.ui.mapmanager.BasemapSourceSelectionTest" time="16.722"/>
+  <testcase name="missingBasemapIsUnavailableWithoutAnError" classname="com.naviveylin.ui.mapmanager.BasemapSourceSelectionTest" time="0.193"/>
+  <testcase name="theProviderSourceKeepsItsArchiveFlow" classname="com.naviveylin.ui.mapmanager.BasemapSourceSelectionTest" time="0.133"/>
+  <testcase name="repositorySourceOffersNoControlWhenTheManifestMatchesTheInstallation" classname="com.naviveylin.ui.mapmanager.BasemapSourceSelectionTest" time="0.25"/>
+  <testcase name="theProbesResultIsPublishedOnTheMainDispatcher" classname="com.naviveylin.ui.mapmanager.BasemapSourceSelectionTest" time="0.142"/>
+  <testcase name="switchingSourceInvalidatesThePreviousProbeResult" classname="com.naviveylin.ui.mapmanager.BasemapSourceSelectionTest" time="0.165"/>
+  <testcase name="repositorySourceOffersTheUpdateForANewerVersionToo" classname="com.naviveylin.ui.mapmanager.BasemapSourceSelectionTest" time="0.1"/>
+  <testcase name="deletedBasemapClearsTheInstalledState" classname="com.naviveylin.ui.mapmanager.BasemapSourceSelectionTest" time="0.211"/>
+  <testcase name="theDownloadCompletionsStateIsPublishedOnTheMainDispatcher" classname="com.naviveylin.ui.mapmanager.BasemapSourceSelectionTest" time="0.166"/>
+  <testcase name="repositorySourceOffersTheUpdateControlWhenTheManifestIsNewer" classname="com.naviveylin.ui.mapmanager.BasemapSourceSelectionTest" time="0.077"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

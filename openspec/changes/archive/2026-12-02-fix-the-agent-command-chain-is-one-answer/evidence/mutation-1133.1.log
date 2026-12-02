@@ -1,0 +1,7 @@
+loop-mutations: selected 1 of 485 records (labels: 1133.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.kPgzoS
+RED    1133.1  core#theAgentCommandChainIsOneAnswer   (the role candidate built from the role head, so a hyphenated role reads the head key where its own belongs and the order no longer keeps the role key above the head class key (issue #1133))
+       2026-12-02T12:26:54Z — case log line 1: the four candidates arrive in the order they are read: the role's class key, the role's, the head's class key, the head's: expected 'LOOP_AGENT_CMD_REVIEWER_PRE_GATE_IMPROVEMENT
+restore 1133.1 core#theAgentCommandChainIsOneAnswer green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0

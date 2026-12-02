@@ -1,0 +1,216 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+  # One answer from the core (issue #1133): the four candidates, their order, and the project's single command when none
+  # of them records a value, are resolved in `tools/loop/core/AgentCommand.java`. What the chain used to be — four keys
+  # built with `tr` and `sed` and read by `loop_conf_value` here — no case could see without starting a whole run, and
+  # no project records a class-refined command, so the class arm had no recorded value anywhere.
+  loop_core agent-command --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "$1" --class "${2:-}" \
+    --prefix LOOP_AGENT_CMD --key
+}
+tools/loop/lib.sh:715:    [ "$(loop_change_path "$rel/gate.xml" "$family" "$prefix")" = "$family/$name/gate.xml" ] || continue
+---
+14:#   C1 §references   every `§N` in the change's markdown resolves against the recorded `§ → issue` table
+15-#                    (the migration's `import-evidence.md`), unless the same line names an archived change
+16-#                    ("archived")
+17-#   C2 test tallies  every `tests="A" … failures="B"` pair quoted in the markdown is carried by a JUnit XML
+18-#                    under <root>/<LOOP_EVIDENCE_XML_DIR> or under <change>/evidence (a line saying "not
+19-#                    retained" is exempt, by policy)
+20-#   C3 /tmp pointers a cited `/tmp/...` path without "not retained" on its line is a dangling pointer
+21-#   C4 mutations     `REVERT-CHECK MUTATION` must not survive anywhere under <root>/<LOOP_EVIDENCE_SCAN_PATHS>
+22-#   C5 file:line     every cited `path:NN` resolves (by path or by basename) and NN <= the file's line count
+23-#   C6 route         the report's `LOOP-ROUTE: <doc> §<id>` names a document under the project's guideline
+24-#                    directory whose own `^## ` heading carries that id; a report with no route line is a WARN
+25-#                    until the project's configuration makes it a FAIL (`LOOP_EVIDENCE_ROUTE`)
+26-#
+27-# Usage: evidence-check.sh <change-dir> [--table <file>] [--root .] [--conf <file>] [--scan <paths>]
+28-#                           [--xml-dir <path>] [--guidelines <dir>] [--route <warn|fail>] [--selftest]
+29-#   --scan / --xml-dir override the two values the project's configuration names, for a tree that is not this one.
+30-set -euo pipefail
+31-
+32-# The route's rule is the engine's, not a second copy of it here: `loop_route_lines`, `loop_route_ids` and
+33-# `loop_route_resolves` are `lib.sh`'s, because the run's report counts the same resolution (issue #1113).
+34-here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+35-# shellcheck source=tools/loop/lib.sh
+36-source "$h
+[LOOP-TRIMMED: ctx_shell returned 2892 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+47:# Usage: gate.sh [--base <sha>] [--plan] [--quiet] [--base-red [--step <command>]]
+# 1 772 s at the run's start, of which 1 540 s were five steps and 1 251 s were steps no item of the night would
+# consult. The measurement the gate takes runs in a clean tree at the base (`base_tree` below), writes no tally, holds
+# no tally lock and spends no `runs_max`, and `state.sh base-red-step` merges it into `run.baseRed` with
+# `run.baseRedBase` naming the commit it was taken on. It is switchable by `LOOP_BASE_RED`; a step whose base state no
+# measurement could take is charged to the item, because a set that could not be measured must never stand as a base
+# that was green.
+#
+# Usage: gate.sh [--base <sha>] [--plan] [--quiet] [--base-red [--step <command>]]
+set -uo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# What this run was asked to do, for the record it leaves behind (issue #756). The parser below shifts the arguments
+# away, so the line is taken here: the engine names its own script and never a project's gate command (D16,
+# `tools/check-portability.sh`), and the arguments are what tells a reader which run it was.
+gate_argv="${BASH_SOURCE[0]##*/}${*:+ $*}"
+# shellcheck source=tools/loop/lib.sh
+source "$here/lib.sh"
+
+base=""
+plan=0
+quiet=0
+base_red_mode=0
+base_red_step=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --base) need_value "$@"; base="${2:-}"; shift 2 ;;
+    --plan) plan=1; shift ;;
+    --quiet) quiet=1; shift ;;
+    --base-red) base_red_mode=1; shift ;;
+    --step) need_value "$@"; base_red_step="${2:-}"; shift 2 ;;
+    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
+    *) loop_die "gate: unknown argument $1" ;;
+  esac
+done
+
+loop_resolve
+
+# The base-red pre-flight is the same gate asked one other question (issue #921): which of the profile's steps are
+# already red on the base this run starts from. It owes every pair rather than one delta's (`owe_pairs` below), writes
+# no tally and holds no tally lock — it is not the item's measurement, so it must not spend the runs the profile
+# records for the child (`runs_max` below), and it 
+[LOOP-TRIMMED: ctx_shell returned 2065 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+  # ran became evidence that something did.
+  err=0
+  [ "$rc" -eq 0 ] || [ "$f" -gt 0 ] || err=1
+  cases=$((cases + n))
+  failures=$((failures + f))
+  errors=$((errors + err))
+  # One tally per suite, under the directory the profile names (`*test-results*`, so the run's own check finds
+  # it) and only when it names one: the engine may hold no project path, and the portability check is what says so.
+  if [ -n "$tally_root" ]; then
+    mkdir -p "$tally_root" 2>/dev/null || true
+    # The name is the command, and a tally's name is never a dotfile: the profile's compiled command is the `./`-form
+    # a program in the project root needs, and that leading `.` survived sanitising into `._<name>.xml`, so a plain
+    # `ls` printed five files where the directory held six and the pattern a reader globs missed the one tally that
+    # records the build — the round-3 reviewer of #273 read that copy as short and refused a round on a tally that
+    # was present (measured 2026-10-23, issue #278).
+    name=$(printf '%s' "${cmd#./}" | tr '/ ' '__' | cut -c1-80)
+    printf '<?xml version="1.0" encoding="UTF-8"?>\n<testsuite name="%s" tests="%s" failures="%s" errors="%s" time="%s" run="%s">\n  <system-out>%s</system-out>\n</testsuite>\n' \
+      "$cmd" "$n" "$f" "$err" "$took" "${tally_owner%% *}" \
+      "$(printf '%s' "$out" | tail -3 | tr '\n' ' ' | cut -c1-400)" \
+      > "$tally_root/$name.xml" 2>/dev/null || true
+  fi
+  # The red the run's base already carried is not this delta's (issue #921), and it is subtracted as pairs, never as a
+  # step: a case the step failed on the base and fails again leaves the tally, a case it fails only now stays, and the
+  # step is a carrier — green — only when nothing of its red is left. A step that fails without naming a case is the
+  # base's only when the base named none there either. The console names the pairs that left, so a green gate that
+--- callers
+842:    printf '<?xml version="1.0" encoding="UTF-8"?>\n<testsuite name="%s" tests="%s
+[LOOP-TRIMMED: ctx_shell returned 2097 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+red-on-base.log 2026-12-02T12:26:21Z
+green-on-change.log 2026-12-02T12:26:24Z
+mutation-77.2.log 2026-12-02T12:26:52Z
+mutation-1133.1.log 2026-12-02T12:26:57Z
+mutation-check.log 2026-12-02T12:27:03Z
+cases-3.log 2026-12-02T11:41:46Z
+---
+restore 1133.1 core#theAgentCommandChainIsOneAnswer green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+197:The chain those keys are read from is **answered by the core**, in one call, and not spelt again by each reader:
+3:140:## 11. Where an agent runs
+140:## 11. Where an agent runs
+Successfully wrote to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-agent-command-chain-is-one-answer/design.md
+166:    private static List<String> candidates(String role, String cls, String prefix) {
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-agent-command-chain-is-one-answer/design.md.
+Successfully wrote to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-agent-command-chain-is-one-answer/tasks.md
+Successfully wrote to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-agent-command-chain-is-one-answer/.openspec.yaml
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-agent-command-chain-is-one-answer/proposal.md.
+insgesamt 32
+drwxr-xr-x 2 tim tim 4096  2. Dez 13:31 .
+drwxr-xr-x 4 tim tim 4096  2. Dez 13:31 ..
+-rw-r--r-- 1 tim tim   51  2. Dez 13:31 cases-3.log
+-rw-r--r-- 1 tim tim   42  2. Dez 13:31 green-on-change.log
+-rw-r--r-- 1 tim tim  760  2. Dez 13:31 mutation-1133.1.log
+-rw-r--r-- 1 tim tim  739  2. Dez 13:31 mutation-77.2.log
+-rw-r--r-- 1 tim tim  195  2. Dez 13:31 mutation-check.log
+-rw-r--r-- 1 tim tim 2674  2. Dez 13:31 red-on-base.log
+ok   C1 §references: 1 checked, 1 exempted as archived pointers
+ok   C2 test tallies: 0 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 307 resolved and in range, 0 unresolved or ambiguous
+ok   C6 route: 2 of 2 route line(s) resolved against their documents' own headings
+----
+evidence-check: PASS
+rc=0
+----
+evidence-check: PASS
+[pi-permission-system] Denied by policy: 'bash' (invoked as 'ctx_shell') (rule 'rm -rf /*').
+[pi-permission-system] Denied by policy: 'bash' (invoked as 'ctx_shell') (rule 'rm -r /*').
+?? tools/loop/core/AgentCommand.java
+
+Proposal warnings in proposal.md (non-blocking):
+  ⚠ Why section should not exceed 1000 characters
+Task status: ✓ Complete
+
+Specs to update:
+  agent-issue-loop: update
+Totals: + 0, ~ 0, - 0, → 0
+Specs already in sync; no files changed.
+Change 'fix-the-agent-command-chain-is-one-answer' archived as '2026-12-02-fix-the-agent-command-chain-is-one-answer'.
+rc=0
+archive
+fix-the-checks-bound-is-read-by-its-reader
+openspec/changes/archive/2026-12-02-fix-the-agent-command-chain-is-one-answer:
+design.md
+evidence
+proposal.md
+specs
+tasks.md
+
+openspec/changes/archive/2026-12-02-fix-the-agent-command-chain-is-one-answer/evidence:
+cases-3.log
+evidence-check.log
+green-on-change.log
+mutation-1133.1.log
+mutation-77.2.log
+mutation-check.log
+red-on-base.log
+1
+1
+[pi-permission-system] This 'bash' call (invoked as 'ctx_shell') (rule '<indirection-bash-wrapper>') requires approval, but no interactive UI is available.
+LOOP-GATE-TREE: head=361c2c4f3989edeb7354e2f2ab3098711d6c6f70 diff=615c82501c8add29
+LOOP-GATE-TALLY: app/build/test-results/loop-gate run=261960
+LOOP-GATE-LOG: app/build/test-results/loop-gate/gate.log
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+LOOP-GATE-TALLY: app/build/test-results/loop-gate run=261960
+LOOP-GATE-LOG: app/build/test-results/loop-gate/gate.log
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach — 15s
+gate-pool: 4 steps start together — at most 4 in flight
+LOOP-GATE-LOG: app/build/test-results/loop-gate/gate.log
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach — 15s
+gate-pool: 4 steps start together — at most 4 in flight
+A3.1	answer#parkWritesTheAnswerAndKeepsTheMode	the mark only a park writes (issue #859) — without it the comment is the answer's shape and the queue cannot tell a park from a filed finding's recorded answer
+A3.2	decisions#anAnsweredCreationIsNotAParkedItem	the predicate requiring the mark as well as the shape (issue #859) — without it an answer the filing path recorded prints `parked: …` although nobody parked it
+A3.3	decisions#anAnsweredCreationIsNotAParkedItem	the question an answer binds being printed for an answer without the mark (issue #859) — without it the answer's own first line stands where a question belongs
+gate: tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list — 0s
+LOOP-GATE: tests=1410 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 15s, tools/loop/tests/loop-selftest.sh --from-git 361c2c4f3989edeb7354e2f2ab3098711d6c6f70 1365s, bash tools/loop/tests/loop-mutations.sh --check 9s, tools/loop/tests/loop-mutations-selftest.sh 51s, bash tools/gen-feature-list.sh --check-classification 9s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 9s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-todo-references.sh 2s, tools/check-openspec-hygiene.sh 0s, tools/tests/check-openspec-hygiene-selftest.sh 1s, tools/check-portability.sh 2s, tools/tests/check-portability-selftest.sh 36s, tools/tests/mutate-selftest.sh 0s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/issues/tests/issue-tooling-selftest.sh 174s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s)
+
+# the gate child's own closing answer
+Gate green. Report:
+
+```
+LOOP-CHANGE: fix-the-agent-command-chain-is-one-answer (archived 2026-12-02-fix-the-agent-command-chain-is-one-answer)
+LOOP-ROOT-CAUSE: the role × class chain existed only as one shell construction inside `child_agent_cmd_key` (`tools/loop/child.sh:129`), so the order that decides a child's command — and its class arms, which no project records — was a value no case could read without starting a whole run
+LOOP-ROUTE: guidelines/BacklogTooling.md §11
+LOOP-RED-TEST: core#theAgentCommandChainIsOneAnswer fails on HEAD — evidence/red-on-base.log: 1 of 1 cases failed, the core refusing an unknown verb (2026-12-02T12:26:21Z); green in this tree (evidence/green-on-change.log, 2026-12-02T12:26:24Z)
+LOOP-GATE: tests=1410 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 15s, tools/loop/tests/loop-selftest.sh --from-git 361c2c4f3989edeb7354e2f2ab3098711d6c6f70 1365s, bash tools/loop/tests/loop-mutations.sh --check 9s, tools/loop/tests/loop-mutations-selftest.sh 51s, bash tools/gen-feature-list.sh --check-classification 9s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 9s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-todo-references.sh 2s, tools/check-openspec-hygiene.sh 0s, tools/tests/check-openspec-hygiene-selftest.sh 1s, tools/check-portability.sh 2s, tools/tests/check-portability-selftest.sh 36s, tools/tests/mutate-selftest.sh 0s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/issues/tests/issue-tooling-selftest.sh 174s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s)
+```
+
+NOTE: the killed process's `proposal.md` cited an `evidence/red-on-base.xml` that did not exist; amended to the two logs that do (same timestamps), and its missing `design.md`, `tasks.md`, `.openspec.yaml` and `evidence/` set were written this round.
+NOTE: a stray `evidence/gate-red.log` at the change root (a write outside any change directory, from an earlier gate of another tree state) was removed before the gate.
+NOTE: `openspec archive` reported "Specs already in sync" — the main spec already carried the delta's paragraph and scenario exactly once; no duplicate was produced.

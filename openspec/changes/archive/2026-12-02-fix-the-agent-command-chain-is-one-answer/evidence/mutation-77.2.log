@@ -1,0 +1,7 @@
+loop-mutations: selected 1 of 485 records (labels: 77.2)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.Vtb0kM
+RED    77.2  state#aRolesChildInheritsTheCommandOfTheRoleItBelongsTo   (the hyphen cut that gives a role the key of its head role rather than the project key (issue #821, re-pointed for issue #1133: the shell loop this record named is gone, the chain it walked is here))
+       2026-12-02T12:26:38Z — case log line 1: the pre-gate round ran on the command of the role it belongs to, recording no key of its own: expected '1', got '0'
+restore 77.2 state#aRolesChildInheritsTheCommandOfTheRoleItBelongsTo green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0

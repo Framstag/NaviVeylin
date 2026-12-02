@@ -1,0 +1,33 @@
+core#theAgentCommandChainIsOneAnswer| loop-core: unknown verb 'agent-command'
+core#theAgentCommandChainIsOneAnswer| usage: loop-core <verb> [args…]
+core#theAgentCommandChainIsOneAnswer| 
+core#theAgentCommandChainIsOneAnswer|   state counts --state <file>                     the six outcome counts, as one JSON document
+core#theAgentCommandChainIsOneAnswer|   state write  --state <file> [--issue <n>] field=value…
+core#theAgentCommandChainIsOneAnswer|                                                  write one item's fields, refusing an undeclared one
+core#theAgentCommandChainIsOneAnswer|   bounds --profile <file> --role <r> --prefix <KEY> [--fallback <n>] [--value|--key]
+core#theAgentCommandChainIsOneAnswer|                                                  the bound a role's child is read under: {key, value, fired}
+core#theAgentCommandChainIsOneAnswer|   --cases                                        list the cases the core owns, one per line
+core#theAgentCommandChainIsOneAnswer| 
+core#theAgentCommandChainIsOneAnswer| exit: 0 ok, 2 usage, 3 unknown verb, 5 refused (malformed input or an undeclared field)
+core#theAgentCommandChainIsOneAnswer|   the four candidates arrive in the order they are read: the role's class key, the role's, the head's class key, the head's: expected 'LOOP_AGENT_CMD_REVIEWER_PRE_GATE_IMPROVEMENT
+core#theAgentCommandChainIsOneAnswer| LOOP_AGENT_CMD_REVIEWER_PRE_GATE
+core#theAgentCommandChainIsOneAnswer| LOOP_AGENT_CMD_REVIEWER_IMPROVEMENT
+core#theAgentCommandChainIsOneAnswer| LOOP_AGENT_CMD_REVIEWER', got ''
+--- core#theAgentCommandChainIsOneAnswer[0] (exit 1)
+loop-core: unknown verb 'agent-command'
+usage: loop-core <verb> [args…]
+
+  state counts --state <file>                     the six outcome counts, as one JSON document
+  state write  --state <file> [--issue <n>] field=value…
+                                                 write one item's fields, refusing an undeclared one
+  bounds --profile <file> --role <r> --prefix <KEY> [--fallback <n>] [--value|--key]
+                                                 the bound a role's child is read under: {key, value, fired}
+  --cases                                        list the cases the core owns, one per line
+
+exit: 0 ok, 2 usage, 3 unknown verb, 5 refused (malformed input or an undeclared field)
+  the four candidates arrive in the order they are read: the role's class key, the role's, the head's class key, the head's: expected 'LOOP_AGENT_CMD_REVIEWER_PRE_GATE_IMPROVEMENT
+LOOP_AGENT_CMD_REVIEWER_PRE_GATE
+LOOP_AGENT_CMD_REVIEWER_IMPROVEMENT
+LOOP_AGENT_CMD_REVIEWER', got ''
+FAIL core#theAgentCommandChainIsOneAnswer
+loop-selftest: 1 of 1 cases failed

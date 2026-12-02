@@ -758,6 +758,50 @@ loop_route_resolves() { # <root> <doc> <id> → 0 the document exists under <roo
   grep -qxF "$id" <<<"$ids"
 }
 
+# ── the two routes an item is read against, compared ────────────────────────────────────────────────────────────
+# The worker states the section it worked against (`LOOP-ROUTE:`, #1081) and the reviewer derives the sections the
+# diff owes from the map and states the same line for its own set (#977). Neither line is read against the other, so
+# a change written against `§2` and graded against `§4` reads exactly like one that agreed, and "the guideline was
+# used" stays a self-report from both ends. The comparison is a **fact for the reader**: it gates nothing, the way
+# `gateRepeat` and `repeatReads` gate nothing, because a divergence is a misroute to name and not a reason to refuse
+# a change that passed its round.
+#
+# The lines are read by `loop_route_lines_file`, the anchored form `loop_route_lines` applies to a change directory —
+# the two reports the run holds in hand are two files and not a directory of markdown, and a quoted form inside prose
+# stays prose in both.
+loop_route_lines_file() { # <file> → the anchored `LOOP-ROUTE:` lines it carries, one per line
+  local file="${1:-}"
+  [ -n "$file" ] && [ -f "$file" ] || return 0
+  grep -nE '^[[:space:]>*-]*LOOP-ROUTE:' "$file" 2>/dev/null || true
+}
+
+loop_route_pairs() { # <file>… → `<doc> §<id>` for each anchored route line, sorted unique
+  local file line doc id
+  for file in "$@"; do
+    while IFS= read -r line; do
+      doc=$(sed -n 's/^.*LOOP-ROUTE:[[:space:]]*\([^[:space:]]*\).*$/\1/p' <<<"$line")
+      id=$(sed -n 's/^.*§\([0-9][0-9a-z]*\).*$/\1/p' <<<"$line")
+      [ -n "$doc" ] && [ -n "$id" ] || continue
+      printf '%s §%s\n' "$doc" "$id"
+    done <<<"$(loop_route_lines_file "$file")"
+  done | sort -u
+}
+
+# The line the record keeps and the report prints: `worker §5 · reviewer §7`. Nothing is printed for the two answers
+# that do not compare — a report stating no route (the reader cannot tell a silence from an agreement, and a run that
+# routed nothing must not be counted as a divergence) and two sets that are equal.
+
+loop_route_divergence() { # <worker report> <reviewer report> → "" or `worker §5 · reviewer §7`
+  local worker reviewer wids rids
+  worker=$(loop_route_pairs "${1:-}")
+  reviewer=$(loop_route_pairs "${2:-}")
+  [ -n "$worker" ] && [ -n "$reviewer" ] || return 0
+  [ "$worker" != "$reviewer" ] || return 0
+  wids=$(sed -n 's/^.*§\([0-9][0-9a-z]*\)$/§\1/p' <<<"$worker" | paste -sd, - | sed 's/,/, /g')
+  rids=$(sed -n 's/^.*§\([0-9][0-9a-z]*\)$/§\1/p' <<<"$reviewer" | paste -sd, - | sed 's/,/, /g')
+  printf 'worker %s · reviewer %s\n' "$wids" "$rids"
+}
+
 # Usage: loop_tree_identity <tree> <base> [<pathspec to leave out>] → `head=<sha> diff=<digest>`, or nothing when git
 # cannot answer.
 loop_tree_identity() {

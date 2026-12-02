@@ -101,7 +101,11 @@ first in practice.
    that own those paths. Read each, and grade the change per rule name. A section the change's artifacts name
    beyond that set is an **addition** to the reading set: record it as an addition, never as a substitution
    for a derived section. A derived section the change does not mention is graded anyway, because the map,
-   not the change, is what the review reads.
+   not the change, is what the review reads. **State that set**: print one line `LOOP-ROUTE: <doc> §<id>` per
+   derived section, each on its own line, directly above `LOOP-BLOCKING:` — the form the worker's report block
+   carries, so the run can read the two answers side by side (issue #977). A section you read beyond the derived
+   set is one of those lines too; a set you did not derive prints nothing, which is a silence the run records
+   as one and never as an agreement.
 8. **New overreach** — every claim no evidence supports, verbatim as `UNPROVEN: …`.
 
 ## Grade every finding
@@ -140,6 +144,7 @@ At the end of the report, state the number of blocking findings and the verdict 
 order:
 
 ```
+LOOP-ROUTE: <guidelines/<doc>.md> §<id>
 LOOP-BLOCKING: <n>
 VERDICT: PASS|FAIL
 ```

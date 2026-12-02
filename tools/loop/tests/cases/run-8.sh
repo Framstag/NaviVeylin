@@ -6,6 +6,7 @@
 # The declared set of this file alone: the driver reads `loop_shell_cases` immediately after this source
 # (issue #1122), so a row here is a row of the suite and never a second declaration of it.
 loop_shell_cases() {
+  printf '%s\n' 'run#aDivergentRouteIsPrintedBesideTheVerdict'
   printf '%s\n' 'run#aChainOfZeroContinuationsEndsAtTheCheckpoint'
   printf '%s\n' 'run#aWorkerBelowItsCheckpointIsNotSplit'
   printf '%s\n' 'run#aWorkerAtTheCheckpointWithNoWorkRunsOn'
@@ -769,4 +770,35 @@ EOF
   assert_eq "cut" "$(jq -r '.items[0].result' "$state3")" \
     "a restart that ends at its bound writing nothing does not answer the finding its first reading named: $out3"
   assert_not_contains "$log3" "status/fixed-by" "and nothing is closed over finding A"
+}
+
+# The two routes an item was read against, compared and printed (issue #977): the worker states the section it worked
+# against, the reviewer states the set it graded, and until this case nothing read the two against each other — a change
+# written against §2 and graded against §7 read exactly like one that agreed. The comparison is a fact for the reader and
+# gates nothing: the item whose answers disagree still closes, and one whose answers agree prints no line at all.
+case_run_aDivergentRouteIsPrintedBesideTheVerdict() {
+  # files: tools/loop/lib.sh tools/loop/report.sh tools/loop/state.sh tools/loop/tests/
+  local p d out row
+  p=$(new_project); d=$(scratch)
+  printf 'LOOP-ROUTE: guidelines/Backlog.recipes.md §22\nLOOP-ROUTE: guidelines/Build.md §51\n' > "$d/worker-report.md"
+  printf 'LOOP-ROUTE: guidelines/Backlog.recipes.md §22\nLOOP-ROUTE: guidelines/Build.md §100\n' > "$d/reviewer-report-1.md"
+  assert_eq 'worker §22, §51 · reviewer §22, §100' "$(loop_route_divergence "$d/worker-report.md" "$d/reviewer-report-1.md")" \
+    'the comparison names both sets, and the section the two agree on is in both of them'
+  printf 'LOOP-ROUTE: guidelines/Backlog.recipes.md §22\n' > "$d/reviewer-report-2.md"
+  assert_eq 'worker §22, §51 · reviewer §22' "$(loop_route_divergence "$d/worker-report.md" "$d/reviewer-report-2.md")" \
+    'a reviewer that derived fewer sections than the worker named is a divergence, and the one it did derive is the worker one too'
+  printf 'LOOP-BLOCKING: 0\nVERDICT: PASS\n' > "$d/reviewer-report-3.md"
+  assert_eq '' "$(loop_route_divergence '' "$d/reviewer-report-3.md")" \
+    'a silence is not an agreement: a report that states no route is compared with nothing and prints nothing'
+  init_state "$p" 8 90
+  run_state "$p" done 41 --result done --verdict closed --wall 41 --rounds 1 \
+    --route-divergence 'worker §22 · reviewer §100' --review-verdict PASS >/dev/null
+  run_state "$p" done 42 --result done --verdict closed --wall 42 --rounds 1 --review-verdict PASS >/dev/null
+  out=$(run_state "$p" show) || fail 'the item table failed'
+  row=$(printf '%s\n' "$out" | grep '^  #41 ' || true)
+  assert_contains "$row" 'worker §22 · reviewer §100' \
+    'the divergent item row names both routes, beside the verdict the item ended on'
+  row=$(printf '%s\n' "$out" | grep '^  #42 ' || true)
+  assert_contains "$row" 'done/closed' 'the item whose two answers agree still closes'
+  case "$row" in *'worker §'*) fail 'an item with no divergence prints no route line' ;; esac
 }

@@ -364,6 +364,8 @@ cmd_show() {
        else (.items[] | (stop_class) as $c | (bound_of) as $b
          | (if (.metrics.roundBound // null) == null then (bound_round) else null end) as $rb
          | "  #\(.issue) \(.result)/\(.verdict) \(.change // "-") · \(.metrics.wallSeconds // "-")s · rounds \(.metrics.reviewRounds // "-") · gate \(.metrics.gate // "-")"
+           + (if ((.metrics.routeDivergence // "") == "") then ""
+              else " · " + .metrics.routeDivergence end)
            + (if $c == "" then "" else " · stop " + $c end)
            + (if $b == null then "" else " \($b.boundKey)=\($b.boundValue)" end)
            + (if (.metrics.roundBound // null) == null then ""
@@ -814,6 +816,7 @@ cmd_done() {
       --wall) need_value "$@"; wall="${2:-}"; shift 2 ;;
       --pi-exit) need_value "$@"; pi_exit="${2:-}"; shift 2 ;;
       --rounds) need_value "$@"; rounds="${2:-}"; shift 2 ;;
+      --route-divergence) need_value "$@"; route_divergence="${2:-}"; shift 2 ;;
       --review-verdict) need_value "$@"; review_verdict="${2:-}"; shift 2 ;;
       --review-input) need_value "$@"; review_input="${2:-}"; shift 2 ;;
       --review-restart) need_value "$@"; review_restart="${2:-}"; shift 2 ;;
@@ -1106,6 +1109,10 @@ cmd_done() {
                   mergeRefused:$mr,
                   metrics:{wallSeconds:$wall, piExit:$piExit, reviewRounds:$rounds,
                            reviewVerdict:(if $rv == "" then null else $rv end),
+                           # The two routes this item was read against, compared by `run.sh` once the round had
+                           # answered (issue #977): `worker §2 · reviewer §4`, or null where the two stated the same
+                           # set, where one of them stated none, or where nobody compared them.
+                           routeDivergence:(if $rvd == "" then null else $rvd end),
                            reviewInput:(if $ri == "" then null else $ri end),
                            reviewRestart:(if $rr == "" then null else $rr end),
                            roundBound:(if $rbk == "" then null
@@ -1149,6 +1156,7 @@ cmd_done() {
     --arg rb "$round_bound" --arg rbk "$round_bound_key" --arg rbv "$round_bound_value" \
     --argjson wall "$(num_or_null "$wall")" --arg piExit "$pi_exit" --argjson rounds "$(num_or_null "$rounds")" \
     --arg rv "$review_verdict" --arg ri "$review_input" --arg rr "$review_restart" \
+    --arg rvd "${route_divergence:-}" \
     --arg gate "$gate" --arg closed "$closed" --arg rc "$root_cause" --arg rt "$red_test" \
     --arg gw "$gate_waived" --arg gws "$gate_waived_suite" --arg ga "$gate_attribution" \
     --argjson usage "$usage" \

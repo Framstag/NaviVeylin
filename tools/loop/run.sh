@@ -2284,6 +2284,7 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   # than its loss (issue #1140), and the sentence it leaves travels into the closure this attempt writes.
   green_cut_note=""
   green_cut_blocking=0
+  route_divergence=""
   review_verdict="${pre_gate_refusal_verdict:-off}"
   # The round that read the diff is one this run read and paid for, and it is not a round `--max-review-rounds` bounds
   # (issue #813): when it answered and no refusal took precedence, the record carries its verdict and its count, so the
@@ -2499,6 +2500,11 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       # with a non-zero count contradicts itself and is read as a refusal, and a refusal with a zero count is
       # a pass whose notes are recorded — the findings are wording, pointers and naming, which cost the change
       # no round. A report with no count line keeps today's reading, so an old-shaped review never passes.
+      # The two routes, compared once the round's answer is in hand (issue #977): the worker's `LOOP-ROUTE:` line
+      # stated the section it worked against and the reviewer's report states the set it graded, and nothing read the
+      # two against each other — so a change written against `§2` and graded against `§4` read exactly like one that
+      # agreed. The comparison gates nothing; it is recorded as `metrics.routeDivergence` and printed beside the verdict.
+      route_divergence=$(loop_route_divergence "${worker_report:-}" "$reviewer_report")
       blocking=$(blocking_count "$reviewer_report")
       if [ "$(report_verdict "$reviewer_report")" = PASS ] &&
         { [ -z "$blocking" ] || [ "$blocking" -eq 0 ]; }; then
@@ -2755,7 +2761,7 @@ $review_notes_text"
         ${waived_args[@]+"${waived_args[@]}"} ${attribution_args[@]+"${attribution_args[@]}"} \
         --closed "$closure" --root-cause "$root_cause" --red-test "$red_test" \
         --merged-branch "$merged_branch" --merged-commits "$merged_commits" --merged-sha "$merged_sha" \
-        --events "$events_file" --note "$note_field" --review-verdict "$review_verdict" \
+        --events "$events_file" --note "$note_field" --route-divergence "$route_divergence" --review-verdict "$review_verdict" \
         --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
       score_landings
       ;;
@@ -2782,7 +2788,7 @@ $review_notes_text"
         --wall "$wall" --pi-exit "$worker_exit" --rounds "$review_rounds" --closed "$closure" \
         --gate "$gate_field" \
         --root-cause "$falsified_mechanism" --red-test "$falsified_measurement" \
-        --events "$events_file" --note "the premise does not hold" --review-verdict "$review_verdict" \
+        --events "$events_file" --note "the premise does not hold" --route-divergence "$route_divergence" --review-verdict "$review_verdict" \
         --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
       ;;
     skipped)
@@ -2833,7 +2839,7 @@ $review_notes_text"
         --wall "$wall" --pi-exit "$worker_exit" --rounds "$review_rounds" \
         --gate "$gate_field" \
         --root-cause "$root_cause" --red-test "$red_test" --note "${root_cause:-skipped by the worker}" \
-        --events "$events_file" --decision-label "$escalated_label" --review-verdict "$review_verdict" \
+        --events "$events_file" --decision-label "$escalated_label" --route-divergence "$route_divergence" --review-verdict "$review_verdict" \
         --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
       ;;
     cut)
@@ -2907,7 +2913,7 @@ $review_notes_text"
         ${cut_gate_args[@]+"${cut_gate_args[@]}"} \
         --stop-reason "$stop_reason" ${bound_args[@]+"${bound_args[@]}"} \
         --label-failures "$label_failures" \
-        --review-verdict "$review_verdict" --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
+        --route-divergence "$route_divergence" --review-verdict "$review_verdict" --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
       ;;
     *)
       # A label write the tracker refuses is a fact of the run, not a swallow (issue #279): measured
@@ -2989,7 +2995,7 @@ question the item asked; a retry costs another attempt, and an abandonment remov
         --root-cause "$root_cause" --red-test "$red_test" --note "$blocked_note" \
         --events "$events_file" --decision-label "$escalated_label" --leftover "$leftover_patch" \
         --label-failures "$label_failures" --stop-reason "$stop_reason" \
-        --review-verdict "$review_verdict" --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
+        --route-divergence "$route_divergence" --review-verdict "$review_verdict" --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
       # The refusal belongs to the item it refused: cleared here so the next item's block cannot record a landing that
       # was never asked of it.
       merge_refused_branch=""

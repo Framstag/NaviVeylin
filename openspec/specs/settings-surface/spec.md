@@ -38,20 +38,20 @@ The settings surface SHALL render full-height above the map chrome inside the ma
 - **WHEN** the map is following the vehicle and the user opens the settings surface
 - **THEN** the renderer keeps producing frames and follow mode stays engaged
 - **AND** a calculated route is still in progress after the surface is dismissed
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceTest#theMapKeepsRenderingWhileTheSurfaceIsOpen`
 
 #### Scenario: The surface covers the full height
 
 - **WHEN** the settings surface is opened
 - **THEN** it fills the screen height above the system bars
 - **AND** no map control from the chrome band is tappable while it is open
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceTest#theMapKeepsRenderingWhileTheSurfaceIsOpen`
 
 #### Scenario: Dismissing returns the untouched map
 
 - **WHEN** the user opens the surface and dismisses it without changing anything
 - **THEN** the map shows the same camera, mode and follow state as before
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceTest#dismissingReturnsTheUntouchedMap`
 
 ### Requirement: Three entry points, one surface at a time
 
@@ -61,19 +61,19 @@ The settings surface SHALL be reachable from the map menu's Settings entry, from
 
 - **WHEN** the user selects Settings in the map menu
 - **THEN** the settings surface opens at its root
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceTest#theMapMenuOpensTheRoot`
 
 #### Scenario: The start screen menu opens the surface
 
 - **WHEN** no map is shown and the user selects Settings in the start screen's menu
 - **THEN** the settings surface opens at its root
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceTest#theStartScreenMenuOpensTheRoot`
 
 #### Scenario: The sheet's entry row opens the surface
 
 - **WHEN** the quick sheet is open and the user selects its last row
 - **THEN** the quick sheet closes and the settings surface opens
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceTest#theSheetRowClosesTheSheetAndOpensTheSurface`
 
 ### Requirement: The surface opens at the root and dismisses to the map
 
@@ -83,13 +83,13 @@ Opening the surface SHALL show the topic root. System back SHALL close a topic p
 
 - **WHEN** a topic page is open and the user presses back
 - **THEN** the root is shown
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceBackTest#backLeavesTheTopicThenTheSurface`
 
 #### Scenario: Back leaves the root for the map
 
 - **WHEN** the root is open and the user presses back
 - **THEN** the surface closes and the map is shown in the state it had before
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceBackTest#backLeavesTheTopicThenTheSurface`
 
 ### Requirement: Every persisted phone setting is editable from the surface
 
@@ -99,7 +99,7 @@ The settings surface SHALL expose every persisted setting the phone can change, 
 
 - **WHEN** the user opens the Karte topic
 - **THEN** the page offers map style, POI symbols, dark mode with its ambient-light sensitivity, auto-zoom, orientation, render mode, keep screen on and the long-press delay
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceTest#theKartePageRendersEveryRowItDeclares`
 
 #### Scenario: Navigation & Route carries routing values
 
@@ -111,14 +111,14 @@ The settings surface SHALL expose every persisted setting the phone can change, 
 
 - **WHEN** the user opens the Hinweise & Sprache topic
 - **THEN** the page offers both voice guidance switches, GPS announcements, lane hints and the overspeed warning delta
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceVoiceSwitchesTest#bothSwitchesAreShownAndPersisted`
 
 #### Scenario: The surface is not mode-dependent
 
 - **WHEN** the map state is BROWSE and the settings surface is opened
 - **THEN** the same rows are offered as in NAVIGATION
 - **AND** no row is hidden because of the map state
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: none — `SettingsSurfaceHost` takes no map mode, so no case can vary it: the surface is built from the registry alone
 
 ### Requirement: The phone edits the settings Android Auto owns
 
@@ -128,7 +128,7 @@ The settings surface SHALL present the car's voice guidance and both car vehicle
 
 - **WHEN** the user changes the car's voice guidance on the phone
 - **THEN** the next Android Auto session reads the changed value
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceCarVoiceRowTest#theCarRowWritesOnlyTheCarValue`
 
 #### Scenario: An inheriting anchor is shown as inheriting
 
@@ -159,7 +159,7 @@ Every change on the surface SHALL apply to the running map without a save action
 
 - **WHEN** the user moves the overspeed warning delta on the phone
 - **THEN** the persisted value is the one Android Auto reads
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `AutoSettingsMappingTest#appToAutoCopiesOverspeedWarningDelta`
 
 ### Requirement: A topic page groups its rows under section titles
 
@@ -202,7 +202,7 @@ A setting with a numeric range SHALL render as a slider that shows its current v
 
 - **WHEN** the overspeed warning row is displayed
 - **THEN** it shows its current value in km/h and a slider covering 0 to 30 km/h
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceTest#theOverspeedSliderOffersOneKilometreSteps`
 
 #### Scenario: A vehicle speed shows its full range
 
@@ -218,13 +218,13 @@ A row that opens another screen SHALL render as a link row with a trailing chevr
 
 - **WHEN** the user selects the Karten & Daten entry
 - **THEN** the Map Manager screen opens
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceTest#theMapManagerRowOpensTheMapManager`
 
 #### Scenario: About opens the existing dialog
 
 - **WHEN** the user selects the Über NaviVeylin entry
 - **THEN** the app's About dialog opens
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: `SettingsSurfaceTest#theAboutRowOpensTheDialog`
 
 ### Requirement: The surface is one column at every window size
 
@@ -234,7 +234,7 @@ The settings surface SHALL lay out as a single scrolling column on phone, foldab
 
 - **WHEN** the surface is opened on a 900 dp wide window
 - **THEN** the rows render in one column at full width
-- **Case**: none — none of these rows exists on HEAD: the case is written with the surface rows (tasks.md groups 2-5)
+- **Case**: none — no case composes a wide window: the width-class shell is #726, which this requirement places out of scope
 
 ### Requirement: A switch toggles from its whole row
 

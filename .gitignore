@@ -81,6 +81,12 @@ NuGet.config
 # OpenSpec: open changes are local WIP — only archived changes are versioned
 openspec/changes/*/
 !openspec/changes/archive/
+# Two live change directories are tracked on purpose (2026-12-02): the plan of an item that was cut three times exists
+# nowhere but in its kept patch, and the readiness check reads the live directory. Ignored, a `git clean -fdx` takes the
+# plan with it and the item returns to `change-unreadable` — measured, for #972 and #1120. Every other live change stays
+# ignored: a run works it and archives it itself.
+!openspec/changes/the-item-table-names-the-session-model/
+!openspec/changes/the-bounds-spend-and-budget-are-typed/
 
 # OpenSpec: the CLI-generated agent skills (`.agents/skills/`) are install artifacts,
 # rewritten by `openspec update` — packaging output, not project source.

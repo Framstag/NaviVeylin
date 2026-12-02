@@ -1,0 +1,16 @@
+# the checker's own suite, 2026-12-02T18:00:14Z
+$ bash tools/tests/check-case-names-selftest.sh
+PASS  traceability#aNameTheLoopSuiteRunsResolves — a command row's 'group#case' resolves and the verdict carries no refusal (exit 0)
+PASS  traceability#aNameAnotherHarnessRunsResolves — a second suite's name and a Gradle 'module: Class#method' both resolve, so one suite alone reports no false dead reference (exit 0)
+PASS  traceability#aNameNoHarnessRunsIsRefused — an unresolved name is refused with the file, the line, the scenario and the name (exit 1)
+PASS  traceability#aSharedGroupIsDeclared — two rows claim the group 'run' and different full names, so the group is a declared fact and refuses nothing (exit 0)
+PASS  traceability#aDuplicateFullNameIsRefused — one full name in two rows is refused, naming both (exit 1)
+PASS  traceability#aRowWhoseListIsAbsentIsRefused — a row whose case list is not in the tree is refused by name, not read as an empty harness (exit 1)
+PASS  traceability#aRowThatEmitsAnUnclaimedGroupIsRefused — a harness that prints a name in a group it did not claim is refused rather than trusted (exit 1)
+PASS  traceability#anExclusionThatHidesANameIsRefused — an excluded name no other row declares is a hiding place, and is refused as one (exit 1)
+PASS  traceability#theUnclaimedCasesAreCounted — the verdict carries the count and --json the list, exit 0
+PASS  traceability#anUnclaimedCaseNeverRefuses — a harness every one of whose cases is unclaimed still exits 0 with the count printed (exit 0)
+PASS  traceability#aNameInProseIsNotAClaim — a case-shaped name inside prose is ignored, and only a '**Case**:' line is read (exit 0)
+PASS  traceability#aScenarioWithoutACaseLineIsNotThisChecksSubject — no case line is read at all (lines=0), and no refusal is raised (exit 0)
+check-case-names-selftest: all 12 cases passed (throwaway trees under the loop's temporary root; no git, no build, no network)
+exit=0

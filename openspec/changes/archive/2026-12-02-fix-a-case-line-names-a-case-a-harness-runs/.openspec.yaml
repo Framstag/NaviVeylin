@@ -1,0 +1,9 @@
+# This change carries no spec delta: the rule it answers — `guidelines/BuildTests.md` §6, "a scenario names a case
+# that resolves to exactly one harness" — is the rule the five edited lines already stood under, and the fix commit
+# rewrites those lines in the three shipped specs themselves (`openspec/specs/auto-smooth-follow/spec.md`,
+# `current-road-info/spec.md`, `agent-issue-loop/spec.md`). Writing the same scenarios again as a change-relative
+# delta would merge nothing at archive. See `proposal.md`, "Spec delta: none, and why".
+schema: spec-driven
+created: 2026-12-02
+x-issue: 1155
+skip_specs: true

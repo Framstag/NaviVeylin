@@ -1,0 +1,6 @@
+# the two sides of the checker the item names, on HEAD 86901ba4
+2026-12-02T17:57:08Z
+PASS  traceability#aNameNoHarnessRunsIsRefused — an unresolved name is refused with the file, the line, the scenario and the name (exit 1)
+check-case-names-selftest: all 1 cases passed (throwaway trees under the loop's temporary root; no git, no build, no network)
+PASS  traceability#aNameTheLoopSuiteRunsResolves — a command row's 'group#case' resolves and the verdict carries no refusal (exit 0)
+check-case-names-selftest: all 1 cases passed (throwaway trees under the loop's temporary root; no git, no build, no network)

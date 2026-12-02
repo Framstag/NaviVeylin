@@ -1,0 +1,4 @@
+# green after the five repairs, 2026-12-02T17:59:56Z
+$ bash tools/check-case-names.sh
+CASE-NAMES: ok harnesses=41 lines=1697 named=1493 none=110 unnamed=94 unclaimed=6051
+exit=0

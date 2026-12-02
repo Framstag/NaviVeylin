@@ -1,0 +1,27 @@
+# Prose corrections found while grading the diff, after the gate had run
+# 2026-12-02, second worker session of item #1155 (the first was ended at the context checkpoint)
+
+Written into evidence/ on purpose: after the gate nothing outside this directory is written, so these two
+sentences stand as they were measured and are named here with the exact replacement for the round that reads them.
+Neither sits on the tracked diff — `openspec/changes/*/` is gitignored, so the gate's measurement (51 test lines,
+0 failures, the three shipped specs) is unaffected by either.
+
+1. `design.md:24` names the registry by a path the tree does not carry:
+
+     The `module: Class.method` form is the registry's own (`tools/check-case-names.json`'s `gradle` row, `auto/src/test`);
+
+   `tools/check-case-names.json` does not exist — the registry is `tools/case-harnesses.json` (the same file the
+   change's own alternative 2 names at `design.md:48`, and the file `tools/check-case-names.sh:13` reads).
+   Replacement: ``(`tools/case-harnesses.json`'s `gradle` row, `auto/src/test`)``.
+
+2. `tasks.md` 5.2 predicts a gate verdict this delta did not get:
+
+     its verdict is `nothing owed`, which is the profile's statement that this delta's check is 5.1 and not a suite.
+
+   The gate owed and ran the doc-side steps a spec edit sits under — `LOOP-GATE: tests=51 failures=0 errors=0`
+   (`evidence/gate.log`) over `gen-feature-list.sh --check-classification`, `check-doc-values.sh` and its self-test,
+   `check-doc-routes.sh` and its self-test plus the mutation list, `check-todo-references.sh`, `check-openspec-hygiene.sh`
+   and its self-test. `tools/loop/loop.conf:1114`'s "a delta that only touches a spec still owes neither" names the
+   compiled and first-step maps, which is true and is what task 5.2 meant: no Gradle step, no first-step case.
+   Replacement: "its verdict carries no Gradle step — `LOOP-GATE: tests=51 failures=0 errors=0`, the doc-side steps a
+   spec edit sits under".

@@ -13,31 +13,36 @@ import org.junit.Test
 /**
  * The "Karte" topic's own rows (spec: `settings-taxonomy`, spec: `settings-surface`).
  *
- * Group 3 of `settings-taxonomy-and-surface` landed the style picker and the symbol preference and
- * stopped; the five rows it left are the ones the quick sheet still carries, and #903's dispatch
- * condition names them by key — so the first case here is the condition itself, measured rather than
- * assumed. The rest is what a row has to get right once it exists: its stored value is the key it
- * writes, an unknown stored value falls back instead of failing the write, a phone-only row never
- * reaches the car, and the long-press row offers the range the setting documents.
+ * Group 3 of `settings-taxonomy-and-surface` landed the style picker, the symbol preference, the
+dark-mode rows and — in #940 — orientation and auto-zoom: the three values the quick sheet keeps live
+are edited here as well as in the sheet, so this table holds the rows the sheet drops *and* the ones
+it keeps. The rest is what a row has to get right once it exists: its stored value is the key it
+writes, an unknown stored value falls back instead of failing the write, a phone-only row never
+reaches the car, and the long-press row offers the range the setting documents.
  */
 class MapTopicTest {
 
     /**
-     * The topic holds exactly the rows whose controls the quick sheet is to drop, in the order the
-     * dispatch condition of #903 names them. A row that moves out of the sheet with no row here
-     * would make its setting unreachable (spec: `settings-surface` — "Every persisted phone setting
-     * is editable from the surface").
+     * The topic holds the rows it declares, in the order the page renders them: the five the quick
+     * sheet drops, then the three — the two orientations and auto-zoom — that stay live in the sheet.
+     * A row that moves out of the sheet with no row here would make its setting unreachable, and so
+     * would a value the sheet keeps but the topic forgets (spec: `settings-surface` — "Every
+     * persisted phone setting is editable from the surface").
      */
     @Test
-    fun theKarteTopicHoldsEveryRowTheQuickSheetDrops() {
+    fun theKarteTopicHoldsEveryRowTheQuickSheetDropsOrKeeps() {
         assertEquals(
-            "the Karte topic declares the style picker, the symbol preference and the five rows the sheet drops",
+            "the Karte topic declares the style picker, the symbol preference, the two orientations, " +
+                "auto-zoom and the five rows the sheet drops",
             listOf(
                 "map-style",
                 "poi-symbols",
                 "dark-mode",
                 "ambient-sensitivity",
                 "render-mode",
+                "orientation-browse",
+                "orientation-navigation",
+                "auto-zoom",
                 "keep-screen-on",
                 "long-press-timeout"
             ),
@@ -174,8 +179,17 @@ class MapTopicTest {
             car.none { it in phoneOnly }
         )
         assertEquals(
-            "the car is offered the two values both surfaces store, plus the style row; the symbol preference is a phone control whose stored value alone reaches the car",
-            listOf("map-style", "dark-mode", "render-mode"),
+            "the car is offered the values both surfaces store — the style, dark mode, rendering and " +
+                "the two orientations and auto-zoom, which the car's own screens read from the same " +
+                "document; the symbol preference and the phone-only rows are not among them",
+            listOf(
+                "map-style",
+                "dark-mode",
+                "render-mode",
+                "orientation-browse",
+                "orientation-navigation",
+                "auto-zoom"
+            ),
             car
         )
         mapTopicRows.filter { it.scope == SettingScope.SHARED }.forEach { row ->

@@ -6,6 +6,9 @@ import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
@@ -26,6 +29,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -33,6 +37,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -68,12 +73,17 @@ import com.naviveylin.test.ComposeSandboxRule
 import com.naviveylin.test.MainDispatcherRule
 import com.naviveylin.test.engineUnderTest
 import com.naviveylin.ui.MainScreen
+import com.naviveylin.ui.map.CompassButton
+import com.naviveylin.ui.map.GpsFixQuality
 import com.naviveylin.ui.map.LocationOptionsOverlay
 import com.naviveylin.ui.map.MapCanvasViewModel
 import com.naviveylin.ui.map.MapMenu
 import com.naviveylin.ui.map.MapMode
 import com.naviveylin.ui.map.QuickSheetState
+import com.naviveylin.ui.map.applySurfaceWrite
 import com.naviveylin.ui.map.enterFreeDrive
+import com.naviveylin.ui.map.onSetFreeFormOrientation
+import com.naviveylin.ui.map.onToggleAutoZoom
 import com.naviveylin.ui.map.openRoutePanelWithStart
 import com.naviveylin.ui.map.setNavigationViewModel
 import com.naviveylin.ui.map.setRoutePanelViewModel
@@ -942,8 +952,8 @@ class SettingsSurfaceTest {
     }
 
     /**
-     * The "Karte" page draws every row the topic declares, including the five that moved out of the
-     * quick sheet (spec: `settings-surface` — "Every persisted phone setting is editable from the
+     * The "Karte" page draws every row the topic declares, the three the quick sheet also shows live
+     * included (spec: `settings-surface` — "Every persisted phone setting is editable from the
      * surface"): each row's label is reachable, a `CHOICE` row lists its options, the long-press row
      * is the bounded slider the setting documents, and the surface-specific rows carry the phone
      * mark.
@@ -959,7 +969,12 @@ class SettingsSurfaceTest {
             R.string.ambient_light_dark_mode,
             R.string.rendering,
             R.string.keep_screen_on,
-            R.string.long_press_timeout
+            R.string.long_press_timeout,
+            // The three rows the quick sheet also shows live (tasks.md 3.3): the two per-mode
+            // orientations and auto-zoom.
+            R.string.orientation_browse,
+            R.string.orientation_navigation,
+            R.string.auto_zoom
         )
         for (res in labels) {
             composeRule.onNodeWithText(label(res)).performScrollTo().assertIsDisplayed()
@@ -983,6 +998,37 @@ class SettingsSurfaceTest {
                 useUnmergedTree = false
             ).fetchSemanticsNodes().size
         )
+        // Each orientation row offers its own two modes — the browse row "Free rotation", the
+        // navigation row "Follow direction" — so a row that cycled the boolean, or that offered the
+        // other map mode's option, fails here (spec: `compass-settings` — Per-mode orientation setting).
+        for (key in listOf("orientation-browse", "orientation-navigation")) {
+            assertEquals(
+                "the $key row offers its two values as options",
+                2,
+                composeRule.onAllNodes(
+                    hasAnyAncestor(hasTestTag(SETTINGS_ROW_TAG_PREFIX + key)) and isSelectable(),
+                    useUnmergedTree = false
+                ).fetchSemanticsNodes().size
+            )
+        }
+        assertEquals(
+            "the browse orientation row names the browse map's option",
+            1,
+            composeRule.onAllNodes(
+                hasText(label(R.string.free_rotation)) and isSelectable() and
+                    hasAnyAncestor(hasTestTag(SETTINGS_ROW_TAG_PREFIX + "orientation-browse")),
+                useUnmergedTree = false
+            ).fetchSemanticsNodes().size
+        )
+        assertEquals(
+            "the navigation orientation row names the guided map's option",
+            1,
+            composeRule.onAllNodes(
+                hasText(label(R.string.follow_direction)) and isSelectable() and
+                    hasAnyAncestor(hasTestTag(SETTINGS_ROW_TAG_PREFIX + "orientation-navigation")),
+                useUnmergedTree = false
+            ).fetchSemanticsNodes().size
+        )
 
         // The long-press row is the slider the setting documents: 250-1000 ms in 50 ms steps, the
         // stored default 500 ms in force (spec: `map-long-press-timeout`).
@@ -998,7 +1044,7 @@ class SettingsSurfaceTest {
             )
         )
 
-        // The four phone rows carry the phone mark and the three shared ones carry none.
+        // The four phone rows carry the phone mark and none of the six shared rows carries the car's.
         composeRule.onAllNodes(hasContentDescription(label(R.string.settings_scope_phone)), useUnmergedTree = true)
             .assertCountEquals(4)
         composeRule.onAllNodes(hasContentDescription(label(R.string.settings_scope_car)), useUnmergedTree = true)
@@ -1043,6 +1089,118 @@ class SettingsSurfaceTest {
             hasText(label(R.string.off)) and
                 hasAnyAncestor(hasTestTag(SETTINGS_ROW_TAG_PREFIX + "dark-mode"))
         ).assertCountEquals(2)
+    }
+
+    // ---- one stored value, three editors (tasks.md 3.3) ----
+
+    /**
+     * The orientation is one stored value with three editors, and each edit moves the other two
+     * (spec: `compass-settings` — "Per-mode orientation setting"; tasks.md 3.3
+     * `SettingsSurfaceTest#orientationStaysInSyncAcrossTheSheet`).
+     *
+     * The surface writes the document through [SettingsController], while the quick sheet and the
+     * compass long press call the view model's setter — and neither may keep a copy of its own. So
+     * this case walks one value through all three and reads it back both from the document and from
+     * the state the compass needle and the sheet's marked option are drawn from.
+     *
+     * The three layers are the map screen's own: the compass of the chrome band, the sheet, and the
+     * surface composed above them. Only the compass's dispatch is the test's — the expression
+     * `MapCanvasScreen`'s `toggleOrientationAction` evaluates in browse — because the band needs the
+     * whole chrome surface to compose; that the long press reaches this callback at all is
+     * `CompassButtonComposeTest#longPressTriggersToggleOrientation`.
+     */
+    @Test
+    fun orientationStaysInSyncAcrossTheSheet() {
+        setUpMap()
+        composeRule.setContent {
+            val mapState by viewModel.uiState.collectAsState()
+            Box(Modifier.fillMaxSize()) {
+                CompassButton(
+                    mapAngleRadians = mapState.viewport.angle,
+                    gpsFixQuality = GpsFixQuality.GOOD,
+                    isDarkPresentation = false,
+                    onCenterClick = {},
+                    onToggleOrientation = {
+                        viewModel.onSetFreeFormOrientation(!mapState.freeFormNorthUp)
+                    },
+                    // Away from the sheet's own entry button, which this Box would otherwise lay over
+                    // the compass: a gesture at the compass's coordinates would land on it instead.
+                    modifier = Modifier.align(Alignment.TopEnd)
+                )
+                LocationOptionsOverlay(
+                    state = QuickSheetState(
+                        mode = MapMode.BROWSE,
+                        freeFormNorthUp = mapState.freeFormNorthUp,
+                        onSetFreeFormOrientation = { viewModel.onSetFreeFormOrientation(it) },
+                        autoZoomEnabled = mapState.autoZoomEnabled,
+                        onToggleAutoZoom = { viewModel.onToggleAutoZoom(it) }
+                    )
+                )
+                SettingsSurfaceHost(
+                    controller = viewModel.settingsController,
+                    onOpenMapManager = { mapManagerOpened++ },
+                    onOpenAbout = { aboutOpened++ },
+                    // The map screen's own wiring: the document a row writes is applied on the spot, so
+                    // the map keeps the value live rather than waiting for the publish.
+                    onRowWritten = { viewModel.applySurfaceWrite(it) }
+                )
+            }
+        }
+        composeRule.waitForIdle()
+        assertTrue("the browse map starts north-up", viewModel.uiState.value.freeFormNorthUp)
+
+        // 1. The surface's own row is an editor: its option writes the document and reaches the map.
+        composeRule.runOnIdle { viewModel.settingsController.openTopic(SettingsTopic.MAP) }
+        composeRule.waitForIdle()
+        composeRule.onNode(
+            hasTestTag(SETTINGS_CHOICE_OPTION_TAG_PREFIX + "free-rotation") and
+                hasAnyAncestor(hasTestTag(SETTINGS_ROW_TAG_PREFIX + "orientation-browse"))
+        ).performScrollTo().performClick()
+        awaitStored { settings -> !settings.freeFormNorthUp }
+        composeRule.waitForIdle()
+        assertFalse(
+            "the surface's row reaches the running map, not only the file",
+            viewModel.uiState.value.freeFormNorthUp
+        )
+        assertTrue(
+            "the browse edit leaves the navigation mode's orientation alone",
+            !viewModel.uiState.value.navNorthUp
+        )
+        assertTrue(
+            "... and the navigation mode's stored value is untouched too",
+            !runBlocking { SettingsStorage(context).load() }.navNorthUp
+        )
+
+        // 2. The compass long press is the second editor of the same value. The surface is closed
+        // first: it is the topmost overlay while open, so a gesture at the compass's own coordinates
+        // would land on the surface instead.
+        composeRule.runOnIdle { viewModel.settingsController.close() }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithContentDescription(label(R.string.compass))
+            .performTouchInput { longClick() }
+        awaitStored { settings -> settings.freeFormNorthUp }
+        composeRule.waitForIdle()
+        assertTrue(
+            "the long press writes the value the surface's row wrote",
+            viewModel.uiState.value.freeFormNorthUp
+        )
+
+        // 3. The quick sheet is the third, and it shows the value the other two left behind.
+        composeRule.onNodeWithContentDescription("Location options").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText(label(R.string.north_up)).assertIsSelected()
+        composeRule.onNodeWithText(label(R.string.free_rotation)).assertIsNotSelected()
+
+        // ... and an edit made in the sheet moves the sheet as well as the map: the same value, drawn
+        // from the same state, so the marked option and the map cannot disagree.
+        composeRule.onNodeWithText(label(R.string.free_rotation)).performScrollTo().performClick()
+        awaitStored { settings -> !settings.freeFormNorthUp }
+        composeRule.waitForIdle()
+        assertFalse(
+            "the sheet's edit reaches the running map",
+            viewModel.uiState.value.freeFormNorthUp
+        )
+        composeRule.onNodeWithText(label(R.string.free_rotation)).assertIsSelected()
     }
 
     /**

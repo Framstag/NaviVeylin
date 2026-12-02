@@ -92,6 +92,10 @@ internal const val SETTINGS_CHOICE_OPTION_TAG_PREFIX = "settings-choice-option-"
  *
  * @param root the tables the surface renders; [SettingsRegistry.root] in the app, a fixture table in a
  *   case that asserts what a page shows before the rows that carry the shapes land.
+ * @param onRowWritten called after a row's write has landed, with the document the controller now holds.
+ *   A host whose screen keeps some of these values live applies them on the spot here, rather than
+ *   waiting for [SettingsController.settings] to publish them (spec: `settings-surface` — "A change
+ *   applies immediately and persists").
  */
 @Composable
 fun SettingsSurfaceHost(
@@ -99,7 +103,8 @@ fun SettingsSurfaceHost(
     onOpenMapManager: () -> Unit,
     onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
-    root: List<SettingsTopicTable> = SettingsRegistry.root
+    root: List<SettingsTopicTable> = SettingsRegistry.root,
+    onRowWritten: (AppSettings) -> Unit = {}
 ) {
     val state by controller.surfaceState.collectAsState()
     val settings by controller.settings.collectAsState()
@@ -112,7 +117,10 @@ fun SettingsSurfaceHost(
         onWrite = { row, value ->
             val write = row.write
             if (write != null) {
-                scope.launch { controller.update { current -> write(current, value) } }
+                scope.launch {
+                    controller.update { current -> write(current, value) }
+                    onRowWritten(controller.settings.value)
+                }
             }
         },
         onOpenMapManager = onOpenMapManager,

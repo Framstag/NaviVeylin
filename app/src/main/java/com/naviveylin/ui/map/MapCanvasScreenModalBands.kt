@@ -419,7 +419,11 @@ internal fun MapCanvasModalBandContent(
         controller = viewModel.settingsController,
         onOpenMapManager = onNavigateToMapManager,
         onOpenAbout = { showAboutDialogState.value = true },
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
+        // The Karte topic's orientation and auto-zoom rows edit values this map keeps live, so the
+        // document this host has just written is applied to the running map on the spot rather than
+        // waited for (spec: `compass-settings` — Per-mode orientation setting; tasks.md 3.3).
+        onRowWritten = { viewModel.applySurfaceWrite(it) }
     )
 }
 

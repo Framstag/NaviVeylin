@@ -155,9 +155,9 @@ class SettingsRegistryTest {
 
     /**
      * Every persisted setting is either edited by a declared row or named as a value no surface
-     * edits, and the eleven the quick sheet drops each keep a row that a topic page renders
-     * (#1118; spec: `settings-surface` — "Every persisted phone setting is editable from the
-     * surface").
+     * edits, and the eleven the quick sheet drops and the three it keeps live each keep a row that a
+     * topic page renders (#1118; spec: `settings-surface` — "Every persisted phone setting is
+     * editable from the surface").
      *
      * The registry's keys and [AppSettings]' fields are two lists with no declared relation, so a
      * row that loses its home — the first sign #903's own decision names — fails no case and only
@@ -170,11 +170,11 @@ class SettingsRegistryTest {
         assertEquals(
             "every AppSettings field is named — as a row, or as a value no surface edits",
             appSettingsFields(),
-            sheetDroppedRows.keys + otherRows.keys + fieldsWithoutARow
+            sheetDroppedRows.keys + sheetKeptRows.keys + otherRows.keys + fieldsWithoutARow
         )
 
         val rowsByKey = SettingsRegistry.all.associateBy { it.key }
-        for ((field, key) in sheetDroppedRows) {
+        for ((field, key) in sheetDroppedRows + sheetKeptRows) {
             val row = rowsByKey[key]
             assertNotNull("the row that edits $field is still declared: $key", row)
             assertTrue(
@@ -206,6 +206,19 @@ class SettingsRegistryTest {
         "preferSymbolPoiIcons" to "poi-symbols"
     )
 
+    /**
+     * The three settings the quick sheet keeps live and the surface edits as well — the two per-mode
+     * orientations and auto-zoom. They are the one case where a value has two editors on purpose, so
+     * the row that would otherwise look like a second home for it is the intended one (spec:
+     * `settings-surface` — "The quick sheet holds only the current mode's live controls"; tasks.md
+     * 3.3).
+     */
+    private val sheetKeptRows: Map<String, String> = mapOf(
+        "autoZoomEnabled" to "auto-zoom",
+        "freeFormNorthUp" to "orientation-browse",
+        "navNorthUp" to "orientation-navigation"
+    )
+
     /** The rows that already live on another topic's page, with the same field-to-key relation. */
     private val otherRows: Map<String, String> = mapOf(
         "carMaxSpeedKmh" to "car-max-speed",
@@ -222,15 +235,12 @@ class SettingsRegistryTest {
     )
 
     /**
-     * [AppSettings] fields no settings surface edits — follow state, the quick sheet's own live
-     * controls, the map source bookkeeping and the persisted update state. Named so the coverage
-     * case demands no editor for a value nobody edits.
+     * [AppSettings] fields no settings surface edits — the follow state, the map source bookkeeping
+     * and the persisted update state. Named so the coverage case demands no editor for a value nobody
+     * edits.
      */
     private val fieldsWithoutARow: Set<String> = setOf(
         "followMode",
-        "autoZoomEnabled",
-        "freeFormNorthUp",
-        "navNorthUp",
         "mapSourceKind",
         "mapRepositoryUrl",
         "lastMapPath",

@@ -21,7 +21,7 @@ The system SHALL provide two orientation modes for each of the two map modes (fr
 - **WHEN** the user is in free-form mode
 - **AND** orientation is set to "North always up"
 - **THEN** the map rotation SHALL be 0° regardless of GPS bearing
-- **Case**: none — the orientation cases exist for the sheet; the third editor's case is written in tasks.md group 3
+- **Case**: `app: OrientationLogicTest#northUpProducesZeroAngle`, `app: MapCanvasViewModelFollowModeTest#northUpStaysAtZeroOverConsecutiveHeadingChanges`
 
 #### Scenario: Free-form follow direction rotates to bearing
 
@@ -30,7 +30,7 @@ The system SHALL provide two orientation modes for each of the two map modes (fr
 - **AND** follow mode is active
 - **WHEN** a GPS location update with bearing is received
 - **THEN** the map SHALL rotate to match the GPS bearing
-- **Case**: none — the orientation cases exist for the sheet; the third editor's case is written in tasks.md group 3
+- **Case**: `app: OrientationLogicTest#followDirectionUsesNegatedBearingRadians`, `app: MapCanvasViewModelFollowModeTest#mapRotationFollowsSmoothedBearingNotMarkerBearing`
 
 #### Scenario: Navigation north-up overrides driving direction
 
@@ -38,7 +38,7 @@ The system SHALL provide two orientation modes for each of the two map modes (fr
 - **AND** orientation is set to "North always up"
 - **THEN** the map SHALL stay at 0° rotation during guidance
 - **AND** the map SHALL NOT rotate to driving direction
-- **Case**: none — the orientation cases exist for the sheet; the third editor's case is written in tasks.md group 3
+- **Case**: `auto: NavigationScreenTest#northUpOrUnknownBearingDoNotRotate`
 
 #### Scenario: Switching to north-up while driving stops further rotation
 
@@ -47,14 +47,14 @@ The system SHALL provide two orientation modes for each of the two map modes (fr
 - **AND** further GPS fixes arrive, with or without a usable bearing
 - **THEN** the map rotation SHALL be 0° for every subsequent commit
 - **AND** the map SHALL NOT rotate back to the previously used heading-up angle
-- **Case**: none — the orientation cases exist for the sheet; the third editor's case is written in tasks.md group 3
+- **Case**: `app: MapCanvasViewModelFollowModeTest#togglingToNorthUpWhileDrivingStopsFurtherRotation`
 
 #### Scenario: Navigation follow direction rotates to driving bearing
 
 - **WHEN** navigation is active
 - **AND** orientation is set to "Follow direction"
 - **THEN** the map SHALL rotate to match the driving direction bearing
-- **Case**: none — the orientation cases exist for the sheet; the third editor's case is written in tasks.md group 3
+- **Case**: `auto: NavigationScreenTest#headingUpRotatesWhenNotPanning`
 
 #### Scenario: Free-form and navigation orientations are independent
 
@@ -64,14 +64,14 @@ The system SHALL provide two orientation modes for each of the two map modes (fr
 - **THEN** the map SHALL rotate to driving direction
 - **WHEN** navigation stops
 - **THEN** the map SHALL return to 0° rotation
-- **Case**: none — the orientation cases exist for the sheet; the third editor's case is written in tasks.md group 3
+- **Case**: `app: AppSettingsTest#partialOrientationFields`, `app: SettingsSurfaceTest#orientationStaysInSyncAcrossTheSheet`
 
 #### Scenario: Compass button toggles orientation
 
 - **WHEN** the user long-presses the compass button
 - **THEN** the orientation mode SHALL toggle between "North always up" and "Follow direction"
 - **AND** the quick settings sheet SHALL reflect the updated selection
-- **Case**: none — the orientation cases exist for the sheet; the third editor's case is written in tasks.md group 3
+- **Case**: `app: CompassButtonComposeTest#longPressTriggersToggleOrientation`, `app: SettingsSurfaceTest#orientationStaysInSyncAcrossTheSheet`
 
 #### Scenario: Bottom sheet and compass stay in sync
 
@@ -79,7 +79,7 @@ The system SHALL provide two orientation modes for each of the two map modes (fr
 - **THEN** the compass button SHALL reflect the updated mode
 - **WHEN** the user toggles orientation via the compass button long press
 - **THEN** both the quick settings sheet and the settings surface SHALL show the updated orientation selection
-- **Case**: none — the orientation cases exist for the sheet; the third editor's case is written in tasks.md group 3
+- **Case**: `app: SettingsSurfaceTest#orientationStaysInSyncAcrossTheSheet`
 
 ### Requirement: Orientation settings persisted
 

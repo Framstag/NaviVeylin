@@ -305,6 +305,42 @@ export LOOP_SELFTEST_WORKERS="$workers"
 ceiling=$(loop_ceiling)
 loop_tmp_resolve
 mkdir -p "$LOOP_TMP_DIR" 2>/dev/null || true
+# A host without space is not a case's failure (issue #1154). Two readers, one per half: the floor this run is
+# refused under, read once here before any case's process group exists, and the write error a case's own failure text
+# carries, so the count, the FAIL line and the exit status stop blaming a change for what the filesystem did.
+selftest_free_kb() { # <path> → the free KiB the host reports under it, and nothing when it cannot answer
+  df -Pk "$1" 2>/dev/null | awk 'NR == 2 { print $4 }'
+}
+selftest_write_error() { # <text> → 0 when the text carries a write error, 1 when it carries anything else
+  case "$1" in
+    *"No space left"*|*"Schreibfehler"*|*"Plattenplatz"*)
+      return 0 ;;
+  esac
+  return 1
+}
+selftest_floor_refusal() { # <free kb> <floor kb> <root> → the refusal and 2 under the floor, 0 otherwise
+  local free_kb="$1" floor_kb="$2" root="$3"
+  case "${floor_kb:-x}" in *[!0-9]*) return 0 ;; esac
+  [ "$floor_kb" -gt 0 ] || return 0
+  # A reading that cannot be taken is no measurement either: a run that went ahead would report what it could not
+  # write as what the change broke, so it is refused by the same status and the line names the reading, not a figure.
+  case "${free_kb:-}" in
+    ''|*[!0-9]*)
+      printf 'loop-selftest: the free space under %s cannot be read, so LOOP_SELFTEST_DISK_FLOOR_KB=%s cannot be checked — no case of this run is run\n' \
+        "$root" "$floor_kb" >&2
+      return 2 ;;
+  esac
+  [ "$free_kb" -ge "$floor_kb" ] && return 0
+  printf 'loop-selftest: %s KB free under %s is under LOOP_SELFTEST_DISK_FLOOR_KB=%s — a host that cannot hold this run\047s fixtures is not a red case of this tree, so no case of it is run\n' \
+    "$free_kb" "$root" "$floor_kb" >&2
+  return 2
+}
+selftest_environment_clause() { # <environment> → the summary's clause, and nothing when no case was the host's
+  [ "${1:-0}" -gt 0 ] || return 0
+  printf ' — %s of them environment (write error), not this change' "$1"
+}
+free_kb=$(selftest_free_kb "$LOOP_TMP_DIR")
+selftest_floor_refusal "${free_kb:-}" "${LOOP_SELFTEST_DISK_FLOOR_KB:-0}" "$LOOP_TMP_DIR" || exit 2
 tmp=$(mktemp -d "$LOOP_TMP_DIR/$LOOP_SELFTEST_PREFIX"XXXXXX) || {
   echo "loop-selftest: cannot create a scratch directory under $LOOP_TMP_DIR" >&2
   exit 2
@@ -962,9 +998,13 @@ finish_case() { # <slot> → the case's own status
   # What the case printed is its failure text (issue #308): the relay has already sent every line to the suite's own
   # output as it arrived, so the file is repeated here only for a case that failed — a reader of the transcript finds
   # a failed case's text together and in order, and a passing case is not printed twice.
+  # The failure text is classified here, before the slot directory is removed (issue #1154): the caller reads the
+  # answer as a flag, because a reader after `rm -rf` reads nothing at all.
+  case_last_write_error=0
   if [ "$status" -ne 0 ] && [ -s "$dir/out" ]; then
     printf '%s\n' "--- $case_slot_name[$slot] (exit $status)"
     cat "$dir/out"
+    selftest_write_error "$(cat "$dir/out")" && case_last_write_error=1
   fi
   rm -rf "$dir"
   case_slot_name[slot]=""
@@ -1121,6 +1161,7 @@ fi
 
 total=0
 failed=0
+environment=0
 # The ceiling the caller named was reached: the pool cannot finish the selection inside it, so this invocation ends
 # itself and names what it covered, rather than being killed by its caller with the item's work uncommitted (issue
 # #692). It leaves by `exit`, so `on_exit` ends the cases still running, their watchers and this suite's scratch tree:
@@ -1349,6 +1390,9 @@ while [ "$started" -lt "$queued" ] || [ "$running" -gt 0 ]; do
       failed=$((failed + 1))
       if [ -n "$bound" ]; then
         printf 'FAIL %s (exceeded %s s)\n' "$case_name" "$bound"
+      elif [ "${case_last_write_error:-0}" -eq 1 ]; then
+        environment=$((environment + 1))
+        printf 'FAIL %s (environment: write error)\n' "$case_name"
       else
         printf 'FAIL %s\n' "$case_name"
       fi
@@ -1380,10 +1424,12 @@ fi
 if [ "$failed" -gt 0 ]; then
   [ "$quiet_summary" -eq 1 ] || print_group_report
   if [ "$quiet_summary" -eq 1 ]; then
-    echo "loop-selftest: $failed of $total cases failed"
+    echo "loop-selftest: $failed of $total cases failed$(selftest_environment_clause "$environment")"
   else
-    echo "loop-selftest: $failed of $total cases failed — $(suite_figure) s"
+    echo "loop-selftest: $failed of $total cases failed — $(suite_figure) s$(selftest_environment_clause "$environment")"
   fi
+  # A run whose every failure is the host's leaves by 2, which no caller reads as the change's red (issue #1154).
+  [ "$environment" -lt "$failed" ] || exit 2
   exit 1
 fi
 # A filtered run names its selection beside the count, so a green suite that ran a seventh of its cases never reads

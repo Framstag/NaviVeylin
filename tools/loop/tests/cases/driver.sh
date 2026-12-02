@@ -2081,8 +2081,117 @@ case_driver_aCeilingThatCoversTheSetIsRecorded() {
   return 0
 }
 
-# The refusal names the pool as one of its causes: the same figures at the host's CPU count fit the bound the caller's
-# pool exceeds, so the cost is read as the pool's and not as the set's (issue #1145 is the pool, named and not absorbed).
+# A host without space is not a case's failure (issue #1154), and neither half is observed on the reader it is built
+# from: each is one run of a copied suite, so the contract the item names — the refusal before the first case, the
+# counted-apart summary and the status — is what the case reads.
+case_driver_aRootUnderTheRecordedFloorIsRefused() {
+  # files: tools/loop/ tools/loop/tests/loop-selftest.sh
+  local d nested conf high low zero unreadable blocker out rc
+  d=$(scratch)
+  out=$(nested_suite "$d" <<< "$STUB_SELECTION_CASES") || fail "could not build the nested suite"
+  nested=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+
+  # The floor is the profile's key, so a run is put under one by copying the configuration and changing the number: a
+  # floor above anything this host reports is a host that cannot hold the set, and one it is inside is a host it can.
+  high="$d/high.conf"; low="$d/low.conf"; zero="$d/zero.conf"
+  sed 's|^LOOP_SELFTEST_DISK_FLOOR_KB=.*|LOOP_SELFTEST_DISK_FLOOR_KB=999999999|' "$conf" > "$high" \
+    || fail "could not write the configuration a floor above this host needs"
+  sed 's|^LOOP_SELFTEST_DISK_FLOOR_KB=.*|LOOP_SELFTEST_DISK_FLOOR_KB=1|' "$conf" > "$low" \
+    || fail "could not write the configuration a floor under this host needs"
+  sed 's|^LOOP_SELFTEST_DISK_FLOOR_KB=.*|LOOP_SELFTEST_DISK_FLOOR_KB=0|' "$conf" > "$zero" \
+    || fail "could not write the configuration with no floor"
+
+  # Under the floor: the status a host that cannot be written in already leaves by, the figure, the path and the key
+  # the line names — and no case's process group, which is what "before its first case" is about.
+  : > "$d/ran"
+  out=$(LOOP_CONF="$high" STUB_RUN_LOG="$d/ran" bash "$nested" --case 'stub#ownsGate' 2>&1); rc=$?
+  assert_eq "2" "$rc" "a root under the recorded floor is refused before its first case: $out"
+  assert_contains "$out" " KB free under $d/tmp is under LOOP_SELFTEST_DISK_FLOOR_KB=999999999" \
+    "the refusal names the figure it read, the path it read it on and the key the floor came from: $out"
+  assert_eq "" "$(cat "$d/ran" 2>/dev/null)" "and no case's process group was started: $(cat "$d/ran" 2>/dev/null)"
+
+  # The same configuration with the number a host is inside: what decides is the reading, not the check's presence.
+  out=$(LOOP_CONF="$low" STUB_RUN_LOG="$d/ran" bash "$nested" --case 'stub#ownsGate' 2>&1); rc=$?
+  assert_eq "0" "$rc" "a root inside its floor runs: $out"
+  assert_contains "$out" "PASS stub#ownsGate" "and the case the run selected is the one that passed: $out"
+  assert_eq "stub#ownsGate" "$(cat "$d/ran" 2>/dev/null)" "and it is the only case that started: $(cat "$d/ran" 2>/dev/null)"
+
+  # `0` is no floor (D16): the check is off and a run that recorded none goes ahead on the same root.
+  out=$(LOOP_CONF="$zero" STUB_RUN_LOG="$d/ran" bash "$nested" --case 'stub#ownsGate' 2>&1); rc=$?
+  assert_eq "0" "$rc" "a floor of zero refuses nothing: $out"
+  assert_contains "$out" "PASS stub#ownsGate" "and the selected case ran: $out"
+
+  # A reading that cannot be taken is no measurement either: a root under a file cannot be created, so `df` answers
+  # nothing about it, and the run is refused with the line naming the reading rather than a figure.
+  blocker="$d/blocker"; unreadable="$d/unreadable.conf"
+  : > "$blocker"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$blocker/nested\"|" "$conf" > "$unreadable" \
+    || fail "could not write the configuration an unreadable root needs"
+  : > "$d/ran"
+  out=$(LOOP_CONF="$unreadable" STUB_RUN_LOG="$d/ran" bash "$nested" --case 'stub#ownsGate' 2>&1); rc=$?
+  assert_eq "2" "$rc" "a root whose free space cannot be read is refused by the same status: $out"
+  assert_contains "$out" "the free space under $blocker/nested cannot be read" \
+    "and the line names the reading it could not take: $out"
+  assert_eq "" "$(cat "$d/ran" 2>/dev/null)" "and no case of it started either: $(cat "$d/ran" 2>/dev/null)"
+  return 0
+}
+
+# The other half is a case's own text: the host's failure is named as the host's on the case's line and counted apart
+# on the summary, and a run whose every failure was the host's leaves by the refusal's status rather than the change's.
+case_driver_aCaseThatCouldNotWriteIsTheHostsFailure() {
+  # files: tools/loop/ tools/loop/tests/loop-selftest.sh
+  local d nested conf cases out rc
+  d=$(scratch)
+  cases="$d/write-error-cases.sh"
+  cat > "$cases" <<'CASES'
+LOOP_SHELL_CASES=('stub#couldNotWrite' 'stub#saidItInEnglish' 'stub#brokeOfItsOwn')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() { "case_${1%%#*}_${1#*#}"; }
+case_stub_couldNotWrite() {
+  # files: stub-write.txt
+  printf 'printf: Schreibfehler: Der zugewiesene Plattenplatz (Quota) ist ueberschritten\n'
+  exit 1
+}
+case_stub_saidItInEnglish() {
+  # files: stub-write.txt
+  printf 'printf: No space left on device\n'
+  exit 1
+}
+case_stub_brokeOfItsOwn() {
+  # files: stub-assert.txt
+  printf 'asserted 1, got 2\n'
+  exit 1
+}
+CASES
+  out=$(nested_suite "$d" < "$cases") || fail "could not build the nested suite"
+  nested=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  printf 'the input of stub#couldNotWrite\n' > "$d/nested/stub-write.txt" || fail "could not write a declared input"
+  printf 'the input of stub#brokeOfItsOwn\n' > "$d/nested/stub-assert.txt" || fail "could not write a declared input"
+
+  # A run whose only failure is the host's measured nothing about the change: the case's line says which of the two
+  # it is, the summary counts it apart, and the status is the refusal's (2) rather than the change's red (1).
+  out=$(LOOP_CONF="$conf" bash "$nested" --case 'stub#couldNotWrite' 2>&1); rc=$?
+  assert_eq "2" "$rc" "a run whose every failure is a write error leaves by 2, not by the change's red: $out"
+  assert_contains "$out" "FAIL stub#couldNotWrite (environment: write error)" \
+    "the case's own line names the host and not the change: $out"
+  assert_contains "$out" "1 of 1 cases failed — 1 of them environment (write error), not this change" \
+    "and the summary counts the host's failure apart from the change's: $out"
+
+  # One failure the case itself broke keeps the red, and the environment is still named beside it: the count is of the
+  # host's failures, not of the run's failures. The same failure is written two ways on this host (a libc's English,
+  # a fixture's German), and both are the host's.
+  out=$(LOOP_CONF="$conf" bash "$nested" --case 'stub#*' 2>&1); rc=$?
+  assert_eq "1" "$rc" "a run with one failure of its own keeps the change's red status: $out"
+  assert_contains "$out" "FAIL stub#saidItInEnglish (environment: write error)" \
+    "and the English wording of the same failure is the host's too: $out"
+  assert_contains "$out" "FAIL stub#brokeOfItsOwn" "the case that failed on its own keeps the line it had: $out"
+  assert_contains "$out" "3 of 3 cases failed" "and the summary counts all three: $out"
+  assert_contains "$out" "2 of them environment (write error), not this change" \
+    "naming the host's half of them: $out"
+  return 0
+}
 case_driver_theRefusalNamesThePoolItAssumed() {
   # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
   local d nested conf out rc at2 at16

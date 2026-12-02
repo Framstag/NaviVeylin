@@ -65,7 +65,10 @@ case_mutation_theFileSetLegScopesByTheCheapestFile() {
   [ -n "$cheapest" ] || fail "could not read the declared set's per-file counts out of $LOOP_ENGINE/tests/loop-mutations.sh"
   scoped_count=$(printf '%s\n' "$counts" | awk -v f="$scoped" '$2 == f { print $1 }')
   [ -n "$scoped_count" ] || fail "the file-set leg scopes by $scoped, which the declared set gives no two records to — the cheapest file that owns at least two is $cheapest"
-  assert_eq "$cheapest" "$scoped" \
-    "the file-set leg scopes by the file the declaration gives fewest records to (at least two of them) — $scoped owns $scoped_count of them"
+  # …and the rule is the *count*, not the path: several files can carry the fewest records, and which of them the leg
+  # names is the leg own business (a change that adds a file ties the cheapest and moves the sort — issue #1133).
+  cheapest_count=$(printf '%s\n' "$counts" | head -1 | cut -d' ' -f1)
+  assert_eq "$cheapest_count" "$scoped_count" \
+    "the file-set leg scopes by a file the declaration gives the fewest records to (at least two of them) — $scoped owns $scoped_count"
   return 0
 }

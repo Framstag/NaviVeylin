@@ -709,6 +709,7 @@ loop_run_shell_case() {
     'driver#theDerivedPoolLeavesTheHostsLoadItsRoom') fn=case_driver_theDerivedPoolLeavesTheHostsLoadItsRoom ;;
     'core#theRoleBoundIsOneAnswer') fn=case_core_theRoleBoundIsOneAnswer ;;
     'driver#everyScriptASelfTestRunsIsExecutable') fn=case_driver_everyScriptASelfTestRunsIsExecutable ;;
+    'core#theAgentCommandChainIsOneAnswer') fn=case_core_theAgentCommandChainIsOneAnswer ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

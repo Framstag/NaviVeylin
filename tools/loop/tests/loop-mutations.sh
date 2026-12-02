@@ -837,7 +837,7 @@ MUTATIONS=(
   # then the project's one — with the item's class refining the role it is spelled after. The candidate walk that
   # returns the first recorded key is the chain; with it gone every child is back on `LOOP_AGENT_CMD`, which is what the
   # case's first assertion measures (the round before the gate is started on the reviewer's key it inherits).
-  '77.2@-@tools/loop/child.sh@state#aRolesChildInheritsTheCommandOfTheRoleItBelongsTo@the chain that gives a role the key of its head role rather than the project one (issue #821)@s#^    if \[ -n "\$(loop_conf_value "\$candidate" | tr -d .\[:space:\].)" \]; then printf .%s. "\$candidate"; return 0; fi$#    if false; then :; fi#'
+  '77.2@-@tools/loop/core/AgentCommand.java@state#aRolesChildInheritsTheCommandOfTheRoleItBelongsTo@the hyphen cut that gives a role the key of its head role rather than the project key (issue #821, re-pointed for issue #1133: the shell loop this record named is gone, the chain it walked is here)@s#return hyphen < 0 ? role : role.substring(0, hyphen);#return role;#'
 
   # 78.x — a run reports the shape it spent its budget in, and names an item below the recorded floor (issue #757).
   # Measured over the archive: 36 825 tool calls in 33 183 turns, 1.11 per turn, at 78 k tokens a turn and 97 % cache
@@ -1688,6 +1688,7 @@ MUTATIONS=(
   '1144.1@-@tools/loop/run.sh@run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn@the pattern test that decides a path is the run own residue, so every start refuses on a scratch note again — the 58 rounds and 3.5 h the night of 2026-11-27 lost (issue #1144)@s|if loop_is_project_residue "\$dirt_path"; then|if false; then|'
   '1145.1@-@tools/loop/tests/loop-selftest.sh@driver#aPoolWiderThanTheHostIsRefused@the refusal a pool wider than the host gets, so a caller number wider than the cores is taken and the suite thrashes as it did on 2026-12-01 when 25 run cases failed at --jobs 8 and all passed at 4 (issue #1145)@s|if \[ "\$typed" -gt "\$n" \]; then|if [ "\$typed" -gt 99999 ]; then|'
   '1132.1@-@tools/loop/core/Bounds.java@core#theRoleBoundIsOneAnswer@whether the recorded key fired inverted, so a role whose key the profile records is reported as reading the fallback and the run header can no longer say which bound it applied (issue #1132)@s|value == null ? fallback : value, value != null);|value == null ? fallback : value, value == null);|'
+  '1133.1@-@tools/loop/core/AgentCommand.java@core#theAgentCommandChainIsOneAnswer@the role candidate built from the role head, so a hyphenated role reads the head key where its own belongs and the order no longer keeps the role key above the head class key (issue #1133)@s|String roleKey = prefix + "_" + spelled(role);|String roleKey = prefix + "_" + spelled(head(role));|'
   '1148.1@-@tools/loop/lib.sh@run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn@the dot clause that makes a root dot-note residue by its shape, so a scratch name no pattern list carries refuses the next start again — the shape that cost 3.5 h on the night of 2026-11-27 (issue #1148)@s|^    \.\*) return 0|    .*) return 1|'
   # 1140.1 — the arm that reads a bound-ended review round on a green gate as the item's delivery. Without it the
   # round the run's own bound ended is recorded `cut` and the item stays open although its gate passed and its branch

@@ -3402,6 +3402,77 @@ case_core_theCoreListsItsOwnCases() {
   return 0
 }
 
+case_core_theAgentCommandChainIsOneAnswer() {
+  # files: tools/loop/core/ tools/loop/child.sh tools/loop/run.sh tools/loop/loop.conf
+  core_ensure
+  local conf out key expect status
+  # The chain a child's command is read from is one answer (issue #1133): the candidates in the order they are read, the
+  # key that fired, and the project's one command when none of them records a value. The class arm is the one no project
+  # records — this project's profile carries no class-refined command at all — so the case records one itself rather than
+  # reading the arm out of a full run.
+  conf=$(scratch)/agent-command.conf
+  {
+    printf 'LOOP_AGENT_CMD_REVIEWER="reviewer"\n'
+    printf 'LOOP_AGENT_CMD_REVIEWER_IMPROVEMENT="reviewer-improvement"\n'
+  } > "$conf"
+
+  # The role is hyphenated, so its own spelling and its head's are two different keys, and the order is what keeps a
+  # role's own key above its head's class key.
+  expect=$(printf '%s\n' \
+    LOOP_AGENT_CMD_REVIEWER_PRE_GATE_IMPROVEMENT \
+    LOOP_AGENT_CMD_REVIEWER_PRE_GATE \
+    LOOP_AGENT_CMD_REVIEWER_IMPROVEMENT \
+    LOOP_AGENT_CMD_REVIEWER)
+  assert_eq "$expect" \
+    "$(loop_core agent-command --profile "$conf" --role reviewer-pre-gate --class improvement --prefix LOOP_AGENT_CMD --candidates)" \
+    "the four candidates arrive in the order they are read: the role's class key, the role's, the head's class key, the head's"
+  out=$(loop_core agent-command --profile "$conf" --role reviewer-pre-gate --class improvement --prefix LOOP_AGENT_CMD) \
+    || fail "the core refused the agent-command chain: $out"
+  key=$(printf '%s' "$out" | jq -r .key)
+  assert_eq "LOOP_AGENT_CMD_REVIEWER_IMPROVEMENT" "$key" \
+    "the head's class key fires when no more specific candidate is recorded"
+  assert_eq "true" "$(printf '%s' "$out" | jq -r .fired)" "and the answer says a recorded key decided it"
+  assert_eq "$key" \
+    "$(loop_core agent-command --profile "$conf" --role reviewer-pre-gate --class improvement --prefix LOOP_AGENT_CMD --key)" \
+    "and the key-only answer is the key the document carries"
+
+  # Specificity is the order and not a second rule: the role's own key beats its head's class key, and the class
+  # refinement of the role's own key beats the role's own key.
+  printf 'LOOP_AGENT_CMD_REVIEWER_PRE_GATE="pre-gate"\n' >> "$conf"
+  assert_eq "LOOP_AGENT_CMD_REVIEWER_PRE_GATE" \
+    "$(loop_core agent-command --profile "$conf" --role reviewer-pre-gate --class improvement --prefix LOOP_AGENT_CMD --key)" \
+    "a role's own key beats its head's class key"
+  printf 'LOOP_AGENT_CMD_REVIEWER_PRE_GATE_IMPROVEMENT="pre-gate-improvement"\n' >> "$conf"
+  assert_eq "LOOP_AGENT_CMD_REVIEWER_PRE_GATE_IMPROVEMENT" \
+    "$(loop_core agent-command --profile "$conf" --role reviewer-pre-gate --class improvement --prefix LOOP_AGENT_CMD --key)" \
+    "and the class refinement of that key beats the key itself"
+
+  # An item with no class adds no candidate of its own — the shell's `${cls:+_$cls}` added none — so the chain is two
+  # keys and not four with two of them repeated.
+  expect=$(printf '%s\n' LOOP_AGENT_CMD_REVIEWER_PRE_GATE LOOP_AGENT_CMD_REVIEWER)
+  assert_eq "$expect" \
+    "$(loop_core agent-command --profile "$conf" --role reviewer-pre-gate --prefix LOOP_AGENT_CMD --candidates)" \
+    "an empty class reads the role's key and its head's, and nothing else"
+
+  # A project that records none of the chain runs every child on its one command: the prefix is the answer, and the
+  # answer says no recorded key decided it. A key recorded as whitespace is no record, which is the reader's own test.
+  conf=$(scratch)/agent-command-nothing.conf
+  printf 'LOOP_AGENT_CMD_REVIEWER="   "\n' > "$conf"
+  out=$(loop_core agent-command --profile "$conf" --role reviewer-pre-gate --class improvement --prefix LOOP_AGENT_CMD)
+  assert_eq "LOOP_AGENT_CMD" "$(printf '%s' "$out" | jq -r .key)" \
+    "a project that records nothing falls back to its one command"
+  assert_eq "false" "$(printf '%s' "$out" | jq -r .fired)" "and says no recorded key fired"
+
+  # One line per answer, and a call that names no role is a usage refusal rather than a chain of one candidate.
+  out=$(loop_core agent-command --profile "$conf" --role reviewer-pre-gate --prefix LOOP_AGENT_CMD)
+  assert_eq 1 "$(printf '%s\n' "$out" | grep -c .)" "the answer is one line"
+  printf '%s' "$out" | jq -e 'has("candidates") and has("key") and has("fired")' >/dev/null \
+    || fail "the answer is one JSON object carrying candidates, key and fired: $out"
+  out=$(loop_core agent-command --profile "$conf" --class improvement --prefix LOOP_AGENT_CMD 2>&1); status=$?
+  assert_eq "2" "$status" "a call without a role is a usage refusal: $out"
+  return 0
+}
+
 case_core_oneSummaryCarriesBothSources() {
   # files: tools/loop/core/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh
   core_ensure

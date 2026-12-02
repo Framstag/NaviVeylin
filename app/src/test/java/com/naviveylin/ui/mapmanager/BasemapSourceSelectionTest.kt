@@ -16,13 +16,17 @@ import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.withSelectedMapSource
 import com.naviveylin.test.MainDispatcherRule
 import com.sun.net.httpserver.HttpServer
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -253,19 +257,75 @@ class BasemapSourceSelectionTest {
         assertNull(state.repositoryVersion)
     }
 
+    /**
+     * The probe runs on its own scheduler, so "the worker has finished" and "main has run" are two separate
+     * instants. Only the second may write the state the section renders (`guidelines/Design.md` §4 — the state
+     * a surface reads is published on the main dispatcher); on HEAD both writes below happen on the worker.
+     */
+    @Test
+    fun theProbesResultIsPublishedOnTheMainDispatcher() {
+        val worker = StandardTestDispatcher(TestCoroutineScheduler())
+        runTest(worker) {
+            val (viewModel, _) = viewModel(activeSource = repository(), io = worker)
+            val before = viewModel.uiState.value
+
+            viewModel.refresh()
+            advanceUntilIdle()
+
+            assertSame(
+                "the probe's result is not published from the worker thread",
+                before,
+                viewModel.uiState.value
+            )
+
+            mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals(
+                "and it is published once the main dispatcher runs",
+                BasemapAvailability.Available,
+                viewModel.uiState.value.availability
+            )
+        }
+    }
+
+    /** The download service's own thread calls the listener; the write it causes still belongs to main. */
+    @Test
+    fun theDownloadCompletionsStateIsPublishedOnTheMainDispatcher() {
+        val worker = StandardTestDispatcher(TestCoroutineScheduler())
+        runTest(worker) {
+            val (viewModel, _) = viewModel(activeSource = repository(), io = worker)
+            val before = viewModel.uiState.value
+
+            viewModel.createDownloadListener().onComplete("basemap", "/data/maps/basemap")
+
+            assertSame(
+                "the listener's state is not published from the calling thread",
+                before,
+                viewModel.uiState.value
+            )
+
+            mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals("and it is published once the main dispatcher runs", 100, viewModel.uiState.value.progress)
+        }
+    }
+
     /** Build the view model under test with [activeSource] persisted. */
-    private suspend fun viewModel(activeSource: MapSource): Pair<BasemapViewModel, SettingsStorage> {
+    private suspend fun viewModel(
+        activeSource: MapSource,
+        io: CoroutineDispatcher = mainDispatcherRule.dispatcher
+    ): Pair<BasemapViewModel, SettingsStorage> {
         val context = ApplicationProvider.getApplicationContext<Application>()
         val storage = SettingsStorage(context)
         // Everything the probe touches shares the test scheduler: the settings read, the HTTP fetcher
         // and the view model's own work — otherwise `advanceUntilIdle` returns while real thread pools
         // are still running (the reason MainDispatcherRule exists).
-        storage.ioDispatcher = mainDispatcherRule.dispatcher
+        storage.ioDispatcher = io
         storage.save(AppSettings().withSelectedMapSource(activeSource))
         val provider = MapProvider("test", providerBaseUrl, "$providerBaseUrl/latest.php?fromVersion=%1&toVersion=%2&locale=%3")
         // The fetcher shares the test scheduler, so `advanceUntilIdle` drives the probe instead of
         // racing a real thread pool (the reason MainDispatcherRule exists).
-        val fetcher = HttpUrlFetcher().apply { ioDispatcher = mainDispatcherRule.dispatcher }
+        val fetcher = HttpUrlFetcher().apply { ioDispatcher = io }
         val registry = MapSourceRegistry(storage, provider, fetcher)
         val viewModel = BasemapViewModel(
             context,
@@ -273,7 +333,7 @@ class BasemapSourceSelectionTest {
             BasemapRegistrar(FakeOSMScoutClient(), BasemapReloadNotifier()),
             registry
         )
-        viewModel.ioDispatcher = mainDispatcherRule.dispatcher
+        viewModel.ioDispatcher = io
         return viewModel to storage
     }
 

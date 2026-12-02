@@ -1539,7 +1539,10 @@ later candidate would be refused the same way and one cause would leave one bloc
 argument is about dirt the run did not make. Dirt it *did* make it discards and carries on from: a child this run
 ended at its cap left the tree dirty and `keep_leftovers` wrote that work to the item's own patch, so the record the
 refusal protects is in place beside the tree — the run discards the tree with the same verbs `--reset-worktree`
-runs, says which item's work it discarded and where the patch is, and retries the start once. A retry refused again
+runs, says which item's work it discarded and where the patch is, and retries the start once. Those verbs restore
+the write bit on the paths they discard before git is asked to remove them: a directory a case's own scratch left at
+`0555` cannot be emptied, so the clean would refuse on a leftover no item owns and the run would end on it
+(issue #1152). A retry refused again
 stops the run with that refusal's own reason — the dirt the run itself removed is not what the stop names — and it
 does not write the item's patch again, because the tree it would read is the one it just discarded. While
 this happens one item keeps one record: a second account of an item the run already recorded joins the note that

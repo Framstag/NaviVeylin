@@ -26,6 +26,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aGreenCutIsTheItemsDelivery'
   printf '%s
 ' 'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn'
+  printf '%s\n' 'run#resetWorktreeRestoresTheWriteBitItNeeds'
 }
 
 case_run_aChainOfZeroContinuationsEndsAtTheCheckpoint() {
@@ -769,4 +770,27 @@ EOF
   assert_eq "cut" "$(jq -r '.items[0].result' "$state3")" \
     "a restart that ends at its bound writing nothing does not answer the finding its first reading named: $out3"
   assert_not_contains "$log3" "status/fixed-by" "and nothing is closed over finding A"
+}
+case_run_resetWorktreeRestoresTheWriteBitItNeeds() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out status
+  d=$(scratch); p=$(new_project)
+  run_one_item "$p" "$d" >/dev/null || fail "the first run failed"
+  # The shape a case's own scratch leaves behind (issue #1152): `MapSourceSwitchTest` clears its fixture directory's
+  # write bit and never puts it back, and a directory at 0555 cannot be emptied — so every entry inside it answers
+  # `Keine Berechtigung`, the clean that discards the leftovers refuses, and the run ends as a usage error. Measured
+  # on the night of 2026-12-02: `Warnung: Fehler beim Löschen von .tmp/junit*/junit*/maps/berlin/map.lib` immediately
+  # before `loop: run: could not clean the kept worktree`.
+  mkdir -p "$p/.pi/worktrees/loop/.tmp/junit1/junit2/maps/berlin"
+  printf 'x\n' > "$p/.pi/worktrees/loop/.tmp/junit1/junit2/maps/berlin/map.lib"
+  printf 'x\n' > "$p/.pi/worktrees/loop/.tmp/junit1/junit2/maps/berlin/.source.json"
+  chmod 555 "$p/.pi/worktrees/loop/.tmp/junit1/junit2/maps/berlin"
+  : > "$GH_STUB_RECORD"; : > "$PI_STUB_LOG"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario none)
+  out=$(run_loop "$p" --items 1 --minutes 90 --reset-worktree 2>&1); status=$?
+  assert_eq "0" "$status" "a directory without its write bit does not refuse the repair: $out"
+  assert_not_contains "$out" "could not clean the kept worktree" "and the clean is not the run's end"
+  [ ! -e "$p/.pi/worktrees/loop/.tmp" ] || fail "the tree a case left read-only survived the repair"
+  assert_contains "$out" "reset-worktree" "the repair names itself"
+  assert_eq "" "$(git -C "$p/.pi/worktrees/loop" status --porcelain)" "the kept worktree is clean again"
 }

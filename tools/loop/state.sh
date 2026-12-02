@@ -350,7 +350,11 @@ cmd_show() {
       "flags    review \($r.review) · review rounds \($r.maxReviewRounds // "?") · may-close \($r.mayClose) · max-decisions \($r.maxDecisions) · base \($r.base)",
       "bounds   result bound \($r.toolResultMaxChars // "?") · context warn \($r.itemContextWarn // "?") · context max \($r.itemContextMax // "?") · worker prompt \($r.workerPromptMaxBytes // "?")",
       "stop     \($r.stop.reason // (if $gone != "" then $gone else "not stopped — the run is still going, or it ended without recording a reason" end))",
-      "progress closed \(.items | map(select(.result == "done")) | length) · mis-diagnosed \(.items | map(select(.result == "falsified")) | length) · skipped \(.items | map(select(.result == "skipped")) | length) · blocked \(.items | map(select(.result == "blocked")) | length) · cut \(.items | map(select(.result == "cut")) | length) of \($r.items)",
+      # The closures this run adopted rather than worked (issue #1065): the state records the fact
+      # (`adopted`, written by `done --adopted yes`) and this line says it, so a run that spent nothing on
+      # half its closures does not print the same shape as one that spent on all of them. Nothing is derived
+      # from the spend: an authored closure under a provider that streams no usage carries the same `-`.
+      "progress closed \(.items | map(select(.result == "done")) | length) · mis-diagnosed \(.items | map(select(.result == "falsified")) | length) · skipped \(.items | map(select(.result == "skipped")) | length) · blocked \(.items | map(select(.result == "blocked")) | length) · cut \(.items | map(select(.result == "cut")) | length) · of which adopted \(.items | map(select(.result == "done" and .adopted == true)) | length) of \($r.items)",
       "queue    \(.queue | length): \([.queue[].issue] | join(" "))",
       (if (($r.holds // []) | length) > 0 then "paused   \(((($r.holds | map(.seconds) | add) / 60) | floor)) min in \(($r.holds | length)) wait(s) — a pause moves the deadline, so it is not spent budget" else empty end),
       "excluded \(.excluded | length): \([.excluded[] | "#\(.issue) \(.reason)"] | join(" · "))",
@@ -1643,7 +1647,10 @@ cmd_report() {
   tokens_warn=$(loop_conf_value LOOP_ITEM_TOKENS_WARN)
   case "$tokens_warn" in ''|*[!0-9]*) tokens_warn=0 ;; esac
   jq -r --argjson over "$tokens_warn" "$(bound_class_jq)"'
-    "closed \(.items | map(select(.result == "done")) | length) · mis-diagnosed \(.items | map(select(.result == "falsified")) | length) · skipped \(.items | map(select(.result == "skipped")) | length) · blocked \(.items | map(select(.result == "blocked")) | length) · cut \(.items | map(select(.result == "cut")) | length) of \(.run.items) items · budget \(.run.minutes) min",
+    # `of which adopted` joins the line after `cut`, which is the last figure it already had (issue #1065):
+    # the closures a run adopted are closures, so `closed` still counts them and the phrase splits them out
+    # without moving a figure a case already reads.
+    "closed \(.items | map(select(.result == "done")) | length) · mis-diagnosed \(.items | map(select(.result == "falsified")) | length) · skipped \(.items | map(select(.result == "skipped")) | length) · blocked \(.items | map(select(.result == "blocked")) | length) · cut \(.items | map(select(.result == "cut")) | length) · of which adopted \(.items | map(select(.result == "done" and .adopted == true)) | length) of \(.run.items) items · budget \(.run.minutes) min",
     "",
     "| issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round |",
     "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
@@ -1708,7 +1715,11 @@ cmd_report() {
         | ((.metrics.dupReads // null) as $dup
            | (.metrics.reads // null) as $reads
            | if $dup == null or $reads == null or $reads == 0 then "-" else "\($dup)/\($reads)" end) as $dupcol
-       | "| #\(.issue) | \(.class // "-") | \(.verdict) | \(.change // "-") | \(.metrics.rootCause // "-") | \(.metrics.redTest // "-") | \(.metrics.gate // "-") | \(.metrics.reviewRounds // "-") | \($wall) | \($toolcol) | \($tokencol) | \($contextcol) | \(.result) | \($reason) | \($stopcol) | \($overcol) | \($callscol) | \($dupcol) | \($roundcol) |") end),
+       # The outcome column says `adopted` for a closure the run did not work (issue #1065): the closure the run
+       # records when it lands a branch an earlier attempt left. A record without the field — every state written
+       # before it existed — keeps reading `done`, because `adopted` is the fact and a dash for missing spend is
+       # not one.
+       | "| #\(.issue) | \(.class // "-") | \(.verdict) | \(.change // "-") | \(.metrics.rootCause // "-") | \(.metrics.redTest // "-") | \(.metrics.gate // "-") | \(.metrics.reviewRounds // "-") | \($wall) | \($toolcol) | \($tokencol) | \($contextcol) | \(if .result == "done" and .adopted == true then "adopted" else .result end) | \($reason) | \($stopcol) | \($overcol) | \($callscol) | \($dupcol) | \($roundcol) |") end),
     "",
     "merged finished attempts: " + (
       [.items[] | select((.merged.branch // "") != "")

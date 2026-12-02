@@ -2168,6 +2168,18 @@ epic and a count of the items in none. `n` is the run's children of that epic an
 the report reads the state and git and never the tracker; a figure no child reported prints `-` with its reason, not
 the zero a sum of nothing would read as.
 
+The yield line says which of those closures the run **worked** (issue #1065): `closed N · of which adopted M` —
+printed by the report's three endings, by the run report and by the live `show` — and the item table's outcome column
+reads `adopted` where the item is one. An adoption is a closure the run made by landing a branch an earlier attempt
+left: no child, no spend, and counted as a plain closure it made a run that spent nothing on half its closures print
+the same shape as one that spent on all of them. Measured 2026-11-23 over `.pi/issue-loop/runs/2026-11-20T09:58:14Z.json`:
+that state reports `closed 4`, and two of the four (`#978`, `#900`) are adoptions whose rows printed `done` with `-`
+where wall, tools and tokens would be — 44.8 Mtok a closure over the four, 89.5 Mtok over the two the run authored.
+`M` is read from the fact `done --adopted yes` records and never derived from the spend: a dash means *not measured*,
+and an authored closure under a provider that streams no usage carries the same one (the provider
+`report#zeroUsagePrintsDashNotZero` exists for). A record written before that field existed reports `of which adopted
+0` and keeps reading `done` in its row, so no state is rewritten to be read.
+
 ## §8 The human lane
 
 

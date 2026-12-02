@@ -1714,6 +1714,16 @@ MUTATIONS=(
   '1132.1@-@tools/loop/core/Bounds.java@core#theRoleBoundIsOneAnswer@whether the recorded key fired inverted, so a role whose key the profile records is reported as reading the fallback and the run header can no longer say which bound it applied (issue #1132)@s|value == null ? fallback : value, value != null);|value == null ? fallback : value, value == null);|'
   '1133.1@-@tools/loop/core/AgentCommand.java@core#theAgentCommandChainIsOneAnswer@the role candidate built from the role head, so a hyphenated role reads the head key where its own belongs and the order no longer keeps the role key above the head class key (issue #1133)@s|String roleKey = prefix + "_" + spelled(role);|String roleKey = prefix + "_" + spelled(head(role));|'
   '1148.1@-@tools/loop/lib.sh@run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn@the dot clause that makes a root dot-note residue by its shape, so a scratch name no pattern list carries refuses the next start again — the shape that cost 3.5 h on the night of 2026-11-27 (issue #1148)@s|^    \.\*) return 0|    .*) return 1|'
+  # 1065.1 — the split that says a closure was adopted (issue #1065). The state records the fact (#1064) and this
+  # line is the only reader that counts it: dropping the split leaves every adopted closure counted as an authored
+  # one, which is the reading the item was filed against — `closed 4` over a run whose two closures were adoptions,
+  # and a row saying `done` where the run spent nothing.
+  '1065.1@-@tools/loop/report.sh@report#anAdoptedClosureSaysSo@the figure the yield line splits out of its closures, so a run that spent nothing on half of them prints the same shape as one that spent on all of them (issue #1065)@s|^adopted_closed=.*$|adopted_closed=0|'
+  # 1065.2 and 1065.3 — the state's own two readers of the same fact (issue #1065): the count its `show` and its run
+  # report print beside `cut N`, and the outcome column that says `adopted`. Each is read from the recorded field, so
+  # dropping either leaves an adoption reaching the reader as an authored closure the run spent nothing on.
+  '1065.2@-@tools/loop/state.sh@report#anAdoptedClosureSaysSo@the split the live show and the run report count beside cut N, so an adoption is counted as an authored closure and the run shape reads as if it had spent on it (issue #1065)@s|· of which adopted|· adopted|'
+  '1065.3@-@tools/loop/state.sh@report#anAdoptedClosureSaysSo@the outcome column that says an adopted closure is one, so the row says a spent closure where the run spent nothing (issue #1065)@s|then "adopted" else|then .result else|'
   # 1140.1 — the arm that reads a bound-ended review round on a green gate as the item's delivery. Without it the
   # round the run's own bound ended is recorded `cut` and the item stays open although its gate passed and its branch
   # is ready to land — the shape three items of one afternoon were landed and closed by hand from (#1137, #1131, #1129).

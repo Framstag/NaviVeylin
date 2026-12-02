@@ -145,6 +145,11 @@ if [ "$actions_only" -eq 1 ]; then exec 3>&1 1>/dev/null; fi
 items=$(jq -r '.run.items' "$state_file")
 minutes=$(jq -r '.run.minutes' "$state_file")
 closed=$(jq -r '[.items[] | select(.result == "done")] | length' "$state_file")
+# The closures this run adopted rather than worked (issue #1065): `state.sh done --adopted yes` records the fact on
+# the item, and this figure splits it out of `closed` so that a run which spent nothing on half its closures does not
+# print the same shape as one that spent on all of them. It is read from the field and never derived from the spend —
+# an authored closure under a provider that streams no usage carries the same dash (report#zeroUsagePrintsDashNotZero).
+adopted_closed=$(jq -r '[.items[] | select(.result == "done" and .adopted == true)] | length' "$state_file")
 misdiagnosed=$(jq -r '[.items[] | select(.result == "falsified")] | length' "$state_file")
 skipped=$(jq -r '[.items[] | select(.result == "skipped")] | length' "$state_file")
 blocked=$(jq -r '[.items[] | select(.result == "blocked")] | length' "$state_file")
@@ -278,15 +283,15 @@ if is_num "$run_epoch" && is_num "${stop_epoch:-}"; then
   [ "$window_secs" -gt 0 ] || window_secs=""
 fi
 if [ "$owner_gone" -eq 1 ]; then
-  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · budget left unknown: the run that wrote this state is gone (pid %s) — it was killed and recorded no stop\n\n' \
-    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" "$owner_pid"
+  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · of which adopted %s · budget left unknown: the run that wrote this state is gone (pid %s) — it was killed and recorded no stop\n\n' \
+    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" "$adopted_closed" "$owner_pid"
 elif [ -n "$spent_min" ]; then
-  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · budget left %s items / %s min · spent %s min%s\n\n' \
-    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" \
+  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · of which adopted %s · budget left %s items / %s min · spent %s min%s\n\n' \
+    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" "$adopted_closed" \
     "$((items - closed - misdiagnosed - skipped - blocked - cut))" "$((minutes - spent_min))" "$spent_min" "$paused_note"
 else
-  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · budget left unknown: these numbers belong to another run — its window closed at %s and it recorded no stop\n\n' \
-    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" "$deadline_at"
+  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · of which adopted %s · budget left unknown: these numbers belong to another run — its window closed at %s and it recorded no stop\n\n' \
+    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" "$adopted_closed" "$deadline_at"
 fi
 # …and the record's own reading of the same figures, where `--from-events` asked for it (D3).
 record_crosscheck

@@ -225,6 +225,54 @@ case_report_yieldIsCountedFromState() {
   assert_contains "$out" "#21 needs-decision" "a skip is reported with its verdict"
 }
 
+# A closure the run did not work is not the closure it did (issue #1065). The state records which one it was
+# (`done --adopted yes`, #1064) and the readers have to say it: without the split, a run that landed two branches an
+# earlier attempt left prints the same shape as a run that spent on both — `closed 2` and a row reading `done`
+# beside the dash a non-reporting provider also prints. The split is read from the recorded field and never derived
+# from the spend, so a state that records no adoption keeps today's reading.
+case_report_anAdoptedClosureSaysSo() {
+  # files: tools/loop/report.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out row f line
+  p=$(new_project)
+  init_state "$p" 2 90
+  printf '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2}]' |
+    run_state "$p" queue >/dev/null
+  run_state "$p" done 21 --result done --verdict closed --change fix-authored --wall 42 >/dev/null
+  run_state "$p" done 22 --result done --verdict closed --change fix-adopted \
+    --merged-branch fix/issue-22-work --merged-commits 12abc34 \
+    --merged-evidence "the change's own tasks" --adopted yes >/dev/null
+  out=$(run_report "$p") || fail "the report failed"
+  # The line is taken whole rather than matched anywhere in the report: the record's own reading of the same
+  # figures stands later in it, so a substring that the crosscheck would also satisfy leaves the yield line free
+  # to lose its split unnoticed (the mutation 1065.1 did exactly that).
+  line=$(printf '%s\n' "$out" | grep -m1 '^closed ' || true)
+  [ -n "$line" ] || fail "no yield line in the report"
+  assert_contains "$line" "closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 1" \
+    "the yield line splits the adopted closure out of the closures"
+  line=$(printf '%s\n' "$(run_state "$p" report)" | grep -m1 '^closed ' || true)
+  assert_contains "$line" "closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 1" \
+    "the run's own report splits them the same way"
+  assert_contains "$(run_state "$p" show)" \
+    "progress closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 1" \
+    "the live show splits the adopted closure out too"
+  row=$(printf '%s' "$out" | grep '^| #22 |' || true)
+  [ -n "$row" ] || fail "no table row for #22"
+  assert_contains "$row" "| adopted |" "an adopted closure's row says adopted, not done"
+  row=$(printf '%s' "$out" | grep '^| #21 |' || true)
+  [ -n "$row" ] || fail "no table row for #21"
+  assert_contains "$row" "| done |" "the closure this run worked still reads done"
+  # A state written before the field existed carries no `adopted` key at all, and it keeps today's reading.
+  f=$(state_file "$p")
+  jq 'del(.stateDigest) | del(.items[].adopted)' "$f" > "$f.next" && mv "$f.next" "$f"
+  out=$(run_report "$p") || fail "the report failed on a state that records no adoption"
+  line=$(printf '%s\n' "$out" | grep -m1 '^closed ' || true)
+  assert_contains "$line" "closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0" \
+    "a state that records no adoption reports none rather than guessing from the spend"
+  row=$(printf '%s' "$out" | grep '^| #22 |' || true)
+  [ -n "$row" ] || fail "no table row for #22 without the field"
+  assert_contains "$row" "| done |" "and its row reads done, as it did before the field existed"
+}
+
 # A falsified item is closed, but not by a change: the run measured that the item's premise does not hold. It is
 # counted and listed apart from the closures, so a run that only falsified does not read as a run that
 # delivered — and it is not asked for a gate it never had (openspec change

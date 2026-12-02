@@ -10,6 +10,7 @@
 LOOP_SHELL_CASES=(
   'report#headerAndTableShape'
   'report#yieldIsCountedFromState'
+  'report#anAdoptedClosureSaysSo'
   'report#escalatedSkipNamesTheLabelWritten'
   'report#failedReviewEscalationIsNamed'
   'report#aVerdictAloneIsNoEscalation'
@@ -509,6 +510,7 @@ loop_run_shell_case() {
     'usage#noUnguardedValueFlagRemains') fn=case_usage_noUnguardedValueFlagRemains ;;
     'report#headerAndTableShape') fn=case_report_headerAndTableShape ;;
     'report#yieldIsCountedFromState') fn=case_report_yieldIsCountedFromState ;;
+    'report#anAdoptedClosureSaysSo') fn=case_report_anAdoptedClosureSaysSo ;;
     'report#escalatedSkipNamesTheLabelWritten') fn=case_report_escalatedSkipNamesTheLabelWritten ;;
     'report#failedReviewEscalationIsNamed') fn=case_report_failedReviewEscalationIsNamed ;;
     'report#aVerdictAloneIsNoEscalation') fn=case_report_aVerdictAloneIsNoEscalation ;;

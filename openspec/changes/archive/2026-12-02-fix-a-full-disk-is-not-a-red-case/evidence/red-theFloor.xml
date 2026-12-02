@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest.driver#aRootUnderTheRecordedFloorIsRefused" tests="1" failures="1" errors="0" run="base engine 075b26b1 (tools/loop/tests/loop-selftest.sh restored from it), --case driver#aRootUnderTheRecordedFloorIsRefused, 2026-12-02">
+  <system-out>a root under the recorded floor is refused before its first case: PASS stub#ownsGate: expected '2', got '0' — the base runs the set on a host under its floor, which is the defect (see red-theFloor.log)</system-out>
+</testsuite>

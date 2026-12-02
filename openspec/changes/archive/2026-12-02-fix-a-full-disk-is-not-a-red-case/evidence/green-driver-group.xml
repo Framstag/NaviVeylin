@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest.driver" tests="66" failures="0" errors="0" run="this change's engine, --group driver, 2026-12-02">
+  <system-out>PASS all 66 driver cases (see green-driver-group.log)</system-out>
+</testsuite>

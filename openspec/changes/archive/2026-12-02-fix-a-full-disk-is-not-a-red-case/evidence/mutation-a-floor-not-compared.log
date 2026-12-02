@@ -1,0 +1,7 @@
+driver#aRootUnderTheRecordedFloorIsRefused|   a root under the recorded floor is refused before its first case: loop-selftest: 42087656 KB free under /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.ZofqcI/cases/0/tree/case.FGy2y4/tmp is under LOOP_SELFTEST_DISK_FLOOR_KB=999999999 — a host that cannot hold this run's fixtures is not a red case of this tree, so no case of it is run
+driver#aRootUnderTheRecordedFloorIsRefused| PASS stub#ownsGate: expected '2', got '0'
+--- driver#aRootUnderTheRecordedFloorIsRefused[0] (exit 1)
+  a root under the recorded floor is refused before its first case: loop-selftest: 42087656 KB free under /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.ZofqcI/cases/0/tree/case.FGy2y4/tmp is under LOOP_SELFTEST_DISK_FLOOR_KB=999999999 — a host that cannot hold this run's fixtures is not a red case of this tree, so no case of it is run
+PASS stub#ownsGate: expected '2', got '0'
+FAIL driver#aRootUnderTheRecordedFloorIsRefused
+loop-selftest: 1 of 1 cases failed

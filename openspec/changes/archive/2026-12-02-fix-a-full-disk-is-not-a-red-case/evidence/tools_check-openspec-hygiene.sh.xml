@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/check-openspec-hygiene.sh" tests="0" failures="0" errors="0" time="0" run="1802678">
+  <system-out>Every open change names its issue: openspec/changes/fix-the-checks-bound-is-read-by-its-reader=#1134, openspec/changes/the-item-table-names-the-session-model=#972. Every capability spec states its Purpose. OpenSpec artifacts are consistent: 2 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the cont</system-out>
+</testsuite>

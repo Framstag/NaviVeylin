@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest.driver#aRootUnderTheRecordedFloorIsRefused" tests="1" failures="0" errors="0" run="this change's engine, --case driver#aRootUnderTheRecordedFloorIsRefused, 2026-12-02">
+  <system-out>PASS driver#aRootUnderTheRecordedFloorIsRefused (see green-theFloor.log)</system-out>
+</testsuite>

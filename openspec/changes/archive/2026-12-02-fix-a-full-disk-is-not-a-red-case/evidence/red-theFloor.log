@@ -1,0 +1,5 @@
+driver#aRootUnderTheRecordedFloorIsRefused|   a root under the recorded floor is refused before its first case: PASS stub#ownsGate: expected '2', got '0'
+--- driver#aRootUnderTheRecordedFloorIsRefused[0] (exit 1)
+  a root under the recorded floor is refused before its first case: PASS stub#ownsGate: expected '2', got '0'
+FAIL driver#aRootUnderTheRecordedFloorIsRefused
+loop-selftest: 1 of 1 cases failed

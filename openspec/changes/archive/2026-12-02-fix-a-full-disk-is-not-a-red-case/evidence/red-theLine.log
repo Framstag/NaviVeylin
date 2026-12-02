@@ -1,0 +1,13 @@
+driver#aCaseThatCouldNotWriteIsTheHostsFailure|   a run whose every failure is a write error leaves by 2, not by the change's red: stub#couldNotWrite| printf: Schreibfehler: Der zugewiesene Plattenplatz (Quota) ist ueberschritten
+driver#aCaseThatCouldNotWriteIsTheHostsFailure| --- stub#couldNotWrite[0] (exit 1)
+driver#aCaseThatCouldNotWriteIsTheHostsFailure| printf: Schreibfehler: Der zugewiesene Plattenplatz (Quota) ist ueberschritten
+driver#aCaseThatCouldNotWriteIsTheHostsFailure| FAIL stub#couldNotWrite
+driver#aCaseThatCouldNotWriteIsTheHostsFailure| loop-selftest: 1 of 1 cases failed: expected '2', got '1'
+--- driver#aCaseThatCouldNotWriteIsTheHostsFailure[0] (exit 1)
+  a run whose every failure is a write error leaves by 2, not by the change's red: stub#couldNotWrite| printf: Schreibfehler: Der zugewiesene Plattenplatz (Quota) ist ueberschritten
+--- stub#couldNotWrite[0] (exit 1)
+printf: Schreibfehler: Der zugewiesene Plattenplatz (Quota) ist ueberschritten
+FAIL stub#couldNotWrite
+loop-selftest: 1 of 1 cases failed: expected '2', got '1'
+FAIL driver#aCaseThatCouldNotWriteIsTheHostsFailure
+loop-selftest: 1 of 1 cases failed

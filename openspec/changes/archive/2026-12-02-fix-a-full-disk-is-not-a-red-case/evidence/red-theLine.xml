@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest.driver#aCaseThatCouldNotWriteIsTheHostsFailure" tests="1" failures="1" errors="0" run="base engine 075b26b1 (tools/loop/tests/loop-selftest.sh restored from it), --case driver#aCaseThatCouldNotWriteIsTheHostsFailure, 2026-12-02">
+  <system-out>a run whose every failure is a write error leaves by 2, not by the change's red: FAIL stub#couldNotWrite / 1 of 1 cases failed: expected '2', got '1' — the base blames the change for the host's disk (see red-theLine.log)</system-out>
+</testsuite>

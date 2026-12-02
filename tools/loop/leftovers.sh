@@ -544,13 +544,16 @@ restore_project_difference() { # restore_project_difference <report file> <befor
     # Tracked or not is asked of the index, not of the reading: a path the project ignores (`openspec/changes/*/` is)
     # appears in no `git status` line at all, and `git clean` leaves it standing where it is — so a restore that read the
     # status would name it and leave it (measured: the kept patch then failed to apply, #1098).
+    # Only a restore that happened is named as one (issue #1142): the checkout of a path under a directory the round
+    # made read-only exits non-zero and leaves the path where it stands, and the KEPT reading below is what names that
+    # remainder — a line that claims it was put back is the one line a person reads to know what was.
     if git -C "$LOOP_ROOT" ls-files --error-unmatch -- "$p" >/dev/null 2>&1; then
-      git -C "$LOOP_ROOT" checkout -- "$p" >/dev/null 2>&1
+      if git -C "$LOOP_ROOT" checkout -- "$p" >/dev/null 2>&1; then restored="$restored$p "; fi
     else
       git -C "$LOOP_ROOT" clean -qfd -- "$p" >/dev/null 2>&1
       if [ -e "$LOOP_ROOT/$p" ]; then rm -rf -- "$LOOP_ROOT/$p"; fi
+      if [ ! -e "$LOOP_ROOT/$p" ]; then restored="$restored$p "; fi
     fi
-    restored="$restored$p "
   done <<EOF
 $paths
 EOF

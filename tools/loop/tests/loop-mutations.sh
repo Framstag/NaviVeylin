@@ -177,6 +177,11 @@ MUTATIONS=(
   # patch carries the untracked paths and nothing under `openspec/changes`, and the case fails on that arm alone — the
   # line, the note and the patch's other arms are 12.3's and 12.4's.
   '1099.1@-@tools/loop/leftovers.sh@run#childWriteOutsideTheWorktreeIsNoted@the record directory the caller.s-tree patch walks, so an ignored write under it is carried (issue #1099)@s|^  record_dir="\${LOOP_UNTRACKED_RECORD_DIR:-}"$|  record_dir=""|'
+  # 1142.1 is the restore's own result (issue #1142): the `restored` append asked only whether the path was in the
+  # difference, so a checkout that could not write — a path under a directory the round made read-only — was printed as
+  # put back while the KEPT reading beside it said otherwise. The record puts the unconditional append back, which is the
+  # defect's own shape, and the case's RESTORED assertion must redden alone.
+  '1142.1@-@tools/loop/leftovers.sh@run#childWriteOutsideTheWorktreeIsNoted@the restore naming only the paths its checkout put back, so a path it could not take back is not printed as restored (issue #1142)@s|^      if git -C "\$LOOP_ROOT" checkout -- "\$p" >/dev/null 2>&1; then restored="\$restored\$p "; fi$|      restored="$restored$p "|'
   # 1126.2 is issue #1126's record for the landing's half of #1098: every path a round took back is gone from the live
   # tree by the time the item lands, so the landing can only read the difference from the item's own record. The
   # record empties that hand-over, so the case fails on a landing that merges over nothing and records nothing.

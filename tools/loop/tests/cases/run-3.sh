@@ -828,8 +828,13 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   # A write under the gitignored change records is in neither status reading: only the round's kept patch names it, so
   # the transcript naming it back and the path being gone are what tell the patch arm from the two readings.
   assert_contains "$(cat "$worker_report")" \
-    "LOOP-OUTSIDE-WRITE-RESTORED: caller/demo-theirs.txt demo-owned.txt openspec/changes/demo/x.md" \
+    "LOOP-OUTSIDE-WRITE-RESTORED: demo-owned.txt openspec/changes/demo/x.md" \
     "a path only the round's kept patch names is taken back too, and the line says so"
+  # …and the line names only the paths the checkout put back (issue #1142): the caller's path is not one of them, because
+  # its own read-only directory is what stopped the checkout, so the remainder the case reads two assertions above is the
+  # only arm that names it.
+  assert_not_contains "$(cat "$worker_report")" "LOOP-OUTSIDE-WRITE-RESTORED:.*caller/demo-theirs.txt" \
+    "a path the restore could not put back is not printed as put back"
   [ ! -e "$p/openspec/changes/demo/x.md" ] || fail "the patch arm's path is still standing in the tree"
   assert_eq "3" "$(find "$p/.pi/issue-loop/items" -path '*/outside-write/*.patch' | wc -l | tr -d ' ')" \
     "one patch per difference that left something to keep, so the paths survive where a person can re-apply them"

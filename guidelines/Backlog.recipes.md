@@ -325,6 +325,9 @@ Two paths are left where they stand and named on the transcript instead — the 
 process wrote, and a path the caller had already changed before the round began, which `checkout --` would discard
 with the child's — and what the reading still shows after the removal is named rather than assumed clean, because
 the next round's start-time check reads the same tree and refuses on it.
+The `LOOP-OUTSIDE-WRITE-RESTORED:` reading carries only the paths the round's own restore put back — the checkout's
+exit status deciding each one — so a path it could not take back is named by the `LOOP-OUTSIDE-WRITE-KEPT:` reading
+alone, and the printer says nothing it did not do (issue #1142).
 Measured 2026-10-23 (#274, #276, #285): 5 of 139 items across four runs were blocked by that comparison, and in
 the three cases of that day the child had written nothing there — every write target in the three transcripts lay
 under `.pi/worktrees/loop/` or the item's evidence directory. The comparison measures a tree the run itself

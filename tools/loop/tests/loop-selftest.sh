@@ -302,9 +302,66 @@ export LOOP_SELFTEST_WORKERS="$workers"
 # uncommitted — measured twice on 2026-10-28 at `900000ms`, the second time 1 383 s after the child was gone (the
 # tracker's own clock, issue #692). When it
 # is named the suite ends itself at it, below, instead of being ended by the caller. Empty is no ceiling.
+# A case's fixture is a write, so a scratch root with no room under it turns every case into a failure that reads
+# like a defect in the change: measured 2026-12-02, a full-suite run reported 34 of 610 cases failed on a host whose
+# filesystem was 97 % used, and every sampled failure carried its own fixture's `printf: Schreibfehler: Der
+# zugewiesene Plattenplatz (Quota) ist überschritten` — a case that could not write was reported exactly as a case
+# that misbehaved, and the run blamed the change for the host. Free space is measured once, before the first case, and
+# a root under the recorded floor is refused with the status a root that cannot be written in already gets (2), naming
+# the figure and the path it was measured on (issue #1154).
+selftest_free_kb() { # <dir> → the KB free on the filesystem holding it, or nothing when that cannot be read
+  df -Pk "$1" 2>/dev/null | awk 'NR == 2 { print $4 }'
+}
+selftest_write_error() { # <file> → 0 when the text carries a filesystem write error and not an assertion
+  [ -s "$1" ] || return 1
+  grep -qE 'No space left on device|Disk quota exceeded|Kein Speicherplatz|Schreibfehler|Plattenplatz|Read-only file system' "$1" 2>/dev/null
+}
+selftest_failure_line() { # <case name> <bound> <environment> → the one line the run prints for a case that failed
+  if [ "$3" -eq 1 ]; then
+    printf 'FAIL %s (environment: write error)\n' "$1"
+  elif [ -n "$2" ]; then
+    printf 'FAIL %s (exceeded %s s)\n' "$1" "$2"
+  else
+    printf 'FAIL %s\n' "$1"
+  fi
+}
+selftest_failure_status() { # <failed> <environment failures> → the status this run leaves by
+  # A run whose every failure is a write error measured nothing about the change, so it leaves by the status a
+  # refused run leaves by (2) instead of the red one (1): a caller that reads only the status is not told this
+  # change broke every case it could not write. One case the case itself broke keeps the red status.
+  if [ "$1" -gt 0 ] && [ "$2" -eq "$1" ]; then
+    return 2
+  fi
+  return 1
+}
+selftest_floor_refusal() { # <free_kb|unreadable> <floor_kb> <dir> → 0 inside the floor, or the refusal as (2) and its line
+  local free=$1 floor=$2 dir=$3
+  # `0` is no floor (D16): the figure is read but the run says nothing about the disk, which is the state of every gate
+  # that has not recorded one.
+  case "$floor" in ''|*[!0-9]*) floor=0 ;; esac
+  [ "$floor" -gt 0 ] || return 0
+  case "$free" in
+    ''|*[!0-9]*)
+      # A root whose free space cannot be read is no measurement either: a run that went ahead would report what it
+      # could not write as what the change broke.
+      echo "loop-selftest: refused — the free space under $dir cannot be read, and the recorded floor is $floor KB (LOOP_SELFTEST_DISK_FLOOR_KB)" >&2
+      return 2
+      ;;
+  esac
+  [ "$free" -ge "$floor" ] && return 0
+  echo "loop-selftest: refused — $free KB free under $dir, under the recorded floor of $floor KB (LOOP_SELFTEST_DISK_FLOOR_KB): a case's fixture cannot write there, so every failure it would report is the host's and not the change's — free the space and run the selection again" >&2
+  return 2
+}
+selftest_scratch_floor() { # → 0, or ends this run: the floor is read once, before the first case's process group (tools/loop/loop.conf)
+  local free
+  free=$(selftest_free_kb "$LOOP_TMP_DIR")
+  selftest_floor_refusal "$free" "${LOOP_SELFTEST_DISK_FLOOR_KB:-0}" "$LOOP_TMP_DIR" && return 0
+  exit 2
+}
 ceiling=$(loop_ceiling)
 loop_tmp_resolve
 mkdir -p "$LOOP_TMP_DIR" 2>/dev/null || true
+selftest_scratch_floor
 tmp=$(mktemp -d "$LOOP_TMP_DIR/$LOOP_SELFTEST_PREFIX"XXXXXX) || {
   echo "loop-selftest: cannot create a scratch directory under $LOOP_TMP_DIR" >&2
   exit 2
@@ -329,6 +386,9 @@ case_slot_dir=()
 case_slot_started=()
 case_slot_ended=()
 case_slot_watch=()
+# …and whether its failure was the host's and not the case's (issue #1154): a case that could not write is a disk that
+# is full and not a change that broke, and the pool counts the two apart.
+case_slot_env=()
 # What this run cost (issue #782): each finished case's elapsed time, and per group its case count and the time those
 # cases paid. Kept beside the slots because a group has no wall clock of its own in a pool of jobs — the sum of its
 # cases' own figures is the cost the group is owed for, and it is the number the summary states.
@@ -966,6 +1026,14 @@ finish_case() { # <slot> → the case's own status
     printf '%s\n' "--- $case_slot_name[$slot] (exit $status)"
     cat "$dir/out"
   fi
+  # A case that could not write is the host's failure and not the change's (issue #1154): the case's own text is the
+  # only place an out-of-space write is named, because it is the fixture's `printf` or `dd` that raised it. The pool
+  # reports it as an environment failure and the summary counts it apart, so a run on a full disk stops reading as a
+  # list of defects.
+  case_slot_env[slot]=0
+  if [ "$status" -ne 0 ] && selftest_write_error "$dir/out"; then
+    case_slot_env[slot]=1
+  fi
   rm -rf "$dir"
   case_slot_name[slot]=""
   case_slot_dir[slot]=""
@@ -1121,6 +1189,7 @@ fi
 
 total=0
 failed=0
+env_failed=0
 # The ceiling the caller named was reached: the pool cannot finish the selection inside it, so this invocation ends
 # itself and names what it covered, rather than being killed by its caller with the item's work uncommitted (issue
 # #692). It leaves by `exit`, so `on_exit` ends the cases still running, their watchers and this suite's scratch tree:
@@ -1347,11 +1416,8 @@ while [ "$started" -lt "$queued" ] || [ "$running" -gt 0 ]; do
       fi
     else
       failed=$((failed + 1))
-      if [ -n "$bound" ]; then
-        printf 'FAIL %s (exceeded %s s)\n' "$case_name" "$bound"
-      else
-        printf 'FAIL %s\n' "$case_name"
-      fi
+      [ "${case_slot_env[$slot]:-0}" -eq 1 ] && env_failed=$((env_failed + 1))
+      selftest_failure_line "$case_name" "$bound" "${case_slot_env[$slot]:-0}"
     fi
     running=$((running - 1))
     finished=$((finished + 1))
@@ -1379,12 +1445,18 @@ else
 fi
 if [ "$failed" -gt 0 ]; then
   [ "$quiet_summary" -eq 1 ] || print_group_report
+  # The failures the host caused are named beside the count and never merged into it (issue #1154): `34 of 610 cases
+  # failed` on a full disk is a true count of a run that measured nothing about the change, and the number the
+  # summary puts first is the one a reader blames on the diff.
+  env_note=""
+  [ "$env_failed" -eq 0 ] || env_note=" — $env_failed of them environment (write error), not this change"
   if [ "$quiet_summary" -eq 1 ]; then
-    echo "loop-selftest: $failed of $total cases failed"
+    echo "loop-selftest: $failed of $total cases failed$env_note"
   else
-    echo "loop-selftest: $failed of $total cases failed — $(suite_figure) s"
+    echo "loop-selftest: $failed of $total cases failed$env_note — $(suite_figure) s"
   fi
-  exit 1
+  selftest_failure_status "$failed" "$env_failed"
+  exit $?
 fi
 # A filtered run names its selection beside the count, so a green suite that ran a seventh of its cases never reads
 # like the whole one.

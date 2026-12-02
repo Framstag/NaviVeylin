@@ -257,6 +257,23 @@ Two neighbours this change names and does not absorb: **#1145** (the pool a call
 divided by, and what the refusal names) and **#908** (the protocol's move to the core, which is what shortens `run#`,
 the 68.9 % above).
 
+**Rule: a case that could not write is the host's failure and not the change's, and the suite refuses to start on a
+root that cannot hold its fixtures (issue #1154).** A case's fixture is a write, so a full disk turns every case into a
+failure that reads like a defect: measured 2026-12-02, a full-suite run reported **34 of 610 cases failed** on a host
+whose filesystem was 97 % used, and every sampled failure carried its own fixture's `printf: Schreibfehler: Der
+zugewiesene Plattenplatz (Quota) ist überschritten` — the run blamed a change for the host, and both ways a person
+reacts to it (re-run, repair the change) cost more than the check would have. The suite now measures `df -Pk` under
+`LOOP_TMP_DIR` once, before its first case's process group, and exits 2 naming the figure, the path and
+`LOOP_SELFTEST_DISK_FLOOR_KB` when the reading is under the recorded floor — or when no reading can be taken, because
+a run that went ahead would report what it could not write as what the change broke. The floor is the whole selection's
+fixtures once: the largest fixture the loop suite writes is 102 400 B
+(`tools/loop/tests/cases/worktree.sh:568`, `head -c 102400 /dev/zero > app/build/blobs.bin`), the set is 610 cases
+(`bash tools/loop/tests/loop-selftest.sh --list`), so the key records 65536 KB, which is 610 × 100 KB rounded up. A
+case whose own output carries a write error is named `FAIL <case> (environment: write error)` and counted apart in the
+summary, and a run whose every failure was the host's leaves by (2) instead of the red (1), so a caller reading only
+the status is not told the change broke every case it could not write. The bound is a refusal and not a clean-up: it
+removes nothing, and the 1.9 GB an item's Android build tree keeps is not this rule's business.
+
 ## 2d. The build JVM (daemon JVM criteria)
 
 The daemon JVM is **not** selected by `JAVA_HOME` or by the `-Dorg.gradle.java.home` in the recipes below:

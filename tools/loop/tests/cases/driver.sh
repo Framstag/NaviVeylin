@@ -2083,6 +2083,74 @@ case_driver_aCeilingThatCoversTheSetIsRecorded() {
 
 # The refusal names the pool as one of its causes: the same figures at the host's CPU count fit the bound the caller's
 # pool exceeds, so the cost is read as the pool's and not as the set's (issue #1145 is the pool, named and not absorbed).
+case_driver_aRootUnderTheRecordedFloorIsRefused() {
+  # files: tools/loop/tests/loop-selftest.sh tools/loop/loop.conf
+  local out status
+  # A root exactly at its floor is inside it, so the case is about the number and not about the fixture.
+  out=$(selftest_floor_refusal 65536 65536 /scratch 2>&1)
+  status=$?
+  assert_eq 0 "$status" "a root exactly at its floor is inside it"
+  assert_eq "" "$out" "and a run inside its floor says nothing about the disk"
+
+  # Under the floor: the status a root that cannot be written in already leaves by, naming the figure and the path it
+  # was read on, and the key the floor came from — the reading a person repeats without the suite.
+  out=$(selftest_floor_refusal 4096 65536 /scratch 2>&1)
+  status=$?
+  assert_eq 2 "$status" "a root under the floor is refused before its first case"
+  assert_contains "$out" "4096 KB free under /scratch" \
+    "the refusal names the figure it read and the path it read it on: $out"
+  assert_contains "$out" "LOOP_SELFTEST_DISK_FLOOR_KB" "the refusal names the key the floor came from: $out"
+
+  # A reading that cannot be taken is no measurement either: a run that went ahead would report what it could not
+  # write as what the change broke, so it is refused the same way and the line says which of the two it is.
+  out=$(selftest_floor_refusal "" 65536 /scratch 2>&1)
+  status=$?
+  assert_eq 2 "$status" "a root whose free space cannot be read is refused"
+  assert_contains "$out" "cannot be read" "and the line names the reading and not a figure: $out"
+
+  # `0` is no floor (D16): the check is off and the run says nothing about the disk.
+  out=$(selftest_floor_refusal 1 0 /scratch 2>&1)
+  status=$?
+  assert_eq 0 "$status" "a floor of zero is no floor"
+  assert_eq "" "$out" "and a run that recorded none is not refused on a root with 1 KB free"
+  return 0
+}
+case_driver_aCaseThatCouldNotWriteIsTheHostsFailure() {
+  # files: tools/loop/tests/loop-selftest.sh
+  local d out
+  d=$(scratch)
+
+  # The case's own text is the only place an out-of-space write is named, so the reader is asked about the text a
+  # fixture's `printf` leaves in both languages the measured failure carried.
+  printf 'printf: Schreibfehler: Der zugewiesene Plattenplatz (Quota) ist ueberschritten\nprintf: Schreibfehler\n' > "$d/de"
+  selftest_write_error "$d/de" || fail "a fixture's German write error is read as one"
+  printf 'printf: No space left on device\n' > "$d/en"
+  selftest_write_error "$d/en" || fail "the English text of the same failure is read as one"
+  printf 'asserted 1, got 2\n' > "$d/assertion"
+  ! selftest_write_error "$d/assertion" || fail "an assertion naming no write is not a write error"
+  : > "$d/empty"
+  ! selftest_write_error "$d/empty" || fail "a case that printed nothing is not a write error"
+
+  # What the run prints for it: the host's failure is named as the host's, and the two lines a case already had are
+  # unchanged — a case its own bound ended, and a case that failed on its own.
+  assert_eq 'FAIL clean#aSecondRunFindsNothing (environment: write error)' \
+    "$(selftest_failure_line 'clean#aSecondRunFindsNothing' '' 1)" \
+    "a case that could not write is named as the host's and not as the change's"
+  assert_eq 'FAIL clean#aSecondRunFindsNothing (exceeded 60 s)' \
+    "$(selftest_failure_line 'clean#aSecondRunFindsNothing' 60 0)" \
+    "a case its own bound ended keeps the line it had"
+  assert_eq 'FAIL clean#aSecondRunFindsNothing' \
+    "$(selftest_failure_line 'clean#aSecondRunFindsNothing' '' 0)" \
+    "and a case that failed on its own says nothing about the disk"
+
+  # The status: a run whose every failure was the host's measured nothing about the change, so it leaves by the
+  # refusal's (2); one failure the case itself broke keeps the red (1).
+  selftest_failure_status 34 34
+  assert_eq 2 "$?" "a run whose every failure is a write error is the host's run, not a red one"
+  selftest_failure_status 34 3
+  assert_eq 1 "$?" "one failure the case broke keeps the red status"
+  return 0
+}
 case_driver_theRefusalNamesThePoolItAssumed() {
   # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
   local d nested conf out rc at2 at16

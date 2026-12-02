@@ -94,6 +94,12 @@
     <string name="orientation">Ausrichtung</string>
     <string name="north_up">Norden oben</string>
     <string name="follow_direction">Fahrtrichtung</string>
+    <!-- Die Namen der Oberfläche für die beiden Ausrichtungen je Kartenmodus: das Schnellblatt
+         beschriftet seine Optionen "Norden oben"/"Fahrtrichtung" (Fahren) und "Norden oben"/"Freie
+         Drehung" (Durchsuchen); jede Zeile benennt einen Modus, damit ein gemeinsames Etikett nicht
+         für beide stehen kann (Spec: `compass-settings` — Per-mode orientation setting). -->
+    <string name="orientation_browse">Ausrichtung (Durchsuchen)</string>
+    <string name="orientation_navigation">Ausrichtung (Navigation)</string>
     <string name="auto_zoom">Auto-Zoom</string>
     <string name="keep_screen_on">Bildschirm an lassen</string>
     <string name="lane_instructions">Spurhinweise</string>
@@ -456,12 +462,16 @@
     <string name="settings_help_map_style">Jeder mitgelieferte Kartenstil, sofort auf die Karte angewendet.</string>
     <string name="settings_help_poi_symbols">Zeichnet das Symbol eines Eintrags statt seines Icons, wo der Stil beides mitbringt.</string>
     <!-- Die übrigen Zeilen der Themenseite "Karte": die beiden Werte, die das Auto mitliest (Dunkelmodus,
-         Rendering), die Lichtsensor-Empfindlichkeit des Telefons und seine beiden Kartenbedienwerte. -->
+         Rendering), die Lichtsensor-Empfindlichkeit des Telefons, seine beiden Kartenbedienwerte und
+         die beiden Ausrichtungen und den Auto-Zoom, die auch das Schnellblatt live zeigt. -->
     <string name="settings_help_dark_mode">An, aus oder dem Lichtsensor des Geräts folgend. Android Auto liest denselben Wert.</string>
     <string name="settings_help_ambient_sensitivity">Wie viel Licht die Karte als hell wertet; gilt nur, solange der Dunkelmodus dem Sensor folgt.</string>
     <string name="settings_help_render_mode">Zeichnet die Karte aus dem Kachel-Cache oder in jedem Bild direkt. Android Auto liest denselben Wert.</string>
     <string name="settings_help_keep_screen_on">Lässt den Bildschirm des Geräts an, solange die App im Vordergrund ist.</string>
     <string name="settings_help_long_press">Wie lange ein Finger auf der Karte ruht, bevor die Langdruck-Auswahl aufgeht.</string>
+    <string name="settings_help_orientation_browse">Ob die Karte beim Durchsuchen nach Norden zeigt oder sich mit dem Gerät dreht. Derselbe Wert wie beim Langdruck auf den Kompass und im Schnellblatt.</string>
+    <string name="settings_help_orientation_navigation">Ob die geführte Karte nach Norden zeigt oder sich mit der Fahrtrichtung dreht. Derselbe Wert wie im Schnellblatt.</string>
+    <string name="settings_help_auto_zoom">Zoomt die Karte bei Tempo heraus und beim Langsamerwerden wieder hinein. Android Auto liest denselben Wert.</string>
     <!-- Die Hinweiszeilen unter "Hinweise &amp; Sprache": der Schalter des Autos, die Kurz- und
          Langhilfen und die Endpunkte des Schiebereglers. -->
     <string name="settings_voice_guidance_car">Sprachführung (Android Auto)</string>

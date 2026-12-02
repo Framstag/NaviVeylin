@@ -18,9 +18,28 @@ import com.naviveylin.ui.settings.SettingsTopic
 internal val mapPresentationSection =
     SettingsSection(SettingsTopic.MAP, R.string.settings_section_map_presentation)
 
-/** The rows that decide how the map answers the user's hand (spec: `map-long-press-timeout`). */
+/**
+ * The rows that decide how the map behaves while the user moves: the long press the map waits for,
+ * and the two values the quick sheet shows live (spec: `map-long-press-timeout`, spec:
+ * `compass-settings`).
+ */
 internal val mapInteractionSection =
     SettingsSection(SettingsTopic.MAP, R.string.settings_section_interaction)
+
+/**
+ * The orientation values, named as the quick sheet and the compass button name them.
+ *
+ * The key says what the stored orientation means, not the boolean the settings file holds: a reader
+ * that echoed `true`/`false` would name neither of the two modes the user picks
+ * (spec: `compass-settings` — Per-mode orientation setting).
+ */
+private const val ORIENTATION_NORTH_UP = "north-up"
+
+/** Free-form mode's follow-direction value: the browse map turns with the device. */
+private const val ORIENTATION_FREE_ROTATION = "free-rotation"
+
+/** Navigation mode's follow-direction value: the guided map turns with the driving direction. */
+private const val ORIENTATION_FOLLOW_DIRECTION = "follow-direction"
 
 /**
  * The options of a value with two to four stored values, keyed by what the settings file holds so a
@@ -45,6 +64,21 @@ private val renderModeChoices = listOf(
 )
 
 /**
+ * The two orientations of the browse map, labelled as the quick sheet labels them
+ * (spec: `compass-settings` — Per-mode orientation setting).
+ */
+private val browseOrientationChoices = listOf(
+    SettingChoice(key = ORIENTATION_NORTH_UP, labelRes = R.string.north_up),
+    SettingChoice(key = ORIENTATION_FREE_ROTATION, labelRes = R.string.free_rotation)
+)
+
+/** The two orientations of the guided map, labelled as the quick sheet labels them. */
+private val navOrientationChoices = listOf(
+    SettingChoice(key = ORIENTATION_NORTH_UP, labelRes = R.string.north_up),
+    SettingChoice(key = ORIENTATION_FOLLOW_DIRECTION, labelRes = R.string.follow_direction)
+)
+
+/**
  * The rows of the "Karte" topic (spec: `settings-taxonomy`, spec: `map-styles`).
  *
  * Map style is more than four values, so it is a `SELECT` row: the surface opens its options on a
@@ -56,6 +90,11 @@ private val renderModeChoices = listOf(
  * name without the postfix (spec: `map-styles` — "Style display name is file name without
  * postfix"). A new row joins this table rather than a composable of its own, so the surface renders
  * it from data (design D1; tasks.md 3.1).
+ *
+ * The two orientations and auto-zoom are the values the quick sheet shows live, and the sheet keeps
+ * them: the surface is a third editor of the one stored value, never a second one — the compass long
+ * press, the sheet and the row below all write the same field, and the map applies whichever of them
+ * wrote it (spec: `compass-settings` — Per-mode orientation setting; tasks.md 3.3).
  */
 internal val mapTopicRows: List<SettingSpec> = listOf(
     SettingSpec(
@@ -128,6 +167,45 @@ internal val mapTopicRows: List<SettingSpec> = listOf(
         payload = SettingControlPayload.Choice(choices = renderModeChoices),
         read = { settings -> settings.renderMode.name },
         write = { settings, value -> settings.copy(renderMode = renderModeOf(value)) }
+    ),
+    SettingSpec(
+        key = "orientation-browse",
+        topic = SettingsTopic.MAP,
+        section = mapInteractionSection,
+        scope = SettingScope.SHARED,
+        labelRes = R.string.orientation_browse,
+        helpShortRes = R.string.settings_help_orientation_browse,
+        control = SettingControl.CHOICE,
+        payload = SettingControlPayload.Choice(choices = browseOrientationChoices),
+        read = { settings ->
+            if (settings.freeFormNorthUp) ORIENTATION_NORTH_UP else ORIENTATION_FREE_ROTATION
+        },
+        write = { settings, value ->
+            settings.copy(freeFormNorthUp = value == ORIENTATION_NORTH_UP)
+        }
+    ),
+    SettingSpec(
+        key = "orientation-navigation",
+        topic = SettingsTopic.MAP,
+        section = mapInteractionSection,
+        scope = SettingScope.SHARED,
+        labelRes = R.string.orientation_navigation,
+        helpShortRes = R.string.settings_help_orientation_navigation,
+        control = SettingControl.CHOICE,
+        payload = SettingControlPayload.Choice(choices = navOrientationChoices),
+        read = { settings -> if (settings.navNorthUp) ORIENTATION_NORTH_UP else ORIENTATION_FOLLOW_DIRECTION },
+        write = { settings, value -> settings.copy(navNorthUp = value == ORIENTATION_NORTH_UP) }
+    ),
+    SettingSpec(
+        key = "auto-zoom",
+        topic = SettingsTopic.MAP,
+        section = mapInteractionSection,
+        scope = SettingScope.SHARED,
+        labelRes = R.string.auto_zoom,
+        helpShortRes = R.string.settings_help_auto_zoom,
+        control = SettingControl.SWITCH,
+        read = { settings -> if (settings.autoZoomEnabled) "on" else "off" },
+        write = { settings, value -> settings.copy(autoZoomEnabled = value == "on") }
     ),
     SettingSpec(
         key = "keep-screen-on",

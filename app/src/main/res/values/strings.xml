@@ -103,6 +103,12 @@
     <string name="orientation">Orientation</string>
     <string name="north_up">North up</string>
     <string name="follow_direction">Follow direction</string>
+    <!-- The surface's own names for the two per-mode orientations: the quick sheet labels its options
+         "North up"/"Follow direction" (driving) and "North up"/"Free rotation" (browse); each row
+         names one map mode, so one shared label cannot stand for both (spec: `compass-settings` —
+         Per-mode orientation setting). -->
+    <string name="orientation_browse">Orientation (browse)</string>
+    <string name="orientation_navigation">Orientation (navigation)</string>
     <string name="auto_zoom">Auto zoom</string>
     <string name="keep_screen_on">Keep screen on</string>
     <string name="lane_instructions">Lane instructions</string>
@@ -501,12 +507,16 @@
     <string name="settings_help_map_style">Every style bundled with the app, applied as you pick it.</string>
     <string name="settings_help_poi_symbols">Draws an entry\'s symbol instead of its icon where the style carries both.</string>
     <!-- The remaining "Karte" rows: the two values the car shares (dark mode, rendering), the phone's
-         light-sensor sensitivity and its two map-interaction values. -->
+         light-sensor sensitivity, its two map-interaction values, and the two orientations and the
+         auto-zoom the quick sheet also shows live. -->
     <string name="settings_help_dark_mode">On, off, or following the device\'s light sensor. Android Auto reads the same value.</string>
     <string name="settings_help_ambient_sensitivity">How much light the map treats as bright; applies only while dark mode follows the sensor.</string>
     <string name="settings_help_render_mode">Draws the map from cached tiles or directly every frame. Android Auto reads the same value.</string>
     <string name="settings_help_keep_screen_on">Keeps the device\'s screen awake while the app is in front.</string>
     <string name="settings_help_long_press">How long a finger rests on the map before the long-press picker opens.</string>
+    <string name="settings_help_orientation_browse">Whether the browse map holds north up or turns with the device. The same value as the compass long press and the quick sheet.</string>
+    <string name="settings_help_orientation_navigation">Whether the guided map holds north up or turns with the driving direction. The same value as the quick sheet.</string>
+    <string name="settings_help_auto_zoom">Zooms the map out at speed and back in as you slow down. Android Auto reads the same value.</string>
     <!-- The announcement rows of "Hinweise & Sprache" (spec: `voice-guidance`, spec:
          `settings-surface`): the car's own switch the phone additionally offers, their short help
          lines, the two rows that also carry a long explanation, and the slider's endpoint labels. -->

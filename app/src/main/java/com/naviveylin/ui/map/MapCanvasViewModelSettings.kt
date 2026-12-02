@@ -8,6 +8,7 @@ import com.naviveylin.core.MapStyleLoadReporter
 import com.naviveylin.core.stringResolver
 import com.naviveylin.core.VehicleAnchorPosition
 import com.naviveylin.data.AmbientLightSensitivity
+import com.naviveylin.data.AppSettings
 import com.naviveylin.data.DarkModePreference
 import com.naviveylin.data.clampLongPressTimeoutMs
 import com.naviveylin.data.RenderMode
@@ -410,10 +411,16 @@ fun MapCanvasViewModel.onStyleSheetSelected(name: String) {
 
 /** Toggle auto-zoom on/off. */
 fun MapCanvasViewModel.onToggleAutoZoom(enabled: Boolean) {
+    applyAutoZoom(enabled)
+    persistOrientationAndAutoZoom()
+}
+
+/**
+ * Applies the stored auto-zoom value to the running map, and writes nothing; see
+ * [applyFreeFormOrientation] for why the two halves are separate.
+ */
+internal fun MapCanvasViewModel.applyAutoZoom(enabled: Boolean) {
     _uiState.value = _uiState.value.copy(autoZoomEnabled = enabled)
-    viewModelScope.launch {
-        settingsController.update { it.copy(autoZoomEnabled = enabled) }
-    }
     if (enabled) {
         // Reset suspension state so zoom adjusts immediately
         setAutoZoomSuspended(false)
@@ -546,35 +553,72 @@ internal fun MapCanvasViewModel.wirePersistedSettings() {
 }
 
 /**
- * Follows the one writer's document, so a change the settings surface makes reaches the running map
- * as it is made: the surface writes through [SettingsController] rather than through this view model,
- * and without this a new style or symbol preference would show only after a restart (spec:
- * `settings-surface` — "A change applies immediately and persists"; design D2).
+ * Follows the one writer's document for the two fields this map never writes itself: the stylesheet and
+ * the symbol preference. The settings surface writes through [SettingsController] rather than through
+ * this view model, and without this a new style or symbol preference would show only after a restart
+ * (spec: `settings-surface` — "A change applies immediately and persists"; design D2).
  *
  * It subscribes before the start-up read and applies nothing until that read is [settingsReadDone], so
  * the `StateFlow` replay is never mistaken for a change and a document another screen published does
  * not pre-empt the start-up path. After that, a field equal to what the map already shows is not
  * applied again, so a write this view model made through its own setter costs no second stylesheet load.
+ *
+ * Deliberately not followed here: the two orientations and auto-zoom. This view model writes those
+ * itself — the quick sheet and the compass long press call its setters — and a write's publish arrives
+ * later than the write, so an always-on comparison would apply a superseded choice over the user's next
+ * one (measured: the case that switches to north-up and back lost the last driving angle). Those three
+ * reach the map through [applySurfaceWrite] instead, which the map screen calls with the document it has
+ * just written, on the spot (spec: `compass-settings` — Per-mode orientation setting; tasks.md 3.3).
  */
 internal fun MapCanvasViewModel.followSurfaceWrites() {
     viewModelScope.launch {
         settingsController.settings.collect { settings ->
             if (!settingsReadDone) return@collect
-            if (settings.styleSheet != _uiState.value.styleSheet) {
-                _uiState.value = _uiState.value.copy(styleSheet = settings.styleSheet)
-                ensureMapStyle(
-                    settings.styleSheet,
-                    resolvedDaylight(),
-                    MapStyleApplyReason.STYLE_SWITCH
-                )
-            }
-            if (settings.preferSymbolPoiIcons != _uiState.value.preferSymbolPoiIcons) {
-                _uiState.value =
-                    _uiState.value.copy(preferSymbolPoiIcons = settings.preferSymbolPoiIcons)
-                applyPreferSymbolIcons(settings.preferSymbolPoiIcons,
-                                       invalidate = mapRenderer != null)
-            }
+            applyDocumentStyleFields(settings)
         }
+    }
+}
+
+/** The two fields no editor of this view model writes, applied from the document a writer published. */
+private suspend fun MapCanvasViewModel.applyDocumentStyleFields(settings: AppSettings) {
+    if (settings.styleSheet != _uiState.value.styleSheet) {
+        _uiState.value = _uiState.value.copy(styleSheet = settings.styleSheet)
+        ensureMapStyle(
+            settings.styleSheet,
+            resolvedDaylight(),
+            MapStyleApplyReason.STYLE_SWITCH
+        )
+    }
+    if (settings.preferSymbolPoiIcons != _uiState.value.preferSymbolPoiIcons) {
+        _uiState.value =
+            _uiState.value.copy(preferSymbolPoiIcons = settings.preferSymbolPoiIcons)
+        applyPreferSymbolIcons(settings.preferSymbolPoiIcons,
+                               invalidate = mapRenderer != null)
+    }
+}
+
+/**
+ * Applies a document the settings surface has just written, on the spot: a host calls this with the
+ * value [SettingsController] now holds, immediately after a row's write landed, so a row the map keeps
+ * live — the two orientations and auto-zoom — reaches the running map without waiting for the document
+ * to publish and be collected.
+ *
+ * What is applied is the setter's own first half, never the setter: calling one would write the
+ * document back, and with the surface's write already in flight the two writers would chase each other
+ * (spec: `compass-settings` — Per-mode orientation setting; tasks.md 3.3).
+ *
+ * The stylesheet and the symbol preference are not applied here: this view model never writes them, so
+ * [followSurfaceWrites] may follow the document for them without the two-writer hazard.
+ */
+internal fun MapCanvasViewModel.applySurfaceWrite(settings: AppSettings) {
+    if (settings.freeFormNorthUp != _uiState.value.freeFormNorthUp) {
+        applyFreeFormOrientation(settings.freeFormNorthUp)
+    }
+    if (settings.navNorthUp != _uiState.value.navNorthUp) {
+        applyNavOrientation(settings.navNorthUp)
+    }
+    if (settings.autoZoomEnabled != _uiState.value.autoZoomEnabled) {
+        applyAutoZoom(settings.autoZoomEnabled)
     }
 }
 

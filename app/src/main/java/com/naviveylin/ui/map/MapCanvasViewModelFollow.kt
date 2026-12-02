@@ -678,6 +678,20 @@ fun MapCanvasViewModel.renderFollowFrameAt(lat: Double, lon: Double) {
 
 /** Set free-form orientation: true = north-up, false = follow direction. */
 fun MapCanvasViewModel.onSetFreeFormOrientation(northUp: Boolean) {
+    applyFreeFormOrientation(northUp)
+    persistOrientationAndAutoZoom()
+}
+
+/**
+ * Applies the free-form orientation to the running map, and writes nothing.
+ *
+ * The settings surface's Karte topic carries this value as a row and writes the stored document
+ * itself, so a change made there reaches the map through [applySurfaceWrite] — which calls this
+ * half only. Calling the setter instead would have the two writers chase each other: the write emits,
+ * the seam applies, the setter writes again, forever (spec: `compass-settings` — Per-mode orientation
+ * setting; tasks.md 3.3).
+ */
+internal fun MapCanvasViewModel.applyFreeFormOrientation(northUp: Boolean) {
     freeFormNorthUpSetByUser = true
     _uiState.value = _uiState.value.copy(freeFormNorthUp = northUp)
     // Apply immediately: if north-up, reset angle; if follow-direction, use current bearing
@@ -697,13 +711,19 @@ fun MapCanvasViewModel.onSetFreeFormOrientation(northUp: Boolean) {
             renderMap()
         }
     }
-    viewModelScope.launch {
-        settingsController.update { it.copy(freeFormNorthUp = northUp) }
-    }
 }
 
 /** Set navigation orientation: true = north-up, false = follow direction. */
 fun MapCanvasViewModel.onSetNavOrientation(northUp: Boolean) {
+    applyNavOrientation(northUp)
+    persistOrientationAndAutoZoom()
+}
+
+/**
+ * Applies the navigation orientation to the running map, and writes nothing; see
+ * [applyFreeFormOrientation] for why the two halves are separate.
+ */
+internal fun MapCanvasViewModel.applyNavOrientation(northUp: Boolean) {
     navNorthUpSetByUser = true
     _uiState.value = _uiState.value.copy(navNorthUp = northUp)
     // Apply immediately
@@ -723,8 +743,29 @@ fun MapCanvasViewModel.onSetNavOrientation(northUp: Boolean) {
             renderMap()
         }
     }
+}
+
+/**
+ * Writes the three values the quick sheet, the compass long press and the settings surface's Karte
+ * topic share, as one write.
+ *
+ * The values are read from the state while the write runs, not captured when the caller asked for it.
+ * The stored document is published only once a write has landed, so a queued write carrying the value
+ * the caller passed would publish a superseded choice *after* the newest one — and [followSurfaceWrites]
+ * would then apply the user's earlier choice over their later one. Reading the state inside the
+ * transform makes every queued write store the newest choice instead (spec: `compass-settings` — A user
+ * orientation choice outranks an in-flight settings read).
+ */
+internal fun MapCanvasViewModel.persistOrientationAndAutoZoom() {
     viewModelScope.launch {
-        settingsController.update { it.copy(navNorthUp = northUp) }
+        settingsController.update { current ->
+            val state = _uiState.value
+            current.copy(
+                freeFormNorthUp = state.freeFormNorthUp,
+                navNorthUp = state.navNorthUp,
+                autoZoomEnabled = state.autoZoomEnabled
+            )
+        }
     }
 }
 

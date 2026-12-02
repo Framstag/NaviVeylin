@@ -2104,3 +2104,29 @@ case_driver_theRefusalNamesThePoolItAssumed() {
     "the figure at the host's CPU count fits the bound the caller's pool exceeds: $out"
   return 0
 }
+case_driver_everyScriptASelfTestRunsIsExecutable() {
+  # files: tools/loop/tests/loop-mutations-selftest.sh tools/loop/tests/ tools/tests/
+  core_ensure
+  local selftest var path mode bad=""
+  # A self-test that runs its subject as a program tests `[ -x "$var" ]` first, and a mode is a fact of the *index*, not
+  # of a working copy: `tools/loop/tests/loop-mutations.sh` read 100755 at one commit and 100644 from the next, and every
+  # gate step that ran its selftest was red on it for five landings — while a hand-run `bash …/loop-mutations.sh` stayed
+  # green, because `bash <path>` needs no bit (issues #1149, #1133, #1134). Two items of the night of 2026-12-01 died on
+  # exactly that step.
+  #
+  # The rule the selftests already state is read out of them: for every `[ -x "$var" ]` in a `*selftest.sh`, the path
+  # `var` is assigned in the same file, and that path must carry 100755 in the index — so a clone, a worktree and a fresh
+  # checkout all see what the test sees.
+  for selftest in $(git -C "$LOOP_ROOT" ls-files 'tools/**/*selftest.sh' 'tools/*selftest.sh' 2>/dev/null); do
+    for var in $(grep -oE '\[ -x "\$[a-z_]+" \]' "$LOOP_ROOT/$selftest" 2>/dev/null | sed -e 's/.*\$//' -e 's/" \]//' | sort -u); do
+      [ -n "$var" ] || continue
+      path=$(grep -E "^${var}=" "$LOOP_ROOT/$selftest" | head -1 | sed -e "s/^${var}=//" -e 's/^"//' -e 's/"$//' -e 's/^\$root\///')
+      case "$path" in ''|*'$'*) continue ;; esac
+      mode=$(git -C "$LOOP_ROOT" ls-files -s "$path" 2>/dev/null | awk '{print $1}')
+      [ -n "$mode" ] || continue
+      [ "$mode" = "100755" ] || bad="$bad $path($mode)"
+    done
+  done
+  assert_eq "" "$bad" "every script a self-test runs as a program carries the exec bit in the index:$bad"
+  return 0
+}

@@ -1156,7 +1156,18 @@ fi
 # reused only while that case's own inputs stand unchanged.
 declare -A case_ms=()   # each case's own figure this run, keyed by `<group>#<name>`
 
-selftest_costs_path() { printf '%s/selftest-costs.tsv' "$LOOP_TMP_DIR"; }
+selftest_costs_path() {
+  # The figures live beside the *run's* state when the suite is a run's gate step (issue #1150): `LOOP_STATE_FILE` is
+  # exported into every child the run starts, so the project's own `.pi/issue-loop/selftest-costs.tsv` is the table a gate
+  # step in a fresh worktree reads. Without that, the table sat in the worktree's scratch root, a gate started with no
+  # figures at all ("set unpriced: 607 of 607"), and the step that priced itself was exactly the one that could not —
+  # measured on the night of 2026-12-01, two items died on a `--from-git` step that overran its 1 800 s bound.
+  if [ -n "${LOOP_STATE_FILE:-}" ]; then
+    printf '%s/selftest-costs.tsv' "$(dirname "$LOOP_STATE_FILE")"
+    return 0
+  fi
+  printf '%s/selftest-costs.tsv' "$LOOP_TMP_DIR"
+}
 
 # One path's content id. A tracked path is the blob its index entry already names, so no file is read; a path the index
 # does not hold is the sha256 of its bytes, which is what a nested tree the suite built carries (it tracks nothing) and
@@ -1249,6 +1260,9 @@ selftest_price_selection() {
     return 0
   fi
   if [ "$priced" -lt "$n" ]; then
+    # A partly priced set still runs (issue #1146's rule, kept): the figures name what is known and the bound is the
+    # caller's to raise. Issue #1150's fix is upstream of this — the table is read from the run's own state directory, so
+    # a gate step in a fresh worktree is not "607 of 607 unpriced" but the project's measured figures.
     printf 'loop-selftest: set unpriced: %s of %s case(s) carry no figure (%s) — running %s s of measured cases, ceiling %s s\n' \
       "$(( n - priced ))" "$n" "$unpriced" "$(case_figure "$projection_ms")" "$default_bound" >&2
     return 0

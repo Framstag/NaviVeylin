@@ -64,6 +64,7 @@ LOOP_SHELL_CASES=(
   'driver#theGroupIsCutIntoChunksItCanBeReadIn'
   'driver#aPoolWiderThanTheHostIsRefused'
   'driver#theDerivedPoolLeavesTheHostsLoadItsRoom'
+  'driver#everyScriptASelfTestRunsIsExecutable'
 )
 
 # The rows of the groups a move took out of the file the suite began in (issue #1129). Each cases file the profile
@@ -707,6 +708,7 @@ loop_run_shell_case() {
     'driver#aPoolWiderThanTheHostIsRefused') fn=case_driver_aPoolWiderThanTheHostIsRefused ;;
     'driver#theDerivedPoolLeavesTheHostsLoadItsRoom') fn=case_driver_theDerivedPoolLeavesTheHostsLoadItsRoom ;;
     'core#theRoleBoundIsOneAnswer') fn=case_core_theRoleBoundIsOneAnswer ;;
+    'driver#everyScriptASelfTestRunsIsExecutable') fn=case_driver_everyScriptASelfTestRunsIsExecutable ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

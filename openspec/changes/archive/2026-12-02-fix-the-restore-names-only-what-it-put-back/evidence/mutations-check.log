@@ -1,0 +1,31 @@
+loop-mutations: selected 9 of 486 records (files: tools/loop/leftovers.sh)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.bS5Ila
+RED    13.5  run#resetWorktreeDiscardsWhatItNames   (the start-time repair discarding what it named)
+       2026-12-02T13:21:57Z — case log line 17: the run starts once the leftovers are discarded: expected '0', got '5'
+restore 13.5 run#resetWorktreeDiscardsWhatItNames green again
+RED    13.8  run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard   (the repair syncing the submodule its own verbs cannot reach)
+       2026-12-02T13:22:27Z — case log line 34: the repair leaves a tree the next start accepts: expected '', got ' M app/src/main/cpp/libosmscout'
+restore 13.8 run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard green again
+RED    13.9  run#resetWorktreeNamesTheDirtItCannotDiscard   (the repair naming what it could not discard instead of announcing a clean tree)
+       2026-12-02T13:22:59Z — case log line 34: the repair refuses a tree it cannot make clean: expected '5', got '0'
+restore 13.9 run#resetWorktreeNamesTheDirtItCannotDiscard green again
+RED    271.1  run#aRecordedItemsLeftoversAreKeptAndTheStartGoesOn   (the item this run recorded read out of its own state, so that item leftovers stop the run again — the 262 minutes of 2026-11-10T08:19:24Z)
+       2026-12-02T13:23:24Z — case log line 98: 1. decide #21 — the run escalated it (blocked): reported success but the tree is still at the base commit — nothing was committed · the worktree was not clean when #22 was started: the leftovers are #21's, and no item can start until they a
+restore 271.1 run#aRecordedItemsLeftoversAreKeptAndTheStartGoesOn green again
+RED    271.2  run#aRecordedItemsLeftoversAreKeptAndTheStartGoesOn   (the patch written before the work is discarded, so a tree is cleaned of work nothing records (issue #308))
+       2026-12-02T13:23:50Z — case log line 98: 1. decide #21 — the run escalated it (blocked): reported success but the tree is still at the base commit — nothing was committed · the worktree was not clean when #22 was started: the leftovers are #21's, and no item can start until they a
+restore 271.2 run#aRecordedItemsLeftoversAreKeptAndTheStartGoesOn green again
+RED    1099.1  run#childWriteOutsideTheWorktreeIsNoted   (the record directory the caller.s-tree patch walks, so an ignored write under it is carried (issue #1099))
+       2026-12-02T13:24:18Z — case log line 1: the patch carries a write under the ignored change records, which no status reading could name: '+++ b/openspec/changes/demo/x.md' not found in: diff --git a/caller/demo-theirs.txt b/caller/demo-theirs.txt
+restore 1099.1 run#childWriteOutsideTheWorktreeIsNoted green again
+RED    1142.1  run#childWriteOutsideTheWorktreeIsNoted   (the restore naming only the paths its checkout put back, so a path it could not take back is not printed as restored (issue #1142))
+       2026-12-02T13:24:44Z — case log line 1: a path only the round's kept patch names is taken back too, and the line says so: 'LOOP-OUTSIDE-WRITE-RESTORED: demo-owned.txt openspec/changes/demo/x.md' not found in: LOOP-VERDICT: closed
+restore 1142.1 run#childWriteOutsideTheWorktreeIsNoted green again
+RED    1126.2  run#mergesOverADifferenceItCannotPlace   (the landing handed the paths the item.s rounds took back, since none of them stands in the live tree it merges into (issue #1126))
+       2026-12-02T13:25:09Z — case log line 1: the landing records the difference it merged over: 'merges over a difference no process of this run was tied to' not found in: 
+restore 1126.2 run#mergesOverADifferenceItCannotPlace green again
+RED    86.1  run#anAdoptionLandsOverADifferenceItCannotPlace   (the adoption of an admissible branch recorded beside the exclusion, so a merge the tree refused is work and not the owner.s decision (issue #794))
+       2026-12-02T13:25:35Z — case log line 1: the refusal is recorded beside the exclusion as the mechanism that stopped it: expected 'unmergeable', got 'null'
+restore 86.1 run#anAdoptionLandsOverADifferenceItCannotPlace green again
+
+red-when-mutated: 9 · not-noticed: 0 · restore-failures: 0

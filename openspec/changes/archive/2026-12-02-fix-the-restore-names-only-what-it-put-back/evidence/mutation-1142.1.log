@@ -1,0 +1,7 @@
+loop-mutations: selected 1 of 486 records (labels: 1142.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.5OnRHK
+RED    1142.1  run#childWriteOutsideTheWorktreeIsNoted   (the restore naming only the paths its checkout put back, so a path it could not take back is not printed as restored (issue #1142))
+       2026-12-02T13:21:26Z — case log line 1: a path only the round's kept patch names is taken back too, and the line says so: 'LOOP-OUTSIDE-WRITE-RESTORED: demo-owned.txt openspec/changes/demo/x.md' not found in: LOOP-VERDICT: closed
+restore 1142.1 run#childWriteOutsideTheWorktreeIsNoted green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0

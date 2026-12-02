@@ -1,0 +1,63 @@
+run#resetWorktreeRestoresTheWriteBitItNeeds| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261202-143041')
+run#resetWorktreeRestoresTheWriteBitItNeeds| HEAD ist jetzt bei 785f969 init
+run#resetWorktreeRestoresTheWriteBitItNeeds| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#resetWorktreeRestoresTheWriteBitItNeeds| stub gh: recorded `gh issue edit`
+run#resetWorktreeRestoresTheWriteBitItNeeds| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (4850f27)
+run#resetWorktreeRestoresTheWriteBitItNeeds| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (ec6ace6)
+run#resetWorktreeRestoresTheWriteBitItNeeds| HEAD ist jetzt bei ec6ace6 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#resetWorktreeRestoresTheWriteBitItNeeds| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war ec6ace6).
+run#resetWorktreeRestoresTheWriteBitItNeeds| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#resetWorktreeRestoresTheWriteBitItNeeds| stub gh: recorded `gh issue edit`
+run#resetWorktreeRestoresTheWriteBitItNeeds| stub gh: recorded `gh issue edit`
+run#resetWorktreeRestoresTheWriteBitItNeeds| closed #21 (completed)
+run#resetWorktreeRestoresTheWriteBitItNeeds|   landing #21 ec6ace66a306209560fc8a920fb75a07357bda5f: unscored — the pipeline runs of this commit could not be read
+run#resetWorktreeRestoresTheWriteBitItNeeds| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#resetWorktreeRestoresTheWriteBitItNeeds|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#resetWorktreeRestoresTheWriteBitItNeeds| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+run#resetWorktreeRestoresTheWriteBitItNeeds|   a directory without its write bit does not refuse the repair: agent-issue-loop: items=1 minutes=90 review=on pre-gate-review=on may-close=yes push=no max-decisions=10 max-review-rounds=2 review-read-only=on strict-outside-write=no child-max-seconds=3900 child-turns-max=worker:200,worker-gate:100,worker-tail:65,worker-rework:150,reviewer:81,reviewer-pre-gate:110 child-checks-max=40 item-context-warn=90000 item-context-max=200000 item-context-bounds=worker:200000,worker-gate:200000,worker-tail:200000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:200000 min-free-mib=1024 free-mib=6047 dry-run=0 reset-worktree=1 agent-roles=worker-gate,worker-tail,worker-rework,reviewer,reviewer-pre-gate quota=loop-quota.sh record=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/issue-loop/run-events.jsonl record-max=4194304
+run#resetWorktreeRestoresTheWriteBitItNeeds| run: the pre-screen runs next and is not instant; live view: bash tools/loop/state.sh show · state directory /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/issue-loop
+run#resetWorktreeRestoresTheWriteBitItNeeds| lock held: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/issue-loop/lock (owner 2478838)
+run#resetWorktreeRestoresTheWriteBitItNeeds| state: budget 1 items / 90 min · review on · may-close yes · max-decisions 10 · max-review-rounds 2 · base ec6ace66a306
+run#resetWorktreeRestoresTheWriteBitItNeeds| state: bounds result 2000 · context warn 90000 · context max 200000 · worker prompt 30000
+run#resetWorktreeRestoresTheWriteBitItNeeds| state: deadline 2026-12-02T16:00:50Z
+run#resetWorktreeRestoresTheWriteBitItNeeds| base-red: measured by the gate that first needs a step — no pre-flight runs at the start
+run#resetWorktreeRestoresTheWriteBitItNeeds| reset-worktree: discarding what a previous run left in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/worktrees/loop:
+run#resetWorktreeRestoresTheWriteBitItNeeds|   ?? .tmp/
+run#resetWorktreeRestoresTheWriteBitItNeeds| Warnung: Fehler beim Löschen von .tmp/junit1/junit2/maps/berlin/map.lib: Keine Berechtigung
+run#resetWorktreeRestoresTheWriteBitItNeeds| Warnung: Fehler beim Löschen von .tmp/junit1/junit2/maps/berlin/.source.json: Keine Berechtigung
+run#resetWorktreeRestoresTheWriteBitItNeeds| loop: run: could not clean the kept worktree: expected '0', got '2'
+--- run#resetWorktreeRestoresTheWriteBitItNeeds[0] (exit 1)
+Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261202-143041')
+HEAD ist jetzt bei 785f969 init
+state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+stub gh: recorded `gh issue edit`
+recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (4850f27)
+recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (ec6ace6)
+HEAD ist jetzt bei ec6ace6 review: 2026-01-01-fix-demo round 1 passed (#21)
+Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war ec6ace6).
+released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+stub gh: recorded `gh issue edit`
+stub gh: recorded `gh issue edit`
+closed #21 (completed)
+  landing #21 ec6ace66a306209560fc8a920fb75a07357bda5f: unscored — the pipeline runs of this commit could not be read
+pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+  #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+worktree: no published main could be fetched — the sweep compares against the base the run recorded
+  a directory without its write bit does not refuse the repair: agent-issue-loop: items=1 minutes=90 review=on pre-gate-review=on may-close=yes push=no max-decisions=10 max-review-rounds=2 review-read-only=on strict-outside-write=no child-max-seconds=3900 child-turns-max=worker:200,worker-gate:100,worker-tail:65,worker-rework:150,reviewer:81,reviewer-pre-gate:110 child-checks-max=40 item-context-warn=90000 item-context-max=200000 item-context-bounds=worker:200000,worker-gate:200000,worker-tail:200000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:200000 min-free-mib=1024 free-mib=6047 dry-run=0 reset-worktree=1 agent-roles=worker-gate,worker-tail,worker-rework,reviewer,reviewer-pre-gate quota=loop-quota.sh record=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/issue-loop/run-events.jsonl record-max=4194304
+run: the pre-screen runs next and is not instant; live view: bash tools/loop/state.sh show · state directory /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/issue-loop
+lock held: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/issue-loop/lock (owner 2478838)
+state: budget 1 items / 90 min · review on · may-close yes · max-decisions 10 · max-review-rounds 2 · base ec6ace66a306
+state: bounds result 2000 · context warn 90000 · context max 200000 · worker prompt 30000
+state: deadline 2026-12-02T16:00:50Z
+base-red: measured by the gate that first needs a step — no pre-flight runs at the start
+reset-worktree: discarding what a previous run left in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/worktrees/loop:
+  ?? .tmp/
+Warnung: Fehler beim Löschen von .tmp/junit1/junit2/maps/berlin/map.lib: Keine Berechtigung
+Warnung: Fehler beim Löschen von .tmp/junit1/junit2/maps/berlin/.source.json: Keine Berechtigung
+loop: run: could not clean the kept worktree: expected '0', got '2'
+rm: das Entfernen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/worktrees/loop/.tmp/junit1/junit2/maps/berlin/map.lib' ist nicht möglich: Keine Berechtigung
+rm: das Entfernen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/worktrees/loop/.tmp/junit1/junit2/maps/berlin/.source.json' ist nicht möglich: Keine Berechtigung
+FAIL run#resetWorktreeRestoresTheWriteBitItNeeds
+loop-selftest: 1 of 1 cases failed
+rm: das Entfernen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/worktrees/loop/.tmp/junit1/junit2/maps/berlin/map.lib' ist nicht möglich: Keine Berechtigung
+rm: das Entfernen von '/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.wGx0XU/cases/0/tree/case.QsnDQj/repo/.pi/worktrees/loop/.tmp/junit1/junit2/maps/berlin/.source.json' ist nicht möglich: Keine Berechtigung

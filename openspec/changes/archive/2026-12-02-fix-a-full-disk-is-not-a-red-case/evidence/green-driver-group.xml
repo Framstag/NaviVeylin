@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest.driver" tests="66" failures="0" errors="0" time="30.83" run="bash tools/loop/tests/loop-selftest.sh --group driver">
+  <system-out>loop-selftest: all 66 cases passed (JDK 21, offline, no token, no sandbox) - 30.83 s, selection: --group driver</system-out>
+</testsuite>

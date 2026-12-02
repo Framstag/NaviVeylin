@@ -1,0 +1,24 @@
+driver#aRootUnderTheRecordedFloorIsRefused|   a root exactly at its floor is inside it: expected '0', got '127'
+driver#aRootUnderTheRecordedFloorIsRefused|   a root exactly at its floor is inside it: expected '0', got '127'
+--- driver#aRootUnderTheRecordedFloorIsRefused[0] (exit 1)
+  a root exactly at its floor is inside it: expected '0', got '127'
+FAIL driver#aRootUnderTheRecordedFloorIsRefused
+--- [1] (exit 1)
+  a root exactly at its floor is inside it: expected '0', got '127'
+FAIL driver#aRootUnderTheRecordedFloorIsRefused
+loop-selftest: driver 2 cases 0.15 s
+loop-selftest: 2 of 2 cases failed — 0.13 s
+driver#aCaseThatCouldNotWriteIsTheHostsFailure| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/driver.sh: Zeile 2128: selftest_write_error: Kommando nicht gefunden
+driver#aCaseThatCouldNotWriteIsTheHostsFailure|   a fixture's German write error is read as one
+driver#aCaseThatCouldNotWriteIsTheHostsFailure| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/driver.sh: Zeile 2128: selftest_write_error: Kommando nicht gefunden
+driver#aCaseThatCouldNotWriteIsTheHostsFailure|   a fixture's German write error is read as one
+--- driver#aCaseThatCouldNotWriteIsTheHostsFailure[0] (exit 1)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/driver.sh: Zeile 2128: selftest_write_error: Kommando nicht gefunden
+  a fixture's German write error is read as one
+FAIL driver#aCaseThatCouldNotWriteIsTheHostsFailure
+--- [1] (exit 1)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/driver.sh: Zeile 2128: selftest_write_error: Kommando nicht gefunden
+  a fixture's German write error is read as one
+FAIL driver#aCaseThatCouldNotWriteIsTheHostsFailure
+loop-selftest: driver 2 cases 0.15 s
+loop-selftest: 2 of 2 cases failed — 0.13 s

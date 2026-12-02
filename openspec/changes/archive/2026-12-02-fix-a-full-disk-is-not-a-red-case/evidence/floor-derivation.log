@@ -1,0 +1,6 @@
+== the selection the floor is derived from
+612
+== the largest fixture the loop suite writes
+568:    head -c 102400 /dev/zero > app/build/blobs.bin
+== the recorded floor
+516:LOOP_SELFTEST_DISK_FLOOR_KB=65536

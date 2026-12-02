@@ -60,6 +60,8 @@ LOOP_SHELL_CASES=(
   'report#aCutItemIsNamedOnceAndItsKeptWorkWithIt'
   'report#anActionNamesAnItemPathThatExists'
   'report#theRunGroupsItsItemsByEpic'
+  'report#theItemTableNamesTheSessionModel'
+  'report#aStateWithNoModelPrintsADash'
   'report#aReshapeHoldIsNamedBesideTheDecisions'
   'report#theSpendIsWorkNotWaiting'
   'driver#theGroupIsCutIntoChunksItCanBeReadIn'
@@ -555,6 +557,8 @@ loop_run_shell_case() {
     'report#aCutItemIsNamedOnceAndItsKeptWorkWithIt') fn=case_report_aCutItemIsNamedOnceAndItsKeptWorkWithIt ;;
     'report#anActionNamesAnItemPathThatExists') fn=case_report_anActionNamesAnItemPathThatExists ;;
     'report#theRunGroupsItsItemsByEpic') fn=case_report_theRunGroupsItsItemsByEpic ;;
+    'report#theItemTableNamesTheSessionModel') fn=case_report_theItemTableNamesTheSessionModel ;;
+    'report#aStateWithNoModelPrintsADash') fn=case_report_aStateWithNoModelPrintsADash ;;
     'report#aReshapeHoldIsNamedBesideTheDecisions') fn=case_report_aReshapeHoldIsNamedBesideTheDecisions ;;
     'clean#interruptedSuiteRemovesItsScratchTree') fn=case_clean_interruptedSuiteRemovesItsScratchTree ;;
     'clean#reportsWithoutApplyAndRemovesWithIt') fn=case_clean_reportsWithoutApplyAndRemovesWithIt ;;

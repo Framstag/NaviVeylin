@@ -12,7 +12,7 @@ the model that spent it, and a run whose roles span three models reads as one bu
   table's nineteen columns name none of them. #916's worker spent 5.2 Mtok on one model and 0.54 Mtok on another;
   #950's 2.0 Mtok on the second. A reader comparing #931's 26.4 Mtok with #963's 16.3 Mtok is comparing models as
   well as items, and nothing on the row says so.
-- **Measured** ⊨: the figure the row needs is already in the state — `tools/loop/state.sh:1558` freezes
+- **Measured** ⊨: the figure the row needs is already in the state — `tools/loop/state.sh:1122` freezes
   `roleModels` per item and the report's run-wide trend line reads the same object — so the column renders a number
   the report already trusts and measures nothing new. The run's figures above are quoted from the item's own text,
   not measured here, and nothing of this change rests on them.
@@ -26,12 +26,13 @@ the model that spent it, and a run whose roles span three models reads as one bu
   for an item whose state records none.
 - **The roles block keeps its run-wide line** — the two readings are the same fact at two grains, and the item row is
   what a reader compares.
-- **`tools/loop/tests/loop-cases.sh`: two cases** — a state whose item carries two worker models prints the pair, and
+- **`tools/loop/tests/cases/report.sh`, with their rows in `tools/loop/tests/loop-case-index.sh`: two cases** —
+  a state whose item carries two worker models prints the pair, and
   a state written before the field existed prints `-` rather than a guess.
 
 ## Evidence
 
-- `tools/loop/state.sh:1558` is where an item's `metrics.roleModels` is frozen, and `tools/loop/state.sh:1698` reads it
+- `tools/loop/state.sh:1122` is where an item's `metrics.roleModels` is frozen, and `tools/loop/state.sh:1711` reads it
   for the row; the field's own change is `openspec/changes/archive/2026-11-09-fix-a-role-tally-records-its-model/`.
 - the table is built in one `jq` block, `cmd_report` in `tools/loop/state.sh`, which `report.sh` calls, so the
   column is one expression beside nineteen others.

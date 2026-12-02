@@ -25,7 +25,7 @@ which is why it is filed as a report-only change: one function, one case, no run
 
 ## Decision 3 — what was rejected
 
-- **A `model` block per item.** The table is already twenty columns; a per-role model block belongs in the JSON
+- **A `model` block per item.** The table is already nineteen columns; a per-role model block belongs in the JSON
   (`--json` already emits `items`), not in a printed row.
 - **A model column per role.** Five roles across nineteen columns is a second table, and the row's question is what
   the item cost and on which model's budget.

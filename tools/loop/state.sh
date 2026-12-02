@@ -1652,9 +1652,9 @@ cmd_report() {
     # without moving a figure a case already reads.
     "closed \(.items | map(select(.result == "done")) | length) · mis-diagnosed \(.items | map(select(.result == "falsified")) | length) · skipped \(.items | map(select(.result == "skipped")) | length) · blocked \(.items | map(select(.result == "blocked")) | length) · cut \(.items | map(select(.result == "cut")) | length) · of which adopted \(.items | map(select(.result == "done" and .adopted == true)) | length) of \(.run.items) items · budget \(.run.minutes) min",
     "",
-    "| issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
-    (if (.items | length) == 0 then "| — | — | — | — | — | — | — | — | — | — | — | — | nothing processed | — | — | — | — | — | — |"
+    "| issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round | model |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
+    (if (.items | length) == 0 then "| — | — | — | — | — | — | — | — | — | — | — | — | nothing processed | — | — | — | — | — | — | — |"
      else (.items[]
        | ((.metrics.wallSeconds // null) as $w
           | if $w == null then "-"
@@ -1719,7 +1719,17 @@ cmd_report() {
        # records when it lands a branch an earlier attempt left. A record without the field — every state written
        # before it existed — keeps reading `done`, because `adopted` is the fact and a dash for missing spend is
        # not one.
-       | "| #\(.issue) | \(.class // "-") | \(.verdict) | \(.change // "-") | \(.metrics.rootCause // "-") | \(.metrics.redTest // "-") | \(.metrics.gate // "-") | \(.metrics.reviewRounds // "-") | \($wall) | \($toolcol) | \($tokencol) | \($contextcol) | \(if .result == "done" and .adopted == true then "adopted" else .result end) | \($reason) | \($stopcol) | \($overcol) | \($callscol) | \($dupcol) | \($roundcol) |") end),
+       # The model the work of the item was spent on (issue #972): `metrics.roleModels.worker` is a `{model: tokens}`
+       # object the role tallies are split by, so the cell names the model with the most tokens and `+N` for the
+       # further models the role spanned — a run whose worker role crossed three models otherwise reads as one
+       # budget. An item whose state records no model prints `-`, the report spelling for a figure it did not
+       # measure. Appended after every column a reader already quoted, for the reason the band and the calls column
+       # were appended.
+       | ((.metrics.roleModels.worker // null) as $rm
+          | if $rm == null or ($rm | type) != "object" or ($rm | length) == 0 then "-"
+            else ($rm | to_entries | sort_by([-.value, .key])) as $es
+              | "\($es[0].key)" + (if ($es | length) > 1 then " +\(($es | length) - 1)" else "" end) end) as $modelcol
+       | "| #\(.issue) | \(.class // "-") | \(.verdict) | \(.change // "-") | \(.metrics.rootCause // "-") | \(.metrics.redTest // "-") | \(.metrics.gate // "-") | \(.metrics.reviewRounds // "-") | \($wall) | \($toolcol) | \($tokencol) | \($contextcol) | \(if .result == "done" and .adopted == true then "adopted" else .result end) | \($reason) | \($stopcol) | \($overcol) | \($callscol) | \($dupcol) | \($roundcol) | \($modelcol) |") end),
     "",
     "merged finished attempts: " + (
       [.items[] | select((.merged.branch // "") != "")

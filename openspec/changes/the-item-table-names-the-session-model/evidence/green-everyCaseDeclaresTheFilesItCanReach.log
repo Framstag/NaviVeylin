@@ -1,0 +1,2 @@
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+exit=0

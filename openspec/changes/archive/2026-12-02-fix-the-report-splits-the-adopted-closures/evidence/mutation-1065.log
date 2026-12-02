@@ -1,0 +1,12 @@
+RED    1065.1  report#anAdoptedClosureSaysSo   (the figure the yield line splits out of its closures, so a run that spent nothing on half of them prints the same shape as one that spent on all of them (issue #1065)) [2411 ms]
+       2026-12-02T21:35:42Z — case log line 1: the yield line splits the adopted closure out of the closures: 'closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 1' not found in: closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 ·
+RED    1065.2  report#anAdoptedClosureSaysSo   (the split the live show and the run report count beside cut N, so an adoption is counted as an authored closure and the run shape reads as if it had spent on it (issue #1065)) [2703 ms]
+       2026-12-02T21:35:44Z — case log line 1: the run's own report splits them the same way: 'closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 1' not found in: closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · adopted 1 of 2 items · budget 90 min
+RED    1065.3  report#anAdoptedClosureSaysSo   (the outcome column that says an adopted closure is one, so the row says a spent closure where the run spent nothing (issue #1065)) [2930 ms]
+       2026-12-02T21:35:47Z — case log line 1: an adopted closure's row says adopted, not done: '| adopted |' not found in: | #22 | bug | closed | fix-adopted |  |  |  | - | - | - | - | - | done | - | - | - | - | - | - |
+restore 1065.1 report#anAdoptedClosureSaysSo green again
+restore 1065.2 report#anAdoptedClosureSaysSo green again
+restore 1065.3 report#anAdoptedClosureSaysSo green again
+
+red-when-mutated: 3 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 3 record(s), 1 green run(s) of 3 queued — red 8.0 s, green 3.6 s, total 11.8 s

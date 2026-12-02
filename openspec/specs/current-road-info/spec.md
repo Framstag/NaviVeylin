@@ -152,7 +152,9 @@ The system SHALL display the current road's name and ref on the phone map when n
 - **GIVEN** an active navigation session
 - **WHEN** the phone map is visible
 - **THEN** the free-driving street label is not shown (the navigation road-info row is used instead)
-- **Case**: `MapCanvasScreenChromeBand.kt:340` — the band composes the pill only while `!navState.isNavigating`; the guard has no case of its own, a gap this change does not close (see `tasks.md` 4.1)
+- **Case**: none — the band composes the pill only while `!navState.isNavigating`
+  (`app/src/main/java/com/naviveylin/ui/map/MapCanvasScreenChromeBand.kt:340`), and no case composes that band: the
+  pill's visibility is measured through `FreeDrivingStreetPillComposeTest`, which composes the pill directly
 
 ### Requirement: One free-driving road/speed status feeds every surface and the notification
 The system SHALL resolve the free-driving road (ref, name) and the current speed once per fix and publish it as one free-driving status that the on-screen label, the car's free-driving label and the ongoing notification all read.

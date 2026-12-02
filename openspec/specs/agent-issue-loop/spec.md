@@ -5298,7 +5298,10 @@ fall back to the note, and it SHALL say on the line that what it printed is re-d
 - **THEN** the item's record carries `result: blocked` with `stopReason: unmergeable`, `mergeRefused.branch` is the
   branch the run asked the merge for, and `mergeRefused.paths` holds every path the refusal printed after
   `onto the base:` — not the first of them — with no `merged` record beside it, the item closed nowhere and escalated
-- **Case**: `run#doesNotCloseOnAMergeTheBaseCannotTake`
+- **Case**: none — the arm this scenario drove was deleted with #1124, because since #1098 the round takes back the
+  paths it left and the refusal never occurs; the refusal is measured where it is decided
+  (`worktree#theRefusalNamesThePathsTheRecordCarries`) and the record's reading on the report's side
+  (`report#theRefusedLandingIsReadFromTheRecord`)
 
 ### Requirement: The checks a child runs by hand are bounded while it runs
 
@@ -7495,7 +7498,9 @@ SHALL NOT derive the floor a second time.
 - **THEN** each stop answers `{"decision":"stop","reason":<the condition and its numbers>,"item":null,"resumeAt":…}`,
   the run's own `next` prints exactly that reason and returns the stop status, and a state under no condition answers
   `{"decision":"continue","item":<issue>,"reason":null}` without deriving anything the core did not answer
-- **Case**: `core#theBudgetDecisionIsOneObject`
+- **Case**: none — the verb behind it (`tools/loop/core/Budget.java`) is not in the tree, so no core case lists this
+  name: `git log --all --diff-filter=A -- tools/loop/core/Budget.java` prints nothing, and the archived change that
+  claimed the case (`2026-12-02-fix-the-budget-decision-is-one-object`, tasks 1.1–1.2) was restored as documents only
 
 ### Requirement: A suite refuses a scratch root that cannot hold its fixtures
 

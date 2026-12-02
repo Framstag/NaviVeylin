@@ -1,0 +1,37 @@
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/lib.sh: Zeile 47: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/../issues/lib.sh: Datei oder Verzeichnis nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 233: need_value: Kommando nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 234: need_value: Kommando nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/lib.sh: Zeile 47: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/../issues/lib.sh: Datei oder Verzeichnis nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 810: need_value: Kommando nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 811: need_value: Kommando nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 814: need_value: Kommando nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 816: need_value: Kommando nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| loop: done: unknown argument --route-divergence
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/lib.sh: Zeile 47: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/../issues/lib.sh: Datei oder Verzeichnis nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 810: need_value: Kommando nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 811: need_value: Kommando nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 814: need_value: Kommando nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 816: need_value: Kommando nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 817: need_value: Kommando nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict| /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/lib.sh: Zeile 47: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/../issues/lib.sh: Datei oder Verzeichnis nicht gefunden
+run#aDivergentRouteIsPrintedBesideTheVerdict|   the divergent item row names both routes, beside the verdict the item ended on: 'worker §22 · reviewer §100' not found in: 
+--- run#aDivergentRouteIsPrintedBesideTheVerdict[0] (exit 1)
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/lib.sh: Zeile 47: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/../issues/lib.sh: Datei oder Verzeichnis nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 233: need_value: Kommando nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 234: need_value: Kommando nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/lib.sh: Zeile 47: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/../issues/lib.sh: Datei oder Verzeichnis nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 810: need_value: Kommando nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 811: need_value: Kommando nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 814: need_value: Kommando nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 816: need_value: Kommando nicht gefunden
+loop: done: unknown argument --route-divergence
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/lib.sh: Zeile 47: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/../issues/lib.sh: Datei oder Verzeichnis nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 810: need_value: Kommando nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 811: need_value: Kommando nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 814: need_value: Kommando nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 816: need_value: Kommando nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/state.sh: Zeile 817: need_value: Kommando nicht gefunden
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/lib.sh: Zeile 47: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/977/scratch/base/tools/loop/../issues/lib.sh: Datei oder Verzeichnis nicht gefunden
+  the divergent item row names both routes, beside the verdict the item ended on: 'worker §22 · reviewer §100' not found in: 
+FAIL run#aDivergentRouteIsPrintedBesideTheVerdict
+loop-selftest: 1 of 1 cases failed

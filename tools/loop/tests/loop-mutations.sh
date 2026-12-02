@@ -35,8 +35,17 @@
 #       is stale (`--check`); 2 usage, a missing prerequisite, a filter that names no record, or a backup/restore
 #       that could not be taken safely (nothing is mutated in that case).
 #
+# **What a pass costs, and where it goes.** A record is one red run of its case and one green run of the same case,
+# and the second half of that is what a pass now spends less of (issue #1146's measurement: the greens are half the
+# runs and none of them ever sees a mutated tree). The green runs are therefore **deferred to the end of the pass**
+# and run **once per distinct case** — two records that name one case are answered by one run, because every restore
+# is proven byte-exactly by `restore_file` before the queue is handed on — and in a pool of `--green-jobs` (default
+# 4) single-case invocations, the one suite shape that holds no repository lock (`--case` with one name). Every
+# record still prints its own `restore … green again` line, and `[<ms> ms]` beside a result is the red run and its
+# restore; the pass ends in the figures it spent.
+#
 # Usage: tools/loop/tests/loop-mutations.sh [--list] [--check] [--only <labels>] [--files <path> ...] [--from-git <base>]
-#                                [--engine <dir>] [--out <file>] [--timeout <seconds>]
+#                                [--engine <dir>] [--out <file>] [--timeout <seconds>] [--green-jobs <n>]
 #                                [--probe no-apply|stays-green|empty-backup]
 set -uo pipefail
 
@@ -52,6 +61,9 @@ from_git=""
 engine="$root/tools/loop"
 out=""
 case_timeout=240
+# The pool the deferred green runs use: a single-case suite invocation holds no repository lock, and four is the shape
+# the suite's own pool keeps below the host's cores (a wider pool thrashes, issue #1145).
+green_jobs=4
 probe=""
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -66,6 +78,7 @@ while [ $# -gt 0 ]; do
     --out) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; out="${2:-}"; shift 2 ;;
     --timeout) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; case_timeout="${2:-}"; shift 2 ;;
     --probe) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; probe="${2:-}"; shift 2 ;;
+    --green-jobs) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; green_jobs="${2:-}"; shift 2 ;;
     -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
     *) echo "loop-mutations: unknown argument $1" >&2; exit 2 ;;
   esac
@@ -75,6 +88,12 @@ for tool in bash jq git java javac sed; do
   command -v "$tool" >/dev/null 2>&1 || { echo "loop-mutations: $tool is required" >&2; exit 2; }
 done
 [ -d "$engine" ] || { echo "loop-mutations: no engine directory at $engine" >&2; exit 2; }
+# A pool of zero would run no green at all and report every restore as failed, and a value that is not a number would
+# be read as one — both are refused before anything is selected.
+case "$green_jobs" in ''|*[!0-9]*)
+  printf 'loop-mutations: --green-jobs takes a positive integer, got %s\n' "$green_jobs" >&2; exit 2 ;;
+esac
+[ "$green_jobs" -gt 0 ] || { printf 'loop-mutations: --green-jobs takes a positive integer, got %s\n' "$green_jobs" >&2; exit 2; }
 # The two prerequisites below are what *running a case* needs, and `--check` runs none: it applies patterns to
 # copies of the files the records name, so it needs the engine and nothing else — which is what lets a caller
 # point it at a bare copy of the set.
@@ -1870,6 +1889,26 @@ red=0
 not_noticed=0
 failed=0
 
+# What the pass spent, and what it still owes. Milliseconds, from `date`'s sub-second field where the host has one
+# (`date +%s%3N` is a GNU extension; a host whose `date` prints something else answers in whole seconds — a coarse
+# figure rather than a wrong one), the same shape the suite's own report uses (issue #782).
+now_ms() {
+  local t
+  t=$(date +%s%3N 2>/dev/null)
+  case "$t" in ''|*[!0-9]*) t=$(( $(date +%s) * 1000 )) ;; esac
+  printf '%s' "$t"
+}
+figure_s() { printf '%s.%s' "$(( $1 / 1000 ))" "$(( ($1 % 1000) / 100 ))"; }
+pass_started=$(now_ms)
+red_ms=0
+green_ms=0
+green_runs=0
+green_queued=0
+ran_records=0
+# A queued record waits here from its restore to the end of the pass: `label` and the `case` its green run answers.
+green_label=()
+green_case=()
+
 # A fifo that releases each blocked child a moment after it starts (its `.ready` marker), so the wrapper has a
 # window in which to write and the write is observable. The path is absolute: a child runs with its own cwd.
 release_fifo() {
@@ -1952,9 +1991,11 @@ apply_mutation() { # apply_mutation <file> <backup> <expressions separated by ;;
 
 one_mutation() { # one_mutation <record>
   local record="$1"
-  local label fifo file case_name desc exprs backup
+  local label fifo file case_name desc exprs backup started elapsed result red_reason
   IFS='@' read -r label fifo file case_name desc exprs <<< "$record"
   selected "$label" "$file" || return 0
+  ran_records=$((ran_records + 1))
+  started=$(now_ms)
 
   # The mutation is applied to the *engine* directory, which is this repository's `tools/loop` by default and
   # a throwaway copy when the harness's own self-test drives it (`--engine`). The case then runs against the
@@ -1974,31 +2015,94 @@ one_mutation() { # one_mutation <record>
   apply_mutation "$path" "$backup" "$exprs"
 
   if cmp -s "$path" "$backup"; then
-    printf 'MUTATION-DID-NOT-APPLY %s  %s (the pattern no longer matches — fix the mutation, not the case)\n' "$label" "$path"
+    elapsed=$(( $(now_ms) - started ))
+    printf 'MUTATION-DID-NOT-APPLY %s  %s (the pattern no longer matches — fix the mutation, not the case) [%s ms]\n' \
+      "$label" "$path" "$elapsed"
     not_noticed=$((not_noticed + 1))
     restore_file "$backup" "$path"; current_file=""; current_backup=""
     return 0
   fi
 
+  # The result line is written **after** the restore, so its figure is the red run and the restore together (a
+  # reader who adds the pass's two figures gets what the pass cost). The reason line stays immediately below the
+  # `RED` line it belongs to.
   if run_case "$case_name" "$fifo_path"; then
-    printf 'GREEN  %s  %s   <-- the case did not notice the mutation\n' "$label" "$case_name"
+    result=$(printf 'GREEN  %s  %s   <-- the case did not notice the mutation' "$label" "$case_name")
     not_noticed=$((not_noticed + 1))
   else
-    printf 'RED    %s  %s   (%s)\n' "$label" "$case_name" "$desc"
-    printf '       %s — %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(case_reason)"
+    result=$(printf 'RED    %s  %s   (%s)' "$label" "$case_name" "$desc")
+    red_reason="$(case_reason)"
     red=$((red + 1))
   fi
 
   restore_file "$backup" "$path"
   current_file=""; current_backup=""
-  if run_case "$case_name" "-"; then
-    printf 'restore %s %s green again\n' "$label" "$case_name"
-  else
-    printf 'RESTORE-FAILED %s  %s stayed red after the restore\n' "$label" "$case_name"
-    failed=$((failed + 1))
-  fi
+  elapsed=$(( $(now_ms) - started ))
+  red_ms=$((red_ms + elapsed))
+  printf '%s [%s ms]\n' "$result" "$elapsed"
+  [ -z "${red_reason:-}" ] || printf '       %s — %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$red_reason"
+  red_reason=""
+
+  # The green run is deferred: the restore above is byte-exact, and a case run against the restored tree answers for
+  # every record that names it in this pass.
+  green_label+=("$label")
+  green_case+=("$case_name")
+  green_queued=$((green_queued + 1))
   [ "$fifo_path" = "-" ] || rm -f "$fifo_path" "$fifo_path.ready"
   return 0
+}
+
+# The greens: one run of each distinct case the pass queued, in a pool of `--green-jobs` single-case invocations.
+# The tree is restored and byte-identical when this runs (the last record's restore is proven before it returns), so
+# a queued case that is red here is red on the tree the pass started from — which is what `RESTORE-FAILED` says, and
+# every record that queued that case is answered with one line of its own.
+flush_greens() {
+  [ "${#green_case[@]}" -gt 0 ] || return 0
+  local started i j slot case_name label status idx
+  local -a distinct=() which=() state=() log=() batch_pid=() batch_idx=()
+  local -A seen=()
+  started=$(now_ms)
+  for i in "${!green_case[@]}"; do
+    case_name="${green_case[$i]}"
+    if [ -z "${seen[$case_name]:-}" ]; then
+      seen[$case_name]="${#distinct[@]}"
+      distinct+=("$case_name")
+    fi
+    which[$i]="${seen[$case_name]}"
+  done
+  slot=0
+  while [ "$slot" -lt "${#distinct[@]}" ]; do
+    batch_pid=(); batch_idx=()
+    j=0
+    while [ "$j" -lt "$green_jobs" ] && [ "$slot" -lt "${#distinct[@]}" ]; do
+      case_name="${distinct[$slot]}"
+      log[$slot]="$scratch/green.$slot.out"
+      LOOP_ENGINE="$engine" LOOP_CONF="$engine/loop.conf" \
+        timeout "$case_timeout" bash "$root/tools/loop/tests/loop-selftest.sh" --case "$case_name" \
+        >"${log[$slot]}" 2>&1 &
+      batch_pid+=($!)
+      batch_idx+=("$slot")
+      j=$((j + 1)); slot=$((slot + 1))
+    done
+    for j in "${!batch_pid[@]}"; do
+      wait "${batch_pid[$j]}" 2>/dev/null
+      state[${batch_idx[$j]}]=$?
+    done
+  done
+  for i in "${!green_case[@]}"; do
+    label="${green_label[$i]}"; case_name="${green_case[$i]}"; idx="${which[$i]}"
+    if [ "${state[$idx]:-1}" = "0" ]; then
+      printf 'restore %s %s green again\n' "$label" "$case_name"
+    else
+      printf 'RESTORE-FAILED %s  %s stayed red after the restore\n' "$label" "$case_name"
+      case_log="${log[$idx]}"
+      printf '       %s — %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(case_reason)"
+      failed=$((failed + 1))
+    fi
+  done
+  green_ms=$((green_ms + $(now_ms) - started))
+  green_runs=$((green_runs + ${#distinct[@]}))
+  green_label=(); green_case=()
 }
 
 if [ -n "$probe" ]; then
@@ -2023,6 +2127,7 @@ if [ -n "$probe" ]; then
   # A probe is the harness's own guard, not a record of the set: a file set must not silently switch it off.
   files=" "
   one_mutation "$record"
+  flush_greens
   printf '\nprobe %s: red %s · not-noticed %s · failed %s\n' "$probe" "$red" "$not_noticed" "$failed"
   [ "$not_noticed" -eq 0 ] || exit 1
   exit 0
@@ -2031,8 +2136,15 @@ fi
 for record in "${MUTATIONS[@]}"; do
   one_mutation "$record"
 done
+flush_greens
 
 printf '\nred-when-mutated: %s · not-noticed: %s · restore-failures: %s\n' "$red" "$not_noticed" "$failed"
+# The figures the report reads: what a pass cost and where. `red` is every red run with its restore, `green` the
+# deferred pool, and the two together are under `total` (which also carries the startup, the selection and the
+# backups). A pass whose figures are not printed is a pass nobody can say the cost of.
+printf 'loop-mutations: %s record(s), %s green run(s) of %s queued — red %s s, green %s s, total %s s\n' \
+  "$ran_records" "$green_runs" "$green_queued" "$(figure_s "$red_ms")" "$(figure_s "$green_ms")" \
+  "$(figure_s $(( $(now_ms) - pass_started )))"
 [ "$failed" -eq 0 ] || exit 1
 [ "$not_noticed" -eq 0 ] || exit 1
 exit 0

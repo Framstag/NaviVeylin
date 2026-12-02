@@ -227,11 +227,45 @@ marker_reads=$(sed -n '/^core_ensure() {/,/^}$/p' "$root/tools/loop/tests/loop-s
 check "the compile's marker is read in one place, so the line record 48.2 mutates is one a case reaches" "1" \
   "$marker_reads"
 
+# 12. What the pass costs and where. A record's green run is **deferred** to the end of the pass and run once per
+# distinct case (issue #1146's measurement: the green runs are half of a pass and none of them ever sees a mutated
+# tree, because every restore is proven byte-exactly before the queue is handed on), every record still prints its own
+# `restore … green again`, and the pass ends in the figures it spent. Two records that name one case are the pair the
+# deduplication is proven with: `61.1` and `61.2` are two records of `measure#printsTheSuiteCountAndTheGateTiming`.
+out=$(timeout 600 bash "$harness" --only "61.1 61.2" --engine "$copy_dir" 2>&1)
+status=$?
+check "two records that name one case exit zero" "0" "$status"
+check "both records went red" "2" "$(printf '%s\n' "$out" | grep -c '^RED')"
+check "each restore line names its own record" "2" "$(printf '%s\n' "$out" | grep -c '^restore ')"
+check "the case is proven green once for both records" "1" \
+  "$(printf '%s\n' "$out" | sed -n 's/^loop-mutations: 2 record(s), \([0-9]*\) green run(s).*/\1/p' | head -1)"
+contains "and both records are counted as queued" "of 2 queued" "$out"
+if printf '%s\n' "$out" | grep -qE '^RED +61\.1 .*\[[0-9]+ ms\]$'; then
+  ok "a record states what it cost"
+else
+  bad "a record states what it cost — the red line: [$(printf '%s\n' "$out" | grep '^RED' | head -1)]"
+fi
+if printf '%s\n' "$out" | grep -qE '^loop-mutations: 2 record\(s\), 1 green run\(s\) of 2 queued — red [0-9]+\.[0-9] s, green [0-9]+\.[0-9] s, total [0-9]+\.[0-9] s$'; then
+  ok "the pass ends in the figures it spent"
+else
+  bad "the pass ends in the figures it spent — the figures line: [$(printf '%s\n' "$out" | grep '^loop-mutations: 2 record' | head -1)]"
+fi
+copy_is_pristine "and the copy is byte-identical after the deferred greens"
+
+# …and a pool that names no worker is refused before anything is selected, the way the suite refuses a `--jobs` of
+# zero: a pool of zero would run no green at all and report every restore as a failure.
+for bad_pool in 0 x; do
+  out=$(timeout 60 bash "$harness" --green-jobs "$bad_pool" --list 2>&1)
+  status=$?
+  check "--green-jobs $bad_pool is refused" "2" "$status"
+  contains "and --green-jobs $bad_pool says what it takes" "takes a positive integer" "$out"
+done
+
 if [ "$failures" -ne 0 ]; then
   printf 'loop-mutations-selftest: %s of %s cases failed — the mutation harness does not hold its own guards\n' \
     "$failures" "$cases"
   exit 1
 fi
-printf 'loop-mutations-selftest: all %s cases passed — the harness reports an unapplied mutation, an unnoticed one and a real red, it quotes the assertion a red case failed on and the case-log line it read it from, it restores what it touches, it backs up under the project, it refuses a backup that did not land and it bounds a run by the files a change touched\n' \
+printf 'loop-mutations-selftest: all %s cases passed — the harness reports an unapplied mutation, an unnoticed one and a real red, it quotes the assertion a red case failed on and the case-log line it read it from, it restores what it touches, it defers and deduplicates the green runs and states what a pass cost, it backs up under the project, it refuses a backup that did not land and it bounds a run by the files a change touched\n' \
   "$cases"
 exit 0

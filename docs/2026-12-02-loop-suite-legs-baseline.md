@@ -111,6 +111,31 @@ mutated tree, the greens now run once per case in a pool — 350 distinct cases 
 what a pass cost on its last line (`loop-mutations: N record(s), G green run(s) of Q queued — red … s, green … s,
 total … s`) and `[<ms> ms]` beside each result is that record's red run with its restore.
 
+## The next change this unlocks: the red half of the pass, in parallel
+
+The red runs are serial because a mutation is applied **in place** to the one engine tree, so two records cannot be
+in flight at once. That is a property of the harness (`one_mutation` mutates `$engine/$rel`), not of the suite:
+`loop-selftest.sh` takes no repository lock for one named `--case`, and the shape was measured on 2026-12-02 with the
+loop idle — four cheap cases (`check#…`, `look#…`, two `trim#…`) started simultaneously: 4/4 pass, 2 s wall; then three
+that do real work (`state#secondRunRefusesWithExit5` at 20 s, `worktree#refusesWhenMainAdvanced`,
+`worktree#oneBranchPerItemOffTheBase`): 3/3 pass, 26 s wall, which is the slowest case rather than the sum. No
+collision on the shared tree, on `.pi/tmp`, or on the engine's lock files.
+
+So the change is a harness shape, not a suite feature: **one engine copy per worker** (the layout `--engine` already
+requires and `loop-mutations-selftest.sh` already builds, with `tools/issues` and `tools/gate-attribute.sh` linked
+beside it), the record's mutation applied to the worker's copy, the case run with `LOOP_ENGINE` pointing at it, and the
+output buffered per worker and printed in record order so a pass reads the same however fast its workers are. Two
+properties follow, and both are worth stating in the change: the project's own engine tree is never mutated, so a
+killed pass has nothing to restore (today only the EXIT trap stands between a SIGKILL and a mutated `run.sh` in the
+tree), and the pool width is the one number that sets the cost — 486 records at ~18 s each, six workers, ≈ **40 min**
+instead of 2.4 h, with the greens already pooled.
+
+What such a change owes: a case that two records really overlap (a marker each worker writes, read by the pass), a case
+that a red is attributed to its own record when its neighbour finishes first, a case that the real engine is
+byte-identical after a pass whatever its width, and a mutation per invariant — the pool's guard, the attribution, and
+the copy. The measurement above is the evidence the design rests on; the suite shapes it must not break are
+`driver#theSuiteRunsItsCasesInAPool` and `driver#aPoolWiderThanTheHostIsRefused`.
+
 ## What this document is not
 
 It is not routed: `docs/` holds dated studies, and this one is read beside the split's own change, not as a rule. It

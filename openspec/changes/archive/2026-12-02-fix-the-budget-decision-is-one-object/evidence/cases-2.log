@@ -1,5 +1,0 @@
-2026-12-02T06:29:32Z
-PASS state#nextHonoursEveryStopCondition
-PASS state#theStreakIsTheRecordedCount
-PASS state#floorIsDerivedFromTheFinishedItemsWallTimes
-PASS state#floorWithNoHistoryIsTheConfiguredMinimum

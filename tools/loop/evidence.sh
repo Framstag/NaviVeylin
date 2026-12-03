@@ -221,6 +221,15 @@ blocking_finding_lines() { # blocking_finding_lines <report file> → one `BLOCK
   report_lines "$1" | grep -E '^[[:space:]>*_]*BLOCKING:' | sed -e 's/^[[:space:]>*_]*//' -e 's/[*_[:space:]]*$//' || true
 }
 
+# The findings a round names that an earlier round did not, which is what an **earned** round is bought with
+# (issue #1090): a round 2 whose `BLOCKING:` line is one round 1 already named grades the same finding again, and a
+# round that grades nothing new is the item's last. Printed one per line; nothing when the round repeats the past.
+round_findings_not_in() { # round_findings_not_in <this report> <the earlier round's findings, one per line>
+  local earlier="$2"
+  [ -n "$earlier" ] || { blocking_finding_lines "$1"; return 0; }
+  blocking_finding_lines "$1" | grep -vxF -f <(printf '%s\n' "$earlier") || true
+}
+
 # What a round that refused nothing leaves behind: its `NOTE:` findings, one per line as bullets, or the path of
 # the report when it graded none. This is what the item's closure comment and its state note carry, so a note is
 # recorded rather than spent on another round (#205).

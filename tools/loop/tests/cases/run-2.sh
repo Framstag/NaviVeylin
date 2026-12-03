@@ -7,6 +7,7 @@
 # (issue #1122), so a row here is a row of the suite and never a second declaration of it.
 loop_shell_cases() {
   printf '%s\n' 'run#aSlowChildIsNotMistakenForAVanishedWriter'
+  printf '%s\n' 'run#aNewFindingAtRoundTwoBuysRoundThree'
   printf '%s\n' 'run#reviewerEndedAtTheRunsDeadlineIsNotADecision'
   printf '%s\n' 'run#aReviewerEndedAtItsTurnBoundIsNotARefusal'
   printf '%s\n' 'run#aBoundEndedItemRecordsItsBound'
@@ -1110,4 +1111,59 @@ case_run_aHupEndedRunRecordsItsStopAndUnpicksItsItem() {
   exec 8>&-
   [ "$alive" -eq 0 ] || fail "the run HUP ended but the child it started (pid $child) is still running — the trap must end it"
   [ ! -d "$p/.pi/issue-loop/lock" ] || fail "the lock was left behind by the run HUP ended"
+}
+case_run_aNewFindingAtRoundTwoBuysRoundThree() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  # The round cap is the profile's, and nothing consulted the finding the refusing round wrote (issue #1090). An
+  # **earned** round is taken only when round 2 names a `BLOCKING:` line round 1 did not — the finding moved, so a
+  # worker can still act on it — and never when round 2 ended on its own turn bound, because a round the bound ended
+  # has no finding to grade and the round after it meets the same bound.
+  local d p out prompt3
+  d=$(scratch)
+
+  # Arm 1 — the finding moved: round 2 names `finding b`, which round 1 did not, so round 3 is taken.
+  p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_write "$d" "$STUB_WORKER_REPORT" 'BLOCKING: finding a
+LOOP-BLOCKING: 1
+VERDICT: FAIL' "case \"\$1\" in
+  reviewer-prompt-2.md)
+    printf 'BLOCKING: finding a\nBLOCKING: finding b\nLOOP-BLOCKING: 2\nVERDICT: FAIL\n' > \"\$PI_STUB_REPORT_REVIEWER\"
+    ;;
+  reviewer-prompt-3.md)
+    printf 'VERDICT: PASS\n' > \"\$PI_STUB_REPORT_REVIEWER\"
+    ;;
+esac"
+  out=$(run_loop "$p" --items 1 --minutes 90 --review on 2>&1) || fail "the run failed: $out"
+  prompt3="$p/.pi/issue-loop/items/21/reviewer-report-3.md"
+  [ -f "$prompt3" ] ||
+    fail "a round 2 that named a finding round 1 did not bought no third round; the run said: $(printf '%s' "$out" | tail -3)"
+
+  # Arm 2 — the same finding again: round 2 repeats `finding a`, so the item's last round is the second.
+  p=$(new_project)
+  stub_write "$d" "$STUB_WORKER_REPORT" 'BLOCKING: finding a
+LOOP-BLOCKING: 1
+VERDICT: FAIL' "case \"\$1\" in
+  reviewer-prompt-2.md)
+    printf 'BLOCKING: finding a\nLOOP-BLOCKING: 1\nVERDICT: FAIL\n' > \"\$PI_STUB_REPORT_REVIEWER\"
+    ;;
+esac"
+  out=$(run_loop "$p" --items 1 --minutes 90 --review on 2>&1) || fail "the second run failed: $out"
+  [ ! -f "$p/.pi/issue-loop/items/21/reviewer-report-3.md" ] ||
+    fail "a round 2 that repeated round 1's finding bought a third round"
+  assert_eq "blocked" "$(jq -r '.items[0].result' "$(state_file "$p")")" \
+    "an item whose second round grades nothing new ends blocked, at the cap the profile records"
+
+  # Arm 3 — round 2 ended on its own bound: a round the bound ended names no finding, so no round follows it.
+  p=$(new_project)
+  stub_write "$d" "$STUB_WORKER_REPORT" 'BLOCKING: finding a
+LOOP-BLOCKING: 1
+VERDICT: FAIL' "case \"\$1\" in
+  reviewer-prompt-2.md)
+    printf 'LOOP-TIMEOUT: the child reached the recorded turn bound of 81 turns\nLOOP-BLOCKING: 1\nVERDICT: FAIL\n' > \"\$PI_STUB_REPORT_REVIEWER\"
+    ;;
+esac"
+  out=$(run_loop "$p" --items 1 --minutes 90 --review on 2>&1) || fail "the third run failed: $out"
+  [ ! -f "$p/.pi/issue-loop/items/21/reviewer-report-3.md" ] ||
+    fail "a round 2 the turn bound ended bought a third round it could not have used"
 }

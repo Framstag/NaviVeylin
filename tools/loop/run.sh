@@ -2305,6 +2305,17 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
     # blocks, which is the line the prompt draws.
     round_cap="$max_review_rounds"
     corrective_round_used=0
+    # An **earned** round (issue #1090): the cap is the profile's, and nothing consulted the finding the refusing round
+    # wrote. Measured over 228 archived changes that carry review evidence: 94 passed at round 1, 52 only at round 2, 9
+    # used round 3 or later, and 73 ended with no passing round — at a recorded 13 Mtok a round, granting one to the ~4 %
+    # of items whose round 2 names a finding round 1 did not is cheap, and granting it to every item is not.
+    #
+    # What buys it: round 2's report carries a `BLOCKING:` line that round 1 did not already name — the finding moved, so
+    # a worker can still act on it. What does not: a round 2 that ended on its own turn bound, because a round the bound
+    # ended has no finding to grade and a round after it meets the same bound.
+    round1_findings=""
+    round_findings=""
+    earned_round_used=0
     # Why the last round took no round after it, where the budget is not the answer: a refusal that named no finding
     # ends the rounds itself (issue #1085), and the item's own text carries that reason instead of the budget's.
     refusal_named_nothing=""
@@ -2542,6 +2553,11 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
         refusal_named_nothing="the round $round refused the change and named no finding — no BLOCKING: line for the count it states — so the run takes no round after it: a person reads the report and decides"
         break
       fi
+      # The findings this round wrote, and round 1's kept for the comparison an earned round makes (issue #1090).
+      round_findings=$(blocking_finding_lines "$reviewer_report")
+      if [ "$round" -eq 1 ]; then
+        round1_findings="$round_findings"
+      fi
       if [ "$round" -ge "$round_cap" ]; then
         # A corrective refusal earns one more round, once: a reviewer that says "nothing here adds a claim" has
         # answered the question its FAIL otherwise leaves open (#186, #187). That round exists only to decide the
@@ -2553,6 +2569,13 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
           round_cap=$((round_cap + 1))
           diff_base=$(git -C "$worktree" rev-parse HEAD 2>/dev/null || printf '%s' "$base")
           correction_scope=$(review_correction_scope "$diff_base" "$reviewer_report")
+        elif [ "$earned_round_used" -eq 0 ] && [ "$round" -ge 2 ] && [ "$round" -eq "$max_review_rounds" ] &&
+          [ -z "$(report_field "$reviewer_report" LOOP-TIMEOUT)" ] &&
+          [ -n "$(round_findings_not_in "$reviewer_report" "$round1_findings")" ]; then
+          # The finding moved (issue #1090): round 2 named a `BLOCKING:` line round 1 did not, so one more round grades
+          # a rework a worker can still act on. A round the bound ended names nothing and buys none.
+          earned_round_used=1
+          round_cap=$((round_cap + 1))
         else
           break
         fi

@@ -716,6 +716,7 @@ loop_run_shell_case() {
     'driver#theCaseIndexIsItsOwnFile') fn=case_driver_theCaseIndexIsItsOwnFile ;;
     'driver#theGroupIsCutIntoChunksItCanBeReadIn') fn=case_driver_theGroupIsCutIntoChunksItCanBeReadIn ;;
     'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn') fn=case_run_theRunsOwnResidueIsQuarantinedAndTheStartGoesOn ;;
+    'run#aNewFindingAtRoundTwoBuysRoundThree') fn=case_run_aNewFindingAtRoundTwoBuysRoundThree ;;
     'driver#aPoolWiderThanTheHostIsRefused') fn=case_driver_aPoolWiderThanTheHostIsRefused ;;
     'driver#theDerivedPoolLeavesTheHostsLoadItsRoom') fn=case_driver_theDerivedPoolLeavesTheHostsLoadItsRoom ;;
     'core#theRoleBoundIsOneAnswer') fn=case_core_theRoleBoundIsOneAnswer ;;

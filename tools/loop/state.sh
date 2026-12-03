@@ -374,56 +374,25 @@ cmd_show() {
 
 cmd_next() {
   require_state
-  local reason
-  # The streak a run stops on counts **refusals**, never cuts and never a block the run's own bound caused
-  # (issues #785, #786, #790): a phase the run's own bound ended is one the next run resumes, so an item recorded
-  # `cut` is no more a stop than one that closed — and the mechanism is read beside the result too, because a state
-  # a tree wrote before `cut` carried a bound still says `blocked` with `stopReason: bound` for the same fact. What
-  # the streak is read for is that a refusal predicts the next item's failure — the same gate, the same provider,
-  # the same tree — so only a refusal may sit in it. Measured 2026-11-05: five of six runs stopped on this streak,
-  # 758 of 3211 budgeted minutes used across them, and six of that day's eight blocks were bound cuts (issue #786).
-  # The count is the recorded one (`LOOP_REFUSAL_STREAK_STOP`, issue #804) and not the pair this line used to
-  # hardcode, and the reason names the count it read — a stop of four must not be read as one of two.
-  reason=$(jq -r --argjson streak "$STREAK_STOP" '
-    (.run) as $r
-    | (.items | length) as $done
-    | if $done >= $r.items then "item cap reached (\($done)/\($r.items))"
-      elif now >= $r.deadlineEpoch then "deadline passed at \($r.deadlineAt)"
-      elif (.queue | length) == 0 then "queue empty"
-      elif ([.items[-$streak:][] | select(.result == "blocked" and (.stopReason // "") != "bound")] | length) == $streak
-        then "\($streak) consecutive refusals ended blocked"
-      else "" end
-  ' "$STATE_FILE")
-  if [ -z "$reason" ]; then
-    # The last stop condition is a clock, not a count: do not start an item the remaining budget
-    # cannot pay for. What an item costs is not a constant — the run measures it, one `done --wall` at a
-    # time — so the floor follows the **cheapest** item this run has finished: its wall time times the
-    # spread the measurements show (1.5), rounded up to the whole minute. The cheapest outcome is the one
-    # the run has proof it can pay, and it is what admits a tail of 10-15 min skips after a history that
-    # also holds a 60-minute change; a median would let that one expensive item refuse the tail (issue
-    # #674). `LOOP_ITEM_FLOOR_MINUTES` is the whole floor only for a run with no measurement — the
-    # constant is no longer a lower bound of a derived floor — and the refusal names the cheapest wall
-    # time, the count and that configured minimum (issue #206, design D5, #674).
-    local minutes_left floor measured cheapest n items_word
-    minutes_left=$(jq -r '((.run.deadlineEpoch - now) / 60 | floor)' "$STATE_FILE")
-    measured=$(jq -r --argjson min "$FLOOR_MINUTES" '
-      [.items[] | .metrics.wallSeconds | select(type == "number" and . > 0)] as $w
-      | ($w | length) as $n
-      | ($w | min) as $cheapest
-      | (if $cheapest == null then null else ($cheapest / 60) end) as $minutes
-      | (if $minutes == null then [$min, 0, 0]
-         else [($minutes * 1.5 | ceil), $n, ($minutes | round)] end)
-      | @tsv' "$STATE_FILE")
-    IFS=$'\t' read -r floor n cheapest <<< "$measured"
-    if [ "$minutes_left" -lt "$floor" ]; then
-      items_word="finished items"; [ "$n" -eq 1 ] && items_word="finished item"
-      if [ "$n" -eq 0 ]; then
-        reason="only ${minutes_left} min left, below the ${floor} min floor for the next item (no finished item records a wall time, configured minimum ${FLOOR_MINUTES})"
-      else
-        reason="only ${minutes_left} min left, below the ${floor} min floor for the next item (cheapest ${cheapest} min over ${n} ${items_word}, configured minimum ${FLOOR_MINUTES})"
-      fi
-    fi
-  fi
+  local decision reason
+  # The five conditions are the core's answer, not this file's arithmetic (issues #908, #1120). They used to live in
+  # one `jq` filter for four of them and in a second filter plus shell arithmetic for the fifth, which meant a run's
+  # stop rule had two homes: the sentences here and the figures there. `loop_core budget` answers all five in one JVM
+  # start (design D2), in this file's own order and this file's own words, so the protocol has one home.
+  #
+  # The streak counts **refusals**, never cuts and never a block the run's own bound caused (issues #785, #786, #790):
+  # a phase the run's bound ended is one the next run resumes, so an item recorded `cut` is no more a stop than one
+  # that closed — and the mechanism is read beside the result too, because a state a tree wrote before `cut` carried a
+  # bound still says `blocked` with `stopReason: bound` for the same fact. Measured 2026-11-05: five of six runs
+  # stopped on this streak, 758 of 3211 budgeted minutes used across them, and six of that day's eight blocks were
+  # bound cuts (issue #786). The count is the recorded one (`LOOP_REFUSAL_STREAK_STOP`, issue #804).
+  #
+  # The floor follows the **cheapest** item the run has finished, times the spread the measurements show (1.5),
+  # rounded up to the whole minute: that is what admits a tail of 10-15 min skips after a history that also holds a
+  # 60-minute change, where a median would let that one expensive item refuse the tail (issues #206, #674, design D5).
+  decision=$(loop_core budget --state "$STATE_FILE" --streak "$STREAK_STOP" --floor-minutes "$FLOOR_MINUTES") \
+    || loop_die "next: the core could not answer the budget decision"
+  reason=$(printf '%s' "$decision" | jq -r '.reason // ""')
   if [ -z "$reason" ]; then
     # The last condition is outside the run: the provider's own balance, read through the project's
     # `LOOP_QUOTA_CMD` (empty for a project with no such reading — the check does not exist and nothing changes).
@@ -462,7 +431,7 @@ cmd_next() {
     printf '%s\n' "$reason"
     exit "$LOOP_STOP"
   fi
-  jq -r '.queue[0].issue' "$STATE_FILE"
+  printf '%s\n' "$decision" | jq -r '.item'
 }
 
 cmd_queue() {

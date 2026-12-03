@@ -718,6 +718,7 @@ loop_run_shell_case() {
     'driver#aPoolWiderThanTheHostIsRefused') fn=case_driver_aPoolWiderThanTheHostIsRefused ;;
     'driver#theDerivedPoolLeavesTheHostsLoadItsRoom') fn=case_driver_theDerivedPoolLeavesTheHostsLoadItsRoom ;;
     'core#theRoleBoundIsOneAnswer') fn=case_core_theRoleBoundIsOneAnswer ;;
+    'core#theBudgetDecisionIsOneObject') fn=case_core_theBudgetDecisionIsOneObject ;;
     'driver#everyScriptASelfTestRunsIsExecutable') fn=case_driver_everyScriptASelfTestRunsIsExecutable ;;
     'driver#aRootUnderTheRecordedFloorIsRefused') fn=case_driver_aRootUnderTheRecordedFloorIsRefused ;;
     'driver#aCaseThatCouldNotWriteIsTheHostsFailure') fn=case_driver_aCaseThatCouldNotWriteIsTheHostsFailure ;;

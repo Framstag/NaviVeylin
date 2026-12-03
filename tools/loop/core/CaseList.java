@@ -39,6 +39,7 @@ final class CaseList {
             "core#theCoresCasesDeclareTheCore",
             "core#theCoreListsItsOwnCases",
             "core#theRoleBoundIsOneAnswer",
+            "core#theBudgetDecisionIsOneObject",
             "core#theAgentCommandChainIsOneAnswer",
             "core#oneSummaryCarriesBothSources",
             "core#aCoreCaseDeclaresItsFiles");

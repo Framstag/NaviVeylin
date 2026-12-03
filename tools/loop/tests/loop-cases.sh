@@ -3604,3 +3604,62 @@ case_core_theRoleBoundIsOneAnswer() {
   assert_eq "2" "$status" "a call without a prefix is a usage refusal: $out"
   return 0
 }
+case_core_theBudgetDecisionIsOneObject() {
+  # files: tools/loop/core/ tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # The five conditions a run stops on and the one it continues on, answered once (issues #908, #1120). `--now` fixes
+  # the clock so a deadline and a floor are the case's own figures, not the host's.
+  core_ensure
+  local d out
+  d=$(scratch)
+
+  # 1. The cap.
+  printf '%s' '{"run":{"items":1,"deadlineEpoch":2000000000,"deadlineAt":"2026-12-03T07:00:00+01:00"},"items":[{"issue":1,"result":"done"}],"queue":[{"issue":61}]}' > "$d/s.json"
+  out=$(loop_core budget --state "$d/s.json" --now 1000 --streak 2 --floor-minutes 10) || fail "the core refused the budget: $out"
+  assert_eq "stop" "$(printf '%s' "$out" | jq -r .decision)" "an item the cap forbids is a stop"
+  assert_eq "item cap reached (1/1)" "$(printf '%s' "$out" | jq -r .reason)" "and the sentence names the count it read"
+
+  # 2. The deadline, which names the instant it was measured against and resumes there.
+  printf '%s' '{"run":{"items":3,"deadlineEpoch":1000,"deadlineAt":"2026-12-03T07:00:00+01:00"},"items":[],"queue":[{"issue":61}]}' > "$d/s.json"
+  out=$(loop_core budget --state "$d/s.json" --now 2000 --streak 2 --floor-minutes 10)
+  assert_eq "deadline passed at 2026-12-03T07:00:00+01:00" "$(printf '%s' "$out" | jq -r .reason)" "a passed deadline is a stop"
+  assert_eq "2026-12-03T07:00:00+01:00" "$(printf '%s' "$out" | jq -r .resumeAt)" \
+    "and the answer says when the run may start again, so a caller prints one object rather than re-deriving it"
+
+  # 3. An empty queue.
+  printf '%s' '{"run":{"items":3,"deadlineEpoch":2000000000,"deadlineAt":"D"},"items":[],"queue":[]}' > "$d/s.json"
+  out=$(loop_core budget --state "$d/s.json" --now 1000 --streak 2 --floor-minutes 10)
+  assert_eq "queue empty" "$(printf '%s' "$out" | jq -r .reason)" "nothing left to start is a stop"
+
+  # 4. The streak: two refusals stop a run whose streak is two.
+  printf '%s' '{"run":{"items":9,"deadlineEpoch":2000000000,"deadlineAt":"D"},"items":[{"issue":1,"result":"blocked"},{"issue":2,"result":"blocked"}],"queue":[{"issue":61}]}' > "$d/s.json"
+  out=$(loop_core budget --state "$d/s.json" --now 1000 --streak 2 --floor-minutes 10)
+  assert_eq "2 consecutive refusals ended blocked" "$(printf '%s' "$out" | jq -r .reason)" "two refusals in a row are a stop"
+
+  # ...and a bound cut is not one of them: a phase the run's own bound ended is what the next run resumes (issues
+  # #785, #786, #790), so the same two items continue when one of them is a cut and the other names a bound.
+  printf '%s' '{"run":{"items":9,"deadlineEpoch":2000000000,"deadlineAt":"D"},"items":[{"issue":1,"result":"blocked","stopReason":"bound"},{"issue":2,"result":"cut","stopReason":"bound"}],"queue":[{"issue":61}]}' > "$d/s.json"
+  out=$(loop_core budget --state "$d/s.json" --now 1000 --streak 2 --floor-minutes 10)
+  assert_eq "continue" "$(printf '%s' "$out" | jq -r .decision)" "a run the bounds cut is no streak"
+  assert_eq "61" "$(printf '%s' "$out" | jq -r .item)" "and the item to start is the queue's head"
+
+  # 5. The floor: the cheapest finished item is 20 minutes, so the floor is 30, and 19 minutes left is a stop.
+  printf '%s' '{"run":{"items":9,"deadlineEpoch":2140,"deadlineAt":"D"},"items":[{"issue":1,"result":"done","metrics":{"wallSeconds":2700}},{"issue":2,"result":"done","metrics":{"wallSeconds":1200}}],"queue":[{"issue":61}]}' > "$d/s.json"
+  out=$(loop_core budget --state "$d/s.json" --now 1000 --streak 2 --floor-minutes 10)
+  assert_eq "only 19 min left, below the 30 min floor for the next item (cheapest 20 min over 2 finished items, configured minimum 10)" \
+    "$(printf '%s' "$out" | jq -r .reason)" "the floor follows the cheapest item the run has paid for, times the spread"
+
+  # ...and with no measurement it is the configured minimum.
+  printf '%s' '{"run":{"items":9,"deadlineEpoch":1240,"deadlineAt":"D"},"items":[],"queue":[{"issue":61}]}' > "$d/s.json"
+  out=$(loop_core budget --state "$d/s.json" --now 1000 --streak 2 --floor-minutes 10)
+  assert_eq "only 4 min left, below the 10 min floor for the next item (no finished item records a wall time, configured minimum 10)" \
+    "$(printf '%s' "$out" | jq -r .reason)" "a run with no measurement is measured against the configured minimum"
+
+  # The caller asks once: `next` prints the object's reason on a stop and the object's item on a continue, so the two
+  # readers cannot disagree about which condition fired.
+  local p
+  p=$(new_project)
+  init_state "$p" 1 90
+  printf '[]' | run_state "$p" queue >/dev/null
+  out=$(run_state "$p" next 2>&1) || true
+  assert_contains "$out" "queue empty" "next prints the object's own sentence"
+}

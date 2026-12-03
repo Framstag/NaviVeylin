@@ -67,6 +67,10 @@ public final class LoopCore {
                 // The chain a child's command is read from, in the order it is read, and the key that fired
                 // (issue #1133): one call, because a phase pays one JVM start and not one per candidate (design D2).
                 return AgentCommand.run(rest);
+            case "budget":
+                // Whether the run may start another item and the sentence it says when it may not (issues #908,
+                // #1120): the five conditions `cmd_next` kept in a filter and in shell arithmetic, in one call.
+                return Budget.run(rest);
             case "--help":
             case "help":
                 System.err.print(usage());
@@ -89,6 +93,8 @@ public final class LoopCore {
                 "                                                 the bound a role's child is read under: {key, value, fired}",
                 "  agent-command --profile <file> --role <r> [--class <c>] --prefix <KEY> [--key|--candidates]",
                 "                                                 the chain a child's command is read from: {candidates, key, fired}",
+                "  budget --state <file> [--streak <n>] [--floor-minutes <n>] [--now <epoch>] [--reason|--item]",
+                "                                                 may the run start another item: {decision, reason, item, resumeAt}",
                 "  --cases                                        list the cases the core owns, one per line",
                 "",
                 "exit: 0 ok, 2 usage, 3 unknown verb, 5 refused (malformed input or an undeclared field)",

@@ -1617,6 +1617,16 @@ refusal to that record rather than building one with `state.sh done`. The mutati
 `tools/loop/tests/loop-mutations.sh` 883.2, 883.4 (the guard that hands the refusal to `state.sh done`) and 58.2,
 whose case is that `run#` one and whose line is the `block unmergeable` that names the mechanism. A hand analysis
 reads the same field and must not re-parse a note or a transcript for a figure the record already holds.
+
+The adoption a closure records is the same kind of fact, and it takes three records rather than one because three
+sites write it: the key a new record is built with (`tools/loop/state.sh:1105`), the join arm a second account
+travels through (`tools/loop/state.sh:1135`) and the flag the one writer both adoption paths go through passes
+(`tools/loop/leftovers.sh:66`). The case is `state#anAdoptedClosureIsRecordedAsOne`, which reads all three, and the
+mutations are `tools/loop/tests/loop-mutations.sh` 1064.1, 1064.2 and 1064.3 in the order the sites answer it — each
+must move that case red for its own reason: the fact absent, the join dropping it, the writer passing no flag.
+Measured 2026-11-25 (issue #1068): the set carried no entry naming the case over 2 160 lines, so each of the three
+sites was revertible with its case green, and the red the case had when it was added — `unknown argument --adopted`,
+2026-11-24T19:06:27Z — decides nothing about a later drop of the field.
 The merge lands in the project's **own** tree, and what a merge there moves is the branch that tree holds — so
 the landing step reads the checkout instead of assuming it, and refuses a tree switched off the base branch
 while the run is open, naming both branches (the start's own guard covers only the tree a run is *opened* on,

@@ -1728,6 +1728,15 @@ MUTATIONS=(
   # round the run's own bound ended is recorded `cut` and the item stays open although its gate passed and its branch
   # is ready to land — the shape three items of one afternoon were landed and closed by hand from (#1137, #1131, #1129).
   '1140.1@-@tools/loop/run.sh@run#aGreenCutIsTheItemsDelivery@the arm that adopts a review round the run%ss own bound ended on a green gate, so a finished item is recorded cut and sits on a commit nobody closes (issue #1140)@s|^        if \[ "\$(gate_tally_state "\$gate_field")" = green \] && \[ "\${green_cut_blocking:-0}" -eq 0 \]; then$|        if false; then|'
+
+  # 1064.x — the adoption fact #1064 wrote, given its falsification (issue #1068). The requirement is three sites and
+  # its case reads all three, so one record would leave two of them revertible: the key a new record is built with,
+  # the join arm a second account travels through, and the flag the one writer both adoption paths go through passes.
+  # The ids are that requirement's number rather than this item's because the records falsify issue #1064's hunks and
+  # add no rule of their own; `state#anAdoptedClosureIsRecordedAsOne` is the case each of them must move.
+  '1064.1@-@tools/loop/state.sh@state#anAdoptedClosureIsRecordedAsOne@the key a new record is built with, so an adopted closure reaches the record as no fact at all and the case reads it as one the run worked (issue #1068)@s|^                  adopted:(if \$adopted == "" then null else true end),$|                  adopted:null,|'
+  '1064.2@-@tools/loop/state.sh@state#anAdoptedClosureIsRecordedAsOne@the join arm a second account travels through, so the adoption a record holds is lost the moment the item is recorded again (issue #1068)@s#^          | \.adopted = (if \$adopted == "" then \.adopted else true end)$#          | .adopted = .adopted#'
+  '1064.3@-@tools/loop/leftovers.sh@state#anAdoptedClosureIsRecordedAsOne@the flag the one writer both adoption paths go through passes, so a landed branch is recorded as a closure the run worked (issue #1068)@s|--merged-sha "\$base" --adopted yes|--merged-sha "\$base"|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

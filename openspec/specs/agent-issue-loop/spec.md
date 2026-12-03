@@ -7512,11 +7512,15 @@ SHALL NOT derive the floor a second time.
   queue, one carrying the recorded number of refusals in a row, one whose measured floor is above the time left, and
   one with no measurement at all
 - **THEN** each stop answers `{"decision":"stop","reason":<the condition and its numbers>,"item":null,"resumeAt":…}`,
-  the run's own `next` prints exactly that reason and returns the stop status, and a state under no condition answers
-  `{"decision":"continue","item":<issue>,"reason":null}` without deriving anything the core did not answer
-- **Case**: none — the verb this scenario names is not in the tree: `tools/loop/core/Budget.java` is absent
-  (`tools/loop/core/` holds `AgentCommand`, `Bounds`, `CaseList`, `Json`, `LoopCore` and `State`) and no harness lists a
-  case by this name, so nothing measures this requirement until that verb lands
+  and a state under no condition answers `{"decision":"continue","item":<issue>,"reason":""}`
+- **Case**: `core#theBudgetDecisionIsOneObject`
+
+#### Scenario: The script that asks prints the object's own answer
+
+- **WHEN** `tools/loop/state.sh next` asks the core
+- **THEN** it prints the object's `reason` and returns `LOOP_STOP` on a stop and prints the object's `item` on a
+  continue, deriving neither the sentence nor the floor itself
+- **Case**: `core#theBudgetDecisionIsOneObject`
 
 ### Requirement: A suite refuses a scratch root that cannot hold its fixtures
 
@@ -7582,6 +7586,7 @@ carries no `adopted` key SHALL report `of which adopted 0` and keep reading `don
   outcome column is removed and the case is run
 - **THEN** the case fails naming the reader that lost its split
 - **Case**: `report#anAdoptedClosureSaysSo`
+
 ### Requirement: The per-item table names the model that spent the item
 
 The report's per-item row SHALL name the model its worker ran in, read from the state's `metrics.roleModels`, and

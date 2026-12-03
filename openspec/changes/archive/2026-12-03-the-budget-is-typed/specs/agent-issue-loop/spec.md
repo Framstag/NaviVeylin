@@ -1,4 +1,4 @@
-## ADDED Requirements
+## MODIFIED Requirements
 
 ### Requirement: A decision the run takes between items is one object
 
@@ -16,6 +16,12 @@ SHALL NOT derive the floor a second time.
   queue, one carrying the recorded number of refusals in a row, one whose measured floor is above the time left, and
   one with no measurement at all
 - **THEN** each stop answers `{"decision":"stop","reason":<the condition and its numbers>,"item":null,"resumeAt":…}`,
-  the run's own `next` prints exactly that reason and returns the stop status, and a state under no condition answers
-  `{"decision":"continue","item":<issue>,"reason":null}` without deriving anything the core did not answer
+  and a state under no condition answers `{"decision":"continue","item":<issue>,"reason":""}`
+- **Case**: `core#theBudgetDecisionIsOneObject`
+
+#### Scenario: The script that asks prints the object's own answer
+
+- **WHEN** `tools/loop/state.sh next` asks the core
+- **THEN** it prints the object's `reason` and returns `LOOP_STOP` on a stop and prints the object's `item` on a
+  continue, deriving neither the sentence nor the floor itself
 - **Case**: `core#theBudgetDecisionIsOneObject`

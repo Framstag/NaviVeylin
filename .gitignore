@@ -86,7 +86,6 @@ openspec/changes/*/
 # plan with it and the item returns to `change-unreadable` — measured, for #972 and #1120. Every other live change stays
 # ignored: a run works it and archives it itself.
 !openspec/changes/the-item-table-names-the-session-model/
-!openspec/changes/the-bounds-spend-and-budget-are-typed/
 
 # OpenSpec: the CLI-generated agent skills (`.agents/skills/`) are install artifacts,
 # rewritten by `openspec update` — packaging output, not project source.

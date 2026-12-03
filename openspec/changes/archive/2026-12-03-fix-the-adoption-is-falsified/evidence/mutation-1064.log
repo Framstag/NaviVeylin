@@ -1,0 +1,14 @@
+loop-mutations: selected 3 of 492 records (labels: 1064.1 1064.2 1064.3)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.gTytvb
+RED    1064.1  state#anAdoptedClosureIsRecordedAsOne   (the key a new record is built with, so an adopted closure reaches the record as no fact at all and the case reads it as one the run worked (issue #1068)) [1354 ms]
+       2026-12-03T05:02:29Z — case log line 1: an adopted closure records the fact beside the merge it took (issue #1064): expected 'true', got 'null'
+RED    1064.2  state#anAdoptedClosureIsRecordedAsOne   (the join arm a second account travels through, so the adoption a record holds is lost the moment the item is recorded again (issue #1068)) [1785 ms]
+       2026-12-03T05:02:30Z — case log line 1: an account that carries the adoption writes it on a record that did not have it: expected 'true', got 'null'
+RED    1064.3  state#anAdoptedClosureIsRecordedAsOne   (the flag the one writer both adoption paths go through passes, so a landed branch is recorded as a closure the run worked (issue #1068)) [2273 ms]
+       2026-12-03T05:02:33Z — case log line 1: the one writer both adoption paths go through records the fact, and records it once: expected '1', got '0'
+restore 1064.1 state#anAdoptedClosureIsRecordedAsOne green again
+restore 1064.2 state#anAdoptedClosureIsRecordedAsOne green again
+restore 1064.3 state#anAdoptedClosureIsRecordedAsOne green again
+
+red-when-mutated: 3 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 3 record(s), 1 green run(s) of 3 queued — red 5.4 s, green 2.2 s, total 7.8 s

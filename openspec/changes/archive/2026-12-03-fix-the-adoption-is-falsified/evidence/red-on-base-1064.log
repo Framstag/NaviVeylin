@@ -1,0 +1,9 @@
+# red on the base commit 625f2c1d — the case the delta adds, run before the fix
+# bash tools/loop/tests/loop-selftest.sh --case state#anAdoptedClosureIsRecordedAsOne — 2026-11-24T19:06:27Z
+state#anAdoptedClosureIsRecordedAsOne| loop: done: unknown argument --adopted
+state#anAdoptedClosureIsRecordedAsOne|   an adopted closure recording the fact was refused
+--- state#anAdoptedClosureIsRecordedAsOne[0] (exit 1)
+loop: done: unknown argument --adopted
+  an adopted closure recording the fact was refused
+FAIL state#anAdoptedClosureIsRecordedAsOne
+loop-selftest: 1 of 1 cases failed

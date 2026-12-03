@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 49899e3d81144a6a9831fa2373cde1cff187202a" tests="96" failures="0" errors="0" time="109" run="3096607">
+  <system-out>loop-selftest: policy 1 cases 0.93 s loop-selftest: census 1 cases 8.94 s loop-selftest: all 96 cases passed (JDK 21, offline, no token, no sandbox) — 106.08 s, selection: --from-git 49899e3d81144a6a9831fa2373cde1cff187202a</system-out>
+</testsuite>

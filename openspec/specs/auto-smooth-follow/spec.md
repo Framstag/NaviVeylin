@@ -254,11 +254,11 @@ In AA follow mode the follow path SHALL compute one **displayed viewport** per t
 - **WHEN** a follow tick blits the overrun frame at a clamped offset and the marker is drawn on the same tick
 - **THEN** the marker's draw offset SHALL be the derived displayed viewport's offset, read once
 - **AND** the blit, the marker and the frame's commit SHALL NOT each recompute a shift from the resolved fraction
-- **Case**: `auto#theCarOverlayOffsetIsTheFramesShift`
+- **Case**: `auto: AutoMapRendererDisplayedViewportTest.theCarOverlayOffsetIsTheFramesShift`
 
 #### Scenario: A site handed the raw preset reddens the case
 
 - **WHEN** a call site is handed the raw preset instead of the resolved fraction
 - **THEN** the case SHALL fail, because the derived offset is read in one place and the site no longer reads it
 - **AND** the failure SHALL name the site, not the value
-- **Case**: `auto#theCarOverlayOffsetIsTheFramesShift`
+- **Case**: `auto: AutoMapRendererDisplayedViewportTest.theCarOverlayOffsetIsTheFramesShift`

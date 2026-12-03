@@ -5298,7 +5298,12 @@ fall back to the note, and it SHALL say on the line that what it printed is re-d
 - **THEN** the item's record carries `result: blocked` with `stopReason: unmergeable`, `mergeRefused.branch` is the
   branch the run asked the merge for, and `mergeRefused.paths` holds every path the refusal printed after
   `onto the base:` — not the first of them — with no `merged` record beside it, the item closed nowhere and escalated
-- **Case**: `run#doesNotCloseOnAMergeTheBaseCannotTake`
+- **Case**: none — the case this scenario named is not in the suite: `bash tools/loop/tests/loop-selftest.sh --list`
+  prints no `run#doesNotCloseOnAMergeTheBaseCannotTake`, and `0e3259a3` (#1124) removed
+  `case_run_doesNotCloseOnAMergeTheBaseCannotTake` from `tools/loop/tests/cases/run.sh` along with the live-tree
+  refusal it drove; the refusal's shape is measured by `worktree#theRefusalNamesThePathsTheRecordCarries` and the
+  record's reading by `report#theRefusedLandingIsReadFromTheRecord`, while the arm that blocks the item here carries
+  no case
 
 ### Requirement: The checks a child runs by hand are bounded while it runs
 
@@ -7509,7 +7514,9 @@ SHALL NOT derive the floor a second time.
 - **THEN** each stop answers `{"decision":"stop","reason":<the condition and its numbers>,"item":null,"resumeAt":…}`,
   the run's own `next` prints exactly that reason and returns the stop status, and a state under no condition answers
   `{"decision":"continue","item":<issue>,"reason":null}` without deriving anything the core did not answer
-- **Case**: `core#theBudgetDecisionIsOneObject`
+- **Case**: none — the verb this scenario names is not in the tree: `tools/loop/core/Budget.java` is absent
+  (`tools/loop/core/` holds `AgentCommand`, `Bounds`, `CaseList`, `Json`, `LoopCore` and `State`) and no harness lists a
+  case by this name, so nothing measures this requirement until that verb lands
 
 ### Requirement: A suite refuses a scratch root that cannot hold its fixtures
 

@@ -1612,10 +1612,10 @@ branch and a path list the run never recorded: a state written before the field 
 and its line then says the branch and the paths are re-derived rather than read (the note holds those newlines as `\n`,
 so the fallback converts them before it takes the lines). The cases are
 `report#theRefusedLandingIsReadFromTheRecord` and `report#anUnmergeableItemNamesItsLanding` — the record's reading
-ends — and `run#doesNotCloseOnAMergeTheBaseCannotTake`, which drives the run's own merge attempt through a real
-refusal to that record rather than building one with `state.sh done`. The mutations are
-`tools/loop/tests/loop-mutations.sh` 883.2, 883.4 (the guard that hands the refusal to `state.sh done`) and 58.2,
-whose case is that `run#` one and whose line is the `block unmergeable` that names the mechanism. A hand analysis
+ends — and `worktree#theRefusalNamesThePathsTheRecordCarries`, which drives the landing step's own merge attempt
+through a real refusal and prints each path the record carries on a line of its own. The mutation is
+`tools/loop/tests/loop-mutations.sh` 883.2, the guard that reads the refusal out of the record rather than the note it
+quoted. A hand analysis
 reads the same field and must not re-parse a note or a transcript for a figure the record already holds.
 
 The adoption a closure records is the same kind of fact, and it takes three records rather than one because three

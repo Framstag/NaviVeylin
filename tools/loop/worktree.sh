@@ -788,8 +788,8 @@ landing_reads_the_difference() { # <the live dirt> → prints the record, or exi
     # `outside_write_clause`): a damaged tree carries thousands of `git status` lines and a note is a sentence a
     # person reads on the tracker. The reading the run handed in follows it, so a reader has both what changed and
     # what the run made of it. **The refusing arm below keeps one path per line**: `run.sh` reads the paths it records
-    # from that message, and a joined clause would record one path where two were read (measured: the gate red on
-    # `run#doesNotCloseOnAMergeTheBaseCannotTake`, `expected '2', got '1'`).
+    # from that message, and a joined clause would record one path where two were read (measured: the gate red on a
+    # joined clause, `expected '2', got '1'`; `worktree#theRefusalNamesThePathsTheRecordCarries` asserts the shape).
     clause=$(printf '%s\n' "$paths" | cut -c1-120 |
       awk -v cap=10 'NF { n++; if (n <= cap) printf "%s%s", (n > 1 ? "; " : ""), $0 }
                      END { if (n > cap) printf "%s and %d more", (cap > 0 ? "; " : ""), n - cap }')

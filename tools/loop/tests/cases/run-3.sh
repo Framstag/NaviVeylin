@@ -180,6 +180,7 @@ case_run_treeOfACapEndedReworkOfARefusingRoundIsNotCommitted() {
   # half-applied file and then outlasts the 2 s cap, which is the tree the run must not commit.
   stub_write "$d" "$STUB_WORKER_REPORT" 'BLOCKING: the demo scenario names no case
 LOOP-BLOCKING: 1
+NOTE: the grading prose a rework cannot act on
 VERDICT: FAIL' "case \"\$1\" in
   worker-prompt-round2.md)
     printf \"half-applied\\n\" > half-applied.txt
@@ -193,6 +194,17 @@ esac"
   assert_eq "0" "$status" "a rework worker the run itself ended is not a failed run"
   report="$p/.pi/issue-loop/items/21/worker-report-round2.md"
   [ -f "$report" ] || fail "the rework round kept no transcript of the child that was ended"
+  # What the rework worker was handed is the findings and the path of the report they came from, not the report itself
+  # (issue #1088): the whole report used to be appended — 42 409 B of it on item #1080 — and the bound was checked
+  # before the append, so the one file the run hands a child was the one file no bound measured.
+  prompt="$p/.pi/issue-loop/items/21/worker-prompt-round2.md"
+  [ -f "$prompt" ] || fail "the rework prompt was not kept"
+  assert_contains "$(cat "$prompt")" 'BLOCKING: the demo scenario names no case' \
+    "the rework prompt carries the finding the round refused with"
+  assert_contains "$(cat "$prompt")" "$p/.pi/issue-loop/items/21/reviewer-report-1.md" \
+    "and the path of the report its findings were read from, for a worker that needs the prose"
+  assert_not_contains "$(cat "$prompt")" 'NOTE: the grading prose a rework cannot act on' \
+    "and not the grading prose, which no rework pass can act on"
   assert_contains "$(cat "$report")" "LOOP-TIMEOUT: the child exceeded 2 s" \
     "the round's report carries the line that says the run ended the child"
   # The branch is the assertion: `end-item` would have committed the tree the ended rework worker left, on top of

@@ -214,6 +214,13 @@ blocking_findings() { # blocking_findings <report file> → how many `BLOCKING:`
   report_lines "$1" | grep -cE '^[[:space:]>*_]*BLOCKING:' || true
 }
 
+# The findings themselves, which is what a rework pass can act on (issue #1088): the whole report used to be appended to
+# the rework prompt — 42 409 B of it on item #1080 — and what a worker changes is the `BLOCKING:` lines, each naming the
+# path or the line its refusal is about. Same reader as the count above, so a count and a list can never disagree.
+blocking_finding_lines() { # blocking_finding_lines <report file> → one `BLOCKING:` line per finding, markdown taken off
+  report_lines "$1" | grep -E '^[[:space:]>*_]*BLOCKING:' | sed -e 's/^[[:space:]>*_]*//' -e 's/[*_[:space:]]*$//' || true
+}
+
 # What a round that refused nothing leaves behind: its `NOTE:` findings, one per line as bullets, or the path of
 # the report when it graded none. This is what the item's closure comment and its state note carry, so a note is
 # recorded rather than spent on another round (#205).

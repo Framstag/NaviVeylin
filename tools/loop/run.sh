@@ -2560,7 +2560,14 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       # FAIL: the same change goes back to a new worker process with the reviewer's findings. Its session runs the
       # gate itself (`gate_step_text off`): the round that refused it came *after* a gate, so there is nothing left to
       # read before one, and the round its repair buys is the next review round.
-      findings=$(cat "$reviewer_report")
+      #
+      # What is handed over is the findings and the path of the report they were read from, not the report itself
+      # (issue #1088): on item #1080 the whole report made `worker-prompt-round2.md` 42 409 B — over the recorded bound —
+      # and the bound was checked **before** the append, so the one file the run hands a child was the one file no bound
+      # measured. A rework pass acts on `BLOCKING:` lines; its prose is the report's, and the path is how a worker that
+      # needs it reads it.
+      findings=$(blocking_finding_lines "$reviewer_report")
+      [ -n "$findings" ] || findings="the report names no BLOCKING: line — read it and act on what it states"
       render_prompt "$LOOP_DIR/prompts/worker.md" "$item_dir/worker-prompt-round2.md" \
         "GATE_STEP=$(gate_step_text off)" \
         "WORKER_REFERENCE=$item_dir/worker-reference.md" \
@@ -2570,9 +2577,10 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
         "CLASS=$class" "PROPOSE_CLASS=$propose_class"
       # The reference is the item's one copy, rendered beside the item's own prompt above: the rework round is the
       # same item reading the same rules, so it is handed that file rather than a second rendering of it (issue #1082).
+      printf '\n## The reviewer refused this change; change exactly these things\n\n%s\n\n## The report these findings were read from\n\n%s\n' \
+        "$findings" "$reviewer_report" >> "$item_dir/worker-prompt-round2.md"
+      # …and the bound is checked on the file the child is handed, after everything that makes it long (issue #1088).
       worker_prompt_bound_check "$item_dir/worker-prompt-round2.md" worker-round2
-      printf '\n## The reviewer refused this change; change exactly these things\n\n%s\n' "$findings" \
-        >> "$item_dir/worker-prompt-round2.md"
       run_child "$item_dir/worker-prompt-round2.md" "$item_dir/worker-report-round2.md"
       round2_exit=$?
       # The rework round is split like the item's first one (issue #744): the repair a refusal buys ends at its

@@ -1723,6 +1723,7 @@ MUTATIONS=(
   '1120.1@-@tools/loop/core/Budget.java@core#theBudgetDecisionIsOneObject@the spread the floor is derived with widened, so a run that can pay for the next item is refused it (issues #908, #1120)@s|minutes \* 1\.5|minutes * 2.5|'
   '1133.1@-@tools/loop/core/AgentCommand.java@core#theAgentCommandChainIsOneAnswer@the role candidate built from the role head, so a hyphenated role reads the head key where its own belongs and the order no longer keeps the role key above the head class key (issue #1133)@s|String roleKey = prefix + "_" + spelled(role);|String roleKey = prefix + "_" + spelled(head(role));|'
   '1148.1@-@tools/loop/lib.sh@run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn@the dot clause that makes a root dot-note residue by its shape, so a scratch name no pattern list carries refuses the next start again — the shape that cost 3.5 h on the night of 2026-11-27 (issue #1148)@s|^    \.\*) return 0|    .*) return 1|'
+  '985.1@-@tools/loop/loop.conf@run#eachRoleIsBoundedByItsOwnContext@the pre-gate context key deleted from the profile, so the round before the gate silently narrows back to the number the item records (issue #985)@s|^LOOP_ITEM_CONTEXT_MAX_REVIEWER_PRE_GATE=.*$||'
   # 1065.1 — the split that says a closure was adopted (issue #1065). The state records the fact (#1064) and this
   # line is the only reader that counts it: dropping the split leaves every adopted closure counted as an authored
   # one, which is the reading the item was filed against — `closed 4` over a run whose two closures were adoptions,

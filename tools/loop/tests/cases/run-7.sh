@@ -228,14 +228,23 @@ case_run_eachRoleIsBoundedByItsOwnContext() {
   grep -qx 'LOOP_ITEM_CONTEXT_MAX=160000' "$conf" || fail "this case could not record the item's context bound"
   grep -qx 'LOOP_ITEM_CONTEXT_MAX_REVIEWER=250000' "$conf" ||
     fail "the shipped loop.conf records no reviewer context bound for this case to leave alone"
+  grep -qx 'LOOP_ITEM_CONTEXT_MAX_REVIEWER_PRE_GATE=250000' "$conf" ||
+    fail "the shipped loop.conf records no pre-gate context bound, so the round before the gate is bounded by the item's number"
   export LOOP_CONF="$conf"
-  # The worker reads 150 000 — under the item's key — and returns; the reviewer reads 200 000, over the item's key and
-  # under its own, and answers.
+  # The worker reads 150 000 — under the item's key — and returns; the pre-gate round reads 200 000 and answers; the
+  # reviewer reads 200 000, over the item's key and under its own, and answers. Both reading roles cross the number the
+  # item's key forbids, which is the one thing this case is about (issues #785, #985).
   printf '{"type":"message_update","usage":{"input":150000,"output":10,"cacheRead":0,"cacheWrite":0}}\n{"type":"turn_end","message":{"role":"assistant"}}\n' > "$d/worker.jsonl"
   printf '{"type":"message_update","usage":{"input":200000,"output":10,"cacheRead":0,"cacheWrite":0}}\n{"type":"turn_end","message":{"role":"assistant"}}\n' > "$d/reviewer.jsonl"
+  cp "$d/reviewer.jsonl" "$d/pre-gate.jsonl"
   action="$d/context.sh"
   cat > "$action" <<EOF
 case "\${1##*/}" in
+  reviewer-pre-gate-prompt*)
+    ev="\${LOOP_CHILD_EVENTS:-}"
+    [ -n "\$ev" ] || exit 1
+    cat "$d/pre-gate.jsonl" >> "\$ev"
+    ;;
   reviewer-prompt-*)
     ev="\${LOOP_CHILD_EVENTS:-}"
     [ -n "\$ev" ] || exit 1
@@ -255,8 +264,12 @@ EOF
   state=$(state_file "$p")
   assert_eq "0" "$status" "a run whose reviewer read past the item's key is not a failed run"
   assert_contains "$out" \
-    'item-context-bounds=worker:160000,worker-gate:160000,worker-tail:160000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:160000' \
+    'item-context-bounds=worker:160000,worker-gate:160000,worker-tail:160000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:250000' \
     "the header names every role's own context bound, so the bound a run enforces is the bound it prints"
+  # The round before the gate is bounded by its own key and not by the item's (issue #985): it read 200 000 against a
+  # 160 000 item bound, and the transcript it left carries no cut.
+  assert_not_contains "$(cat "$p/.pi/issue-loop/items/21/pre-gate-review.md" 2>/dev/null)" "LOOP-TIMEOUT" \
+    "the pre-gate round read past the item's key and answered under its own, so the item's number does not end it"
   reviewer_report="$p/.pi/issue-loop/items/21/reviewer-report-1.md"
   [ -f "$reviewer_report" ] || fail "the round left no transcript; the run said: $out"
   assert_not_contains "$(cat "$reviewer_report")" "LOOP-TIMEOUT" \

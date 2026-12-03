@@ -1,0 +1,6 @@
+2026-12-03T05:41:28Z
+cmd=bash tools/loop/tests/loop-selftest.sh --list
+69:run#aRoundTheRunEndedRecordsItsBound
+265:report#theRefusedLandingIsReadFromTheRecord
+385:worktree#theRefusalNamesThePathsTheRecordCarries
+count=613

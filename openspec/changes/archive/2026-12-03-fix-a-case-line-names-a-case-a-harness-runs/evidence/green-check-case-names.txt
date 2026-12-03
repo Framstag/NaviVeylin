@@ -1,0 +1,4 @@
+2026-12-03T05:38:34Z
+cmd=bash tools/check-case-names.sh
+CASE-NAMES: ok harnesses=41 lines=1701 named=1505 none=102 unnamed=94 unclaimed=6042
+exit=0

@@ -1,0 +1,8 @@
+# This change carries no spec delta: it repairs the `**Case**:` lines of shipped specs, and the requirement those
+# lines answer — change-readiness' "A scenario's case name resolves to exactly one harness"
+# (openspec/specs/change-readiness/spec.md:133) — is unchanged by the repair. Writing the same sentences again as a
+# change-relative delta would merge nothing at archive. See proposal.md, "Spec delta: none, and why".
+schema: spec-driven
+created: 2026-12-03
+x-issue: 1155
+skip_specs: true

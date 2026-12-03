@@ -786,7 +786,10 @@ loop_route_text() { # <set> <bare:yes|no> → the set's pairs, comma-separated
     doc=${tok##*/}
     if [ "$bare" = yes ]; then out="${out:+$out, }$id"; else out="${out:+$out, }$doc $id"; fi
   done <<<"$set"
-  printf '%s\n' "$out"
+  # The value leaves through a filter, not a `printf`: a print in command position is a line the run makes visible and
+  # owes an event, while this is a value handed to the caller that compares the two sets (`driver#everyPrintOnlySiteIsConverted`).
+  [ -n "$out" ] || return 0
+  sed -n '1p' <<<"$out"
 }
 
 # The two sets, compared. One side that names nothing at all is not a divergence: the worker's silence is C6's warning

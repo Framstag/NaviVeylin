@@ -25,9 +25,10 @@ which is why it is filed as a report-only change: one function, one case, no run
 
 ## Decision 3 — what was rejected
 
-- **A `model` block per item.** The table is already nineteen columns; a per-role model block belongs in the JSON
-  (`--json` already emits `items`), not in a printed row.
-- **A model column per role.** Five roles across nineteen columns is a second table, and the row's question is what
+- **A `model` block per item.** The table is nineteen columns before this change and this change spends the
+  twentieth on the model; a per-role model block belongs in the JSON (`--json` already emits `items`), not in a printed
+  row.
+- **A model column per role.** Five roles across twenty columns is a second table, and the row's question is what
   the item cost and on which model's budget.
 - **Printing the model only in the trend block.** It is there today, run-wide, and it is what makes #931 and #963
   look comparable when they are not.

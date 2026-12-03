@@ -2374,3 +2374,30 @@ JSONL
     "a run of items in no epic prints none, not a group of nulls"
 }
 
+case_report_theDelimiterRowCountsTheColumnTheHeaderNames() {
+  # files: tools/loop/state.sh tools/loop/report.sh tools/pi-child-events.sh tools/tooling.json
+  # The header gained a twentieth name and the row a twentieth cell, and the row between them is the one a renderer
+  # draws the table's shape from: a delimiter that stops at nineteen makes every cell from the model column on land
+  # one column left of its name (issue #972, review round 1).
+  local d p f out head delim row
+  d=$(scratch); p=$(new_project)
+  cat > "$d/models.jsonl" <<'JSONL'
+{"type":"session","version":3,"id":"s1"}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"/items/61/worker-prompt.md"}]}}
+{"type":"turn_end","message":{"role":"assistant","model":"deepseek-v4.1-flash","usage":{"input":0,"output":0,"cacheRead":1000,"cacheWrite":0},"duration_ms":10}}
+JSONL
+  init_state "$p" 1 90
+  printf '[{"issue":61,"class":"bug","verdict":"eligible","rank":1}]' | run_state "$p" queue >/dev/null
+  run_state "$p" done 61 --result done --verdict closed --wall 42 --events "$d/models.jsonl" >/dev/null
+  out=$(run_report "$p") || fail "the report failed"
+  head=$(printf '%s\n' "$out" | grep '^| issue |' | head -1)
+  delim=$(printf '%s\n' "$out" | grep '^|---' | head -1)
+  row=$(printf '%s\n' "$out" | grep '^| #61 |' | head -1)
+  [ -n "$head" ] && [ -n "$delim" ] && [ -n "$row" ] || fail "the table is missing one of its three shapes"
+  assert_eq "$(printf '%s' "$head" | awk -F'|' '{print NF-2}')" \
+    "$(printf '%s' "$delim" | awk -F'|' '{print NF-2}')" \
+    "the delimiter names as many columns as the header, or every cell after the gap lands under the wrong name"
+  assert_eq "$(printf '%s' "$head" | awk -F'|' '{print NF-2}')" \
+    "$(printf '%s' "$row" | awk -F'|' '{print NF-2}')" \
+    "and the row fills the column the header names"
+}

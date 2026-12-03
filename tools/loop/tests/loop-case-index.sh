@@ -62,6 +62,7 @@ LOOP_SHELL_CASES=(
   'report#theRunGroupsItsItemsByEpic'
   'report#theItemTableNamesTheSessionModel'
   'report#aStateWithNoModelPrintsADash'
+  'report#theDelimiterRowCountsTheColumnTheHeaderNames'
   'report#aReshapeHoldIsNamedBesideTheDecisions'
   'report#theSpendIsWorkNotWaiting'
   'driver#theGroupIsCutIntoChunksItCanBeReadIn'
@@ -559,6 +560,7 @@ loop_run_shell_case() {
     'report#theRunGroupsItsItemsByEpic') fn=case_report_theRunGroupsItsItemsByEpic ;;
     'report#theItemTableNamesTheSessionModel') fn=case_report_theItemTableNamesTheSessionModel ;;
     'report#aStateWithNoModelPrintsADash') fn=case_report_aStateWithNoModelPrintsADash ;;
+    'report#theDelimiterRowCountsTheColumnTheHeaderNames') fn=case_report_theDelimiterRowCountsTheColumnTheHeaderNames ;;
     'report#aReshapeHoldIsNamedBesideTheDecisions') fn=case_report_aReshapeHoldIsNamedBesideTheDecisions ;;
     'clean#interruptedSuiteRemovesItsScratchTree') fn=case_clean_interruptedSuiteRemovesItsScratchTree ;;
     'clean#reportsWithoutApplyAndRemovesWithIt') fn=case_clean_reportsWithoutApplyAndRemovesWithIt ;;

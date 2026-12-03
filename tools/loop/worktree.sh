@@ -656,15 +656,29 @@ carried_review_state() { # <branch> <change> → "<round> <passed|failed|request
 #                      `evidence/gate-red.log` — the owner's, and never merged (#1035)
 #   archived-not-green the change is there and never verified — the owner's (#176)
 #   unfinished         commits and no archived change of its own: a blocked attempt, so work rather than a question
+#   diverged           commits the base does not have **and** a base commit it lacks, so the head cannot be
+#                      fast-forwarded onto the base and a replay may conflict — the one shape a person decides
+#                      (issue #1135); everything else ahead of the base is a fast-forward the run takes
 #   rework-cut         the reviewer's refusal of the last round and the rework of it that the run's own bound
 #                      ended: a phase, not a finding, so work the next run resumes (#788)
 #   landed             every commit is already in the base — the item is startable on that branch again
 #   absent             there is no such branch
 branch_state_of() { # <issue> <branch> <base> → the state, one word
-  local issue="$1" branch="$2" base="$3" change evidence review_state gate_red
+  local issue="$1" branch="$2" base="$3" change evidence review_state gate_red ahead behind
   gitr rev-parse --verify --quiet "refs/heads/$branch" >/dev/null || { printf 'absent\n'; return 0; }
   if gitr merge-base --is-ancestor "$branch" "$base" 2>/dev/null; then
     printf 'landed\n'
+    return 0
+  fi
+  # A branch that carries commits the base does not **and** lacks commits the base has cannot be fast-forwarded onto
+  # it: a replay may conflict, so it is the one shape a person has to answer for (issue #1135). Every other branch
+  # ahead of the base is a fast-forward, which is the shape an answer produces — measured 2026-11-30, #1129 and #1130
+  # were answered `--continue` and both were asked again twenty minutes later, and the chain's focus guard stopped the
+  # run within seconds of the head vanishing.
+  ahead=$(gitr rev-list --count "$base..$branch" 2>/dev/null || true)
+  behind=$(gitr rev-list --count "$branch..$base" 2>/dev/null || true)
+  if [ -n "$ahead" ] && [ -n "$behind" ] && [ "$ahead" -gt 0 ] && [ "$behind" -gt 0 ]; then
+    printf 'diverged\n'
     return 0
   fi
   change=$(carried_change "$issue" "$branch" "$base")

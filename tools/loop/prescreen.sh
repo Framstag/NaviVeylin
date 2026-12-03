@@ -629,6 +629,15 @@ the item is left open and no child was started: shape $changes_family/${named_ch
               reason="$question"
             fi
             evidence="$attempt_branch"
+            # A head the base can be fast-forwarded to is the shape an answer produces (issue #1135): the item is
+            # excluded with the branch as its evidence, which is what `adopt_finished_exclusions` merges in the same
+            # run, so **no second question is written** — the label the chain's focus guard reads is not touched, and a
+            # merge the tree refuses is recorded as its own refusal rather than as a fresh escalation
+            # (`leftovers.sh`'s `adoption-refused`). Measured 2026-11-30: #1129 and #1130 were answered `--continue` at
+            # 11:05Z, asked again at 11:22Z, and the run stopped within seconds of its head vanishing.
+            [ "$attempt_state" = "adoptable" ] && already_escalated=1
+            [ "$attempt_state" = "adoptable" ] &&
+              reason="branch $attempt_branch is ahead of the run's base and not behind it — a fast-forward the run adopts in this run, so the question that was answered is not asked again"
             # The label still suppresses a second escalation comment: the branch is the new *evidence*, not a new
             # decision, and the item was already escalated when the label was written.
             [ "$awaiting_label" -eq 1 ] && already_escalated=1

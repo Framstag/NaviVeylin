@@ -348,7 +348,7 @@ MUTATIONS=(
   # change another item's commit added is the branch's own, which is how #230's refusal came to name an
   # unrelated change. 33.2 is the verdict: a blocked attempt is work, not a question nobody asked.
   '33.1@-@tools/loop/worktree.sh@worktree#doesNotAdoptAChangeCreditedToAnotherIssue@the commit subject that credits an archived change to this branch and its issue (issue #232)@s|^  gitr log -1 --format=%s "\$added" 2>/dev/null \| grep -qF "(#\$issue)" \|\| return 0$|  : # the mutation credits the branch with any change it holds|'
-  '33.2@-@tools/loop/prescreen.sh@prescreen#aBlockedAttemptBranchIsWork@the verdict that reads a blocked attempt as work instead of as a decision (issue #232)@s|^        unfinished\|rework-cut)$|        unfinished-set-aside)|'
+  '33.2@-@tools/loop/prescreen.sh@prescreen#aBlockedAttemptBranchIsWork@the verdict that reads a blocked attempt as work instead of as a decision (issue #232)@s#^        unfinished\|rework-cut\|adoptable)$#        unfinished-set-aside)#'
   # 34.x — the four properties of issue #191's phase lines, one mutation each: the text is streamed while the
   # pre-screen runs, the same bytes are kept, a line has an elapsed field, and no line is ever read back into
   # the state file. Each is exercised by the case that owns its scenario, so a property that stops being true
@@ -1724,6 +1724,8 @@ MUTATIONS=(
   '1133.1@-@tools/loop/core/AgentCommand.java@core#theAgentCommandChainIsOneAnswer@the role candidate built from the role head, so a hyphenated role reads the head key where its own belongs and the order no longer keeps the role key above the head class key (issue #1133)@s|String roleKey = prefix + "_" + spelled(role);|String roleKey = prefix + "_" + spelled(head(role));|'
   '1148.1@-@tools/loop/lib.sh@run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn@the dot clause that makes a root dot-note residue by its shape, so a scratch name no pattern list carries refuses the next start again — the shape that cost 3.5 h on the night of 2026-11-27 (issue #1148)@s|^    \.\*) return 0|    .*) return 1|'
   '985.1@-@tools/loop/loop.conf@run#eachRoleIsBoundedByItsOwnContext@the pre-gate context key deleted from the profile, so the round before the gate silently narrows back to the number the item records (issue #985)@s|^LOOP_ITEM_CONTEXT_MAX_REVIEWER_PRE_GATE=.*$||'
+  '1135.1@-@tools/loop/prescreen.sh@prescreen#anAheadBranchIsWorkNotAQuestion@the line that suppresses the second question for a head the base can be fast-forwarded to, so an answered item is asked again and the chain loses its head (issue #1135)@s#&& already_escalated=1$#|| true#'
+  '1135.2@-@tools/loop/worktree.sh@prescreen#anAheadBranchIsWorkNotAQuestion@the shape test that separates a divergent branch from a fast-forward, so a branch a replay could conflict with is adopted rather than asked about (issue #1135)@s#\[ "$behind" -gt 0 \]#[ "$behind" -gt 99 ]#'
   # 1065.1 — the split that says a closure was adopted (issue #1065). The state records the fact (#1064) and this
   # line is the only reader that counts it: dropping the split leaves every adopted closure counted as an authored
   # one, which is the reading the item was filed against — `closed 4` over a run whose two closures were adoptions,

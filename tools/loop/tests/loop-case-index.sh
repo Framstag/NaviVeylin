@@ -155,6 +155,7 @@ loop_run_shell_case() {
     'prescreen#aFinishedAttemptBranchIsADecision') fn=case_prescreen_aFinishedAttemptBranchIsADecision ;;
     'prescreen#aBlockedAttemptBranchIsWork') fn=case_prescreen_aBlockedAttemptBranchIsWork ;;
     'prescreen#aReworkCutBranchIsWork') fn=case_prescreen_aReworkCutBranchIsWork ;;
+    'prescreen#anAheadBranchIsWorkNotAQuestion') fn=case_prescreen_anAheadBranchIsWorkNotAQuestion ;;
     'prescreen#anAnsweredBranchIsWorkNotADecision') fn=case_prescreen_anAnsweredBranchIsWorkNotADecision ;;
     'prescreen#anAnswerToAnotherAttemptDoesNotReworkTheBranch') fn=case_prescreen_anAnswerToAnotherAttemptDoesNotReworkTheBranch ;;
     'prescreen#landedBranchIsNotADecision') fn=case_prescreen_landedBranchIsNotADecision ;;

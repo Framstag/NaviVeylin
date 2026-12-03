@@ -48,6 +48,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#aChangeThatIsNoLongerReadyIsRefused'
   printf '%s\n' 'prescreen#aClosedItemIsNotSelected'
   printf '%s\n' 'prescreen#aReworkCutBranchIsWork'
+  printf '%s\n' 'prescreen#anAheadBranchIsWorkNotAQuestion'
   printf '%s\n' 'prescreen#anAnsweredBranchIsWorkNotADecision'
   printf '%s\n' 'prescreen#anAnswerToAnotherAttemptDoesNotReworkTheBranch'
   printf '%s\n' 'prescreen#theScreenRecordsTheItemsEpic'
@@ -379,9 +380,11 @@ case_prescreen_readsTheVerdictsFromTheProfile() {
 }
 case_prescreen_aFinishedAttemptBranchIsADecision() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # A finished attempt is the owner's question when the base **cannot** be fast-forwarded to it (issue #1135): a head
+  # the base could take without a replay is work, and `prescreen#anAheadBranchIsWorkNotAQuestion` covers it. So this
+  # case builds the shape that still needs a person — an attempt whose branch the base has moved past.
   local p out base branch
   p=$(new_project)
-  init_state "$p" 3 90
   base=$(git -C "$p" rev-parse HEAD)
   branch="fix/issue-21-a-finished-attempt"
   git -C "$p" checkout -q -b "$branch" "$base"
@@ -394,8 +397,14 @@ case_prescreen_aFinishedAttemptBranchIsADecision() {
   git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the previous attempt (#21)" >/dev/null 2>&1 ||
     fail "could not commit the previous attempt"
   git -C "$p" checkout -q main
+  # The base moves past the attempt, which is the one shape a fast-forward cannot take.
+  printf 'the base moved\n' > "$p/moved.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the base moved on" >/dev/null 2>&1 ||
+    fail "could not move the base"
+  init_state "$p" 3 90
   # …and one whose branch carries nothing of its own: the verdict is about the commits, not about the name
-  git -C "$p" branch fix/issue-22-carried-nothing "$base"
+  git -C "$p" branch fix/issue-22-carried-nothing HEAD
 
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
   out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
@@ -1087,4 +1096,83 @@ case_prescreen_aContainerCutAtABoundTakesNoFurtherSlot() {
   f=$(state_file "$p")
   assert_eq "cut" "$(jq -r '.items[] | select(.issue == 34) | .result' "$f")" \
     "while its own record keeps the cut the run made"
+}
+case_prescreen_anAheadBranchIsWorkNotAQuestion() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  # A head the base can be fast-forwarded to is the shape an answer produces, so the pre-screen does not ask about it a
+  # second time (issue #1135). Measured 2026-11-30: #1129 and #1130 were answered `--continue` at 11:05Z, the branch
+  # question was written again at 11:22Z, the epic's head vanished from the ready set and the chain's focus guard
+  # stopped the run within seconds — a third restart of that day for a branch git could have merged. The item is still
+  # excluded with the branch as its evidence, because that is what `adopt_finished_exclusions` merges in the same run;
+  # what is not written is the second question. The divergent shape keeps its question, because a replay can conflict.
+  local p base branch out question
+  p=$(new_project)
+  init_state "$p" 3 90
+  base=$(git -C "$p" rev-parse --abbrev-ref HEAD)
+
+  # The finished attempt: a verified change on the item's own branch, one commit ahead of the base and none behind.
+  branch="fix/issue-21-a-fast-forward-the-run-can-take"
+  git -C "$p" checkout -q -b "$branch" "$base"
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-adoptable/evidence"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-adoptable/proposal.md"
+  printf '<testsuite tests="2" failures="0" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-adoptable/evidence/TEST-adoptable.xml"
+  printf 'the adopted change\n' > "$p/adopted.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the adopted change (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the finished attempt"
+  git -C "$p" checkout -q "$base"
+
+  assert_eq "adoptable" "$(run_worktree "$p" branch-state 21 "$branch" 2>/dev/null | cut -f1)" \
+    "a verified change one commit ahead of the base and none behind it is adoptable"
+
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
+  export GH_STUB_RECORD="$p/gh.log"; : > "$GH_STUB_RECORD"
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .reason')" "fast-forward" \
+    "the record says the branch is a fast-forward the run adopts, not a question it asks"
+  assert_eq "$branch" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .evidence')" \
+    "with the branch as its evidence, which is what the adoption path merges"
+  assert_eq "$branch" "$(jq -r '.excluded[] | select(.issue == 21) | .evidence' "$(state_file "$p")")" \
+    "the state carries the same evidence, so the run adopts it without asking again"
+  # What the chain's focus guard reads is the record this run writes, so the case asserts it: an item whose head can be
+  # fast-forwarded to is recorded as already escalated, which is the flag `run.sh`'s escalation step reads to write no
+  # second question and no label for it.
+  assert_eq "true" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .alreadyEscalated')" \
+    "the adoptable branch is recorded as already escalated, so the run writes no second question for it"
+  assert_eq "0" "$(grep -c 'agent/needs-decision' "$GH_STUB_RECORD" || true)" \
+    "and no decision label reaches the tracker, so the chain's focus guard still sees its head"
+
+  # …and the divergent shape keeps the question: the same branch, with one commit on the base it lacks, so a replay
+  # onto the base can conflict and only a person can decide it. The state is initialised **after** the base commit, so
+  # the recorded base is the head the branch must be replayed onto.
+  p=$(new_project)
+  base=$(git -C "$p" rev-parse --abbrev-ref HEAD)
+  git -C "$p" checkout -q -b "$branch" "$base"
+  mkdir -p "$p/openspec/changes/archive/2026-01-02-fix-diverged/evidence"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-02-fix-diverged/proposal.md"
+  printf '<testsuite tests="2" failures="0" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-02-fix-diverged/evidence/TEST-diverged.xml"
+  printf 'the diverged change\n' > "$p/diverged.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the diverged change (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the diverged attempt"
+  git -C "$p" checkout -q "$base"
+  printf 'a commit the branch does not have\n' > "$p/on-the-base.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the base moved on" >/dev/null 2>&1 ||
+    fail "could not commit on the base"
+  init_state "$p" 3 90
+
+  assert_eq "diverged" "$(run_worktree "$p" branch-state 21 "$branch" 2>/dev/null | cut -f1)" \
+    "a branch ahead of the base and behind it is its own state, not adoptable"
+
+  export GH_STUB_RECORD="$p/gh.log"; : > "$GH_STUB_RECORD"
+  out=$(run_prescreen "$p" --json) || fail "the second pre-screen failed"
+  assert_eq "needs-decision" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "and the divergent shape is still the owner's question"
+  question=$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .reason')
+  assert_contains "$question" "$branch" "the question names the branch it is about"
+  assert_eq "needs-decision" "$(jq -r '.excluded[] | select(.issue == 21) | .verdict' "$(state_file "$p")")" \
+    "the state records it as awaiting a decision"
 }

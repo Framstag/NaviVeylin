@@ -3602,6 +3602,15 @@ case_core_theRoleBoundIsOneAnswer() {
     || fail "the answer is one JSON object carrying key, value and fired: $out"
   out=$(loop_core bounds --profile "$conf" --role worker 2>&1); status=$?
   assert_eq "2" "$status" "a call without a prefix is a usage refusal: $out"
+
+  # A bound that carries no role is the key alone (issue #1134): `LOOP_CHILD_CHECKS_MAX` is one global, so it is answered
+  # by this verb's plain-default arm rather than by a second reader beside it — and the empty role does not become a
+  # trailing underscore, which is the shape a role-suffixed key would produce.
+  printf 'LOOP_CHILD_CHECKS_MAX=40\n' >> "$conf"
+  out=$(loop_core bounds --profile "$conf" --role "" --prefix LOOP_CHILD_CHECKS_MAX --fallback 0)
+  assert_eq "LOOP_CHILD_CHECKS_MAX" "$(printf '%s' "$out" | jq -r .key)" "a bound with no role answers the key alone"
+  assert_eq "40" "$(printf '%s' "$out" | jq -r .value)" "and the value the profile records for it"
+  assert_eq "true" "$(printf '%s' "$out" | jq -r .fired)" "and says the recorded key fired, so a run can print which bound it applied"
   return 0
 }
 case_core_theBudgetDecisionIsOneObject() {

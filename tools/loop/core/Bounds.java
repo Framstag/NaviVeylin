@@ -24,7 +24,9 @@ import java.util.Map;
  *
  * <ul>
  * <li><b>The key is the prefix and the role</b>: the role is upper-cased and its <code>-</code> becomes <code>_</code>,
- * so <code>reviewer-pre-gate</code> reads <code>LOOP_CHILD_TURNS_MAX_REVIEWER_PRE_GATE</code>.</li>
+ * so <code>reviewer-pre-gate</code> reads <code>LOOP_CHILD_TURNS_MAX_REVIEWER_PRE_GATE</code>. A bound that carries no
+ * role is the key alone — <code>LOOP_CHILD_CHECKS_MAX</code> is one global and answers without a role (issue #1134) — so
+ * the plain-default arm is the empty role rather than a second reader beside this one.</li>
  * <li><b>A value that is absent, empty or not a number is the fallback</b>, never zero by accident: the readers' own
  * rule, and the reason <code>--fallback</code> is an argument rather than a constant — the context reader falls back to
  * the item's bound and the turns reader to <code>0</code>.</li>
@@ -118,8 +120,8 @@ final class Bounds {
                     return LoopCore.USAGE;
             }
         }
-        if (request.role.isEmpty() || request.prefix.isEmpty()) {
-            System.err.println("loop-core: bounds needs --role and --prefix");
+        if (request.prefix.isEmpty()) {
+            System.err.println("loop-core: bounds needs --prefix");
             return LoopCore.USAGE;
         }
         long fallback = numberOr(request.fallback, 0L);
@@ -132,7 +134,9 @@ final class Bounds {
             return LoopCore.REFUSED;
         }
 
-        String key = request.prefix + "_" + request.role.toUpperCase().replace('-', '_');
+        String key = request.role.isEmpty()
+                ? request.prefix
+                : request.prefix + "_" + request.role.toUpperCase().replace('-', '_');
         String recorded = profile.get(key);
         Long value = recorded == null || recorded.trim().isEmpty() ? null : numberOrNull(recorded.trim());
         Answer answer = new Answer(key, value == null ? fallback : value, value != null);

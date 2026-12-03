@@ -176,9 +176,12 @@ done
 # 2026-11-13T05:47:11Z — 226 hand-run checks holding 1.3 h of its 3.1 h gate bucket, and the walls of #853, #865 and
 # #864 80 %, 60.4 % and 58.8 % gate — so the count is read while the child runs, from the stream it appends to,
 # exactly as its turns are. Unrecorded or `0` is no bound, the rule every other bound in the profile follows (D16).
-child_checks_bound=$(loop_conf_value LOOP_CHILD_CHECKS_MAX)
-case "$child_checks_bound" in ''|*[!0-9]*) child_checks_bound=0 ;; esac
-
+# The reader is the one beside the turn reader (issue #1134): the value is resolved in `tools/loop/core/Bounds.java`
+# through its plain-default arm, so this bound is answered where its siblings are and not inline in this prelude.
+# the reader that produced it, and neither shadowing nor a second name can drift from the other.
+# The variable is named away from the reader because a name assigned by one file and called by another is two
+# kinds of name at once, which the engine's own declaration check reads as neither (`shared.tsv`).
+checks_bound=$(child_checks_bound)
 # A bound priced in what a turn costs, not in how many turns there are (issue #760). The turn bound above counts
 # turns, and a turn is a unit of shape rather than of cost: every turn re-reads the whole conversation, so the same
 # turn count costs 40 k or 240 k depending on how far the context has grown — over this project's archive (227 items,
@@ -268,7 +271,7 @@ loop_emit run-start items="$items" minutes="$minutes" review="$review" pre_gate=
   may_close="$may_close" push="$push" max_decisions="$max_decisions" \
   max_review_rounds="$max_review_rounds" read_only="$read_only" \
   strict_outside_write="$strict_outside_write" child_max="$child_max" \
-  child_turns="$child_turn_bounds" child_checks="$child_checks_bound" \
+  child_turns="$child_turn_bounds" child_checks="$checks_bound" \
   item_context_warn="$item_context_warn" item_context_max="$item_context_max" \
   item_context_bounds="$child_context_bounds" min_free_mib="$min_free_mib" \
   free_mib="${free_mib:-unknown}" dry_run="$dry_run" reset_worktree="$reset_worktree" \

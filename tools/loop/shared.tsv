@@ -26,7 +26,6 @@ change_readiness_of	child.sh	run.sh
 child_agent_cmd_key	child.sh	run.sh
 child_cap	child.sh	run.sh
 child_check_calls	lib.sh	child.sh
-child_checks_bound	run.sh	child.sh
 child_context_bound	child.sh	run.sh
 child_ended_by_context_bound	child.sh	run.sh
 child_max	run.sh	child.sh
@@ -181,3 +180,4 @@ worktree_is_dirty	leftovers.sh	run.sh
 write_review_diff	evidence.sh	run.sh
 blocking_finding_lines	evidence.sh	run.sh
 round_findings_not_in	evidence.sh	run.sh
+child_checks_bound	child.sh	run.sh

@@ -52,6 +52,13 @@ child_turn_bound() { # child_turn_bound <role> → the turns that role may spend
   loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "$1" --prefix LOOP_CHILD_TURNS_MAX --fallback 0 --value
 }
 
+# The checks a child may spend, read like every other bound instead of inline in the run's prelude (issue #1134): the
+# key is one global and it carries no role, so the role is the empty one and the core's plain-default arm answers it
+# without a role of its own. `0` and an absent key are both no bound, the rule the profile follows everywhere (D16).
+child_checks_bound() {
+  loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "" --prefix LOOP_CHILD_CHECKS_MAX --fallback 0 --value
+}
+
 # What the item's key above cannot say: the phases it bounds are not one population. Measured on 2026-11-10 over the
 # day's three runs (`.pi/issue-loop/runs/2026-11-09T21:42:41Z.json`, `runs/2026-11-10T08:19:24Z.json`, `run.json`):
 # 19 items attempted, 9 recorded `cut`, and 8 of the 9 ended at a largest context of 199 178–211 475 against the
@@ -295,7 +302,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
   turns_max=$(child_turn_bound "$role")
   # …and the checks of the gate's own work this child may start by hand (issue #882). One bound for every role: what
   # a child iterates on is the case its own diagnosis named, and that count is the same work in every phase.
-  checks_max=$child_checks_bound
+  checks_max=$(child_checks_bound)
   # …and the context this role's child may reach, read from its own key where the profile records one and from the
   # item's where it does not. The key is kept beside the value because the transcript a person reads must name the
   # bound that fired, exactly as the turn bound's line names its own key.

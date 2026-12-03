@@ -2296,6 +2296,11 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
     review_rounds=1
   fi
   review_notes_text=""
+  # The routes this item's rounds compared (issue #977): the worker report whose line is the worker's own, and the one
+  # line the two sets' difference leaves. The round-2 rework report replaces the first one below, because that is the
+  # report the second round's reviewer reads the diff beside.
+  review_worker_report="$worker_report"
+  route_divergence=""
   # The report the round is decided from: the reviewer's answer, or the retry's when the first one arrived cut.
   reviewer_report=""
   if { [ "$outcome" = "closed" ] || [ "$outcome" = "falsified" ]; } && [ "$review" = "on" ]; then
@@ -2520,6 +2525,12 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       elif [ -n "$blocking" ] && [ "$blocking" -eq 0 ]; then
         review_verdict="NOTES"
       fi
+      # The round's answer has arrived, so the two routes it carries can be compared (issue #977): the worker's line and
+      # the reading set the reviewer derived with `check-rule-routes.sh --diff`. They were never compared, so a change
+      # written against one guideline section and graded against another passed with the misroute invisible. The
+      # difference is recorded beside the round and printed by the report, and it decides nothing — no arm below reads
+      # it, exactly as no arm reads `metrics.gateRepeat` or `metrics.repeatReads`.
+      route_divergence=$(loop_route_divergence "$review_worker_report" "$reviewer_report")
       # A round that answered is written on the branch as the answer to the round it announced (#262), and the
       # answer *no* is written here beside it (#975). The refusal used to be written after the loop, where only the
       # last round is known, so a round that refused and was then repaired left its announcement and nothing else —
@@ -2615,6 +2626,9 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       round2_tail_started=0
       round2_tail_exit=0
       round2_report="$item_dir/worker-report-round2.md"
+      # The worker's side of the route comparison the round after this one makes (issue #977): the round-2 rework
+      # writes its own route line, and it is that line the reviewer of the second round derives its set beside.
+      review_worker_report="$item_dir/worker-report-round2.md"
       round2_verdict=$(report_field "$item_dir/worker-report-round2.md" LOOP-VERDICT)
       # The round-2 worker's own difference is snapshotted for the reason the item's worker's is (issue #744): the
       # tail child overwrites `outside_write_note`, so a rework worker that wrote into the project's tree would lose
@@ -2790,6 +2804,7 @@ $review_notes_text"
         --closed "$closure" --root-cause "$root_cause" --red-test "$red_test" \
         --merged-branch "$merged_branch" --merged-commits "$merged_commits" --merged-sha "$merged_sha" \
         --events "$events_file" --note "$note_field" --review-verdict "$review_verdict" \
+        --route-divergence "$route_divergence" \
         --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
       score_landings
       ;;
@@ -2817,6 +2832,7 @@ $review_notes_text"
         --gate "$gate_field" \
         --root-cause "$falsified_mechanism" --red-test "$falsified_measurement" \
         --events "$events_file" --note "the premise does not hold" --review-verdict "$review_verdict" \
+        --route-divergence "$route_divergence" \
         --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
       ;;
     skipped)
@@ -2868,6 +2884,7 @@ $review_notes_text"
         --gate "$gate_field" \
         --root-cause "$root_cause" --red-test "$red_test" --note "${root_cause:-skipped by the worker}" \
         --events "$events_file" --decision-label "$escalated_label" --review-verdict "$review_verdict" \
+        --route-divergence "$route_divergence" \
         --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
       ;;
     cut)
@@ -2941,6 +2958,7 @@ $review_notes_text"
         ${cut_gate_args[@]+"${cut_gate_args[@]}"} \
         --stop-reason "$stop_reason" ${bound_args[@]+"${bound_args[@]}"} \
         --label-failures "$label_failures" \
+        --route-divergence "$route_divergence" \
         --review-verdict "$review_verdict" --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
       ;;
     *)
@@ -3023,6 +3041,7 @@ question the item asked; a retry costs another attempt, and an abandonment remov
         --root-cause "$root_cause" --red-test "$red_test" --note "$blocked_note" \
         --events "$events_file" --decision-label "$escalated_label" --leftover "$leftover_patch" \
         --label-failures "$label_failures" --stop-reason "$stop_reason" \
+        --route-divergence "$route_divergence" \
         --review-verdict "$review_verdict" --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
       # The refusal belongs to the item it refused: cleared here so the next item's block cannot record a landing that
       # was never asked of it.

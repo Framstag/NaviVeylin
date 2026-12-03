@@ -758,6 +758,52 @@ loop_route_resolves() { # <root> <doc> <id> → 0 the document exists under <roo
   grep -qxF "$id" <<<"$ids"
 }
 
+# ── the divergence between the two routes a review round carries ────────────────────────────────────────────
+# Since issue #977 a round carries two route sets: the worker's own `LOOP-ROUTE:` line, and the one the reviewer
+# derives from `tools/check-rule-routes.sh --diff` for the paths the diff touched. They were never compared, so a
+# change written against §2 and graded against §4 passed with the misroute invisible, and the one figure that would
+# say whether the guidelines make a change correct rather than only well described did not exist. The comparison is a
+# set difference: recorded on the item (`metrics.routeDivergence`) and printed by the report, and it gates nothing —
+# the way `gateRepeat` and `repeatReads` are recorded and never stop an item.
+loop_route_set() { # <file|dir> → the `doc §id` pairs its anchored `LOOP-ROUTE:` lines carry, sorted and unique
+  local src="${1:-}" lines
+  [ -n "$src" ] || return 0
+  if [ -d "$src" ]; then
+    lines=$(loop_route_lines "$src")
+  else
+    lines=$(grep -nE '^[[:space:]>*-]*LOOP-ROUTE:' "$src" 2>/dev/null || true)
+  fi
+  [ -n "$lines" ] || return 0
+  sed -n 's/^.*LOOP-ROUTE:[[:space:]]*\([^[:space:]]*\)[[:space:]]\+\(§[0-9][0-9a-z]*\).*$/\1 \2/p' <<<"$lines" | sort -u
+}
+
+# One side's set as a reader reads it: `§5` when both sides name the same document, `<doc> §5` when they do not,
+# because a section id on its own would then name two different sections of two different documents.
+loop_route_text() { # <set> <bare:yes|no> → the set's pairs, comma-separated
+  local set="${1:-}" bare="${2:-no}" out="" tok id doc
+  while read -r tok id; do
+    [ -n "$tok" ] || continue
+    doc=${tok##*/}
+    if [ "$bare" = yes ]; then out="${out:+$out, }$id"; else out="${out:+$out, }$doc $id"; fi
+  done <<<"$set"
+  printf '%s\n' "$out"
+}
+
+# The two sets, compared. One side that names nothing at all is not a divergence: the worker's silence is C6's warning
+# (`evidence-check.sh`) and the reviewer's is the round that wrote no answer (a bound-cut round, issue #1152), and
+# neither is a misroute a reader can act on.
+loop_route_divergence() { # <worker file|dir> <reviewer report> → `worker … · reviewer …` when the two sets differ
+  local w r bare=yes wdocs rdocs
+  w=$(loop_route_set "${1:-}")
+  r=$(loop_route_set "${2:-}")
+  [ -n "$w" ] && [ -n "$r" ] || return 0
+  [ "$w" = "$r" ] && return 0
+  wdocs=$(sed -n 's/^\([^ ]*\) .*$/\1/p' <<<"$w" | sort -u)
+  rdocs=$(sed -n 's/^\([^ ]*\) .*$/\1/p' <<<"$r" | sort -u)
+  [ "$wdocs" = "$rdocs" ] || bare=no
+  printf 'worker %s · reviewer %s\n' "$(loop_route_text "$w" "$bare")" "$(loop_route_text "$r" "$bare")"
+}
+
 # Usage: loop_tree_identity <tree> <base> [<pathspec to leave out>] → `head=<sha> diff=<digest>`, or nothing when git
 # cannot answer.
 loop_tree_identity() {

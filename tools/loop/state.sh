@@ -89,6 +89,11 @@
 #                         [--review-input TEXT]   # the scale of what `LOOP_REVIEW_INPUT_MAX_BYTES` cut from the round
 #                         [--review-restart TEXT] # the round a bound ended and the run restarted, and what the
 #                                                 # restart was handed (issue #918)
+#                         [--route-divergence TEXT]
+#     `--route-divergence` is the difference between the two route sets a round carried (issue #977): the worker's
+#     own `LOOP-ROUTE:` line and the reading set the reviewer derived with `check-rule-routes.sh --diff`. `run.sh`
+#     composes the sentence (`loop_route_divergence` in `lib.sh`) and this verb records it; it is a fact for the
+#     reader and gates nothing — an item whose two routes differ closes exactly as one whose two agree.
 #   state.sh score-landings             # read the pipeline run each landing's own commit caused, once per landing
 #   state.sh adoption-refused <issue> --reason TEXT
 #                         # an admissible branch the tree, the base or the replay refused: the item's mechanism
@@ -768,7 +773,7 @@ cmd_step() {
 
 cmd_done() {
   require_state
-  local issue="" result="" verdict="" change="" note="" wall="" pi_exit="" rounds="" gate="" gate_waived="" gate_waived_suite="" gate_attribution="" closed="" root_cause="" red_test="" decision_label="" leftover="" label_failures="" merged_branch="" merged_commits="" merged_evidence="" merged_sha="" adopted="" merge_refused_branch="" events="" stop_reason="" review_verdict="" review_input="" review_restart="" bound_key="" bound_value="" round_bound="" round_bound_key="" round_bound_value="" cut_gate="" cut_gate_result=""
+  local issue="" result="" verdict="" change="" note="" wall="" pi_exit="" rounds="" gate="" gate_waived="" gate_waived_suite="" gate_attribution="" closed="" root_cause="" red_test="" decision_label="" leftover="" label_failures="" merged_branch="" merged_commits="" merged_evidence="" merged_sha="" adopted="" merge_refused_branch="" events="" stop_reason="" review_verdict="" review_input="" review_restart="" route_divergence="" bound_key="" bound_value="" round_bound="" round_bound_key="" round_bound_value="" cut_gate="" cut_gate_result=""
   # A landing that was refused names its branch and the paths its refusal read (issue #883), read as the array the
   # report counts: the branch alone is the shape of a refusal that named no path (a base that moved, a branch this
   # tree does not hold), and no path is accepted without it.
@@ -786,6 +791,7 @@ cmd_done() {
       --review-verdict) need_value "$@"; review_verdict="${2:-}"; shift 2 ;;
       --review-input) need_value "$@"; review_input="${2:-}"; shift 2 ;;
       --review-restart) need_value "$@"; review_restart="${2:-}"; shift 2 ;;
+      --route-divergence) need_value "$@"; route_divergence="${2:-}"; shift 2 ;;
       --gate) need_value "$@"; gate="${2:-}"; shift 2 ;;
       --gate-waived) need_value "$@"; gate_waived="${2:-}"; shift 2 ;;
       --gate-waived-suite) need_value "$@"; gate_waived_suite="${2:-}"; shift 2 ;;
@@ -943,6 +949,13 @@ cmd_done() {
   case "$review_input" in
     *$'\n'*|*$'\r'*) loop_die "done: --review-input is one line" ;;
   esac
+  # The divergence of the two routes a round carried (issue #977): `lib.sh`'s `loop_route_divergence` composes it as one
+  # line naming both sides, so the shape checked here is that line's — one line, nothing else. A round whose two sets
+  # agreed, or that named no route on either side, records nothing: a field written as `0` would read as a comparison
+  # somebody made.
+  case "$route_divergence" in
+    *$'\n'*|*$'\r'*) loop_die "done: --route-divergence is one line" ;;
+  esac
   # What a round the run%ss own bound ended was restarted with (issue #918): the round, the bound that ended it and the
   # file the cut round had written, in one line `run.sh` composes (`review_restart_note`). It is recorded because a
   # round that answered after a restart must not read in the record as a round that answered first time; a run whose
@@ -1077,6 +1090,9 @@ cmd_done() {
                            reviewVerdict:(if $rv == "" then null else $rv end),
                            reviewInput:(if $ri == "" then null else $ri end),
                            reviewRestart:(if $rr == "" then null else $rr end),
+                           # The difference between the two route sets the round carried (issue #977), as `lib.sh`
+                           # composed it. Null is the ordinary case: the two agreed, or neither side named a route.
+                           routeDivergence:(if $rdx == "" then null else $rdx end),
                            roundBound:(if $rbk == "" then null
                                        else {round:(if $rb == "" then null else $rb end),
                                              key:$rbk, value:($rbv | tonumber)} end),
@@ -1102,6 +1118,7 @@ cmd_done() {
           | .cutGate = (if $cg == "" then .cutGate
                        else {result:(if $cgr == "" then null else $cgr end), log:$cg} end)
           | .adopted = (if $adopted == "" then .adopted else true end)
+          | .metrics.routeDivergence = (if $rdx == "" then (.metrics.routeDivergence // null) else $rdx end)
           | .escalatedLabel = (if $dl == "" then .escalatedLabel else $dl end)
           | .labelFailures = (((.labelFailures // []) + ($lf | split(" ") | map(select(length > 0)))) | unique)
         else . end)
@@ -1117,7 +1134,7 @@ cmd_done() {
     --arg bk "$bound_key" --arg bv "$bound_value" \
     --arg rb "$round_bound" --arg rbk "$round_bound_key" --arg rbv "$round_bound_value" \
     --argjson wall "$(num_or_null "$wall")" --arg piExit "$pi_exit" --argjson rounds "$(num_or_null "$rounds")" \
-    --arg rv "$review_verdict" --arg ri "$review_input" --arg rr "$review_restart" \
+    --arg rv "$review_verdict" --arg ri "$review_input" --arg rr "$review_restart" --arg rdx "$route_divergence" \
     --arg gate "$gate" --arg closed "$closed" --arg rc "$root_cause" --arg rt "$red_test" \
     --arg gw "$gate_waived" --arg gws "$gate_waived_suite" --arg ga "$gate_attribution" \
     --argjson usage "$usage" \

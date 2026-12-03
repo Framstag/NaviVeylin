@@ -101,7 +101,16 @@ first in practice.
    that own those paths. Read each, and grade the change per rule name. A section the change's artifacts name
    beyond that set is an **addition** to the reading set: record it as an addition, never as a substitution
    for a derived section. A derived section the change does not mention is graded anyway, because the map,
-   not the change, is what the review reads.
+   not the change, is what the review reads. **Say which set you derived** — one line per section, in the
+   report, in the worker's own form:
+
+   ```
+   LOOP-ROUTE: guidelines/<doc>.md §<id>
+   ```
+
+   The run compares that set with the one the worker's report names (issue #977): the two differing is a fact
+   it prints beside the item, and an answer that names no set leaves it uncompared rather than compared and
+   equal. Write the derived sections only — an addition you made beyond the map is not part of the set.
 8. **New overreach** — every claim no evidence supports, verbatim as `UNPROVEN: …`.
 
 ## Grade every finding

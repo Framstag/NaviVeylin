@@ -499,6 +499,21 @@ else
     "$route_hits" "$route_items" "$(bound_share "$route_hits" "$route_items")" "$archive_route"
 fi
 
+# The two routes a round carried, compared (issue #977). Until this line the worker's own `LOOP-ROUTE:` line and the
+# reading set the reviewer derived with `check-rule-routes.sh --diff` were never put beside each other, so a change
+# written against one guideline section and graded against another passed with the misroute invisible — and the one
+# figure that would say whether the guidelines make a change correct rather than only well described did not exist. The
+# line prints only where a round's two sets differed: a run whose routes agree, and a state written before the figure
+# existed, both say nothing, because a `0 of 0` would read as a comparison nobody made.
+route_divergence_line=$(jq -r '
+  ([.items[] | select((.metrics.reviewRounds // 0) > 0)] | length) as $reviewed
+  | ([.items[] | select((.metrics.routeDivergence // null) != null)]) as $dv
+  | if ($dv | length) == 0 then ""
+    else "route divergence: \($dv | length) of \($reviewed) reviewed item(s) · "
+         + ([$dv[] | "#\(.issue) \(.metrics.routeDivergence)"] | join(" · "))
+    end' "$state_file" 2>/dev/null || true)
+[ -n "$route_divergence_line" ] && printf '%s\n' "$route_divergence_line"
+
 # What class ended each archived record is derived on read, and never taken from the absence of a field (issue #922).
 # The archive predates `done --stop-reason` — that vocabulary arrived with #865 — so 119 of its 140 blocked records
 # and 15 of its 39 cut ones name no mechanism at all, and the analysis pass's `unclassified 119` was the blocked

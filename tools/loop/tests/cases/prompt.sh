@@ -374,6 +374,14 @@ case_prompt_thePhasePromptsCarryTheirOwnRoute() {
     "the worker skeleton prints the route as the anchored line the check resolves (issue #1081)"
   assert_contains "$text" '`LOOP-ROUTE` is the line' \
     "and the change's own markdown is named as the copy the check reads (issue #1081)"
+  # The reviewer's answer names the set `check-rule-routes.sh --diff` derived (issue #977): a round that names none
+  # leaves the run with nothing to compare the worker's route against, and the misroute stays invisible — so the
+  # skeleton carries the same anchored line, in the step that derives the set.
+  text=$(cat "$LOOP_ENGINE/prompts/reviewer.md")
+  assert_contains "$text" 'LOOP-ROUTE: guidelines/<doc>.md §<id>' \
+    "the reviewer skeleton prints the derived set in the line the run compares (issue #977)"
+  assert_contains "$text" 'check-rule-routes.sh --diff' \
+    "and names the derivation the set comes from, so the line is the map's set and not one the reviewer chose"
   [ -f "$LOOP_PROJECT_ROOT/AGENTS.md" ] || fail "the document map the prompts name is not in the project root"
   # …and the map the prompts send a child to must not hand it the recipe that child's own policy refuses (issue #796):
   # the prompts route into `AGENTS.md`, so a refused call there is the same defect one document further on.

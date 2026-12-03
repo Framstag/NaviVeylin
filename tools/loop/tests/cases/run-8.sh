@@ -24,6 +24,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aConvertedSiteRendersFromItsRecord'
   printf '%s\n' 'run#aFreeTextReasonSurvivesTheRoundTrip'
   printf '%s\n' 'run#aGreenCutIsTheItemsDelivery'
+  printf '%s\n' 'run#aDivergentRouteIsPrintedBesideTheVerdict'
   printf '%s
 ' 'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn'
 }
@@ -769,4 +770,43 @@ EOF
   assert_eq "cut" "$(jq -r '.items[0].result' "$state3")" \
     "a restart that ends at its bound writing nothing does not answer the finding its first reading named: $out3"
   assert_not_contains "$log3" "status/fixed-by" "and nothing is closed over finding A"
+}
+
+# The two routes a review round carries were never compared (issue #977). The worker's report names the guideline
+# section its work was routed by (`LOOP-ROUTE: <doc> §<id>`, which C6 resolves and #1113 counts the share of), and the
+# reviewer derives its own reading set with `check-rule-routes.sh --diff` — and nothing read the difference, so a change
+# written against §2 and graded against §4 passed with the misroute invisible. The comparison is a fact for the reader,
+# recorded beside the round and printed beside the verdict, and it never stops an item: the way `gateRepeat` and
+# `repeatReads` are recorded and gate nothing.
+case_run_aDivergentRouteIsPrintedBesideTheVerdict() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/report.sh tools/loop/lib.sh tools/loop/prompts/reviewer.md tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p f out d2 p2 f2 out2
+  # ── the two routes differ: recorded, printed, and the item closes anyway ─────────────────────────────────────
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_write "$d" "$STUB_WORKER_REPORT
+LOOP-ROUTE: guidelines/Backlog.md §5" 'LOOP-ROUTE: guidelines/Backlog.md §7
+VERDICT: PASS'
+  out=$(run_loop "$p" --items 1 --minutes 90 --review on 2>&1) || fail "the run itself failed: $out"
+  f=$(state_file "$p")
+  assert_eq "done" "$(jq -r '.items[0].result' "$f")" \
+    "a divergence is a fact for the reader and no verdict: the item closes as it would have ($out)"
+  assert_eq "worker §5 · reviewer §7" "$(jq -r '.items[0].metrics.routeDivergence' "$f")" \
+    "and the record names both routes it compared, so the number the rate needs exists"
+  out=$(run_report "$p") || fail "the report failed"
+  assert_contains "$out" "route divergence: 1 of 1 reviewed item(s) · #21 worker §5 · reviewer §7" \
+    "the report prints one line naming both, which no figure carried before"
+  # ── the two routes agree: nothing is recorded and no line is printed ────────────────────────────────────────
+  d2=$(scratch); p2=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_write "$d2" "$STUB_WORKER_REPORT
+LOOP-ROUTE: guidelines/Backlog.md §5" 'LOOP-ROUTE: guidelines/Backlog.md §5
+VERDICT: PASS'
+  out2=$(run_loop "$p2" --items 1 --minutes 90 --review on 2>&1) || fail "the agreeing run itself failed: $out2"
+  f2=$(state_file "$p2")
+  assert_eq "null" "$(jq -r '.items[0].metrics.routeDivergence' "$f2")" \
+    "two routes that agree are no divergence, so nothing is recorded"
+  out2=$(run_report "$p2") || fail "the second report failed"
+  assert_not_contains "$out2" "route divergence:" \
+    "and the report says nothing where there is nothing to say"
 }

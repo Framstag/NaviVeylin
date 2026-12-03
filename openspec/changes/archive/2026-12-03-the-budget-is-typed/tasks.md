@@ -39,4 +39,4 @@
 
 - [x] 5.1 `loop-selftest.sh --group state` — 39 cases pass, the shipped stop cases among them.
 - [x] 5.2 `loop-selftest.sh --case core#theBudgetDecisionIsOneObject` — `PASS`.
-- [ ] 5.3 The gate once, over the tree this change leaves: `./tools/loop/gate.sh`.
+- [x] 5.3 The gate once, over the tree this change leaves: `./tools/loop/gate.sh` — run at the close of #1120 (`tests=1388 failures=0 errors=0`), ticked from that record.

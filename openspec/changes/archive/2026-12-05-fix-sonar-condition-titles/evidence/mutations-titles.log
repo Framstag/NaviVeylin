@@ -1,0 +1,7 @@
+MUTATION 4.13: sensors#aConditionTitleNamesItsRule red under the mutation, green after the restore — a condition title names the rule it is filed for, so one row's items are distinguishable
+
+sensor-mutations: 1 behaved, 0 did not
+MUTATION 4.14: sensors#aConditionTitleNamesItsRule red under the mutation, green after the restore — the reliability row titles its conditions by rule as well
+
+sensor-mutations: 1 behaved, 0 did not
+exit=0

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.PreferencesTopicScreenTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-04T19:19:08.670Z" hostname="dingens" time="1.579">
+  <properties/>
+  <testcase name="aLoadFailureOffersRetryAtTheTopicLevel" classname="com.naviveylin.auto.PreferencesTopicScreenTest" time="0.474"/>
+  <testcase name="aSwitchRowFlipsAndSaves" classname="com.naviveylin.auto.PreferencesTopicScreenTest" time="0.177"/>
+  <testcase name="aChoiceRowOpensItsOptions" classname="com.naviveylin.auto.PreferencesTopicScreenTest" time="0.094"/>
+  <testcase name="anotherTopicListsItsOwnRows" classname="com.naviveylin.auto.PreferencesTopicScreenTest" time="0.086"/>
+  <testcase name="placeholderUntilLoadCompletes" classname="com.naviveylin.auto.PreferencesTopicScreenTest" time="0.077"/>
+  <testcase name="aTopicListsItsCarUsableRows" classname="com.naviveylin.auto.PreferencesTopicScreenTest" time="0.108"/>
+  <testcase name="theMapStyleRowOffersTheLiveStyleList" classname="com.naviveylin.auto.PreferencesTopicScreenTest" time="0.099"/>
+  <testcase name="aPickerRowKeepsItsDedicatedScreen" classname="com.naviveylin.auto.PreferencesTopicScreenTest" time="0.154"/>
+  <testcase name="aStalledTopicLoadEndsInErrorThenLateContentRecovers" classname="com.naviveylin.auto.PreferencesTopicScreenTest" time="0.128"/>
+  <testcase name="reVisibilityReReadsSettingsAndShowsNewAnchor" classname="com.naviveylin.auto.PreferencesTopicScreenTest" time="0.18"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

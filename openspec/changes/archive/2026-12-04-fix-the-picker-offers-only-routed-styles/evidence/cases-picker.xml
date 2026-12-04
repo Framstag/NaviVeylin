@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-04T19:17:58.184Z" hostname="dingens" time="6.871">
+  <properties/>
+  <testcase name="initMapAppliesPersistedStyleAfterDatabaseOpens" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="2.041"/>
+  <testcase name="unchangedStyleReapplyPerformsNoLoad" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.48"/>
+  <testcase name="selectingStylePersists" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.114"/>
+  <testcase name="availableStyleSheetsOfferOnlyTheStylesThatDrawTheRoute" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.163"/>
+  <testcase name="oneStartupLoadsTheStyleSetOnce" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.47"/>
+  <testcase name="failedSwitchReportsTheKeptStyleOnce" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.161"/>
+  <testcase name="selectingStyleAppliesImmediately" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.107"/>
+  <testcase name="persistedStyleFailsAtStartupFallsBackToTheDefaultStyle" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.509"/>
+  <testcase name="basemapReloadKeepsSingleCacheConfigPoint" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.498"/>
+  <testcase name="startupRePushesTheFlagAfterTheDatabaseOpens" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.424"/>
+  <testcase name="reSelectingTheActiveStylePerformsNoLoad" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.086"/>
+  <testcase name="initMapConfiguresNativeTileDataCacheAfterDatabaseOpens" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.291"/>
+  <testcase name="failedStyleFlagReloadIsReported" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.31"/>
+  <testcase name="aRejectedFlagPushLeavesTheSurfacesRecordAndTheRetryApplies" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.333"/>
+  <testcase name="failedLoadKeepsPreviousStyleAndRetries" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.061"/>
+  <testcase name="initMapSkipsCacheConfigWhenDatabaseOpenFails" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.327"/>
+  <testcase name="availableStyleSheetsExposedInUiState" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.081"/>
+  <testcase name="styleSwitchLoadsExactlyOnceWithoutAFlagPush" classname="com.naviveylin.ui.map.MapCanvasViewModelStyleTest" time="0.294"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

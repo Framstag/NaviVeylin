@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.data.BundledMapStylesRouteCaseTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-04T19:17:31.006Z" hostname="dingens" time="24.89">
+  <properties/>
+  <testcase name="everySelectableStyleIncludesTheRouteModule" classname="com.naviveylin.data.BundledMapStylesRouteCaseTest" time="22.268"/>
+  <testcase name="everyBundledStyleWithoutTheRouteModuleIsNotSelectable" classname="com.naviveylin.data.BundledMapStylesRouteCaseTest" time="0.21"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

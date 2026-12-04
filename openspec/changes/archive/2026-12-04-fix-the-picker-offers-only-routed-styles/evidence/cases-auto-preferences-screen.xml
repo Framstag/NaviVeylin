@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.PreferencesScreenTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-04T19:18:46.703Z" hostname="dingens" time="21.904">
+  <properties/>
+  <testcase name="retryAfterFailureLoadsContent" classname="com.naviveylin.auto.PreferencesScreenTest" time="21.287"/>
+  <testcase name="loadFailureShowsErrorRowWithRetry" classname="com.naviveylin.auto.PreferencesScreenTest" time="0.181"/>
+  <testcase name="placeholderUntilLoadCompletes" classname="com.naviveylin.auto.PreferencesScreenTest" time="0.163"/>
+  <testcase name="onGetTemplateBuildsWithoutThrowing" classname="com.naviveylin.auto.PreferencesScreenTest" time="0.084"/>
+  <testcase name="stalledLoadEndsInErrorThenLateContentRecovers" classname="com.naviveylin.auto.PreferencesScreenTest" time="0.107"/>
+  <testcase name="theRootListsTopicsAndNoSettingRow" classname="com.naviveylin.auto.PreferencesScreenTest" time="0.082"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[WARNING: A Java agent has been loaded dynamically (/home/tim/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.14.6/46e2545d7a97b6ccb195621650c5957279eb4812/byte-buddy-agent-1.14.6.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

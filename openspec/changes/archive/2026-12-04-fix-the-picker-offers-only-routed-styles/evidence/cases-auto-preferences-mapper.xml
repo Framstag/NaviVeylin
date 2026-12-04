@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.PreferencesScreenMapperTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-04T19:18:46.143Z" hostname="dingens" time="0.544">
+  <properties/>
+  <testcase name="everyRowCarriesItsOwnTopic" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.488"/>
+  <testcase name="rows_showsConfiguredAnchorLabels" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.001"/>
+  <testcase name="aChoiceRowOpensItsOptions" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.003"/>
+  <testcase name="aStyleRowCarriesTheCurrentStyleEvenWhenTheLiveListDropsIt" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.0"/>
+  <testcase name="theDedicatedPickersKeepTheirOwnScreens" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.001"/>
+  <testcase name="thePhoneVoiceValueHasNoCarRow" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.0"/>
+  <testcase name="toggle_flipsBooleanPreference" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.001"/>
+  <testcase name="rows_containsAllCarRelevantSettings" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.008"/>
+  <testcase name="everyListedTopicHasRows" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.013"/>
+  <testcase name="aTopicListsItsCarUsableRows" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.001"/>
+  <testcase name="choose_setsTheExactValue" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.001"/>
+  <testcase name="theVoiceRowFlipsOnlyTheCarValue" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.0"/>
+  <testcase name="toggle_leavesAChoiceRowUnchanged" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.001"/>
+  <testcase name="toggle_unknownKeyReturnsUnchanged" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.001"/>
+  <testcase name="theRootListsTopicsAndNoSettingRow" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.001"/>
+  <testcase name="choose_refusesAValueTheRowDoesNotOffer" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.0"/>
+  <testcase name="announcementRowsCarryTheirValues" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.0"/>
+  <testcase name="aBooleanRowStaysASwitch" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.0"/>
+  <testcase name="rows_showsCurrentValues" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.001"/>
+  <testcase name="theGpsRowFlipsTheSharedValue" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.001"/>
+  <testcase name="rows_doesNotIncludeKeepScreenOn" classname="com.naviveylin.auto.PreferencesScreenMapperTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

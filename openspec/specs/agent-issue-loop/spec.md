@@ -1135,9 +1135,12 @@ The tooling SHALL have one entry point that answers what the loop left on disk a
 `--apply` it SHALL name every path it would remove with its size and remove nothing, with `--apply` it SHALL
 remove exactly those paths, and a second run SHALL find nothing. It SHALL remove the recorded build paths of a
 worktree, the branches whose patches the base already holds, the worktrees under the loop's own tree that the run
-does not keep, the scratch trees old enough that no suite can be writing into them — in **both** the scratch
-root the invocation resolves and the one the kept worktree resolves — and the item directories no open issue still
-cites, and it SHALL NOT touch a worktree's tracked or untracked source. A worktree it keeps SHALL be named with the
+does not keep, the scratch trees old enough that no suite can be writing into them — under **both** the names the
+loop's throwaway trees carry, the suite's `loop-selftest.*` and the mutation harness's `loop-mutations.*`, and in
+**both** the scratch root the invocation resolves and the one the kept worktree resolves — and the item directories
+no open issue still cites, and it SHALL NOT touch a worktree's tracked or untracked source. A `loop-mutations.*` tree
+SHALL be named as the mutation harness's own, its files being the mutations a killed pass planted rather than the
+engine, and SHALL be removed whole: no file of such a tree SHALL be read back. A worktree it keeps SHALL be named with the
 reason it is kept: uncommitted changes, or a commit the base does not carry. An item directory SHALL be released
 only when nothing inside it has been written for `LOOP_ITEM_ARCHIVE_DAYS` **and** the run recorded the item landed
 and its issue closed, and SHALL be kept and named with that reason otherwise; a `0` retention SHALL release none.
@@ -1158,10 +1161,19 @@ and its issue closed, and SHALL be kept and named with that reason otherwise; a 
   and its git state unchanged, and the bytes it removed are the bytes it reported
 - **Case**: `clean#reportsWithoutApplyAndRemovesWithIt`
 
+#### Scenario: The mutation harness's scratch tree is reported as its own and removed whole
+
+- **WHEN** `loop-clean` runs on a scratch root that holds a stale `loop-mutations.*` tree beside the stale
+  `loop-selftest.*` tree a killed suite left, on a tree whose engine file that mutation tree holds a mutated copy of
+- **THEN** the report names the `loop-mutations.*` tree and says its files are mutated copies, not a pristine tree,
+  `--apply` leaves no such tree on disk, the engine file is byte-identical to what it was before the run, and the
+  total counts the tree's paths and bytes with the suite's
+- **Case**: `clean#reportsWithoutApplyAndRemovesWithIt`
+
 #### Scenario: A second run is a no-op
 
-- **WHEN** a ` --apply` is run again on a tree and a scratch root it has already cleaned
-- **THEN** it finds no path to remove, says `nothing to remove`, and exits 0
+- **WHEN** `loop-clean --apply` is run again on that tree
+- **THEN** it reports that there is nothing to remove and removes nothing
 - **Case**: `clean#reportsWithoutApplyAndRemovesWithIt`
 
 #### Scenario: The branches whose work is in the base are removed with it

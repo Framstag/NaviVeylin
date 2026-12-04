@@ -17,12 +17,11 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
+import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -127,36 +126,44 @@ class SearchHistoryScreenTest {
     }
 
     /**
-     * The loaded template: the screen publishes the history from `Dispatchers.Default`, so the case
-     * pumps the test scheduler while that real hop progresses and returns as soon as the list is
-     * renderable. The bound is a backstop, not the assertion (spec `unit-test-suite-runtime` — A case
-     * awaits the state it needs, not a proxy of it).
+     * The slice the case asserts: the stored searches as the host's capacity cuts them, with the page row when
+     * the store holds more (spec `car-list-row-limit` — A car list never presents more rows than the host
+     * displays; Every item is reachable exactly once). The screen publishes the history and the host's capacity
+     * from two separate `Dispatchers.Default` hops, so a template is on offer before the answer has replaced the
+     * library's default 6: awaiting "the loading row is gone" returns that default-bound template, and the case
+     * then reads rows and a page row the host never shows (guidelines/BuildTests.md §6e — a case drives the seam
+     * and awaits observable state; issue #1157). So the wait names the slice it needs. The bound is a backstop,
+     * not the assertion (spec `unit-test-suite-runtime` — A case awaits the state it needs, not a proxy of it).
      */
-    private fun TestScope.awaitLoaded(
+    private suspend fun TestScope.awaitLoaded(
         screen: SearchHistoryScreen,
-        timeoutMs: Long = 5_000
+        page: Int = 0,
+        turns: Int = 5_000
     ): ListTemplate {
-        val loading = listOf(carContext.getString(R.string.loading))
-        val loaded = runBlocking {
-            withTimeoutOrNull(timeoutMs) {
-                while (true) {
-                    advanceUntilIdle()
-                    if (singleTitles(screen.onGetTemplate()) != loading) {
-                        // The capacity answer resumes on the screen's own dispatcher: pump the turn it
-                        // is queued on before the template is read, so the rows reflect the host's
-                        // answer.
-                        advanceUntilIdle()
-                        yield()
-                        advanceUntilIdle()
-                        return@withTimeoutOrNull screen.onGetTemplate()
-                    }
-                    yield()
-                }
-                @Suppress("UNREACHABLE_CODE") null
-            }
+        val expected = expectedSlice(page)
+        repeat(turns) {
+            // The two reads resume on the screen's own dispatcher: pump the turns they are queued on before the
+            // template is read.
+            advanceUntilIdle()
+            val template = screen.onGetTemplate()
+            if (singleTitles(template) == expected) return template
+            yield()
         }
-        assertNotNull("the car search history did not load within $timeoutMs ms", loaded)
-        return loaded!!
+        throw AssertionError(
+            "the car history did not load $expected within $turns pumps: " +
+                singleTitles(screen.onGetTemplate())
+        )
+    }
+
+    /**
+     * The titles the host's capacity builds for [page] of the store's searches: the capacity-many rows the page
+     * shows and, past the last of them, the page row that counts the entries it did not show.
+     */
+    private fun expectedSlice(page: Int): List<String> {
+        val starts = page * hostCapacity
+        val slice = entries.drop(starts).take(hostCapacity)
+        val remaining = entries.size - starts - slice.size
+        return slice + if (remaining > 0) listOf(more(remaining)) else emptyList()
     }
 
     // --- The row capacity (spec: car-list-row-limit — A car list never presents more rows than the
@@ -198,7 +205,50 @@ class SearchHistoryScreenTest {
         assertEquals(
             "the page begins with the first entry the previous page did not show",
             (9..11).map { "query-$it" },
-            singleTitles(awaitLoaded(next))
+            singleTitles(awaitLoaded(next, page = 1))
         )
     }
+
+    @Test
+    fun theLoadedSliceIsTheHostsCapacitySlice() =
+        runTest(mainDispatcherRule.dispatcher) {
+            // The host is slower than the history store — the ordering a loaded CI machine produces, where the
+            // two `Dispatchers.Default` hops land in either order. The template published before the answer
+            // carries the library default (6 rows, `More (5)`), so a case — or a driver — that read the first
+            // non-loading template took a page row the host's own capacity never shows, and the page that row
+            // opened overlapped the page before it (spec `car-list-row-limit` — every item is reachable exactly
+            // once; guidelines/BuildTests.md §6e — a case drives the seam and awaits observable state).
+            val capacityGate = CountDownLatch(1)
+            coEvery { historyProvider.load() } answers {
+                entries
+            }
+            every { constraintManager.getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST) } answers {
+                capacityGate.await()
+                capacityQueries++
+                hostCapacity
+            }
+            hostCapacity = 8
+
+            val screen = newScreen()
+            val loading = listOf(carContext.getString(R.string.loading))
+            // Pump the screen while the host's answer is held: the history's own continuation lands in one of
+            // these turns and publishes the library's default-bound template.
+            var turns = 0
+            while (turns++ < 5_000 && singleTitles(screen.onGetTemplate()) == loading) {
+                advanceUntilIdle()
+                yield()
+            }
+            assertEquals(
+                "the screen's slice before the answer is the library's default",
+                (1..6).map { "query-$it" } + more(5),
+                singleTitles(screen.onGetTemplate())
+            )
+
+            capacityGate.countDown()
+            assertEquals(
+                "the slice the case waits on is the host's, not the library's default",
+                (1..8).map { "query-$it" } + more(3),
+                singleTitles(awaitLoaded(screen))
+            )
+        }
 }

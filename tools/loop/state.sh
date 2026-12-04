@@ -415,6 +415,9 @@ cmd_next() {
         LOOP_QUOTA_SESSION_MIN_PERCENT="$(loop_conf_value LOOP_QUOTA_SESSION_MIN_PERCENT)" \
         LOOP_QUOTA_WEEKLY_MIN_PERCENT="$(loop_conf_value LOOP_QUOTA_WEEKLY_MIN_PERCENT)" \
         LOOP_QUOTA_PACING_RESERVE_PERCENT="$(loop_conf_value LOOP_QUOTA_PACING_RESERVE_PERCENT)" \
+        LOOP_QUOTA_PACING="$(loop_conf_value LOOP_QUOTA_PACING)" \
+        LOOP_QUOTA_FINAL_WINDOW_HOURS="$(loop_conf_value LOOP_QUOTA_FINAL_WINDOW_HOURS)" \
+        LOOP_QUOTA_FINAL_MIN_PERCENT="$(loop_conf_value LOOP_QUOTA_FINAL_MIN_PERCENT)" \
         $quota_cmd < /dev/null 2>/dev/null ) || quota_status=$?
       case "$quota_status" in
         0)

@@ -1,0 +1,25 @@
+recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (fb976be)
+HEAD ist jetzt bei fb976be review: 2026-01-01-fix-demo round 1 passed (#21)
+Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war fb976be).
+released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+stub gh: recorded `gh issue edit`
+stub gh: recorded `gh issue edit`
+closed #21 (completed)
+  landing #21 fb976bebc2cf4c617930ba38b84115cbfc79b901: unscored — the pipeline runs of this commit could not be read
+pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+  #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+worktree: no published main could be fetched — the sweep compares against the base the run recorded
+  and the tree the mutation harness left: 'loop-mutations.stale' not found in: loop-clean: build output in .pi/worktrees/loop
+  would remove app/build (81920 B)
+loop-clean: self-test scratch trees under /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.pyvEdY/cases/0/tree/case.hPNOIX/tmp older than 120 min
+loop-clean: self-test scratch trees under .pi/worktrees/loop/.pi/tmp older than 120 min
+  kept loop-selftest.fresh (4096 B) — younger than 120 min, a suite may be writing into it
+  would remove loop-selftest.stale (12288 B)
+loop-clean: branches of the loop whose patches are in the base
+loop-clean: worktrees under .pi/worktrees that the run does not keep
+loop-clean: change sources the landed items consumed
+loop-clean: item directories under .pi/issue-loop/items that no open issue cites, older than 14 days
+  kept items/21 — written within 14 days, an open issue may still cite it
+loop-clean: would remove 2 path(s), 94208 B — nothing removed (pass --apply)
+FAIL clean#reportsWithoutApplyAndRemovesWithIt
+loop-selftest: 1 of 1 cases failed

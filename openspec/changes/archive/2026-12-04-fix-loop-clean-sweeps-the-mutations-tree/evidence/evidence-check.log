@@ -1,0 +1,9 @@
+ok   C1 §references: 0 checked, 0 exempted as archived pointers
+ok   C2 test tallies: 0 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+DRIFT C3 /tmp path cited: openspec/changes/fix-loop-clean-sweeps-the-mutations-tree/proposal.md:12:**Measured** (2026-12-02, the item's own record): `.pi/tm
+note C3: 1 line(s) cite a /tmp path — re-runnable only until the next run; the number they carry must also be in this artifact or in a retained XML (C2)
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 255 resolved and in range, 0 unresolved or ambiguous
+ok   C6 route: 2 of 2 route line(s) resolved against their documents' own headings
+----
+evidence-check: PASS

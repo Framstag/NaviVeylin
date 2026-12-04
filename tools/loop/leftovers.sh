@@ -464,6 +464,24 @@ retry_start_item() { # → 0 when the retried start succeeded; its output is lef
   return 1
 }
 
+# The write bit a case's own scratch cleared, restored before the repair asks git to discard it (issue #1152).
+# `MapSourceSwitchTest` copies its map fixtures in and clears their directory's write bit without putting it back, and
+# a directory at `0555` cannot be emptied: the clean then answers `Keine Berechtigung` for every entry inside it and
+# the repair dies on a leftover no item owns. Measured the night of 2026-12-02 — `Fehler beim Löschen von
+# .tmp/junit*/junit*/maps/berlin/map.lib` immediately before `run: could not clean the kept worktree`, whose exit 2 a
+# supervisor reads as a usage error and ends the chain on. `chmod -R u+w` over what the caller is discarding costs
+# milliseconds and is the one repair that shape needs. The paths are the caller's own reading, so this is no second
+# copy of what the tree carries; a path whose mode this cannot change is still the clean's refusal, and the status
+# reading after the verbs names it.
+restore_write_bits() { # restore_write_bits <the leftovers this repair discards, `git status --porcelain`> → the bit set
+  local line path
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    path="${line:3}"
+    chmod -R u+w -- "$worktree/$path" 2>/dev/null || true
+  done <<< "${1:-}"
+}
+
 # The repair both refusals share: discard what the tree carries and answer whether it is clean afterwards. The
 # start-time refusal reaches it behind `--reset-worktree`; the mid-run refusal reaches it only for the work this
 # run ended itself, whose record already exists (issue #664) — one copy of the rule, because a second copy of a rule
@@ -471,6 +489,7 @@ retry_start_item() { # → 0 when the retried start succeeded; its output is lef
 discard_kept_worktree() { # discard_kept_worktree <the name this repair prints itself under> <leftovers> → 0 when clean
   local label="${1:-reset-worktree}" leftovers_to_name="${2:-}" reset_after
   loop_indent "$leftovers_to_name"
+  restore_write_bits "$leftovers_to_name"
   git -C "$worktree" reset -q --hard || loop_die "run: could not reset the kept worktree"
   git -C "$worktree" clean -qfd || loop_die "run: could not clean the kept worktree"
   # Neither verb above reaches a submodule the previous run's building left on another commit, which is dirt this

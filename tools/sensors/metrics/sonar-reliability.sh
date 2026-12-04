@@ -8,8 +8,12 @@
 # disagrees — and it is compared as a rank, never as a string.
 #
 # One rule is one condition (design D4): the fingerprint is the rule, the measurement is how many findings the
-# rule holds, and the text names the files. A rule whose severity changes keeps its item — severity is the
+# rule holds, and the claim names the files. A rule whose severity changes keeps its item — severity is the
 # filter and part of the claim, never the identity.
+#
+# The filing's title names the rule — the condition's own identity — because the row files one item per rule,
+# and a title every one of them shared would make the tracker's list read as one repeated item. The count stays
+# in the claim: an item outlives a shrinking rule, and a number in its name would stop being true.
 #
 # Severity is the impact's severity for the software quality, never the legacy `severity` field the server also
 # reports on another scale (design D3): the record the scan publishes carries the impact's value, so a MAJOR

@@ -1,0 +1,17 @@
+run#resetWorktreeRestoresTheWriteBitItNeeds| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261204-225557')
+run#resetWorktreeRestoresTheWriteBitItNeeds| HEAD ist jetzt bei eae7704 init
+run#resetWorktreeRestoresTheWriteBitItNeeds| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#resetWorktreeRestoresTheWriteBitItNeeds| stub gh: recorded `gh issue edit`
+run#resetWorktreeRestoresTheWriteBitItNeeds| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (3c40ba7)
+run#resetWorktreeRestoresTheWriteBitItNeeds| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (1435fae)
+run#resetWorktreeRestoresTheWriteBitItNeeds| HEAD ist jetzt bei 1435fae review: 2026-01-01-fix-demo round 1 passed (#21)
+run#resetWorktreeRestoresTheWriteBitItNeeds| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 1435fae).
+run#resetWorktreeRestoresTheWriteBitItNeeds| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#resetWorktreeRestoresTheWriteBitItNeeds| stub gh: recorded `gh issue edit`
+run#resetWorktreeRestoresTheWriteBitItNeeds| stub gh: recorded `gh issue edit`
+run#resetWorktreeRestoresTheWriteBitItNeeds| closed #21 (completed)
+run#resetWorktreeRestoresTheWriteBitItNeeds|   landing #21 1435fae4ea4e44e2ef408b1f0f67b24b7d084577: unscored — the pipeline runs of this commit could not be read
+run#resetWorktreeRestoresTheWriteBitItNeeds| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#resetWorktreeRestoresTheWriteBitItNeeds|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#resetWorktreeRestoresTheWriteBitItNeeds| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#resetWorktreeRestoresTheWriteBitItNeeds

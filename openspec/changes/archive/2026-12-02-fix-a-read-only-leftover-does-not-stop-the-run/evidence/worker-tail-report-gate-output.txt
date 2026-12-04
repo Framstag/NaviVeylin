@@ -1,0 +1,221 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+#### Scenario: A submodule left on another commit is checked out at the recorded one
+
+- **WHEN** the only dirt in the kept worktree is a submodule whose worktree `HEAD` differs from the gitlink the
+  superproject records, and the run is asked for `--reset-worktree`
+- **THEN** the module is checked out at that gitlink, the worktree's own status is empty, and the run starts
+- **Case**: `run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard`
+
+#### Scenario: The repair names dirt it cannot discard
+
+- **WHEN** dirt that the reset and the module's checkout cannot remove survives both
+- **THEN** the run stops with the remaining paths named, and it does not print that the tree is clean
+- **Case**: `run#resetWorktreeNamesTheDirtItCannotDiscard`
+
+### Requirement: The dirt a run ended itself does not stop it
+
+A start refused because the worktree is not clean SHALL be retried instead of ending the run when the branch marker names an item **this run recorded** whose work this run wrote to `<item dir>/leftover-from-killed-run.patch`: that tree SHALL be discarded, the start retried once, and the run SHALL print and record which item's work it discarded and where the record is. A retry refused again SHALL stop the run with that refusal's own reason, and SHALL NOT replace the record the discard relied on.
+
+#### Scenario: The item after the run's own ended child starts
+
+- **WHEN** a run ends one of its items at the child cap, writes what that child left to the item's patch, records the
+  item `blocked`, and the next item's start is refused because the worktree is still not clean
+
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/guidelines/Backlog.recipes.md.
+Successfully replaced 2 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/specs/agent-issue-loop/spec.md.
+ guidelines/Backlog.recipes.md           |  8 ++++++++
+ openspec/specs/agent-issue-loop/spec.md | 22 +++++++++++++++++-----
+ 2 files changed, 25 insertions(+), 5 deletions(-)
+=== only-base-drift lines:
+3
+
+exit=0
+run#resetWorktreeRestoresTheWriteBitItNeeds| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#resetWorktreeRestoresTheWriteBitItNeeds|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#resetWorktreeRestoresTheWriteBitItNeeds| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+PASS run#resetWorktreeRestoresTheWriteBitItNeeds
+
+tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+tools/loop/tests/loop-selftest.sh --from-git 88ecf3cee77a1ed1e420ae54c0e8c6f46b5ea670
+bash tools/loop/tests/loop-mutations.sh --check
+bash tools/gen-feature-list.sh --check-classification
+tools/check-doc-values.sh
+tools/tests/check-doc-values-selftest.sh
+tools/check-doc-routes.sh
+tools/tests/check-doc-routes-selftest.sh
+tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list
+tools/check-todo-references.sh
+tools/check-openspec-hygiene.sh
+tools/tests/check-openspec-hygiene-selftest.sh
+tools/check-portability.sh
+tools/tests/check-portability-selftest.sh
+tools/tests/mutate-selftest.sh
+tools/mutate.sh --mutations tools/tests/portability-mutations.json --list
+tools/issues/tests/issue-tooling-selftest.sh
+tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list
+tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list
+tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list
+tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list
+tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list
+
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.mLaan2
+loop-mutations: all 499 cases passed — every selected record applies to the file it names
+pending (classified ahead of its archive): 0
+car-only areas: 1
+highlights: 19
+
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+exit=0
+
+exit=0
+ok   C1 §references: 0 checked, 0 exempted as archived pointers
+ok   C2 test tallies: 0 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 217 resolved and in range, 0 unresolved or ambiguous
+ok   C6 route: 2 of 2 route line(s) resolved against their documents' own headings
+----
+evidence-check: PASS
+
+# item's gate owes (`LOOP_ITEM_GATE_SECONDS`, 3 900 s = 65 min): an item started with the floor's minutes left could
+# a child the larger of this floor and `LOOP_ITEM_GATE_SECONDS` below.
+#     it and pay one restart (on the input `LOOP_REVIEW_INPUT_MAX_BYTES` already bounded) instead of the whole round
+LOOP_ITEM_GATE_SECONDS=3900
+# bound is set above that, the way `LOOP_REVIEW_INPUT_MAX_BYTES` is a round number above the diff it bounds, so a
+LOOP_SELFTEST_JOBS=""
+# **The value is per worker, not per suite.** The suite runs one case per CPU (`LOOP_SELFTEST_JOBS`, else the host's
+# cases), every one green alone, and `LOOP_SELFTEST_JOBS=4 bash tools/loop/tests/loop-selftest.sh` reproduced it on a 16-vCPU
+LOOP_GATE_STEP_MAX_SECONDS=1800
+LOOP_SELFTEST_SET_MAX_SECONDS="${LOOP_SELFTEST_SET_MAX_SECONDS:-${LOOP_GATE_STEP_MAX_SECONDS:-1800}}"
+# `LOOP_GATE_STEP_MAX_SECONDS` above and the caller's ceiling (issue #692) bound the wave, not the step count.
+LOOP_REVIEW_INPUT_MAX_BYTES=32000
+
+LOOP-GATE-TALLY: app/build/test-results/loop-gate run=3268165
+LOOP-GATE-LOG: app/build/test-results/loop-gate/gate.log
+LOOP-GATE: tests=1399 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 33s, tools/loop/tests/loop-selftest.sh --from-git a4fbd7e91aacfe94e7540246c060c000baf101c9 1711s, bash tools/loop/tests/loop-mutations.sh --check 10s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 1s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 17s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-todo-references.sh 3s, tools/check-openspec-hygiene.sh 0s, tools/tests/check-openspec-hygiene-selftest.sh 2s, tools/check-portability.sh 2s, tools/tests/check-portability-selftest.sh 79s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/issues/tests/issue-tooling-selftest.sh 327s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s)
+=== selftest step line:
+gate: tools/loop/tests/loop-selftest.sh --from-git a4fbd7e91aacfe94e7540246c060c000baf101c9
+gate: tools/loop/tests/loop-selftest.sh --from-git a4fbd7e91aacfe94e7540246c060c000baf101c9 — 1711s
+
+[pi-permission-system] This 'bash' call (invoked as 'ctx_shell') (rule '<indirection-bash-wrapper>') requires approval, but no interactive UI is available.
+started pid=487155
+
+LOOP-GATE-LOG: app/build/test-results/loop-gate/gate.log
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach — 19s
+gate-pool: 4 steps start together — at most 4 in flight
+
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach — 19s
+gate-pool: 4 steps start together — at most 4 in flight
+
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach — 19s
+gate-pool: 4 steps start together — at most 4 in flight
+--- running:
+487155 /bin/bash -c cd /home/tim/projects/NaviVeylin/.pi/worktrees/loop && ./tools/loop/gate.sh > /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1152/gate.log 2>&1 & echo "started pid=$!"
+487156 bash ./tools/loop/gate.sh
+509522 bash ./tools/loop/gate.sh
+
+A2.2	decisions#aParkedItemIsListedAsParked	the queue prints what a park waits for, not the answer's own first line where the question stood
+A3.1	answer#parkWritesTheAnswerAndKeepsTheMode	the mark only a park writes (issue #859) — without it the comment is the answer's shape and the queue cannot tell a park from a filed finding's recorded answer
+A3.2	decisions#anAnsweredCreationIsNotAParkedItem	the predicate requiring the mark as well as the shape (issue #859) — without it an answer the filing path recorded prints `parked: …` although nobody parked it
+A3.3	decisions#anAnsweredCreationIsNotAParkedItem	the question an answer binds being printed for an answer without the mark (issue #859) — without it the answer's own first line stands where a question belongs
+gate: tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list — 0s
+LOOP-GATE: tests=1399 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 19s, tools/loop/tests/loop-selftest.sh --from-git 88ecf3cee77a1ed1e420ae54c0e8c6f46b5ea670 1482s, bash tools/loop/tests/loop-mutations.sh --check 7s, bash tools/gen-feature-list.sh --check-classification 7s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 18s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-todo-references.sh 3s, tools/check-openspec-hygiene.sh 0s, tools/tests/check-openspec-hygiene-selftest.sh 2s, tools/check-portability.sh 2s, tools/tests/check-portability-selftest.sh 82s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/issues/tests/issue-tooling-selftest.sh 287s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s)
+
+carried_review_state() { # <branch> <change> → "<round> <passed|failed|requested|cut|rework-cut>", or nothing
+  local branch="$1" change="$2" files round
+  files=$(gitr ls-tree -r --name-only "$branch" -- "openspec/changes/archive/$change/evidence" 2>/dev/null) || return 0
+  round=$(printf '%s\n' "$files" |
+    sed -n -e 's#.*/review-failed-round-\([0-9][0-9]*\)\.md$#\1#p' \
+      -e 's#.*/review-round-\([0-9][0-9]*\)-requested\.md$#\1#p' \
+      -e 's#.*/review-round-\([0-9][0-9]*\)-cut\.md$#\1#p' \
+      -e 's#.*/review-round-\([0-9][0-9]*\)-rework-cut\.md$#\1#p' \
+      -e 's#.*/review-round-\([0-9][0-9]*\)-passed\.md$#\1#p' |
+    sort -n | tail -1)
+  [ -n "$round" ] || return 0
+  # The rework of a refusal, ended by a bound the run enforces, outranks the refusal it reworks (issue #788): the
+  # round was asked and the reviewer answered, and what did not finish is the answer to that answer. Read as the
+  # refusal, the branch asks its owner about a question the loop itself ended.
+  case "$files" in *"/review-round-$round-rework-cut.md"*) printf '%s rework-cut\n' "$round"; return 0 ;; esac
+  case "$files" in *"/review-failed-round-$round.md"*) printf '%s failed\n' "$round"; return 0 ;; esac
+  case "$files" in *"/review-round-$round-passed.md"*) printf '%s passed\n' "$round"; return 0 ;; esac
+  case "$files" in *"/review-round-$round-cut.md"*) printf '%s cut\n' "$round"; return 0 ;; esac
+  printf '%s requested\n' "$round"
+}
+
+# What a branch is, as one value, because three callers ask the same question and must not answer it
+# differently: `adopt-item` merges what finished, the pre-screen records what a person must decide, and
+# `start-item` may only set aside what carries nothing of its own (#232).
+#
+#   adoptable          one archived change of its own, a green verification, no reviewer's refusal, and no
+#                      review round left unanswered and unread — a round the run itself cut asks nobody anything
+#                      (issue #785), so it does no
+[LOOP-TRIMMED: ctx_shell returned 3365 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+copied
+28
+
+Tool read not found
+The run announced review round 1 of this change before its reviewer started.
+
+Recorded by the run for issue #1152 at 2026-12-02T15:00:51Z, on the item branch, because a branch is what a later run
+can see: a round whose answer never arrives must not read like a round that passed, and this file
+is the only record that the round existed at all.
+=== scale
+1 of 1 parts over the 32000 B cap · 1232 of 33134 B cut (4 %) · /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1152/review-1.cut.md
+
+=== reviewer-report-1.md
+LOOP-TIMEOUT: the child reached the recorded turn bound of 81 turns (LOOP_CHILD_TURNS_MAX_REVIEWER for the reviewer role) after 81 turn(s) — the run ended it and everything it started
+LOOP-LEFTOVERS: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1152/leftover-from-killed-run.patch — the work this run ended is kept there
+=== tail
+LOOP-TIMEOUT: the child reached the recorded turn bound of 81 turns (LOOP_CHILD_TURNS_MAX_REVIEWER for the reviewer role) after 81 turn(s) — the run ended it and everything it started
+LOOP-LEFTOVERS: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1152/leftover-from-killed-run.patch — the work this run ended is kept there
+
+Successfully wrote to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/archive/2026-12-02-fix-a-read-only-leftover-does-not-stop-the-run/evidence/review-round-1-cut.md
+28
+ M guidelines/Backlog.recipes.md
+ M openspec/specs/agent-issue-loop/spec.md
+ M tools/loop/layout.tsv
+ M tools/loop/leftovers.sh
+ M tools/loop/tests/cases/run-8.sh
+ M tools/loop/tests/loop-case-index.sh
+?? openspec/changes/archive/2026-12-02-fix-a-read-only-leftover-does-not-stop-the-run/
+=== route line in markdown:
+openspec/changes/archive/2026-12-02-fix-a-read-only-leftover-does-not-stop-the-run/proposal.md:3:- LOOP-ROUTE: guidelines/Backlog.recipes.md §7d
+openspec/changes/archive/2026-12-02-fix-a-read-only-leftover-does-not-stop-the-run/tasks.md:3:- LOOP-ROUTE: guidelines/Backlog.recipes.md §7d
+
+.pi/tmp/loop-selftest.EFVHyk
+.pi/tmp/loop-selftest.mZh6Cu
+--- count read-only dirs under .pi/tmp:
+(end)
+
+2026-12-04T22:55:35Z
+2026-12-04T22:56:19Z
+2026-12-04T23:27:15Z
+1
+
+
+# the gate child's own closing answer
+Item #1152 landed as the owner's option A — the finished branch replayed, not rebuilt.
+
+- Branch `loop/leftover/issue-1152-…-20261204T200011Z` (head `3c8b8529`) replayed onto base `88ecf3ce`: `tools/loop/leftovers.sh`, `tools/loop/layout.tsv`, `tools/loop/tests/cases/run-8.sh`, `tools/loop/tests/loop-case-index.sh` copied byte-exact; `guidelines/Backlog.recipes.md` and `openspec/specs/agent-issue-loop/spec.md` re-applied by hand (base moved those two files since `a4fbd7e9`) — diff against the branch is now exactly base drift, nothing of the fix differs.
+- Red re-taken on today's base: `run#resetWorktreeRestoresTheWriteBitItNeeds` FAILs with `run: could not clean the kept worktree: expected '0', got '2'` and `Keine Berechtigung` on `.tmp/junit1/junit2/maps/berlin/*`; green after the fix.
+- Change `2026-12-02-fix-a-read-only-leftover-does-not-stop-the-run` replayed into `openspec/changes/archive/` with fresh `evidence/` (red log, green case log, evidence-check PASS, gate log, gate XMLs).
+- Review round 1 recorded as **cut**, not requested: the reviewer was ended at `LOOP_CHILD_TURNS_MAX_REVIEWER` (81 turns) with no verdict, its input 4 % over the part cap — `evidence/review-round-1-cut.md` replaces `review-round-1-requested.md`, which is what makes the branch adoptable rather than "unanswered".
+- Evidence-check PASS (C5 217 file:line resolved, C6 2/2 routes), `loop-mutations --check` 499/499, classification `pending: 0`.
+- Read-only leftovers under `.pi/tmp` cleared (`chmod -R u+w`), so the next start's clean is not the failure this item names.
+
+NOTE: the gate's own `loop-selftest.sh --from-git` step ran 1482 s against its 1800 s bound — 318 s of headroom, where the previous attempt's 1711 s overran it. If that step keeps growing the gate ends red on the bound, not on the change.
+
+```
+LOOP-CHANGE: fix-a-read-only-leftover-does-not-stop-the-run
+LOOP-ROOT-CAUSE: the repair asks git to discard the kept worktree without restoring the write bit a case's own scratch cleared, so a directory at 0555 cannot be emptied and `clean -qfd` ends the run on a leftover no item owns
+LOOP-ROUTE: guidelines/Backlog.recipes.md §7d
+LOOP-RED-TEST: run#resetWorktreeRestoresTheWriteBitItNeeds fails on HEAD — XML tests=1 failures=1, `loop-selftest: 1 of 1 cases failed`, `run: could not clean the kept worktree: expected '0', got '2'` (2026-12-04T22:55:35Z, /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1152/red-on-head.log)
+LOOP-GATE: tests=1399 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 19s, tools/loop/tests/loop-selftest.sh --from-git 88ecf3cee77a1ed1e420ae54c0e8c6f46b5ea670 1482s, bash tools/loop/tests/loop-mutations.sh --check 7s, bash tools/gen-feature-list.sh --check-classification 7s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 18s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-todo-references.sh 3s, tools/check-openspec-hygiene.sh 0s, tools/tests/check-openspec-hygiene-selftest.sh 2s, tools/check-portability.sh 2s, tools/tests/check-portability-selftest.sh 82s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/issues/tests/issue-tooling-selftest.sh 287s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s)
+```

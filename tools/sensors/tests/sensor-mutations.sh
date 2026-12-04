@@ -74,6 +74,8 @@ MUTATIONS=(
   '4.10@tools/sensors/metrics/sonar-reliability.sh@s/sensors_fingerprint "$fields" "rule"/sensors_fingerprint "$fields" "rule severity"/@sensors#severityIsNotTheIdentity@a severity change is the same item, not a second one'
   '4.11@tools/sensors/sensors.json@s/"id": "sonar-reliability",/"id": "sonar-reliability",\n      "maxFilings": 5,/@sensors#theAnalysisRowsDeclareNoFilingCap@no analysis row declares a filing cap of its own (design D7)'
   '4.12@tools/sensors/run.sh@s/-ge "$SENSORS_MAX_FILINGS" \]; then/-ge 100 ]; then/@sensors#aMultipliedKindSetIsListed@a run files at most the bound its row carries, and the rest leaves as one summary'
+  '4.13@tools/sensors/metrics/sonar-maintainability.sh@s/"\$rule: maintainability findings at or above the floor"/"a maintainability finding"/@sensors#aConditionTitleNamesItsRule@a condition title names the rule it is filed for, so one row'"'"'s items are distinguishable'
+  '4.14@tools/sensors/metrics/sonar-reliability.sh@s/"\$rule: reliability findings at or above the floor"/"a reliability finding"/@sensors#aConditionTitleNamesItsRule@the reliability row titles its conditions by rule as well'
   '5.4@.github/workflows/sensors.yml@s/--workflow sonar.yml --artifact sonar-findings/--workflow sonar.yml --artifact scan-inputs/@workflow#theFindingsRecordIsFetchedBeforeItsRowsRun@the findings record is fetched from its own artifact'
   '5.5@.github/workflows/sensors.yml@s/echo "findings-ready=false"/echo "findings-ready=true"/@workflow#theFindingsReadinessIsReportedApart@a record that is not there is reported as not-ready, not as ready'
 )

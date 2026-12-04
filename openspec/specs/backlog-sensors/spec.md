@@ -796,6 +796,14 @@ constant string shared by the row's conditions, and the condition's identity SHA
 - **THEN** the two filings are two items whose titles differ, each naming the failing job and the case
 - **Case**: `sensors#twoFailingCasesFileUnderTwoTitles`
 
+#### Scenario: Two rules past the floor are filed under two titles
+
+- **WHEN** an analysis row reports several rules at or above its floor, and one run files them
+- **THEN** each item's title names the rule it finishes — the condition's own identity — so the titles are as
+  many as the rules and distinct, and the count and the files stay in the claim, because an item that outlives
+  a shrinking rule cannot carry the number it was filed with in its name
+- **Case**: `sensors#aConditionTitleNamesItsRule`
+
 ### Requirement: The row's own read asks for its own set
 
 Every read a check row is decided on SHALL be taken over the set the row's own label selects: the label's count plus one SHALL be the window, the same label SHALL scope the list, and a read that comes back as full as its window SHALL be refused with `issue-set-uncovered`, naming the counted set it could not cover, rather than reported as the row's set. The label SHALL remain the whole of the row's selection, so the window narrows what the read can reach and never what the row owns.

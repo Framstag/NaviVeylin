@@ -196,6 +196,25 @@ class MapCanvasViewModelStyleTest {
     }
 
     @Test
+    fun availableStyleSheetsOfferOnlyTheStylesThatDrawTheRoute() = runTest(mainDispatcherRule.dispatcher) {
+        // The device reports every bundled stylesheet; the picker may offer only the ones whose
+        // file carries MODULE "include/route", because the others draw no route at all
+        // (spec: map-styles — "Only route-capable styles are selectable").
+        client.availableStyleSheetNames = BundledMapStyles.ALL
+        viewModel = createViewModel()
+        mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals(
+            BundledMapStyles.USER_SELECTABLE,
+            viewModel.uiState.value.availableStyleSheets
+        )
+        assertTrue(
+            "a style that draws no route must not be offered",
+            "public-transport" !in viewModel.uiState.value.availableStyleSheets
+        )
+    }
+
+    @Test
     fun failedLoadKeepsPreviousStyleAndRetries() = runTest(mainDispatcherRule.dispatcher) {
         client.styleSheetLoadResult = false
         viewModel.onStyleSheetSelected("cycle")

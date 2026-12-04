@@ -168,14 +168,16 @@ class PreferencesScreen private constructor(
                 AutoEntryPoint::class.java
             ).autoSettingsProvider()
 
-        /** Live style list from the device stylesheet dir; bundled set on failure. */
+        /** Live style list from the device stylesheet dir, cut to the route-capable set; that set on failure. */
         fun stylesLoaderFor(carContext: CarContext): () -> List<String> = {
             val entryPoint = EntryPointAccessors.fromApplication(
                 carContext.applicationContext,
                 AutoEntryPoint::class.java
             )
             runCatching {
-                entryPoint.autoClientProvider().client().getAvailableStyleSheets()
+                BundledMapStyles.selectable(
+                    entryPoint.autoClientProvider().client().getAvailableStyleSheets()
+                )
             }.getOrDefault(BundledMapStyles.USER_SELECTABLE)
         }
     }

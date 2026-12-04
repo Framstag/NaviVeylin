@@ -26,7 +26,7 @@ class StructureReportTest {
         assertEquals("every declaration row must be read: ${report.summary()}", 35, report.rows)
         assertEquals(
             "every main and test source file of the three modules must be classified: ${report.summary()}",
-            868,
+            869,
             report.files,
         )
         assertEquals(
@@ -42,7 +42,7 @@ class StructureReportTest {
         )
         assertTrue(
             "the green run must state its four figures: ${report.summary()}",
-            report.summary().contains("rows=35 files=868 exemptions=44 rules=10"),
+            report.summary().contains("rows=35 files=869 exemptions=44 rules=10"),
         )
     }
 

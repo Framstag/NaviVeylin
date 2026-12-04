@@ -83,10 +83,10 @@ private val navOrientationChoices = listOf(
  *
  * Map style is more than four values, so it is a `SELECT` row: the surface opens its options on a
  * surface of their own and marks the current one (design D5). The options come from
- * [BundledMapStyles.USER_SELECTABLE], a literal list kept in sync with the packaged top-level
- * `*.oss` files by `AssetCopierTest.bundlesEveryTopLevelStyleSheet` — the basemap's internal stylesheet left out, the same exclusion
- * the quick sheet's style list applies (task 3.1; spec: `map-styles` — "Basemap stylesheet not
- * offered") — and each option's label is its own key, because a style's display name is its file
+ * [BundledMapStyles.USER_SELECTABLE], the stylesheets that carry `MODULE "include/route"` —
+ * held to the packaged top-level `*.oss` files by `BundledMapStylesRouteCaseTest`, whose pair of
+ * cases reddens when a style that draws no route is offered (spec: `map-styles` — "Only
+ * route-capable styles are selectable"; task 3.1) — and each option's label is its own key, because a style's display name is its file
  * name without the postfix (spec: `map-styles` — "Style display name is file name without
  * postfix"). A new row joins this table rather than a composable of its own, so the surface renders
  * it from data (design D1; tasks.md 3.1).

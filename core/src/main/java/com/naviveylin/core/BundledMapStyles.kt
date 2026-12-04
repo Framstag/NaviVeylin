@@ -32,8 +32,26 @@ object BundledMapStyles {
     )
 
     /**
-     * Styles offered in the map style picker: the full bundled set minus the
-     * basemap's internal stylesheet.
+     * Styles offered in the map style picker: the bundled stylesheets that carry
+     * `MODULE "include/route"`, which is the only definition site of the route line,
+     * the `_route_start`/`_route_end` pins, the `_track` GPX track and the `_favorite`
+     * / `_search_selected` markers. A bundled style without that module draws no
+     * navigation at all, so it is bundled but never offered (spec: map-styles —
+     * "Only route-capable styles are selectable").
+     *
+     * Kept honest by [selectable] for a live list and by
+     * `BundledMapStylesRouteCaseTest` for this literal: adding a style that ships
+     * without the module reddens the first case, and leaving one offered reddens the
+     * second.
      */
-    val USER_SELECTABLE: List<String> = ALL.filterNot { it == BASEMAP_STYLE_NAME }
+    val USER_SELECTABLE: List<String> = listOf("cycle", "standard", "winter-sports")
+
+    /**
+     * Cuts a style list read from the device at run time to [USER_SELECTABLE], so a
+     * surface that enumerates the stylesheets on the device offers exactly the styles
+     * that can draw the route (and never the basemap's internal stylesheet, which is
+     * not in the set).
+     */
+    fun selectable(available: List<String>): List<String> =
+        available.filter { it in USER_SELECTABLE }
 }

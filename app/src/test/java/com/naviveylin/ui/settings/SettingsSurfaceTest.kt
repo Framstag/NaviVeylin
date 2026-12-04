@@ -662,10 +662,10 @@ class SettingsSurfaceTest {
     // ---- the Karte topic's rows and the behaviour rules they follow (tasks.md 3.1, 3.5) ----
 
     /**
-     * The map style row is a `SELECT`: its options live on a surface of their own, every bundled
-     * style is listed with the current one marked, and picking one writes the style the map loads
-     * (spec: `settings-surface` — "Map style opens a selection surface"; spec: `map-styles` — "All
-     * bundled styles are selectable"; tasks.md 3.1 `theStyleRowOpensItsSelectionSurface`).
+     * The map style row is a `SELECT`: its options live on a surface of their own, every style the
+     * picker offers is listed with the current one marked, and picking one writes the style the map
+     * loads (spec: `settings-surface` — "Map style opens a selection surface"; spec: `map-styles` —
+     * "Only route-capable styles are selectable"; tasks.md 3.1 `theStyleRowOpensItsSelectionSurface`).
      */
     @Test
     fun theStyleRowOpensItsSelectionSurface() {

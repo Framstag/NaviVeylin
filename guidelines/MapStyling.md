@@ -139,9 +139,17 @@ packaging failures behind these rules are in `guidelines/MapStyling.why.md`.
   Symbols (`place_capital_city`, `place_city`) are duplicated locally, NOT included
   via `MODULE "include/place"` — the module would pull in style rules for types not
   present in the basemap DB and reintroduce warnings.
-- `basemap-render` is NOT offered in the style picker: `MapCanvasViewModel` filters it
-  from `getAvailableStyleSheets()` (spec: map-styles). It is the basemap's internal
-  style, not a user-facing map style.
+- The styles offered in the picker are the stylesheets that draw the active route:
+  `BundledMapStyles.USER_SELECTABLE` is the set whose file carries `MODULE "include/route"` (the
+  only definition site of `_route`, `_track`, the start/end pins and the favourite/search markers),
+  and a list read from the device at run time is cut to it by `BundledMapStyles.selectable` on both
+  surfaces — the phone's `wireMapStyles` and the car's `stylesLoaderFor` (spec: map-styles — "Only
+  route-capable styles are selectable"). `BundledMapStylesRouteCaseTest` holds the literal to the
+  packaged stylesheets in both directions: adding a style that ships without the module reddens one
+  case, leaving such a style offered reddens the other.
+- `basemap-render` is NOT offered in the style picker: it is the basemap's internal
+  style, not a user-facing map style, and it is outside `USER_SELECTABLE`, which both
+  surfaces filter their live list through (spec: map-styles).
 - Style switches and the `daylight` flag reload BOTH styles through
   `LoadStyleInternal`; the basemap style is unaffected by main-style switches. The pair key of §15
   covers it too: a flag application reloads the basemap stylesheet as well, which is why a redundant

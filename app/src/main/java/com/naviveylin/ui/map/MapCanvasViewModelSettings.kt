@@ -627,14 +627,14 @@ internal fun MapCanvasViewModel.applySurfaceWrite(settings: AppSettings) {
  */
 internal fun MapCanvasViewModel.wireMapStyles() {
     // Load the bundled map styles for the picker (off main; a directory
-    // scan on the device stylesheet dir). basemap-render is the basemap's
-    // internal stylesheet, not a user-selectable map style — exclude it
-    // (spec: map-styles).
+    // scan on the device stylesheet dir). The device list is cut to the styles
+    // whose stylesheet draws the route, and the basemap's internal stylesheet is
+    // not in that set, so it is never offered (spec: map-styles — "Only
+    // route-capable styles are selectable").
     viewModelScope.launch {
         val styles = withContext(defaultDispatcher) {
             try {
-                client.getAvailableStyleSheets()
-                    .filterNot { it == BundledMapStyles.BASEMAP_STYLE_NAME }
+                BundledMapStyles.selectable(client.getAvailableStyleSheets())
             } catch (e: Exception) {
                 Log.w(MapCanvasViewModel.TAG, "getAvailableStyleSheets failed", e)
                 emptyList()

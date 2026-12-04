@@ -66,18 +66,13 @@ bound_key_value() { # bound_key_value <timeout line> → "<KEY> <value>", or not
 # cut answer, so every reader of `VERDICT:` reads the line where it stands (#793). A report that states no verdict
 # prints nothing, which is the reading each caller already had for a report that never carried the line.
 report_verdict() { # report_verdict <file> → PASS, FAIL, or empty
-  local value
-  value=$(report_field "$1" VERDICT)
-  case "$value" in
-    PASS*) printf 'PASS\n' ;;
-    FAIL*) printf 'FAIL\n' ;;
-  esac
+  loop_core report --file "$1" --verdict
 }
 
 # The child's own last words, when it wrote no report line: a process that never got to work the item prints a
 # complaint instead of a verdict, and that line is the whole of what the run has to name (issue #212).
 last_line() { # last_line <file>
-  grep -v '^[[:space:]]*$' "$1" 2>/dev/null | tail -1
+  loop_core report --file "$1" --last-line
 }
 
 # Whether a child's answer arrived whole — the shape of the report, never its content (#224). Two facts make it
@@ -88,8 +83,7 @@ last_line() { # last_line <file>
 # run read the absence as a refusal, took another worker round and escalated work that had passed. The fence a child
 # may have put around that closing line is not a fact about its arrival: the line is read where it stands (#793).
 answer_complete() { # answer_complete <report file> <closing-line regex>
-  [ -s "$1" ] || return 1
-  [ -z "$(tail -c 1 "$1" 2>/dev/null)" ] || return 1
+  [ "$(loop_core report --file "$1" --complete)" = true ] || return 1
   report_lines "$1" | grep -qE "$2" 2>/dev/null
 }
 
@@ -99,8 +93,7 @@ answer_complete() { # answer_complete <report file> <closing-line regex>
 # every answer, and the last line the phase's own prompt asks for. A child the run itself ended at a bound never returns 0
 # (`LOOP_CHILD_TIMEOUT`, `tools/loop/lib.sh:27`), so the retry's `gate_exit -eq 0` guard leaves it as it stands (#224).
 gate_answered() { # gate_answered <gate report> → 0 when the phase's answer arrived whole
-  [ -z "$(report_field "$1" LOOP-TIMEOUT)" ] && [ -z "$(report_field "$1" LOOP-DEADLINE)" ] &&
-    answer_complete "$1" '^LOOP-(GATE|VERDICT):'
+  [ "$(loop_core report --file "$1" --gate-answered)" = true ]
 }
 
 # Whether the **change** child's report carries any line the run's arms read (issue #827). The phase that runs the
@@ -114,9 +107,7 @@ gate_answered() { # gate_answered <gate report> → 0 when the phase's answer ar
 # differ only in the tree. This is what separates that silence from the three answers the prompt asks for, so the
 # gate phase is never skipped on a report that says nothing, and the reason names the phase.
 change_answered() { # change_answered <change report> → 0 when the report carries a line the arms read
-  [ -n "$(report_field "$1" LOOP-DIFF-READY)" ] || [ -n "$(report_field "$1" LOOP-GATE)" ] ||
-    [ -n "$(report_field "$1" LOOP-VERDICT)" ] ||
-    [ -n "$(report_field "$1" LOOP-TIMEOUT)" ] || [ -n "$(report_field "$1" LOOP-DEADLINE)" ]
+  [ "$(loop_core report --file "$1" --change-answered)" = true ]
 }
 
 # A case that fails in the gate and passes when it is run once more is a flake, and one rerun in the base tree cannot

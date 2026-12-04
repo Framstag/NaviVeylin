@@ -723,6 +723,7 @@ loop_run_shell_case() {
     'core#theRoleBoundIsOneAnswer') fn=case_core_theRoleBoundIsOneAnswer ;;
     'core#theSpendIsFoldedOnce') fn=case_core_theSpendIsFoldedOnce ;;
     'core#aRotatedStreamIsALowerBound') fn=case_core_aRotatedStreamIsALowerBound ;;
+    'core#theReportShapeIsOneAnswer') fn=case_core_theReportShapeIsOneAnswer ;;
     'core#theBudgetDecisionIsOneObject') fn=case_core_theBudgetDecisionIsOneObject ;;
     'driver#everyScriptASelfTestRunsIsExecutable') fn=case_driver_everyScriptASelfTestRunsIsExecutable ;;
     'driver#aRootUnderTheRecordedFloorIsRefused') fn=case_driver_aRootUnderTheRecordedFloorIsRefused ;;

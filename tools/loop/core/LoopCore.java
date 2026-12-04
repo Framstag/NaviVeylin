@@ -75,6 +75,10 @@ public final class LoopCore {
                 // One fold of a child's event stream, one object (issue #1121): the 249-line `jq` expression that was
                 // the largest single block of the stringly protocol, answering the same figures from one pass.
                 return Spend.run(rest);
+            case "report":
+                // The shape of a child's answer, answered once (issue #952): five shell readers re-derived it and a
+                // shape none of them expected printed nothing rather than failing.
+                return Report.run(rest);
             case "--help":
             case "help":
                 System.err.print(usage());
@@ -101,6 +105,8 @@ public final class LoopCore {
                 "                                                 may the run start another item: {decision, reason, item, resumeAt}",
                 "  spend --events <stream> [--gate <prog>] [--checks <a,b>] [--withheld <json>] [--repeats <n>]",
                 "                                                 the fold of a child's stream: turns, tokens, context, phases",
+                "  report --file <report> [--role <phase>] [--verdict|--last-line|--complete|--gate-answered|--change-answered]",
+                "                                                 the shape of a child's answer: {bytes, complete, verdict, gate, …}",
                 "  --cases                                        list the cases the core owns, one per line",
                 "",
                 "exit: 0 ok, 2 usage, 3 unknown verb, 5 refused (malformed input or an undeclared field)",

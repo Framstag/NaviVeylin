@@ -41,6 +41,7 @@ final class CaseList {
             "core#theRoleBoundIsOneAnswer",
             "core#theSpendIsFoldedOnce",
             "core#aRotatedStreamIsALowerBound",
+            "core#theReportShapeIsOneAnswer",
             "core#theBudgetDecisionIsOneObject",
             "core#theAgentCommandChainIsOneAnswer",
             "core#oneSummaryCarriesBothSources",

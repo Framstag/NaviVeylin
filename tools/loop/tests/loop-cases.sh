@@ -3767,3 +3767,47 @@ JSONL
   assert_eq "3000" "$(printf '%s' "$out" | jq -r '.streamRotation.droppedBytes')" \
     "while the bytes of two rotations add up"
 }
+case_core_theReportShapeIsOneAnswer() {
+  # files: tools/loop/core/ tools/loop/evidence.sh tools/loop/run.sh
+  # The shape of a child's answer, answered once (issue #952). Five shell readers re-derived it — `report_verdict`,
+  # `last_line`, `answer_complete`, `gate_answered`, `change_answered` — so a shape none of them expected printed nothing
+  # rather than failing: #224 read a mid-word answer as a refusal, #827 read a 0-byte report as "reported success".
+  core_ensure
+  local d out
+  d=$(scratch)
+
+  # A 0-byte report is not an answer, whatever the child's exit status said (#827).
+  : > "$d/empty.md"
+  out=$(loop_core report --file "$d/empty.md" --role change) || fail "the core refused an empty report: $out"
+  assert_eq "false" "$(printf '%s' "$out" | jq -r .complete)" "a 0-byte report answers complete:false"
+  assert_eq "0" "$(printf '%s' "$out" | jq -r .bytes)" "and says how many bytes it read"
+  assert_eq "" "$(printf '%s' "$out" | jq -r .lastLine)" "with no last line to name"
+  assert_eq "false" "$(printf '%s' "$out" | jq -r .changeAnswered)" "and no line the arms would read"
+
+  # The same answer, whole: the newline the adapter prints after every answer, and the phase's own closing line.
+  printf 'LOOP-DIFF-READY: yes\nLOOP-GATE: tests=3 failures=0\nLOOP-VERDICT: closed\n' > "$d/change.md"
+  out=$(loop_core report --file "$d/change.md" --role change)
+  assert_eq "true" "$(printf '%s' "$out" | jq -r .complete)" "an answer that arrived whole is complete"
+  assert_eq "true" "$(printf '%s' "$out" | jq -r .changeAnswered)" "and carries a line the arms read"
+  assert_eq "tests=3 failures=0" "$(printf '%s' "$out" | jq -r .gate)" "the gate line is read as it stands"
+  assert_eq "LOOP-VERDICT: closed" "$(printf '%s' "$out" | jq -r .lastLine)" "the child's own last words"
+
+  # An answer cut on its way to the file (#224): no trailing newline, so the shape says so.
+  printf 'VERDICT: PASS and the post-restore gre' > "$d/cut.md"
+  out=$(loop_core report --file "$d/cut.md" --role reviewer)
+  assert_eq "false" "$(printf '%s' "$out" | jq -r .complete)" "an answer with no closing newline is not complete"
+  assert_eq "PASS" "$(printf '%s' "$out" | jq -r .verdict)" "though the word it states is still read"
+
+  # A verdict inside the fence a child wrote around it is read where it stands (#793).
+  printf '```\nVERDICT: PASS\n```\n' > "$d/fenced.md"
+  out=$(loop_core report --file "$d/fenced.md" --role reviewer)
+  assert_eq "PASS" "$(printf '%s' "$out" | jq -r .verdict)" "the fence is not a fact about the answer"
+  assert_eq "true" "$(printf '%s' "$out" | jq -r .complete)" "and a fenced closing line still closes the answer"
+
+  # A phase the verb does not know is a usage refusal, never a silent complete:false.
+  loop_core report --file "$d/change.md" --role no-such-phase >/dev/null 2>&1
+  assert_eq "2" "$?" "an unknown phase is a usage refusal"
+
+  # …and the five shell readers are the suite's own regression net: every `run#` and `report#` case goes through them,
+  # so a reader that stopped answering the core's shape would redden those before it reddened a case of its own.
+}

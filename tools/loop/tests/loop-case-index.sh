@@ -696,6 +696,7 @@ loop_run_shell_case() {
     'run#aConvertedSiteRendersFromItsRecord') fn=case_run_aConvertedSiteRendersFromItsRecord ;;
     'run#aFreeTextReasonSurvivesTheRoundTrip') fn=case_run_aFreeTextReasonSurvivesTheRoundTrip ;;
     'run#aGreenCutIsTheItemsDelivery') fn=case_run_aGreenCutIsTheItemsDelivery ;;
+    'run#aBoundEndedChildOnItsOwnDeliveryIsNotACut') fn=case_run_aBoundEndedChildOnItsOwnDeliveryIsNotACut ;;
     'core#theDigestIsTheCompileKey') fn=case_core_theDigestIsTheCompileKey ;;
     'core#theDigestReadsASymlinkedCore') fn=case_core_theDigestReadsASymlinkedCore ;;
     'core#oneCompilePerDigest') fn=case_core_oneCompilePerDigest ;;

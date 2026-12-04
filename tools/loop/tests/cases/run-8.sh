@@ -24,6 +24,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aConvertedSiteRendersFromItsRecord'
   printf '%s\n' 'run#aFreeTextReasonSurvivesTheRoundTrip'
   printf '%s\n' 'run#aGreenCutIsTheItemsDelivery'
+  printf '%s\n' 'run#aBoundEndedChildOnItsOwnDeliveryIsNotACut'
   printf '%s\n' 'run#aDivergentRouteIsPrintedBesideTheVerdict'
   printf '%s
 ' 'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn'
@@ -809,4 +810,153 @@ VERDICT: PASS'
   out2=$(run_report "$p2") || fail "the second report failed"
   assert_not_contains "$out2" "route divergence:" \
     "and the report says nothing where there is nothing to say"
+}
+case_run_aBoundEndedChildOnItsOwnDeliveryIsNotACut() {
+  # files: tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  # A bound that ends the worker on a tree that **is** the item's delivery — the change archived, the tally the tree
+  # was measured by green, the report naming no `BLOCKING:` finding — is the delivery and not the item's loss
+  # (issue #1160): the rule #1140 landed for the review round, asked of the phase that spends the most.
+  #
+  # What #271 refuses stays refused: a child the run ended has its tree left uncommitted, because a half-applied
+  # mutation is what it was doing. The one tree that is not that is this one, and the commit is what lets the review
+  # read the diff at all — measured 2026-12-03, 8 of 17 attempts ended `cut/bound` and one of them (#972) had ended
+  # `LOOP-GATE: tests=1325 failures=0 errors=0` with its change archived, and was landed by hand afterwards.
+  local d p conf fifo fixture action pid i status out state log gate
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  conf="$d/loop.conf"
+  # One bound decides this case: the worker's own turn bound, so the class the item would carry can only be that key.
+  sed -e 's/^LOOP_CHILD_TURNS_MAX_WORKER=.*/LOOP_CHILD_TURNS_MAX_WORKER=3/' "$LOOP_CONF" > "$conf" ||
+    fail "could not record a small worker turn bound"
+  grep -qx 'LOOP_CHILD_TURNS_MAX_WORKER=3' "$conf" ||
+    fail "this case could not shorten the worker's turn bound in loop.conf"
+  # The run's own gate, as the profile names it: the delivery decision's tally is this command run **on the tree the
+  # bound-ended child left** (issue #885's measurement), so the fixture has to name one, and it passes.
+  gate="$d/delivery-gate.sh"
+  printf '#!/usr/bin/env bash\nexit 0\n' > "$gate" || fail "this case could not write the gate stub"
+  chmod +x "$gate" || fail "this case could not make the gate stub runnable"
+  printf 'LOOP_GATE_CMD=%s\n' "$gate" >> "$conf"
+  # The worker's report is the success fixture: the change it archived, the green tally it measured, and no
+  # `BLOCKING:` line — the three facts the commit above reads, and the fourth is the bound the run itself records.
+  stub_success "$d"
+  fixture="$d/events.jsonl"
+  for i in 1 2 3; do printf '{"type":"turn_end","message":{"role":"assistant"}}\n'; done > "$fixture"
+  action="$d/turn-child.sh"
+  cat > "$action" <<EOF
+#!/usr/bin/env bash
+# The child the run ends: it archives the change and writes the fix, then reports turns until the run's own bound ends
+# it — which is the tree #1160 is about, and the reason this action is the worker's own and not a bare turn writer.
+case "\$1" in
+  worker*)
+    mkdir -p openspec/changes/archive/2026-01-01-fix-demo/evidence
+    printf 'archived\\n' > openspec/changes/archive/2026-01-01-fix-demo/proposal.md
+    mkdir -p app/build/test-results/loop-gate
+    printf '<testsuite tests="1" failures="0"></testsuite>\\n' > app/build/test-results/loop-gate/TEST-demo.xml
+    cp app/build/test-results/loop-gate/TEST-demo.xml openspec/changes/archive/2026-01-01-fix-demo/evidence/TEST-demo.xml
+    printf 'the fix\\n' > demo-fix.txt
+    ;;
+esac
+ev="\${LOOP_CHILD_EVENTS:-}"
+[ -n "\$ev" ] || exit 1
+cat "$fixture" >> "\$ev"
+EOF
+  export PI_STUB_ACTION="$action"
+  fifo="$d/wait.fifo"; mkfifo "$fifo"
+  set -m
+  ( export LOOP_CONF="$conf" PI_STUB_WAIT="$fifo"
+    run_loop "$p" --items 1 --minutes 90 --review off > "$d/out" 2>&1 ) &
+  pid=$!
+  set +m
+  wait_for_stub_child "$fifo.ready" || true
+  [ -e "$fifo.ready" ] || fail "the stub child never started"
+  exec 8<> "$fifo"
+  for i in $(seq 1 600); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  if kill -0 "$pid" 2>/dev/null; then
+    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    printf 'go\n' >&8 2>/dev/null || true
+    wait "$pid" 2>/dev/null
+    exec 8>&-
+    fail "the run was still waiting after 60 s on a child that had taken 3 turns past a recorded bound of 3"
+  fi
+  wait "$pid"; status=$?
+  exec 8>&-
+  out=$(cat "$d/out")
+  state=$(state_file "$p")
+  log=$(cat "$GH_STUB_RECORD")
+
+  assert_eq "0" "$status" "a child the run itself ended is not a failed run: $out"
+  assert_eq "done" "$(jq -r '.items[0].result' "$state")" \
+    "the round the worker's bound ended left the item's own delivery, so the item is done and not cut: $out"
+  assert_eq "" "$(jq -r '.items[0].stopReason // ""' "$state")" \
+    "and carries no stop class, because a bound is not a finding about the item"
+  assert_eq "" "$(jq -r '.items[0].boundKey // ""' "$state")" \
+    "and no bound key either: the figure belongs to a cut, and this item was delivered"
+  assert_contains "$(jq -r '.items[0].note' "$state")" \
+    "ended at one of its spend bounds and named no BLOCKING: finding" \
+    "the closure names the bound it closed over"
+  assert_contains "$(jq -r '.items[0].note' "$state")" "LOOP_CHILD_TURNS_MAX_WORKER" \
+    "quoting the key that fired, from the child's own line"
+  assert_contains "$log" "issue close 21" "the item is closed on the tracker"
+  assert_contains "$log" "status/fixed-by" "with the fixed-by label"
+  assert_contains "$log" "bound:** the worker ended at one of its spend bounds" \
+    "and the closure comment carries the sentence beside the reason"
+  # The commit the bound would have withheld is the one the review read the diff from (#1160, and what #271 never had).
+  merged=$(jq -r '.items[0].merged.sha // ""' "$state")
+  [ -n "$merged" ] || fail "the item records no landing: $out"
+  git -C "$p" merge-base --is-ancestor "$merged" main ||
+    fail "the commit the run landed is not on the base: $out"
+  assert_eq "1" "$(git -C "$p" ls-tree -r --name-only "$merged" | grep -c 'demo-fix.txt' || true)" \
+    "the tree the bound-ended child left is the tree that landed"
+  assert_eq "1" "$(git -C "$p" ls-tree -r --name-only "$merged" | grep -c 'openspec/changes/archive/2026-01-01-fix-demo/proposal.md' || true)" \
+    "with the change it archived in it"
+  assert_contains "$out" "end-item taken for a bound-ended child whose tree is the item's delivery" \
+    "and the run says which commit decision it took and why"
+
+  # …and the same round with a red tally is not this case: the run commits nothing over a tree whose measurement
+  # failed, the item keeps its cut, and its bound is recorded as it always was.
+  local d2 p2 out2 state2 gate
+  d2=$(scratch); p2=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  conf="$d2/loop.conf"
+  sed -e 's/^LOOP_CHILD_TURNS_MAX_WORKER=.*/LOOP_CHILD_TURNS_MAX_WORKER=3/' "$LOOP_CONF" > "$conf" ||
+    fail "could not record the second project's turn bound"
+  gate="$d2/failing-gate.sh"
+  printf '#!/usr/bin/env bash\nexit 1\n' > "$gate" || fail "this case could not write the second gate stub"
+  chmod +x "$gate" || fail "this case could not make the second gate stub runnable"
+  printf 'LOOP_GATE_CMD=%s\n' "$gate" >> "$conf"
+  stub_success "$d2"
+  sed -i 's/^LOOP-GATE: .*/LOOP-GATE: tests=1 failures=1 (fixture)/' "$d2/worker-report.txt" ||
+    fail "could not redden the worker's own tally in the second project"
+  export PI_STUB_ACTION="$d2/turn-child.sh"
+  cp "$action" "$d2/turn-child.sh" || fail "could not reuse the turn-writing action in the second project"
+  fifo="$d2/wait.fifo"; mkfifo "$fifo"
+  set -m
+  ( export LOOP_CONF="$conf" PI_STUB_WAIT="$fifo"
+    run_loop "$p2" --items 1 --minutes 90 --review off > "$d2/out" 2>&1 ) &
+  pid=$!
+  set +m
+  wait_for_stub_child "$fifo.ready" || true
+  [ -e "$fifo.ready" ] || fail "the stub child of the second project never started"
+  exec 8<> "$fifo"
+  for i in $(seq 1 600); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  if kill -0 "$pid" 2>/dev/null; then
+    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    printf 'go\n' >&8 2>/dev/null || true
+    wait "$pid" 2>/dev/null
+    exec 8>&-
+    fail "the second run was still waiting after 60 s on a child past its recorded bound"
+  fi
+  wait "$pid"; exec 8>&-
+  out2=$(cat "$d2/out")
+  state2=$(state_file "$p2")
+  assert_eq "cut" "$(jq -r '.items[0].result' "$state2")" \
+    "a red tally keeps the cut the bound leaves: $out2"
+  assert_eq "bound" "$(jq -r '.items[0].stopReason // ""' "$state2")" "with the bound as its stop class"
+  assert_eq "LOOP_CHILD_TURNS_MAX_WORKER" "$(jq -r '.items[0].boundKey // ""' "$state2")" \
+    "and the key the bound is recorded in"
+  assert_not_contains "$out2" "end-item taken for a bound-ended child" \
+    "and no commit is taken over a tree whose measurement failed"
+  assert_eq "0" "$(git -C "$p2" ls-tree -r --name-only main | grep -c 'demo-fix.txt' || true)" \
+    "nothing of that tree reached the base"
+  return 0
 }

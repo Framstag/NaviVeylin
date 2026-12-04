@@ -1008,7 +1008,7 @@ MUTATIONS=(
   # 2026-11-05: #788, #778 and #759 each carried `result: blocked` with `stopReason: bound`, a 4–6 k-line
   # `leftover-from-killed-run.patch`, and a note naming the turn bound the run itself had enforced. The ids
   # 85.x–91.x are taken on the base by #782, #794, #796, #803, #802 and #797.
-  '92.1@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the result a bound-ended child records, so the item is read as a refusal the run'"'"'s own bound never measured (issues #786, #790)@s|^  if \[ "\$pre_gate_cut" -eq 1 \] \|\| \[ "\$stop_reason" = bound \]; then outcome="cut"; fi$|  if [ "$pre_gate_cut" -eq 1 ]; then outcome="cut"; fi|'
+  '92.1@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the result a bound-ended child records, so the item is read as a refusal the run'"'"'s own bound never measured (issues #786, #790)@s|^  if \[ "\$pre_gate_cut" -eq 1 \] \|\| \[ "\$stop_reason" = bound \]; then$|  if [ "$pre_gate_cut" -eq 1 ]; then|'
   '92.2@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the mechanism a cut keeps beside its result, so the spend of the bound that ended the phase is totalled under no name (issue #790)@s|^        --stop-reason "\$stop_reason" |        --stop-reason "" |'
   '92.3@-@tools/loop/run.sh@run#treeOfACapEndedReworkOfARefusingRoundIsNotCommitted@the result a rework worker the bound ends records, so the item is read as a refusal the run'"'"'s own bound never measured (issue #790)@s|^        stop_reason="bound"$|        stop_reason=""|'
 
@@ -1740,7 +1740,7 @@ MUTATIONS=(
   # 1140.1 — the arm that reads a bound-ended review round on a green gate as the item's delivery. Without it the
   # round the run's own bound ended is recorded `cut` and the item stays open although its gate passed and its branch
   # is ready to land — the shape three items of one afternoon were landed and closed by hand from (#1137, #1131, #1129).
-  '1140.1@-@tools/loop/run.sh@run#aGreenCutIsTheItemsDelivery@the arm that adopts a review round the run%ss own bound ended on a green gate, so a finished item is recorded cut and sits on a commit nobody closes (issue #1140)@s|^        if \[ "\$(gate_tally_state "\$gate_field")" = green \] && \[ "\${green_cut_blocking:-0}" -eq 0 \]; then$|        if false; then|'
+  '1160.1@-@tools/loop/run.sh@run#aBoundEndedChildOnItsOwnDeliveryIsNotACut@the arm that reads a bound-ended kept tree as the delivery is never taken, so a round that ended at a bound with its change archived and its gate passed is recorded cut and landed by hand (issue #1160)@s|if \[ "\${cut_delivery:-0}" -eq 1 \]; then|if false; then|'
 
   # 1064.x — the adoption fact #1064 wrote, given its falsification (issue #1068). The requirement is three sites and
   # its case reads all three, so one record would leave two of them revertible: the key a new record is built with,

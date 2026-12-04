@@ -2026,7 +2026,11 @@ while true; do
   # base, the item is blocked with the transcript, and the tree is kept exactly as the child left it — nothing is
   # discarded without `--reset-worktree` (issue #173), and the next start refuses it and names it.
   head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
+  cut_tree_uncommitted=0
+  cut_delivery=0
+  cut_gate_ran=0
   if [ "$last_exit" -eq "$LOOP_CHILD_TIMEOUT" ] || [ -n "$timeout_claim" ]; then
+    cut_tree_uncommitted=1
     progress commit "end-item skipped — the run ended this child, so its tree is not committed; HEAD is ${head_now:0:12} (base ${base:0:12})"
   else
     bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" >/dev/null 2>&1 || true
@@ -2117,6 +2121,42 @@ while true; do
     gate_field="$gate_found xml"
   else
     gate_field=""
+  fi
+  # The commit the bound withheld above is offered once more here, because this is the first moment its answer can be
+  # read (issue #1160): `gate_field` is derived just above. A child the run ended is not committed (issue #271) — its
+  # tree is whatever it was doing, measured 2026-10-22 when the worker of #262 was ended with mutation 19.2 applied and
+  # the commit that followed put a dead arm on the branch — but the one tree that is not "whatever it was doing" is the
+  # item's own delivery: the change archived, the tally the tree was measured by green, and the child's report naming no
+  # `BLOCKING:` finding. There the commit is what lets the review read the diff, which is the reading #271 never had: that
+  # item was blocked and its branch pushed unexamined.
+  if [ "$cut_tree_uncommitted" -eq 1 ] && [ "$head_now" = "$base" ]; then
+    # The change is read off the **uncommitted** tree here, because the commit is what this arm is deciding: `change`
+    # above reads the archives the base..HEAD diff carries, and a child the run ended carries none. Git cannot answer
+    # this one at all — `.gitignore` makes `openspec/changes/*/` uncommittable (the reason a change lives in the
+    # archive instead), so neither `git diff` nor `ls-files --others` reports the directory a cut child archived. What
+    # is read is the archive's own directory, for a change this item created: newer than the moment the item started.
+    delivery_change=$(find "$worktree/openspec/changes/archive" -mindepth 1 -maxdepth 1 -type d \
+      -newermt "@$(( started / 1000 ))" -printf '%f\n' 2>/dev/null | sort | head -1)
+    if [ -n "${delivery_change:-}" ]; then
+      # …and the tally is the gate run **on that very tree** (issue #885's own measurement, taken here because this is
+      # the first moment it can decide anything): the child's report is the run's own bound line for a child it ended,
+      # so no claim of the child's is available to read and the tree is what has to be measured.
+      gate_the_kept_work "$issue" "$item_dir"
+      cut_gate_ran=1
+      green_cut_blocking=$(blocking_findings "${final_report:-}" 2>/dev/null || true)
+      if [ "$cut_gate_result" = passed ] && [ "${green_cut_blocking:-0}" -eq 0 ]; then
+        cut_delivery=1
+        bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" >/dev/null 2>&1 || true
+        head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
+        # …and the change is read again now that the archive is committed, because every arm below reads it: the
+        # no-archived-change block, the evidence check and the closure's own evidence path.
+        archives=$(git -C "$worktree" diff --name-only "$base"..HEAD -- openspec/changes/archive 2>/dev/null |
+          awk -F/ 'NF > 3 {print $4}' | sort -u)
+        change=$(printf '%s\n' "$archives" | grep -x -- "${change_claim:-}" 2>/dev/null | head -1)
+        [ -n "$change" ] || change=$(printf '%s\n' "$archives" | head -1)
+        progress commit "end-item taken for a bound-ended child whose tree is the item's delivery — HEAD ${head_now:0:12} (base ${base:0:12})"
+      fi
+    fi
   fi
   # Evidence has to outlive the run: a change that cites a test result must carry it in its own
   # `evidence/` directory, because that is the versioned half of the change (invariant 1).
@@ -2226,7 +2266,29 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   # is read off the mechanism the non-zero-exit arm wrote instead of the exit status a second time: `run_child`
   # reports `LOOP_CHILD_TIMEOUT` and the child's own `LOOP-TIMEOUT` line for every bound it enforces — the child
   # clock, the run's deadline and the role's turns — and that arm turns all three into the one word `bound`.
-  if [ "$pre_gate_cut" -eq 1 ] || [ "$stop_reason" = bound ]; then outcome="cut"; fi
+  # The bound that ended a round on a tree the gate passed, with no finding named, is the item's delivery rather
+  # than its loss (issue #1140), and the sentence it leaves travels into the closure this attempt writes. It is
+  # initialised here, above the cut arm, because that arm sets it too (#1160).
+  green_cut_note=""
+  green_cut_blocking=0
+  if [ "$pre_gate_cut" -eq 1 ] || [ "$stop_reason" = bound ]; then
+    # A bound that ended the item's own child on a tree that **is** the item's delivery is the delivery and not its
+    # loss (issue #1160) — the rule the review round got above, asked of the worker's, the gate child's and the tail's
+    # bound. Which tree that is was decided above, where the tally and the report are in hand (`cut_delivery`); what
+    # is left here is the item's result. Measured 2026-12-03: of 17 attempts 5 landed and 8 of the 12 failures were
+    # `cut/bound`, and #972's attempt ended `LOOP-GATE: tests=1325 failures=0 errors=0` with its change archived.
+    if [ "${cut_delivery:-0}" -eq 1 ]; then
+      # The round the run ended is named in the closure the item now closes over (the sentence #1140 leaves), and the
+      # block the arms above wrote is withdrawn with it: a bound is not a finding about the item, so nothing the
+      # blocked path carries — its class, its reason, its key and its figure — belongs on a delivered item.
+      green_cut_note="the ${last_child:-child} ended at one of its spend bounds and named no BLOCKING: finding, so the tree it left is the item's — ${timeout_claim:-the recorded bound}"
+      outcome="closed"
+      blocked_reason=""
+      stop_reason=""
+    else
+      outcome="cut"
+    fi
+  fi
   # Which bound the item's own class was cut at travels beside the class (issue #923): `bound` alone says the run ended
   # the item and not what it had spent, so the archive could be totalled by the class and never by the key — six items
   # a bound ended, and no figure for any of them. The key and the figure are read from the same `LOOP-TIMEOUT` line the
@@ -2283,9 +2345,6 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   # The attribution the waiver refusal reads is taken above, before that refusal (issue #861).
 
   review_rounds=0
-  # The bound that ended a round on a tree the gate passed, with no finding named, is the item's delivery rather
-  # than its loss (issue #1140), and the sentence it leaves travels into the closure this attempt writes.
-  green_cut_note=""
   green_cut_blocking=0
   review_verdict="${pre_gate_refusal_verdict:-off}"
   # The round that read the diff is one this run read and paid for, and it is not a round `--max-review-rounds` bounds
@@ -2942,8 +3001,10 @@ $review_notes_text"
       fi
       # The work this cut keeps is gated before the item ends (issue #885): the tree is still the one the ended child
       # wrote to, so this is the only moment the gate can measure that work on the base it was made against, and the
-      # caller's resume action then carries a result instead of a patch nobody has run anything against.
-      gate_the_kept_work "$issue" "$item_dir"
+      # caller's resume action then carries a result instead of a patch nobody has run anything against. An item whose
+      # delivery decision above already ran it is not measured twice (issue #1160).
+      [ "${cut_gate_ran:-0}" -eq 1 ] || gate_the_kept_work "$issue" "$item_dir"
+      cut_gate_ran=1
       cut_gate_args=()
       if [ -n "$cut_gate_result" ]; then
         cut_note="$cut_note · the gate ran on the work it kept and $cut_gate_result — $cut_gate_log"

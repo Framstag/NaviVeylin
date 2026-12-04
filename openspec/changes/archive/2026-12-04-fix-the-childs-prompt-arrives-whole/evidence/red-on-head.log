@@ -1,0 +1,5 @@
+adapter#theBoundExemptsTheChildsPrompt|   the child's own prompt above 2 000 is handed over whole: expected '2802', got '2133'
+--- adapter#theBoundExemptsTheChildsPrompt[0] (exit 1)
+  the child's own prompt above 2 000 is handed over whole: expected '2802', got '2133'
+FAIL adapter#theBoundExemptsTheChildsPrompt
+loop-selftest: 1 of 1 cases failed

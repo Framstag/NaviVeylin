@@ -1,0 +1,49 @@
+# Revert-check — adapter#theBoundExemptsTheChildsPrompt (issue #1156)
+
+One mutation, one case, restored byte for byte. The gate is not Gradle here, so the mutation is a shell edit of the
+production invariant (`childPromptBound`'s call site) and the case is the named one of this change.
+
+## The tree before the mutation
+
+`tools/pi-trim-result.mjs` sha256 `b111f7f414e16f7659c2353c71e1327d9283c40d19bc5c02be3ac41478208418`
+(copy kept at `.pi/issue-loop/items/1156/scratch/trim.orig.mjs`), call site at `tools/pi-trim-result.mjs:287`:
+
+```
+  bound = Math.max(bound, childPromptBound(path));
+```
+
+## The mutation that landed
+
+The call site removed and nothing else — the class the change adds is gone, the gate-evidence class and the recorded
+bound stay:
+
+```
+  /* MUTATION 1156: the class removed */
+```
+
+Verified as landed (`tools/look.sh 'MUTATION 1156' --path tools/pi-trim-result.mjs` → 1 match, line 287) and
+`node --check tools/pi-trim-result.mjs` clean, so the red below is the invariant's and not a parse error.
+
+## Red, for the reason the case names
+
+```
+adapter#theBoundExemptsTheChildsPrompt|   the child's own prompt above 2 000 is handed over whole: expected '2802', got '2133'
+--- adapter#theBoundExemptsTheChildsPrompt[0] (exit 1)
+  the child's own prompt above 2 000 is handed over whole: expected '2802', got '2133'
+FAIL adapter#theBoundExemptsTheChildsPrompt
+loop-selftest: 1 of 1 cases failed
+```
+
+exit 1: arm (b) — the prompt is 2 802 B and the recorded bound hands over 2 133 (the 2 000 plus the cut notice), which
+is the cut the item measured. Full log: `red-on-head.log`.
+
+## Restored, and green again
+
+`cp` of the kept copy back; the file's sha256 is `b111f7f4…08418` again, byte for byte.
+
+```
+PASS adapter#theBoundExemptsTheChildsPrompt
+```
+
+exit 0: `cases-2.log`. The pre-mutation green run is `cases-1.log`, and the driver case that reads a case's declared
+files is `driver.log` (`PASS driver#everyCaseDeclaresTheFilesItCanReach`).

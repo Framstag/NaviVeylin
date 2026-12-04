@@ -1810,6 +1810,14 @@ process evidence apply to both, so a tree a live suite is writing into stays kep
 three of the trees past the threshold and three of the runs past their budget, and the report printed its heading with
 no entry at all.
 
+The root is not the whole of it: a suite's trees and the mutation harness's are two **names**, `loop-selftest.*` and
+`loop-mutations.*`, and a report that globbed one name left the other for ever (issue #1158). Measured 2026-12-02:
+`.pi/tmp/loop-mutations.Wus9RQ`, 34 MB of engine backups nine days old, named by no report while thirteen
+`loop-selftest.*` trees beside it were. Both names are swept with the same age rule and the same process evidence. The
+mutation tree is the one tree of the loop's whose files are **not** the engine: they are the mutations a killed pass
+had planted, so the report names the tree as the harness's own and `--apply` removes it whole, and nothing ever reads
+a file of it back.
+
 The report also answers for the **trees** the loop made and stopped keeping. The run keeps one worktree —
 `LOOP_WORKTREE`, `$LOOP_ROOT/.pi/worktrees/loop` — and the trees of the runs that kept one per item are named by
 nothing: not the configuration, not a state field, not a branch marker, so no arm reported them. Measured 2026-11-06

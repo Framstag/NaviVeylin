@@ -106,9 +106,9 @@ if [ -d "$tree" ]; then
   worktree_tmp=$(loop_tmp_dir_for "$tree")
   loop_same_dir "$worktree_tmp" "$LOOP_TMP_DIR" && worktree_tmp=""
 fi
-say "loop-clean: self-test scratch trees under ${LOOP_TMP_DIR#"$LOOP_ROOT"/} older than ${stale_minutes} min"
+say "loop-clean: self-test scratch trees under ${LOOP_TMP_DIR#"$LOOP_ROOT"/} older than ${stale_minutes} min, and the mutation harness's own beside them"
 [ -z "$worktree_tmp" ] ||
-  say "loop-clean: self-test scratch trees under ${worktree_tmp#"$LOOP_ROOT"/} older than ${stale_minutes} min"
+  say "loop-clean: self-test scratch trees under ${worktree_tmp#"$LOOP_ROOT"/} older than ${stale_minutes} min, and the mutation harness's own beside them"
 
 # The processes a killed suite left. A tree is not all of it: a case's `run.sh` and the child it waited for keep
 # polling a tree that no longer exists — measured 2026-10-20 (issue #213), five such processes 55 to 100 min
@@ -134,8 +134,18 @@ leftover_pids() { # <dir> → one pid per line
   done
 }
 
+# The two names a throwaway tree of the loop's carries, and a report that read one of them left the other for ever
+# (issue #1158). The suite's is `$LOOP_SELFTEST_PREFIX` (`tools/loop/lib.sh`); the mutation harness makes
+# `loop-mutations.<random>` beside it (`tools/loop/tests/loop-mutations.sh:1825`), and a pass stopped with `SIGKILL`
+# keeps that tree exactly as a killed suite keeps its own — measured 2026-12-02: `.pi/tmp/loop-mutations.Wus9RQ`,
+# 34 MB, nine days old, reported by nothing while thirteen `loop-selftest.*` trees beside it were. Its files are
+# *mutated* copies of the engine, so the report names the tree as the harness's own and `--apply` removes it whole —
+# no file of it is ever read back, because the one thing a mutated copy is not is a pristine one.
+mutations_prefix="loop-mutations."
 for dir in "$LOOP_TMP_DIR/$LOOP_SELFTEST_PREFIX"* \
-           ${worktree_tmp:+"$worktree_tmp/$LOOP_SELFTEST_PREFIX"*}; do
+           "$LOOP_TMP_DIR/$mutations_prefix"* \
+           ${worktree_tmp:+"$worktree_tmp/$LOOP_SELFTEST_PREFIX"*} \
+           ${worktree_tmp:+"$worktree_tmp/$mutations_prefix"*}; do
   { [ -e "$dir" ] || [ -L "$dir" ]; } || continue
   if [ -L "$dir" ] || [ ! -d "$dir" ]; then
     say "  kept ${dir##*/} — a symlink, never followed"
@@ -149,6 +159,11 @@ for dir in "$LOOP_TMP_DIR/$LOOP_SELFTEST_PREFIX"* \
     kept=$((kept + 1))
     continue
   fi
+  case "${dir##*/}" in
+    "$mutations_prefix"*)
+      tree_kind=" — the mutation harness's own, whose files are mutated copies and never a pristine tree" ;;
+    *) tree_kind="" ;;
+  esac
   size=$(loop_bytes_of "$dir")
   if [ ! -d /proc/self ]; then
     say "  note: no /proc — the processes inside ${dir##*/} cannot be listed"
@@ -167,9 +182,9 @@ for dir in "$LOOP_TMP_DIR/$LOOP_SELFTEST_PREFIX"* \
   done <<< "$(leftover_pids "$dir")"
   if [ "$apply" -eq 1 ]; then
     rm -rf -- "$dir" || { say "could not remove ${dir##*/}"; continue; }
-    say "  removed ${dir##*/} ($size B)"
+    say "  removed ${dir##*/} ($size B)$tree_kind"
   else
-    say "  would remove ${dir##*/} ($size B)"
+    say "  would remove ${dir##*/} ($size B)$tree_kind"
   fi
   paths=$((paths + 1)); bytes=$((bytes + size))
 done

@@ -143,6 +143,15 @@ case_clean_reportsWithoutApplyAndRemovesWithIt() {
   mkdir -p "$tmp/loop-selftest.stale/sub" "$tmp/loop-selftest.fresh"
   printf 'the killed suite left this\n' > "$tmp/loop-selftest.stale/sub/file"
   touch -d '3 hours ago' "$tmp/loop-selftest.stale/sub/file" "$tmp/loop-selftest.stale/sub" "$tmp/loop-selftest.stale"
+  # The mutation harness leaves a tree under the other of the loop's two scratch names, and a SIGKILL leaves it
+  # behind exactly as it leaves the suite's (measured 2026-12-02, issue #1158: `.pi/tmp/loop-mutations.Wus9RQ`, 34 MB,
+  # nine days old, reported by nothing while thirteen `loop-selftest.*` trees beside it were). Its files are
+  # *mutated* copies of the engine, so the report names and removes the tree and never reads one back.
+  mkdir -p "$tmp/loop-mutations.stale"
+  { printf '# a mutation the killed pass left, never a pristine copy\n'; cat "$LOOP_ENGINE/leftovers.sh"; } \
+    > "$tmp/loop-mutations.stale/12.1.leftovers.sh"
+  cp "$LOOP_ENGINE/leftovers.sh" "$d/engine-before.sh"
+  touch -d '3 hours ago' "$tmp/loop-mutations.stale/12.1.leftovers.sh" "$tmp/loop-mutations.stale"
   conf="$d/loop.conf"
   sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$tmp\"|" "$LOOP_CONF" > "$conf" || fail "could not write the loop configuration"
   export LOOP_CONF="$conf"
@@ -152,16 +161,22 @@ case_clean_reportsWithoutApplyAndRemovesWithIt() {
   assert_contains "$out" "app/build" "naming the kept worktree's build output"
   assert_contains "$out" "loop-selftest.stale" "and the tree a killed suite left"
   assert_contains "$out" "loop-selftest.fresh" "and the tree it leaves alone"
+  assert_contains "$out" "loop-mutations.stale" "and the tree the mutation harness left"
+  assert_contains "$out" "mutated copies" "named as the harness's own, whose files are never restored"
   [ -d "$w/app/build" ] || fail "the report removed the build output without --apply"
   [ -d "$tmp/loop-selftest.stale" ] || fail "the report removed a scratch tree without --apply"
+  [ -d "$tmp/loop-mutations.stale" ] || fail "the report removed the mutation harness's tree without --apply"
   n1=$(printf '%s\n' "$out" | sed -n 's/^loop-clean: would remove [0-9][0-9]* path(s), \([0-9][0-9]*\) B.*/\1/p' | head -1)
   [ -n "$n1" ] || fail "the report names no total: $out"
   [ "$n1" -ge 65536 ] || fail "the report undercounts what it would reclaim: $n1 B for 65536 B of build output"
 
   out=$(run_clean "$p" --apply) || fail "loop-clean --apply failed: $out"
-  assert_contains "$out" "removed 2 path(s)" "--apply removes both what it named"
+  assert_contains "$out" "removed 3 path(s)" "--apply removes every path it named"
   [ ! -e "$w/app/build" ] || fail "the build output survived --apply"
   [ ! -e "$tmp/loop-selftest.stale" ] || fail "the stale scratch tree survived --apply"
+  [ ! -e "$tmp/loop-mutations.stale" ] || fail "the mutation harness's stale tree survived --apply"
+  cmp -s "$d/engine-before.sh" "$LOOP_ENGINE/leftovers.sh" \
+    || fail "--apply read a mutated copy back into the engine it came from"
   [ -d "$tmp/loop-selftest.fresh" ] || fail "--apply removed a scratch tree younger than the stale threshold"
   [ -f "$w/demo-fix.txt" ] || fail "the cleanup removed a source file from the worktree"
   assert_eq "" "$(git -C "$w" status --porcelain)" "and left the worktree's git state untouched"

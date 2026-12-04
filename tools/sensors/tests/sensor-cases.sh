@@ -3769,9 +3769,12 @@ case_sensors_aConditionTitleNamesItsRule() {
   assert_eq "$(printf '%s\n' "$titles" | grep -c .)" "$distinct" \
     "no two conditions of one row share a title, or the tracker's list cannot be read: $out"
   assert_contains "$titles" 'kotlin:S3776' "the title names the rule its item finishes"
-  assert_contains "$findings" 'kotlin:S3776 holds 49 open finding(s)' \
+  # The name is the rule and the row's sentence and nothing else: a rule that shrinks keeps its item, so a count
+  # in the title would be a number that stopped being true.
+  assert_eq "" "$(printf '%s\n' "$titles" | grep -vE '^[A-Za-z]+:S[0-9]+: maintainability findings at or above the floor$' || true)" \
+    "every title is exactly the rule and the row's sentence — no count, no files: $titles"
+  assert_contains "$findings" 'kotlin:S3776 holds 49 open finding(s) at HIGH or above: app/src/main/kotlin/com/naviveylin/favourites/FavouritesViewModel.kt' \
     "the claim still carries the count and the paths, so the detail did not move into the name"
-  assert_contains "$findings" 'BasemapManager.java' "the claim still names the files"
 
   out=$(sonar_row reliability 0)
   findings=$(printf '%s\n' "$out" | grep '^{' | grep '"verdict":"violation"' || true)
@@ -3783,6 +3786,8 @@ case_sensors_aConditionTitleNamesItsRule() {
   assert_eq "$(printf '%s\n' "$titles" | grep -c .)" "$distinct" \
     "the reliability row's titles are distinct too: $out"
   assert_contains "$titles" 'java:S2095' "the reliability title names its rule"
+  assert_eq "" "$(printf '%s\n' "$titles" | grep -vE '^[A-Za-z]+:S[0-9]+: reliability findings at or above the floor$' || true)" \
+    "every reliability title is exactly the rule and the row's sentence: $titles"
 }
 
 case_sensors_aShrinkingRuleKeepsItsItem() {

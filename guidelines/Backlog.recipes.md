@@ -190,7 +190,13 @@ one a looser recorded value would break — and not 1 000, which starts cutting 
 `BuildEvidence.md` §4d attributes a red run with. Gate evidence is not what decides it: a gate log and a suite XML
 are held at `GATE_EVIDENCE_BOUND` (4 000 since #1044, lowered from 8 000) by `tools/pi-trim-result.mjs` whatever this
 key records, and the class's cut keeps both ends because §4d reads the verdict line and the failed step, so the number
-here is the ordinary result's. The 8 000 the key shipped with until #815 was the archive's p90 rounded up, and the
+here is the ordinary result's. The child's **own prompt** is the second class outside this key (issue #1156):
+`tools/pi-child-events.sh` exports the path it hands the child as `LOOP_CHILD_PROMPT`, and `childPromptBound` in
+`tools/pi-trim-result.mjs` holds that one path — `readKey`-equal to it, and no other — to the prompt's own size, so a
+prompt is handed over whole at one read. The class is bounded because the prompt is: `LOOP_WORKER_PROMPT_MAX_BYTES`
+records 30 000 and the run renders inside it. The cut it replaces was the instruction cut, and #1154 measured **7 to 9
+reads of its own prompt** by each of its five children before the first piece of work, the review round among them
+spending 112 `ctx_shell` ranges of that one file. The 8 000 the key shipped with until #815 was the archive's p90 rounded up, and the
 shares that earned it are that 8 000's: nine results in ten handed over byte for byte, and 9.0 % of the archive's
 22 901 results above it carrying 14 % of the spend (`LOOP-SPEND-CAP8K`; the probe is
 `evidence/result-sizes.py` in the change `2026-10-27-fix-a-tool-result-over-its-bound-is-trimmed`, which is archived

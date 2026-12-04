@@ -482,6 +482,7 @@ loop_run_shell_case() {
     'adapter#theChildIsStartedWithoutContextFiles') fn=case_adapter_theChildIsStartedWithoutContextFiles ;;
     'adapter#theChildIsStartedWithTheResultBound') fn=case_adapter_theChildIsStartedWithTheResultBound ;;
     'adapter#theResultBoundExemptsGateEvidence') fn=case_adapter_theResultBoundExemptsGateEvidence ;;
+    'adapter#theBoundExemptsTheChildsPrompt') fn=case_adapter_theBoundExemptsTheChildsPrompt ;;
     'adapter#theChildIsStartedWithTheItemsLedger') fn=case_adapter_theChildIsStartedWithTheItemsLedger ;;
     'adapter#theChildIsStartedWithTheRepeatReadArm') fn=case_adapter_theChildIsStartedWithTheRepeatReadArm ;;
     'adapter#theRecordedRepeatArmIsRefuse') fn=case_adapter_theRecordedRepeatArmIsRefuse ;;

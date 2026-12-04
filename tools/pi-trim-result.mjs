@@ -276,12 +276,15 @@ export function isGateEvidence(text, path) {
  * `record` when a path names one. Gate/evidence output is held to the higher of `bound` and `GATE_EVIDENCE_BOUND`
  * instead, so the exempt class is cut at 4 000 and never at a tighter bound (issue #1044) — and that class keeps both
  * ends, its head and its tail each half the width, because §4d reads the verdict line a gate log opens with and the
- * failed step it closes on.
+ * failed step it closes on. The child's own prompt is the second such class (issue #1156): the result bound is the
+ * ordinary result's, and a prompt cut at it is the instruction cut, so the path `LOOP_CHILD_PROMPT` names is held to the
+ * prompt's own size — one read, then the work.
  */
 export function trimResult(text, bound, tool, record, path = "") {
   if (typeof text !== "string" || !(bound > 0)) return text;
   const gate = isGateEvidence(text, path);
   if (gate) bound = Math.max(bound, GATE_EVIDENCE_BOUND);
+  bound = Math.max(bound, childPromptBound(path));
   if (text.length <= bound) return text;
   const total = text.length;
   const head = gate ? Math.floor(bound / 2) : bound;
@@ -346,6 +349,24 @@ export function readPath(tool, input) {
   return typeof path === "string" && path ? readKey(path) : "";
 }
 
+/**
+ * The bound a child's **own prompt** is held to (issue #1156): the prompt is the one file every child of the run must
+ * read before it can work, and the bound the ordinary result is held to is shorter than it — 2 000 against the 16 386
+ * bytes #1154's worker prompt carried — so the file arrived cut, one read per remaining part, 7 to 9 of them before the
+ * child's first piece of work. The class is one path, the one the run wrote and `tools/pi-child-events.sh` named in
+ * `LOOP_CHILD_PROMPT`, and its bound is that file's own size: the prompt is bounded by `LOOP_WORKER_PROMPT_MAX_BYTES`
+ * when it is rendered, so a class that holds it whole is still bounded, and a whole prompt is one read.
+ */
+export function childPromptBound(path, promptPath = process.env.LOOP_CHILD_PROMPT || "", roots = readRoots()) {
+  if (typeof path !== "string" || !path) return 0;
+  if (typeof promptPath !== "string" || !promptPath) return 0;
+  if (readKey(path, roots) !== readKey(promptPath, roots)) return 0;
+  try {
+    return readFileSync(promptPath, "utf8").length;
+  } catch {
+    return 0;
+  }
+}
 /** The one script that reads a range of a named file, and takes nothing else: a `sed -n` whose quiet arm carries the
  * range and whose next word is the file. Every other character would make the word a program rather than a path. */
 const SED_RANGE = /(?:^|[|;&(]\s*|\s)sed\s+(?:-[a-zA-Z]*n[a-zA-Z]*|--quiet)\s+(['"]?)(\d+)\s*,\s*(\d+)p\1\s+(?:--\s+)?(['"]?)([^\s'"]+)\4(?=\s|$|[|;&)])/;

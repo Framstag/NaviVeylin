@@ -11,6 +11,7 @@ loop_shell_cases() {
   printf '%s\n' 'adapter#theChildIsStartedWithoutContextFiles'
   printf '%s\n' 'adapter#theChildIsStartedWithTheResultBound'
   printf '%s\n' 'adapter#theResultBoundExemptsGateEvidence'
+  printf '%s\n' 'adapter#theBoundExemptsTheChildsPrompt'
   printf '%s\n' 'adapter#theChildIsStartedWithTheItemsLedger'
   printf '%s\n' 'adapter#theChildIsStartedWithTheRepeatReadArm'
   printf '%s\n' 'adapter#theRecordedRepeatArmIsRefuse'
@@ -539,6 +540,49 @@ case_adapter_theResultBoundExemptsGateEvidence() {
   assert_contains "$(cat "$out")" 'GATE-DEEP' "and the failed step at the tail survives the cut"
   assert_not_contains "$(cat "$out")" 'GATE-MIDDLE' "while the middle of the log is withheld"
   assert_contains "$(cat "$out")" 'the first 2000 and last 2000 are shown' "and the cut names both ends it kept"
+  return 0
+}
+case_adapter_theBoundExemptsTheChildsPrompt() {
+  # files: tools/pi-child-events.sh tools/pi-trim-result.mjs tools/loop/tests/loop-cases.sh
+  local d trim prompt size recorder got out other
+  trim="$LOOP_PROJECT_ROOT/tools/pi-trim-result.mjs"
+  [ -f "$trim" ] || fail "nothing bounds a tool result: $trim is not in the tree (issue #660)"
+  d=$(scratch)
+  # A prompt of the size the run writes — 16 386 bytes was #1154's worker prompt against the 30 000 the run allows —
+  # and not a one-line fixture, because the cut the child meets is the one a file of this size gets.
+  prompt="$d/worker-prompt.md"
+  { head -c 2790 /dev/zero | tr '\0' 'p'; printf 'PROMPT-TAIL\n'; } > "$prompt"
+  size=$(wc -c < "$prompt" | tr -d ' ')
+
+  # (a) the adapter names the prompt it hands this child, which is what lets the rule below tell that path from any
+  # other: a run that knew the path and told the child nothing left the read to the recorded bound (issue #1156).
+  recorder="$d/recorder.sh"
+  {
+    printf '%s\n' '#!/usr/bin/env bash'
+    printf '%s\n' 'printf "%s\n" "${LOOP_CHILD_PROMPT:-}" > "$RECORD"'
+  } > "$recorder"
+  env -u LOOP_CHILD_EVENTS RECORD="$d/prompt-env.txt" bash "$LOOP_PROJECT_ROOT/tools/pi-child-events.sh" \
+    bash "$recorder" "$prompt" </dev/null >"$d/out-env" 2>&1 ||
+    fail "the adapter exited non-zero: $(head -3 "$d/out-env")"
+  got=$(cat "$d/prompt-env.txt" 2>/dev/null || true)
+  assert_eq "$prompt" "$got" "the adapter names the prompt it hands the child"
+
+  # (b) a read of that path arrives whole at the recorded bound: the prompt is the child's instruction, and a cut one
+  # is a turn per remaining part, which is what the run measured as 7 to 9 reads before the first piece of work.
+  out="$d/prompt.out"
+  LOOP_CHILD_PROMPT="$prompt" node "$trim" --bound 2000 --tool ctx_read --path "$prompt" < "$prompt" > "$out" \
+    || fail "the trimmer exited non-zero on the child's own prompt: $(head -3 "$out")"
+  assert_eq "$size" "$(wc -c < "$out" | tr -d ' ')" "the child's own prompt above 2 000 is handed over whole"
+  assert_contains "$(cat "$out")" 'PROMPT-TAIL' "including the tail the cut would have withheld"
+  assert_not_contains "$(cat "$out")" 'LOOP-TRIMMED' "and nothing says it was cut: $(head -3 "$out")"
+
+  # (c) …and the class is that one path: a file of the same size that is not this child's prompt still arrives cut.
+  other="$d/notes.md"
+  cp "$prompt" "$other"
+  out="$d/other.out"
+  LOOP_CHILD_PROMPT="$prompt" node "$trim" --bound 2000 --tool ctx_read --path "$other" < "$other" > "$out" \
+    || fail "the trimmer exited non-zero on a file that is not the prompt: $(head -3 "$out")"
+  assert_not_contains "$(cat "$out")" 'PROMPT-TAIL' "a file that is not the child's own prompt is still cut at the bound"
   return 0
 }
 case_adapter_theChildIsStartedWithTheShellPolicy() {

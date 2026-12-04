@@ -136,6 +136,11 @@ cmd=("${@:1:$#-1}")   # …and everything before it starts the child
 # child started by hand still gets a name rather than none.
 export LOOP_CHILD_SESSION="$(basename "$prompt" .md)"
 
+# …and the path that session's own prompt was written to (issue #1156). The prompt is the one file every child must
+# read, and the run knows the path it wrote: named here, the result bound can tell that path from every other and hand
+# it over whole, instead of cutting it at a bound shorter than the prompt and leaving the rest to a read per turn.
+export LOOP_CHILD_PROMPT="$prompt"
+
 # How large the kept stream may grow before its oldest events are dropped (issue #802). Measured 2026-11-06 over
 # this archive: 254 `events.jsonl` files held 3 483 MiB — p50 11.84 MiB, p90 29.88 MiB, one 63.47 MiB — and the file
 # grows for the item's whole life with no bound anywhere in this path: `LOOP_TOOL_RESULT_MAX_CHARS` bounds a result

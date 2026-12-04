@@ -3,9 +3,13 @@
 # at or above the row's severity floor (HIGH), grouped by rule.
 #
 # One rule is one condition (design D4): the fingerprint is the rule, the measurement is the count of that
-# rule's findings, and the text names up to `SENSORS_SUMMARY_LIST_MAX` of the files, so one item is worked by
+# rule's findings, and the claim names up to `SENSORS_SUMMARY_LIST_MAX` of the files, so one item is worked by
 # finishing a rule rather than by chasing one line. A rule that shrinks keeps its item and records the smaller
 # number; it closes when the rule reports no finding for the row's own consecutive count.
+#
+# The filing's title names the rule — the condition's own identity — because a row files one item per rule, and
+# a title every one of them shared would make the tracker's list read as one repeated item. The count stays in
+# the claim: an item outlives a shrinking rule, and a number in its name would stop being true.
 #
 # Inputs (set by `run.sh`): SENSORS_THRESHOLD, SENSORS_INPUT, SENSORS_CONDITIONS.
 set -uo pipefail
@@ -52,7 +56,7 @@ while IFS= read -r rule; do
   fingerprint=$(sensors_fingerprint "$fields" "rule")
   printf 'sonar-maintainability: rule=%s findings=%s severity=%s\n' "$rule" "$count" "$severity" >&2
   sensors_emit "$fingerprint" "$count" violation "$fields" "" \
-    "the rule's open findings are at or above the maintainability floor" \
+    "$rule: maintainability findings at or above the floor" \
     "$rule holds $count open finding(s) at $severity or above: $paths"
   findings=$((findings + 1))
   at_floor="$at_floor$rule "

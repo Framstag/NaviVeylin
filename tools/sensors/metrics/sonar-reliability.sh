@@ -62,7 +62,7 @@ while IFS= read -r rule; do
   fingerprint=$(sensors_fingerprint "$fields" "rule")
   printf 'sonar-reliability: rule=%s findings=%s severity=%s\n' "$rule" "$count" "$severity" >&2
   sensors_emit "$fingerprint" "$count" violation "$fields" "" \
-    "the rule's open findings are at or above the reliability floor" \
+    "$rule: reliability findings at or above the floor" \
     "$rule holds $count open finding(s) at $severity or above: $paths"
   findings=$((findings + 1))
   at_floor="$at_floor$rule "

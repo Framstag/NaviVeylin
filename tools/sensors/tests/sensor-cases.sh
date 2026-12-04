@@ -105,6 +105,7 @@ SENSOR_CASES=(
   'sensors#loopSpendRow'
   'sensors#loopSpendReportsItsAbsenceWithoutFilingOrClosing'
   'sensors#oneRuleIsOneCondition'
+  'sensors#aConditionTitleNamesItsRule'
   'sensors#aShrinkingRuleKeepsItsItem'
   'sensors#aClearedRuleClosesItsItem'
   'sensors#severityIsNotTheIdentity'
@@ -214,6 +215,7 @@ sensor_run_case() {
     'sensors#loopSpendRow') case_sensors_loopSpendRow ;;
     'sensors#loopSpendReportsItsAbsenceWithoutFilingOrClosing') case_sensors_loopSpendReportsItsAbsenceWithoutFilingOrClosing ;;
     'sensors#oneRuleIsOneCondition') case_sensors_oneRuleIsOneCondition ;;
+    'sensors#aConditionTitleNamesItsRule') case_sensors_aConditionTitleNamesItsRule ;;
     'sensors#aShrinkingRuleKeepsItsItem') case_sensors_aShrinkingRuleKeepsItsItem ;;
     'sensors#aClearedRuleClosesItsItem') case_sensors_aClearedRuleClosesItsItem ;;
     'sensors#severityIsNotTheIdentity') case_sensors_severityIsNotTheIdentity ;;
@@ -3749,6 +3751,38 @@ case_sensors_oneRuleIsOneCondition() {
   # The identity is the rule and only the rule — this is what an issue's anchor is derived from.
   assert_contains "$findings" "\"fingerprint\":\"$(fingerprint_of rule java:S2095)\"" \
     "the condition's identity is the rule"
+}
+
+# The title is what a reader sees in the tracker's list, and one row files one item per rule: a title that is
+# the same sentence for every rule makes eight items read as one repeated item, so the list says nothing until
+# every body is opened. The title names the rule the item finishes, and the claim keeps the count and the
+# files — a count in the name would stop being true the first time the rule shrank.
+case_sensors_aConditionTitleNamesItsRule() {
+  local out findings titles distinct
+  out=$(sonar_row maintainability 0)
+  findings=$(printf '%s\n' "$out" | grep '^{' | grep '"verdict":"violation"' || true)
+  titles=$(printf '%s\n' "$findings" | sed -n 's/.*"title":"\([^"]*\)".*/\1/p')
+  distinct=$(printf '%s\n' "$titles" | sort -u | grep -c .)
+
+  assert_eq "8" "$(printf '%s\n' "$titles" | grep -c .)" \
+    "eight rules at the floor are eight titled conditions: $out"
+  assert_eq "$(printf '%s\n' "$titles" | grep -c .)" "$distinct" \
+    "no two conditions of one row share a title, or the tracker's list cannot be read: $out"
+  assert_contains "$titles" 'kotlin:S3776' "the title names the rule its item finishes"
+  assert_contains "$findings" 'kotlin:S3776 holds 49 open finding(s)' \
+    "the claim still carries the count and the paths, so the detail did not move into the name"
+  assert_contains "$findings" 'BasemapManager.java' "the claim still names the files"
+
+  out=$(sonar_row reliability 0)
+  findings=$(printf '%s\n' "$out" | grep '^{' | grep '"verdict":"violation"' || true)
+  titles=$(printf '%s\n' "$findings" | sed -n 's/.*"title":"\([^"]*\)".*/\1/p')
+  distinct=$(printf '%s\n' "$titles" | sort -u | grep -c .)
+
+  assert_eq "3" "$(printf '%s\n' "$titles" | grep -c .)" \
+    "three rules at the floor are three titled conditions: $out"
+  assert_eq "$(printf '%s\n' "$titles" | grep -c .)" "$distinct" \
+    "the reliability row's titles are distinct too: $out"
+  assert_contains "$titles" 'java:S2095' "the reliability title names its rule"
 }
 
 case_sensors_aShrinkingRuleKeepsItsItem() {

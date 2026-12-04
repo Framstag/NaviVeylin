@@ -870,7 +870,7 @@ MUTATIONS=(
   # the case `report#anItemBelowTheCallsPerTurnFloorIsNamed`.
   '78.1@-@tools/loop/report.sh@report#anItemBelowTheCallsPerTurnFloorIsNamed@the trend naming the items below the recorded calls-per-turn floor, so a chain of single-call turns is never flagged (issue #757)@s|select(\.r < \$floor)|select(false)|'
   '78.2@-@tools/loop/state.sh@report#anItemBelowTheCallsPerTurnFloorIsNamed@the table column that prints the per-item calls per turn (issue #757)@s|if \$calls == null or \$turns == null or \$turns == 0 then "-"|if true then "-"|'
-  '78.3@-@tools/loop/state.sh@report#anItemBelowTheCallsPerTurnFloorIsNamed@the calls an item event stream records, so the ratio has nothing to be derived from (issue #757)@s|^         calls: (if \$turns > 0 then \$calls else null end),$|         calls: null,|'
+  '78.3@-@tools/loop/core/Spend.java@report#anItemBelowTheCallsPerTurnFloorIsNamed@the calls an item event stream records, so the ratio has nothing to be derived from (issue #757)@s#field(out, "calls", turnEnds > 0 ? calls : null);#field(out, "calls", null);#'
   '78.4@-@tools/loop/report.sh@report#anItemBelowTheCallsPerTurnFloorIsNamed@the dash a state written before the two counts existed prints, replaced by a reason that names a run of items answering without a tool (issue #757)@s|select(.metrics.tokens != null)|select(false)|'
 
   # 79.x — the diff is reviewed before the item's gate, and a fresh child runs the one gate (issue #758). Measured on
@@ -957,7 +957,7 @@ MUTATIONS=(
   # (61 %) spent after the item's first gate — three splits no report carried, readable only by summing the raw
   # event streams by hand. Three sites, one recording and two lines: the phase figures the state records, the gate
   # bucket the trend totals, and the numerator of the share after the first gate.
-  '256.1@-@tools/loop/state.sh@report#theSpendIsSplitByPhaseRoleAndGate@the phase split the stream records, so no phase the trend totals has a duration (issue #759)@s|else {modelMs: $modelMs, gateMs: $gateMs, otherMs: $otherMs} end)|else {modelMs: 0, gateMs: 0, otherMs: 0} end)|'
+  '256.1@-@tools/loop/core/Spend.java@report#theSpendIsSplitByPhaseRoleAndGate@the phase split the stream records, so no phase the trend totals has a duration (issue #759)@s#field(out, "phases", (modelMs + gateMs + otherMs) == 0 ? null : phasesOf(modelMs, gateMs, otherMs));#field(out, "phases", null);#'
   '256.2@-@tools/loop/report.sh@report#theSpendIsSplitByPhaseRoleAndGate@the gate bucket the trend totals, so the phase that costs the most is printed as one that cost nothing (issue #759)@s#{n: "gate", ms: (\[$phs\[\].gateMs\] | add)}#{n: "gate", ms: 0}#'
   '256.3@-@tools/loop/report.sh@report#theSpendIsSplitByPhaseRoleAndGate@the numerator of the share spent after an item first gate, pinned to a constant so every run reads as fully after its gate (issue #759)@s#(((\$a / \$tot) \* 100)#((1 \* 100)#'
 
@@ -1036,7 +1036,7 @@ MUTATIONS=(
   # quoted either way, so the rule and the seam that caps it (#685) read the same as a child that ignores both. The
   # state records the count, the characters and the base it is a share of; the report prints them and names the worst
   # item. Both halves carry the case `report#anItemRecordsItsRepeatReads`.
-  '96.1@-@tools/loop/state.sh@report#anItemRecordsItsRepeatReads@the count of reads a session repeated, so an item that reopens a path it already read is a record a report can show (issue #814)@s|^         dupReads: (if \$reads > 0 then \$dup.dup else null end),$|         dupReads: null,|'
+  '96.1@-@tools/loop/core/Spend.java@report#anItemRecordsItsRepeatReads@the count of reads a session repeated, so an item that reopens a path it already read is a record a report can show (issue #814)@s#field(out, "dupReads", reads > 0 ? dupReads : null);#field(out, "dupReads", null);#'
   # …and since #831 the line says which of those characters the child ever saw: the rule writes what it withheld
   # (`state.sh` reads it, `96.2` mutates the report half) and `96.3` mutates the record the rule writes, which is the
   # only place the volume is known at all.
@@ -1191,7 +1191,7 @@ MUTATIONS=(
   # message the usage is, so a reader that drops it records the price of a decision and no subject; the row the
   # trend prints names it, so a row that omits it prints a model the report never checked; and a role no model
   # explained keeps a row of its own, so dropping that row loses tokens the line still counts.
-  'role-model.1@-@tools/loop/state.sh@report#aRolesTokensRecordTheModelThatAnswered@the model a turn answered with, so a role total names no model and every archived item is a price without its subject (issue #823)@s#^ *model: (($m.responseModel? // $m.model? // null)$#model: (null)#'
+  'role-model.1@-@tools/loop/core/Spend.java@report#aRolesTokensRecordTheModelThatAnswered@the model a turn answered with, so a role total names no model and every archived item is a price without its subject (issue #823)@s#turn.model = model instanceof String text && !text.isEmpty() ? text : null;#turn.model = null;#'
   'role-model.2@-@tools/loop/report.sh@report#aRolesTokensRecordTheModelThatAnswered@the model the trend names in a role row, so the line prints a row a reader cannot tell apart from the bare role total (issue #823)@s#if .model == null then#if true then#'
   'role-model.3@-@tools/loop/report.sh@report#aRoleWhoseTurnNamedNoModelKeepsItsRow@the row of a role no model explained, so the rows the line prints no longer add up to the total it is over (issue #823)@s#map(select(.tok > 0))#map(select(.tok > 0 and .model != null))#'
   # 832.1, 832.2 and 832.3 are issue #832's three invariants: the bucket a turn no `session` record reaches is counted
@@ -1200,9 +1200,9 @@ MUTATIONS=(
   # is the reading that counted those turns in the total and in no bucket; the second drops the pending usage the
   # `turn_end` never closed, which is the 200 800 tokens of item 819 the round-2 review measured; the third removes the
   # denominator, so the line prints the three buckets as if they were the clock.
-  '832.1@-@tools/loop/state.sh@report#aTurnNoSessionRecordReachesIsItsOwnBucket@the bucket the turns no session record reaches are counted in, so the spend is in the item total and in no bucket of the split (issue #832)@s#if .orphan then "unattributed"#if false then "unattributed"#'
+  '832.1@-@tools/loop/core/Spend.java@report#aTurnNoSessionRecordReachesIsItsOwnBucket@the bucket the turns no session record reaches are counted in, so the spend is in the item total and in no bucket of the split (issue #832)@s#        if (orphan) {#        if (false) {#'
   '832.2@-@tools/loop/report.sh@report#thePhaseLineNamesTheClockItIsAShareOf@the share of the item clock the three phase buckets are, so the line prints their total as if it were the run (issue #832)@s#if \$phsWall != null and \$phsWall > 0 then#if false then#'
-  '832.3@-@tools/loop/state.sh@report#aTurnNoSessionRecordReachesIsItsOwnBucket@the turn the stream ends inside is a turn of its region, so the buckets the split holds are exactly the tokens the total holds (issue #832)@s#.cur.turns + \[{usage: .cur.usage, ms: 0, model: null, calls: \[\]}\]#.cur.turns + \[\]#'
+  '832.3@-@tools/loop/core/Spend.java@report#aTurnNoSessionRecordReachesIsItsOwnBucket@the turn the stream ends inside is a turn of its region, so the buckets the split holds are exactly the tokens the total holds (issue #832)@s#        if (current.pendingUsage != null) {#        if (false) {#'
   # 266.x — the patch a bound-ended child left is the next attempt's input (issue #754). The run commits nothing that
   # child did not claim, so the item's branch stood at the base and every later run paid for the same reading from zero:
   # 44 kept patches were never read, #791's 7728 lines among them. Three rules, one case each: the start finds the
@@ -1220,7 +1220,7 @@ MUTATIONS=(
   # removes the deltas and nothing else (`267.1`), and the usage a turn falls back to survives their loss (`267.2`,
   # without which the delta pass would be a rotation that keeps every turn and records none of their tokens).
   '267.1@-@../pi-child-events.sh@adapter#aRotatedStreamKeepsEveryTurnEnd@the delta pass that drops the streamed deltas and keeps every record line, so a rotation is decided by line position again and takes the records the spend is summed from (issue #840)@s#^  delta_types=.*$#  delta_types='"'"'"type": *"no-line-of-this-kind"'"'"'#'
-  '267.2@-@tools/loop/state.sh@state#theSpendSurvivesTheLossOfItsDeltaLines@the usage a turn falls back to when a rotation has taken the update it ended on, so a rotated item records no tokens at all and its cost is a lower bound under a name that reads as a measurement (issue #840)@s#^            ((\.cur // (\$e\.message\.usage? // null)) as \$u$#            ((.cur // null) as $u#'
+  '267.2@-@tools/loop/core/Spend.java@state#theSpendSurvivesTheLossOfItsDeltaLines@the usage a turn falls back to when a rotation has taken the update it ended on, so a rotated item records no tokens at all and its cost is a lower bound under a name that reads as a measurement (issue #840)@s#Object usage = current != null ? current : Json.path(event, "message", "usage");#Object usage = current;#'
   # 971.1 — the fallback summarises the turns it passes again instead of cutting them (issue #971). The mutation puts
   # the delete back: a prefix `turn_end` reaches no branch of the summary and goes with its payload, so a rotated
   # stream answers fewer turns than the item had and the figures read off it are a lower bound under a name that
@@ -1302,7 +1302,7 @@ MUTATIONS=(
   # the gate's checks start, the count of the checks a child ran by hand, and the clause that prices them.
   '855.1@-@tools/loop/lib.sh@report#aCheckTheGateWouldRunIsTheGateTime@the profile map read as the programs the gate-s own checks start, so a suite a child runs by hand is ordinary tool time again and the gate bucket holds only the gate (issue #857)@s#^      def is_check: (($checks | length) > 0)$#      def is_check: (($checks | length) < 0)#'
   '855.2@-@tools/loop/report.sh@report#aCheckTheGateWouldRunIsTheGateTime@the clause that prices the part of the gate no gate run paid, so that part is in the bucket and named nowhere (issue #857)@s#if \$repMs > 0#if $repMs > 999999999#'
-  '855.3@-@tools/loop/state.sh@report#aCheckTheGateWouldRunIsTheGateTime@the count of the checks a child ran by hand, so the part of the bucket no gate run paid is priced at zero and an item that did pay the gate work itself records none (issue #857)@s#then (.calls += 1 | .ms += ($e.durationMs? // 0))#then .#'
+  '855.3@-@tools/loop/core/Spend.java@report#aCheckTheGateWouldRunIsTheGateTime@the count of the checks a child ran by hand, so the part of the bucket no gate run paid is priced at zero and an item that did pay the gate work itself records none (issue #857)@s#if (checkIds.contains(id) && !gateIds.contains(id)) {#if (false) {#'
   # 273.1 — a change child that answers nothing is that phase's failure, not the item's tree (issue #827). The reading
   # is taken once, before the phase that would run the gate, so the gate child and the tail are not started on a report
   # that says nothing and the outcome cannot fall through to the arm that names the item's diff. Mutation `273.1` drops
@@ -1378,7 +1378,7 @@ MUTATIONS=(
   # `reviewer: 5576103` of the run's 9 840 445 tokens (56.7 %) with two reviewers inside the one figure, while
   # `tools/loop-spend.py` already read the two apart. One arm, one case: the pre-gate arm of the role map, without
   # which the phase that spent the money is back on the reviewer's account.
-  '864.1@-@tools/loop/state.sh@report#thePreGateRoundIsChargedToItsOwnRole@the arm that charges the round before the gate to its own bucket, so the reviewer figure holds two reviewers again and the item cannot say which phase spent its review tokens (issue #864)@s|elif test("pre-gate") then "reviewer-pre-gate"|elif false then "reviewer-pre-gate"|'
+  '864.1@-@tools/loop/core/Spend.java@report#thePreGateRoundIsChargedToItsOwnRole@the arm that charges the round before the gate to its own bucket, so the reviewer figure holds two reviewers again and the item cannot say which phase spent its review tokens (issue #864)@s#            if (p.contains("pre-gate")) {#            if (p.contains("nothing-at-all")) {#'
   # 865.1 — a block names the class of the arm that stopped it (issue #865). `stopReason` was an optional field three
   # arms wrote and fifteen left null, so it was null on 108 of the archive's 127 blocked items and the report's `stop`
   # column printed `-` for 85 % of them. Every arm now writes its class through one helper, and this record empties
@@ -1725,7 +1725,7 @@ MUTATIONS=(
   '1148.1@-@tools/loop/lib.sh@run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn@the dot clause that makes a root dot-note residue by its shape, so a scratch name no pattern list carries refuses the next start again — the shape that cost 3.5 h on the night of 2026-11-27 (issue #1148)@s|^    \.\*) return 0|    .*) return 1|'
   '977.1@-@tools/loop/lib.sh@run#aDivergentRouteIsPrintedBesideTheVerdict@the line the comparison leaves, deleted, so two sets that differ record nothing and the report prints no divergence — the silence the item was filed against (issue #977)@s|^  printf .worker %s · reviewer %s.*$|  : # mutated|'
   '985.1@-@tools/loop/loop.conf@run#eachRoleIsBoundedByItsOwnContext@the pre-gate context key deleted from the profile, so the round before the gate silently narrows back to the number the item records (issue #985)@s|^LOOP_ITEM_CONTEXT_MAX_REVIEWER_PRE_GATE=.*$||'
-  '1090.1@-@tools/loop/run.sh@run#aNewFindingAtRoundTwoBuysRoundThree@the comparison that lets a repeated finding buy a third round, so a round that grades nothing new is granted one anyway (issue #1090)@s#\[ -n "\$(round_findings_not_in "\$reviewer_report" "\$round1_findings")" \]#[ -n "$(blocking_finding_lines "$reviewer_report")" ]#'
+  '1121.1@-@tools/loop/core/Spend.java@core#aRotatedStreamIsALowerBound@the rotation field dropped, so an item whose stream rotated reports a quietly smaller maximum and nothing says the figure is a lower bound (issue #841, #1121)@s#field(out, "streamRotation", rotations.isEmpty() ? null : rotationOf(rotations));#field(out, "streamRotation", null);#'
   '1135.2@-@tools/loop/worktree.sh@prescreen#anAheadBranchIsWorkNotAQuestion@the shape test that separates a divergent branch from a fast-forward, so a branch a replay could conflict with is adopted rather than asked about (issue #1135)@s#\[ "$behind" -gt 0 \]#[ "$behind" -gt 99 ]#'
   # 1065.1 — the split that says a closure was adopted (issue #1065). The state records the fact (#1064) and this
   # line is the only reader that counts it: dropping the split leaves every adopted closure counted as an authored

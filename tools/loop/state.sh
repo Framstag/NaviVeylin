@@ -1331,250 +1331,29 @@ repeat_reads() { # repeat_reads <trims-record> → a count
 }
 
 child_usage_json() { # child_usage_json <events-file> → {tools,calls,turns,tokens,cost,context,phases,roles,roleModels,afterGate,gateRepeat,reads,dupReads,dupChars,withheld,repeatReads,streamRotation}
-  local events="${1:-}" blob="" gate_prog="" withheld_json repeats_json checks_json
-  # The gate is the project's declaration, not a name this engine may carry: `lib.sh`'s `gate_program` reduces
-  # `LOOP_GATE_CMD` to the program a child's tool call names, and `lib.sh`'s `gate_check_programs` names the
-  # programs the gate's own checks start (issue #857) — one enumeration, which the run's live count of those calls
-  # reads too (issue #882).
-  gate_prog=$(gate_program)
-  checks_json=$(gate_check_programs | sort -u | jq -R -s -c 'split("\n") | map(select(length > 0))' 2>/dev/null)
-  case "$checks_json" in '['*) ;; *) checks_json='[]' ;; esac
+  local events="${1:-}" blob="" gate_prog="" withheld_json repeats_json checks_csv
+  # The fold is the core's (issue #1121): it was a 249-line `jq` expression here, the largest single block of the
+  # stringly protocol, and it answered turns, tokens, the context worst case, the calls, the phases, the roles and
+  # their models, the share after the first gate, the reads a session repeated and what a rotation took — all from one
+  # pass, which is one call (`tools/loop/core/Spend.java`, design D2).
+  #
+  # What stays here is the shell's own reading of the two files beside the stream. The gate is the project's
+  # declaration, not a name this engine may carry: `lib.sh`'s `gate_program` reduces `LOOP_GATE_CMD` to the programme a
+  # child's tool call names, and `gate_check_programs` names the programmes the gate's own checks start (issue #857).
+  #
+  # What the repeat rule withheld, from its own record beside the stream (issue #831). The stream records the tool's
+  # answer; only the rule knows the size of the one line it handed over instead, so this is the one figure that is not
+  # summed from the stream. A record that does not exist leaves it null: a record that was read and holds no repeat
+  # line says `0`, which is a measurement, and the two must not print the same.
   if [ -n "$events" ] && [ -f "$events" ]; then
-    # What the repeat rule withheld, from its own record beside the stream (issue #831). The stream records the tool's
-    # answer; only the rule knows the size of the one line it handed over instead, so this is the one figure here that
-    # is not summed from the stream. A record that does not exist leaves it null: a record that was read and holds no
-    # repeat line says `0`, which is a measurement, and the two must not print the same.
+    gate_prog=$(gate_program)
+    checks_csv=$(gate_check_programs | sort -u | tr '\n' ',' | sed 's/,$//')
     withheld_json=$(repeat_withheld "$(dirname "$events")/tool-result-trims.log")
     case "$withheld_json" in '{'*) ;; *) withheld_json=null ;; esac
-    # …and the second reads that rule counted (issue #925), from the same record and by the same rule: a record that was
-    # read and holds no such line says `0`, a record that is not there is null, and the report prints the dash with its
-    # reason rather than a zero nobody measured.
     repeats_json=$(repeat_reads "$(dirname "$events")/tool-result-trims.log")
     case "$repeats_json" in ''|*[!0-9]*) repeats_json=null ;; esac
-    # The two rules that say which call **runs** the gate and which runs one of the checks it would run are
-    # `lib.sh`'s (`gate_command_jq`, issues #830 and #857), shared with the run's own live count of those calls
-    # (issue #882): one set of definitions, so this report and the bound that ends a child cannot disagree about
-    # which calls the gate would have re-run.
-    blob=$(jq -s -c --arg gate "$gate_prog" --argjson checks "$checks_json" --argjson withheld "$withheld_json" \
-      --argjson repeats "$repeats_json" "$(gate_command_jq)"'
-      # A turn is read from the usage its last `message_update` carried, or from the one its own `turn_end` record
-      # carries when no update survives — the same rule `sessions` keeps per turn below (one place per fact), so a
-      # rotation that took the updates changes no figure this function prints (issue #840).
-      def turns:
-        reduce .[] as $e ({cur:null, done:[]};
-          if $e.type == "message_update" and (($e.usage? // null) | type) == "object" then .cur = $e.usage
-          elif $e.type == "turn_end" then
-            ((.cur // ($e.message.usage? // null)) as $u
-             | (if $u != null then .done = (.done + [$u]) else . end)
-             | .cur = null)
-          else . end)
-        | if .cur != null then (.done + [.cur]) else .done end;
-      # The session is the phase, and a turn is where its spend and its clock are: the usage it ended on (the rule
-      # `turns` keeps), its own `durationMs`, and the calls it made — the last is what a tool duration is attributed
-      # by, because `tool_execution_end` names its call and carries no command of its own.
-      def tok: if . == null then 0
-               else ((.input // 0) + (.output // 0) + (.cacheRead // 0) + (.cacheWrite // 0)) end;
-      def calls_of: [((. // [])[] | select(.type == "toolCall")
-                      | {id: (.id // ""), gate: (((.arguments?.command? // "") | tostring) | is_gate)})];
-      # Every turn is collected in the region it stands in (issue #832). The reducer opens with a region of its own —
-      # `orphan:true`, the turns that stand before the first `session` record of the stream — and a `session` record
-      # closes it and opens a real one, so the turns the role reading cannot place are a region rather than a gap. A region
-      # that collected no turn is kept by neither, so the split of a stream whose every turn is inside a session is the
-      # split it always was.
-      def sessions:
-        reduce .[] as $e ({cur:{prompt:null, usage:null, turns:[], orphan:true}, done:[]};
-          if $e.type == "session" then
-            (if (.cur.turns | length) > 0 then .done = (.done + [.cur]) else . end)
-            | .cur = {prompt:null, usage:null, turns:[], orphan:false}
-          elif $e.type == "message_start" and (($e.message.role? // "") == "user") and (.cur.prompt == null) then
-            .cur.prompt = (($e.message.content // "")
-              | if type == "array" then (map(.text? // "") | join("")) else tostring end)
-          elif $e.type == "message_update" and (($e.usage? // null) | type) == "object" then
-            .cur.usage = $e.usage
-          elif $e.type == "turn_end" then
-            (($e.message // {}) as $m
-             | .cur.turns = (.cur.turns + [{usage: (.cur.usage // ($m.usage? // null)),
-                                            ms: ($m.durationMs? // 0),
-                                            # The model the turn answered with (issue #823): the same message that
-                                            # carries the usage carries `model`, and `responseModel` when the
-                                            # provider reported a concrete one, so the reader takes the concrete one
-                                            # and falls back to the requested one rather than choosing between them.
-                                            model: (($m.responseModel? // $m.model? // null)
-                                                    | if type == "string" and length > 0 then . else null end),
-                                            calls: ($m.content | calls_of)}])
-             | .cur.usage = null)
-          else . end)
-        # A turn the stream ends **inside** — its `message_update` carries the usage and its `turn_end` never
-        # arrives, which is the shape a child the run ends at a bound leaves (issue #832) — is a turn the `turns`
-        # reader counts and this one did not: measured on item 819 of the cited run, 200 800 tokens of its
-        # 73 220 472 stood in no bucket that way. The region it stands in holds it as one more turn of its own, so
-        # the buckets this reader fills sum the same usage the total does — and a stream whose turns all closed is
-        # unchanged, because a region with no pending usage appends nothing.
-        | (if (.cur.usage != null)
-             then .cur.turns = (.cur.turns + [{usage: .cur.usage, ms: 0, model: null, calls: []}])
-           else . end)
-        | (if (.cur.turns | length) > 0 then (.done + [.cur]) else .done end);
-
-      . as $all
-      | ($all | turns) as $t
-      | ($all | sessions) as $ses
-      | ([$all[] | select(.type == "turn_end") | (.message.durationMs? // 0)] | add // 0) as $modelMs
-      | (reduce ($all[] | select(.type == "turn_end") | (.message.content // [])[]
-                 | select(.type == "toolCall" and ((((.arguments?.command? // "") | tostring) | is_gate)))
-                 | (.id // "")) as $i ({}; .[$i] = true)) as $gateIds
-      # …and the calls that run a check the map names (issue #857), the gate runs included, because the bucket below is
-      # the gate-work whoever started it.
-      | (reduce ($all[] | select(.type == "turn_end") | (.message.content // [])[]
-                 | select(.type == "toolCall" and ((((.arguments?.command? // "") | tostring) | is_check)))
-                 | (.id // "")) as $i ({}; .[$i] = true)) as $checkIds
-      | ([$all[] | select(.type == "tool_execution_end")]) as $ends
-      | ([$ends[] | select((($gateIds[(.toolCallId // "")] // false) or ($checkIds[(.toolCallId // "")] // false)))
-         | (.durationMs? // 0)] | add // 0) as $gateMs
-      | ([$ends[] | select((($gateIds[(.toolCallId // "")] // false) or ($checkIds[(.toolCallId // "")] // false)) | not)
-         | (.durationMs? // 0)] | add // 0) as $otherMs
-      # The part of that bucket no `gate.sh` call paid (issue #857): a check a child ran itself. The map names it as a
-      # command the gate runs, so the call is gate work bought outside the gate — an iteration on a case, or a suite
-      # the item gate had already answered — and a bucket that prices the gate cannot leave it unnamed. Measured on
-      # item #849 stream (`.pi/issue-loop/items/849/events.jsonl`): one `./tools/loop/gate.sh` at 823 s and four check calls a child ran by hand for 674 s — the two `--group run`
-      # chains of 304 s and 310 s, one 21 s case and one 39 s mutation run. The order is why this counts them wherever
-      # they stand: in that stream the four **precede** the call that ran the gate, so a field that read only the calls
-      # after the gate would record nothing for the item the rule was filed from. A stream whose calls ran no such
-      # check records `null`, never the zero a run of none would read as.
-      | (reduce $ends[] as $e ({calls: 0, ms: 0};
-           (($e.toolCallId // "") as $i
-            | if (($checkIds[$i] // false) and (($gateIds[$i] // false) | not))
-              then (.calls += 1 | .ms += ($e.durationMs? // 0))
-              else . end))) as $rep
-      # …and the region no session record reaches is the bucket its own turns are counted in (issue #832), so the
-      # buckets this object holds are exactly the turns `tokens` sums; the bucket stays `null` where no turn stood in
-      # it, the rule every figure of this function keeps.
-      | (reduce ($ses[] | {role: (if .orphan then "unattributed" else ((.prompt // "") | ascii_downcase
-                                  | if test("worker-tail") then "tail"
-                                    elif test("pre-gate") then "reviewer-pre-gate"
-                                    elif test("reviewer") then "reviewer"
-                                    else "worker" end) end),
-                           tok: ([.turns[] | .usage | tok] | add // 0)}) as $s
-           ({worker:null, reviewer:null, "reviewer-pre-gate":null, tail:null, unattributed:null};
-             .[$s.role] = (if $s.tok > 0 then (((.[$s.role]) // 0) + $s.tok) else .[$s.role] end))) as $roles
-      # …and the model each of those turns named, beside the role total (issue #823). The model is read off the same
-      # `turn_end` message the tokens are, so a role that answered on two models is two tallies rather than one row
-      # priced at whichever model came first, and two sessions of one role sum their models instead of overwriting. A
-      # role whose turns named no model stays null, never an empty object — the rule every figure of this function
-      # keeps. The orphan region is keyed as `roles` keys it (issue #832): its turns do name models, and a pass that
-      # left them under `worker` would print those tokens twice — once as the workers model row and once as the bucket.
-      | (reduce ($ses[] | {role: (if .orphan then "unattributed" else ((.prompt // "") | ascii_downcase
-                                  | if test("worker-tail") then "tail"
-                                    elif test("pre-gate") then "reviewer-pre-gate"
-                                    elif test("reviewer") then "reviewer"
-                                    else "worker" end) end),
-                           models: ([.turns[]
-                                     | select((.model // null) != null)
-                                     | {m: .model, t: (.usage | tok)}]
-                                    | group_by(.m) | map({key: .[0].m, value: ([.[].t] | add)}) | from_entries)}) as $s
-           ({worker:null, reviewer:null, "reviewer-pre-gate":null, tail:null, unattributed:null};
-            .[$s.role] = (if ($s.models | length) > 0
-                          then (reduce ($s.models | to_entries[]) as $e (.[$s.role] // {};
-                                  .[$e.key] = ((.[$e.key] // 0) + $e.value)))
-                          else .[$s.role] end))) as $roleModels
-      | ([$ses[] | select(.orphan | not) | ([.turns[] | any(.calls[]?; .gate)] | index(true)) as $g
-           | select($g != null)
-           | {after: ([.turns[$g:][] | .usage | tok] | add // 0),
-              total: ([.turns[] | .usage | tok] | add // 0)}]) as $gated
-      | ([$all[] | select(.type == "tool_execution_end") | (.toolName? // empty) | strings]
-         | group_by(.) | map({key: .[0], value: length}) | from_entries) as $tools
-      | ([$all[] | select(.type == "tool_execution_end")] | length) as $calls
-      | ([$all[] | select(.type == "turn_end")] | length) as $turns
-      # The reads a session repeated (issue #814): the one figure of the worker prompt rule (#246) that nothing
-      # counted, so a child that follows it and one that ignores it read the same in every report. A read is a call of
-      # the two read tools the offline reader counts (`tools/loop-spend.py`), its path what the call named — the
-      # `args` of its `tool_execution_start`, or the `arguments` of its `toolCall` block for a harness that reports the
-      # call only there — and its size the characters of the `tool_execution_end` result. The path is collected over the
-      # whole stream before the walk below, because a real stream closes the call before it closes the turn
-      # (`tool_execution_end` precedes the `turn_end` that names it). A repeat is a path the **session** had already
-      # read, because a reviewer reading what the worker read is a new conversation and not a second read of a fact the
-      # item holds. `reads` is recorded beside the two because a count of repeats with no base says nothing; all three
-      # are null when the stream measured no read at all, never a zero.
-      | ([[$all[] | select(.type == "tool_execution_start")
-                   | select(((.toolName? // "") == "ctx_read") or ((.toolName? // "") == "read"))
-                   | {id: (.toolCallId? // ""),
-                      p: (((.args? // {}) | (.path? // .file_path? // "")) | tostring)}],
-           [$all[] | select(.type == "turn_end") | ((.message.content? // [])[])
-                   | select(.type == "toolCall")
-                   | select(((.name? // "") == "ctx_read") or ((.name? // "") == "read"))
-                   | {id: (.id? // ""),
-                      p: (((.arguments? // {}) | (.path? // .file_path? // "")) | tostring)}]]
-          | add) as $named
-      | (reduce $named[] as $x ({}; if $x.p != "" then .[$x.id] = $x.p else . end)) as $paths
-      | (reduce $all[] as $e ({s: 0, reads: []};
-           if $e.type == "session" then .s += 1
-           elif $e.type == "tool_execution_end" then
-             (($e.toolName? // "")) as $n
-             | ($paths[($e.toolCallId? // "")] // "") as $p
-             | if (($n == "ctx_read" or $n == "read") and $p != "") then
-                 .reads += [{s: .s, p: $p,
-                             chars: (($e.result?.content? // [])
-                                     | if type == "array"
-                                       then ([.[] | (.text? // "") | tostring | length] | add // 0)
-                                       else 0 end)}]
-               else . end
-           else . end)) as $r
-      | (reduce $r.reads[] as $x ({seen: {}, dup: 0, chars: 0};
-           (($x.s | tostring) + "|" + $x.p) as $k
-           | if (.seen[$k] // 0) > 0 then .dup += 1 | .chars += $x.chars | .seen[$k] += 1
-             else .seen[$k] = 1 end)) as $dup
-      | ($r.reads | length) as $reads
-      | ([$all[] | select(.type == "compaction_end") | (.result?.tokensBefore? // empty) | numbers] | max) as $compacted
-      # What a rotation of this stream took (issue #841): `tools/pi-child-events.sh` writes one `stream_rotation`
-      # record as the first line of a stream it rotated, and every figure above is summed from what survived that —
-      # so an item whose stream rotated spends more than its record says and nothing else in the state says so. The
-      # two figures of the record are kept apart because they have different shapes: `dropped_turn_ends` is
-      # cumulative (a rotation carries the count of the record it replaces), so the greatest is the total;
-      # `dropped_bytes` is what that one rotation removed, so the records add up. A stream holding no record yields
-      # null, never the zero that two figures of `0` would read as. Since issue #971 a rotation summarises the oldest
-      # turns rather than dropping them, so its record carries the pair that says so — `turns_summarised` and
-      # `turns_kept` — read the same way, the greatest of the records: a stream that rotated twice holds the last
-      # record, and its counts are the ones the stream it left behind answers.
-      | ([$all[] | select(.type == "stream_rotation")]) as $rot
-      | ([$t[] | ((.input // 0) + (.cacheRead // 0))] | max) as $turnMax
-      | ([$turnMax // 0, $compacted // 0] | max) as $context
-      | {tools: (if ($tools | length) > 0 then $tools else null end),
-         calls: (if $turns > 0 then $calls else null end),
-         turns: (if $turns > 0 then $turns else null end),
-         tokens:
-           (if ($t | length) == 0 then null
-            else ([$t[] | ((.input // 0) + (.output // 0) + (.cacheRead // 0) + (.cacheWrite // 0))] | add) as $sum
-                 | if $sum == 0 then null
-                   else {input: ([$t[] | .input // 0] | add),
-                         output: ([$t[] | .output // 0] | add),
-                         cacheRead: ([$t[] | .cacheRead // 0] | add),
-                         cacheWrite: ([$t[] | .cacheWrite // 0] | add)}
-                   end
-            end),
-         cost:
-           (if ($t | length) == 0 then null
-            else ([$t[] | (.cost?.total? // 0)] | add) as $c
-                 | if $c > 0 then $c else null end
-            end),
-         context: (if $context > 0 then $context else null end),
-         reads: (if $reads > 0 then $reads else null end),
-         dupReads: (if $reads > 0 then $dup.dup else null end),
-         dupChars: (if $reads > 0 then $dup.chars else null end),
-         withheld: $withheld,
-         repeatReads: $repeats,
-         phases: (if ($modelMs + $gateMs + $otherMs) == 0 then null
-                  else {modelMs: $modelMs, gateMs: $gateMs, otherMs: $otherMs} end),
-         roles: (if ([$roles[] | select(. != null)] | length) == 0 then null else $roles end),
-         roleModels: (if ([$roleModels[] | select(. != null)] | length) == 0 then null else $roleModels end),
-         afterGate: (if ($gated | length) == 0 then null
-                     else {tokens: ([$gated[].after] | add // 0),
-                           total: ([$gated[].total] | add // 0),
-                           sessions: ($gated | length)} end),
-         gateRepeat: (if $rep.calls == 0 then null else {calls: $rep.calls, ms: $rep.ms} end),
-         streamRotation: (if ($rot | length) == 0 then null
-                           else {droppedTurnEnds: ([$rot[] | (.dropped_turn_ends // 0)] | max),
-                                 droppedBytes: ([$rot[] | (.dropped_bytes // 0)] | add),
-                                 turnsSummarised: ([$rot[] | (.turns_summarised // 0)] | max),
-                                 turnsKept: ([$rot[] | (.turns_kept // 0)] | max)} end)}' "$events" 2>/dev/null) || blob=""
+    blob=$(loop_core spend --events "$events" --gate "$gate_prog" --checks "$checks_csv" \
+      --withheld "$withheld_json" --repeats "$repeats_json" 2>/dev/null) || blob=""
   fi
   case "$blob" in
     '{'*) printf '%s' "$blob" ;;

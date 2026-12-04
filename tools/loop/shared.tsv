@@ -44,7 +44,6 @@ failures	gate.sh	phase.sh
 fmt_elapsed	lib.sh	child.sh
 gate_answered	evidence.sh	run.sh
 gate_check_programs	lib.sh	state.sh
-gate_command_jq	lib.sh	state.sh
 gate_program	lib.sh	state.sh
 gate_step_text	child.sh	run.sh
 gate_tally_state	lib.sh	evidence.sh run.sh state.sh worktree.sh

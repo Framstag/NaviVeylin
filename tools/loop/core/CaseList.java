@@ -39,6 +39,8 @@ final class CaseList {
             "core#theCoresCasesDeclareTheCore",
             "core#theCoreListsItsOwnCases",
             "core#theRoleBoundIsOneAnswer",
+            "core#theSpendIsFoldedOnce",
+            "core#aRotatedStreamIsALowerBound",
             "core#theBudgetDecisionIsOneObject",
             "core#theAgentCommandChainIsOneAnswer",
             "core#oneSummaryCarriesBothSources",

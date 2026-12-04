@@ -3672,3 +3672,98 @@ case_core_theBudgetDecisionIsOneObject() {
   out=$(run_state "$p" next 2>&1) || true
   assert_contains "$out" "queue empty" "next prints the object's own sentence"
 }
+case_core_theSpendIsFoldedOnce() {
+  # files: tools/loop/core/ tools/loop/state.sh tools/loop/lib.sh tools/loop/gate.sh tools/loop/tests/loop-selftest.sh tools/pi-child-events.sh tools/tooling.json
+  # One fold of a child's stream answers every figure the report prints (issue #1121): the 249-line `jq` expression
+  # that was the largest single block of the stringly protocol is `tools/loop/core/Spend.java`, and this case holds the
+  # figures it must keep — turns, tokens, the context worst case, the phases, the roles and their models, the share
+  # after the first gate, the reads a session repeated and the check a child ran by hand.
+  core_ensure
+  local d out
+  d=$(scratch)
+  cat > "$d/stream.jsonl" <<'JSONL'
+{"type":"session","version":3,"id":"s1"}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"/items/21/worker-prompt.md"}]}}
+{"type":"message_update","usage":{"input":1000,"output":100,"cacheRead":10000,"cacheWrite":0}}
+{"type":"turn_end","message":{"role":"assistant","model":"demo-worker","durationMs":200,"content":[{"type":"toolCall","id":"r1","name":"ctx_read","arguments":{"path":"a.txt"}}]}}
+{"type":"tool_execution_start","toolCallId":"r1","toolName":"ctx_read","args":{"path":"a.txt"}}
+{"type":"tool_execution_end","toolCallId":"r1","toolName":"ctx_read","result":{"content":[{"text":"0123456789"}]},"durationMs":10}
+{"type":"message_update","usage":{"input":2000,"output":200,"cacheRead":20000,"cacheWrite":0}}
+{"type":"turn_end","message":{"role":"assistant","model":"demo-worker","durationMs":300,"content":[{"type":"toolCall","id":"g1","name":"bash","arguments":{"command":"bash tools/loop/gate.sh"}}]}}
+{"type":"tool_execution_end","toolCallId":"g1","toolName":"bash","result":{"content":[]},"durationMs":5000}
+{"type":"message_update","usage":{"input":3000,"output":300,"cacheRead":30000,"cacheWrite":0}}
+{"type":"turn_end","message":{"role":"assistant","model":"demo-worker","durationMs":400,"content":[{"type":"toolCall","id":"c1","name":"bash","arguments":{"command":"bash tools/loop/tests/loop-selftest.sh --case demo#one"}}]}}
+{"type":"tool_execution_end","toolCallId":"c1","toolName":"bash","result":{"content":[]},"durationMs":700}
+{"type":"session","version":3,"id":"s2"}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"/items/21/reviewer-prompt-1.md"}]}}
+{"type":"message_update","usage":{"input":4000,"output":400,"cacheRead":40000,"cacheWrite":0}}
+{"type":"turn_end","message":{"role":"assistant","model":"demo-reviewer","durationMs":600,"content":[{"type":"toolCall","id":"r2","name":"read","arguments":{"path":"a.txt"}}]}}
+{"type":"tool_execution_start","toolCallId":"r2","toolName":"read","args":{"path":"a.txt"}}
+{"type":"tool_execution_end","toolCallId":"r2","toolName":"read","result":{"content":[{"text":"0123456789"}]},"durationMs":20}
+JSONL
+  out=$(loop_core spend --events "$d/stream.jsonl" --gate gate.sh --checks loop-selftest.sh) \
+    || fail "the core refused the fold: $out"
+  assert_eq "4" "$(printf '%s' "$out" | jq -r .turns)" "a turn is the usage its last message_update carried"
+  assert_eq "10000" "$(printf '%s' "$out" | jq -r '.tokens.input')" "the input tokens are the turns' own"
+  assert_eq "100000" "$(printf '%s' "$out" | jq -r '.tokens.cacheRead')" "and the cache they read"
+  assert_eq "44000" "$(printf '%s' "$out" | jq -r .context)" \
+    "the context worst case is the largest input plus cache the stream shows"
+  assert_eq "1500" "$(printf '%s' "$out" | jq -r '.phases.modelMs')" "the model's clock is the turns' own durations"
+  assert_eq "5700" "$(printf '%s' "$out" | jq -r '.phases.gateMs')" \
+    "the gate's bucket is the call that ran the gate and the check a child ran by hand"
+  assert_eq "30" "$(printf '%s' "$out" | jq -r '.phases.otherMs')" "and the reads are the rest"
+  assert_eq "700" "$(printf '%s' "$out" | jq -r '.gateRepeat.ms')" \
+    "a check a child ran by hand is priced beside the gate, not inside it (issue #857)"
+  assert_eq "1" "$(printf '%s' "$out" | jq -r '.gateRepeat.calls')" "and counted as one call"
+  assert_eq "2" "$(printf '%s' "$out" | jq -r .reads)" "both reads are counted, the ctx_read and the read alike"
+
+  # The figures the phases feed: a role's spend, the model behind it, and the share the gate split the session at.
+  assert_eq "66600" "$(printf '%s' "$out" | jq -r '.roles.worker')" "the worker region is its own total"
+  assert_eq "44400" "$(printf '%s' "$out" | jq -r '.roles.reviewer')" "and the reviewer's is its own, read from its prompt"
+  assert_eq "66600" "$(printf '%s' "$out" | jq -r '.roleModels.worker["demo-worker"]')" \
+    "the model a role ran on is tallied under the tokens it produced"
+  assert_eq "44400" "$(printf '%s' "$out" | jq -r '.roleModels.reviewer["demo-reviewer"]')" "and two roles do not share a tally"
+  assert_eq "55500" "$(printf '%s' "$out" | jq -r '.afterGate.tokens')" \
+    "the share after the first gate counts the turns from the gate on"
+  assert_eq "66600" "$(printf '%s' "$out" | jq -r '.afterGate.total')" "against the session's own total"
+  assert_eq "null" "$(printf '%s' "$out" | jq -r .streamRotation)" "a stream that did not rotate names no rotation"
+}
+case_core_aRotatedStreamIsALowerBound() {
+  # files: tools/loop/core/ tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # A rotated stream is a lower bound (issue #841): `tools/pi-child-events.sh` writes one `stream_rotation` record as
+  # the first line of a stream it rotated, and every figure the fold answers is summed from what survived. The object
+  # names the rotation so a report can say so rather than printing a quietly smaller maximum.
+  core_ensure
+  local d out
+  d=$(scratch)
+  cat > "$d/rotated.jsonl" <<'JSONL'
+{"type":"stream_rotation","dropped_turn_ends":12,"dropped_bytes":40960,"turns_summarised":8,"turns_kept":40}
+{"type":"session","version":3,"id":"s1"}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"/items/21/worker-prompt.md"}]}}
+{"type":"message_update","usage":{"input":500,"output":50,"cacheRead":5000,"cacheWrite":0}}
+{"type":"turn_end","message":{"role":"assistant","model":"demo-worker","durationMs":100}}
+JSONL
+  out=$(loop_core spend --events "$d/rotated.jsonl" --gate gate.sh) || fail "the core refused the rotated stream: $out"
+  assert_eq "12" "$(printf '%s' "$out" | jq -r '.streamRotation.droppedTurnEnds')" \
+    "the rotation's dropped turn ends are cumulative, so the greatest record is the total"
+  assert_eq "40960" "$(printf '%s' "$out" | jq -r '.streamRotation.droppedBytes')" "and its bytes are what that one rotation removed"
+  assert_eq "8" "$(printf '%s' "$out" | jq -r '.streamRotation.turnsSummarised')" \
+    "a rotation since #971 summarises the oldest turns, and the object names how many"
+  assert_eq "40" "$(printf '%s' "$out" | jq -r '.streamRotation.turnsKept')" "beside how many it kept"
+  assert_eq "5500" "$(printf '%s' "$out" | jq -r .context)" \
+    "and the context is what survived, which is the lower bound the record says it is"
+
+  # Two rotations: the dropped turn ends are the greatest record, the bytes are the sum of what each removed.
+  cat > "$d/twice.jsonl" <<'JSONL'
+{"type":"stream_rotation","dropped_turn_ends":12,"dropped_bytes":1000,"turns_summarised":4,"turns_kept":20}
+{"type":"stream_rotation","dropped_turn_ends":30,"dropped_bytes":2000,"turns_summarised":9,"turns_kept":25}
+{"type":"session","version":3,"id":"s1"}
+{"type":"message_update","usage":{"input":10,"output":1,"cacheRead":100,"cacheWrite":0}}
+{"type":"turn_end","message":{"role":"assistant","model":"demo-worker","durationMs":10}}
+JSONL
+  out=$(loop_core spend --events "$d/twice.jsonl" --gate gate.sh) || fail "the core refused the twice-rotated stream: $out"
+  assert_eq "30" "$(printf '%s' "$out" | jq -r '.streamRotation.droppedTurnEnds')" \
+    "the count a rotation carries replaces the record it replaces, so the greatest is the total"
+  assert_eq "3000" "$(printf '%s' "$out" | jq -r '.streamRotation.droppedBytes')" \
+    "while the bytes of two rotations add up"
+}

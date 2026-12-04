@@ -71,6 +71,10 @@ public final class LoopCore {
                 // Whether the run may start another item and the sentence it says when it may not (issues #908,
                 // #1120): the five conditions `cmd_next` kept in a filter and in shell arithmetic, in one call.
                 return Budget.run(rest);
+            case "spend":
+                // One fold of a child's event stream, one object (issue #1121): the 249-line `jq` expression that was
+                // the largest single block of the stringly protocol, answering the same figures from one pass.
+                return Spend.run(rest);
             case "--help":
             case "help":
                 System.err.print(usage());
@@ -95,6 +99,8 @@ public final class LoopCore {
                 "                                                 the chain a child's command is read from: {candidates, key, fired}",
                 "  budget --state <file> [--streak <n>] [--floor-minutes <n>] [--now <epoch>] [--reason|--item]",
                 "                                                 may the run start another item: {decision, reason, item, resumeAt}",
+                "  spend --events <stream> [--gate <prog>] [--checks <a,b>] [--withheld <json>] [--repeats <n>]",
+                "                                                 the fold of a child's stream: turns, tokens, context, phases",
                 "  --cases                                        list the cases the core owns, one per line",
                 "",
                 "exit: 0 ok, 2 usage, 3 unknown verb, 5 refused (malformed input or an undeclared field)",

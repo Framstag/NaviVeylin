@@ -25,7 +25,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.R
 import com.naviveylin.navigation.NavigationViewModel
-import com.naviveylin.ui.about.AboutDialog
+import com.naviveylin.ui.AboutDialog
 import com.naviveylin.ui.addressbook.AddressBookSearchContent
 import com.naviveylin.platform.favourites.FavoritesSheet
 import com.naviveylin.ui.navigation.NavigationDetailsOverlay

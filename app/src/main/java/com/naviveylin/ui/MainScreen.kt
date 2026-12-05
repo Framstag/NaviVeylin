@@ -29,7 +29,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.naviveylin.R
-import com.naviveylin.ui.about.AboutDialog
 import com.naviveylin.ui.settings.SettingsSurfaceHost
 import com.naviveylin.ui.settings.SettingsViewModel
 

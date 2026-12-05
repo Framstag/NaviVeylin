@@ -1,4 +1,6 @@
-package com.naviveylin.ui.about
+package com.naviveylin.platform.about
+
+import com.naviveylin.feature.about.LicenseComponent
 
 import android.content.Intent
 import android.net.Uri

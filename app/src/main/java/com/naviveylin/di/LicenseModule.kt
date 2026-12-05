@@ -1,8 +1,8 @@
 package com.naviveylin.di
 
 import android.content.Context
-import com.naviveylin.ui.about.AssetLicenseInventorySource
-import com.naviveylin.ui.about.LicenseInventorySource
+import com.naviveylin.platform.about.AssetLicenseInventorySource
+import com.naviveylin.feature.about.LicenseInventorySource
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

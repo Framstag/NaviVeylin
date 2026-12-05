@@ -5,7 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import com.naviveylin.BuildConfig
 import com.naviveylin.test.ComposeSandboxRule
-import com.naviveylin.ui.about.AboutDialog
+import com.naviveylin.platform.about.AboutDialog
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

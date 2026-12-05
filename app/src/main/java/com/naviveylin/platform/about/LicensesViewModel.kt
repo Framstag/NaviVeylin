@@ -1,4 +1,7 @@
-package com.naviveylin.ui.about
+package com.naviveylin.platform.about
+
+import com.naviveylin.feature.about.LicenseComponent
+import com.naviveylin.feature.about.LicenseInventorySource
 
 import android.content.Context
 import androidx.lifecycle.ViewModel

@@ -1,4 +1,4 @@
-package com.naviveylin.ui.about
+package com.naviveylin.platform.about
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed

@@ -1,9 +1,10 @@
-package com.naviveylin.ui.about
+package com.naviveylin.platform.about
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.naviveylin.feature.about.LicenseComponent
 import com.naviveylin.test.ComposeSandboxRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule

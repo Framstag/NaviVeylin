@@ -1,0 +1,12 @@
+the three cases the missed edges were found red by, re-run on the change with the ten edges converted
+cmd: bash tools/loop/tests/loop-selftest.sh --case <name>
+
+== run#aRetriedStartStopsWithItsOwnReason
+PASS run#aRetriedStartStopsWithItsOwnReason
+
+== run#staleBaseStopsTheRunWithItsReason
+PASS run#staleBaseStopsTheRunWithItsReason
+
+== driver#aCallToALaterFilesFunctionFails
+PASS driver#aCallToALaterFilesFunctionFails
+

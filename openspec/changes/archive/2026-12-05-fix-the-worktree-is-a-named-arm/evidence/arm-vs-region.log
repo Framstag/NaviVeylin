@@ -1,0 +1,130 @@
+arm body vs the region it replaces, both without comment or blank lines.
+
+region  `git show fb1841cc:tools/loop/run.sh` lines 761-769 and 972-1182
+arm     `tools/loop/worktree-arm.sh` from `worktree_phase()` to the end of the file
+both    `grep -vE "^[[:space:]]*#" | grep -vE "^[[:space:]]*$"`, then `diff -u`
+
+The diff is the two function wrappers, the `issue=$1` the arm takes as its argument, the arm's closing
+`return 0`, the indentation each body gained inside its function, and the ten edges: seven `break`
+become `return 2` and three `continue` become `return 1` (the entry maps them back). Nothing else.
+A `break` inside the arm is not an edge: bash answers one with "break: nur in einer for-, while- oder
+until-Schleife sinnvoll" and runs on, so an edge this diff left as a `break` is one the arm lost — the
+three inline ones this recipe's first pass missed were found red by run#aRetriedStartStopsWithItsOwnReason,
+run#staleBaseStopsTheRunWithItsReason and the two-item state they left behind.
+The arm's preamble above `worktree_phase()` — its source guard and the four `source` lines — is the arm's
+own and adds no behaviour to the region: the entry sources `lib.sh`, `evidence.sh`, `leftovers.sh` and
+`child.sh` at orders 1..4, before either region ran, and `child.sh` is named there because the
+memory floor's `host_free_mib` is called in the body (`driver#aCallToALaterFilesFunctionFails`).
+
+--- /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1185/scratch/region.now.txt	2026-12-05 10:50:57.728836783 +0100
++++ /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1185/scratch/armbody.now.txt	2026-12-05 10:50:57.731836822 +0100
+@@ -1,11 +1,15 @@
+-worktree="$LOOP_WORKTREE"
+-branch="loop-$(date -u +%Y%m%d-%H%M%S)"
+-bash "$LOOP_DIR/worktree.sh" create --branch "$branch" || exit $?
+-if [ -f "$worktree/.pi/loop-env.sh" ]; then
+-  source "$worktree/.pi/loop-env.sh"
+-  export VCPKG_ROOT
+-fi
+-loop_emit worktree-started worktree="$worktree" branch="$branch" base="${base:0:12}"
++worktree_phase() { # → the run's tree and branch, or the create's own exit; leaves `worktree` and `branch`
++  worktree="$LOOP_WORKTREE"
++  branch="loop-$(date -u +%Y%m%d-%H%M%S)"
++  bash "$LOOP_DIR/worktree.sh" create --branch "$branch" || exit $?
++  if [ -f "$worktree/.pi/loop-env.sh" ]; then
++    source "$worktree/.pi/loop-env.sh"
++    export VCPKG_ROOT
++  fi
++  loop_emit worktree-started worktree="$worktree" branch="$branch" base="${base:0:12}"
++}
++item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 the run stops
++  issue=$1
+   merge_refused_branch=""
+   merge_refused_paths=()
+   free_mib=$(host_free_mib)
+@@ -14,7 +18,7 @@
+     loop_state done "$issue" --result blocked --verdict blocked --note "$shortfall" >/dev/null
+     loop_emit item-blocked issue="$issue" result=blocked reason="$shortfall"
+     stop_run "$shortfall; free memory and re-run — a starved host cannot become productive by taking the next item"
+-    break
++    return 2
+   fi
+   read_err=$(mktemp) || read_err=""
+   if ! issue_json=$(loop_issue_json "$issue" --comments 2>"${read_err:-/dev/stderr}"); then
+@@ -23,7 +27,7 @@
+     loop_emit tracker-unreadable issue="$issue" error="${read_error:-the CLI gave no message}" --stderr
+     loop_state done "$issue" --result blocked --verdict unreadable \
+       --note "the tracker could not be read for this item, so nothing is decided about it — ${read_error:-the CLI gave no message}" >&2 || true
+-    continue
++    return 1
+   fi
+   [ -z "$read_err" ] || rm -f "$read_err"
+   title=$(printf '%s' "$issue_json" | jq -r '.title // ""')
+@@ -39,11 +43,11 @@
+   if ! start_out=$(bash "$LOOP_DIR/worktree.sh" start-item "$issue" "$slug" --change "${item_change:-}" 2>&1); then
+     relay "$start_out"
+     case "$start_out" in
+-      *"base moved"*) stop_run "the base moved: $(printf '%s' "$start_out" | head -1 | sed 's/^base moved: //')"; break ;;
++      *"base moved"*) stop_run "the base moved: $(printf '%s' "$start_out" | head -1 | sed 's/^base moved: //')"; return 2 ;;
+       *"carries commits the base does not"*)
+         if adopt_finished_attempt "$issue" "fix/issue-$issue-$slug"; then
+           in_progress=""
+-          continue
++          return 1
+         fi
+         escalated_label=""
+         if loop_labels escalate "$issue" --reason "a previous attempt's branch carries work the base does not" \
+@@ -53,7 +57,7 @@
+         loop_state done "$issue" --result blocked --verdict blocked --note "$start_out" \
+           --decision-label "$escalated_label" >/dev/null
+         in_progress=""
+-        continue
++        return 1
+         ;;
+       *"not clean"*)
+         marker=$(cat "$worktree/.pi/loop-branch" 2>/dev/null || true)
+@@ -74,7 +78,7 @@
+         if [ "$start_after_discard" -eq 0 ]; then
+           case "$start_out" in
+             *"not clean"*) ;;
+-            *) stop_run "the item could not be started: ${retry_refusal:-$(printf '%s' "$start_out" | head -1)}"; break ;;
++            *) stop_run "the item could not be started: ${retry_refusal:-$(printf '%s' "$start_out" | head -1)}"; return 2 ;;
+           esac
+           leftovers=$(git -C "$worktree" status --porcelain 2>/dev/null)
+           leftover_files=$(printf '%s\n' "$leftovers" | sed '/^$/d' | paste -sd, - | sed 's/,/, /g')
+@@ -96,10 +100,10 @@
+               --decision-label "$escalated_label" >/dev/null
+           fi
+           stop_run "the item could not be started: the worktree is not clean — $leftover_owner, so #$issue and no item after it can start until they are dealt with: $leftover_files${leftover_patch:+ (the work is kept in $leftover_patch)} (repair: --reset-worktree discards them, and names them before it does)"
+-          break
++          return 2
+         fi
+         ;;
+-      *) stop_run "the item could not be started: $(printf '%s' "$start_out" | head -1)"; break ;;
++      *) stop_run "the item could not be started: $(printf '%s' "$start_out" | head -1)"; return 2 ;;
+     esac
+   fi
+   case "$start_out" in
+@@ -108,14 +112,14 @@
+   loop_labels pick "$issue" || {
+     loop_emit progress-mark-failed issue="$issue" --stderr
+     stop_run "the in-progress label could not be written on #$issue"
+-    break
++    return 2
+   }
+   in_progress="$issue"
+   change_hint="${item_change:-$(if [ "$class" = "$propose_class" ]; then printf add; else printf fix; fi)-$slug}"
+   loop_state start "$issue" --change "$change_hint" >/dev/null || {
+     loop_emit progress-record-failed issue="$issue" --stderr
+     stop_run "the state could not name #$issue as the item in progress"
+-    break
++    return 2
+   }
+   item_dir="$stage_dir/items/$issue"
+   mkdir -p "$item_dir"
+@@ -124,3 +128,5 @@
+   if [ -n "$item_change" ] && [ -f "$LOOP_STATE_FILE" ]; then
+     jq --arg i "$issue" '(.changeCopies // {})[$i] // empty' "$LOOP_STATE_FILE" > "$item_dir/change-copy.json" 2>/dev/null || true
+   fi
++  return 0
++}

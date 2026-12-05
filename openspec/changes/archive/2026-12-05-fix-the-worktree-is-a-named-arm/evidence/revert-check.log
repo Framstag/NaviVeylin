@@ -1,0 +1,18 @@
+# the case notices the edge it guards: the mutation is worktree-arm.sh's first `return 1` -> `return 2`,
+
+# the loop's next-candidate arm at line 82, which is what loop-mutations.sh record 100.1 mutates.
+
+## the mutation, and the case that must notice it
+
+    return 2
+worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody|   the three next-candidate arms hand back 1: expected '3', got '2'
+--- worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody[0] (exit 1)
+  the three next-candidate arms hand back 1: expected '3', got '2'
+FAIL worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody
+loop-selftest: 1 of 1 cases failed
+selftest exit 1
+
+## the file restored, and the case green again
+bedf438d367868ae0176722b20df5ff898c774c5ee6cdcbea28069576e477936  tools/loop/worktree-arm.sh
+PASS worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody
+selftest exit 0

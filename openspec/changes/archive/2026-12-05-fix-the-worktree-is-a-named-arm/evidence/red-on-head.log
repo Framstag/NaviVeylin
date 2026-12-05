@@ -1,0 +1,3 @@
+the case is red on the base because its first assertion reads the arm
+Schwerwiegend: Pfad 'tools/loop/worktree-arm.sh' befindet sich im Dateisystem, aber nicht in 'fb1841cc4bb94e993e5d5698fedc916bd0e9cce8'
+git show exit 128 (no such path in fb1841cc4bb9)

@@ -1,0 +1,15 @@
+driver#theSharedNamesAreDeclared|   the declaration equals the names the engine's files share, in both directions: expected '', got 'shared.tsv: free_mib is read by worktree-arm.sh and no row declares it
+driver#theSharedNamesAreDeclared| shared.tsv: item_start_phase is read by run.sh and no row declares it
+driver#theSharedNamesAreDeclared| shared.tsv: min_free_mib is read by worktree-arm.sh and no row declares it
+driver#theSharedNamesAreDeclared| shared.tsv: stage_dir is read by worktree-arm.sh and no row declares it
+driver#theSharedNamesAreDeclared| shared.tsv: worktree_phase is read by run.sh and no row declares it
+driver#theSharedNamesAreDeclared| shared.tsv: branch is declared and no file a second one reads assigns it'
+--- driver#theSharedNamesAreDeclared[0] (exit 1)
+  the declaration equals the names the engine's files share, in both directions: expected '', got 'shared.tsv: free_mib is read by worktree-arm.sh and no row declares it
+shared.tsv: item_start_phase is read by run.sh and no row declares it
+shared.tsv: min_free_mib is read by worktree-arm.sh and no row declares it
+shared.tsv: stage_dir is read by worktree-arm.sh and no row declares it
+shared.tsv: worktree_phase is read by run.sh and no row declares it
+shared.tsv: branch is declared and no file a second one reads assigns it'
+FAIL driver#theSharedNamesAreDeclared
+loop-selftest: 1 of 1 cases failed

@@ -1,0 +1,58 @@
+loop-selftest: set unpriced: 48 of 48 case(s) carry no figure — running 0.00 s of measured cases, ceiling 1800 s
+PASS prescreen#missingPathIsReportedNotRefused
+PASS prescreen#ranksBugsFirstAndKeepsFeatures
+PASS prescreen#oneHarnessImprovementPerFourAppItems
+prescreen#theRefusedVerdictNamesNoClassValue| stub gh: recorded `gh issue edit`
+prescreen#theRefusedVerdictNamesNoClassValue| exclude-feature #24
+prescreen#aRefusedClassStillStopsTheScreen| stub gh: recorded `gh issue edit`
+prescreen#aRefusedClassStillStopsTheScreen| exclude-feature #25
+PASS prescreen#theRefusedVerdictNamesNoClassValue
+PASS prescreen#aRefusedClassStillStopsTheScreen
+PASS prescreen#refusesReservedLabelInSelection
+PASS prescreen#doesNotClaimJudgementGates
+PASS prescreen#aBlockedCandidateWaitsForItsPredecessor
+PASS prescreen#settledItemIsDropped
+PASS prescreen#withoutTheOptInIsNeverQueued
+prescreen#anEmptyBlockedVerdictBlocksNothing| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.oHAVhp/cases/4/tree/case.Fyu5ew/repo/.pi/issue-loop/runs/2026-12-05T06:30:50Z.json
+PASS prescreen#theRunHoldsWhatItsBlockedItemShares
+PASS prescreen#deviceItemIsAVerdictNotWork
+prescreen#landedBranchIsNotADecision| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.oHAVhp/cases/2/tree/case.qiPlEz/repo/.pi/issue-loop/runs/2026-12-05T06:30:54Z.json
+PASS prescreen#readsTheVerdictsFromTheProfile
+PASS prescreen#anEmptyBlockedVerdictBlocksNothing
+PASS prescreen#aFinishedAttemptBranchIsADecision
+PASS prescreen#aBlockedAttemptBranchIsWork
+PASS prescreen#landedBranchIsNotADecision
+PASS prescreen#itemAwaitingADecisionIsNotQueued
+PASS prescreen#harnessItemsLeadTheQueue
+PASS prescreen#theQueueIsWrittenInRankOrder
+PASS prescreen#aPinnedItemLeadsTheQueue
+PASS prescreen#aHoldForReshapingNamesItsShapingLabel
+PASS prescreen#aRenamedLeadingCategoryLeads
+PASS prescreen#priorityCategoriesAreReadFromTheProfile
+PASS prescreen#aContainerTypeIsNotWork
+PASS prescreen#anUndeclaredRoleStopsTheScreen
+PASS prescreen#anUndeclaredLeadingIntervalStopsTheScreen
+PASS prescreen#aProfileWithNoPinPinsNothing
+PASS prescreen#aHoldWithNoDecisionIsNotADecision
+PASS prescreen#priorityDoesNotBypassTheGate
+PASS prescreen#escalatedItemKeepsItsBranchAsEvidence
+PASS prescreen#aFixInTheSubmoduleIsAPersonsPatch
+PASS prescreen#aQuotedSubmodulePathIsEvidenceNotAClaim
+PASS prescreen#oneUnreadableCandidateDoesNotStopTheScreen
+PASS prescreen#anUnansweredTrackerIsNotAnEmptyQueue
+PASS prescreen#aTierAItemPassesUnchanged
+PASS prescreen#refusalLeavesATraceInTheTracker
+PASS prescreen#aChangeThatIsNoLongerReadyIsRefused
+PASS prescreen#anIssueTwoOpenChangesNameIsRefused
+PASS prescreen#aClosedItemIsNotSelected
+PASS prescreen#aReworkCutBranchIsWork
+prescreen#anAnsweredBranchIsWorkNotADecision| set-aside: branch fix/issue-21-a-refused-attempt renamed to loop/leftover/issue-21-a-refused-attempt-20261205T063118Z, its commits are kept
+PASS prescreen#anAnswerToAnotherAttemptDoesNotReworkTheBranch
+PASS prescreen#anAnsweredBranchIsWorkNotADecision
+PASS prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot
+PASS prescreen#theScreenRecordsTheItemsEpic
+PASS prescreen#anAheadBranchIsWorkNotAQuestion
+PASS prescreen#aContainerCutAtABoundTakesNoFurtherSlot
+PASS prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible
+loop-selftest: prescreen 48 cases 187.30 s
+loop-selftest: all 48 cases passed (JDK 21, offline, no token, no sandbox) — 46.21 s, selection: --group prescreen

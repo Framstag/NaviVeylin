@@ -1,0 +1,19 @@
+# Revert-check — record 1184.1, read for its reason
+
+The harness (`tools/loop/tests/loop-mutations.sh --files tools/loop/prescreen-arm.sh`) reports the record red and the
+restore green (`evidence/mutations.log`), and it quotes the case's log rather than the assertion, so the same mutation
+was applied by hand and the assertion read once:
+
+```
+$ sed -i 's/^    3)$/    9)/' tools/loop/prescreen-arm.sh     # the `3` arm of pre_screen_verdict's case renamed
+$ bash tools/loop/tests/loop-selftest.sh --case 'prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible'
+prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible|   nothing eligible is a stopped clock, not a failed run: ...
+prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible| stop: the pre-screen ended with exit 3 before an item was
+  picked — no work was started: expected '0', got '3'
+FAIL prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible
+$ cp scratch/arm.orig tools/loop/prescreen-arm.sh && sha256sum -c scratch/arm.orig.sum
+tools/loop/prescreen-arm.sh: OK
+```
+
+So the file is restored byte for byte, and the case is green on it — the same run the harness took after its own
+restore (`evidence/mutations.log`, `restore 1184.1 … green again`).

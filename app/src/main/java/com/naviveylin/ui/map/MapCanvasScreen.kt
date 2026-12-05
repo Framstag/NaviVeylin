@@ -101,7 +101,6 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.naviveylin.ui.attribution.OsmAttributionOverlay
 import com.naviveylin.platform.favourites.FavoritesSheet
 import com.naviveylin.navigation.NavigationViewModel
 import com.naviveylin.ui.navigation.NavigationDetailsOverlay

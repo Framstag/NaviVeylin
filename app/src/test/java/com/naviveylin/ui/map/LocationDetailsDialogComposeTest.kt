@@ -17,7 +17,7 @@ import com.framstag.libosmscout.client.ObjectDescription
 import com.naviveylin.R
 import com.naviveylin.core.details.ContactLink
 import com.naviveylin.test.ComposeSandboxRule
-import com.naviveylin.ui.attribution.launchContactLink
+import com.naviveylin.ui.launchContactLink
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

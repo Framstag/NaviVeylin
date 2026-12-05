@@ -1,4 +1,4 @@
-package com.naviveylin.ui.attribution
+package com.naviveylin.platform.attribution
 
 import android.app.Application
 import android.content.Context

@@ -1,4 +1,4 @@
-package com.naviveylin.ui.attribution
+package com.naviveylin.platform.attribution
 
 import android.content.Context
 import android.content.Intent
@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.naviveylin.R
 import com.naviveylin.core.details.ContactLink
 import com.naviveylin.core.details.LinkKind
+import com.naviveylin.feature.attribution.OsmAttribution
 import kotlinx.coroutines.delay
 
 /**
@@ -66,7 +67,7 @@ fun OsmAttributionOverlay(
     // Auto-hide after 5s of no interaction; any interaction restarts the timer.
     LaunchedEffect(interactionTick) {
         visible = true
-        delay(AUTO_HIDE_MILLIS)
+        delay(OsmAttribution.AUTO_HIDE_MILLIS)
         visible = false
     }
 
@@ -84,7 +85,7 @@ fun OsmAttributionOverlay(
                 shape = RoundedCornerShape(4.dp),
                 modifier = Modifier
                     .padding(end = 4.dp)
-                    .clickable { openUrl(context, OSM_COPYRIGHT_URL) }
+                    .clickable { openUrl(context, OsmAttribution.COPYRIGHT_URL) }
             ) {
                 Text(
                     text = stringResource(R.string.osm_attribution),
@@ -136,7 +137,7 @@ private fun OsmLicenceDialog(onDismiss: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 TextButton(
-                    onClick = { openUrl(context, OSM_COPYRIGHT_URL) },
+                    onClick = { openUrl(context, OsmAttribution.COPYRIGHT_URL) },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -194,6 +195,3 @@ internal fun launchContactLink(context: Context, link: ContactLink): Boolean {
         false
     }
 }
-
-private const val OSM_COPYRIGHT_URL = "https://www.openstreetmap.org/copyright"
-private const val AUTO_HIDE_MILLIS = 5_000L

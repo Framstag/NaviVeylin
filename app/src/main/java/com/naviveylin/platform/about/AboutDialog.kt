@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.naviveylin.BuildConfig
 import com.naviveylin.R
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.ui.attribution.openUrl
+import com.naviveylin.ui.openUrl
 
 @Composable
 fun AboutDialog(onDismiss: () -> Unit) {

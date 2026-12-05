@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.naviveylin.R
-import com.naviveylin.ui.attribution.openUrl
+import com.naviveylin.ui.openUrl
 
 /**
  * Lists the third-party components bundled in this build with their licenses,

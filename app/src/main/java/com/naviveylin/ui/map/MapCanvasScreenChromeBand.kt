@@ -28,7 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
-import com.naviveylin.ui.attribution.OsmAttributionOverlay
+import com.naviveylin.ui.OsmAttributionOverlay
 import com.naviveylin.ui.navigation.NavigationStateOverlay
 import com.naviveylin.ui.navigation.NextTurnOverlay
 

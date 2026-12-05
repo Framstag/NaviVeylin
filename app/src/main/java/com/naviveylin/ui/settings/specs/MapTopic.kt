@@ -232,7 +232,8 @@ internal val mapTopicRows: List<SettingSpec> = listOf(
         payload = SettingControlPayload.Slider(
             min = AppSettings.LONG_PRESS_TIMEOUT_MIN_MS,
             max = AppSettings.LONG_PRESS_TIMEOUT_MAX_MS,
-            step = AppSettings.LONG_PRESS_TIMEOUT_STEP_MS
+            step = AppSettings.LONG_PRESS_TIMEOUT_STEP_MS,
+            endpointFormatRes = R.string.settings_slider_endpoint_ms
         ),
         valueFormatRes = R.string.long_press_timeout_value,
         surfaceContentDescriptionRes = R.string.settings_scope_phone,

@@ -627,8 +627,17 @@ internal fun MapCanvasViewModel.applySurfaceWrite(settings: AppSettings) {
     if (settings.navNorthUp != _uiState.value.navNorthUp) {
         applyNavOrientation(settings.navNorthUp)
     }
-    if (settings.autoZoomEnabled != _uiState.value.autoZoomEnabled) {
-        applyAutoZoom(settings.autoZoomEnabled)
+    if (settings.keepScreenOn != _uiState.value.keepScreenOn) {
+        _uiState.value = _uiState.value.copy(keepScreenOn = settings.keepScreenOn)
+    }
+    if (settings.effectiveLongPressTimeoutMs != _uiState.value.longPressTimeoutMs) {
+        _uiState.value =
+            _uiState.value.copy(longPressTimeoutMs = settings.effectiveLongPressTimeoutMs)
+    }
+    if (settings.renderMode != _uiState.value.renderMode) {
+        _uiState.value = _uiState.value.copy(renderMode = settings.renderMode)
+        mapRenderer?.renderMode = settings.renderMode
+        mapRenderer?.invalidateStyle()
     }
 }
 

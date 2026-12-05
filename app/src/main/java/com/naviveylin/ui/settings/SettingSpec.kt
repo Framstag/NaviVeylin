@@ -58,8 +58,8 @@ enum class SettingsLinkTarget {
 sealed interface SettingControlPayload {
     /** A row that leaves the surface for its target instead of editing a value here. */
     data class Open(val target: SettingsLinkTarget) : SettingControlPayload
-    /** A slider's endpoints and step, in the value's own unit. */
-    data class Slider(val min: Int, val max: Int, val step: Int) : SettingControlPayload
+    /** A slider's endpoints and step, in the value's own unit; [endpointFormatRes] names the unit. */
+    data class Slider(val min: Int, val max: Int, val step: Int, val endpointFormatRes: Int? = null) : SettingControlPayload
 
     /** The ≤ 4 inline options of a [SettingControl.CHOICE] row. */
     data class Choice(val choices: List<SettingChoice>) : SettingControlPayload

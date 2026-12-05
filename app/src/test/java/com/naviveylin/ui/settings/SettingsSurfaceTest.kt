@@ -700,6 +700,104 @@ class SettingsSurfaceTest {
     }
 
     /**
+     * The long-press delay is a slider over its own range, showing its value and both endpoints,
+     * and a change on the surface is written as it is made (spec: `map-long-press-timeout` —
+     * "The long-press timeout is a persisted setting"; tasks.md 3.4
+     * `SettingsSurfaceTest#longPressTimeoutSliderShowsAndWritesTheValue`).
+     */
+    @Test
+    fun longPressTimeoutSliderShowsAndWritesTheValue() {
+        setUpMap()
+        composeRule.setContent {
+            SettingsSurfaceHost(
+                controller = viewModel.settingsController,
+                onOpenMapManager = { mapManagerOpened++ },
+                onOpenAbout = { aboutOpened++ },
+                onRowWritten = { viewModel.applySurfaceWrite(it) }
+            )
+        }
+        composeRule.runOnIdle { viewModel.settingsController.openTopic(SettingsTopic.MAP) }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(label(R.string.long_press_timeout)).performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(label(R.string.settings_slider_endpoint_ms).format(250))
+            .performScrollTo()
+            .assertIsDisplayed()
+        composeRule.onNodeWithText(label(R.string.settings_slider_endpoint_ms).format(1000))
+            .assertIsDisplayed()
+
+        val slider = composeRule
+            .onNodeWithTag(SETTINGS_SLIDER_TAG_PREFIX + "long-press-timeout")
+            .performScrollTo()
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(600f) }
+        awaitStored { settings -> settings.longPressTimeoutMs == 600 }
+        composeRule.waitForIdle()
+        assertTrue(
+            "the surface write reaches the running map as it is made",
+            viewModel.uiState.value.longPressTimeoutMs == 600
+        )
+        composeRule.onNodeWithText(label(R.string.long_press_timeout_value).format(600))
+            .assertIsDisplayed()
+    }
+
+    /**
+     * A switch toggles from the whole row, and the surface write reaches the running map as it is
+     * made (spec: `settings-surface` — "A change applies immediately"; tasks.md 3.4
+     * `SettingsSurfaceTest#keepScreenOnToggleReflectsItsState`).
+     */
+    @Test
+    fun keepScreenOnToggleReflectsItsState() {
+        setUpMap()
+        composeRule.setContent {
+            SettingsSurfaceHost(
+                controller = viewModel.settingsController,
+                onOpenMapManager = { mapManagerOpened++ },
+                onOpenAbout = { aboutOpened++ },
+                onRowWritten = { viewModel.applySurfaceWrite(it) }
+            )
+        }
+        composeRule.runOnIdle { viewModel.settingsController.openTopic(SettingsTopic.MAP) }
+        composeRule.waitForIdle()
+
+        switchOf("keep-screen-on").performScrollTo().assertIsOn()
+        composeRule.onNodeWithTag(SETTINGS_ROW_TAG_PREFIX + "keep-screen-on")
+            .assertHasClickAction()
+        composeRule.onNodeWithText(label(R.string.keep_screen_on)).performClick()
+        awaitStored { settings -> !settings.keepScreenOn }
+        composeRule.waitForIdle()
+        assertFalse(
+            "the surface write reaches the running map as it is made",
+            viewModel.uiState.value.keepScreenOn
+        )
+        switchOf("keep-screen-on").assertIsOff()
+    }
+
+    /**
+     * A slider shows both endpoints with the unit of its own value (spec: `settings-surface` —
+     * "A numeric range is a slider with labelled endpoints"; tasks.md 3.5
+     * `aSliderShowsBothEndpoints`).
+     */
+    @Test
+    fun aSliderShowsBothEndpoints() {
+        setUpMap()
+        composeRule.setContent {
+            SettingsSurfaceHost(
+                controller = viewModel.settingsController,
+                onOpenMapManager = { mapManagerOpened++ },
+                onOpenAbout = { aboutOpened++ }
+            )
+        }
+        composeRule.runOnIdle { viewModel.settingsController.openTopic(SettingsTopic.MAP) }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithText(label(R.string.settings_slider_endpoint_ms).format(250))
+            .performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(label(R.string.settings_slider_endpoint_ms).format(1000))
+            .assertIsDisplayed()
+    }
+
+    /**
      * A switch toggles from the whole row: the label is part of the control's target, not decoration
      * beside a small toggle (design D5; tasks.md 3.5 `aSwitchTogglesFromTheWholeRow`).
      */

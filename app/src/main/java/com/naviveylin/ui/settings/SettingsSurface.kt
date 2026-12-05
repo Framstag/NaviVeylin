@@ -567,13 +567,19 @@ private fun SliderControl(
     )
     Row(Modifier.fillMaxWidth()) {
         Text(
-            text = stringResource(R.string.settings_slider_endpoint, slider.min),
+            text = stringResource(
+                slider.endpointFormatRes ?: R.string.settings_slider_endpoint,
+                slider.min
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.weight(1f))
         Text(
-            text = stringResource(R.string.settings_slider_endpoint, slider.max),
+            text = stringResource(
+                slider.endpointFormatRes ?: R.string.settings_slider_endpoint,
+                slider.max
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

@@ -485,6 +485,7 @@
     <string name="settings_help_open">Mehr zu dieser Einstellung</string>
     <string name="settings_help_close">Schließen</string>
     <string name="settings_slider_endpoint">%1$d km/h</string>
+    <string name="settings_slider_endpoint_ms">%1$d ms</string>
     <string name="settings_help_max_speed">Das Tempo, mit dem die Route für dieses Fahrzeug berechnet wird.</string>
     <string name="settings_help_avoidance">Hält diese Art Straße aus der berechneten Route heraus.</string>
     <string name="settings_help_anchor">Wo die Karte das Fahrzeugsymbol statt der Mitte hält.</string>

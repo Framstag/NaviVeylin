@@ -82,7 +82,7 @@ internal val hintsTopicRows: List<SettingSpec> = listOf(
         control = SettingControl.SLIDER,
         // 0-30 km/h in whole km/h, the default 5 the setting carries (spec: `settings-surface` — "The
         // overspeed delta is a bounded slider"; spec: `map-speed-widget`).
-        payload = SettingControlPayload.Slider(min = 0, max = 30, step = 1),
+        payload = SettingControlPayload.Slider(min = 0, max = 30, step = 1, endpointFormatRes = R.string.settings_slider_endpoint),
         valueFormatRes = R.string.overspeed_delta_value,
         read = { settings -> settings.overspeedWarningDeltaKmh.toString() },
         write = { settings, value ->

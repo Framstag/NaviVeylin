@@ -531,6 +531,7 @@
     <string name="settings_help_open">More about this setting</string>
     <string name="settings_help_close">Close</string>
     <string name="settings_slider_endpoint">%1$d km/h</string>
+    <string name="settings_slider_endpoint_ms">%1$d ms</string>
     <string name="settings_help_max_speed">The speed the router calculates this vehicle with.</string>
     <string name="settings_help_avoidance">Keeps this kind of road out of the calculated route.</string>
     <string name="settings_help_anchor">Where the map keeps the vehicle marker instead of the centre.</string>

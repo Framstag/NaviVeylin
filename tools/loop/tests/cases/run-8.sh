@@ -29,6 +29,7 @@ loop_shell_cases() {
   printf '%s
 ' 'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn'
   printf '%s\n' 'run#resetWorktreeRestoresTheWriteBitItNeeds'
+  printf '%s\n' 'run#theWorkerArmIsTheChildsOwnBody'
 }
 
 case_run_aChainOfZeroContinuationsEndsAtTheCheckpoint() {
@@ -983,4 +984,38 @@ case_run_resetWorktreeRestoresTheWriteBitItNeeds() {
   [ ! -e "$p/.pi/worktrees/loop/.tmp" ] || fail "the tree a case left read-only survived the repair"
   assert_contains "$out" "reset-worktree" "the repair names itself"
   assert_eq "" "$(git -C "$p/.pi/worktrees/loop" status --porcelain)" "the kept worktree is clean again"
+}
+
+case_run_theWorkerArmIsTheChildsOwnBody() {
+  # files: tools/loop/child.sh tools/loop/layout.tsv tools/loop/phases.tsv tools/loop/prompts/ tools/loop/run.sh tools/loop/shared.tsv tools/loop/tests/fixtures/pi tools/loop/tests/fixtures/scenarios/ tools/pi-child-events.sh tools/tooling.json
+  # The item arm's worker is one body in the file its `phases.tsv` row names (issue #1226): the work package, the two
+  # prompts rendered beside it and bound-checked, the child and the step that records its exit. The row at order 4 has
+  # named `child.sh` since #1183 while the body stood in the entry, and the entry keeps only the `progress` site that
+  # reports the phase.
+  #
+  # The case enters the run at that arm, with the suite's own stub child, and reads what the arm left: the package, the
+  # reference and the prompt it rendered, the report the child wrote, and the `step A` record the arm's last line makes.
+  # The three declarations are read too, because they are what keeps the body where the row says it is: the file holds
+  # the function, the entry calls it once, and `layout.tsv` owns the name.
+  local d p item arm entry owner out
+  d=$(scratch); p=$(new_project)
+  item="$p/.pi/issue-loop/items/21"
+  out=$(run_one_item "$p" "$d" --review off 2>&1) || fail "the run did not finish: $out"
+  assert_contains "$(cat "$item/work-package.md" 2>/dev/null)" "<<<ISSUE_TEXT" \
+    "the arm rendered the work package it hands the child"
+  [ -f "$item/worker-reference.md" ] || fail "the arm rendered no reference beside the prompt"
+  assert_contains "$(cat "$item/worker-prompt.md" 2>/dev/null)" "$item/worker-reference.md" \
+    "the prompt names the reference the arm rendered for it"
+  assert_not_contains "$(cat "$item/worker-prompt.md" 2>/dev/null)" "{{" \
+    "and every placeholder of it was filled, which is what the arm's bound check reads"
+  [ -f "$item/worker-report.md" ] || fail "the child the arm started wrote no report"
+  assert_eq "1" "$(jq -r '[.steps[] | select(.phase == "A" and .name == "worker" and .status == "ok")] | length' \
+    "$(state_file "$p")")" "the arm recorded the step its child ended on"
+  arm="$LOOP_ENGINE/child.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^worker_phase\(\)' "$arm")" "the arm's body is a function of the file its row names"
+  assert_eq "1" "$(grep -c -x '  worker_phase' "$entry")" "the entry enters the arm through one call, and reports the phase"
+  owner=$(awk -F'\t' '$1 == "item" && $6 == "4" { print $2 }' "$LOOP_ENGINE/phases.tsv")
+  assert_eq "child.sh" "$owner" "the item arm's row names the file that performs it"
+  assert_contains "$(awk -F'\t' '$1 == "child.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "worker_phase" \
+    "and the layout row owns the name the body defines"
 }

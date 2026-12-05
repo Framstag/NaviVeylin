@@ -757,6 +757,83 @@ tail_after_gate() { # tail_after_gate <gate report> <tail prompt> <tail report> 
   return 0
 }
 
+# The item arm's worker: the work package, the two prompts rendered beside it, the child and the step that records its
+# exit (issue #1226). `phases.tsv`'s row at order 4 has named `child.sh` since #1183, and the body stood in the entry
+# until this unit lifted it, the way the pre-screen and worktree arms were lifted before it (#1183, #1185).
+#
+# The entry keeps the `progress item` site that reports the phase, so the arm emits nothing itself: it leaves the names
+# the site and the arms below it read (`package`, `worker_report`, `worker_prompt`, `worker_exit`, `events_file`,
+# `item_ledger`, `fingerprint`, `change_path`, `change_readiness`, `started`, `continuation_too_wide`,
+# `continuation_phases`) and returns the child's own status. Nothing in the body changes behaviour: what moved is where
+# it stands, so the child the arm starts is the child the entry started.
+worker_phase() { # worker_phase → the item's package, its two prompts, the child's run and the step it ended on
+  # The event file of this item's children. Its contents decide what the report can say an item cost, so the
+  # path is the run's to name, inside the item's own directory, and it is removed here for the same reason the
+  # per-child progress marker is: a run that starts the item again must not inherit a previous attempt's spend.
+  # Nothing else about it is the run's — a child that writes no stream leaves no file, and the report says `-`.
+  events_file="$item_dir/events.jsonl"
+  rm -f "$events_file"
+  export LOOP_CHILD_EVENTS="$events_file"
+  # The ledger of what this item's children were handed, named beside the stream it is written with (the adapter puts it
+  # there and hands every child the same path as `LOOP_TOOL_RESULT_LEDGER`): a continuation is a **new** session on the same
+  # tree, so not one path its first process read is in its context, and this file is the only record of them the second
+  # process can be pointed at — the prompt names it, so that child asks for a passage instead of re-reading what the item
+  # already holds (issue #1084).
+  item_ledger="$item_dir/tool-result-ledger.tsv"
+  package="$item_dir/work-package.md"
+  fingerprint=$(printf '%s' "$issue_json" | jq -r '.body // ""' | { if command -v sha256sum >/dev/null 2>&1; then sha256sum; else cksum | tr -d ' '; fi; } | cut -c1-16)
+  # The item's text reaches the child inside a delimited data field, never in an instruction position
+  # (D10): the work package is a file, and the prompt names its path instead of inlining it.
+  # The prepared change reaches the child as the third delimited block of its package, with the readiness verdict
+  # read again for the copy in the worktree — the copy is what the child applies, so the copy is what is judged.
+  change_path=""
+  change_readiness=""
+  if [ -n "$item_change" ]; then
+    change_path="$worktree/$changes_family/$item_change"
+    change_readiness=$(change_readiness_of "$change_path")
+  fi
+  printf '%s' "$issue_json" |
+    issues_core WorkPackage --profile "$(loop_profile)" --issue - \
+      --fingerprint "$fingerprint" --provenance "issue #$issue" \
+      --change "${item_change:-}" --change-path "$change_path" --change-readiness "$change_readiness" > "$package" ||
+    loop_die "run: could not render the work package for #$issue"
+
+  # What the prompt does not carry, and why it is one file (issue #1082): the long form of the three blocks a worker
+  # consults — the rule routing, what its shell refuses, and how a measurement is taken and calls batched — is
+  # rendered as its own file beside the prompt, which names it, so that the prompt a turn re-reads is not the whole of
+  # what the item must be told. It is rendered once per item, with the same pairs as the prompt it belongs to, so a
+  # placeholder added there is filled here too; the round-2 prompt below names this same copy.
+  render_prompt "$LOOP_DIR/prompts/worker-reference.md" "$item_dir/worker-reference.md" \
+    "GATE_STEP=$(gate_step_text "$pre_gate")" \
+    "ISSUE=$issue" "CHANGE_ROOT=$worktree" "WORK_PACKAGE=$package" "EVIDENCE_DIR=$item_dir" \
+    "SCRATCH_DIR=$scratch_dir" \
+    "BASE=$base" "GATE_CMD=$LOOP_GATE_CMD" "MEASURE_CMD=$measure_cmd" "WORKER_SKILLS=$LOOP_WORKER_SKILLS" \
+    "CLASS=$class" "PROPOSE_CLASS=$propose_class"
+  render_prompt "$LOOP_DIR/prompts/worker.md" "$item_dir/worker-prompt.md" \
+    "GATE_STEP=$(gate_step_text "$pre_gate")" \
+    "WORKER_REFERENCE=$item_dir/worker-reference.md" \
+    "ISSUE=$issue" "CHANGE_ROOT=$worktree" "WORK_PACKAGE=$package" "EVIDENCE_DIR=$item_dir" \
+    "SCRATCH_DIR=$scratch_dir" \
+    "BASE=$base" "GATE_CMD=$LOOP_GATE_CMD" "MEASURE_CMD=$measure_cmd" "WORKER_SKILLS=$LOOP_WORKER_SKILLS" \
+    "CLASS=$class" "PROPOSE_CLASS=$propose_class"
+  worker_prompt_bound_check "$item_dir/worker-prompt.md" worker
+
+  started=$(date +%s%3N)
+  # The report the item is read from: the worker's, or the continuation's when this run ended that worker at its context
+  # bound and continued the item itself (issue #851). Everything after this line reads `$worker_report`/`$worker_exit`,
+  # never the path, so the continuation needs no arm of its own below.
+  worker_report="$item_dir/worker-report.md"
+  worker_prompt="$item_dir/worker-prompt.md"
+  # Whether the continuation this run started was ended at the same ceiling the worker it continued met, and what that
+  # child listed when it was (issue #956): read where the continuation ends and decided by the outcome arms below.
+  continuation_too_wide=0
+  continuation_phases=""
+  run_child "$item_dir/worker-prompt.md" "$worker_report"
+  worker_exit=$?
+  loop_state step A --name worker --status "$(if [ "$worker_exit" -eq 0 ]; then printf ok; else printf fail; fi)" \
+    --note "exit $worker_exit" >/dev/null
+}
+
 render_prompt() { # render_prompt <template> <out> [KEY=VALUE]…
   local template="$1" out="$2"; shift 2
   loop_render "$template" "$@" > "$out"

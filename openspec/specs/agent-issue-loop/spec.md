@@ -7753,3 +7753,15 @@ refused rather than left to a run whose stop becomes a silent carry-on.
 - **AND** the arm takes no `continue` of its own: it hands back `1` from its three next-candidate arms and `2` from its
   four stops, and the entry's site maps `1` back onto `continue` and `2` back onto `break`
 - **Case**: `worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody`
+
+#### Scenario: The run enters at the worker arm, and the arm is the owner's own body
+
+- **WHEN** the entry has entered an item through the worktree arm, reported its `progress item` site and enters the
+  worker — the work package, the reference and the prompt rendered beside it, the child, and the step that records the
+  child's exit — through `tools/loop/child.sh`
+- **THEN** the arm holds `worker_phase`, the entry sources `child.sh` and enters it at that one site, and
+  `phases.tsv`'s `item` row at order 4 names that file with the package and the two prompts as what the arm writes
+- **AND** the arm emits no `progress` site of its own and takes no edge of the entry's: it leaves the names the arms
+  below it read (`worker_report`, `worker_exit`, `events_file`, `item_ledger`, `change_path`, `change_readiness`,
+  `started`, `continuation_too_wide`, `continuation_phases`) and returns the child's own status
+- **Case**: `run#theWorkerArmIsTheChildsOwnBody`

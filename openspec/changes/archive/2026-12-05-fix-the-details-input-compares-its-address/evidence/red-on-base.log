@@ -1,0 +1,4 @@
+DetailsResolverTest > testTheSameResolvedAddressIsOneValue FAILED
+    java.lang.AssertionError: two inputs holding the same address are equal expected: com.naviveylin.core.details.DetailsInput<DetailsInput(label=Hotel Central, name=null, adminRegionHierarchy=null, postalArea=null, description=null, resolvedAddress=[Hauptstraße, 12, Dortmund, 44339])> but was: com.naviveylin.core.details.DetailsInput<DetailsInput(label=Hotel Central, name=null, adminRegionHierarchy=null, postalArea=null, description=null, resolvedAddress=[Hauptstraße, 12, Dortmund, 44339])>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)

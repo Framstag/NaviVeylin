@@ -1352,7 +1352,8 @@ MUTATIONS=(
   # (`278.2`), and it is taken only from a child that has work to continue (`278.3`), so the checkpoint does not become
   # the bound #836 refused to lower.
   '278.1@-@tools/loop/child.sh@run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound@the checkpoint split itself, so the item keeps paying for the grown context until the stop cuts it and the work is handed to the next run (issue #856)@s|^      if \[ "\$item_context_warn" -gt 0 \] && \[ "\$ctx_max" -ge "\$item_context_warn" \] &&$|      if false &&|'
-  '278.2@-@tools/loop/run.sh@run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound@the step the checkpoint split records, so a checkpoint continuation is written as the worker-continuation of the stop and a reader cannot tell which reading ended the phase (issue #856)@s|^        \*"the recorded context checkpoint of"\*) continuation_step=worker-checkpoint|        *"the recorded context checkpoint of"*) continuation_step=worker-continuation|'
+  # The line this record mutates moved with the continuation arm into `child.sh` when the row's body was lifted out of the entry (issue #1227): the file and the pattern's own indentation follow it, and the case it names is the one the split's step is read by.
+  '278.2@-@tools/loop/child.sh@run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound@the step the checkpoint split records, so a checkpoint continuation is written as the worker-continuation of the stop and a reader cannot tell which reading ended the phase (issue #856)@s|^    \*"the recorded context checkpoint of"\*) continuation_step=worker-checkpoint|    *"the recorded context checkpoint of"*) continuation_step=worker-continuation|'
   '278.3@-@tools/loop/child.sh@run#aWorkerAtTheCheckpointWithNoWorkRunsOn@the work the tree must carry before the checkpoint ends the child, so a session that has only read is cut at 90 000 and the item loses the stop the profile records (issue #856)@s|^        if \[ "\$ctx_has_work" -eq 1 \]; then$|        if true; then|'
   # 854.x — a skip's reason is the line the report prints (issue #854). The skip arm passed the child's sentence as
   # `--root-cause` and the constant `skipped by the worker` as `--note`, and `report.sh` prints the note, so the run
@@ -1766,6 +1767,10 @@ MUTATIONS=(
   # the name that file defines is what the case reads first: a function renamed there leaves the row naming a body its
   # owner no longer holds, which is the defect #1183 wrote the row to catch.
   '1226.1@-@tools/loop/child.sh@run#theWorkerArmIsTheChildsOwnBody@the name the item arm row is read against, so the row names a body the file no longer defines (issue #1226)@s|^worker_phase|worker_patch|'
+  # 1227.x — the continuation arm's own bodies, given their falsification (issue #1227). The row at order 5 names
+  # `child.sh` and the case reads both names that file defines, so a body renamed there leaves the row naming a step
+  # its owner no longer holds — the defect #1183 wrote the row to catch, on the arm the bound's end enters.
+  '1227.1@-@tools/loop/child.sh@run#theContinuationArmIsTheChildsOwnBody@the name the continuation row is read against, so the row names a body the file no longer defines (issue #1227)@s|^continuation_prep|continuation_prepare|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

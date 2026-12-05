@@ -7765,3 +7765,20 @@ refused rather than left to a run whose stop becomes a silent carry-on.
   below it read (`worker_report`, `worker_exit`, `events_file`, `item_ledger`, `change_path`, `change_readiness`,
   `started`, `continuation_too_wide`, `continuation_phases`) and returns the child's own status
 - **Case**: `run#theWorkerArmIsTheChildsOwnBody`
+
+#### Scenario: The run enters at the continuation arm, and its edges came back as values
+
+- **WHEN** the worker the entry started was ended at its context bound, so this run continues the item itself instead of
+  handing it forward, and the chain is below the recorded cap and inside the run's deadline
+- **THEN** the entry keeps the chain's own cap — `continuations_done` against `LOOP_ITEM_CONTINUATIONS_MAX` — and enters
+  `tools/loop/child.sh` at two sites inside that loop: `continuation_prep`, which reads the run's deadline, takes the
+  patch the ended child left, names the step the reading ended on (`worker-continuation` for the stop,
+  `worker-checkpoint` for the checkpoint) and renders the continuation's prompt, and `continuation_phase`, which starts
+  that child, records its `step A` site and reads the ceiling it ended at
+- **AND** the edges the body took are values rather than the entry's: a deadline that has passed, a patch that does not
+  apply, no kept patch at all, or a continuation held past the same ceiling come back as `1` from the second body, and
+  the entry's site maps that status onto the `break` the body stood for
+- **AND** the bodies print the sites the arm printed — the continuation's own `progress item` and the three
+  `progress note` verdicts — and leave the names the outcome arms below read (`worker_report`, `worker_exit`,
+  `worker_prompt`, `continuation_too_wide`, `continuation_phases`) set in the caller's shell
+- **Case**: `run#theContinuationArmIsTheChildsOwnBody`

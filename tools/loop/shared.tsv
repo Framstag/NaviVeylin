@@ -31,10 +31,13 @@ child_ended_by_context_bound	child.sh	run.sh
 child_max	run.sh	child.sh
 child_refusal	child.sh	run.sh
 child_turn_bound	child.sh	run.sh
+continuation_listing	run.sh	child.sh
+continuation_phase	child.sh	run.sh
+continuation_prep	child.sh	run.sh
 count	prescreen.sh	gate.sh
 cut_gate_log	run.sh	leftovers.sh
 deadline_at	report.sh	child.sh
-deadline_epoch	report.sh	run.sh
+deadline_epoch	report.sh	child.sh
 decision_agent	run.sh	leftovers.sh
 discard_kept_worktree	leftovers.sh	run.sh worktree-arm.sh
 dry_run	run.sh	leftovers.sh prescreen-arm.sh worktree-arm.sh
@@ -144,7 +147,7 @@ place_submodule_pin	leftovers.sh	run.sh worktree-arm.sh
 pre_gate	run.sh	child.sh
 pre_screen	prescreen-arm.sh	run.sh
 pre_screen_verdict	prescreen-arm.sh	run.sh
-progress	lib.sh	leftovers.sh run.sh
+progress	lib.sh	child.sh leftovers.sh run.sh
 project_state_differs	lib.sh	child.sh evidence.sh leftovers.sh
 project_state_diff	evidence.sh	leftovers.sh
 project_state	evidence.sh	child.sh leftovers.sh

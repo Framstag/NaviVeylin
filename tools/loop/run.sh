@@ -999,83 +999,23 @@ while true; do
   # at its cap is the item's `cut` — and a continuation started
   # after the deadline would be ended on its first second, replacing the bound's own reason with the clock's, which is the
   # distinction #829 and #785 paid for.
+  #
+  # The attempt itself — the deadline read, the kept patch, the step it names, the prompt it renders and the child it
+  # starts — is `child.sh`'s own two bodies (issue #1227), entered here: this site keeps the chain's own cap and the
+  # call whose non-zero answer ends it. Nothing of it changes behaviour; what moved is where it stands.
   continuations_done=0
   continuations_max=$(loop_conf_value LOOP_ITEM_CONTINUATIONS_MAX 2>/dev/null | head -1)
   case "$continuations_max" in ''|*[!0-9]*) continuations_max=3 ;; esac
   while [ "$worker_exit" -eq "$LOOP_CHILD_TIMEOUT" ] && child_ended_by_context_bound "$worker_report"; do
     [ "$continuations_done" -lt "$continuations_max" ] || break
-    deadline_epoch=$(jq -r '.run.deadlineEpoch // 0' "$LOOP_STATE_FILE" 2>/dev/null)
-    case "$deadline_epoch" in ''|*[!0-9]*) deadline_epoch=0 ;; esac
-    if [ "$deadline_epoch" -gt 0 ] && [ "$(date +%s)" -ge "$deadline_epoch" ]; then
-      progress note "#${issue} is not continued: the run's own deadline has passed, so a continuation would be ended on its first second and would replace the bound's reason with the clock's"
-      break
-    else
-      # The patch this child left, read before `worktree.sh` runs: the step applies exactly that file, and the item's
-      # note names it (the run's own record of the work, kept beside the tree as #754 leaves it — nothing is committed).
-      continuation_patch="$leftover_patch"
-      continuation_resume=0
-      # Which reading ended the child decides the step a reader sees (issue #856): the stop's continuation is
-      # `worker-continuation` (issue #851) and the checkpoint's is `worker-checkpoint`, so the two splits are told apart
-      # in the ledger and the applier's sentence names the one that fired. The line read here is the one `run_child`
-      # wrote, not a second reading of the stream.
-      continuation_step=worker-continuation
-      continuation_reason=bound
-      case "$(report_field "$worker_report" LOOP-TIMEOUT 2>/dev/null)" in
-        *"the recorded context checkpoint of"*) continuation_step=worker-checkpoint; continuation_reason=checkpoint ;;
-      esac
-      bash "$LOOP_DIR/worktree.sh" continue-item "$issue" "$continuation_reason" > "$item_dir/continuation-resume.log" 2>&1 || continuation_resume=$?
-      case "$continuation_resume" in
-        0)
-          # What the patch holds, in the child's own terms: the files and the hunks are counted from the record, so a
-          # continuation reads how much work stands in the tree instead of `git diff`-ing a tree a reviewer would then
-          # have to trust.
-          continuation_files=$(grep -c '^+++ ' "$continuation_patch" 2>/dev/null || printf 0)
-          continuation_hunks=$(grep -c '^@@' "$continuation_patch" 2>/dev/null || printf 0)
-          continuation_paths=$(sed -n 's#^+++ b/#  - #p' "$continuation_patch" 2>/dev/null | head -20)
-          render_prompt "$LOOP_DIR/prompts/worker-continuation.md" "$item_dir/worker-prompt-continuation.md" \
-            "GATE_STEP=$(gate_step_text "$pre_gate")" \
-            "ISSUE=$issue" "CLASS=$class" "PROPOSE_CLASS=$propose_class" \
-            "CHANGE_ROOT=$worktree" "WORK_PACKAGE=$package" "EVIDENCE_DIR=$item_dir" \
-            "LEDGER=$item_ledger" "SCRATCH_DIR=$scratch_dir" "BASE=$base" "GATE_CMD=$LOOP_GATE_CMD" \
-            "MEASURE_CMD=$measure_cmd" "WORKER_SKILLS=$LOOP_WORKER_SKILLS" \
-            "PATCH=$continuation_patch" "PATCH_FILES=$continuation_files" \
-            "PATCH_HUNKS=$continuation_hunks" "PATCH_PATHS=$continuation_paths" \
-            "BOUND_LINE=$(report_field "$worker_report" LOOP-TIMEOUT)"
-          progress item "continuing #$issue from the work its ended worker left — $continuation_patch ($continuation_files file(s), $continuation_hunks hunk(s)) — continuation $(( continuations_done + 1 )) of $continuations_max, and its report is written to $item_dir/worker-continuation-report.md"
-          run_child "$item_dir/worker-prompt-continuation.md" "$item_dir/worker-continuation-report.md"
-          worker_exit=$?
-          worker_report="$item_dir/worker-continuation-report.md"
-          worker_prompt="$item_dir/worker-prompt-continuation.md"
-          # …and a ceiling this child met is the item's shape (issue #956): the run has now measured the item in two
-          # children — the worker it continued and this continuation — so what the item does
-          # not fit is its own size and not the phase's progress: the outcome arms below record the shaping verdict
-          # `too-wide` — the hold a person shapes the item from — instead of a `cut` the next run re-enters at full size,
-          # and the reason names the ceiling and what this child listed. The test is the one the first cut is read from,
-          # so no new vocabulary is introduced to name a context split.
-          if [ "$worker_exit" -eq "$LOOP_CHILD_TIMEOUT" ] && child_ended_by_context_bound "$worker_report"; then
-            continuation_too_wide=1
-            continuation_phases=$(continuation_listing "$worker_report")
-          fi
-          loop_state step A --name "$continuation_step" \
-            --status "$(if [ "$worker_exit" -eq 0 ]; then printf ok; else printf fail; fi)" \
-            --note "exit $worker_exit · from $continuation_patch, applied onto $(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null | cut -c1-12)" >/dev/null
-          # …and the chain stops on that reading (issue #956): the shape has been measured in two children, so a third
-          # would spend the item's per-turn cost to learn what the first two already said. The session chain's own cap
-          # (#1022) bounds a chain of *progress*; a ceiling is its own end and not a step of one.
-          [ "$continuation_too_wide" -eq 1 ] && break
-          ;;
-        2)
-          # The patch does not apply to the branch's HEAD: nothing is continued and nothing is discarded silently —
-          # `continue-item` records the non-apply with the item, and the outcome below leaves it `cut` with that note.
-          progress note "#${issue} is not continued: the work its ended worker left does not apply onto the branch's HEAD, so the item keeps the cut for the next run — see $item_dir/continuation-resume.log"
-          break
-          ;;
-        *)
-          progress note "#${issue} is not continued: no kept patch was found to apply — see $item_dir/continuation-resume.log"
-          break
-          ;;
-      esac
+    continuation_prep
+    # The site that reports the phase stays in the entry, and the arm hands back the value it needs (issue #1227): the
+    # bodies decide whether this attempt continues and prepare what the site names, the entry prints it, and the step
+    # itself is the second call's.
+    if [ "$continuation_continue" -eq 1 ]; then
+      progress item "continuing #$issue from the work its ended worker left — $continuation_patch ($continuation_files file(s), $continuation_hunks hunk(s)) — continuation $(( continuations_done + 1 )) of $continuations_max, and its report is written to $item_dir/worker-continuation-report.md"
     fi
+    continuation_phase || break
     continuations_done=$(( continuations_done + 1 ))
   done
 

@@ -30,6 +30,7 @@ loop_shell_cases() {
 ' 'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn'
   printf '%s\n' 'run#resetWorktreeRestoresTheWriteBitItNeeds'
   printf '%s\n' 'run#theWorkerArmIsTheChildsOwnBody'
+  printf '%s\n' 'run#theContinuationArmIsTheChildsOwnBody'
 }
 
 case_run_aChainOfZeroContinuationsEndsAtTheCheckpoint() {
@@ -1018,4 +1019,96 @@ case_run_theWorkerArmIsTheChildsOwnBody() {
   assert_eq "child.sh" "$owner" "the item arm's row names the file that performs it"
   assert_contains "$(awk -F'\t' '$1 == "child.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "worker_phase" \
     "and the layout row owns the name the body defines"
+}
+
+case_run_theContinuationArmIsTheChildsOwnBody() {
+  # files: tools/loop/tests/fixtures/pi tools/loop/tests/fixtures/scenarios/ tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/layout.tsv tools/loop/leftovers.sh tools/loop/phases.tsv tools/loop/prompts/ tools/loop/run.sh tools/loop/shared.tsv tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  # The item's continuation — the run's deadline, the kept patch the ended worker left, the continuation prompt and the
+  # child it starts, the step that child ended on and the ceiling that ends the chain — is one body in the file its
+  # `phases.tsv` row names (issue #1227), the way the pre-screen, the worktree and the worker arms were lifted before it
+  # (#1183, #1185, #1226). The `item` row at order 5 has named `child.sh` since #1183 while the body stood in the entry,
+  # and the entry keeps the `progress item` site that reports the phase.
+  #
+  # The case enters the run at that arm: the stub worker is held past the checkpoint, so the run continues the item
+  # itself, and what the arm left is read — the continuation's report, the step it ended on, the child it started —
+  # beside the declarations that keep the body where the row says it is.
+  local d p fifo fixture action pid i status out f log arm entry owner
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  printf '%s\n' \
+    'LOOP-VERDICT: skipped' \
+    'LOOP-SKIP-VERDICT: needs-diagnosis' \
+    'LOOP-ROOT-CAUSE: the continuation read the work the split left, and what the item owes is a diagnosis' \
+    'LOOP-RED-TEST: none — the continuation changed nothing' > "$d/continuation-report.txt"
+  export PI_STUB_REPORT_CONTINUATION="$d/continuation-report.txt"
+  # The worker's own reading is above the checkpoint and far below the stop of 200 000: the split is what this case
+  # enters the arm through, and the continuation it starts reads nothing, so the chain ends with that child's answer.
+  fixture="$d/events.jsonl"
+  cat > "$fixture" <<'JSON'
+{"type":"turn_end","message":{"role":"assistant"},"usage":{"input":95000,"output":10,"cacheRead":0,"cacheWrite":0}}
+JSON
+  action="$d/child.sh"
+  cat > "$action" <<EOF
+#!/usr/bin/env bash
+case "\$1" in
+  worker-prompt.md)
+    cat "$fixture" >> "\${LOOP_CHILD_EVENTS:-}"
+    mkdir -p openspec/changes/archive/2026-01-01-fix-demo/evidence
+    printf 'the work the checkpoint ended\n' > demo-fix.txt
+    printf 'archived\n' > openspec/changes/archive/2026-01-01-fix-demo/proposal.md
+    ;;
+esac
+exit 0
+EOF
+  export PI_STUB_ACTION="$action"
+  fifo="$d/wait.fifo"; mkfifo "$fifo"
+  set -m
+  ( export PI_STUB_WAIT="$fifo"
+    run_loop "$p" --items 1 --minutes 90 --review off > "$d/out" 2>&1 ) &
+  pid=$!
+  set +m
+  wait_for_stub_child "$fifo.ready" || true
+  [ -e "$fifo.ready" ] || fail "the stub child never started"
+  exec 8<> "$fifo"
+  for i in $(seq 1 600); do
+    grep -q '^prompt: worker-prompt-continuation.md$' "$PI_STUB_LOG" 2>/dev/null && break
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.1
+  done
+  grep -q '^prompt: worker-prompt-continuation.md$' "$PI_STUB_LOG" 2>/dev/null || {
+    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    printf 'go\n' >&8 2>/dev/null || true
+    wait "$pid" 2>/dev/null
+    exec 8>&-
+    fail "the worker that crossed the checkpoint was not continued: no continuation child was started"
+  }
+  printf 'go\n' >&8 2>/dev/null || true
+  wait "$pid"; status=$?
+  exec 8>&-
+  out=$(cat "$d/out")
+  assert_eq "0" "$status" "the run that continued the item ends cleanly: $out"
+  [ -f "$p/.pi/issue-loop/items/21/worker-continuation-report.md" ] \
+    || fail "the arm left no transcript of the continuation it started"
+  f=$(state_file "$p")
+  assert_eq "1" "$(jq -r '[.steps[] | select(.name == "worker-checkpoint")] | length' "$f")" \
+    "the step the arm records is the checkpoint's own: $out"
+  log=$(cat "$PI_STUB_LOG")
+  assert_eq "1" "$(grep -c '^prompt: worker-prompt-continuation.md$' <<<"$log" || true)" \
+    "and exactly one continuation child was started from the work the bound left"
+  arm="$LOOP_ENGINE/child.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^continuation_prep\(\)' "$arm")" \
+    "the attempt's patch, reason and prompt are a function of the file its row names"
+  assert_eq "1" "$(grep -c -E '^continuation_phase\(\)' "$arm")" "and so is the child that continues it"
+  assert_eq "1" "$(grep -c -x '    continuation_prep' "$entry")" "the entry enters the first through one call"
+  assert_eq "1" "$(grep -c -x '    continuation_phase || break' "$entry")" \
+    "and the second, whose non-zero answer is the chain's end"
+  owner=$(awk -F'\t' '$1 == "item" && $6 == "5" { print $2 }' "$LOOP_ENGINE/phases.tsv")
+  assert_eq "child.sh" "$owner" "the continuation's row names the file that performs it"
+  assert_contains "$(awk -F'\t' '$1 == "child.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "continuation_prep" \
+    "and the layout row owns the names the bodies define"
+  assert_contains "$(awk -F'\t' '$1 == "child.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "continuation_phase" \
+    "both of them"
+  assert_eq "child.sh run.sh" "$(awk -F'\t' '$1 == "continuation_prep" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
 }

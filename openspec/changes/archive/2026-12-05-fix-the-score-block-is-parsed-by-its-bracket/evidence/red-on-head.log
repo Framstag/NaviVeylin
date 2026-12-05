@@ -1,0 +1,6 @@
+  a sheet whose numbers agree with its own columns is valid: bash: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/issues/decision-sheet-check.sh: Datei oder Verzeichnis nicht gefunden: expected '0', got '127'
+FAIL decisions#theScoreBlockIsParsed
+  a number outside its own bracket makes the sheet invalid: bash: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/issues/decision-sheet-check.sh: Datei oder Verzeichnis nicht gefunden: expected '3', got '127'
+FAIL decisions#aNumberOutsideItsBracketEscalates
+  a sheet without the block is not refused: bash: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/issues/decision-sheet-check.sh: Datei oder Verzeichnis nicht gefunden: expected '0', got '127'
+FAIL decisions#aSheetWithoutTheBlockStillAnswers

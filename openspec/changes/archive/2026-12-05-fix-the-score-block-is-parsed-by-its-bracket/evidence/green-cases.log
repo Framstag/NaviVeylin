@@ -1,0 +1,4 @@
+PASS decisions#theScoreBlockIsParsed
+PASS decisions#aNumberOutsideItsBracketEscalates
+PASS decisions#aSheetWithoutTheBlockStillAnswers
+PASS decisions#everyOptionCarriesAScore

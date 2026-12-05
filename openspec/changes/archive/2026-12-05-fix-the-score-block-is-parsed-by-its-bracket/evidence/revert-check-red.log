@@ -1,0 +1,3 @@
+  a number outside its own bracket makes the sheet invalid: row: A points=9 outcome=partial
+scores: valid rows=1: expected '3', got '0'
+FAIL decisions#aNumberOutsideItsBracketEscalates

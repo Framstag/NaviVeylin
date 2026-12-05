@@ -5,6 +5,7 @@ import com.framstag.libosmscout.client.LocationEntry
 import com.framstag.libosmscout.client.ObjectDescription
 import com.naviveylin.core.formatCoordinatePair
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -16,7 +17,9 @@ import java.util.Locale
  * scenarios; spec: enhanced-details-sheet — lead behavior). The `phoneFixture*`
  * tests mirror the expected outputs of the phone details dialog compose tests
  * (`LocationDetailsDialogComposeTest`) one-to-one: the resolver must reproduce
- * the phone derivation exactly.
+ * the phone derivation exactly. Two cases cover the input model itself
+ * (`kotlin:S6218` — spec: auto-destination-details, "The details input compares
+ * its resolved address by content").
  */
 @RunWith(RobolectricTestRunner::class)
 class DetailsResolverTest {
@@ -482,6 +485,27 @@ class DetailsResolverTest {
             description = desc
         )
         assertEquals("Hauptstraße 12", title(input))
+    }
+
+    // ------------------------------------------------------------------
+    // The input model compares its resolved address by content
+    // ------------------------------------------------------------------
+
+    @Test
+    fun testTheSameResolvedAddressIsOneValue() {
+        val first = input(label = "Hotel Central", resolved = arrayOf("Hauptstraße", "12", "Dortmund", "44339"))
+        val second = input(label = "Hotel Central", resolved = arrayOf("Hauptstraße", "12", "Dortmund", "44339"))
+
+        assertEquals("two inputs holding the same address are equal", first, second)
+        assertEquals("and hash alike", first.hashCode(), second.hashCode())
+    }
+
+    @Test
+    fun testADifferentResolvedAddressIsAnotherValue() {
+        val first = input(label = "Hotel Central", resolved = arrayOf("Hauptstraße", "12", "Dortmund", "44339"))
+        val second = input(label = "Hotel Central", resolved = arrayOf("Hauptstraße", "14", "Dortmund", "44339"))
+
+        assertNotEquals("the house number is part of the compared address", first, second)
     }
 
     private val genericTitle = "Standort (test)"

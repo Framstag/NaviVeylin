@@ -576,4 +576,48 @@ class NavigationEngineRerouteTest {
             awaitState { client.routeCalculationCount == 1 }
             assertEquals(12.0, client.lastRouteProfile?.maxSpeedKmh ?: -1.0, 0.0)
         }
+
+    @Test
+    fun anOffRouteReportAfterArrivalReacquiresNothing() = runTest(mainDispatcherRule.dispatcher) {
+        startSession()
+        listener().onTargetReached(90.0, 12.0)
+        advanceUntilIdleBlocking()
+        assertTrue(
+            "the arrival fact is what the guard reads",
+            engine.state.value.hasReachedDestination
+        )
+
+        // ~40 m north of the route: on the base this confirms on the fast path and re-acquires
+        // the destination the session already reached.
+        requestReroute(lat = 52.52036)
+        advanceUntilIdleBlocking()
+
+        assertEquals(
+            "the destination already reached is not re-acquired", 0, client.routeCalculationCount
+        )
+        assertFalse("no reroute is in progress", engine.state.value.isRerouting)
+        assertTrue(
+            "the arrival fact survives the refused report", engine.state.value.hasReachedDestination
+        )
+    }
+
+    @Test
+    fun aDifferingDestinationIsRefusedAfterArrival() = runTest(mainDispatcherRule.dispatcher) {
+        startSession()
+        listener().onTargetReached(90.0, 12.0)
+        advanceUntilIdleBlocking()
+
+        engine.processLocation(52.5200, 13.4500, 17.8, 5.0, nowMillis)
+        // A destination that is not the session's: `confirmReroute` keeps the retained one, so the
+        // refusal must not rest on a comparison the engine cannot make.
+        listener().onRerouteRequest(52.52036, 13.4500, 90.0, 52.5300, 13.4100)
+        advanceUntilIdleBlocking()
+
+        assertEquals(
+            "a differing destination is refused as well", 0, client.routeCalculationCount
+        )
+        assertTrue(
+            "the arrival fact survives the refused report", engine.state.value.hasReachedDestination
+        )
+    }
 }

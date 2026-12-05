@@ -22,7 +22,6 @@ bound_key_value	evidence.sh	run.sh
 bound_review_inputs	evidence.sh	run.sh
 cases	gate.sh	measure.sh
 change_answered	evidence.sh	run.sh
-change_readiness_of	child.sh	run.sh
 child_agent_cmd_key	child.sh	run.sh
 child_cap	child.sh	run.sh
 child_check_calls	lib.sh	child.sh
@@ -77,7 +76,7 @@ loop_compat_profile_value	lib.sh	labels.sh prescreen.sh run.sh
 LOOP_CONF_PATH	lib.sh	child.sh gate.sh measure.sh run.sh state.sh
 loop_conf_value	lib.sh	child.sh evidence.sh gate.sh leftovers.sh loop-clean.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree-arm.sh worktree.sh
 loop_core	lib.sh	child.sh evidence.sh state.sh
-loop_die	lib.sh	gate.sh labels.sh leftovers.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh
+loop_die	lib.sh	child.sh gate.sh labels.sh leftovers.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh
 LOOP_DIR	lib.sh	child.sh evidence.sh leftovers.sh prescreen-arm.sh prescreen.sh report.sh run.sh worktree-arm.sh worktree.sh
 loop_drop_ignorable_writes	lib.sh	evidence.sh worktree.sh
 loop_emit	lib.sh	child.sh evidence.sh leftovers.sh prescreen-arm.sh run.sh worktree-arm.sh
@@ -100,7 +99,7 @@ LOOP_OK	lib.sh	prescreen-arm.sh prescreen.sh report.sh run.sh
 loop_open_pull_request_heads	lib.sh	worktree.sh
 loop_own_branches	lib.sh	loop-clean.sh worktree.sh
 loop_pids_under	lib.sh	evidence.sh
-loop_profile	lib.sh	child.sh prescreen.sh run.sh
+loop_profile	lib.sh	child.sh prescreen.sh
 LOOP_REFUSE	lib.sh	leftovers.sh run.sh state.sh worktree.sh
 loop_refuse	lib.sh	state.sh worktree.sh
 loop_remote_branches	lib.sh	worktree.sh
@@ -119,7 +118,7 @@ loop_scratch_paths	lib.sh	loop-clean.sh worktree.sh
 loop_scratch_remove	lib.sh	evidence.sh loop-clean.sh worktree.sh
 LOOP_SELFTEST_PREFIX	lib.sh	loop-clean.sh
 loop_shaping_verdicts	lib.sh	labels.sh
-loop_state	lib.sh	gate.sh leftovers.sh prescreen-arm.sh prescreen.sh run.sh worktree-arm.sh
+loop_state	lib.sh	child.sh gate.sh leftovers.sh prescreen-arm.sh prescreen.sh run.sh worktree-arm.sh
 LOOP_STOP	lib.sh	prescreen.sh run.sh state.sh
 loop_tmp_dir_for	lib.sh	loop-clean.sh
 LOOP_TMP_DIR	lib.sh	loop-clean.sh
@@ -127,6 +126,7 @@ loop_unlanded_commits	lib.sh	loop-clean.sh prescreen.sh report.sh worktree.sh
 LOOP_USAGE	lib.sh	phase.sh state.sh
 loop_worktree_branches	lib.sh	loop-clean.sh worktree.sh
 LOOP_WORKTREE	lib.sh	child.sh evidence.sh leftovers.sh loop-clean.sh phase.sh report.sh run.sh worktree-arm.sh worktree.sh
+measure_cmd	run.sh	child.sh
 merge_committed_branch	leftovers.sh	run.sh
 merge_refusal	run.sh	leftovers.sh
 min_free_mib	run.sh	worktree-arm.sh
@@ -141,6 +141,7 @@ own_leftovers_of	leftovers.sh	worktree-arm.sh
 own_leftovers	run.sh	child.sh leftovers.sh
 path_count	measure.sh	report.sh
 place_submodule_pin	leftovers.sh	run.sh worktree-arm.sh
+pre_gate	run.sh	child.sh
 pre_screen	prescreen-arm.sh	run.sh
 pre_screen_verdict	prescreen-arm.sh	run.sh
 progress	lib.sh	leftovers.sh run.sh
@@ -185,6 +186,7 @@ submodule_only_dirt	leftovers.sh	run.sh worktree-arm.sh
 tail_after_gate	child.sh	run.sh
 tree	loop-clean.sh	gate.sh
 verdict	labels.sh	phase.sh prescreen.sh
+worker_phase	child.sh	run.sh
 worker_prompt_bound_check	child.sh	run.sh
 worktree_is_dirty	leftovers.sh	run.sh
 worktree_phase	worktree-arm.sh	run.sh

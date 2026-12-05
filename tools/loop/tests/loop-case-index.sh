@@ -720,6 +720,7 @@ loop_run_shell_case() {
     'driver#theGroupIsCutIntoChunksItCanBeReadIn') fn=case_driver_theGroupIsCutIntoChunksItCanBeReadIn ;;
     'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn') fn=case_run_theRunsOwnResidueIsQuarantinedAndTheStartGoesOn ;;
     'run#resetWorktreeRestoresTheWriteBitItNeeds') fn=case_run_resetWorktreeRestoresTheWriteBitItNeeds ;;
+    'run#theWorkerArmIsTheChildsOwnBody') fn=case_run_theWorkerArmIsTheChildsOwnBody ;;
     'run#aNewFindingAtRoundTwoBuysRoundThree') fn=case_run_aNewFindingAtRoundTwoBuysRoundThree ;;
     'run#aDivergentRouteIsPrintedBesideTheVerdict') fn=case_run_aDivergentRouteIsPrintedBesideTheVerdict ;;
     'driver#aPoolWiderThanTheHostIsRefused') fn=case_driver_aPoolWiderThanTheHostIsRefused ;;

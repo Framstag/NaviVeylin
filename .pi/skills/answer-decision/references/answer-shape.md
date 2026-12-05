@@ -34,6 +34,7 @@ the mechanism and is entered by a named heading only. A code token in the owner'
 ### <A> — <short name, in the owner's words>
 - **What you get** — <the deliverable, concretely>.
 - **Does it solve it** — <full|partial|no>; <the residue: what is still broken, parked or asked>.
+- **Outcome** — <full|recounts|partial|no>: <the bracket the score block reads, and why this option sits in it>.
 - **How you'll know** — <the observable that would show it worked>.
 - **Risk** — <Low|Medium|High>: <the clause>.
   - *If it is wrong and nobody notices* — <…>
@@ -75,15 +76,22 @@ clause>; <option> because <one clause>. First sign it is going wrong: <the obser
 
 ## The score (0–10, the last block)
 
-| option | name | points | what set it |
+<!-- decision-scores -->
+| option | points | outcome | anchor |
 |---|---|---|---|
-| <A> | <the option's short name, in the owner's words> | <0–10> | <the view that decided — the owner's criteria, the short term or the strategic one — and its clause> |
+| <A> | <0–10> | <full|recounts|partial|no> | <the clause of this sheet the number rests on: its criteria row, its risk level or its strategic reading> |
 | … | | | |
-| do nothing | — | <0–10> | <the clause> |
+| do nothing | <0–10> | <full|recounts|partial|no> | <the clause> |
 
 The recommendation holds the highest number; a delta of 1 is a tie and names the clause that broke it, 2–3 is
-"clearly worse", and 4 or more says the row was carried rather than offered.
+"clearly worse", and 4 or more says the row was carried rather than offered. The marked line is what a caller
+finds the block by, so it stays on its own line, last, above the table it opens.
 ```
+
+The four outcomes are the rubric's own brackets — *full* 8–10, *recounts* 6–7, *partial* 4–5, *no* 0–3 — so a row
+whose number leaves its bracket is this sheet contradicting itself. `tools/issues/decision-sheet-check.sh <sheet>` is
+that check: it prints one `row:` line per option or `escalates:` naming the row and the bracket it broke, and an item
+whose sheet it refuses is escalated rather than answered. A sheet with no block answers as it stands.
 
 ## Before you send it — eight checks
 
@@ -100,7 +108,9 @@ The recommendation holds the highest number; a delta of 1 is a tie and names the
    architect", or say what it means in the reader's words.
 8. **Do the numbers agree with the sheet, and does every row carry its clause?** The recommendation holds the highest
    score, `do nothing` is on the same scale, no delta is reported without its reading (1 = tie, 2–3 = clearly worse,
-   4+ = carried, not offered), and no row is a number with nothing behind it.
+   4+ = carried, not offered), no row is a number with nothing behind it, and every number is inside the bracket its
+   own outcome names — `tools/issues/decision-sheet-check.sh <sheet>` is that last check, and a sheet it refuses is
+   not sent to the owner.
 
 Size: the whole sheet should fit roughly one screen of prose plus the four tables. If it needs more, the item is
 carrying two forks — say so in "The decision actually being asked" rather than answering both.

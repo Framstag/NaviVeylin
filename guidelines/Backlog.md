@@ -299,8 +299,19 @@ findings block rather than the whole report. `tools/issues/tests/issue-tooling-c
 shape (`decisions#theAnswerShapeIsPinnedInTheReader`), the count (`decisions#theCountIsReportedWithoutReadingTheSet`),
 the option's three questions and its risk (`decisions#everyOptionSaysWhatTheOwnerGetsAndWhatItRisks`), the verdict
 first (`decisions#theSheetLeadsWithTheVerdict`), the one pass (`decisions#theSheetIsTheFirstThingAfterTheReads`) and
-the listing as an answer (`decisions#theListingIsTheAnswerToWhichAreWaiting`). A shape stated in prose only drifts
+the listing as an answer (`decisions#theListingIsTheAnswerToWhichAreWaiting`), the marked score block and the bracket
+it refuses (`decisions#theScoreBlockIsParsed`, `decisions#aNumberOutsideItsBracketEscalates`), and the sheet carrying
+no block (`decisions#aSheetWithoutTheBlockStillAnswers`). A shape stated in prose only drifts
 silently — that is why the two no-code lines arrived late and why a case now reads them.
+
+**The score is mechanical where the sheet can be read, and a number outside its own bracket escalates rather than
+answers.** Each option states which of the four outcomes it implies — `full`, `recounts`, `partial` or `no` — and the
+sheet ends in one marked block, the line `<!-- decision-scores -->` above a table of option, points, outcome and
+anchor, so a caller reads the numbers instead of guessing at the last table. The four outcomes are the rubric's own
+brackets (*full* 8–10, *recounts* 6–7, *partial* 4–5, *no* 0–3), and `tools/issues/decision-sheet-check.sh` compares
+each row's number with the bracket its outcome names: a row outside it is a sheet contradicting itself, so the item is
+escalated rather than answered, and the number changes or the columns do. A sheet carrying no block answers as it
+stands — the block is how a sheet becomes parseable, never a condition on answering an item.
 
 **The shaping inbox is a third state, and it is neither a hold nor a decision.** Three of the run's verdicts say
 that the item's *shape* is wrong rather than that a question is open — `unspecifiable`, `too-wide` and

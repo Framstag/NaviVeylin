@@ -143,7 +143,7 @@ left out is a decider translating for you.
 
 ## 6. Options — every option answers the decider's four questions, then the architect's
 
-One block per option, five lines, in this order — the first four in the owner's lane, the fifth in the
+One block per option, six lines, in this order — the first five in the owner's lane, the sixth in the
 architect's:
 
 - **What you get** — the deliverable, once, concretely. Not "the cap learns to skip the wording" but "the loop
@@ -151,6 +151,8 @@ architect's:
   understood the option yet.
 - **Does it solve it** — *full*, *partial* or *no*, and then the residue in the same line: what is still broken,
   still parked, still asked, once this is done. A "full" with no residue is a claim to check, not a default.
+- **Outcome** — one of the four the score block reads: *full*, *recounts*, *partial*, *no*. It is the same reading as
+  the line above, said in the one word a caller parses, and the block's number has to fall inside its bracket.
 - **How you'll know** — the observable check that would show it worked, dated or reproducible: the count that
   drops, the label that disappears, the run that starts, the case that turns green. "It works better" is not one.
 - **Risk** — the level (**Low / Medium / High**) and the clause that sets it, then its four fields:
@@ -204,8 +206,11 @@ the architect, the loop's rounds for the person deciding whether to spend a cycl
 
 No cell without a basis: each names the measurement or the pointer it rests on, or says "unmeasured".
 
-**The score** — one integer per option, 0–10, filled as the sheet's last table (§10 states where it sits). Two things
-it is for: its **absolute value** says how strong the recommendation is for this item, and the **delta between two
+**The score** — one integer per option, 0–10, filled as the sheet's last block: the line `<!-- decision-scores -->`,
+then one row of option, points, outcome and anchor, the anchor being the clause of this sheet the number rests on.
+The block is marked because it is the only part of the sheet a caller parses, and its four outcomes are this rubric's
+own brackets — *full* 8–10, *recounts* 6–7, *partial* 4–5, *no* 0–3. Two things
+the number is for: its **absolute value** says how strong the recommendation is for this item, and the **delta between two
 rows** says how far apart the options are — so an owner reads that a rejected option was never a contender, rather
 than that it lost by a hair.
 
@@ -235,6 +240,12 @@ Three rules make the deltas mean what they claim:
 The absolute value is the sheet author's judgement and says so: 9 and 10 both mean "recommended, land it", 0 and 1
 both mean "refused", and the middle is where the residue lives. A row that carries a number and no clause is refused
 on the same ground as a risk level with no clause behind it.
+
+**A number outside its own bracket is checked, not argued.** `tools/issues/decision-sheet-check.sh <sheet>` reads the
+block and compares each row's points with the bracket its outcome implies. A row outside it is this sheet
+contradicting itself, so the item is not answered: the number changes or the columns do, and a fork that survives
+that is escalated to the owner rather than decided here. A sheet carrying no block is answered exactly as it stands —
+the block is how a sheet becomes parseable, never a condition on answering it.
 
 ## 8. Risk, side by side — with the fourth option nobody prices
 

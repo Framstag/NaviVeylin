@@ -99,6 +99,9 @@ ISSUES_SHELL_CASES=(
   'decisions#everyOptionSaysWhatTheOwnerGetsAndWhatItRisks'
   'decisions#everyOptionCarriesAScore'
   'decisions#theScoreTableReadsItsDeltas'
+  'decisions#theScoreBlockIsParsed'
+  'decisions#aNumberOutsideItsBracketEscalates'
+  'decisions#aSheetWithoutTheBlockStillAnswers'
   'decisions#theSheetLeadsWithTheVerdict'
   'decisions#theSheetIsTheFirstThingAfterTheReads'
   'decisions#theListingIsTheAnswerToWhichAreWaiting'
@@ -285,6 +288,9 @@ issues_run_shell_case() {
     'decisions#everyOptionSaysWhatTheOwnerGetsAndWhatItRisks') case_decisions_everyOptionSaysWhatTheOwnerGetsAndWhatItRisks ;;
     'decisions#everyOptionCarriesAScore') case_decisions_everyOptionCarriesAScore ;;
     'decisions#theScoreTableReadsItsDeltas') case_decisions_theScoreTableReadsItsDeltas ;;
+    'decisions#theScoreBlockIsParsed') case_decisions_theScoreBlockIsParsed ;;
+    'decisions#aNumberOutsideItsBracketEscalates') case_decisions_aNumberOutsideItsBracketEscalates ;;
+    'decisions#aSheetWithoutTheBlockStillAnswers') case_decisions_aSheetWithoutTheBlockStillAnswers ;;
     'decisions#theSheetLeadsWithTheVerdict') case_decisions_theSheetLeadsWithTheVerdict ;;
     'decisions#theSheetIsTheFirstThingAfterTheReads') case_decisions_theSheetIsTheFirstThingAfterTheReads ;;
     'decisions#theListingIsTheAnswerToWhichAreWaiting') case_decisions_theListingIsTheAnswerToWhichAreWaiting ;;
@@ -1386,8 +1392,14 @@ case_decisions_everyOptionCarriesAScore() {
   for anchor in '| 10 |' '| 8–9 |' '| 6–7 |' '| 4–5 |' '| 2–3 |' '| 0–1 |'; do
     assert_contains "$body" "$anchor" "the rubric's anchor $anchor is missing, and a number with no anchor is a feeling"
   done
-  assert_contains "$shape" "| option | name | points | what set it |" \
-    "the skeleton dumps the scores in one table, each row naming what set its number"
+  assert_contains "$shape" "<!-- decision-scores -->" \
+    "the skeleton marks the score block, so a caller finds it rather than guessing at the last table"
+  assert_contains "$shape" "| option | points | outcome | anchor |" \
+    "and the block is one row per option, with the outcome it implies and the clause the number rests on"
+  assert_contains "$body" "**Outcome**" \
+    "the option block names the one word the score block brackets its number by, so the two are read off one vocabulary"
+  assert_contains "$shape" "- **Outcome** —" \
+    "and a reader filling the skeleton writes that word beside the residue it is read off"
   rec=$(grep -n '^\*\*Recommendation: <option>\*\*' <<< "$shape" | head -1 | cut -d: -f1)
   score=$(grep -n '^## The score' <<< "$shape" | head -1 | cut -d: -f1)
   [ -n "$rec" ] && [ -n "$score" ] || fail "the score block or the recommendation is missing from the skeleton: rec=$rec score=$score"
@@ -1408,6 +1420,75 @@ case_decisions_theScoreTableReadsItsDeltas() {
   assert_contains "$body" "A delta of 4 or more" "while a four-point gap says the option was carried, not offered"
   assert_contains "$body" "lets a rejected option outscore the recommended one" \
     "and the never-list refuses the sheet whose numbers contradict its recommendation"
+}
+
+# The score block is the sheet's last block and the only part of it a caller parses: the option, its number, the
+# outcome it implies and the clause the number rests on, one row each. The four outcomes are exactly the brackets
+# the rubric already reads off the sheet's own columns, so the block repeats no judgement of its own (#1166).
+case_decisions_theScoreBlockIsParsed() {
+  local sheet out status
+  sheet="$(scratch)/sheet.md"
+  cat > "$sheet" <<'SHEET'
+# #1166 Three options, one block
+
+## Options
+
+### A — the mechanical check
+- **Outcome** — recounts: the number is read where it used to be judged by eye.
+
+### C — do nothing
+- **Outcome** — no: the sheet keeps its number and no caller can read it.
+
+<!-- decision-scores -->
+| option | points | outcome | anchor |
+|---|---|---|---|
+| A | 7 | recounts | the bracket table, the score section |
+| C | 2 | no | the number is unreadable, and nothing would catch it |
+SHEET
+  out=$(run_tool decision-sheet-check.sh "$sheet" 2>&1); status=$?
+  assert_eq "0" "$status" "a sheet whose numbers agree with its own columns is valid: $out"
+  assert_contains "$out" "A points=7 outcome=recounts" "the block is read row by row, with the outcome it names"
+  assert_contains "$out" "C points=2 outcome=no" "and deciding nothing is one of the rows"
+  assert_contains "$out" "valid rows=2" "with the count a caller reads rather than re-parsing the table"
+}
+
+# The bracket check is the half of the score a machine can decide, and the red case of this change: a row whose
+# number leaves the bracket its own outcome implies is a sheet contradicting itself, and the reader escalates it
+# instead of answering the item (#1166).
+case_decisions_aNumberOutsideItsBracketEscalates() {
+  local sheet out status
+  sheet="$(scratch)/sheet.md"
+  cat > "$sheet" <<'SHEET'
+# #1166 A sheet that contradicts itself
+
+## Options
+
+### A — the mechanical check
+- **Outcome** — partial: the residue is still owed.
+
+<!-- decision-scores -->
+| option | points | outcome | anchor |
+|---|---|---|---|
+| A | 9 | partial | the bracket table, the score section |
+SHEET
+  out=$(run_tool decision-sheet-check.sh "$sheet" 2>&1); status=$?
+  assert_eq "3" "$status" "a number outside its own bracket makes the sheet invalid: $out"
+  assert_contains "$out" "escalates" "and the reader escalates rather than answering the item"
+  assert_contains "$out" "A" "naming the row that contradicts itself"
+  assert_contains "$out" "scores 9" "the number it carried"
+  assert_contains "$out" "4–5" "and the bracket its own columns imply"
+}
+
+# The loop keeps running (#1166): a sheet written before the block existed, or laid out by a reader that writes none,
+# is a sheet a person answers exactly as today — the check is silent on it rather than refusing the answer.
+case_decisions_aSheetWithoutTheBlockStillAnswers() {
+  local sheet out status
+  sheet="$(scratch)/sheet.md"
+  printf '# #1166 A sheet with no score block\n\n**Recommendation: A** — the prose stands on its own.\n' > "$sheet"
+  out=$(run_tool decision-sheet-check.sh "$sheet" 2>&1); status=$?
+  assert_eq "0" "$status" "a sheet without the block is not refused: $out"
+  assert_contains "$out" "answers as it stands" \
+    "and the check says the sheet is answered exactly as it is"
 }
 
 case_decisions_theSheetLeadsWithTheVerdict() {

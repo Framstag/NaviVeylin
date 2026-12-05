@@ -1,0 +1,2 @@
+  a record that meets no clause is refused as a policy answer: answer: unknown argument --derive: expected '3', got '2'
+FAIL answer#deriveRefusesWhenNoPredicateHolds

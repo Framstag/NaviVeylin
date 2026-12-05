@@ -1,0 +1,7 @@
+the deleted region (run.sh:980-1044 at 171952ea), comments and blank lines aside, against the arm added to child.sh (comments and blank lines aside), leading indentation normalised:
+
+40a41,42
+> }
+> worker_phase
+
+only the function header, its closing brace and the entry's one call differ.

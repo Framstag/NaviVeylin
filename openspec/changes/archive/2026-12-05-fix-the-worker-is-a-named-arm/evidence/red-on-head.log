@@ -1,0 +1,5 @@
+run#theWorkerArmIsTheChildsOwnBody|   the arm's body is a function of the file its row names: expected '1', got '0'
+--- run#theWorkerArmIsTheChildsOwnBody[0] (exit 1)
+  the arm's body is a function of the file its row names: expected '1', got '0'
+FAIL run#theWorkerArmIsTheChildsOwnBody
+loop-selftest: 1 of 1 cases failed

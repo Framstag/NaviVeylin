@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 504 records (labels: 1226.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/tmp/loop-mutations.dC8a2R
+RED    1226.1  run#theWorkerArmIsTheChildsOwnBody   (the name the item arm row is read against, so the row names a body the file no longer defines (issue #1226)) [13299 ms]
+       2026-12-05T14:21:50Z — case log line 10: #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+restore 1226.1 run#theWorkerArmIsTheChildsOwnBody green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 13.2 s, green 28.2 s, total 41.6 s

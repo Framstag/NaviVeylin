@@ -238,6 +238,20 @@ answer (#745) (`tools/issues/decisions.sh`, `LOOP_MAX_DECISIONS_DEFAULT`):
   prints the question its own marker binds (`ISSUES_ANSWER_BOUND_JQ`), because the fork that answer names is still open
   (issue #859; cases `decisions#aParkedItemIsListedAsParked`, `decisions#anAnsweredCreationIsNotAParkedItem` and
   `create#theAnswerShapeIsWrittenFromTheConstants`).
+- **Rule: a derived answer takes its outcome from a predicate class, not from the caller's verb.** A decision the
+  tree can decide is not a person's to name: `tools/issues/answer.sh --derive` takes the outcome from
+  `issues_derive_answer` in `tools/issues/lib.sh`, which answers the first of three clauses that holds over the item's
+  own record — the escalation it carries, then the decision a person typed beside it — in this order: `retire`, when
+  the change the record names is archived under `openspec/changes/archive/` with a green gate tally its evidence
+  carries; `continue`, when a path the record names is absent from the tree, by the classifier the stale-citation
+  repair already reads (`issues_citation_class`); `park`, when the `#N` the record names is an item the tracker still
+  holds open. The verdicts the class was reached by ride in the answer's own comment on `ISSUES_PREDICATE_MARKER`,
+  beside the answer's marker and the park's, so a reader who disagrees with the outcome reads which clause decided and
+  on which clause every other failed instead of re-running the derivation blind; a record that meets none is refused —
+  exit 3, no comment and no state written — with a refusal that names every clause and the reason it failed. `--derive`
+  is refused beside a verb and beside `--decision`, because the verb says a person judged the outcome and the derived
+  path exists because nobody did — one call names one answer (issue #1208; cases
+  `answer#deriveRefusesWhenNoPredicateHolds` and `answer#deriveRefusesBesideAVerb`).
 - **Rule: a block asks its own question.** A block carries the question the run actually holds: the reviewer's
   `LOOP-DECISION` when its report carries one, and the worker's otherwise — the worker is required to write one for a
   blocked verdict (`prompts/worker.md`), and a run that held it and asked the owner something else was the defect

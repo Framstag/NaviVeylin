@@ -14,9 +14,14 @@
 # it as `parked: <the first clause of the decision>` instead of the question — the question is settled, and what a
 # reader needs now is the condition.
 #
-# Exit: 0 answered, 2 usage, 3 policy or "this item awaits no decision".
+# `--derive` is the path where nobody names the outcome (issue #1208): the outcome comes from the predicate class
+# `issues_derive_answer` in `tools/issues/lib.sh`, which answers the first clause of the item's own record that holds,
+# and the answer records the verdicts it was reached by. A record that meets no clause is refused before any write;
+# a verb or a `--decision` beside the flag is refused, because the verb says a person judged the outcome.
 #
-# Usage: answer.sh <issue> --decision <text> [--continue|--device|--park|--retire]
+# Exit: 0 answered, 2 usage, 3 policy, "this item awaits no decision" or "this record derives no outcome".
+#
+# Usage: answer.sh <issue> (--decision <text>|--derive) [--continue|--device|--park|--retire]
 #                  [--evidence <text>] [--profile <path>] [--json]
 set -uo pipefail
 
@@ -30,24 +35,32 @@ outcome="continue"
 evidence=""
 profile_arg=""
 json=0
+derive=0
+verb=0
+predicates=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --decision) need_value "$@"; decision="${2:-}"; shift 2 ;;
-    --continue) outcome="continue"; shift ;;
-    --device) outcome="device"; shift ;;
-    --park) outcome="park"; shift ;;
-    --retire) outcome="retire"; shift ;;
+    --continue) outcome="continue"; verb=1; shift ;;
+    --device) outcome="device"; verb=1; shift ;;
+    --park) outcome="park"; verb=1; shift ;;
+    --retire) outcome="retire"; verb=1; shift ;;
+    --derive) derive=1; shift ;;
     --evidence) need_value "$@"; evidence="${2:-}"; shift 2 ;;
     --profile) need_value "$@"; profile_arg="${2:-}"; shift 2 ;;
     --json) json=1; shift ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,25p' "$0"; exit 0 ;;
     --*) issues_die "answer: unknown argument $1" ;;
     *) [ -z "$issue" ] || issues_die "answer: issue given twice"; issue="$1"; shift ;;
   esac
 done
 
-case "$issue" in ''|*[!0-9]*) issues_die "answer: usage: answer.sh <issue> --decision <text> [--continue|--device|--park|--retire]" ;; esac
-[ -n "$decision" ] || issues_die "answer: --decision is required — an answer nobody can read is not an answer"
+case "$issue" in ''|*[!0-9]*) issues_die "answer: usage: answer.sh <issue> (--decision <text>|--derive) [--continue|--device|--park|--retire]" ;; esac
+if [ "$derive" -eq 1 ]; then
+  [ "$verb" -eq 0 ] || issues_die "answer: --derive takes no verb — one call names one answer, and the outcome a predicate answered is not the one a person judged"
+  [ -z "$decision" ] || issues_die "answer: --derive takes no --decision — the text an answer records is the derived decision's, not a second claim beside it"
+fi
+[ "$derive" -eq 1 ] || [ -n "$decision" ] || issues_die "answer: --decision is required — an answer nobody can read is not an answer"
 case "$outcome" in
   retire) [ -n "$evidence" ] || issues_die "answer: --retire needs --evidence — a closure without its proof is refused by the tooling anyway" ;;
 esac
@@ -85,6 +98,23 @@ if ! printf '%s' "$labels" | jq -e --arg l "$decision_label" 'any(.[]; .name == 
   exit "$ISSUES_EXIT_POLICY"
 fi
 
+# 1a. the outcome the record settles is not a person's to name (issue #1208): the class answers the first clause that
+# holds over the item's own record — the escalation it carries, then the decision a person typed beside it — and every
+# clause it was reached by rides in the answer's comment. A record that meets none is refused here, before either
+# write, so an item whose record settles nothing gains no comment and no state.
+if [ "$derive" -eq 1 ]; then
+  record=$(printf '%s' "$current" | jq -r '[(.comments // [])[] | .body // ""] | join("\n")')
+  derived=$(issues_derive_answer "$record" "$issue") || derived=""
+  # The four fields are tab-separated and any of them may be empty, so the split is done on a non-blank IFS character:
+  # `read` with a tab IFS merges the empty fields a refusal carries into one.
+  sep=$'\x01'
+  IFS=$sep read -r outcome decision evidence predicates <<< "${derived//$'\t'/$sep}"
+  if [ "$outcome" = "-" ]; then
+    printf 'answer: #%s derives no outcome — %s\n' "$issue" "$predicates" >&2
+    exit "$ISSUES_EXIT_POLICY"
+  fi
+fi
+
 # 1. the answer, on the item, before anything changes state — with the question it answers. A bare
 # "Decision: 2" is only readable beside the option list it refers to, and a later escalation numbers its own
 # options from 1, so the same answer would silently mean a different option (issue #196: recorded at 04:52, the
@@ -107,6 +137,10 @@ answer_comment="${ISSUES_ANSWER_PREFIX}${decision}"
 # so the mark is the one line that tells the queue this answer came from `--park`. It rides in the same comment,
 # because a park is still one answer written through the same writer.
 [ "$outcome" = "park" ] && answer_comment="$answer_comment"$'\n'"${ISSUES_PARK_MARKER}"
+# A derived answer says which clause answered it and on which clause every other failed (issue #1208), on the marker
+# beside the answer's own and the park's: a reader who disagrees with the outcome reads the derivation instead of
+# re-running it blind, and both readers of an answer are already bound to that home.
+[ -n "$predicates" ] && answer_comment="$answer_comment"$'\n'"${ISSUES_PREDICATE_MARKER}${predicates} -->"
 
 bash "$here/update.sh" "$issue" --comment "$answer_comment" >/dev/null || exit $?
 
@@ -128,8 +162,8 @@ case "$outcome" in
 esac
 
 if [ "$json" -eq 1 ]; then
-  jq -n --argjson issue "$issue" --arg outcome "$outcome" --arg decision "$decision" \
-    '{answered: true, issue: $issue, outcome: $outcome, decision: $decision}'
+  jq -n --argjson issue "$issue" --arg outcome "$outcome" --arg decision "$decision" --arg predicates "$predicates" \
+    '{answered: true, issue: $issue, outcome: $outcome, decision: $decision, predicates: $predicates}'
 else
   printf 'answered #%s (%s): %s\n' "$issue" "$outcome" "$decision"
 fi

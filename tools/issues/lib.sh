@@ -1296,6 +1296,70 @@ issues_stale_citations_of() { # <text> → the tokens whose class is absent, one
   return 0
 }
 
+# --------------------------------------------------------------------------- a derived answer
+# One seam, three clauses (issue #1208). `answer.sh` takes its outcome from the caller's verb, so a decision the item's
+# own record already settles is asked of a person. The class below answers the first clause that holds over that record
+# — the escalation the item carries, then the decision a person typed beside it — and one predicate per clause is
+# registered here by the child that lands it.
+#
+# The clause text belongs to the seam and not to a predicate: a record that meets none is refused, and that refusal has
+# to name all three clauses with the reason each one failed, which is what a person reads to decide whether the record
+# is worth re-shaping. This child registers no predicate, so every derivation refuses and the seam is the whole of what
+# it proves.
+ISSUES_DERIVE_CLAUSES='retire:the change the record names is archived under openspec/changes/archive/ with a green gate tally
+continue:a path the record names is absent from the tree
+park:the #N the record names is an item the tracker still holds open'
+
+# The outcomes whose predicate is registered, in the order they are asked. Empty until a predicate is written: each
+# child appends its own outcome here beside an `issues_predicate_<outcome>` that answers
+# `holds<TAB>decision<TAB>evidence` or `failed<TAB><the clause it failed on>`.
+ISSUES_DERIVE_PREDICATES=''
+
+# The marker a derived answer records the verdicts it was reached by on (issue #1208). It rides in the answer's own
+# comment beside `ISSUES_ANSWER_MARKER` and `ISSUES_PARK_MARKER`, because an answer's shape has one home and both of its
+# readers are bound to that home.
+ISSUES_PREDICATE_MARKER='<!-- predicates: '
+
+issues_derive_registered() { # <outcome> → 0 when a predicate for that outcome is registered
+  local outcome="$1" registered
+  for registered in $ISSUES_DERIVE_PREDICATES; do
+    [ "$registered" = "$outcome" ] && return 0
+  done
+  return 1
+}
+
+issues_derive_answer() { # <record> <the item's own number> → outcome<TAB>decision<TAB>evidence<TAB>verdicts
+  local tab=$'\t'
+  local record="${1:-}" own="${2:-}" entry outcome clause verdicts="" answer="" status detail
+  while IFS= read -r entry; do
+    [ -n "$entry" ] || continue
+    outcome="${entry%%:*}"
+    clause="${entry#*:}"
+    if ! issues_derive_registered "$outcome"; then
+      verdicts="${verdicts}${verdicts:+; }${outcome}=failed: ${clause} — no predicate is registered for it yet"
+      continue
+    fi
+    answer=$("issues_predicate_${outcome}" "$record" "$own" 2>/dev/null) || answer=""
+    status="${answer%%$tab*}"
+    if [ "$status" = "holds" ]; then
+      detail="${answer#*$tab}"
+      local decision="${detail%%$tab*}" evidence=""
+      detail="${detail#*$tab}"
+      evidence="${detail%%$tab*}"
+      verdicts="${verdicts}${verdicts:+; }${outcome}=holds"
+      printf '%s\t%s\t%s\t%s\n' "$outcome" "$decision" "$evidence" "$verdicts"
+      return 0
+    fi
+    detail=""
+    case "$answer" in *"$tab"*) detail="${answer#*$tab}" ;; esac
+    [ "$status" = "failed" ] || detail=""
+    [ -n "$detail" ] || detail="$clause"
+    verdicts="${verdicts}${verdicts:+; }${outcome}=failed: ${detail}"
+  done <<< "$ISSUES_DERIVE_CLAUSES"
+  printf '%s\t\t\t%s\n' '-' "$verdicts"
+  return 0
+}
+
 # --------------------------------------------------------------------------- discovery, for the self-test
 
 issues_discover() {

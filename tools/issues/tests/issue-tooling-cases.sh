@@ -137,6 +137,8 @@ ISSUES_SHELL_CASES=(
   'answer#theAnswerQuotesTheQuestionNotTheVerdictWord'
   'answer#deviceMovesToTheDeviceLane'
   'answer#retireClosesAsRetired'
+  'answer#deriveRefusesWhenNoPredicateHolds'
+  'answer#deriveRefusesBesideAVerb'
   'basis#stableAcrossWhitespaceOnlyBodyEdit'
   'basis#changesWhenAClassLabelChanges'
   'basis#changesWhenTheCitedCodeGoesAway'
@@ -323,6 +325,8 @@ issues_run_shell_case() {
     'answer#theAnswerQuotesTheQuestionNotTheVerdictWord') case_answer_theAnswerQuotesTheQuestionNotTheVerdictWord ;;
     'answer#deviceMovesToTheDeviceLane') case_answer_deviceMovesToTheDeviceLane ;;
     'answer#retireClosesAsRetired') case_answer_retireClosesAsRetired ;;
+    'answer#deriveRefusesWhenNoPredicateHolds') case_answer_deriveRefusesWhenNoPredicateHolds ;;
+    'answer#deriveRefusesBesideAVerb') case_answer_deriveRefusesBesideAVerb ;;
     'basis#stableAcrossWhitespaceOnlyBodyEdit') case_basis_stableAcrossWhitespaceOnlyBodyEdit ;;
     'basis#changesWhenAClassLabelChanges') case_basis_changesWhenAClassLabelChanges ;;
     'basis#changesWhenTheCitedCodeGoesAway') case_basis_changesWhenTheCitedCodeGoesAway ;;
@@ -1864,6 +1868,40 @@ case_answer_retireClosesAsRetired() {
   grep -q -- '--reason not\\ planned' "$log" || fail "the CLI spelling of not planned must be used (#195)"
   assert_contains "$(cat "$log")" '--add-label status/retired' "and carries the retired state"
   assert_contains "$(cat "$log")" '--remove-label agent/needs-decision' "no longer counted against the cap"
+}
+
+# One item whose record settles nothing the tree can check (issue #1208): the decision label is on it, its escalation
+# names no change, no absent path and no open item — and the predicate class registers no predicate yet, so no clause
+# can hold. The verb has to refuse with every clause named, and the item has to be left exactly as it was.
+case_answer_deriveRefusesWhenNoPredicateHolds() {
+  export GH_STUB_DIR="$(scenario derive)"
+  local dir log out status
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+  out=$(run_tool answer.sh 76 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "a record that meets no clause is refused as a policy answer: $out"
+  assert_contains "$out" 'retire' "the refusal names the retire clause"
+  assert_contains "$out" 'continue' "and the continue clause"
+  assert_contains "$out" 'park' "and the park clause"
+  assert_eq "0" "$(grep -c 'issue comment' "$log" || true)" "a refusal writes no comment: $(cat "$log")"
+  assert_eq "0" "$(grep -c 'issue edit' "$log" || true)" "and changes no state: $(cat "$log")"
+  assert_eq "0" "$(grep -c 'issue close' "$log" || true)" "and closes nothing: $(cat "$log")"
+}
+
+# One call names one answer: the verb says a person judged the outcome and `--decision` is the text a person typed, so
+# neither may ride beside a derivation (issue #1208). Both refusals are usage errors, and neither writes anything.
+case_answer_deriveRefusesBesideAVerb() {
+  export GH_STUB_DIR="$(scenario derive)"
+  local dir log out status call
+  dir=$(scratch); log="$dir/calls.log"
+  export GH_STUB_RECORD="$log"
+  for call in '--derive --park' '--derive --decision merge the two rows now'; do
+    : > "$log"
+    # shellcheck disable=SC2086 # the call is a pair of flags this case passes as one
+    out=$(run_tool answer.sh 76 $call 2>&1); status=$?
+    assert_eq "2" "$status" "answer.sh 76 $call is a usage error: $out"
+    assert_eq "0" "$(wc -l < "$log")" "and writes nothing: $(cat "$log")"
+  done
 }
 
 case_list_filtersByEachCriterion() {

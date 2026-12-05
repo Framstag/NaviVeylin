@@ -1,0 +1,38 @@
+[
+  {
+    "number": 76,
+    "state": "OPEN",
+    "title": "§76 An item whose record settles nothing the tree can check",
+    "updatedAt": "2026-12-06T08:00:00Z",
+    "body": "<!-- nvid: 76 -->\n\n- **Observed** ✗: two rows disagree.\n- **Anchor** ℹ: `tools/tooling.json` carries the vocabulary.",
+    "author": {
+      "login": "Framstag"
+    },
+    "labels": [
+      {
+        "name": "class/bug"
+      },
+      {
+        "name": "category/car"
+      },
+      {
+        "name": "status/on-hold"
+      },
+      {
+        "name": "source/todo-import"
+      },
+      {
+        "name": "agent/eligible"
+      },
+      {
+        "name": "agent/needs-decision"
+      }
+    ],
+    "comments": [
+      {
+        "body": "skipped: needs-decision — the two rows disagree and neither the tree nor the tracker settles which one wins.\n\n**The decision:** merge the two rows now, or wait until the vocabulary settles?\n\n1. merge them now — one row goes, and the loser's wording is lost with it\n2. wait for the vocabulary — both rows stay, and the disagreement is read again next time\n\nRecommendation: 1 — the older wording is the redundant half.",
+        "createdAt": "2026-12-06T08:00:00Z"
+      }
+    ]
+  }
+]

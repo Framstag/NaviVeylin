@@ -1,0 +1,24 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=6977e368af899b9fc1a5e236e882cea437a0aaef paths=3 insertions=144 deletions=10
+LOOP-MEASURE-PATH guidelines/Backlog.md
+LOOP-MEASURE-PATH .pi/skills/reshape-issue/SKILL.md
+LOOP-MEASURE-PATH tools/issues/tests/issue-tooling-cases.sh
+LOOP-MEASURE-CHECK tools/issues/tests/issue-tooling-selftest.sh
+LOOP-MEASURE-CHECK tools/issues/check-metadata.sh
+LOOP-MEASURE-CHECK tools/issues/tests/metadata-mutations.sh --list
+LOOP-MEASURE-CHECK tools/check-doc-values.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-values-selftest.sh
+LOOP-MEASURE-CHECK tools/check-doc-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-todo-references.sh
+LOOP-MEASURE-CHECK tools/check-portability.sh
+LOOP-MEASURE-CHECK tools/tests/check-portability-selftest.sh
+LOOP-MEASURE-CHECK tools/tests/mutate-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/portability-mutations.json --list
+LOOP-MEASURE-SUITE cases=629 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE fix-the-shaping-reader-prices-its-shapes scenarios=6 cases=6 unnamed=0
+LOOP-MEASURE-TALLY openspec/changes/fix-the-shaping-reader-prices-its-shapes/evidence/red-on-base-commit.xml tests=3 failures=3
+LOOP-MEASURE-SURFACE surface: 3 cases added, 0 rewritten, 3 surfaces realigned (skill, guideline, spec) — the command above
+LOOP-MEASURE-END

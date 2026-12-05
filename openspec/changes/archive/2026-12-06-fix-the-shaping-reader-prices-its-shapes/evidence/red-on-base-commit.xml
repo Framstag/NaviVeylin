@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/issues/tests/issue-tooling-selftest.sh --case shaping#theConsumerEnumeratesItsShapes / --case shaping#everyShapeCarriesAScore / --case shaping#theDuplicateRowIsTheTrackersAnswer" tests="3" failures="3" errors="0">
+  <system-out>FAIL shaping#theConsumerEnumeratesItsShapes — the proposal marks its option table, so the enumeration is counted rather than trusted to the prose: '&lt;!-- shape-options --&gt;' not found in: .pi/skills/reshape-issue/SKILL.md
+FAIL shaping#everyShapeCarriesAScore — every shape carries a score, not only a verdict line: '**The score**' not found in: .pi/skills/reshape-issue/SKILL.md
+FAIL shaping#theDuplicateRowIsTheTrackersAnswer — the duplicate column is read from the tracker's own report, in the call that writes nothing: 'tools/issues/duplicates.sh --dry-run --json' not found in: .pi/skills/reshape-issue/SKILL.md</system-out>
+</testsuite>

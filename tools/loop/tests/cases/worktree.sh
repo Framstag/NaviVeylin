@@ -43,6 +43,37 @@ loop_shell_cases() {
   printf '%s\n' 'worktree#theGatesTallyTravelsWithTheChangeItMeasured'
   printf '%s\n' 'worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable'
   printf '%s\n' 'worktree#setsAsideAReworkCutBranchAndStartsFresh'
+  printf '%s\n' 'worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody'
+}
+
+case_worktree_theWorktreeAndTheItemStartAreTheArmsOwnBody() {
+  # files: tools/loop/layout.tsv tools/loop/phases.tsv tools/loop/run.sh tools/loop/worktree-arm.sh
+  # The `worktree` row names the file whose body performs the phase (issue #1185). The run's own tree and each
+  # item's start — the dirty-tree refusals, the kept patch, the branch the item owns and the pin the attempt is
+  # placed at — left the entry for `worktree-arm.sh`, and the entry keeps the `progress` sites that report them.
+  local arm owner run
+  arm="$LOOP_ENGINE/worktree-arm.sh"
+  run="$LOOP_ENGINE/run.sh"
+  [ -f "$arm" ] || fail "the worktree arm is not beside the entry"
+  assert_eq "2" "$(grep -c -E '^(worktree_phase|item_start_phase)\(\)' "$arm")" \
+    "the arm holds the two bodies the row names"
+  assert_eq "1" "$(grep -c -x 'source "\$here/worktree-arm.sh"' "$run")" "the entry sources the arm"
+  assert_eq "1" "$(grep -c -x 'worktree_phase' "$run")" "the entry enters the run's tree through the arm"
+  assert_eq "1" "$(grep -c -x '  item_start_phase "\$issue"' "$run")" \
+    "the entry enters each item's start through the arm"
+  owner=$(awk -F'\t' '$1 == "worktree" { print $2 }' "$LOOP_ENGINE/phases.tsv")
+  assert_eq "worktree-arm.sh" "$owner" "the phase's row names the file that performs it"
+  # The edges the body took are values now: bash does not carry `continue` or `break` through a function call, so the
+  # arm takes neither and the entry's site maps the status back onto the loop. 100.1 mutates one of these returns.
+  assert_eq "0" "$(grep -c -E '^[[:space:]]*continue[[:space:]]*$' "$arm")" \
+    "the arm takes no loop edge of its own"
+  assert_eq "3" "$(grep -c -E '^[[:space:]]*return 1[[:space:]]*$' "$arm")" \
+    "the three next-candidate arms hand back 1"
+  assert_eq "4" "$(grep -c -E '^[[:space:]]*return 2[[:space:]]*$' "$arm")" \
+    "the four stops hand back 2"
+  assert_eq "1" "$(grep -c -x '    1) continue ;;' "$run")" "the site maps 1 back onto continue"
+  assert_eq "1" "$(grep -c -x '    2) break ;;' "$run")" "the site maps 2 back onto break"
+  return 0
 }
 
 case_worktree_seedsAllFourInputs() {

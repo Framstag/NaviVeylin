@@ -7707,6 +7707,12 @@ needs. A phase whose body runs in the entry SHALL be a row whose owner misdirect
 itself SHALL leave its row with no site — the entry's `progress` lines are the sites the table is read against, so both
 shapes are refused rather than merely undescribed.
 
+A phase whose body leaves the entry's loop SHALL hand back a value instead of taking the edge: `bash` does not carry
+`continue` or `break` through a function call, so the owner's function SHALL return `1` for "the next candidate is the
+queue's" and `2` for "the run stops", and the entry's site SHALL map that value onto the edge the body stood for. An arm
+that keeps the loop's own edge inside its function, or a site that ignores the status it is handed back, SHALL be
+refused rather than left to a run whose stop becomes a silent carry-on.
+
 #### Scenario: A phase line with no row is refused
 
 - **WHEN** the entry prints eleven phase lines and the table carries ten rows
@@ -7737,3 +7743,13 @@ shapes are refused rather than merely undescribed.
   agent process exist, the run records its own end once, the queue it wrote holds no item, and the state keeps the base
   the arm re-read
 - **Case**: `prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible`
+
+#### Scenario: The run enters at the worktree arm, and the edges it took are values
+
+- **WHEN** the entry has reported its pre-screen sites and enters the run's tree, and then each item's start, through
+  `tools/loop/worktree-arm.sh`
+- **THEN** the arm holds `worktree_phase` and `item_start_phase`, the entry sources the arm and enters it at both
+  sites, and `phases.tsv`'s `worktree` row names that file
+- **AND** the arm takes no `continue` of its own: it hands back `1` from its three next-candidate arms and `2` from its
+  four stops, and the entry's site maps `1` back onto `continue` and `2` back onto `break`
+- **Case**: `worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody`

@@ -39,6 +39,7 @@ class MapCanvasViewModelDarkModeTest {
     private lateinit var context: Context
     private lateinit var client: FakeOSMScoutClient
     private lateinit var settingsStorage: SettingsStorage
+    private lateinit var settingsController: SettingsController
     private lateinit var controller: DarkModeController
     private lateinit var viewModel: MapCanvasViewModel
 
@@ -60,9 +61,10 @@ class MapCanvasViewModelDarkModeTest {
             it.ioDispatcher = mainDispatcherRule.dispatcher
         }
         controller = DarkModeController(settingsStorage)
+        settingsController = SettingsController(settingsStorage)
         viewModel = MapCanvasViewModel(
             viewportStorage = ViewportStorage(context),
-            settingsController = SettingsController(settingsStorage),
+            settingsController = settingsController,
             assetCopier = AssetCopier(context),
             client = client,
             favoriteRepository = FavoriteRepository(client),
@@ -199,4 +201,32 @@ class MapCanvasViewModelDarkModeTest {
             client.styleSheetLoads.size
         )
     }
+
+    @Test
+    fun aSurfaceWriteOfTheDarkModePreferenceReachesTheRunningMap() =
+        runTest(mainDispatcherRule.dispatcher) {
+            settingsController.update { it.copy(darkMode = DarkModePreference.ON) }
+            mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals(DarkModePreference.ON, controller.preference.value)
+            assertEquals(
+                DarkModePreference.ON,
+                viewModel.uiState.value.darkModePreference
+            )
+        }
+
+    @Test
+    fun aSurfaceWriteOfTheAmbientLightSensitivityReachesTheRunningMap() =
+        runTest(mainDispatcherRule.dispatcher) {
+            settingsController.update {
+                it.copy(ambientLightSensitivity = AmbientLightSensitivity.HIGH)
+            }
+            mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
+
+            assertEquals(AmbientLightSensitivity.HIGH, controller.sensorSensitivity.value)
+            assertEquals(
+                AmbientLightSensitivity.HIGH,
+                viewModel.uiState.value.ambientLightSensitivity
+            )
+        }
 }

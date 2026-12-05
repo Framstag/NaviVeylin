@@ -553,10 +553,11 @@ internal fun MapCanvasViewModel.wirePersistedSettings() {
 }
 
 /**
- * Follows the one writer's document for the two fields this map never writes itself: the stylesheet and
- * the symbol preference. The settings surface writes through [SettingsController] rather than through
- * this view model, and without this a new style or symbol preference would show only after a restart
- * (spec: `settings-surface` — "A change applies immediately and persists"; design D2).
+ * Follows the one writer's document for the four fields this map never writes itself: the stylesheet,
+ * the symbol preference, the dark-mode preference and the ambient-light sensitivity. The settings
+ * surface writes through [SettingsController] rather than through this view model, and without this a
+ * new style, symbol preference, dark-mode preference or ambient-light sensitivity would show only
+ * after a restart (spec: `settings-surface` — "A change applies immediately and persists"; design D2).
  *
  * It subscribes before the start-up read and applies nothing until that read is [settingsReadDone], so
  * the `StateFlow` replay is never mistaken for a change and a document another screen published does
@@ -579,7 +580,7 @@ internal fun MapCanvasViewModel.followSurfaceWrites() {
     }
 }
 
-/** The two fields no editor of this view model writes, applied from the document a writer published. */
+/** The four fields no editor of this view model writes, applied from the document a writer published. */
 private suspend fun MapCanvasViewModel.applyDocumentStyleFields(settings: AppSettings) {
     if (settings.styleSheet != _uiState.value.styleSheet) {
         _uiState.value = _uiState.value.copy(styleSheet = settings.styleSheet)
@@ -594,6 +595,15 @@ private suspend fun MapCanvasViewModel.applyDocumentStyleFields(settings: AppSet
             _uiState.value.copy(preferSymbolPoiIcons = settings.preferSymbolPoiIcons)
         applyPreferSymbolIcons(settings.preferSymbolPoiIcons,
                                invalidate = mapRenderer != null)
+    }
+    if (settings.darkMode != darkModeController.preference.value) {
+        darkModeController.restorePreference(settings.darkMode)
+        _uiState.value = _uiState.value.copy(darkModePreference = settings.darkMode)
+    }
+    if (settings.ambientLightSensitivity != darkModeController.sensorSensitivity.value) {
+        darkModeController.restoreSensorSensitivity(settings.ambientLightSensitivity)
+        _uiState.value =
+            _uiState.value.copy(ambientLightSensitivity = settings.ambientLightSensitivity)
     }
 }
 

@@ -316,4 +316,11 @@ overlay — are `UIPhoneMap.md` §7 and §8.
   overflow menu carries the Settings entry, so the no-map screen has the settings path it lacked
   (spec `settings-surface` — "The start screen menu opens the surface"; case
   `SettingsSurfaceTest#theStartScreenMenuOpensTheRoot`).
+- **Rule: a surface write reaches the running map as it is made.** Nothing on the surface waits for a
+  save action or a restart: the map screen follows the one writer's document, so a changed style, POI
+  symbol preference, dark-mode preference or ambient-light sensitivity is handed to the object that
+  owns it as the write lands, and a value the map already shows is not applied a second time (spec
+  `settings-surface` — "A change applies immediately and persists"; cases
+  `MapCanvasViewModelDarkModeTest#aSurfaceWriteOfTheDarkModePreferenceReachesTheRunningMap`,
+  `#aSurfaceWriteOfTheAmbientLightSensitivityReachesTheRunningMap`).
 

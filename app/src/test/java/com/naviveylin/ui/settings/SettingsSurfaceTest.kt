@@ -68,25 +68,24 @@ import com.naviveylin.data.ViewportStorage
 import com.naviveylin.data.routingProfileFor
 import com.naviveylin.location.LocationService
 import com.naviveylin.navigation.NavigationViewModel
-import com.naviveylin.feature.share.SharedLocationHandler
 import com.naviveylin.test.ComposeSandboxRule
 import com.naviveylin.test.MainDispatcherRule
 import com.naviveylin.test.engineUnderTest
 import com.naviveylin.ui.MainScreen
-import com.naviveylin.ui.map.CompassButton
-import com.naviveylin.ui.map.GpsFixQuality
-import com.naviveylin.ui.map.LocationOptionsOverlay
-import com.naviveylin.ui.map.MapCanvasViewModel
-import com.naviveylin.ui.map.MapMenu
-import com.naviveylin.ui.map.MapMode
-import com.naviveylin.ui.map.QuickSheetState
-import com.naviveylin.ui.map.applySurfaceWrite
-import com.naviveylin.ui.map.enterFreeDrive
-import com.naviveylin.ui.map.onSetFreeFormOrientation
-import com.naviveylin.ui.map.onToggleAutoZoom
-import com.naviveylin.ui.map.openRoutePanelWithStart
-import com.naviveylin.ui.map.setNavigationViewModel
-import com.naviveylin.ui.map.setRoutePanelViewModel
+import com.naviveylin.platform.map.CompassButton
+import com.naviveylin.platform.map.GpsFixQuality
+import com.naviveylin.platform.map.LocationOptionsOverlay
+import com.naviveylin.platform.map.MapCanvasViewModel
+import com.naviveylin.platform.map.MapMenu
+import com.naviveylin.platform.map.MapMode
+import com.naviveylin.platform.map.QuickSheetState
+import com.naviveylin.platform.map.applySurfaceWrite
+import com.naviveylin.platform.map.enterFreeDrive
+import com.naviveylin.platform.map.onSetFreeFormOrientation
+import com.naviveylin.platform.map.onToggleAutoZoom
+import com.naviveylin.platform.map.openRoutePanelWithStart
+import com.naviveylin.platform.map.setNavigationViewModel
+import com.naviveylin.platform.map.setRoutePanelViewModel
 import com.naviveylin.ui.route.RouteOverlayAnchor
 import com.naviveylin.ui.route.RoutePanelViewModel
 import com.naviveylin.ui.route.RouteSessionState
@@ -1471,7 +1470,7 @@ class SettingsSurfaceTest {
                 .also { it.defaultDispatcher = mainDispatcherRule.dispatcher },
             locationService = locationService,
             darkModeController = DarkModeController(SettingsStorage(context)),
-            sharedLocationHandler = SharedLocationHandler(),
+            sharedLocationHandler = com.naviveylin.feature.share.SharedLocationHandler(),
             basemapReloadNotifier = BasemapReloadNotifier(),
             context = context
         )

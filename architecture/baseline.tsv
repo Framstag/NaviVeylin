@@ -87,13 +87,12 @@ app/src/main/java/com/naviveylin/ui/route/RouteSummary.kt	feature imports nothin
 # and one entry per row exempts the whole package — 5 rows against the 149 file entries a per-file mirror rule
 # needed for #870's set. Each entry is stale the moment its row satisfies the rule
 # (`StructureBaselineTest#staleRowExemptionFails`), so the pilot's entry deleted itself in 8.2.
-# Measured 2026-12-05 after the attribution migration (item #1056): the awk below still answers 9,
-# because four platform rows now carry a feature — platform.about, platform.addressbook,
-# platform.attribution and platform.favourites — and all satisfy the mirror rule, since each imports its
-# feature twin, so 5 entries remain where 9 stood.
-# awk -F'\t' '!/^#/ && $3=="platform" && $4!="-"' architecture/structure.tsv | wc -l (9) — ui.map,
+# Measured 2026-12-05 after the map migration (item #1057): the awk below still answers 9,
+# because five platform rows now carry a feature — platform.about, platform.addressbook,
+# platform.attribution, platform.favourites and platform.map — and all satisfy the mirror rule, since each imports its
+# feature twin, so 4 entries remain where 9 stood.
+# awk -F'\t' '!/^#/ && $3=="platform" && $4!="-"' architecture/structure.tsv | wc -l (9) —
 # ui.mapmanager, ui.navigation, ui.settings and ui.settings.specs.
-row app	com.naviveylin.ui.map	mirror	package-structure-feature-migration
 row app	com.naviveylin.ui.mapmanager	mirror	package-structure-feature-migration
 row app	com.naviveylin.ui.navigation	mirror	package-structure-feature-migration
 row app	com.naviveylin.ui.settings	mirror	package-structure-feature-migration

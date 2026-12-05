@@ -17,9 +17,9 @@ import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.feature.share.SharedLocationHandler
 import com.naviveylin.test.MainDispatcherRule
-import com.naviveylin.ui.map.MapCanvasViewModel
-import com.naviveylin.ui.map.cancelScopeForTest
-import com.naviveylin.ui.map.mergeSearchResults
+import com.naviveylin.platform.map.MapCanvasViewModel
+import com.naviveylin.platform.map.cancelScopeForTest
+import com.naviveylin.platform.map.mergeSearchResults
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After

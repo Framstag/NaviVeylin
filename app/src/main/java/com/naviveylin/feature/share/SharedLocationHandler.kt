@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Carries a shared location from [com.naviveylin.MainActivity] (which receives the intent) to
- * the map screen ([com.naviveylin.ui.map.MapCanvasViewModel], which processes it).
+ * the map screen ([com.naviveylin.platform.map.MapCanvasViewModel], which processes it).
  *
  * Singleton so the outcome survives activity recreation and queues until the map screen is
  * composed (e.g. no maps installed → the map-manager entry screen shows first). Consume-once:

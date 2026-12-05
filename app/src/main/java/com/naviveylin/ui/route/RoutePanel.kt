@@ -86,9 +86,9 @@ import com.naviveylin.core.ResultMarkings
 import com.naviveylin.core.search.needsResolvedAddress
 import com.naviveylin.core.search.rowDetail
 import com.naviveylin.core.search.rowTitle
-import com.naviveylin.ui.map.RowAddressCache
-import com.naviveylin.ui.map.rememberRowTypeIcon
-import com.naviveylin.ui.map.resolveRowAddress
+import com.naviveylin.platform.map.RowAddressCache
+import com.naviveylin.platform.map.rememberRowTypeIcon
+import com.naviveylin.platform.map.resolveRowAddress
 import com.naviveylin.core.distanceUsesKilometers
 import com.naviveylin.core.hasMapManagerAction
 import com.naviveylin.core.navigationFailureText

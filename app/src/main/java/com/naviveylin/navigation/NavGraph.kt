@@ -16,7 +16,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.naviveylin.data.StartMapResolver
 import com.naviveylin.ui.MainScreen
-import com.naviveylin.ui.map.MapCanvasScreen
+import com.naviveylin.platform.map.MapCanvasScreen
 import com.naviveylin.ui.mapmanager.MapManagerScreen
 import java.util.Base64
 

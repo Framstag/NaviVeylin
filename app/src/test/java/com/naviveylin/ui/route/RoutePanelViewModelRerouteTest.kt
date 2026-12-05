@@ -42,7 +42,7 @@ import java.io.File
  *
  * The snackbar *display* path (spec scenario "Calc failure shows snackbar while
  * navigating") is intentionally NOT covered by a Compose test here: it requires
- * the full [com.naviveylin.ui.map.MapCanvasScreen] composition (three Hilt
+ * the full [com.naviveylin.platform.map.MapCanvasScreen] composition (three Hilt
  * view models, map renderer init, navigation controller). The pieces are covered
  * at unit level (routeErrorEvent emission, this file) and the filter-by-
  * `isNavigating` collector is verified on-device (see tasks.md §5, logcat

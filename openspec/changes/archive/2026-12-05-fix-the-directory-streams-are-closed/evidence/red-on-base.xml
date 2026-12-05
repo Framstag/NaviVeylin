@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.framstag.libosmscout.client.BasemapManagerInstalledTest" tests="7" skipped="0" failures="1" errors="0" timestamp="2026-12-05T03:48:00.842Z" hostname="dingens" time="0.132">
+  <properties/>
+  <testcase name="deletingTheBasemapRemovesTheWholeDirectory()" classname="com.framstag.libosmscout.client.BasemapManagerInstalledTest" time="0.032"/>
+  <testcase name="theHumanSizeNamesItsUnit()" classname="com.framstag.libosmscout.client.BasemapManagerInstalledTest" time="0.015"/>
+  <testcase name="theInstalledBasemapQueriesCloseTheStreamsTheyOpen()" classname="com.framstag.libosmscout.client.BasemapManagerInstalledTest" time="0.047">
+    <failure message="org.opentest4j.AssertionFailedError: 100 rounds of the three queries leave 200 descriptor(s) open: a directory stream one of them opens is closed when the query returns, not when a collection happens to reclaim it ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: 100 rounds of the three queries leave 200 descriptor(s) open: a directory stream one of them opens is closed when the query returns, not when a collection happens to reclaim it ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.framstag.libosmscout.client.BasemapManagerInstalledTest.theInstalledBasemapQueriesCloseTheStreamsTheyOpen(BasemapManagerInstalledTest.java:154)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <testcase name="noInstalledBasemapMeansNoInfoAndNoSize()" classname="com.framstag.libosmscout.client.BasemapManagerInstalledTest" time="0.001"/>
+  <testcase name="anUpdateIsOnlyLookedForWhenABasemapIsInstalled()" classname="com.framstag.libosmscout.client.BasemapManagerInstalledTest" time="0.001"/>
+  <testcase name="anInstalledBasemapIsADirectoryHoldingMapData()" classname="com.framstag.libosmscout.client.BasemapManagerInstalledTest" time="0.001"/>
+  <testcase name="theInstalledInfoCountsFilesAndSumsTheirSizes()" classname="com.framstag.libosmscout.client.BasemapManagerInstalledTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

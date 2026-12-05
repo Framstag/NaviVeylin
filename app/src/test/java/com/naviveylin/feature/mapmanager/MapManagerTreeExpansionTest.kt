@@ -1,4 +1,4 @@
-package com.naviveylin.ui.mapmanager
+package com.naviveylin.feature.mapmanager
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

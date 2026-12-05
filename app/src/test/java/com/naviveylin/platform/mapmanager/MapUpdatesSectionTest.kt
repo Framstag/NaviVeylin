@@ -1,4 +1,6 @@
-package com.naviveylin.ui.mapmanager
+package com.naviveylin.platform.mapmanager
+
+import com.naviveylin.feature.mapmanager.UpdateTransferState
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule

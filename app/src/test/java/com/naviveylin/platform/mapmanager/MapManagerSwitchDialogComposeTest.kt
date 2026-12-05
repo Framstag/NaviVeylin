@@ -1,4 +1,5 @@
-package com.naviveylin.ui.mapmanager
+package com.naviveylin.platform.mapmanager
+
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getBoundsInRoot

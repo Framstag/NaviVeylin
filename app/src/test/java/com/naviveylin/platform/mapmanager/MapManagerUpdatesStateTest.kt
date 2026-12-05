@@ -1,4 +1,5 @@
-package com.naviveylin.ui.mapmanager
+package com.naviveylin.platform.mapmanager
+
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider

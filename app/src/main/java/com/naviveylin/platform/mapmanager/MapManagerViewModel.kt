@@ -1,4 +1,8 @@
-package com.naviveylin.ui.mapmanager
+package com.naviveylin.platform.mapmanager
+
+import com.naviveylin.feature.mapmanager.DownloadState
+import com.naviveylin.feature.mapmanager.MapEntryState
+import com.naviveylin.feature.mapmanager.UpdateTransferState
 
 import android.app.Application
 import android.util.Log
@@ -59,22 +63,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
 import javax.inject.Inject
-
-/** State of a single map entry in the unified tree. */
-data class MapEntryState(
-    val entry: AvailableMapEntry,
-    val downloadState: DownloadState = DownloadState.Available,
-    val progress: Int = 0,       // 0-100
-    val statusText: String = "",
-    val downloadHandle: String? = null
-)
-
-enum class DownloadState {
-    Available,
-    Downloading,
-    Installed,
-    Error
-}
 
 /** What the repository URL test action found. */
 sealed interface SourceTestOutcome {
@@ -189,21 +177,6 @@ data class MapManagerUiState(
             }
             return candidate.takeIf { it.isNotBlank() && RepositoryUrlPlanner.isUnencrypted(it) }
         }
-}
-
-/**
- * The state of one update transfer this screen runs.
- *
- * The progress itself is shown in the active-downloads section, not in the updates row: one transfer is
- * presented once (spec `map-updates` — "The queue is visible as a download").
- */
-sealed interface UpdateTransferState {
-
-    /** The transfer runs; [progress] is the percentage done. */
-    data class Transferring(val progress: Int) : UpdateTransferState
-
-    /** The transfer did not complete; [message] says so in the user's words and stays until dismissed. */
-    data class Failed(val message: String) : UpdateTransferState
 }
 
 @HiltViewModel

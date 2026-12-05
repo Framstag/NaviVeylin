@@ -17,7 +17,7 @@ import androidx.navigation.navArgument
 import com.naviveylin.data.StartMapResolver
 import com.naviveylin.ui.MainScreen
 import com.naviveylin.platform.map.MapCanvasScreen
-import com.naviveylin.ui.mapmanager.MapManagerScreen
+import com.naviveylin.ui.MapManagerScreen
 import java.util.Base64
 
 object Routes {

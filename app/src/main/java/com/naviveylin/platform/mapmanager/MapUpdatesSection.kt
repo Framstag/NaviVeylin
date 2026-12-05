@@ -1,4 +1,6 @@
-package com.naviveylin.ui.mapmanager
+package com.naviveylin.platform.mapmanager
+
+import com.naviveylin.feature.mapmanager.UpdateTransferState
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

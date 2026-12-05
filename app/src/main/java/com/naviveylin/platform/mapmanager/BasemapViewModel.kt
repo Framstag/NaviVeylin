@@ -1,4 +1,6 @@
-package com.naviveylin.ui.mapmanager
+package com.naviveylin.platform.mapmanager
+
+import com.naviveylin.feature.mapmanager.BasemapAvailability
 
 import android.app.Application
 import android.util.Log
@@ -34,13 +36,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
-
-/** Availability of the world basemap on the active source. */
-enum class BasemapAvailability {
-    Unknown,
-    Available,
-    Unavailable
-}
 
 /** State for the basemap section in the map manager screen. */
 data class BasemapUiState(

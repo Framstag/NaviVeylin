@@ -1,4 +1,5 @@
-package com.naviveylin.ui.mapmanager
+package com.naviveylin.platform.mapmanager
+
 
 import android.content.Context
 import androidx.compose.material3.Text

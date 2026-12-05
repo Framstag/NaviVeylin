@@ -1,0 +1,18 @@
+== LOOP_ENGINE=/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1183/scratch/base-engine/tools/loop bash tools/loop/tests/loop-selftest.sh --case driver#everyEngineScriptIsInTheTable
+driver#everyEngineScriptIsInTheTable|   every phase the entry prints has a row, and every row names an engine script as its owner: expected '', got 'phases.tsv: the engine has no phase table (/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1183/scratch/base-engine/tools/loop/phases.tsv)'
+--- driver#everyEngineScriptIsInTheTable[0] (exit 1)
+  every phase the entry prints has a row, and every row names an engine script as its owner: expected '', got 'phases.tsv: the engine has no phase table (/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1183/scratch/base-engine/tools/loop/phases.tsv)'
+FAIL driver#everyEngineScriptIsInTheTable
+loop-selftest: 1 of 1 cases failed
+== LOOP_ENGINE=/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1183/scratch/base-engine/tools/loop bash tools/loop/tests/loop-selftest.sh --case driver#anOwnedFunctionIsInItsOwnersFile
+driver#anOwnedFunctionIsInItsOwnersFile|   every phase is owned by a file that holds a function of its own: expected '', got 'phases.tsv: the engine has no phase table (/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1183/scratch/base-engine/tools/loop/phases.tsv)'
+--- driver#anOwnedFunctionIsInItsOwnersFile[0] (exit 1)
+  every phase is owned by a file that holds a function of its own: expected '', got 'phases.tsv: the engine has no phase table (/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1183/scratch/base-engine/tools/loop/phases.tsv)'
+FAIL driver#anOwnedFunctionIsInItsOwnersFile
+loop-selftest: 1 of 1 cases failed
+== LOOP_ENGINE=/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1183/scratch/base-engine/tools/loop bash tools/loop/tests/loop-selftest.sh --case driver#theSourceOrderIsDeclared
+driver#theSourceOrderIsDeclared|   every row's order names the site it stands for, in the entry's own order: expected '', got 'phases.tsv: the engine has no phase table (/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1183/scratch/base-engine/tools/loop/phases.tsv)'
+--- driver#theSourceOrderIsDeclared[0] (exit 1)
+  every row's order names the site it stands for, in the entry's own order: expected '', got 'phases.tsv: the engine has no phase table (/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1183/scratch/base-engine/tools/loop/phases.tsv)'
+FAIL driver#theSourceOrderIsDeclared
+loop-selftest: 1 of 1 cases failed

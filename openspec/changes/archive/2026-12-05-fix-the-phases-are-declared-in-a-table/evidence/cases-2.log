@@ -1,0 +1,3 @@
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#aKindIsEmittedOnlyByItsOwner
+PASS driver#noEngineFileExceedsItsBound

@@ -1,0 +1,12 @@
+RED    1183.1  driver#everyEngineScriptIsInTheTable   (the last row, so the table describes ten of the eleven phase lines and the row count is what refuses it (issue #1183)) [828 ms]
+       2026-12-04T23:53:52Z — case log line 1: every phase the entry prints has a row, and every row names an engine script as its owner: expected '', got 'phases.tsv: 10 row(s) and the entry prints 11 phase line(s)'
+RED    1183.2  driver#anOwnedFunctionIsInItsOwnersFile   (the worktree row handed to a script that holds no function, so a phase names a file with no body behind it (issue #1183)) [1926 ms]
+       2026-12-04T23:53:54Z — case log line 1: every phase is owned by a file that holds a function of its own: expected '', got 'phases.tsv: worktree is owned by labels.sh, which holds no function of its own'
+RED    1183.3  driver#theSourceOrderIsDeclared   (the gate row carrying an order it does not stand at, so position 10 is declared twice and nothing declares the eleventh site (issue #1183)) [819 ms]
+       2026-12-04T23:53:54Z — case log line 1: every row's order names the site it stands for, in the entry's own order: expected '', got 'phases.tsv: gate carries order 9 and stands at position 10'
+restore 1183.1 driver#everyEngineScriptIsInTheTable green again
+restore 1183.2 driver#anOwnedFunctionIsInItsOwnersFile green again
+restore 1183.3 driver#theSourceOrderIsDeclared green again
+
+red-when-mutated: 3 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 3 record(s), 3 green run(s) of 3 queued — red 3.5 s, green 2.3 s, total 5.9 s

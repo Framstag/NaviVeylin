@@ -25,7 +25,7 @@
 # name	owner	reads	writes	statuses	order
 pre-screen	prescreen-arm.sh	labels state	labels state prescreen.log	pre-screen	1
 pre-screen	prescreen-arm.sh	prescreen.log state	state	pre-screen	2
-worktree	worktree.sh	worktree base branch	worktree branch	worktree	3
+worktree	worktree-arm.sh	worktree base branch	worktree branch	worktree	3
 item	child.sh	package item_dir state	item_dir worker-report.md	item	4
 item	child.sh	continuation-patch item_dir	worker-prompt-continuation.md worker-continuation-report.md	item	5
 item	child.sh	worker-report item_dir	worker-prompt-retry.md worker-report-retry.md	item	6

@@ -184,7 +184,7 @@ MUTATIONS=(
   # 13.10 is the one distinction the mid-run refusal cannot read from the tree (issue #664): dirt this run ended
   # itself is already written to the item's patch, so that tree may be discarded and the start retried — the dirt
   # of another item is not, and still stops the run (`run#aDirtyStartNamesTheItemWhoseWorkTheTreeHolds`).
-  '13.10@-@tools/loop/run.sh@run#theStartAfterTheRunsOwnEndedChildIsNotRefused@the run discarding the dirt its own ended child left, the record being in place@s|^        if recorded_leftovers_of .*$|        if false; then|'
+  '13.10@-@tools/loop/worktree-arm.sh@run#theStartAfterTheRunsOwnEndedChildIsNotRefused@the run discarding the dirt its own ended child left, the record being in place@s|^        if recorded_leftovers_of .*$|        if false; then|'
   # 13.16 and 13.17 are the same repair one condition wider (measured 2026-11-10): an item this run **recorded** is not
   # "another item's" work, so its leftovers are written to its patch and discarded and the start is retried. The
   # predicate is a reading of the run's own state, and the record is the patch written before anything is thrown away;
@@ -208,7 +208,7 @@ MUTATIONS=(
   # 13.11 is the reason a retry answered with, which is not the dirt it was retried over (issue #664, round 2): the
   # retry's line was printed and dropped, so a start refused for its branch was recorded as "the worktree is not
   # clean" with an empty list of files, on a tree the run had just cleaned itself.
-  '13.11@-@tools/loop/run.sh@run#aRetriedStartStopsWithItsOwnReason@the retry'"'"'s own refusal written down instead of the dirt it was retried over@s|^          case "\$start_out" in$|          case "not clean" in|'
+  '13.11@-@tools/loop/worktree-arm.sh@run#aRetriedStartStopsWithItsOwnReason@the retry'"'"'s own refusal written down instead of the dirt it was retried over@s|^          case "\$start_out" in$|          case "not clean" in|'
   # 13.12 is the reused worktree's own module checkout: the switch moves the gitlink, so without it the tree
   # `create` just branched is dirty before any item starts and `start-item` refuses it under no item (issue #309).
   '13.12@-@tools/loop/worktree.sh@worktree#checksOutTheNewPinWhenItReusesTheWorktree@the reused worktree placed on the pin the new base records@s|^    sync_submodule worktree$|    : # the mutation leaves the module on the previous pin|'
@@ -295,7 +295,7 @@ MUTATIONS=(
   # anyway, so a mutation of that line goes unnoticed — its value is the run killed between the child and `next`,
   # which no case reaches deterministically.
   '23.2@-@tools/loop/child.sh@run#childIsEndedAtTheRunsDeadline@the deadline that ends a child outliving the run@s|^    if \[ "\$deadline_epoch" -gt 0 \] \&\& \[ "\$now" -ge "\$deadline_epoch" \]; then$|    if false; then|'
-  '24.1@-@tools/loop/run.sh@run#hostBelowTheFloorBlocksTheItemAndStops@the host read that records a starved item instead of starting it (issue #209)@s|^  if \[ -n "\$free_mib" \] && \[ "\$free_mib" -lt "\$min_free_mib" \]; then$|  if false; then|'
+  '24.1@-@tools/loop/worktree-arm.sh@run#hostBelowTheFloorBlocksTheItemAndStops@the host read that records a starved item instead of starting it (issue #209)@s|^  if \[ -n "\$free_mib" \] && \[ "\$free_mib" -lt "\$min_free_mib" \]; then$|  if false; then|'
   # The adapter sits beside the engine (`tools/pi-child-events.sh`, named by `LOOP_AGENT_CMD`), so its record
   # reaches it through `../` and resolves against the engine directory like every other file here. One string
   # in place of two argv words is the whole defect (measured 2026-10-20): the agent rejects the option, the
@@ -343,7 +343,7 @@ MUTATIONS=(
   # worker and the item is blocked and escalated although every scenario in the report passed (issue #224).
   '31.1@-@tools/loop/run.sh@run#aCutReportIsRetriedInsteadOfRefused@the retry of a report that arrived cut on its way to the file (issue #224)@s|^ *if \[ -z "$reviewer_deadline" \] && \[ -z "$(report_field "$reviewer_report" LOOP-TIMEOUT)" \] &&$|      if false \&\&|'
   # 32.1 — a base that moved under the run stops it with a reason; the silent exit is what the case catches.
-  '32.1@-@tools/loop/run.sh@run#staleBaseStopsTheRunWithItsReason@the stop that records why a stale base ended the run@s|^      \*"base moved"\*) stop_run "|      *"base moved"*) : "|'
+  '32.1@-@tools/loop/worktree-arm.sh@run#staleBaseStopsTheRunWithItsReason@the stop that records why a stale base ended the run@s|^      \*"base moved"\*) stop_run "|      *"base moved"*) : "|'
   # 33.x — a branch is decided by what it *carries* (issue #232). 33.1 is the credit: without it an archived
   # change another item's commit added is the branch's own, which is how #230's refusal came to name an
   # unrelated change. 33.2 is the verdict: a blocked attempt is work, not a question nobody asked.
@@ -371,7 +371,7 @@ MUTATIONS=(
   # mutation asks for the six fields the runner asked for before, and the package then states `recorded: none`
   # for an item nobody left undecided. The fixture `gh` filters by `--json` exactly as the real CLI does, which is
   # what makes the omission observable at all.
-  '36.1@-@tools/loop/run.sh@run#workPackageCarriesTheRecordedDecision@the comments the run asks the tracker for, so the recorded decision reaches the package@s|loop_issue_json "\$issue" --comments|loop_issue_json "$issue"|'
+  '36.1@-@tools/loop/worktree-arm.sh@run#workPackageCarriesTheRecordedDecision@the comments the run asks the tracker for, so the recorded decision reaches the package@s|loop_issue_json "\$issue" --comments|loop_issue_json "$issue"|'
   # 37.1 — the reviewer's task states what the round may run (issue #236): without the gate in the read-only
   # list, item 3 is answered by running the suite again, which is the 4 min 1 s the item measured.
   '37.1@-@tools/loop/prompts/reviewer.md@prompt#reviewerIsBoundedToReading@the gate named in the read-only list the reviewer is given (issue #236)@s|do not run the gate|do not run that|'
@@ -1144,7 +1144,7 @@ MUTATIONS=(
   # mutated file stays valid. The `break` is restored with it, because a `stop_run` that only records leaves the
   # candidate in the queue and the run takes it again — the case would be killed by its own timeout instead of
   # failing at its first assertion, which is the shape `tools/loop/tests/loop-mutations.sh:1175–1182` names as unreadable.
-  '100.1@-@tools/loop/run.sh@run#anUnreadableItemIsNotTheEndOfTheRun@the record an item the tracker did not answer for gets and the break that follows it, so a read that fails is the whole stop again and the item is left unrecorded (issue #808)@s|^    loop_state done "\$issue" --result blocked --verdict unreadable \\$|    stop_run "gh could not read #\$issue — the tracker did not answer" \\|;;s|^    continue$|    break|'
+  '100.1@-@tools/loop/worktree-arm.sh@run#anUnreadableItemIsNotTheEndOfTheRun@the record an item the tracker did not answer for gets and the break that follows it, so a read that fails is the whole stop again and the item is left unrecorded (issue #808)@s|^    loop_state done "\$issue" --result blocked --verdict unreadable \\$|    stop_run "gh could not read #\$issue — the tracker did not answer" \\|;;s|^    return 1$|    return 2|'
   # 101.1 — the reading that asks a phase whose answer is not an answer once more (issue #810). Without it the gate
   # child's 0-byte report starts no tail and the item is decided from the empty file, so its reason is the arm that
   # names the item's own tree: "reported success but no archived change appears in the run's diff" over a branch that
@@ -1755,7 +1755,7 @@ MUTATIONS=(
   # behind the owner (`anOwnedFunctionIsInItsOwnersFile`) and the position the row stands at (`theSourceOrderIsDeclared`).
   # One record per case, because a record that moved two of them would leave one of the three revertible.
   '1183.1@-@tools/loop/phases.tsv@driver#everyEngineScriptIsInTheTable@the last row, so the table describes ten of the eleven phase lines and the row count is what refuses it (issue #1183)@s|^commit\tworktree.sh\tworktree base gate\tcommit branch\tcommit\t11$||'
-  '1183.2@-@tools/loop/phases.tsv@driver#anOwnedFunctionIsInItsOwnersFile@the worktree row handed to a script that holds no function, so a phase names a file with no body behind it (issue #1183)@s|^worktree\tworktree.sh\t|worktree\tlabels.sh\t|'
+  '1183.2@-@tools/loop/phases.tsv@driver#anOwnedFunctionIsInItsOwnersFile@the worktree row handed to a script that holds no function, so a phase names a file with no body behind it (issue #1183)@s|^worktree\tworktree-arm.sh\t|worktree\tlabels.sh\t|'
   '1183.3@-@tools/loop/phases.tsv@driver#theSourceOrderIsDeclared@the gate row carrying an order it does not stand at, so position 10 is declared twice and nothing declares the eleventh site (issue #1183)@s|^gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t10$|gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t9|'
   # 1184.x — the pre-screen arm's own verdict, given its falsification. The arm's three exits are one `case`: `0` is
   # the ordinary way on, `3` is "nothing eligible" (a stopped clock, not a failure) and anything else is the refusal

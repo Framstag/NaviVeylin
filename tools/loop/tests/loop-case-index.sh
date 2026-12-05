@@ -225,6 +225,7 @@ loop_run_shell_case() {
     'prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot') fn=case_prescreen_aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot ;;
     'prescreen#aContainerCutAtABoundTakesNoFurtherSlot') fn=case_prescreen_aContainerCutAtABoundTakesNoFurtherSlot ;;
     'prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible') fn=case_prescreen_thePreScreenArmEndsTheRunWhenNothingIsEligible ;;
+    'worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody') fn=case_worktree_theWorktreeAndTheItemStartAreTheArmsOwnBody ;;
     'prompt#thePackageCarriesTheChange') fn=case_prompt_thePackageCarriesTheChange ;;
     'prompt#aTierAItemSaysSo') fn=case_prompt_aTierAItemSaysSo ;;
     'run#aTierBItemWritesNoSecondChange') fn=case_run_aTierBItemWritesNoSecondChange ;;

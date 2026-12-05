@@ -1,0 +1,69 @@
+arm-vs-region — the entry's deleted region against the bodies that replace it, and the loop the entry keeps
+
+base region : run.sh:1005-1080 of 9cf616e9 — 76 lines, 56 statements
+child.sh    : continuation_prep + continuation_phase — 82 lines, 59 statements
+run.sh      : the while loop the entry keeps, with its two calls and the site — 12 lines, 9 statements
+
+Comments, blank lines and indentation are dropped on both sides; continuation lines stay as their own text. What
+remains is the statements, which the lift may not change. Every difference below is one of the four the split owes:
+
+  1. the two function headers and their closing braces, and the `if`/`fi` the region's `else` became;
+  2. the loop itself — its `while`, its cap test and `continuations_done` — stays in the entry, so it stands in the
+     "entry site" half rather than in the bodies;
+  3. the two `break`s of the applier's arms become `return 0` from `continuation_prep`, and the `break` on the
+     ceiling becomes `return 1` from `continuation_phase`, whose `1` the entry maps onto `break`;
+  4. the `progress item` site the region printed stays in the entry, because `phases.tsv`'s `item` row at order 5
+     is the site that reports the phase and the `aKindIsEmittedOnlyByItsOwner` case reads it there.
+
+--- region (base run.sh:1005-1080)
++++ bodies + entry site (child.sh, run.sh)
+@@ -1,2 +1,2 @@
+-while [ "$worker_exit" -eq "$LOOP_CHILD_TIMEOUT" ] && child_ended_by_context_bound "$worker_report"; do
+-[ "$continuations_done" -lt "$continuations_max" ] || break
++continuation_prep() { # continuation_prep → the attempt this step makes: its patch, its reason, its step and its prompt
++continuation_continue=0
+@@ -7,2 +7,2 @@
+-break
+-else
++return 0
++fi
+@@ -31 +31,13 @@
+-progress item "continuing #$issue from the work its ended worker left — $continuation_patch ($continuation_files file(s), $continuation_hunks hunk(s)) — continuation $(( continuations_done + 1 )) of $continuations_max, and its report is written to $item_dir/worker-continuation-report.md"
++continuation_continue=1
++;;
++2)
++progress note "#${issue} is not continued: the work its ended worker left does not apply onto the branch's HEAD, so the item keeps the cut for the next run — see $item_dir/continuation-resume.log"
++;;
++*)
++progress note "#${issue} is not continued: no kept patch was found to apply — see $item_dir/continuation-resume.log"
++;;
++esac
++return 0
++}
++continuation_phase() { # continuation_phase → the child this attempt starts and the step it ended on; non-zero ends the chain
++[ "$continuation_continue" -eq 1 ] || return 1
+@@ -43,11 +55,2 @@
+-[ "$continuation_too_wide" -eq 1 ] && break
+-;;
+-2)
+-progress note "#${issue} is not continued: the work its ended worker left does not apply onto the branch's HEAD, so the item keeps the cut for the next run — see $item_dir/continuation-resume.log"
+-break
+-;;
+-*)
+-progress note "#${issue} is not continued: no kept patch was found to apply — see $item_dir/continuation-resume.log"
+-break
+-;;
+-esac
++if [ "$continuation_too_wide" -eq 1 ]; then
++return 1
+@@ -54,0 +58,10 @@
++return 0
++}
++<the entry again>
++while [ "$worker_exit" -eq "$LOOP_CHILD_TIMEOUT" ] && child_ended_by_context_bound "$worker_report"; do
++[ "$continuations_done" -lt "$continuations_max" ] || break
++continuation_prep
++if [ "$continuation_continue" -eq 1 ]; then
++progress item "continuing #$issue from the work its ended worker left — $continuation_patch ($continuation_files file(s), $continuation_hunks hunk(s)) — continuation $(( continuations_done + 1 )) of $continuations_max, and its report is written to $item_dir/worker-continuation-report.md"
++fi
++continuation_phase || break

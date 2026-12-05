@@ -1,0 +1,6 @@
+# The failing step of this item's gate is a step bound, not a failing case, and the same step overran the same
+# 1800 s bound in an earlier change's gate, before this work (2026-12-01 < 2026-12-05). Source: the archived change
+# openspec/changes/archive/2026-12-01-fix-a-green-cut-is-a-delivery, evidence/gate.log, line 1267.
+gate: tools/loop/tests/loop-selftest.sh --from-git c9a676cfa542403a27bc2cb435b0baea3ae60f3f — 1800s — the step overran its bound of 1800s and was ended
+# This item's own gate recorded the unmeasured base red itself, in this change's evidence/gate.log, line 511:
+LOOP-GATE-BASERED-UNMEASURED:tools/loop/tests/loop-selftest.sh --from-git 9cf616e9a3c496f4f5090623ee6792535810f2e4 — no clean tree at 9cf616e9a3c4 to measure it in, so its red stays with the item

@@ -1,0 +1,5 @@
+run#theContinuationArmIsTheChildsOwnBody|   the attempt's patch, reason and prompt are a function of the file its row names: expected '1', got '0'
+--- run#theContinuationArmIsTheChildsOwnBody[0] (exit 1)
+  the attempt's patch, reason and prompt are a function of the file its row names: expected '1', got '0'
+FAIL run#theContinuationArmIsTheChildsOwnBody
+loop-selftest: 1 of 1 cases failed

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 9cf616e9a3c496f4f5090623ee6792535810f2e4" tests="0" failures="0" errors="1" time="1800" run="1649221">
+  <system-out>ended 2926837 — its working directory is inside loop-selftest.Byi7m9 ended 2928800 — its working directory is inside loop-selftest.Byi7m9 LOOP-GATE-STEP: tools/loop/tests/loop-selftest.sh --from-git 9cf616e9a3c496f4f5090623ee6792535810f2e4 exceeded 1800 s — the gate ended it and everything it started</system-out>
+</testsuite>

@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 505 records (labels: 278.2)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.v85MOq
+RED    278.2  run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound   (the step the checkpoint split records, so a checkpoint continuation is written as the worker-continuation of the stop and a reader cannot tell which reading ended the phase (issue #856)) [16223 ms]
+       2026-12-05T17:50:17Z — case log line 1: the state carries the checkpoint continuation as its own step, so a reader tells it from a stop's continuation: expected '1', got '0'
+restore 278.2 run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 16.2 s, green 15.5 s, total 31.9 s

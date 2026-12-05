@@ -41,6 +41,8 @@ source "$here/evidence.sh"
 source "$here/leftovers.sh"
 # shellcheck source=tools/loop/child.sh
 source "$here/child.sh"
+# shellcheck source=tools/loop/prescreen-arm.sh
+source "$here/prescreen-arm.sh"
 
 items=""
 minutes=""
@@ -741,57 +743,18 @@ if [ "$items" -eq 0 ]; then
   exit "$LOOP_OK"
 fi
 
-# A dry run writes no label (D6): the pre-screen's refusal labels are skipped on it, so "what would
-# happen" stays a statement about the run and not about the tracker.
-prescreen_args=()
-[ "$dry_run" -eq 0 ] || prescreen_args+=(--dry-run)
+# The pre-screen arm: the body these lines carried runs in `prescreen-arm.sh`, the file `phases.tsv` names behind
+# both pre-screen rows (issue #1184). The entry keeps the two `progress pre-screen` sites and the log path they name —
+# the arm performs the phase and the entry reports it — and the arm hands back the status the second site prints:
+# `pre_screen` streams the call, `pre_screen_verdict` decides what its status owes the run (the adoption, the base it
+# moves, and the exit a refusal ends with).
 stage_dir=$(dirname "$LOOP_STATE_FILE")
 prescreen_log="$stage_dir/prescreen.log"
 progress pre-screen "started — its own output follows as it is written, its text is kept in $prescreen_log"
-# Streamed, not captured and replayed (issue #191): the text reaches the terminal while the call runs, and the
-# same bytes are kept for a path that has to read them afterwards instead of watching. `pipefail` inside the
-# subshell makes the pipeline's status the pre-screen's own, so the verdict below reads what it always read.
 prescreen_status=0
-(
-  set -o pipefail
-  bash "$LOOP_DIR/prescreen.sh" "${prescreen_args[@]}" 2>&1 | tee "$prescreen_log"
-) || prescreen_status=$?
+pre_screen "$prescreen_log" || prescreen_status=$?
 progress pre-screen "finished (exit $prescreen_status) — the run decides on it next"
-# A previous attempt's branch is decided by what it carries *before* it is escalated as a decision: a finished
-# attempt is merged and its item closed, and only what is left is the owner's.
-adopt_finished_exclusions
-# The adoption ran in the loop above, so the base it recorded in the state file is the *new* one: the run's own
-# base variable is read here again, because a merge that landed before the worktree exists moves the base every
-# later item descends from — a stale base would put the merged change into the next item's diff.
-base=$(loop_state get run.base)
-# The pre-screen's own decision verdicts (a previous attempt's branch) reach the tracker here, so the
-# decision is visible before any item is picked — including when the run then finds nothing else to work.
-escalate_prescreen_decisions
-case "$prescreen_status" in
-  0) ;;
-  3)
-    loop_emit nothing-eligible-queue
-    end_run
-    exit "$LOOP_OK"
-    ;;
-  *)
-    # A pre-screen that could not reach a verdict ends the run, and the run says why. Without this arm's reason the
-    # exit was bare: the lock came off through the EXIT trap while `run.stop` stayed empty, so the next reader was
-    # told the process "is gone — it recorded no reason", which is the shape of a crash rather than of a refusal
-    # (measured 2026-10-27: a run died 30 s in at exit 2 and the state blamed nobody).
-    stop_run "the pre-screen ended with exit $prescreen_status before an item was picked — no work was started"
-    exit "$prescreen_status"
-    ;;
-esac
-
-if [ "$dry_run" -eq 1 ]; then
-  loop_emit dry-run-head
-  jq -r '.queue[] | "  rank \(.rank)\(if .pinned then " pinned" else "" end) · #\(.issue) [\(.class)/\(.category)] \(.title)"' "$LOOP_STATE_FILE"
-  jq -r '.excluded[] | "  excluded #\(.issue) \(.verdict): \(.reason)"' "$LOOP_STATE_FILE"
-  bash "$LOOP_DIR/report.sh"
-  loop_emit dry-run-end
-  exit "$LOOP_OK"
-fi
+pre_screen_verdict "$prescreen_status"
 
 # ── the working tree, once per run ──────────────────────────────────────────────────────────────
 

@@ -7,7 +7,7 @@
 # assigned by  the file whose column-0 definition assigns the name — `NAME=…`, `export NAME=…`, `readonly NAME=…`
 #              or `name() {`. A `local`, and an assignment inside a body, is not state a second file reads, so
 adopt_finished_attempt	leftovers.sh	run.sh
-adopt_finished_exclusions	leftovers.sh	run.sh
+adopt_finished_exclusions	leftovers.sh	prescreen-arm.sh
 adoption_refusal	run.sh	leftovers.sh
 answer_complete	evidence.sh	run.sh
 attribute_red_gate	evidence.sh	run.sh
@@ -37,8 +37,10 @@ deadline_at	report.sh	child.sh
 deadline_epoch	report.sh	run.sh
 decision_agent	run.sh	leftovers.sh
 discard_kept_worktree	leftovers.sh	run.sh
-dry_run	run.sh	leftovers.sh
+dry_run	run.sh	leftovers.sh prescreen-arm.sh
+end_run	run.sh	prescreen-arm.sh
 errors	gate.sh	phase.sh
+escalate_prescreen_decisions	run.sh	prescreen-arm.sh
 evidence	labels.sh	prescreen.sh
 failures	gate.sh	phase.sh
 fmt_elapsed	lib.sh	child.sh
@@ -73,9 +75,9 @@ LOOP_CONF_PATH	lib.sh	run.sh gate.sh measure.sh state.sh child.sh
 loop_conf_value	lib.sh	state.sh child.sh evidence.sh gate.sh leftovers.sh loop-clean.sh measure.sh phase.sh prescreen.sh report.sh run.sh worktree.sh
 loop_core	lib.sh	child.sh evidence.sh state.sh
 loop_die	lib.sh	prescreen.sh gate.sh labels.sh leftovers.sh measure.sh phase.sh report.sh run.sh state.sh worktree.sh
-LOOP_DIR	lib.sh	child.sh evidence.sh leftovers.sh prescreen.sh report.sh run.sh worktree.sh
+LOOP_DIR	lib.sh	child.sh evidence.sh leftovers.sh prescreen-arm.sh prescreen.sh report.sh run.sh worktree.sh
 loop_drop_ignorable_writes	lib.sh	evidence.sh worktree.sh
-loop_emit	lib.sh	leftovers.sh child.sh evidence.sh run.sh
+loop_emit	lib.sh	leftovers.sh child.sh evidence.sh prescreen-arm.sh run.sh
 loop_end_group	lib.sh	gate.sh run.sh
 loop_end_pid	lib.sh	gate.sh child.sh loop-clean.sh run.sh
 loop_end_pids_under	lib.sh	child.sh
@@ -91,7 +93,7 @@ loop_landed_on_base	lib.sh	labels.sh
 loop_leftover_patch_of	lib.sh	leftovers.sh run.sh worktree.sh
 loop_main_worktree	lib.sh	gate.sh
 loop_note	lib.sh	leftovers.sh run.sh state.sh worktree.sh
-LOOP_OK	lib.sh	run.sh prescreen.sh report.sh
+LOOP_OK	lib.sh	prescreen-arm.sh prescreen.sh report.sh run.sh
 loop_open_pull_request_heads	lib.sh	worktree.sh
 loop_own_branches	lib.sh	loop-clean.sh worktree.sh
 loop_pids_under	lib.sh	evidence.sh
@@ -113,7 +115,7 @@ loop_scratch_paths	lib.sh	loop-clean.sh worktree.sh
 loop_scratch_remove	lib.sh	worktree.sh evidence.sh loop-clean.sh
 LOOP_SELFTEST_PREFIX	lib.sh	loop-clean.sh
 loop_shaping_verdicts	lib.sh	labels.sh
-loop_state	lib.sh	prescreen.sh gate.sh leftovers.sh run.sh
+loop_state	lib.sh	prescreen-arm.sh prescreen.sh gate.sh leftovers.sh run.sh
 LOOP_STOP	lib.sh	state.sh prescreen.sh run.sh
 LOOP_TMP_DIR	lib.sh	loop-clean.sh
 loop_tmp_dir_for	lib.sh	loop-clean.sh
@@ -134,6 +136,8 @@ own_leftovers	run.sh	child.sh leftovers.sh
 own_leftovers_of	leftovers.sh	run.sh
 path_count	measure.sh	report.sh
 place_submodule_pin	leftovers.sh	run.sh
+pre_screen	prescreen-arm.sh	run.sh
+pre_screen_verdict	prescreen-arm.sh	run.sh
 progress	lib.sh	leftovers.sh run.sh
 project_state	evidence.sh	child.sh leftovers.sh
 project_state_diff	evidence.sh	leftovers.sh
@@ -168,7 +172,7 @@ score_landings	leftovers.sh	run.sh
 size	phase.sh	loop-clean.sh
 slugify	evidence.sh	run.sh
 stop_reason	report.sh	run.sh
-stop_run	run.sh	child.sh
+stop_run	run.sh	child.sh prescreen-arm.sh
 strict_outside_write	run.sh	evidence.sh leftovers.sh
 submodule_only_dirt	leftovers.sh	run.sh
 tail_after_gate	child.sh	run.sh

@@ -224,6 +224,7 @@ loop_run_shell_case() {
     'prescreen#theScreenRecordsTheItemsEpic') fn=case_prescreen_theScreenRecordsTheItemsEpic ;;
     'prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot') fn=case_prescreen_aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot ;;
     'prescreen#aContainerCutAtABoundTakesNoFurtherSlot') fn=case_prescreen_aContainerCutAtABoundTakesNoFurtherSlot ;;
+    'prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible') fn=case_prescreen_thePreScreenArmEndsTheRunWhenNothingIsEligible ;;
     'prompt#thePackageCarriesTheChange') fn=case_prompt_thePackageCarriesTheChange ;;
     'prompt#aTierAItemSaysSo') fn=case_prompt_aTierAItemSaysSo ;;
     'run#aTierBItemWritesNoSecondChange') fn=case_run_aTierBItemWritesNoSecondChange ;;

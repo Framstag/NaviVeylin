@@ -54,6 +54,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#theScreenRecordsTheItemsEpic'
   printf '%s\n' 'prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot'
   printf '%s\n' 'prescreen#aContainerCutAtABoundTakesNoFurtherSlot'
+  printf '%s\n' 'prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible'
 }
 
 case_prescreen_ranksBugsFirstAndKeepsFeatures() {
@@ -1175,4 +1176,31 @@ case_prescreen_anAheadBranchIsWorkNotAQuestion() {
   assert_contains "$question" "$branch" "the question names the branch it is about"
   assert_eq "needs-decision" "$(jq -r '.excluded[] | select(.issue == 21) | .verdict' "$(state_file "$p")")" \
     "the state records it as awaiting a decision"
+}
+case_prescreen_thePreScreenArmEndsTheRunWhenNothingIsEligible() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/prescreen-arm.sh tools/loop/prescreen.sh tools/loop/report.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  local p out status events d
+  p=$(new_project); d=$(scratch); stub_success "$d"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario decisions)
+  events="$p/.pi/issue-loop/run-events.jsonl"
+  # Every item of this backlog awaits a decision, so the pre-screen answers `3` — the arm's own "nothing eligible"
+  # verdict, and the one arm of its three that ends a run as a stopped clock rather than as a failure. The run
+  # enters at that arm: nothing before it exists (no worktree, no child, no gate), so the case pays no phase's work
+  # and reads what the arm itself leaves behind.
+  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1); status=$?
+  assert_eq "0" "$status" "nothing eligible is a stopped clock, not a failed run: $out"
+  # The entry keeps both `progress pre-screen` sites, and the second prints the status the arm handed back — which
+  # is what keeps one phase reported twice, by the entry, instead of a body that reports itself.
+  assert_contains "$out" "finished (exit 3)" "the arm's status reaches the entry's own site: $out"
+  assert_not_contains "$out" "worktree-started" "the run stopped before a tree existed"
+  assert_eq "" "$(jq -r 'select(.kind == "worktree-started") | .kind' "$events")" "and it recorded no tree of its own"
+  [ ! -d "$p/.pi/worktrees/loop" ] || fail "the arm let a worktree be created before it decided the run"
+  assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"
+  # The arm's own end, and the state it re-read on the way there: the event it emits, the queue that holds no item,
+  # and the base the adoption step left behind.
+  assert_eq "1" "$(jq -r 'select(.kind == "nothing-eligible-queue") | .kind' "$events" | grep -c . || true)" \
+    "the arm records its own end and only once"
+  assert_eq "0" "$(jq -r '.queue | length' "$(state_file "$p")")" "and the queue it wrote holds no item"
+  assert_eq "$(git -C "$p" rev-parse HEAD)" "$(jq -r '.run.base // ""' "$(state_file "$p")")" \
+    "the base the arm re-read is the run's own, recorded before the tree that never exists"
 }

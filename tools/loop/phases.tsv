@@ -23,8 +23,8 @@
 #           reordered may move a number in this column.
 #
 # name	owner	reads	writes	statuses	order
-pre-screen	prescreen.sh	labels state	labels state prescreen.log	pre-screen	1
-pre-screen	prescreen.sh	prescreen.log state	state	pre-screen	2
+pre-screen	prescreen-arm.sh	labels state	labels state prescreen.log	pre-screen	1
+pre-screen	prescreen-arm.sh	prescreen.log state	state	pre-screen	2
 worktree	worktree.sh	worktree base branch	worktree branch	worktree	3
 item	child.sh	package item_dir state	item_dir worker-report.md	item	4
 item	child.sh	continuation-patch item_dir	worker-prompt-continuation.md worker-continuation-report.md	item	5

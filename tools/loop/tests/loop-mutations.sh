@@ -1750,6 +1750,13 @@ MUTATIONS=(
   '1064.1@-@tools/loop/state.sh@state#anAdoptedClosureIsRecordedAsOne@the key a new record is built with, so an adopted closure reaches the record as no fact at all and the case reads it as one the run worked (issue #1068)@s|^                  adopted:(if \$adopted == "" then null else true end),$|                  adopted:null,|'
   '1064.2@-@tools/loop/state.sh@state#anAdoptedClosureIsRecordedAsOne@the join arm a second account travels through, so the adoption a record holds is lost the moment the item is recorded again (issue #1068)@s#^          | \.adopted = (if \$adopted == "" then \.adopted else true end)$#          | .adopted = .adopted#'
   '1064.3@-@tools/loop/leftovers.sh@state#anAdoptedClosureIsRecordedAsOne@the flag the one writer both adoption paths go through passes, so a landed branch is recorded as a closure the run worked (issue #1068)@s|--merged-sha "\$base" --adopted yes|--merged-sha "\$base"|'
+  # 1183.x — the phase table's three structural cases, one record each. The table is a declaration the suite reads in
+  # both directions, so a row is what a case owns: the count and the owner (`everyEngineScriptIsInTheTable`), the body
+  # behind the owner (`anOwnedFunctionIsInItsOwnersFile`) and the position the row stands at (`theSourceOrderIsDeclared`).
+  # One record per case, because a record that moved two of them would leave one of the three revertible.
+  '1183.1@-@tools/loop/phases.tsv@driver#everyEngineScriptIsInTheTable@the last row, so the table describes ten of the eleven phase lines and the row count is what refuses it (issue #1183)@s|^commit\tworktree.sh\tworktree base gate\tcommit branch\tcommit\t11$||'
+  '1183.2@-@tools/loop/phases.tsv@driver#anOwnedFunctionIsInItsOwnersFile@the worktree row handed to a script that holds no function, so a phase names a file with no body behind it (issue #1183)@s|^worktree\tworktree.sh\t|worktree\tlabels.sh\t|'
+  '1183.3@-@tools/loop/phases.tsv@driver#theSourceOrderIsDeclared@the gate row carrying an order it does not stand at, so position 10 is declared twice and nothing declares the eleventh site (issue #1183)@s|^gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t10$|gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t9|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

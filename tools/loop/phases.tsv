@@ -1,0 +1,36 @@
+# The engine's phases: one row per line the entry prints with `progress`, in the entry's own order, and the file whose
+# body performs the phase. Nothing in `run.sh` is moved by this table — it names the phases the entry already has, at
+# the lines it has them, so a later unit that adds or moves a phase is a diff in one row rather than in prose
+# (issue #1183).
+#
+# `run.sh` reports a phase; the work it reports is another file's body, which is what `owner` names. The three cases
+# that police the engine's tables extend to this one, read in both directions:
+# `driver#everyEngineScriptIsInTheTable` reads the row count against the entry's own phase lines and `owner` against
+# the file the layout table carries, `driver#anOwnedFunctionIsInItsOwnersFile` reads `owner` against the body that file
+# holds, and `driver#theSourceOrderIsDeclared` reads `order` and `statuses` against the entry's `progress` sites.
+#
+# name      the word the entry prints as the event kind, so a phase is identified by `name` and `order` together —
+#           `item` and `commit` each report more than one site (issue #1164).
+# owner     the engine script whose body performs the phase. An owner is never `run.sh`: the entry reports a phase,
+#           and a phase whose owner is the entry is refused.
+# reads     what the phase's body reads, space-separated: the configuration, state or tree it decides on.
+# writes    what the phase's body writes, space-separated, or `-` for a phase that only reports.
+# statuses  the `events.tsv` kinds the site records, space-separated. Today every site prints one line, so the cell
+#           repeats `name`; a site that grows a second kind grows this cell, and the order case reads it against the
+#           line it names.
+# order     the site's position among the entry's phase lines, counted from 1 with `note` excluded. It is a position
+#           and not a line number: an edit above the sites moves their lines, and only a phase added, removed or
+#           reordered may move a number in this column.
+#
+# name	owner	reads	writes	statuses	order
+pre-screen	prescreen.sh	labels state	labels state prescreen.log	pre-screen	1
+pre-screen	prescreen.sh	prescreen.log state	state	pre-screen	2
+worktree	worktree.sh	worktree base branch	worktree branch	worktree	3
+item	child.sh	package item_dir state	item_dir worker-report.md	item	4
+item	child.sh	continuation-patch item_dir	worker-prompt-continuation.md worker-continuation-report.md	item	5
+item	child.sh	worker-report item_dir	worker-prompt-retry.md worker-report-retry.md	item	6
+commit	worktree.sh	worktree base	commit branch	commit	7
+commit	worktree.sh	worktree	-	commit	8
+commit	worktree.sh	worktree base	commit branch	commit	9
+gate	gate.sh	gate-tally gate_xmls	gate_xmls	gate	10
+commit	worktree.sh	worktree base gate	commit branch	commit	11

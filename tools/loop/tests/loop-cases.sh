@@ -2681,6 +2681,80 @@ layout_kind_refusals() { # <engine dir> → one line per event kind whose emit s
   done
 }
 
+phases_rows() { # <engine dir> → the table's rows, its comment lines and its header dropped
+  awk -F'\t' '$0 !~ /^#/ && $1 != "" && $1 != "name"' "$1/phases.tsv"
+}
+
+phases_sites() { # <engine dir> → the entry's `progress` sites as `order<TAB>kind`, `note` excluded
+  awk '$0 ~ /^[ \t]*progress[ \t]/ && $2 != "note" { n++; print n "\t" $2 }' "$1/run.sh"
+}
+
+phases_row_refusals() { # <engine dir> → one line per row the entry's own sites or the layout table contradict
+  local dir=$1 table rows sites row f n o
+  table="$dir/phases.tsv"
+  if [ ! -f "$table" ]; then
+    printf 'phases.tsv: the engine has no phase table (%s)\n' "$table"
+    return 0
+  fi
+  rows=$(phases_rows "$dir")
+  sites=$(phases_sites "$dir")
+  o=$(printf '%s\n' "$rows" | grep -c . || true)
+  n=$(printf '%s\n' "$sites" | grep -c . || true)
+  [ "$o" -eq "$n" ] \
+    || printf 'phases.tsv: %s row(s) and the entry prints %s phase line(s)\n' "$o" "$n"
+  printf '%s\n' "$rows" | while IFS= read -r row; do
+    [ -n "$row" ] || continue
+    f=$(printf '%s\n' "$row" | cut -f2)
+    case "$f" in
+      '') printf 'phases.tsv: the row %s names no owner\n' "$(printf '%s\n' "$row" | cut -f1)"; continue ;;
+      run.sh) printf 'phases.tsv: the row %s names the entry as its owner, and the entry reports a phase rather than performing one\n' "$(printf '%s\n' "$row" | cut -f1)"; continue ;;
+    esac
+    [ -f "$dir/$f" ] \
+      || printf 'phases.tsv: the row %s names a script the engine does not have (%s)\n' "$(printf '%s\n' "$row" | cut -f1)" "$f"
+    layout_rows "$dir" | cut -f1 | grep -qxF -- "$f" \
+      || printf 'phases.tsv: the row %s names %s, which layout.tsv does not carry\n' "$(printf '%s\n' "$row" | cut -f1)" "$f"
+  done
+}
+
+phases_owner_refusals() { # <engine dir> → one line per phase whose owner holds no body of its own
+  local dir=$1 row name f owns
+  if [ ! -f "$dir/phases.tsv" ]; then
+    printf 'phases.tsv: the engine has no phase table (%s)\n' "$dir/phases.tsv"
+    return 0
+  fi
+  phases_rows "$dir" | while IFS= read -r row; do
+    [ -n "$row" ] || continue
+    name=$(printf '%s\n' "$row" | cut -f1)
+    f=$(printf '%s\n' "$row" | cut -f2)
+    owns=$(layout_rows "$dir" | awk -F'\t' -v f="$f" '$1 == f { print $5; exit }')
+    case "$owns" in
+      '') printf 'phases.tsv: %s is owned by %s, which the layout table does not carry\n' "$name" "${f:-<none>}" ;;
+      -) printf 'phases.tsv: %s is owned by %s, which holds no function of its own\n' "$name" "$f" ;;
+    esac
+  done
+}
+
+phases_order_refusals() { # <engine dir> → one line per row whose order or name the entry's own sites contradict
+  local dir=$1 row name order i=0 kind
+  if [ ! -f "$dir/phases.tsv" ]; then
+    printf 'phases.tsv: the engine has no phase table (%s)\n' "$dir/phases.tsv"
+    return 0
+  fi
+  while IFS= read -r row; do
+    [ -n "$row" ] || continue
+    i=$(( i + 1 ))
+    name=$(printf '%s\n' "$row" | cut -f1)
+    order=$(printf '%s\n' "$row" | cut -f6)
+    if [ "$order" != "$i" ]; then
+      printf 'phases.tsv: %s carries order %s and stands at position %s\n' "$name" "${order:-<none>}" "$i"
+      continue
+    fi
+    kind=$(phases_sites "$dir" | awk -F'\t' -v n="$i" '$1 == n { print $2; exit }')
+    [ "$kind" = "$name" ] \
+      || printf 'phases.tsv: position %s stands for %s and the entry prints %s there\n' "$i" "$name" "${kind:-<none>}"
+  done < <(phases_rows "$dir")
+}
+
 layout_declaration_refusals() { # <engine dir> → stdin: `name<TAB>files` → one line per engine file the table does not name
   local dir=$1 name files tok f rows
   rows=$(layout_rows "$dir" | cut -f1)

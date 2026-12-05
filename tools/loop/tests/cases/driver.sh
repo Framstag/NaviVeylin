@@ -780,7 +780,7 @@ case_driver_everyEngineFileHasOneOwner() {
   return 0
 }
 case_driver_anOwnedFunctionIsInItsOwnersFile() {
-  # files: tools/loop/ tools/loop/layout.tsv
+  # files: tools/loop/ tools/loop/layout.tsv tools/loop/phases.tsv
   local out d
   out=$(layout_owned_refusals "$LOOP_ENGINE")
   assert_eq "" "$out" "every function is defined in the file whose row owns it, and only there"
@@ -797,6 +797,25 @@ case_driver_anOwnedFunctionIsInItsOwnersFile() {
   printf 'a.sh\t10\t1\t-\tone_fn two_fn\t-\nb.sh\t10\t2\t-\t-\t-\n' > "$d/layout.tsv"
   out=$(layout_owned_refusals "$d")
   assert_eq "" "$out" "each function in its own row's cell is what the case asks for"
+
+  # A phase is performed by the file its row names, so a row whose owner holds no function of its own names a file
+  # for no reason — the phase table would then describe the entry's lines without naming a body behind any of them
+  # (issue #1183).
+  out=$(phases_owner_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "every phase is owned by a file that holds a function of its own"
+
+  printf 'one_fn() { :; }\n' > "$d/a.sh"
+  printf ':\n' > "$d/b.sh"
+  printf 'a.sh\t10\t1\t-\tone_fn\t-\nb.sh\t10\t2\t-\t-\t-\n' > "$d/layout.tsv"
+  printf 'name\towner\treads\twrites\tstatuses\torder\none\ta.sh\t-\t-\tone\t1\ntwo\tb.sh\t-\t-\ttwo\t2\n' > "$d/phases.tsv"
+  printf 'progress one "x"\nprogress two "y"\n' > "$d/run.sh"
+  out=$(phases_owner_refusals "$d")
+  assert_contains "$out" "two is owned by b.sh, which holds no function of its own" \
+    "a phase owned by a file with no body is refused, by name: $out"
+  printf 'b_fn() { :; }\n' > "$d/b.sh"
+  printf 'a.sh\t10\t1\t-\tone_fn\t-\nb.sh\t10\t2\t-\tb_fn\t-\n' > "$d/layout.tsv"
+  out=$(phases_owner_refusals "$d")
+  assert_eq "" "$out" "an owner that holds a function is what the case asks for"
   return 0
 }
 case_driver_aKindIsEmittedOnlyByItsOwner() {
@@ -924,7 +943,7 @@ case_driver_theMovedEngineBehavesAsItDid() {
   return 0
 }
 case_driver_everyEngineScriptIsInTheTable() {
-  # files: tools/loop/ tools/loop/layout.tsv
+  # files: tools/loop/ tools/loop/layout.tsv tools/loop/phases.tsv
   local out d
   out=$(layout_table_refusals "$LOOP_ENGINE")
   assert_eq "" "$out" "the table and the engine's scripts agree in both directions"
@@ -941,6 +960,27 @@ case_driver_everyEngineScriptIsInTheTable() {
   out=$(layout_table_refusals "$d")
   assert_contains "$out" "gone.sh names a file the engine does not have" \
     "a row without a script is refused, by name: $out"
+
+  # The phase table is the same rule for the entry's own lines (issue #1183): one row per line the entry prints with
+  # `progress`, `note` excluded, and an owner that is an engine script the table carries and never the entry.
+  out=$(phases_row_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "every phase the entry prints has a row, and every row names an engine script as its owner"
+
+  printf 'one_fn() { :; }\n' > "$d/x.sh"
+  printf 'run.sh\t10\t-\t-\t-\t-\nx.sh\t10\t-\t-\tone_fn\t-\n' > "$d/layout.tsv"
+  printf 'name\towner\treads\twrites\tstatuses\torder\nx\tx.sh\t-\t-\tx\t1\n' > "$d/phases.tsv"
+  printf 'progress x "one"\n' > "$d/run.sh"
+  out=$(phases_row_refusals "$d")
+  assert_eq "" "$out" "one row for one site, owned by a script the table carries, is accepted"
+  printf 'progress x "one"\nprogress x "two"\n' > "$d/run.sh"
+  out=$(phases_row_refusals "$d")
+  assert_contains "$out" "phases.tsv: 1 row(s) and the entry prints 2 phase line(s)" \
+    "a phase line with no row is refused, by count: $out"
+  printf 'progress x "one"\n' > "$d/run.sh"
+  printf 'name\towner\treads\twrites\tstatuses\torder\nx\trun.sh\t-\t-\tx\t1\n' > "$d/phases.tsv"
+  out=$(phases_row_refusals "$d")
+  assert_contains "$out" "the row x names the entry as its owner" \
+    "a row owned by the entry is refused, by name: $out"
   return 0
 }
 case_driver_noEngineFileExceedsItsBound() {
@@ -1103,7 +1143,7 @@ case_driver_theReaderOrderIsNotPartOfTheComparison() {
   return 0
 }
 case_driver_theSourceOrderIsDeclared() {
-  # files: tools/loop/ tools/loop/layout.tsv
+  # files: tools/loop/ tools/loop/layout.tsv tools/loop/phases.tsv
   local out d
   out=$(layout_order_refusals "$LOOP_ENGINE")
   assert_eq "" "$out" "every engine script sources the declared order"
@@ -1119,6 +1159,25 @@ case_driver_theSourceOrderIsDeclared() {
   out=$(layout_order_refusals "$d")
   assert_contains "$out" 'run.sh sources "b.sh a.sh" and the table declares "a.sh b.sh"' \
     "an entry that sources them in another order is refused: $out"
+
+  # `order` is a position among the entry's own phase lines and not a line number, so it is read against the sites
+  # themselves (issue #1183): the row at position i carries order i and the name the entry prints at site i.
+  out=$(phases_order_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "every row's order names the site it stands for, in the entry's own order"
+
+  printf 'one_fn() { :; }\n' > "$d/a.sh"
+  printf 'name\towner\treads\twrites\tstatuses\torder\na\ta.sh\t-\t-\ta\t1\nb\ta.sh\t-\t-\tb\t2\n' > "$d/phases.tsv"
+  printf 'progress a "one"\nprogress b "two"\n' > "$d/run.sh"
+  out=$(phases_order_refusals "$d")
+  assert_eq "" "$out" "rows in the order the entry prints them are accepted"
+  printf 'progress b "one"\nprogress a "two"\n' > "$d/run.sh"
+  out=$(phases_order_refusals "$d")
+  assert_contains "$out" "position 1 stands for a and the entry prints b there" \
+    "a row whose name stands at another site is refused, by position: $out"
+  printf 'name\towner\treads\twrites\tstatuses\torder\na\ta.sh\t-\t-\ta\t2\nb\ta.sh\t-\t-\tb\t1\n' > "$d/phases.tsv"
+  out=$(phases_order_refusals "$d")
+  assert_contains "$out" "a carries order 2 and stands at position 1" \
+    "an order that is not the row's own position is refused, by name: $out"
   return 0
 }
 case_driver_aCallToALaterFilesFunctionFails() {

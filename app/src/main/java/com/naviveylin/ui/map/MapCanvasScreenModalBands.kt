@@ -26,7 +26,7 @@ import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.R
 import com.naviveylin.navigation.NavigationViewModel
 import com.naviveylin.ui.AboutDialog
-import com.naviveylin.ui.addressbook.AddressBookSearchContent
+import com.naviveylin.ui.AddressBookSearchContent
 import com.naviveylin.platform.favourites.FavoritesSheet
 import com.naviveylin.ui.navigation.NavigationDetailsOverlay
 import com.naviveylin.ui.route.ActiveField
@@ -105,7 +105,7 @@ internal fun MapCanvasModalBandContent(
     // Places / POIs / Contacts search, opened by the search button, the
     // menu Search entry, the `/` key, and shared-location queries.
     if (state.searchOpen) {
-        val addressBookViewModel: com.naviveylin.ui.addressbook.AddressBookViewModel =
+        val addressBookViewModel: com.naviveylin.ui.AddressBookViewModel =
             hiltViewModel()
         val addressBookState by addressBookViewModel.uiState.collectAsState()
         val history by viewModel.searchHistory.collectAsState()
@@ -374,7 +374,7 @@ internal fun MapCanvasModalBandContent(
     // Address-book (contacts) rationale dialog — shown once before the
     // first READ_CONTACTS request (spec: address-book-permission).
     if (showAddressBookRationaleState.value) {
-        com.naviveylin.ui.addressbook.AddressBookRationaleDialog(
+        com.naviveylin.ui.AddressBookRationaleDialog(
             onDismiss = {
                 showAddressBookRationaleState.value = false
                 addressBookRationaleStore.markShown()

@@ -2,7 +2,7 @@
 # Columns, tab-separated, on every line below that does not start with #: module, package, kind, feature, may_import.
 # kind is one of concept, port, feature, platform, shell. feature is the business name a feature or platform row carries, - when the package serves several or none.
 # may_import is the permission the kind's rules give, not a census of the imports the code has today: - is "nothing of ours", "any" is shell only.
-# Measured 2026-11-24: 355 main sources over 32 source packages — the sources: find app/src/main/java auto/src/main/java core/src/main/java -name '*.kt' | wc -l (355); the packages: the same find piped through sed 's#/[^/]*$##' | sort -u | wc -l (32).
+# Measured 2026-12-05: 358 main sources over 33 source packages — the sources: find app/src/main/java auto/src/main/java core/src/main/java -name '*.kt' | wc -l (358); the packages: the same find piped through sed 's#/[^/]*$##' | sort -u | wc -l (33).
 # One row per package as the tree stands today: a package the pilot or a later migration splits keeps its row until the files move. The favourites pilot has moved (item #981): its five files left com.naviveylin.ui.favorites, three for com.naviveylin.feature.favourites and two for com.naviveylin.platform.favourites, so the row set went 33 → 34 — one row split into two, not a row added.
 # The share migration (item #1052) split com.naviveylin.share: the pure outcome types and the handler are
 # com.naviveylin.feature.share, the intent parser is com.naviveylin.platform.share, so the row set went
@@ -10,6 +10,9 @@
 # The about migration (item #1054) split com.naviveylin.ui.about: the license inventory types and the
 # parse function are com.naviveylin.feature.about, the dialogs, the ViewModel and the asset reader are
 # com.naviveylin.platform.about, so the row set went 35 → 36 — one row split into two, not a row added.
+# The address-book migration (item #1055) split com.naviveylin.ui.addressbook: the screen state and the
+# contact filter are com.naviveylin.feature.addressbook, the sheet, the rationale dialog and the ViewModel
+# are com.naviveylin.platform.addressbook, so the row set went 36 → 37 — one row split into two, not a row added.
 # Added 2026-11-11 by change domain-vocabulary-is-declared: com.naviveylin.concept holds the skeleton types the glossary emits for a concept row no file declared, so the row set stays 1:1 with the tree.
 # Added 2026-11-13 by change package-structure-as-five-kinds (task 7.1): com.naviveylin.core.port holds the pilot's port interfaces; the port files are new, no file moved, and every earlier row stands unchanged.
 app	com.naviveylin	shell	-	any
@@ -26,8 +29,9 @@ app	com.naviveylin.platform.share	platform	share	concept,port,feature/share
 app	com.naviveylin.service	platform	-	concept,port
 app	com.naviveylin.ui	shell	-	any
 app	com.naviveylin.feature.about	feature	about	concept,port
+app	com.naviveylin.feature.addressbook	feature	addressbook	concept,port
 app	com.naviveylin.platform.about	platform	about	concept,port,feature/about
-app	com.naviveylin.ui.addressbook	platform	addressbook	concept,port,feature/addressbook
+app	com.naviveylin.platform.addressbook	platform	addressbook	concept,port,feature/addressbook
 app	com.naviveylin.ui.attribution	platform	attribution	concept,port,feature/attribution
 app	com.naviveylin.ui.map	platform	map	concept,port,feature/map
 app	com.naviveylin.ui.mapmanager	platform	mapsource	concept,port,feature/mapsource

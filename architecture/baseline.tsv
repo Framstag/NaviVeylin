@@ -84,15 +84,15 @@ app/src/main/java/com/naviveylin/ui/route/RouteSummary.kt	feature imports nothin
 # task 1.7's mirror half, item #870) and the settings pair the change settings-taxonomy-and-surface added —
 # ui.settings and its specs subpackage, which the same migration moves. The mirror rule pairs a platform row
 # with a `feature/<name>` row by name, and no package carries either prefix yet, so every one of them fails
-# and one entry per row exempts the whole package — 7 rows against the 149 file entries a per-file mirror rule
+# and one entry per row exempts the whole package — 6 rows against the 149 file entries a per-file mirror rule
 # needed for #870's set. Each entry is stale the moment its row satisfies the rule
 # (`StructureBaselineTest#staleRowExemptionFails`), so the pilot's entry deleted itself in 8.2.
-# Measured 2026-11-24 after the about migration (item #1054): the awk below still answers 9, because two
-# platform rows now carry a feature — platform.about and platform.favourites — and both satisfy the mirror
-# rule, since each imports its feature twin, so 7 entries remain where 9 stood.
-# awk -F'\t' '!/^#/ && $3=="platform" && $4!="-"' architecture/structure.tsv | wc -l (9) — ui.addressbook,
-# ui.attribution, ui.map, ui.mapmanager, ui.navigation, ui.settings and ui.settings.specs.
-row app	com.naviveylin.ui.addressbook	mirror	package-structure-feature-migration
+# Measured 2026-12-05 after the address-book migration (item #1055): the awk below still answers 9,
+# because three platform rows now carry a feature — platform.about, platform.addressbook and
+# platform.favourites — and all satisfy the mirror rule, since each imports its feature twin, so 6
+# entries remain where 9 stood.
+# awk -F'\t' '!/^#/ && $3=="platform" && $4!="-"' architecture/structure.tsv | wc -l (9) — ui.attribution,
+# ui.map, ui.mapmanager, ui.navigation, ui.settings and ui.settings.specs.
 row app	com.naviveylin.ui.attribution	mirror	package-structure-feature-migration
 row app	com.naviveylin.ui.map	mirror	package-structure-feature-migration
 row app	com.naviveylin.ui.mapmanager	mirror	package-structure-feature-migration

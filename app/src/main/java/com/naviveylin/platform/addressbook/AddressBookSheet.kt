@@ -1,4 +1,4 @@
-package com.naviveylin.ui.addressbook
+package com.naviveylin.platform.addressbook
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box

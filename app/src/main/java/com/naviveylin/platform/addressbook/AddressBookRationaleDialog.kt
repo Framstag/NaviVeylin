@@ -1,4 +1,4 @@
-package com.naviveylin.ui.addressbook
+package com.naviveylin.platform.addressbook
 
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text

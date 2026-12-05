@@ -1,4 +1,4 @@
-package com.naviveylin.ui.addressbook
+package com.naviveylin.platform.addressbook
 
 import com.naviveylin.core.addressbook.AddressBookContactsProvider
 import com.naviveylin.core.addressbook.AddressBookSearchProvider

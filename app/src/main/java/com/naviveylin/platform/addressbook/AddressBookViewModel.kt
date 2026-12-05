@@ -1,14 +1,15 @@
-package com.naviveylin.ui.addressbook
+package com.naviveylin.platform.addressbook
 
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.core.addressbook.AddressBookContactsProvider
 import com.naviveylin.core.addressbook.AddressBookSearchProvider
 import com.naviveylin.core.addressbook.ContactAddressBookEntry
 import com.naviveylin.core.addressbook.ContactPostalAddress
+import com.naviveylin.feature.addressbook.AddressBookUiState
+import com.naviveylin.feature.addressbook.filterContacts
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineDispatcher
@@ -18,29 +19,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/**
- * Screen state for the address-book person search sheet.
- *
- * @param selectedContact set when a person with multiple addresses is picked
- *   (address selection step pending); null otherwise.
- * @param resolutionError true when the last resolution found no location.
- *   Transient: cleared by the next query edit, reload, or resolution attempt,
- *   and rendered as a non-blocking banner over the contact list.
- * @param resolvedEntry emitted once when a resolution succeeds; the sheet
- *   hands it to the map screen (details view) and calls [consumeResolved].
- */
-data class AddressBookUiState(
-    val query: String = "",
-    val allContacts: List<ContactAddressBookEntry> = emptyList(),
-    val filteredContacts: List<ContactAddressBookEntry> = emptyList(),
-    val isLoading: Boolean = true,
-    val loadFailed: Boolean = false,
-    val selectedContact: ContactAddressBookEntry? = null,
-    val isResolving: Boolean = false,
-    val resolutionError: Boolean = false,
-    val resolvedEntry: LocationEntry? = null
-)
 
 /**
  * Address-book person search (spec: address-book-search — searchable list of
@@ -85,7 +63,7 @@ class AddressBookViewModel @Inject constructor(
             }
             _uiState.value = _uiState.value.copy(
                 allContacts = contacts,
-                filteredContacts = filter(contacts, _uiState.value.query),
+                filteredContacts = filterContacts(contacts, _uiState.value.query),
                 isLoading = false,
                 resolutionError = false
             )
@@ -102,7 +80,7 @@ class AddressBookViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(
             query = query,
             resolutionError = false,
-            filteredContacts = filter(_uiState.value.allContacts, query)
+            filteredContacts = filterContacts(_uiState.value.allContacts, query)
         )
     }
 
@@ -164,15 +142,6 @@ class AddressBookViewModel @Inject constructor(
             } else {
                 _uiState.value.copy(isResolving = false, resolutionError = true)
             }
-        }
-    }
-
-    private fun filter(contacts: List<ContactAddressBookEntry>, query: String): List<ContactAddressBookEntry> {
-        val q = query.trim()
-        return if (q.isEmpty()) {
-            contacts
-        } else {
-            contacts.filter { it.name.contains(q, ignoreCase = true) }
         }
     }
 

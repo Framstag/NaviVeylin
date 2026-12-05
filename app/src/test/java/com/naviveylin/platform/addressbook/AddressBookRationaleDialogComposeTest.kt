@@ -1,4 +1,4 @@
-package com.naviveylin.ui.addressbook
+package com.naviveylin.platform.addressbook
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule

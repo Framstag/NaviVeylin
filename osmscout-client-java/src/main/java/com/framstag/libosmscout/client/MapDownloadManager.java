@@ -274,9 +274,8 @@ public class MapDownloadManager {
      * Remove a partially downloaded directory.
      */
     private void cleanupDirectory(Path dir) {
-        try {
-            Files.walk(dir)
-                .sorted(java.util.Comparator.reverseOrder())
+        try (java.util.stream.Stream<Path> paths = Files.walk(dir)) {
+            paths.sorted(java.util.Comparator.reverseOrder())
                 .forEach(p -> {
                     try {
                         Files.deleteIfExists(p);

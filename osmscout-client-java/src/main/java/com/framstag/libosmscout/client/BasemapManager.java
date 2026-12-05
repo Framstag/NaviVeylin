@@ -468,17 +468,23 @@ public class BasemapManager {
             return null;
         }
         try {
-            long size = Files.walk(basemapDir)
-                .filter(Files::isRegularFile)
-                .mapToLong(p -> {
-                    try { return Files.size(p); }
-                    catch (IOException e) { return 0; }
-                })
-                .sum();
+            long size;
+            try (java.util.stream.Stream<Path> files = Files.walk(basemapDir)) {
+                size = files
+                    .filter(Files::isRegularFile)
+                    .mapToLong(p -> {
+                        try { return Files.size(p); }
+                        catch (IOException e) { return 0; }
+                    })
+                    .sum();
+            }
 
-            int fileCount = (int) Files.walk(basemapDir)
-                .filter(Files::isRegularFile)
-                .count();
+            int fileCount;
+            try (java.util.stream.Stream<Path> files = Files.walk(basemapDir)) {
+                fileCount = (int) files
+                    .filter(Files::isRegularFile)
+                    .count();
+            }
 
             LocalDateTime modified = LocalDateTime.ofInstant(
                 Files.getLastModifiedTime(basemapDir).toInstant(),
@@ -502,10 +508,12 @@ public class BasemapManager {
         }
         // Check for at least one .osmscout file or water.idx
         try {
-            return Files.list(basemapDir).anyMatch(p ->
-                p.toString().endsWith(".osmscout") ||
-                p.toString().endsWith(".idx") ||
-                Files.isDirectory(p));
+            try (java.util.stream.Stream<Path> entries = Files.list(basemapDir)) {
+                return entries.anyMatch(p ->
+                    p.toString().endsWith(".osmscout") ||
+                    p.toString().endsWith(".idx") ||
+                    Files.isDirectory(p));
+            }
         } catch (IOException e) {
             return false;
         }
@@ -522,13 +530,15 @@ public class BasemapManager {
             return 0;
         }
         try {
-            return Files.walk(basemapDir)
-                .filter(Files::isRegularFile)
-                .mapToLong(p -> {
-                    try { return Files.size(p); }
-                    catch (IOException e) { return 0; }
-                })
-                .sum();
+            try (java.util.stream.Stream<Path> files = Files.walk(basemapDir)) {
+                return files
+                    .filter(Files::isRegularFile)
+                    .mapToLong(p -> {
+                        try { return Files.size(p); }
+                        catch (IOException e) { return 0; }
+                    })
+                    .sum();
+            }
         } catch (IOException e) {
             return 0;
         }
@@ -860,12 +870,13 @@ public class BasemapManager {
      */
     private static boolean deleteDirectory(Path dir) {
         try {
-            Files.walk(dir)
-                .sorted(java.util.Comparator.reverseOrder())
-                .forEach(p -> {
-                    try { Files.deleteIfExists(p); }
-                    catch (IOException ignored) {}
-                });
+            try (java.util.stream.Stream<Path> paths = Files.walk(dir)) {
+                paths.sorted(java.util.Comparator.reverseOrder())
+                    .forEach(p -> {
+                        try { Files.deleteIfExists(p); }
+                        catch (IOException ignored) {}
+                    });
+            }
             return true;
         } catch (IOException e) {
             return false;

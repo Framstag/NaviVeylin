@@ -361,6 +361,15 @@ Moved to `DesignCrossVariant.md` §11.
   refusal at the boundary instead of a string two scripts agreed on by memory, and a malformed input is refused
   before anything is written. The cost is a compile per source digest, paid once and cached; the alternative is
   what the loop had, 172 `jq` call sites whose vocabulary only a full suite could prove.
+- **A handle the code opens is closed by the code that opened it** (issue #1195): `Files.list`, `Files.walk` and
+  every other stream over a directory returns a resource with a descriptor behind it, and a terminal operation that
+  does not close it — an `anyMatch` that stops at its first match most of all — leaves the handle to a later
+  collection. So the stream is the resource of a `try` block, the value is computed inside it, and the rule holds
+  whether the traversal happened to drain or not: six sites in `:osmscout-client-java` (`BasemapManager.java`,
+  `MapDownloadManager.java`) drifted from it and were measured by
+  `BasemapManagerInstalledTest.theInstalledBasemapQueriesCloseTheStreamsTheyOpen` — `100 rounds of the three queries
+  leave 200 descriptor(s) open` before, zero after, while four sites in the same module (`BasemapManager.java:896`,
+  `:922`, `:927`, `OSMScoutClient.java:171`) already kept it.
 
 ## 13. Superseded decisions
 

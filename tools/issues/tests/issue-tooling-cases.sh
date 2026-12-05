@@ -119,6 +119,9 @@ ISSUES_SHELL_CASES=(
   'shaping#theConsumerProposesFromTheItemsOwnStatement'
   'shaping#theConsumerWritesNothingBeforeTheOwnerChooses'
   'shaping#theApprovedReshapeLeavesThroughTheExistingWriters'
+  'shaping#theConsumerEnumeratesItsShapes'
+  'shaping#everyShapeCarriesAScore'
+  'shaping#theDuplicateRowIsTheTrackersAnswer'
   'decision-queue#theReaderTakesAnIdOrTheQueue'
   'decision-queue#everyOptionCarriesAnExampleAndTwoViews'
   'decision-queue#theReaderWritesNothingBeforeTheChoice'
@@ -308,6 +311,9 @@ issues_run_shell_case() {
     'shaping#theConsumerProposesFromTheItemsOwnStatement') case_shaping_theConsumerProposesFromTheItemsOwnStatement ;;
     'shaping#theConsumerWritesNothingBeforeTheOwnerChooses') case_shaping_theConsumerWritesNothingBeforeTheOwnerChooses ;;
     'shaping#theApprovedReshapeLeavesThroughTheExistingWriters') case_shaping_theApprovedReshapeLeavesThroughTheExistingWriters ;;
+    'shaping#theConsumerEnumeratesItsShapes') case_shaping_theConsumerEnumeratesItsShapes ;;
+    'shaping#everyShapeCarriesAScore') case_shaping_everyShapeCarriesAScore ;;
+    'shaping#theDuplicateRowIsTheTrackersAnswer') case_shaping_theDuplicateRowIsTheTrackersAnswer ;;
     'decision-queue#theReaderTakesAnIdOrTheQueue') case_decision_queue_theReaderTakesAnIdOrTheQueue ;;
     'decision-queue#everyOptionCarriesAnExampleAndTwoViews') case_decision_queue_everyOptionCarriesAnExampleAndTwoViews ;;
     'decision-queue#theReaderWritesNothingBeforeTheChoice') case_decision_queue_theReaderWritesNothingBeforeTheChoice ;;
@@ -1763,6 +1769,76 @@ case_shaping_theApprovedReshapeLeavesThroughTheExistingWriters() {
       *"$forbidden"*) fail "the reader writes through '$forbidden', a path beside the writers" ;;
     esac
   done
+}
+
+# Proposing a shape is a choice, and one form per item is not a choice (item #1171). The reader's prose is held to
+# three things a case can count, read offline and token-free: the enumeration — two mechanisms and a row that leaves
+# the item alone — the rubric's marked score block, and the duplicate row the tracker's own markers decide, so a
+# proposed child is not one the tracker already holds.
+shaping_options_block() {
+  local body=$1 line inside=0
+  while IFS= read -r line; do
+    case "$line" in
+      '<!-- shape-options -->') inside=1 ;;
+      '<!-- /shape-options -->') inside=0 ;;
+      '|'*) [ "$inside" -eq 1 ] && printf '%s\n' "$line" ;;
+    esac
+  done <<< "$body"
+}
+
+case_shaping_theConsumerEnumeratesItsShapes() {
+  local body header rows count
+  body=$(consumer_skill_body)
+  assert_contains "$body" '<!-- shape-options -->' \
+    "the proposal marks its option table, so the enumeration is counted rather than trusted to the prose"
+  rows=$(shaping_options_block "$body" | sed -n '3,$p')
+  count=$(printf '%s\n' "$rows" | sed '/^$/d' | wc -l | tr -d ' ')
+  [ "$count" -ge 3 ] || fail "the proposal carries $count option row(s), and a set worth ranking is two mechanisms and a row that leaves the item alone (3)"
+  header=$(shaping_options_block "$body" | sed -n '1p')
+  assert_contains "$header" 'mechanism' "every row is a distinct mechanism, named in its own column"
+  assert_contains "$header" 'proven cause removed' \
+    "and the first thing it is read by is whether the cause the item names is actually taken away"
+  assert_contains "$header" 'cost' "what taking it spends, beside it"
+  assert_contains "$header" 'residue' "and what it leaves owed"
+  assert_contains "$header" 'duplicate?' "with the tracker's own answer to whether a child already exists"
+  case "$rows" in
+    *'leave it'*) ;;
+    *) fail "no row leaves the item alone, so the owner is handed a set with no baseline to refuse against" ;;
+  esac
+}
+
+case_shaping_everyShapeCarriesAScore() {
+  local body rows leave
+  body=$(consumer_skill_body)
+  assert_contains "$body" '**The score**' "every shape carries a score, not only a verdict line"
+  assert_contains "$body" '<!-- shape-scores -->' \
+    "the block is marked, so a reader finds the numbers instead of guessing at the last table"
+  assert_contains "$body" '| row | points | outcome | anchor |' \
+    "and it is one row per shape, with the outcome it implies and the clause the number rests on"
+  for leave in '| 10 |' '| 8–9 |' '| 6–7 |' '| 4–5 |' '| 2–3 |' '| 0–1 |'; do
+    assert_contains "$body" "$leave" \
+      "the rubric's anchor $leave is missing, and a number with no anchor is a feeling"
+  done
+  assert_contains "$body" 'Leaving it is scored too' \
+    "the baseline row is on the same scale as the mechanisms, or it is the row everyone reads by eye"
+  rows=$(shaping_options_block "$body" | sed -n '3,$p')
+  case "$rows" in
+    *'leave it'*) ;;
+    *) fail "the score block prices a set with no row that leaves the item alone" ;;
+  esac
+}
+
+case_shaping_theDuplicateRowIsTheTrackersAnswer() {
+  local body
+  body=$(consumer_skill_body)
+  assert_contains "$body" 'tools/issues/duplicates.sh --dry-run --json' \
+    "the duplicate column is read from the tracker's own report, in the call that writes nothing"
+  assert_contains "$body" 'fingerprint' \
+    "a row whose claim the tracker already holds is the fingerprint's answer, not the session's memory"
+  assert_contains "$body" 'nvid' \
+    "and a child claiming a number an item already claims is the marker's answer"
+  assert_contains "$body" 'exit 4' \
+    "with the creator's refusal as the backstop, since it is the writer that refuses a duplicate at filing time"
 }
 
 # The decision queue's reader is a skill too, so its contract is prose — and it is prose with three things a case

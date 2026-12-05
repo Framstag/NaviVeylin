@@ -47,14 +47,69 @@ the body decides *what*.
 
 ## 2. Find the shape it is missing, in the tree
 
-Two proposal forms, and every item takes exactly one:
+The act is a **set, priced**. Every item is proposed as at least two distinct mechanisms plus a row that leaves it
+alone, and every row is read against one rubric before the owner sees it:
 
-- **One mechanism.** The item holds one defect and the verdict was only that nobody stated it — name the single
-  mechanism that explains the symptom, in one sentence, with the `file:line` you read that shows it. Two
-  mechanisms means this form does not fit.
-- **A set of children.** The item is wider than one change: name each child as its own item-shaped statement,
-  each with the `file:line` it rests on, and say what each one costs — the files it touches, the change it
-  needs, the check that proves it.
+- **the proven cause removed** — does the row take away the mechanism the item names, or re-count it?
+- **the cost** — the files it touches, the change it needs, the check that proves it, and for a child the `--type`
+  and `--parent` it will be filed with
+- **the residue** — what the row leaves owed, and who owes it
+- **the duplicate** — whether the tracker already holds the child the row would file
+
+A row is a *mechanism*, not a form. **One mechanism** (the item holds one defect and the verdict was only that
+nobody stated it) and **the children it splits into** (the item is wider than one change) are the two shapes a
+mechanism takes; the last row is always **`leave it`** — the item keeps its label and its statement, and nothing is
+spent.
+
+**The proposal's shape** — one marked table, so the owner counts rows instead of reading prose:
+
+```markdown
+<!-- shape-options -->
+| row | mechanism | proven cause removed | cost | residue | duplicate? |
+|---|---|---|---|---|---|
+| 1 | … | `path:line` | files, change, check | what stays owed | `#<number>` / `nvid` / none |
+| 2 | … | `path:line` | files, change, check | what stays owed | `#<number>` / `nvid` / none |
+| leave it | — | — | nothing spent now | the item keeps its label | — |
+<!-- /shape-options -->
+```
+
+**The score** — one integer per row, 0–10, in the proposal's last block, opened by the line `<!-- shape-scores -->`:
+
+```markdown
+<!-- shape-scores -->
+| row | points | outcome | anchor |
+|---|---|---|---|
+| 1 | 8 | removes | the clause of this proposal the number rests on |
+| leave it | 1 | no | the clause that leaves the item as it is |
+<!-- /shape-scores -->
+```
+
+The number is read off the row's own columns, never re-derived, and the four outcomes are the rubric's own brackets:
+
+| points | what the row is, read off the table's own columns |
+|---|---|
+| 10 | removes the proven cause, the cost is priced, nothing is left owed, and the tracker holds no such child |
+| 8–9 | removes it; one of a named residue or a duplicate risk, never both |
+| 6–7 | re-counts the cause — the symptom moves rather than ends |
+| 4–5 | *partial*: the cause survives behind a smaller symptom |
+| 2–3 | *no*: the item stays as it is, or the row buys the symptom |
+| 0–1 | loses the scope, or its cost is unowned and nothing would catch it |
+
+**Leaving it is scored too**, on the same scale — a baseline with no number is the row the owner ends up comparing
+everything else against by eye. The recommendation holds the highest number; a rejected row that outscores it means
+the proposal changed its mind halfway, so say which half changed. A delta of 1 is a tie and names the one clause
+that broke it; 4 or more says the row was never a live choice, and the row says so.
+
+**The duplicate row is the tracker's answer.** Before the set is proposed, run
+
+```bash
+tools/issues/duplicates.sh --dry-run --json   # the fingerprint matches the tracker holds, and its nvid collisions
+```
+
+A row whose claim the tracker already holds carries the number that report printed; a child claiming a number an
+item already claims is the `nvid` collision, resolved through `tools/issues/list.sh --id N`. The `duplicate?` cell
+is that answer or a bare `none`, never a memory. `tools/issues/create.sh` refuses a duplicate at filing time with
+`exit 4` — that is the backstop, not the check.
 
 Every proposal names the pointer it read **in this tree**, at the line it read, and the cost of taking it. A
 proposal without a `file:line` is a guess, and the owner cannot price it. Where a proposal rests on a run or a

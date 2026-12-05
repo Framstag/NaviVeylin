@@ -298,23 +298,7 @@ public class BasemapManager {
             }
 
             if (cells.size() >= 4) {
-                String sizeStr = cells.get(3).trim();
-                Matcher sizeMatcher = Pattern.compile(
-                    "([\\d.]+)\\s*([KMG])"
-                ).matcher(sizeStr);
-                if (sizeMatcher.find()) {
-                    try {
-                        double value = Double.parseDouble(sizeMatcher.group(1));
-                        String unit = sizeMatcher.group(2).toUpperCase();
-                        switch (unit) {
-                            case "K": sizeBytes = (long) (value * 1024); break;
-                            case "M": sizeBytes = (long) (value * 1024 * 1024); break;
-                            case "G": sizeBytes = (long) (value * 1024 * 1024 * 1024); break;
-                        }
-                    } catch (NumberFormatException e) {
-                        // ignore
-                    }
-                }
+                sizeBytes = parseSizeBytes(cells.get(3).trim());
             }
 
             archives.add(new BasemapArchive(fileName, sizeBytes, lastModified));
@@ -375,27 +359,73 @@ public class BasemapManager {
                 }
             }
 
-            long sizeBytes = 0;
-            Matcher sizeMatcher = Pattern.compile(
-                "([\\d.]+)\\s*([KMG])"
-            ).matcher(rest);
-            if (sizeMatcher.find()) {
-                try {
-                    double value = Double.parseDouble(sizeMatcher.group(1));
-                    String unit = sizeMatcher.group(2).toUpperCase();
-                    switch (unit) {
-                        case "K": sizeBytes = (long) (value * 1024); break;
-                        case "M": sizeBytes = (long) (value * 1024 * 1024); break;
-                        case "G": sizeBytes = (long) (value * 1024 * 1024 * 1024); break;
-                    }
-                } catch (NumberFormatException e) {
-                    // ignore
-                }
-            }
+            long sizeBytes = parseSizeBytes(rest);
 
             archives.add(new BasemapArchive(fileName, sizeBytes, lastModified));
         }
         return archives;
+    }
+
+    /**
+     * Read a listing's size column — a number with an optional {@code K}, {@code M} or {@code G} unit — in one
+     * forward pass over the text.
+     * <p>
+     * The scan never restarts inside a run of digits and dots: every start position inside such a run answers what
+     * its first character answers, so the work is bounded by the text's length. That is the whole of the difference
+     * from the expression this replaced, whose {@code find()} paid one backtracking step per digit at every start
+     * position in a column that named no unit (java:S8786, issue #1196). Both listing formats read their size here.
+     *
+     * @param text the size cell, or the line remainder that holds it
+     * @return the size in bytes, or {@code 0} when the text names no unit or the number does not parse
+     */
+    private static long parseSizeBytes(String text) {
+        int index = 0;
+        int length = text.length();
+
+        while (index < length) {
+            char c = text.charAt(index);
+            if (!isAsciiDigit(c) && c != '.') {
+                index++;
+                continue;
+            }
+
+            int runStart = index;
+            while (index < length && (isAsciiDigit(text.charAt(index)) || text.charAt(index) == '.')) {
+                index++;
+            }
+
+            int unitAt = index;
+            while (unitAt < length && isAsciiWhitespace(text.charAt(unitAt))) {
+                unitAt++;
+            }
+            long scale;
+            if (unitAt >= length) {
+                return 0;
+            }
+            switch (text.charAt(unitAt)) {
+                case 'K': scale = 1024L; break;
+                case 'M': scale = 1024L * 1024; break;
+                case 'G': scale = 1024L * 1024 * 1024; break;
+                default: continue;
+            }
+
+            try {
+                return (long) (Double.parseDouble(text.substring(runStart, index)) * scale);
+            } catch (NumberFormatException e) {
+                return 0;
+            }
+        }
+        return 0;
+    }
+
+    /** @param c one character of the text being read; @return whether {@code \d} reads it as a digit */
+    private static boolean isAsciiDigit(char c) {
+        return c >= '0' && c <= '9';
+    }
+
+    /** @param c one character of the text being read; @return whether {@code \s} reads it as whitespace */
+    private static boolean isAsciiWhitespace(char c) {
+        return c == ' ' || c == '\t' || c == '\n' || c == '\u000B' || c == '\f' || c == '\r';
     }
 
     /**

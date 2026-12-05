@@ -614,4 +614,39 @@ class BasemapManagerTest {
             out.write(new byte[(int) padding]);
         }
     }
+
+    // ── the size column is read in linear time (java:S8786, issue #1196) ────────────────────────────
+
+    /**
+     * A size column that names no unit, long enough for the backtracking to show in the wall clock.
+     * Reading the clock is data, not a wait ({@code guidelines/BuildTests.md} §6e).
+     */
+    private static final String UNITLESS_SIZE_RUN = "7".repeat(80_000);
+
+    /** Parses the listing, asserts the one archive it names carries no size, and returns the elapsed ms. */
+    private static long parseAndTime(String html) {
+        long started = System.nanoTime();
+        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(html);
+        long millis = (System.nanoTime() - started) / 1_000_000;
+
+        assertEquals(1, archives.size(), "the listing names one archive");
+        assertEquals(0L, archives.get(0).getSizeBytes(), "a size column that names no unit is 0 bytes");
+        return millis;
+    }
+
+    @Test
+    void testTableListingSizeCellWithoutUnitIsReadLinearly() {
+        String html = "<table><tr>"
+            + "<td valign=\"top\"><img src=\"/icons/compressed.gif\" alt=\"[   ]\"></td>"
+            + "<td><a href=\"basemap-260223.tar.gz\">basemap-260223.tar.gz</a></td>"
+            + "<td align=\"right\">2026-02-24 00:16  </td>"
+            + "<td align=\"right\">" + UNITLESS_SIZE_RUN + "</td>"
+            + "<td>&nbsp;</td>"
+            + "</tr></table>";
+
+        long millis = parseAndTime(html);
+
+        assertTrue(millis < 2_000, "an 80 000-digit size cell that names no unit took " + millis
+            + " ms to parse: the size expression backtracks over the run, which is super-linear");
+    }
 }

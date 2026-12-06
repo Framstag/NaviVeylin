@@ -10,8 +10,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.framstag.libosmscout.client.OSMScoutClient
-import com.naviveylin.core.SEARCH_ROW_ICON_DP
-import com.naviveylin.core.SearchRowIcons
+import com.naviveylin.core.platform.SEARCH_ROW_ICON_DP
+import com.naviveylin.core.platform.SearchRowIcons
 
 /** Edge length of a result row's type icon, in dp. */
 internal val SearchRowIconSize = SEARCH_ROW_ICON_DP.dp

@@ -13,9 +13,9 @@ import com.framstag.libosmscout.client.FavoriteLocation
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.FollowDisplayState
 import com.naviveylin.core.FollowPrediction
-import com.naviveylin.core.MapRenderUtil
+import com.naviveylin.core.platform.MapRenderUtil
 import com.naviveylin.core.ProjectionUtils
-import com.naviveylin.core.RenderBitmapPool
+import com.naviveylin.core.platform.RenderBitmapPool
 import com.naviveylin.core.VehicleAnchorPosition
 import com.naviveylin.core.VehicleMarkerGeometry
 import com.naviveylin.core.ResolvedAnchor
@@ -444,7 +444,7 @@ class AutoMapRenderer internal constructor(
     /**
      * Optional overlay drawn on the surface after the map bitmap and GPS
      * marker, e.g. the navigation hint panel (see
-     * [com.naviveylin.core.ManeuverSymbols]).
+     * [com.naviveylin.core.platform.ManeuverSymbols]).
      * Invoked on the render loop with the surface canvas and its size.
      */
     var overlayDrawer: ((Canvas, Int, Int) -> Unit)? = null

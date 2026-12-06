@@ -69,7 +69,7 @@ import com.framstag.libosmscout.client.OSMScoutClient
 import com.framstag.libosmscout.client.PoiCategories
 import com.framstag.libosmscout.client.PoiEntry
 import com.naviveylin.R
-import com.naviveylin.core.ResultMarkings
+import com.naviveylin.core.platform.ResultMarkings
 import com.naviveylin.core.search.MergedSearchResult
 import com.naviveylin.core.search.needsResolvedAddress
 import com.naviveylin.core.search.poiDisplayLabel

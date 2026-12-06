@@ -8,9 +8,9 @@ import android.location.LocationManager
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.google.android.gms.location.LocationRequest
-import com.naviveylin.core.AccuracyClass
+import com.naviveylin.core.platform.AccuracyClass
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.LocationGrant
+import com.naviveylin.core.platform.LocationGrant
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

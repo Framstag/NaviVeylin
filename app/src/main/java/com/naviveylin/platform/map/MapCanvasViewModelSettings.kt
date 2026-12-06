@@ -12,8 +12,8 @@ import com.naviveylin.data.AppSettings
 import com.naviveylin.data.DarkModePreference
 import com.naviveylin.data.clampLongPressTimeoutMs
 import com.naviveylin.data.RenderMode
-import com.naviveylin.core.ResultMarkings
-import com.naviveylin.core.SearchRowIcons
+import com.naviveylin.core.platform.ResultMarkings
+import com.naviveylin.core.platform.SearchRowIcons
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch

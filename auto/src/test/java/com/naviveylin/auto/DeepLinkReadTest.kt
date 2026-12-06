@@ -1,6 +1,6 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.DeepLinkResult
+import com.naviveylin.core.platform.DeepLinkResult
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -31,7 +31,7 @@ class DeepLinkReadTest {
 
         readDeepLinkPayload(
             payload = "geo:48.8566,2.3522",
-            parseIntent = { DeepLinkResult.Destination(com.naviveylin.core.DeepLinkDestination(48.8566, 2.3522, null)) },
+            parseIntent = { DeepLinkResult.Destination(com.naviveylin.core.platform.DeepLinkDestination(48.8566, 2.3522, null)) },
             resolver = resolver
         )
         readDeepLinkPayload(

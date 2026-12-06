@@ -3,7 +3,7 @@ package com.naviveylin.auto
 import android.graphics.Canvas
 import android.view.Surface
 import com.framstag.libosmscout.client.FakeAutoRenderClient
-import com.naviveylin.core.RenderBitmapPool
+import com.naviveylin.core.platform.RenderBitmapPool
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals

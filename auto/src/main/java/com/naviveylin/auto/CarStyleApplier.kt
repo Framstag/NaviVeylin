@@ -1,7 +1,7 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.ResultMarkings
-import com.naviveylin.core.SearchRowIcons
+import com.naviveylin.core.platform.ResultMarkings
+import com.naviveylin.core.platform.SearchRowIcons
 
 /**
  * Applies the shared map style to the renderer's native client, once per

@@ -14,9 +14,9 @@ import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.FollowDisplayState
 import com.naviveylin.core.FollowPrediction
 import com.naviveylin.core.GpsMarkerPalette
-import com.naviveylin.core.MapRenderUtil
+import com.naviveylin.core.platform.MapRenderUtil
 import com.naviveylin.core.ProjectionUtils
-import com.naviveylin.core.RenderBitmapPool
+import com.naviveylin.core.platform.RenderBitmapPool
 import com.naviveylin.core.VehicleAnchorPosition
 import com.naviveylin.core.VehicleMarkerGeometry
 import com.naviveylin.core.ResolvedAnchor

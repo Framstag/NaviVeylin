@@ -16,7 +16,7 @@ import com.naviveylin.NaviVeylinCarAppService
 import com.naviveylin.core.DrivingModeProvider
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.FreeDrivingStatusProvider
-import com.naviveylin.core.ManeuverSymbols
+import com.naviveylin.core.platform.ManeuverSymbols
 import com.naviveylin.core.NavigationViewModel
 import com.naviveylin.core.NotificationIds
 import com.naviveylin.core.stringResolver

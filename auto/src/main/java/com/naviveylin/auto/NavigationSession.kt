@@ -12,8 +12,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.naviveylin.auto.R
 import com.naviveylin.core.AutoEntryPoint
-import com.naviveylin.core.DeepLinkParser
-import com.naviveylin.core.DeepLinkResult
+import com.naviveylin.core.platform.DeepLinkParser
+import com.naviveylin.core.platform.DeepLinkResult
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.FailureReason
 import com.naviveylin.core.NavigationFailure

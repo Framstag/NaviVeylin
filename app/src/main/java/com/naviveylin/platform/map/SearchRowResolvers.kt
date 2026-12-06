@@ -4,7 +4,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import com.framstag.libosmscout.client.LocationEntry
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.TypeIconSource
+import com.naviveylin.core.platform.TypeIconSource
 import com.naviveylin.core.search.needsResolvedAddress
 import com.naviveylin.core.search.resolvedAddressText
 import kotlinx.coroutines.Dispatchers

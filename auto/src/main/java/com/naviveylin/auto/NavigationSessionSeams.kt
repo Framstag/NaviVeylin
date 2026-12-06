@@ -3,7 +3,7 @@ package com.naviveylin.auto
 import android.content.res.Configuration
 import androidx.car.app.navigation.model.Trip
 import com.naviveylin.core.CarSessionPresence
-import com.naviveylin.core.DeepLinkResult
+import com.naviveylin.core.platform.DeepLinkResult
 import com.naviveylin.core.FailureReason
 import com.naviveylin.core.NavigationState
 import com.naviveylin.core.RouteCalculation

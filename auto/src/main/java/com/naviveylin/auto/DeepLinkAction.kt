@@ -1,7 +1,7 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.DeepLinkParser
-import com.naviveylin.core.DeepLinkResult
+import com.naviveylin.core.platform.DeepLinkParser
+import com.naviveylin.core.platform.DeepLinkResult
 
 /**
  * What the car session does with a deep link (spec: auto-deep-links).

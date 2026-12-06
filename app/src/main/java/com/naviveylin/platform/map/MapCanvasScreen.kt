@@ -125,7 +125,7 @@ import com.naviveylin.core.FollowPrediction
 import com.naviveylin.core.OverrunWindow
 import com.naviveylin.core.FollowRefreshPolicy
 import com.naviveylin.core.VehicleAnchorPosition
-import com.naviveylin.core.LocationGrant
+import com.naviveylin.core.platform.LocationGrant
 import com.naviveylin.core.NavigationFailure
 import com.naviveylin.core.navigationFailureText
 import com.naviveylin.core.ResolvedAnchor

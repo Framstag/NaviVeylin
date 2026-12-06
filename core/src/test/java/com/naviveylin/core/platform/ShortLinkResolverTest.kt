@@ -1,4 +1,8 @@
-package com.naviveylin.core
+package com.naviveylin.core.platform
+
+import com.naviveylin.core.ShortLinkResolver
+
+import com.naviveylin.core.LinkHop
 
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals

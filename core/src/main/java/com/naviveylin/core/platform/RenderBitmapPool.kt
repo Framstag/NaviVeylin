@@ -1,5 +1,6 @@
-package com.naviveylin.core
+package com.naviveylin.core.platform
 
+import com.naviveylin.core.DiagnosticsLog
 import android.graphics.Bitmap
 import java.util.IdentityHashMap
 

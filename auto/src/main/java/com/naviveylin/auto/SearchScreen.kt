@@ -17,9 +17,9 @@ import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.auto.R
 import com.naviveylin.core.AutoEntryPoint
 import com.naviveylin.core.NavigationViewModel
-import com.naviveylin.core.SEARCH_ROW_ICON_DP
-import com.naviveylin.core.SearchRowIcons
-import com.naviveylin.core.TypeIconSource
+import com.naviveylin.core.platform.SEARCH_ROW_ICON_DP
+import com.naviveylin.core.platform.SearchRowIcons
+import com.naviveylin.core.platform.TypeIconSource
 import com.naviveylin.core.search.FavoriteSearchMerger
 import com.naviveylin.core.search.MergedSearchResult
 import com.naviveylin.core.search.SearchGate

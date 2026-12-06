@@ -1,8 +1,8 @@
 package com.naviveylin.platform.map
 
 import com.framstag.libosmscout.client.FakeOSMScoutClient
-import com.naviveylin.core.MapRenderUtil
-import com.naviveylin.core.RenderBitmapPool
+import com.naviveylin.core.platform.MapRenderUtil
+import com.naviveylin.core.platform.RenderBitmapPool
 import com.naviveylin.core.RenderBufferPool
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

@@ -43,6 +43,15 @@
 # com.naviveylin.ui.route, covered by the same platform row. Only the two files whose helpers depend on nothing of
 # the package move: RouteResult, RouteStepDisplay and the geometry's callers live in the ViewModel file, and a
 # platform.map file importing both feature.route and feature.share would host two features.
+# The concept split (item #1050), first pass, did not split a row: seven files left com.naviveylin.core for a new
+# package, com.naviveylin.core.platform, so the row set went 42 -> 43 — one row added, none re-pointed. The seven
+# are the module's bitmap/canvas/Intent/Uri/Manifest/PackageManager utilities (DeepLinkParser, LocationGrant,
+# MapRenderUtil, ManeuverSymbols, RenderBitmapPool, ResultMarkings, SearchRowIcons) and every package that reads them
+# is platform or shell. The package is not mirror-named: its second-to-last segment is `core`, not `platform`, so it
+# is not a sibling of anything. The six Android or own-package concept files whose callers are concept, port or
+# feature stay, with their baseline entries: a concept or port or feature may not import platform, so moving one of
+# them means moving its caller (the entries' comment measures which). The test sources of the seven moved files sit
+# in the same package — covered by this row, not a second one.
 # Added 2026-11-11 by change domain-vocabulary-is-declared: com.naviveylin.concept holds the skeleton types the glossary emits for a concept row no file declared, so the row set stays 1:1 with the tree.
 # Added 2026-11-13 by change package-structure-as-five-kinds (task 7.1): com.naviveylin.core.port holds the pilot's port interfaces; the port files are new, no file moved, and every earlier row stands unchanged.
 app	com.naviveylin	shell	-	any
@@ -92,5 +101,6 @@ core	com.naviveylin.core	concept	-	-
 core	com.naviveylin.core.addressbook	port	-	concept
 core	com.naviveylin.core.details	feature	details	concept,port
 core	com.naviveylin.core.mapsource	feature	mapsource	concept,port
+core	com.naviveylin.core.platform	platform	-	concept,port,feature/search
 core	com.naviveylin.core.port	port	-	concept
 core	com.naviveylin.core.search	feature	search	concept,port

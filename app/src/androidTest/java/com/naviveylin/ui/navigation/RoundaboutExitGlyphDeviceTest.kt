@@ -6,7 +6,7 @@ import android.util.Log
 import android.util.TypedValue
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.naviveylin.core.ManeuverSymbols
+import com.naviveylin.core.platform.ManeuverSymbols
 import kotlin.math.ceil
 import kotlin.math.hypot
 import org.junit.Assert.assertTrue

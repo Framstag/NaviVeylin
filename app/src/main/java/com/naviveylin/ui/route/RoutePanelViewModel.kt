@@ -20,7 +20,7 @@ import com.naviveylin.data.routingProfileFor
 import com.naviveylin.location.LocationService
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.FailureReason
-import com.naviveylin.core.LocationGrant
+import com.naviveylin.core.platform.LocationGrant
 import com.naviveylin.core.ManoeuvreLabels
 import com.naviveylin.core.NavigationFailure
 import com.naviveylin.core.RouteRow

@@ -11,7 +11,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.test.stepOf
 import com.framstag.libosmscout.client.TurnType
 import com.naviveylin.MainActivity
-import com.naviveylin.core.ManeuverSymbols
+import com.naviveylin.core.platform.ManeuverSymbols
 import com.naviveylin.core.NavigationState
 import com.naviveylin.core.stringResolver
 import org.junit.Assert.assertEquals

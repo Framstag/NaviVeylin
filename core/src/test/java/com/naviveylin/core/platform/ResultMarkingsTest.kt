@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.platform
 
 import android.graphics.Bitmap
 import android.graphics.Canvas

@@ -1,5 +1,6 @@
-package com.naviveylin.core
+package com.naviveylin.core.platform
 
+import com.naviveylin.core.DiagnosticsLog
 import android.graphics.Bitmap
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

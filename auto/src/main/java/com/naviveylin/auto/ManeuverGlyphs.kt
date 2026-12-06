@@ -9,7 +9,7 @@ import com.framstag.libosmscout.client.RouteStep
 import com.naviveylin.core.exitOrdinal
 import com.naviveylin.core.turnTypeFor
 import com.framstag.libosmscout.client.TurnType
-import com.naviveylin.core.ManeuverSymbols
+import com.naviveylin.core.platform.ManeuverSymbols
 
 /**
  * Canvas-generated maneuver icons for the host instruction panel

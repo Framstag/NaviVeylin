@@ -19,7 +19,7 @@ import com.naviveylin.core.EngineDispatchers
 import com.naviveylin.core.EngineTimeSource
 import com.naviveylin.core.guidanceStep
 import com.naviveylin.core.manoeuvreFromStep
-import com.naviveylin.core.LocationGrant
+import com.naviveylin.core.platform.LocationGrant
 import com.naviveylin.core.ManoeuvreLabels
 import com.naviveylin.core.FailureReason
 import com.naviveylin.core.NavigationFailure

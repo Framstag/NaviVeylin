@@ -1,7 +1,7 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.DeepLinkDestination
-import com.naviveylin.core.DeepLinkResult
+import com.naviveylin.core.platform.DeepLinkDestination
+import com.naviveylin.core.platform.DeepLinkResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test

@@ -1,0 +1,5 @@
+gate#theCompiledStepPackagesWhatThePipelinePackages|   the profile names no LOOP_GATE_PACKAGE_CMD, so its compiled step is a test invocation alone and the pipeline's build step is owed by nothing: :app:assembleMobileDebug
+--- gate#theCompiledStepPackagesWhatThePipelinePackages[0] (exit 1)
+  the profile names no LOOP_GATE_PACKAGE_CMD, so its compiled step is a test invocation alone and the pipeline's build step is owed by nothing: :app:assembleMobileDebug
+FAIL gate#theCompiledStepPackagesWhatThePipelinePackages
+loop-selftest: 1 of 1 cases failed

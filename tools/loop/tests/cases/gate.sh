@@ -694,16 +694,16 @@ GRADLEW
   out=$( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --base "$base" 2>&1 ) \
     || fail "the gate failed: $out"
   # A reader that lists the directory without `-A`: a dotfile is the one tally a plain `ls` does not print. The
-  # directory also holds the gate's own log now (`tools/loop/gate.sh` writes it beside the tallies, issue #853), so
-  # the count is of the tallies a glob finds and never of every file the directory carries.
-  visible=$(ls -1 "$d"/tally/*.xml 2>/dev/null | grep -c . || true)
-  assert_eq "1" "$visible" \
-    "a plain ls prints the compiled step's tally (the directory holds: $(ls -A "$d/tally" 2>/dev/null | tr '\n' ' '))"
-  # …and the shell glob the round's evidence was read with finds the same file, under the command's own name.
-  globbed=""
-  for f in "$d"/tally/*.xml; do [ -f "$f" ] && globbed="$globbed$(basename "$f") "; done
-  assert_eq "gradlew_test.xml " "$globbed" \
-    "a *.xml glob finds the tally of a ./ command, named after the command without its ./ prefix (the directory holds: $(ls -A "$d/tally" 2>/dev/null | tr '\n' ' '))"
+  # directory also holds the gate's own log now (`tools/loop/gate.sh` writes it beside the tallies, issue #853), and
+  # since #1181 a compiled delta owes the packaging step too — so what the assertion names is the pair and not a count:
+  # a count of one would pass on a gate that packaged nothing, which is the failure the row exists to prevent.
+  visible=$(ls -1 "$d"/tally 2>/dev/null | sort | tr '\n' ' ')
+  assert_eq "gate.log gradlew_:app:assembleMobileDebug_--no-build-cache.xml gradlew_test.xml " "$visible" \
+    "the compiled step's tally, the packaging step's tally and the gate's own log, and nothing else (issue #1181)"
+  # …and the shell glob the round's evidence was read with finds the same two tallies, each under its command's own name.
+  globbed=$({ for f in "$d"/tally/*.xml; do [ -f "$f" ] && basename "$f"; done; } | sort | tr '\n' ' ')
+  assert_eq "gradlew_:app:assembleMobileDebug_--no-build-cache.xml gradlew_test.xml " "$globbed" \
+    "a *.xml glob finds both tallies, each named after its command without the ./ prefix (the directory holds: $(ls -A "$d/tally" 2>/dev/null | tr '\n' ' '))"
   return 0
 }
 case_gate_aTestFailureIsAFailureNotAnError() {

@@ -14,10 +14,17 @@
 # it as `parked: <the first clause of the decision>` instead of the question — the question is settled, and what a
 # reader needs now is the condition.
 #
+# `--derive` is the other way to reach an outcome (issue #1208): the outcome, the decision to record and a closure's
+# proof are read off the item's own record by `issues_derive_answer`, and the answer's comment names the verdicts it
+# was reached by. The caller's verb and a derivation are not one call — a verb says a person judged the outcome, and
+# the derived path exists because nobody did — so a verb, `--decision` and `--evidence` are all refused beside it, and
+# an item whose record settles nothing is refused with the clause each predicate failed on.
+#
 # Exit: 0 answered, 2 usage, 3 policy or "this item awaits no decision".
 #
 # Usage: answer.sh <issue> --decision <text> [--continue|--device|--park|--retire]
 #                  [--evidence <text>] [--profile <path>] [--json]
+#        answer.sh <issue> --derive [--profile <path>] [--json]
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -27,27 +34,39 @@ source "$here/lib.sh"
 issue=""
 decision=""
 outcome="continue"
+verb_given=0
+derive=0
 evidence=""
 profile_arg=""
 json=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --decision) need_value "$@"; decision="${2:-}"; shift 2 ;;
-    --continue) outcome="continue"; shift ;;
-    --device) outcome="device"; shift ;;
-    --park) outcome="park"; shift ;;
-    --retire) outcome="retire"; shift ;;
+    --continue) verb_given=1; outcome="continue"; shift ;;
+    --device) verb_given=1; outcome="device"; shift ;;
+    --park) verb_given=1; outcome="park"; shift ;;
+    --retire) verb_given=1; outcome="retire"; shift ;;
+    --derive) derive=1; shift ;;
     --evidence) need_value "$@"; evidence="${2:-}"; shift 2 ;;
     --profile) need_value "$@"; profile_arg="${2:-}"; shift 2 ;;
     --json) json=1; shift ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
     --*) issues_die "answer: unknown argument $1" ;;
     *) [ -z "$issue" ] || issues_die "answer: issue given twice"; issue="$1"; shift ;;
   esac
 done
 
-case "$issue" in ''|*[!0-9]*) issues_die "answer: usage: answer.sh <issue> --decision <text> [--continue|--device|--park|--retire]" ;; esac
-[ -n "$decision" ] || issues_die "answer: --decision is required — an answer nobody can read is not an answer"
+case "$issue" in ''|*[!0-9]*) issues_die "answer: usage: answer.sh <issue> --decision <text> [--continue|--device|--park|--retire] | --derive" ;; esac
+if [ "$derive" -eq 1 ]; then
+  [ "$verb_given" -eq 0 ] ||
+    issues_die "answer: --derive is one call and a verb another — a verb says a person judged the outcome, and the derived path exists because nobody did"
+  [ -z "$decision" ] ||
+    issues_die "answer: --derive takes the decision from the item's record — --decision is the verb path's text"
+  [ -z "$evidence" ] ||
+    issues_die "answer: --derive takes a closure's proof from the item's record — --evidence is the verb path's text"
+else
+  [ -n "$decision" ] || issues_die "answer: --decision is required — an answer nobody can read is not an answer"
+fi
 case "$outcome" in
   retire) [ -n "$evidence" ] || issues_die "answer: --retire needs --evidence — a closure without its proof is refused by the tooling anyway" ;;
 esac
@@ -85,6 +104,31 @@ if ! printf '%s' "$labels" | jq -e --arg l "$decision_label" 'any(.[]; .name == 
   exit "$ISSUES_EXIT_POLICY"
 fi
 
+# The outcome, when the caller did not name one (issue #1208). `issues_derive_answer` answers every predicate over
+# the item's own record in its declared order; when none holds, nothing is written and the refusal owes each clause —
+# a caller who asked for a derivation has to know what the record would have had to name.
+derive_rows=""
+derived_verdicts=""
+if [ "$derive" -eq 1 ]; then
+  if ! derive_rows=$(issues_derive_answer "$current"); then
+    {
+      printf 'answer: #%s derives no outcome — no predicate over its record holds:\n' "$issue"
+      while IFS=$'\t' read -r predicate _ clause _; do
+        printf '  %s: %s\n' "$predicate" "$clause"
+      done <<< "$derive_rows"
+    } >&2
+    exit "$ISSUES_EXIT_POLICY"
+  fi
+  # The first row that holds is the outcome — the class answers in the order it decided that on.
+  IFS=$'\t' read -r outcome decision proof <<< "$(printf '%s\n' "$derive_rows" | awk -F'\t' '$2 == "held" { print; exit }')"
+  [ -n "$decision" ] ||
+    issues_die "answer: --derive reached '$outcome' and the predicate names no decision to record"
+  [ "$outcome" != "retire" ] || evidence="$proof"
+  # The verdicts it was reached by, one line, in the comment: why this outcome rather than another is the one thing
+  # a reader of a derived answer cannot infer from the outcome itself.
+  derived_verdicts=$(printf '%s\n' "$derive_rows" | awk -F'\t' '{ printf "%s%s=%s", sep, $1, $2; sep = " " }')
+fi
+
 # 1. the answer, on the item, before anything changes state — with the question it answers. A bare
 # "Decision: 2" is only readable beside the option list it refers to, and a later escalation numbers its own
 # options from 1, so the same answer would silently mean a different option (issue #196: recorded at 04:52, the
@@ -105,8 +149,11 @@ answer_comment="${ISSUES_ANSWER_PREFIX}${decision}"
 # A park says it is one (issue #859). The shape above says what a comment is, not who wrote it — the filing path
 # records a tier-B finding's answered forks in that same shape, and the decision label can reach such an item later —
 # so the mark is the one line that tells the queue this answer came from `--park`. It rides in the same comment,
-# because a park is still one answer written through the same writer.
+# because a park is still one answer written through the same writer. [#1208] A derived answer closes the comment with
+# the verdicts it was reached by, beside the same two marks rather than in a shape of its own, so the queue reads a
+# derived park as a park.
 [ "$outcome" = "park" ] && answer_comment="$answer_comment"$'\n'"${ISSUES_PARK_MARKER}"
+[ "$derive" -eq 1 ] && answer_comment="$answer_comment"$'\n'"${ISSUES_DERIVED_MARKER}${derived_verdicts} -->"
 
 bash "$here/update.sh" "$issue" --comment "$answer_comment" >/dev/null || exit $?
 

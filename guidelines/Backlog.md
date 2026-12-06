@@ -201,7 +201,7 @@ Two consequences worth stating plainly, because both were load-bearing decisions
   three write paths plus the other label flags to prove no route sets it. The import is also asserted to
   arrive with 0 eligible items.
 
-Seven rules keep the decision queue answerable, because it is a query over one label and the run's ceiling counts
+Nine rules keep the decision queue answerable, because it is a query over one label and the run's ceiling counts
 the *candidates* in it — the items that carry both the decision label and the loop's opt-in, so a decision parked
 by removing `agent/eligible` (the owner's "not yet") never spends a slot that stops work on the ones they can
 answer (#745) (`tools/issues/decisions.sh`, `LOOP_MAX_DECISIONS_DEFAULT`):
@@ -238,6 +238,23 @@ answer (#745) (`tools/issues/decisions.sh`, `LOOP_MAX_DECISIONS_DEFAULT`):
   prints the question its own marker binds (`ISSUES_ANSWER_BOUND_JQ`), because the fork that answer names is still open
   (issue #859; cases `decisions#aParkedItemIsListedAsParked`, `decisions#anAnsweredCreationIsNotAParkedItem` and
   `create#theAnswerShapeIsWrittenFromTheConstants`).
+- **Rule: a retirement is derived from the archive and the last tally it carries, and from nothing else.** An item
+  that names a landed change is closed by its record, not by a person typing the outcome again: when the body carries
+  `<!-- change: <name> -->`, the archive holds exactly one `*-<name>` directory for that name, and the last
+  `LOOP-GATE:` tally under that directory's `evidence/` is green, `tools/issues/answer.sh --derive` closes the item as
+  retired on that evidence directory as its proof — so neither `--retire` nor `--evidence` is typed — and writes the
+  `<!-- retire -->` mark with the verdicts it was reached by. The last tally is the last line beginning
+  `LOOP-GATE: tests=` in the file whose *name* sorts last: a checkout does not preserve modification time, so name
+  order is the one order two readers of the same archive agree on, and a sentence that quotes a tally is not one.
+  Green means the three counts are numbers and failures and errors are both zero — the literal placeholder
+  `tests=<n> failures=<n> errors=<n>`, which 30 of the archive's 638 tallies carried on 2026-12-05, records no
+  measurement and is not green. It reads the record's name, the archive directory that name points at and that
+  directory's evidence, and it reads nothing else: not `tasks.md`, not `verification.md`, neither the spec deltas nor
+  the design, because those state what was planned and what a person says was verified, while the tally is what a run
+  measured. No name, no directory, a name the archive holds twice, no evidence directory, no tally, a tally file it
+  could not read, a red tally (named by the refusal, with the line) and the placeholder all leave the item alone and
+  write nothing (issue #1210; cases `answer#deriveRetiresTheArchivedGreenChange` and
+  `answer#deriveRefusesATallyThatIsNotGreen`).
 - **Rule: a block asks its own question.** A block carries the question the run actually holds: the reviewer's
   `LOOP-DECISION` when its report carries one, and the worker's otherwise — the worker is required to write one for a
   blocked verdict (`prompts/worker.md`), and a run that held it and asked the owner something else was the defect

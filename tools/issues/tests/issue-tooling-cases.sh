@@ -148,6 +148,8 @@ ISSUES_SHELL_CASES=(
   'answer#deriveRefusesWhenNoPredicateHolds'
   'answer#deriveParksTheRecordedWait'
   'answer#deriveRefusesAWaitTheTrackerNoLongerHolds'
+  'answer#deriveRetiresTheArchivedGreenChange'
+  'answer#deriveRefusesATallyThatIsNotGreen'
   'basis#stableAcrossWhitespaceOnlyBodyEdit'
   'basis#changesWhenAClassLabelChanges'
   'basis#changesWhenTheCitedCodeGoesAway'
@@ -345,6 +347,8 @@ issues_run_shell_case() {
     'answer#deriveRefusesWhenNoPredicateHolds') case_answer_deriveRefusesWhenNoPredicateHolds ;;
     'answer#deriveParksTheRecordedWait') case_answer_deriveParksTheRecordedWait ;;
     'answer#deriveRefusesAWaitTheTrackerNoLongerHolds') case_answer_deriveRefusesAWaitTheTrackerNoLongerHolds ;;
+    'answer#deriveRetiresTheArchivedGreenChange') case_answer_deriveRetiresTheArchivedGreenChange ;;
+    'answer#deriveRefusesATallyThatIsNotGreen') case_answer_deriveRefusesATallyThatIsNotGreen ;;
     'basis#stableAcrossWhitespaceOnlyBodyEdit') case_basis_stableAcrossWhitespaceOnlyBodyEdit ;;
     'basis#changesWhenAClassLabelChanges') case_basis_changesWhenAClassLabelChanges ;;
     'basis#changesWhenTheCitedCodeGoesAway') case_basis_changesWhenTheCitedCodeGoesAway ;;
@@ -2115,6 +2119,68 @@ case_answer_deriveRefusesAWaitTheTrackerNoLongerHolds() {
 
   out=$(run_tool answer.sh 88 --derive 2>&1); status=$?
   assert_eq "3" "$status" "a bare mention in the record is not a stated wait: $out"
+
+  [ ! -s "$log" ] || fail "a refused derivation wrote something: $(cat "$log")"
+}
+
+# A retirement is the record's own outcome when the change it names is archived (issue #1210): the item's body
+# record names the change on the one line a writer that looked it up can produce, the archive holds that change's
+# directory and the last tally its evidence carries is green — so the change landed and its measurement is the
+# closure's own proof, which is why `--derive` neither asks for the outcome nor for the `--evidence` text. The
+# answer carries the mark only a retirement writes and the verdicts it was reached by, and the closure ends on the
+# archived evidence directory rather than on a sentence a person typed.
+case_answer_deriveRetiresTheArchivedGreenChange() {
+  export GH_STUB_DIR="$(scenario derive)"
+  export ISSUES_CHANGES_DIR="$(scenario derive)/openspec/changes"
+  local dir log out status answer closure
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+
+  out=$(run_tool answer.sh 89 --derive --json 2>/dev/null); status=$?
+  assert_eq "0" "$status" "a record naming an archived change with a green tally derives a retirement: $out"
+  assert_eq "retire" "$(jq -r '.outcome' <<< "$out")" "the outcome is the closure the record settles"
+  assert_contains "$(jq -r '.decision' <<< "$out")" "a-green-change" \
+    "and the decision names the change the item was waiting on"
+
+  answer=$(grep 'issue comment' "$log" | sed -n '1p')
+  [ -n "$answer" ] || fail "the derived retirement was not recorded on the item"
+  assert_contains "$answer" '<!-- retire -->' \
+    "the comment carries the mark only a retirement writes, which is what tells it from a filed answer's shape"
+  assert_contains "$answer" '<!-- derived: park=unheld retire=held continue=unheld -->' \
+    "and the verdicts it was reached by, so a reader can see why this outcome rather than another"
+
+  closure=$(grep 'issue comment' "$log" | sed -n '2p')
+  assert_contains "$closure" 'openspec/changes/archive/2026-12-01-a-green-change/evidence' \
+    "the closure's proof is the archived change's evidence directory, not a sentence a person typed"
+  assert_eq "1" "$(grep -c 'issue close' "$log" || true)" "the item is closed"
+  assert_contains "$(grep 'issue close' "$log" || true)" '--reason not' "as not planned"
+}
+
+# The row fails closed (issue #1210): a change whose last tally is red leaves the item alone and the refusal names
+# the red line; the placeholder tally settles nothing at all — measured 2026-12-05, 30 of the 638 archived tallies
+# are the literal `tests=<n> failures=<n> errors=<n>`, and read as zero failures it would close an item on a run
+# that never happened — and a name the archive does not hold is no closure either. None of the three writes
+# anything, and each refusal names the condition it met rather than the verdict's name.
+case_answer_deriveRefusesATallyThatIsNotGreen() {
+  export GH_STUB_DIR="$(scenario derive)"
+  export ISSUES_CHANGES_DIR="$(scenario derive)/openspec/changes"
+  local dir log out status
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+
+  out=$(run_tool answer.sh 90 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "a change whose last tally is red derives no outcome: $out"
+  assert_contains "$out" "derives no outcome" "and the refusal says what it could not derive"
+  assert_contains "$out" "the last tally is red: LOOP-GATE: tests=204 failures=1 errors=0" \
+    "naming the red line"
+
+  out=$(run_tool answer.sh 91 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "the placeholder tally settles no closure: $out"
+  assert_contains "$out" "the placeholder" "naming the tally it refuses to read as zero failures"
+
+  out=$(run_tool answer.sh 92 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "a change the archive does not hold derives no outcome: $out"
+  assert_contains "$out" "a-missing-change" "naming the name nothing archived"
 
   [ ! -s "$log" ] || fail "a refused derivation wrote something: $(cat "$log")"
 }

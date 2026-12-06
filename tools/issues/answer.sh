@@ -18,7 +18,8 @@
 # proof are read off the item's own record by `issues_derive_answer`, and the answer's comment names the verdicts it
 # was reached by. The caller's verb and a derivation are not one call — a verb says a person judged the outcome, and
 # the derived path exists because nobody did — so a verb, `--decision` and `--evidence` are all refused beside it, and
-# an item whose record settles nothing is refused with the clause each predicate failed on.
+# an item whose record settles nothing is refused with the clause each predicate failed on, beside the condition it met
+# (#1210: a retirement's proof is the archived evidence its own predicate read, so neither it nor the outcome is typed).
 #
 # Exit: 0 answered, 2 usage, 3 policy or "this item awaits no decision".
 #
@@ -50,7 +51,7 @@ while [ $# -gt 0 ]; do
     --evidence) need_value "$@"; evidence="${2:-}"; shift 2 ;;
     --profile) need_value "$@"; profile_arg="${2:-}"; shift 2 ;;
     --json) json=1; shift ;;
-    -h|--help) sed -n '2,27p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
     --*) issues_die "answer: unknown argument $1" ;;
     *) [ -z "$issue" ] || issues_die "answer: issue given twice"; issue="$1"; shift ;;
   esac
@@ -87,7 +88,7 @@ issues_preflight "$profile"
 
 # Only an item that carries the decision label awaits one. Answering anything else is a different write — closing
 # a fixed item, re-opening a refuted one — and this verb must not become a way around those gates.
-current=$(gh issue view "$issue" --json number,labels,state,comments)
+current=$(gh issue view "$issue" --json number,labels,state,comments,body)
 labels=$(printf '%s' "$current" | jq -c '[.labels[]? | if type == "string" then {name: .} else . end]')
 if ! printf '%s' "$labels" | jq -e --arg l "$decision_label" 'any(.[]; .name == $l)' >/dev/null; then
   # An item the run put in the shaping inbox awaits no decision either, but its refusal says where it *is*
@@ -113,9 +114,9 @@ if [ "$derive" -eq 1 ]; then
   if ! derive_rows=$(issues_derive_answer "$current"); then
     {
       printf 'answer: #%s derives no outcome — no predicate over its record holds:\n' "$issue"
-      while IFS=$'\t' read -r predicate _ clause _; do
-        printf '  %s: %s\n' "$predicate" "$clause"
-      done <<< "$derive_rows"
+      while IFS=$'\t' read -r predicate clause why; do
+        printf '  %s: %s%s\n' "$predicate" "$clause" "${why:+ — $why}"
+      done <<< "$(printf '%s\n' "$derive_rows" | awk -F'\t' '{ print $1 "\t" $3 "\t" $6 }')"
     } >&2
     exit "$ISSUES_EXIT_POLICY"
   fi
@@ -126,7 +127,13 @@ if [ "$derive" -eq 1 ]; then
   IFS=$'\t' read -r outcome decision proof <<< "$(printf '%s\n' "$derive_rows" | awk -F'\t' '$2 == "held" { print $1 "\t" $4 "\t" $5; exit }')"
   [ -n "$decision" ] ||
     issues_die "answer: --derive reached '$outcome' and the predicate names no decision to record"
-  [ "$outcome" != "retire" ] || evidence="$proof"
+  # A closure closes on its proof (#1210), and a derived retirement's proof is the archived evidence its own predicate
+  # read — so the guard is on what the predicate handed on, not on a text the caller never types.
+  if [ "$outcome" = "retire" ]; then
+    [ -n "$proof" ] ||
+      issues_die "answer: --derive reached 'retire' and the predicate names no evidence to close on"
+    evidence="$proof"
+  fi
   # The verdicts it was reached by, one line, in the comment: why this outcome rather than another is the one thing
   # a reader of a derived answer cannot infer from the outcome itself.
   derived_verdicts=$(printf '%s\n' "$derive_rows" | awk -F'\t' '{ printf "%s%s=%s", sep, $1, $2; sep = " " }')
@@ -154,8 +161,10 @@ answer_comment="${ISSUES_ANSWER_PREFIX}${decision}"
 # so the mark is the one line that tells the queue this answer came from `--park`. It rides in the same comment,
 # because a park is still one answer written through the same writer. [#1208] A derived answer closes the comment with
 # the verdicts it was reached by, beside the same two marks rather than in a shape of its own, so the queue reads a
-# derived park as a park.
+# derived park as a park. [#1210] A retirement carries its own mark for the same reason — typed or derived, because a
+# `retired:` decision has the shape of a filed finding's recorded answer and the mark is what tells the two apart.
 [ "$outcome" = "park" ] && answer_comment="$answer_comment"$'\n'"${ISSUES_PARK_MARKER}"
+[ "$outcome" = "retire" ] && answer_comment="$answer_comment"$'\n'"${ISSUES_RETIRE_MARKER}"
 [ "$derive" -eq 1 ] && answer_comment="$answer_comment"$'\n'"${ISSUES_DERIVED_MARKER}${derived_verdicts} -->"
 
 bash "$here/update.sh" "$issue" --comment "$answer_comment" >/dev/null || exit $?

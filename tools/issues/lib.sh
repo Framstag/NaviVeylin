@@ -460,6 +460,14 @@ ISSUES_ANSWER_MARKER='<!-- answers: '
 # appends this line to the comment it writes, in the same body, because a park is still one answer.
 ISSUES_PARK_MARKER='<!-- park -->'
 
+# The mark a retirement writes (issue #1210), for the reason one line up: the shape says what a comment is and never
+# who wrote it, and `Decision: retired: the change … is archived …` has exactly the shape a filed finding's recorded
+# answer has. `answer.sh` appends this line to the comment a `retire` outcome writes — typed or derived, because a
+# retirement is the same outcome whichever path reached it — and a derived one carries `ISSUES_DERIVED_MARKER` beside
+# it. Nothing keys on the mark: an item a retire closes leaves the queue in the same write. It exists so the item's
+# last statement before the closure says which outcome it was, and so a reader of the closed item owes no guess.
+ISSUES_RETIRE_MARKER='<!-- retire -->'
+
 # The line a derived answer carries, recording the verdicts it was reached by (issue #1208) — `park=held
 # retire=unheld continue=unheld`. It rides beside the answer's own shape and never replaces it, and a derived park
 # writes `ISSUES_PARK_MARKER` too, so the queue's reader prints `parked: …` off the two marks it reads today and owes
@@ -473,7 +481,8 @@ ISSUES_DERIVED_MARKER='<!-- derived: '
 # shape only a writer that looked the condition up can produce: measured 2026-12-05 over the 10 open
 # `agent/needs-decision` items, 4 name a `#N` and every one is a cross-reference rather than a wait, so a predicate
 # over bare mentions would park those items wrongly. The comment is where it lives because the record the answer
-# path reads is the item's comments (`answer.sh`: `gh issue view … --json number,labels,state,comments`), which is
+# path reads is the item's comments and body (`answer.sh`: `gh issue view … --json number,labels,state,comments,body`),
+# which is
 # also where the escalation writes today. One reader, `issues_wait_of`, so a later writer and this path cannot drift
 # about where the condition is.
 ISSUES_WAIT_MARKER='<!-- wait: '
@@ -1342,8 +1351,8 @@ issues_stale_citations_of() { # <text> → the tokens whose class is absent, one
 # because the item is still waiting then.
 #
 # A predicate is the function `issues_derive_<name>` over the item's issue JSON, and a name with no such function does
-# not hold. #1209 fills `park`; #1210 and #1211 are the two that remain — so a half-landed sibling cannot derive an
-# outcome by existing, and a record the unfilled two would have settled is refused with their clauses.
+# not hold. #1209 fills `park`, #1210 `retire`; #1211 is the one that remains — so a half-landed sibling cannot derive
+# an outcome by existing, and a record the unfilled one would have settled is refused with its clause.
 ISSUES_DERIVE_PREDICATES=(
   'park|the record names a wait the tracker still holds open'
   'retire|the record names a change the archive holds with a green tally'
@@ -1366,23 +1375,135 @@ issues_derive_park() { # <issue-json> → held<TAB>decision<TAB>proof, or anythi
   printf 'held\twait for #%s, the wait the record states and the tracker still holds open\t\n' "$waited"
 }
 
+# The archive directory a record's change name points at (issue #1210): the one directory the name resolves to,
+# `--ambiguous` when more than one does, or nothing. The archive spells a landed change `<date>-<name>`, so the name
+# resolves by one glob and never by a scan of the archive — 848 directories live there (measured 2026-12-05), and
+# reading them all would make a derived retirement cost the archive's size. Two matches is a refusal and not the
+# first hit, because the two carry different evidence and picking one would be picking the proof.
+issues_archived_change_dirs() { # <name> → the one archive directory | --ambiguous | nothing
+  local name="${1:-}" hit found="" count=0
+  for hit in "$(issues_changes_dir)/archive/"*"-$name"; do
+    [ -d "$hit" ] || continue
+    found="$hit"
+    count=$((count + 1))
+  done
+  case "$count" in
+    0) return 0 ;;
+    1) printf '%s\n' "$found" ;;
+    *) printf '%s\n' "--ambiguous" ;;
+  esac
+}
+
+# The last gate tally an archived change's evidence carries (issue #1210), as `<file><TAB><line>`, or
+# `<file><TAB>!unreadable` for a file the reader could not open, or nothing when there is no tally at all.
+#
+# "Last" is the last line beginning `LOOP-GATE: tests=` in the file whose *name* sorts last, under `LC_ALL=C`, and it
+# is name order rather than modification time on purpose: a checkout does not preserve mtime, so two readers of the
+# same archive could disagree about which run was last, while the names the gate writes (`gate.log`, `<case>.log`)
+# sort the same everywhere. A line is read only when it begins with the marker, so a sentence in a note or a case's
+# assertion that quotes a tally is not a tally.
+issues_gate_tally() { # <evidence-dir> → <file><TAB><line> | <file><TAB>!unreadable | nothing
+  local dir="${1:-}" file line
+  for file in $(find "$dir" -type f 2>/dev/null | LC_ALL=C sort -r); do
+    [ -r "$file" ] || { printf '%s\t!unreadable\n' "$file"; return 0; }
+    line=$(grep -F 'LOOP-GATE: tests=' "$file" 2>/dev/null | tail -1)
+    [ -n "$line" ] || continue
+    printf '%s\t%s\n' "$file" "$line"
+    return 0
+  done
+}
+
+# What one gate tally line states (issue #1210): `green` when the three counts are numbers and failures and errors are
+# zero, `red` when they are numbers and either is above zero, and `placeholder` for anything else. The placeholder is
+# not green: on 2026-12-05, 30 of the 638 tallies the archive carries are the literal `tests=<n> failures=<n> errors=<n>`
+# — a template no run filled in — and a parse that read it as zero failures would close an item on a gate that never
+# ran. A count this reader cannot parse is a tally it cannot vouch for, and it is the same "not green".
+issues_tally_verdict() { # <line> → green | red | placeholder
+  local line="${1:-}" tests failures errors
+  tests=$(printf '%s' "$line" | sed -nE 's/^LOOP-GATE: tests=([^ ]*) failures=.*/\1/p')
+  failures=$(printf '%s' "$line" | sed -nE 's/^LOOP-GATE: .*failures=([^ ]*) errors=.*/\1/p')
+  errors=$(printf '%s' "$line" | sed -nE 's/^LOOP-GATE: .*errors=([^ ]*).*/\1/p')
+  case "$tests$failures$errors" in
+    ''|*[!0-9]*) printf '%s\n' 'placeholder' ;;
+    *) if [ "$failures" -eq 0 ] && [ "$errors" -eq 0 ]; then
+         printf '%s\n' 'green'
+       else
+         printf '%s\n' 'red'
+       fi ;;
+  esac
+}
+
+# The retirement a record settles (issue #1210): the item's body names a change (`issues_change_of`), the archive holds
+# exactly one directory for that name, and the last tally in its evidence is green (`issues_gate_tally`,
+# `issues_tally_verdict`). Held answers the closure the record settles and the evidence directory as its proof — which
+# is why neither the outcome nor `--evidence` is typed: the change landed, and what it measured is what the item is
+# closed on.
+#
+# It reads the record's name, the archive directory that name points at, and that directory's evidence. Nothing else:
+# not the change's `tasks.md` or `verification.md`, neither its spec deltas nor its design — those state what was
+# planned and what a person said was verified, while the tally is what a run measured. Every arm it cannot answer
+# says why, so a refusal names the condition met and not only the clause: no name in the record, a name the archive
+# does not hold, a name it holds twice, no evidence directory, no tally, a tally it could not read, a red tally, the
+# placeholder. Each of those settles nothing, and a retirement that cannot name its proof settles nothing either.
+issues_derive_retire() { # <issue-json> → held<TAB>decision<TAB>proof<TAB>why, or a non-held first field
+  local issue="${1:-}" name dir proof tally file line verdict
+  name=$(issues_change_of "$(printf '%s' "$issue" | jq -r '.body // ""')")
+  [ -n "$name" ] || { printf 'unheld\t\t\tthe record names no change, so there is nothing to retire\n'; return 0; }
+  dir=$(issues_archived_change_dirs "$name")
+  case "$dir" in
+    '') printf 'unheld\t\t\tthe archive holds no *-%s directory, so the change never landed\n' "$name"; return 0 ;;
+    '--ambiguous') printf 'unheld\t\t\tthe archive holds more than one *-%s directory, so the evidence is not settled\n' "$name"; return 0 ;;
+  esac
+  proof="$dir/evidence"
+  [ -d "$proof" ] || { printf 'unheld\t\t\tthe archived change %s carries no evidence directory, so it states no tally\n' "$(basename "$dir")"; return 0; }
+  tally=$(issues_gate_tally "$proof")
+  [ -n "$tally" ] || { printf 'unheld\t\t\tthe evidence of %s carries no LOOP-GATE tally\n' "$(basename "$dir")"; return 0; }
+  file=${tally%%$'\t'*}
+  line=${tally#*$'\t'}
+  [ "$line" != '!unreadable' ] || { printf 'unheld\t\t\tthe evidence file %s could not be read, so its tally is not the last one known\n' "$(basename "$file")"; return 0; }
+  verdict=$(issues_tally_verdict "$line")
+  case "$verdict" in
+    placeholder) printf 'unheld\t\t\tthe last tally is the placeholder `%s`, which records no measurement\n' "$line"; return 0 ;;
+    red) printf 'unheld\t\t\tthe last tally is red: %s\n' "$line"; return 0 ;;
+  esac
+  printf 'held\tretired: the change %s is archived and the last gate tally it carries is green\t%s\t\n' \
+    "$name" "${proof#"$ISSUES_ROOT"/}"
+}
+
 # issues_derive_answer <issue-json> → one row per predicate, tab-separated: the name, `held` or `unheld`, the clause,
-# the decision the outcome records and the proof a closure closes on. Exits 0 when a predicate holds, 1 when none does
-# — a caller writes nothing on 1 and names every row's clause. A predicate answers its own three fields as
-# `held<TAB>decision<TAB>proof`, or says anything else and does not hold, so a predicate that breaks fails closed.
+# the decision the outcome records, the proof a closure closes on, and — for a predicate that did not hold — the
+# condition it met, which the caller prints beside the clause so a refusal names what the record states rather than
+# only what it would have had to state. Exits 0 when a predicate holds, 1 when none does — a caller writes nothing on
+# 1 and names every row's clause. A predicate answers its own fields as `held<TAB>decision<TAB>proof`, or as
+# `unheld<TAB><TAB><TAB>why`, or says anything else and does not hold, so a predicate that breaks fails closed.
 issues_derive_answer() {
-  local issue="${1:-}" row name clause verdict decision proof held=0
+  local issue="${1:-}" row name clause verdict decision proof why held=0 row_out rest
   for row in "${ISSUES_DERIVE_PREDICATES[@]}"; do
     name=${row%%|*}
     clause=${row#*|}
     verdict=""
     decision=""
     proof=""
+    why=""
     if declare -F "issues_derive_$name" >/dev/null 2>&1; then
-      IFS=$'\t' read -r verdict decision proof <<< "$("issues_derive_$name" "$issue")"
+      row_out=$("issues_derive_$name" "$issue")
+      # The row is split by parameter expansion rather than by `IFS=$'\\t' read`: a tab is IFS whitespace, so `read`
+      # collapses a run of them and an empty decision or proof would shift the `why` into its field.
+      verdict=${row_out%%$'\t'*}
+      if [ "$verdict" = "held" ]; then
+        rest=${row_out#*$'\t'}
+        decision=${rest%%$'\t'*}
+        rest=${rest#*$'\t'}
+        proof=${rest%%$'\t'*}
+      else
+        # A row that says anything else carries one field that is ever non-empty, the condition it met; a row with no
+        # field at all met none it can name.
+        why=${row_out##*$'\t'}
+        [ "$why" != "$row_out" ] || why=""
+      fi
     fi
-    if [ "$verdict" = "held" ]; then held=1; else verdict="unheld"; decision=""; proof=""; fi
-    printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$verdict" "$clause" "$decision" "$proof"
+    if [ "$verdict" = "held" ]; then held=1; why=""; else verdict="unheld"; decision=""; proof=""; fi
+    printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$verdict" "$clause" "$decision" "$proof" "$why"
   done
   [ "$held" -eq 1 ]
 }

@@ -729,6 +729,17 @@ matches and no others. A change MAY add a section to its derived set by naming i
   tooling document of the backlog concern); measured on base `650028bf`: 270 entries naming 10 documents for one
   `guidelines/Logging.md` edit
 
+#### Scenario: This tree's own map reaches every rule its guidelines state
+
+- **WHEN** the check runs over this tree's own map and guideline corpus, rather than over a fixture's
+- **THEN** it exits 0 and reports that every named rule the corpus carries is reached, because a rule a guideline
+  gained and the map was never extended for is a drift about *this* tree that no fixture can hold — a fixture writes
+  its map and its corpus together
+- **Case**: `routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState` — ten rules were stated and reached by
+  no glob before this change (two in `BacklogTooling.md`, two in `BuildGate.md`, one in `BuildNative.md`, two in
+  `UICar.md`, and one each in `UI.md`, `UIPhone.md` and `UIPhoneMap.md`); its falsification is the map's own data
+  (`every-stated-rule-is-in-the-map` in `tools/tests/check-rule-routes-mutations.json`), not a code mutation
+
 ### Requirement: A relocation record names the owners it cites
 
 When a change proves that a rule it removed from the entry document is stated elsewhere, it SHALL cite each owner

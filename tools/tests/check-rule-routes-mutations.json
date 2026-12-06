@@ -1,5 +1,5 @@
 {
-  "comment": "The revert-check of `documentation-ownership`'s derived-reading-set requirements: one mutation per refusal — a glob that matches no tracked path, a named rule no glob reaches, a normative document no glob names, and a route under `guidelines/` carrying a document its glob does not match, plus the `--diff` check that a change names every section the map derives for its paths — and one of the map's own data, the glob a guideline document is reached by reverted to the corpus-wide `guidelines/**`, so the granularity the map states is checked rather than assumed. Run it with `bash tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json`; `.pi/skills/mutation-runner` owns how, `.pi/skills/revert-check` owns the rule, and the CI step that owns the rule routes prints `--list`, so a set that no longer parses fails the pipeline instead of rotting. `case-cmd` runs one named case (`--case {case}`), so a mutation pays one case and not the suite. The search is a single line and unique in its file, because the runner's replacement is literal and line-based, and the file is restored byte for byte afterwards.",
+  "comment": "The revert-check of `documentation-ownership`'s derived-reading-set requirements: one mutation per refusal — a glob that matches no tracked path, a named rule no glob reaches, a normative document no glob names, and a route under `guidelines/` carrying a document its glob does not match, plus the `--diff` check that a change names every section the map derives for its paths — and one of the map's own data, the glob a guideline document is reached by reverted to the corpus-wide `guidelines/**`, so the granularity the map states is checked rather than assumed. A sixth mutates the map's own data the other way — one rule's name reworded, so a guideline states a rule the map no longer reaches — because that is the only form under which a case reading *this* tree's own map can be shown to fail at all. Run it with `bash tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json`; `.pi/skills/mutation-runner` owns how, `.pi/skills/revert-check` owns the rule, and the CI step that owns the rule routes prints `--list`, so a set that no longer parses fails the pipeline instead of rotting. `case-cmd` runs one named case (`--case {case}`), so a mutation pays one case and not the suite. The search is a single line and unique in its file, because the runner's replacement is literal and line-based, and the file is restored byte for byte afterwards.",
   "case-cmd": "bash tools/tests/check-rule-routes-selftest.sh --case {case}",
   "mutations": [
     {
@@ -49,6 +49,14 @@
       "search": "      \"glob\": \"guidelines/UI*.md\",",
       "replace": "      \"glob\": \"guidelines/**\",",
       "why": "a guideline glob names the document and its companion layers it owns, so one edit to one document derives that document's entries and not the corpus — with the UI family's glob reverted to the corpus-wide pattern, a Logging.md edit derives the UI, Design and Build families too, and a DesignStack.md edit derives the UI route"
+    },
+    {
+      "label": "every-stated-rule-is-in-the-map",
+      "case": "routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState",
+      "file": "tools/doc-routes.json",
+      "search": "        \"BacklogTooling.md §9 \\\"a check's own read asks for its own set.\\\"\",",
+      "replace": "        \"BacklogTooling.md §9 \\\"a check's own read asks for its own setting.\\\"\",",
+      "why": "a rule a guideline states is reached only when some route's rules[] names it, so the map's own data is what this case asserts — with one rule's name reworded the guideline states a rule no glob reaches, the check over this tree's own corpus goes red, and no fixture can show it because a fixture writes its map and its corpus together"
     }
   ]
 }

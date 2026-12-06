@@ -714,6 +714,8 @@
         "BuildGate.md §2c \"every gate run can leave a machine-readable record of what it cost\"",
         "BuildGate.md §2c \"the timing script only observes; it never adds an action to a task.\"",
         "BuildGate.md §2c \"to force execution of the tests, use `-PforceTests --no-build-cache`, not `--rerun-tasks`.\"",
+        "BuildGate.md §2c \"a self-test selection is priced from what its cases last cost, and one that cannot fit its bound is refused before it is paid (issue #1146).\"",
+        "BuildGate.md §2c \"a case that could not write is the host's failure and not the change's, and the suite refuses to start on a root that cannot hold its fixtures (issue #1154).\"",
         "BuildGate.md §2d \"version 21, no vendor.\"",
         "BuildGate.md §2d \"provisioning URLs are vendor endpoints, never index package ids.\"",
         "BuildGate.md §2d \"regeneration is deliberate.\"",
@@ -777,7 +779,9 @@
         "BacklogTooling.md §9 \"hysteresis in both directions.\"",
         "BacklogTooling.md §9 \"the issue is the measurement history.\"",
         "BacklogTooling.md §9 \"one run of one check files a bounded number of condition items\"",
-        "BacklogTooling.md §9 \"a row's first exercise is reported, not spent.\""
+        "BacklogTooling.md §9 \"a row's first exercise is reported, not spent.\"",
+        "BacklogTooling.md §9 \"a check's own read asks for its own set.\"",
+        "BacklogTooling.md §9 \"the item a check files carries what its row declares.\""
       ]
     },
     {
@@ -923,7 +927,8 @@
         "BuildNative.md §10k \"one line per calculated route, on the `ROUTE` tag, coordinate-free.\"",
         "BuildNative.md §10k \"measure the census before changing the row policy.\"",
         "BuildNative.md §10k \"both route lists read the same census\"",
-        "BuildNative.md §10k \"take one city route and one motorway route before reading the policy off it, and record both lines verbatim.\""
+        "BuildNative.md §10k \"take one city route and one motorway route before reading the policy off it, and record both lines verbatim.\"",
+        "BuildNative.md §10k \"a destination that no surface words is read from `tools/route-steps.sh`.\""
       ]
     },
     {
@@ -957,6 +962,7 @@
         "UICar.md §3 \"pane rows are not actionable.\"",
         "UICar.md §3 \"a car list asks the host for its capacity and pages itself.\"",
         "UICar.md §3 \"the real car-app API surface is checked before a car screen is written.\"",
+        "UICar.md §3 \"the car's preferences are two levels, one list each.\"",
         "UICar.md §3a \"the client is first-touched off the host thread.\"",
         "UICar.md §3a \"a screen's observation body counts as a host call site.\"",
         "UICar.md §3a \"host callbacks retain state only.\"",
@@ -981,6 +987,7 @@
         "UICar.md §3c \"a wait notice is guarded like every other host path.\"",
         "UICar.md §3c \"while navigation is active the wait is drawn, never pushed.\"",
         "UICar.md §3c \"a failed reroute is reported on the map surface.\"",
+        "UICar.md §3c \"a screen's wait for its own store is bounded, and the spent bound is a state with an exit.\"",
         "UICar.md §4 \"the details attribute list order is fixed.\"",
         "UICar.md §4 \"every Description attribute is reachable.\"",
         "UICar.md §4 \"the street/address row is deduplicated.\"",
@@ -1013,6 +1020,7 @@
         "UI.md §8d \"the location-options-only settings are phone-only.\"",
         "UI.md §8d \"the car's reroute wait is a surface strip, the phone's is a card tint.\"",
         "UI.md §8d \"a value a car surface cannot edit is edited on the phone, and a car anchor restores from the phone.\"",
+        "UI.md §8d \"dark mode's two rows split by scope.\"",
         "UI.md §9 \"the phone dark-mode preference is three-state with an ambient option.\"",
         "UI.md §9 \"the Android Auto dark mode has two layers, owned differently.\"",
         "UI.md §9 \"the template chrome is host-themed, never app-themed.\"",
@@ -1065,6 +1073,7 @@
         "UIPhoneMap.md §7 \"the drive-mode toggle is a dedicated button below the compass.\"",
         "UIPhoneMap.md §7 \"exiting FREE_DRIVE stays at the current position.\"",
         "UIPhoneMap.md §7 \"the location-options sheet never switches modes.\"",
+        "UIPhoneMap.md §7 \"BROWSE applies no vehicle anchor preset to any map overlay.\"",
         "UIPhoneMap.md §7a \"the button appears only when a GPS fix is available and the map needs it.\"",
         "UIPhoneMap.md §7a \"the BROWSE dwell completes on elapsed time, not on the next state change.\"",
         "UIPhoneMap.md §7a \"the BROWSE offset is derived from observed state.\"",
@@ -1150,6 +1159,7 @@
         "UIPhone.md §20 \"a topic page is one column of sections.\"",
         "UIPhone.md §20 \"a row is labelled, may carry one short help line, and marks the surface it belongs to.\"",
         "UIPhone.md §20 \"both hosts share one writer, and the start screen is a host.\"",
+        "UIPhone.md §20 \"a surface write reaches the running map as it is made.\"",
         "UIPhoneMap.md §10a \"the gear's sheet is bounded, and its last row is the way out of it.\"",
         "UIPhoneMap.md §10a \"the phone has one settings surface, reachable from three hosts.\"",
         "UIPhoneMap.md §11 \"the settings surface fills the modal band and is never a destination.\""

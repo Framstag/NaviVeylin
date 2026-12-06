@@ -190,6 +190,14 @@ expect routes#aGuidelineEditDerivesItsOwnDocument 0 "" \
   "…and so does the document that shares the backlog concern with a sibling of its own" \
   guideline_edit_derives_only "$tmp/guideline" guidelines/BacklogTooling.md BacklogTooling
 
+# ── this tree's own map reaches every rule its guidelines state ───────────────────────────────────────────
+# The drift this case names cannot exist inside a fixture: a fixture writes its map and its corpus together, so a
+# rule the corpus gained and the map was never extended for is a fact about *this* tree, and until issue #1234 the
+# pipeline's own step was the only proof of it — ten rules stated under `guidelines/` and reached by no glob.
+expect routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState 0 "named rule(s) are reached" \
+  "this tree's own map reaches every rule its guidelines state — a rule the map never gained is a case, not only a red pipeline" \
+  bash "$check" --root "$root"
+
 if [ -n "$case_filter" ] && [ "$pass" = 0 ] && [ "$failures" = 0 ]; then
   echo "check-rule-routes-selftest: no case with the id '$case_filter'" >&2
   exit 2

@@ -150,6 +150,8 @@ ISSUES_SHELL_CASES=(
   'answer#deriveRefusesAWaitTheTrackerNoLongerHolds'
   'answer#deriveRetiresTheArchivedGreenChange'
   'answer#deriveRefusesATallyThatIsNotGreen'
+  'answer#deriveContinuesWhenTheBlockerIsGone'
+  'answer#deriveRefusesAnAbsentPathTheProseMentions'
   'basis#stableAcrossWhitespaceOnlyBodyEdit'
   'basis#changesWhenAClassLabelChanges'
   'basis#changesWhenTheCitedCodeGoesAway'
@@ -349,6 +351,8 @@ issues_run_shell_case() {
     'answer#deriveRefusesAWaitTheTrackerNoLongerHolds') case_answer_deriveRefusesAWaitTheTrackerNoLongerHolds ;;
     'answer#deriveRetiresTheArchivedGreenChange') case_answer_deriveRetiresTheArchivedGreenChange ;;
     'answer#deriveRefusesATallyThatIsNotGreen') case_answer_deriveRefusesATallyThatIsNotGreen ;;
+    'answer#deriveContinuesWhenTheBlockerIsGone') case_answer_deriveContinuesWhenTheBlockerIsGone ;;
+    'answer#deriveRefusesAnAbsentPathTheProseMentions') case_answer_deriveRefusesAnAbsentPathTheProseMentions ;;
     'basis#stableAcrossWhitespaceOnlyBodyEdit') case_basis_stableAcrossWhitespaceOnlyBodyEdit ;;
     'basis#changesWhenAClassLabelChanges') case_basis_changesWhenAClassLabelChanges ;;
     'basis#changesWhenTheCitedCodeGoesAway') case_basis_changesWhenTheCitedCodeGoesAway ;;
@@ -2181,6 +2185,73 @@ case_answer_deriveRefusesATallyThatIsNotGreen() {
   out=$(run_tool answer.sh 92 --derive 2>&1); status=$?
   assert_eq "3" "$status" "a change the archive does not hold derives no outcome: $out"
   assert_contains "$out" "a-missing-change" "naming the name nothing archived"
+
+  [ ! -s "$log" ] || fail "a refused derivation wrote something: $(cat "$log")"
+}
+
+# A continue is the record's own outcome when the blocker it names is gone (issue #1211): the item's body record
+# names the blocker on the one line prose does not imitate, and that one token classifies `absent` — so the
+# condition the item waited behind has left the tree, and `--derive` resumes the item instead of asking a person
+# to judge the gap again. The answer carries the mark only a continue writes and the verdicts it was reached by.
+# It reads the marked token and the tree's classification of it: the prose is not scanned for citations, because
+# an absent path in a sentence has several legitimate causes and #281 measured what a park built on that
+# assumption cost (18 of the 35 items it held had no stale citation left at all).
+case_answer_deriveContinuesWhenTheBlockerIsGone() {
+  export GH_STUB_DIR="$(scenario derive)"
+  local dir log out status comment edit
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+
+  out=$(run_tool answer.sh 93 --derive --json 2>&1); status=$?
+  assert_eq "0" "$status" "a record whose blocker the tree no longer holds derives a continue: $out"
+  assert_eq "continue" "$(jq -r '.outcome' <<< "$out")" "the outcome is the continue the record settles"
+  assert_eq "the blocker tools/issues/fixtures-gone.sh the record names is absent from the tree" \
+    "$(jq -r '.decision' <<< "$out")" "and the decision names the gone blocker, not a sentence a person typed"
+
+  comment=$(grep 'issue comment' "$log" | sed -n '1p')
+  [ -n "$comment" ] || fail "the derived continue was not recorded on the item"
+  assert_contains "$comment" '<!-- continue -->' \
+    "the comment carries the mark only a continue writes, which is what tells it from a filed answer's shape"
+  assert_contains "$comment" '<!-- derived: park=unheld retire=unheld continue=held -->' \
+    "and the verdicts it was reached by, so a reader can see why this outcome rather than another"
+
+  edit=$(grep 'issue edit' "$log" | sed -n '1p')
+  [ -n "$edit" ] || fail "the derived continue did not transition the item"
+  assert_contains "$edit" '--remove-label agent/needs-decision' "the decision label is cleared"
+  assert_contains "$edit" '--add-label status/open' "and the item returns to the queue"
+  assert_eq "0" "$(grep -c 'issue close' "$log" || true)" "a continue performs no closure"
+}
+
+# The row fails closed (issue #1211): an absent path the prose merely mentions is not a blocker, because only the
+# marker names one; a blocker that still resolves is not gone; a generated artefact's absence proves nothing; a
+# token that is not a path has no absence to prove; and a malformed marker names no blocker. None of the five
+# writes anything, and each refusal names the condition it met rather than the predicate's name.
+case_answer_deriveRefusesAnAbsentPathTheProseMentions() {
+  export GH_STUB_DIR="$(scenario derive)"
+  local dir log out status
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+
+  out=$(run_tool answer.sh 94 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "a prose mention of an absent path derives no continue: $out"
+  assert_contains "$out" "derives no outcome" "and the refusal says what it could not derive"
+  assert_contains "$out" "the record names no blocker" "naming that only the record's own marker names one"
+
+  out=$(run_tool answer.sh 95 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "a blocker the tree still holds derives no continue: $out"
+  assert_contains "$out" "still resolves in the tree (exact)" "naming that the token is still there"
+
+  out=$(run_tool answer.sh 96 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "a generated artefact's absence proves nothing: $out"
+  assert_contains "$out" "is generated" "naming the class whose absence is not a lost file"
+
+  out=$(run_tool answer.sh 97 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "a token that is not a path has no absence to prove: $out"
+  assert_contains "$out" "not a path" "naming the class the vocabulary gives it"
+
+  out=$(run_tool answer.sh 98 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "a malformed marker names no blocker: $out"
+  assert_contains "$out" "the record names no blocker" "the marker fails closed"
 
   [ ! -s "$log" ] || fail "a refused derivation wrote something: $(cat "$log")"
 }

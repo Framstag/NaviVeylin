@@ -468,6 +468,14 @@ ISSUES_PARK_MARKER='<!-- park -->'
 # last statement before the closure says which outcome it was, and so a reader of the closed item owes no guess.
 ISSUES_RETIRE_MARKER='<!-- retire -->'
 
+# The mark a continue writes (issue #1211), for the reason one line up: the shape says what a comment is and never
+# who wrote it, and a resumed item's `Decision: the blocker …` has exactly the shape a filed finding's recorded
+# answer has. `answer.sh` appends this line to the comment a `continue` outcome writes — typed or derived, because
+# a continue is the same outcome whichever path reached it — and a derived one carries `ISSUES_DERIVED_MARKER`
+# beside it. Nothing keys on the mark: the transition that clears the decision label is the same write. It exists
+# so the item's last statement before the item leaves the queue says which outcome it was.
+ISSUES_CONTINUE_MARKER='<!-- continue -->'
+
 # The line a derived answer carries, recording the verdicts it was reached by (issue #1208) — `park=held
 # retire=unheld continue=unheld`. It rides beside the answer's own shape and never replaces it, and a derived park
 # writes `ISSUES_PARK_MARKER` too, so the queue's reader prints `parked: …` off the two marks it reads today and owes
@@ -810,6 +818,25 @@ issues_tier_of() {
 # without its change is a name nobody can open.
 issues_change_of() {
   issues_body_field "${1:-}" change
+}
+
+# The blocker a record states (issue #1211): the one token the item's body names as the thing whose absence would
+# prove the condition over, on a line of its own beside the body record's `change` — the shape a writer that looked
+# the blocker up can produce, and one prose does not imitate. It is asked of the record and never of the prose,
+# because an absent citation has several legitimate causes the class vocabulary cannot tell apart (#281; measured
+# 2026-10-24: of the 35 items a prose-based park held, 18 had no stale citation left at all), while the marker
+# names one token as the condition itself. The whole line has to be the shape: `<!-- blocker: <token> -->`, one
+# token, no prose around it. A marker naming a sentence, a word or two tokens names nothing, so the row that reads
+# it fails closed.
+ISSUES_BLOCKER_MARKER='<!-- blocker: '
+ISSUES_BLOCKER_JQ='split("\n")
+  | ([.[] | select(startswith($blockerMarker))] | .[-1] // "") as $line
+  | ($line[($blockerMarker | length):] | sub("\\s*-->\\s*$"; "")) as $token
+  | if ($line != "" and ($token | test("^[A-Za-z0-9_][A-Za-z0-9_./-]*$"))) then $token else "" end'
+
+issues_blocker_of() { # <body> → the blocker token the body names, or nothing
+  local body="${1:-}"
+  printf '%s' "$body" | jq -Rsr --arg blockerMarker "$ISSUES_BLOCKER_MARKER" "$ISSUES_BLOCKER_JQ"
 }
 
 # What exempted a finding from the shape, or nothing: the one caller that files without a cause or a change is the
@@ -1351,8 +1378,8 @@ issues_stale_citations_of() { # <text> → the tokens whose class is absent, one
 # because the item is still waiting then.
 #
 # A predicate is the function `issues_derive_<name>` over the item's issue JSON, and a name with no such function does
-# not hold. #1209 fills `park`, #1210 `retire`; #1211 is the one that remains — so a half-landed sibling cannot derive
-# an outcome by existing, and a record the unfilled one would have settled is refused with its clause.
+# not hold. #1209 fills `park`, #1210 `retire` and #1211 `continue`, so a half-landed sibling cannot derive an
+# outcome by existing, and a record a predicate cannot settle is refused with its clause.
 ISSUES_DERIVE_PREDICATES=(
   'park|the record names a wait the tracker still holds open'
   'retire|the record names a change the archive holds with a green tally'
@@ -1468,6 +1495,45 @@ issues_derive_retire() { # <issue-json> → held<TAB>decision<TAB>proof<TAB>why,
   esac
   printf 'held\tretired: the change %s is archived and the last gate tally it carries is green\t%s\t\n' \
     "$name" "${proof#"$ISSUES_ROOT"/}"
+}
+
+# The continue a record settles (issue #1211): the item's body names its blocker (`issues_blocker_of`) and that one
+# token classifies `absent` through `issues_citation_class` — the classifier `issues_stale_citations_of` already
+# asks, so this predicate and the stale-citation repair cannot disagree about a path — then the condition the item
+# waited behind has left the tree and the item resumes. Held answers the decision the continue records and no
+# proof, because a continue closes on nothing; the answer performs the transition a typed `--continue` does.
+#
+# It reads the marked token and the classifier's verdict on it, and it reads nothing else: not the prose, whose
+# absent paths have legitimate causes the vocabulary cannot tell apart (#281; 18 of the 35 items the prose-based
+# park held had no stale citation left at all). The index the suffix test needs is built here when the caller has
+# not built one, so a bare class name that resolves by suffix outranks absence and a resolving token is never
+# called gone.
+#
+# Every verdict but absent is an unheld arm that names what it met: `exact`, `suffix` and `submodule` still resolve
+# the token; `generated` is an artefact the run produces, so its absence proves nothing; `not-a-path` is not a
+# citation at all; and no marker, a malformed marker, a token the classifier answers nothing for all leave the row
+# unheld and the item untouched.
+issues_derive_continue() { # <issue-json> → held<TAB>decision<TAB>proof<TAB>why, or a non-held first field
+  local issue="${1:-}" token verdict idx root
+  token=$(issues_blocker_of "$(printf '%s' "$issue" | jq -r '.body // ""')")
+  [ -n "$token" ] || { printf 'unheld\t\t\tthe record names no blocker, so there is nothing whose absence proves the wait over\n'; return 0; }
+  if [ -z "${ISSUES_CITATION_INDEX:-}" ] || [ ! -f "$ISSUES_CITATION_INDEX" ]; then
+    idx=$(mktemp 2>/dev/null) || idx=""
+    if [ -n "$idx" ]; then
+      root="${ISSUES_CITATION_ROOT:-$ISSUES_ROOT}"
+      ISSUES_CITATION_INDEX="$idx"
+      trap "rm -f \"$idx\"" EXIT
+      issues_citation_index_build "$root" "$idx" || true
+    fi
+  fi
+  verdict=$(issues_citation_class "$token")
+  case "$verdict" in
+    absent) printf 'held\tthe blocker %s the record names is absent from the tree\t\t\n' "$token"; return 0 ;;
+    exact|suffix|submodule) printf 'unheld\t\t\tthe blocker %s still resolves in the tree (%s), so the wait it states is not over\n' "$token" "$verdict"; return 0 ;;
+    generated) printf 'unheld\t\t\tthe blocker %s is generated, so its absence from the tree proves nothing\n' "$token"; return 0 ;;
+    not-a-path) printf 'unheld\t\t\tthe blocker %s is not a path, so the class vocabulary cannot say the tree lost it\n' "$token"; return 0 ;;
+    *) printf 'unheld\t\t\tthe classifier answered no verdict for the blocker %s, so its absence is not proven\n' "$token"; return 0 ;;
+  esac
 }
 
 # issues_derive_answer <issue-json> → one row per predicate, tab-separated: the name, `held` or `unheld`, the clause,

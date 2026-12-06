@@ -255,6 +255,21 @@ answer (#745) (`tools/issues/decisions.sh`, `LOOP_MAX_DECISIONS_DEFAULT`):
   could not read, a red tally (named by the refusal, with the line) and the placeholder all leave the item alone and
   write nothing (issue #1210; cases `answer#deriveRetiresTheArchivedGreenChange` and
   `answer#deriveRefusesATallyThatIsNotGreen`).
+- **Rule: a continue is derived from the record's blocker and its absence in the tree, and from nothing else.** The
+  absence that proves the item's condition is over is the absence of the one token the body record names as
+  `<!-- blocker: <token> -->`, not the absence of any path its prose mentions: `tools/issues/answer.sh --derive`
+  asks `issues_citation_class` about that one token, and when the verdict is `absent` it resumes the item —
+  clearing the decision label and returning it to the open status, exactly the transition a typed `--continue`
+  performs — and writes the `<!-- continue -->` mark with the verdicts it was reached by. The classifier is the one
+  `issues_stale_citations_of` already asks, so the predicate and the stale-citation repair cannot disagree about a
+  file; `exact`, `suffix` and `submodule` are the token still resolving, `generated` is an artefact a run produces
+  so its absence proves nothing, and `not-a-path` is not a citation at all, so each refuses and names what it met.
+  The prose is never scanned, because an absent citation has several legitimate causes the class vocabulary cannot
+  tell apart — a path the change itself creates, a deleted path the body says was deleted, a run's own artefact —
+  and the parking built on it had to be removed (#281; measured 2026-10-24: of the 35 items carrying the parking
+  comment, 18 had no stale citation left at all). No marker, a malformed marker, a token the classifier answers
+  nothing for and a failed tracker read all leave the item alone and write nothing (issue #1211; cases
+  `answer#deriveContinuesWhenTheBlockerIsGone` and `answer#deriveRefusesAnAbsentPathTheProseMentions`).
 - **Rule: a block asks its own question.** A block carries the question the run actually holds: the reviewer's
   `LOOP-DECISION` when its report carries one, and the worker's otherwise — the worker is required to write one for a
   blocked verdict (`prompts/worker.md`), and a run that held it and asked the owner something else was the defect

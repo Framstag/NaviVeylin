@@ -163,8 +163,10 @@ answer_comment="${ISSUES_ANSWER_PREFIX}${decision}"
 # the verdicts it was reached by, beside the same two marks rather than in a shape of its own, so the queue reads a
 # derived park as a park. [#1210] A retirement carries its own mark for the same reason — typed or derived, because a
 # `retired:` decision has the shape of a filed finding's recorded answer and the mark is what tells the two apart.
+# [#1211] A continue carries its mark for that same reason, typed or derived.
 [ "$outcome" = "park" ] && answer_comment="$answer_comment"$'\n'"${ISSUES_PARK_MARKER}"
 [ "$outcome" = "retire" ] && answer_comment="$answer_comment"$'\n'"${ISSUES_RETIRE_MARKER}"
+[ "$outcome" = "continue" ] && answer_comment="$answer_comment"$'\n'"${ISSUES_CONTINUE_MARKER}"
 [ "$derive" -eq 1 ] && answer_comment="$answer_comment"$'\n'"${ISSUES_DERIVED_MARKER}${derived_verdicts} -->"
 
 bash "$here/update.sh" "$issue" --comment "$answer_comment" >/dev/null || exit $?

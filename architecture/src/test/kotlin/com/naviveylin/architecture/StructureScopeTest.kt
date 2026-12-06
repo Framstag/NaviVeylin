@@ -60,11 +60,20 @@ class StructureScopeTest {
 
     @Test
     fun violationInTheAppModuleIsReported() {
-        val findings = LayerRules.violations(declaration, ProjectSources.mainSourceFiles())
+        val stranger = SourceFile(
+            path = "app/src/main/java/com/naviveylin/ui/scratch/Scratch.kt",
+            packageName = "com.naviveylin.ui.scratch",
+        )
+        val report = StructureReport.of(declaration, files + stranger, Baseline.parse(ProjectSources.baselineText()))
 
+        assertFalse("a violating app main source must fail the check: ${report.summary()}", report.passed)
         assertTrue(
-            "the application module's main sources must be read, and no finding names one",
-            findings.any { it.pointer.startsWith("app/src/main/java/com/naviveylin/") },
+            "the violation must name the app main file: ${report.summary()}",
+            report.summary().contains(stranger.path),
+        )
+        assertTrue(
+            "the violation must name the rule: ${report.summary()}",
+            report.summary().contains(StructureRule.UNDECLARED_PACKAGE.id),
         )
     }
 

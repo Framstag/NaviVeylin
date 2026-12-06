@@ -32,6 +32,17 @@
 # The navigation mirror (item #1059) moved the pure values the ui.navigation overlays word — road text,
 # remaining time, the progress-ring sweep and the instruction lines — into com.naviveylin.feature.navigation,
 # so ui.navigation reaches its feature and the baseline's mirror entry for it deleted itself.
+# The route migration (item #1053) split com.naviveylin.ui.route: the step anchors and the step segments are
+# com.naviveylin.feature.route; the panel, the summary rows, the favourite sheet, the ViewModel, the geometry,
+# the progress percentages and the step values — all Compose or Android, or carrying the panel's own state
+# types — stay in com.naviveylin.ui.route, re-pointed from feature to platform, so the row set went 41 -> 42.
+# That row keeps its own name and cannot be platform/route: platform.map reads the panel, the ViewModel and the
+# sheet, and a mirror-named platform/route would make map and route siblings under PLATFORM_IMPORTS_SIBLING_PLATFORM.
+# The four files that stay are the Android half (ViewModel reads android.util.Log, the surface is Compose), so the
+# feature rules fail on them today under the old kind and pass under the new one; the test sources stay in
+# com.naviveylin.ui.route, covered by the same platform row. Only the two files whose helpers depend on nothing of
+# the package move: RouteResult, RouteStepDisplay and the geometry's callers live in the ViewModel file, and a
+# platform.map file importing both feature.route and feature.share would host two features.
 # Added 2026-11-11 by change domain-vocabulary-is-declared: com.naviveylin.concept holds the skeleton types the glossary emits for a concept row no file declared, so the row set stays 1:1 with the tree.
 # Added 2026-11-13 by change package-structure-as-five-kinds (task 7.1): com.naviveylin.core.port holds the pilot's port interfaces; the port files are new, no file moved, and every earlier row stands unchanged.
 app	com.naviveylin	shell	-	any
@@ -59,7 +70,8 @@ app	com.naviveylin.platform.map	platform	map	concept,port,feature/map
 app	com.naviveylin.feature.mapmanager	feature	mapmanager	concept,port
 app	com.naviveylin.platform.mapmanager	platform	mapmanager	concept,port,feature/mapmanager,feature/mapsource
 app	com.naviveylin.ui.navigation	platform	navigation	concept,port,feature/navigation
-app	com.naviveylin.ui.route	feature	route	concept,port
+app	com.naviveylin.feature.route	feature	route	concept,port
+app	com.naviveylin.ui.route	platform	route	concept,port,feature/route
 app	com.naviveylin.ui.settings	platform	settings	concept,port,feature/settings
 app	com.naviveylin.ui.settings.specs	platform	settings	concept,port,feature/settings
 app	com.naviveylin.ui.theme	platform	-	concept,port

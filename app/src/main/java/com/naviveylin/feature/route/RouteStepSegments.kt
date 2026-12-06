@@ -1,4 +1,4 @@
-package com.naviveylin.ui.route
+package com.naviveylin.feature.route
 
 import com.naviveylin.core.haversineDistanceMeters
 

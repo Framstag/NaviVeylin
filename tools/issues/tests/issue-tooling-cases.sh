@@ -143,6 +143,11 @@ ISSUES_SHELL_CASES=(
   'answer#parkWritesTheAnswerAndKeepsTheMode'
   'answer#theAnswerNamesTheQuestion'
   'answer#theAnswerQuotesTheQuestionNotTheVerdictWord'
+  'answer#theShadowLineRecordsTheRuleAndThePerson'
+  'answer#theForkRecommendationIsReadFromItsEscalation'
+  'answer#theStatedRecommendationWinsOverTheMarker'
+  'answer#aShadowWithNoStatedOutcomeRecordsNoFiring'
+  'answer#aShadowOutcomeOutsideTheFourIsRefused'
   'answer#deviceMovesToTheDeviceLane'
   'answer#retireClosesAsRetired'
   'basis#stableAcrossWhitespaceOnlyBodyEdit'
@@ -336,6 +341,11 @@ issues_run_shell_case() {
     'answer#continueReturnsTheItemToTheQueue') case_answer_continueReturnsTheItemToTheQueue ;;
     'answer#parkWritesTheAnswerAndKeepsTheMode') case_answer_parkWritesTheAnswerAndKeepsTheMode ;;
     'answer#theAnswerNamesTheQuestion') case_answer_theAnswerNamesTheQuestion ;;
+    'answer#theShadowLineRecordsTheRuleAndThePerson') case_answer_theShadowLineRecordsTheRuleAndThePerson ;;
+    'answer#aShadowWithNoStatedOutcomeRecordsNoFiring') case_answer_aShadowWithNoStatedOutcomeRecordsNoFiring ;;
+    'answer#aShadowOutcomeOutsideTheFourIsRefused') case_answer_aShadowOutcomeOutsideTheFourIsRefused ;;
+    'answer#theForkRecommendationIsReadFromItsEscalation') case_answer_theForkRecommendationIsReadFromItsEscalation ;;
+    'answer#theStatedRecommendationWinsOverTheMarker') case_answer_theStatedRecommendationWinsOverTheMarker ;;
     'answer#theAnswerQuotesTheQuestionNotTheVerdictWord') case_answer_theAnswerQuotesTheQuestionNotTheVerdictWord ;;
     'answer#deviceMovesToTheDeviceLane') case_answer_deviceMovesToTheDeviceLane ;;
     'answer#retireClosesAsRetired') case_answer_retireClosesAsRetired ;;
@@ -2003,6 +2013,87 @@ case_answer_theAnswerQuotesTheQuestionNotTheVerdictWord() {
   assert_contains "$body" '**The decision:** ship the fixed cut' "quoting the escalation's question sentence"
   assert_eq "0" "$(printf '%s' "$body" | grep -c 'needs-decision' || true)" \
     "and not the verdict word that opens that comment"
+}
+
+# The shadow (#1170): the fork's own recommendation and the person's answer meet in one record, so the disagreement
+# rate between the two is read off the tracker instead of regenerating the sheet of every item that ever awaited a
+# decision — a sheet is a session artifact that is archived nowhere. Nothing reads the lines back: they are the
+# sample, never a state.
+case_answer_theShadowLineRecordsTheRuleAndThePerson() {
+  export GH_STUB_DIR="$(scenario decision-queue)"
+  local dir log out body
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+  out=$(run_tool answer.sh 71 --decision "merge them, the older wording is redundant" --park \
+    --recommended continue 2>&1) || fail "an answer that states the rule's outcome was refused: $out"
+  body=$(grep 'issue comment' "$log" | head -1)
+  [ -n "$body" ] || fail "the answer was not recorded on the item"
+  assert_contains "$body" 'Shadow-would-have-fired: yes' "the shadow says a recommendation was there to fire with"
+  assert_contains "$body" 'Shadow-would-have-answered: continue' "and names the outcome it would have answered"
+  assert_contains "$body" 'Shadow-answered: park' "beside the outcome the person performed"
+  assert_contains "$body" 'Decision: merge them, the older wording is redundant' "with the answer's own line unchanged"
+  assert_contains "$body" '<!-- park -->' "and the park's mark still what tells the queue it is one"
+}
+
+case_answer_aShadowWithNoStatedOutcomeRecordsNoFiring() {
+  export GH_STUB_DIR="$(scenario decision-queue)"
+  local dir log out body comment edit
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+  out=$(run_tool answer.sh 71 --decision "merge them, the older wording is redundant" 2>&1) ||
+    fail "answering failed: $out"
+  body=$(grep 'issue comment' "$log" | head -1)
+  [ -n "$body" ] || fail "the answer was not recorded on the item"
+  assert_contains "$body" 'Shadow-would-have-fired: no' "an unshadowed answer says nothing fired"
+  assert_contains "$body" 'Shadow-would-have-answered: none' "and names no outcome for a rule that did not answer"
+  assert_contains "$body" 'Shadow-answered: continue' "beside the outcome the person performed"
+  comment=$(grep -n 'issue comment' "$log" | cut -d: -f1)
+  edit=$(grep -n 'issue edit' "$log" | cut -d: -f1)
+  [ -n "$edit" ] || fail "the transition the answer implies was not performed: $(cat "$log")"
+  [ "$comment" -lt "$edit" ] || fail "the answer was not recorded before the state changed"
+}
+
+case_answer_aShadowOutcomeOutsideTheFourIsRefused() {
+  export GH_STUB_DIR="$(scenario decision-queue)"
+  local dir log out status
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+  out=$(run_tool answer.sh 71 --decision "keep it" --recommended maybe 2>&1); status=$?
+  assert_eq "2" "$status" "an outcome outside the four is a usage error: $out"
+  assert_contains "$out" "continue" "and the refusal names the outcomes it takes"
+  [ ! -s "$log" ] || fail "a refused shadow wrote something: $(cat "$log")"
+}
+
+# The recommendation is recorded where the fork is made (issue #1170, the owner's decision on the item): the
+# escalation comment that poses the fork carries the outcome its own recommendation names, and the answer transcribes
+# it from there — so the record holds both halves without the answerer retyping a verdict and without waiting for a
+# derivation seam. The marker is the fork's, and the answer only reads it.
+case_answer_theForkRecommendationIsReadFromItsEscalation() {
+  export GH_STUB_DIR="$(scenario decision-recommended)"
+  local dir log out body
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+  out=$(run_tool answer.sh 71 --decision "keep both rows and mark the newer authoritative" --park 2>&1) ||
+    fail "answering a fork whose escalation recorded its recommendation failed: $out"
+  body=$(grep 'issue comment' "$log" | head -1)
+  [ -n "$body" ] || fail "the answer was not recorded on the item"
+  assert_contains "$body" 'Shadow-would-have-fired: yes' "a recommendation the fork recorded fired"
+  assert_contains "$body" 'Shadow-would-have-answered: device' "and the line names the outcome that recommendation implies"
+  assert_contains "$body" 'Shadow-answered: park' "beside the outcome the person performed"
+}
+
+case_answer_theStatedRecommendationWinsOverTheMarker() {
+  export GH_STUB_DIR="$(scenario decision-recommended)"
+  local dir log out body
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+  out=$(run_tool answer.sh 71 --decision "merge them" --device --recommended continue 2>&1) ||
+    fail "answering with a stated recommendation failed: $out"
+  body=$(grep 'issue comment' "$log" | head -1)
+  [ -n "$body" ] || fail "the answer was not recorded on the item"
+  assert_contains "$body" 'Shadow-would-have-answered: continue' \
+    "the sheet in the answerer's hand is the later reading, so --recommended wins over the marker"
+  assert_contains "$body" 'Shadow-answered: device' "and the person's own outcome stands beside it"
 }
 
 case_answer_deviceMovesToTheDeviceLane() {

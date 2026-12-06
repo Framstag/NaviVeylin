@@ -16,7 +16,14 @@
 #
 # Exit: 0 answered, 2 usage, 3 policy or "this item awaits no decision".
 #
+# The shadow (issue #1170): the comment carries what the fork's own recommendation would have answered beside what
+# the person did — the sample a disagreement rate is read off. The recommendation is recorded where the fork is made,
+# on a `<!-- recommend: <outcome> -->` line in the escalation comment that poses it, and `--recommended <outcome>`
+# states it for a fork whose escalation carries none. It applies nothing: no state, label or queue read changes
+# because of those lines, and an answer given in the tracker's web UI carries none, so it falls out of the sample.
+#
 # Usage: answer.sh <issue> --decision <text> [--continue|--device|--park|--retire]
+#                  [--recommended <continue|device|park|retire>]
 #                  [--evidence <text>] [--profile <path>] [--json]
 set -uo pipefail
 
@@ -28,6 +35,7 @@ issue=""
 decision=""
 outcome="continue"
 evidence=""
+recommended=""
 profile_arg=""
 json=0
 while [ $# -gt 0 ]; do
@@ -37,6 +45,7 @@ while [ $# -gt 0 ]; do
     --device) outcome="device"; shift ;;
     --park) outcome="park"; shift ;;
     --retire) outcome="retire"; shift ;;
+    --recommended) need_value "$@"; recommended="${2:-}"; shift 2 ;;
     --evidence) need_value "$@"; evidence="${2:-}"; shift 2 ;;
     --profile) need_value "$@"; profile_arg="${2:-}"; shift 2 ;;
     --json) json=1; shift ;;
@@ -48,6 +57,10 @@ done
 
 case "$issue" in ''|*[!0-9]*) issues_die "answer: usage: answer.sh <issue> --decision <text> [--continue|--device|--park|--retire]" ;; esac
 [ -n "$decision" ] || issues_die "answer: --decision is required — an answer nobody can read is not an answer"
+case "$recommended" in
+  ""|continue|device|park|retire) ;;
+  *) issues_die "answer: --recommended takes continue, device, park or retire — '$recommended' is not one of the four outcomes an answer performs, and a shadow that names a fifth cannot be compared with one" ;;
+esac
 case "$outcome" in
   retire) [ -n "$evidence" ] || issues_die "answer: --retire needs --evidence — a closure without its proof is refused by the tooling anyway" ;;
 esac
@@ -92,6 +105,11 @@ fi
 # the way the queue prints it — the last comment's first non-empty line — and carried on a marker line, so the
 # work package can quote it beside the answer rather than guessing which comment it belonged to.
 question=$(issues_question_of "$(printf '%s' "$current" | jq -c '(.comments // []) | last // {}')")
+# The recommendation the fork recorded where it was made (issue #1170): read off the same escalation comment the
+# question comes from. `--recommended` states it for a fork whose escalation carries no marker, and it wins over the
+# marker, because the sheet in the answerer's hand is the later reading of the same recommendation.
+[ -n "$recommended" ] ||
+  recommended=$(issues_recommendation_of "$(printf '%s' "$current" | jq -c '(.comments // []) | last // {}')")
 # A `>` in the quotation would close the marker early, and the marker must stay one line and readable.
 question=${question//>/}
 question_limit=2000
@@ -107,6 +125,16 @@ answer_comment="${ISSUES_ANSWER_PREFIX}${decision}"
 # so the mark is the one line that tells the queue this answer came from `--park`. It rides in the same comment,
 # because a park is still one answer written through the same writer.
 [ "$outcome" = "park" ] && answer_comment="$answer_comment"$'\n'"${ISSUES_PARK_MARKER}"
+# The shadow rides in the same comment (issue #1170): the rule's answer where a caller stated one, and the outcome
+# this answer performed in every case, so a reader compares two lines of one body rather than joining two comments
+# that may be an answer apart. `none` is a value, not a missing line: a fork nobody shadowed is part of the sample's
+# denominator, and a line left out would be indistinguishable from an answer written before the shadow existed.
+if [ -n "$recommended" ]; then
+  answer_comment="$answer_comment"$'\n'"${ISSUES_SHADOW_FIRED}yes"$'\n'"${ISSUES_SHADOW_ANSWER}${recommended}"
+else
+  answer_comment="$answer_comment"$'\n'"${ISSUES_SHADOW_FIRED}no"$'\n'"${ISSUES_SHADOW_ANSWER}none"
+fi
+answer_comment="$answer_comment"$'\n'"${ISSUES_SHADOW_ANSWERED}${outcome}"
 
 bash "$here/update.sh" "$issue" --comment "$answer_comment" >/dev/null || exit $?
 

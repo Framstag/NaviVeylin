@@ -460,6 +460,39 @@ ISSUES_ANSWER_MARKER='<!-- answers: '
 # appends this line to the comment it writes, in the same body, because a park is still one answer.
 ISSUES_PARK_MARKER='<!-- park -->'
 
+# The shadow line (issue #1170): what the fork's own recommendation would have answered, beside what the person did.
+# `answer.sh` appends the three to the answer comment — `yes` and the outcome when the caller states the outcome its
+# recommendation implies, `no` and `none` when it states none — so the disagreement between the two is read off the
+# tracker rather than regenerating a sheet, which is a session artifact archived nowhere. Nothing reads them back: no
+# label, status, queue listing or work package changes because of a shadow line, and the sample is the answers that
+# carried one. The four outcomes are the answer verb's own, not the sheet's `full|recounts|partial|no` brackets: a
+# threshold is set against which answer a rule would have given, not against how well an option closes an observation.
+ISSUES_SHADOW_FIRED='Shadow-would-have-fired: '
+ISSUES_SHADOW_ANSWER='Shadow-would-have-answered: '
+ISSUES_SHADOW_ANSWERED='Shadow-answered: '
+
+# The marker a fork's own escalation carries when it records the outcome its recommendation names (issue #1170): the
+# recommendation is written where the fork is made, and the answer path transcribes it from there, so the item's
+# record holds both halves without the answerer retyping a verdict. Only the four outcomes an answer performs are
+# values: a marker naming anything else is not a recommendation this record can compare, and `answer.sh` reads it as
+# none rather than as a fifth outcome.
+ISSUES_RECOMMEND_MARKER='<!-- recommend: '
+ISSUES_RECOMMEND_JQ='split("\n")
+  | map(select(startswith("<!-- recommend: ")))
+  | (last // "")
+  | sub("^<!-- recommend: "; "")
+  | sub("-->$"; "")
+  | gsub("^\\s+|\\s+$"; "")'
+
+issues_recommendation_of() { # <comment-json> → the outcome its recommendation names, or the empty string
+  local json="${1:-}" value
+  [ -n "$json" ] || json='{}'
+  value=$(printf '%s' "$json" | jq -r '.body // "" | '"$ISSUES_RECOMMEND_JQ")
+  case "$value" in
+    continue|device|park|retire) printf '%s' "$value" ;;
+  esac
+}
+
 # The question an answer binds to itself (issue #859): the payload of the `answers` marker, or the empty string when
 # the statement carries none. It is what the queue prints for an answer-shaped statement that carries no park's mark —
 # the fork that answer names is still open, and its own first line would print `Decision: …` where a question stands.

@@ -15,7 +15,7 @@ import com.naviveylin.core.StringResolver
 import com.naviveylin.core.manoeuvreFromStep
 import com.naviveylin.core.stringResolver
 import com.naviveylin.service.NavigationNotificationContentFormatter
-import com.naviveylin.ui.navigation.instructionLines
+import com.naviveylin.feature.navigation.instructionLines
 import com.naviveylin.core.ManoeuvreLabels
 import java.io.File
 import java.util.concurrent.CountDownLatch

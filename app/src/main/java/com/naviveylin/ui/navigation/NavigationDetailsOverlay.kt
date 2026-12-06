@@ -46,6 +46,7 @@ import com.framstag.libosmscout.client.RouteStep
 import com.naviveylin.core.ManoeuvreLabels
 import com.naviveylin.core.manoeuvreFromStep
 import com.naviveylin.core.stringResolver
+import com.naviveylin.feature.navigation.currentRoadText
 
 /**
  * Full-screen expansion of the routing status card during active navigation.

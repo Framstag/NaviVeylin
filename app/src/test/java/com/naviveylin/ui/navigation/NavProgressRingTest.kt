@@ -1,5 +1,6 @@
 package com.naviveylin.ui.navigation
 
+import com.naviveylin.feature.navigation.ringSweepDegrees
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

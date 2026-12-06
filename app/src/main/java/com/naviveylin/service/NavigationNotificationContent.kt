@@ -12,7 +12,7 @@ import com.naviveylin.core.R
 import com.naviveylin.core.StringResolver
 import com.naviveylin.core.formatDistanceNumber
 import com.naviveylin.core.distanceUsesKilometers
-import com.naviveylin.ui.navigation.formatRemainingTime
+import com.naviveylin.feature.navigation.formatRemainingTime
 import com.naviveylin.R as AppR
 import java.text.SimpleDateFormat
 import java.util.Date

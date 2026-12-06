@@ -29,15 +29,14 @@ import androidx.compose.ui.unit.sp
 import com.framstag.libosmscout.client.LaneTurn
 import com.framstag.libosmscout.client.RouteStep
 import com.naviveylin.R
-import com.naviveylin.core.Manoeuvre
-import com.naviveylin.core.ManoeuvreLabels
-import com.naviveylin.core.StringResolver
 import com.naviveylin.core.distanceUsesKilometers
 import com.naviveylin.core.formatDistanceNumber
 import com.naviveylin.core.manoeuvreFromStep
 import com.naviveylin.core.nextNextGapMeters
 import com.naviveylin.core.remainingMeters
 import com.naviveylin.core.stringResolver
+import com.naviveylin.feature.navigation.InstructionLines
+import com.naviveylin.feature.navigation.instructionLines
 import com.naviveylin.core.turnTypeFor
 
 @Composable
@@ -257,21 +256,3 @@ internal fun nextTurnDescriptionStyle(): TextStyle = MaterialTheme.typography.ti
 internal fun nextTurnNextNextStyle(): TextStyle =
     MaterialTheme.typography.bodyMedium.copy(fontSize = 20.sp)
 
-/**
- * The two lines a guidance row shows: the manoeuvre itself ("Turn left") and the street or motorway
- * it leads onto. Both come from the manoeuvre's own values — there is no description to split because
- * the native layer publishes none (spec: `turn-instruction-localization`).
- */
-internal data class InstructionLines(
-    val generic: String,
-    val destination: String?
-)
-
-internal fun instructionLines(resolver: StringResolver, manoeuvre: Manoeuvre): InstructionLines =
-    InstructionLines(
-        generic = ManoeuvreLabels.short(resolver, manoeuvre),
-        // The thing the manoeuvre leads onto, worded by the one `:core` function the car's
-        // instruction panel reads too (spec: `next-turn-overlay` — The second line carries the
-        // signposted destination).
-        destination = ManoeuvreLabels.leadsOnto(resolver, manoeuvre)
-    )

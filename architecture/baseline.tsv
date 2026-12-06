@@ -75,16 +75,15 @@ app/src/main/java/com/naviveylin/ui/route/RouteSummary.kt	feature imports nothin
 # and one entry per row exempts the whole package — 5 rows against the 149 file entries a per-file mirror rule
 # needed for #870's set. Each entry is stale the moment its row satisfies the rule
 # (`StructureBaselineTest#staleRowExemptionFails`), so the pilot's entry deleted itself in 8.2.
-# Measured 2026-12-05 after the map-manager migration (item #1058): the awk below still answers 9,
-# because six platform rows now carry a feature — platform.about, platform.addressbook,
-# platform.attribution, platform.favourites, platform.map and platform.mapmanager — and all satisfy
-# the mirror rule, since each imports its feature twin, so 3 entries remain where 9 stood.
+# Measured 2026-12-06 after the navigation mirror (item #1059): six platform rows now carry a feature —
+# platform.about, platform.addressbook, platform.attribution, platform.favourites, platform.map and
+# platform.mapmanager — and ui.navigation reaches com.naviveylin.feature.navigation, so the mirror rule
+# asks two entries of the tree.
 # awk -F'\t' '!/^#/ && $3=="platform" && $4!="-"' architecture/structure.tsv | wc -l (9) —
-# ui.navigation, ui.settings and ui.settings.specs.
+# ui.settings and ui.settings.specs remain; the ui.navigation entry deleted itself when item #1059 moved
+# the pure helpers its overlays word into com.naviveylin.feature.navigation.
 # The navigation migration (item #1051) is the change that removes these entries: the twelve feature entries
 # above are gone because com.naviveylin.navigation is re-pointed from feature to platform and its pure half
-# moved to com.naviveylin.feature.navigation. The ui.navigation mirror entry stays: ui.navigation declares
-# feature navigation and does not reach the new feature package, so its entry remains.
-row app	com.naviveylin.ui.navigation	mirror	package-structure-feature-migration
+# moved to com.naviveylin.feature.navigation.
 row app	com.naviveylin.ui.settings	mirror	package-structure-feature-migration
 row app	com.naviveylin.ui.settings.specs	mirror	package-structure-feature-migration

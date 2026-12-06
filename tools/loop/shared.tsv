@@ -21,7 +21,7 @@ bound_class_jq	lib.sh	report.sh state.sh
 bound_key_value	evidence.sh	run.sh
 bound_review_inputs	evidence.sh	run.sh
 cases	gate.sh	measure.sh
-change_answered	evidence.sh	run.sh
+change_answered	evidence.sh	child.sh run.sh
 child_agent_cmd_key	child.sh	run.sh
 child_cap	child.sh	run.sh
 child_check_calls	lib.sh	child.sh
@@ -44,6 +44,8 @@ dry_run	run.sh	leftovers.sh prescreen-arm.sh worktree-arm.sh
 end_run	run.sh	prescreen-arm.sh
 errors	gate.sh	phase.sh
 escalate_prescreen_decisions	run.sh	prescreen-arm.sh
+empty_answer_phase	child.sh	run.sh
+empty_answer_prep	child.sh	run.sh
 evidence	labels.sh	prescreen.sh
 failures	gate.sh	phase.sh
 fmt_elapsed	lib.sh	child.sh
@@ -134,7 +136,7 @@ merge_committed_branch	leftovers.sh	run.sh
 merge_refusal	run.sh	leftovers.sh
 min_free_mib	run.sh	worktree-arm.sh
 outside_write_clause_of	evidence.sh	child.sh leftovers.sh
-outside_write_decides	evidence.sh	leftovers.sh run.sh
+outside_write_decides	evidence.sh	child.sh leftovers.sh run.sh
 outside_write_line	evidence.sh	child.sh
 outside_write_patch	leftovers.sh	child.sh evidence.sh
 outside_write_patch_of	leftovers.sh	child.sh
@@ -165,6 +167,8 @@ report_field	evidence.sh	child.sh run.sh
 report_verdict	evidence.sh	run.sh
 restore_project_difference	leftovers.sh	child.sh
 retry_delay_at	child.sh	run.sh
+retry_max	run.sh	child.sh
+retry_spent_child_start	run.sh	child.sh
 retry_start_item	leftovers.sh	worktree-arm.sh
 review_correction_scope	evidence.sh	run.sh
 review_findings_for_double_cut	evidence.sh	run.sh

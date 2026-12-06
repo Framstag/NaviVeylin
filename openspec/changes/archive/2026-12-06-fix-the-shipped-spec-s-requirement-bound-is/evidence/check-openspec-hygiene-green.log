@@ -1,0 +1,6 @@
+Every open change names its issue: openspec/changes/fix-an-adopted-closure-says-so=#1064, openspec/changes/fix-a-reached-destination-is-not-reacquired=#95, openspec/changes/fix-a-shadow-line-records-the-rule-and-the-answer=#1170, openspec/changes/fix-the-checks-bound-is-read-by-its-reader=#1134, openspec/changes/fix-the-gate-assembles-what-ci-assembles=#1181, openspec/changes/fix-the-outside-write-is-kept-as-a-patch=#1092, openspec/changes/fix-the-round-takes-back-what-it-left=#1098, openspec/changes/fix-the-shipped-spec-s-requirement-bound-is=#1235.
+Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/settings-taxonomy-and-surface=2026-11-14.
+Every capability spec states its Purpose.
+Shipped spec requirements over the 500-character bound: 289 (baseline 289).
+OpenSpec artifacts are consistent: 9 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+CHECK-RC=0

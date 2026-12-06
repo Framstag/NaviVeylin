@@ -1,0 +1,6 @@
+FAIL artifact-hygiene#theShippedSpecRequirementBoundIsRead: a 501-character requirement body passed (exit 0)
+       
+FAIL artifact-hygiene#theShippedSpecRequirementBoundIsRead: the count is not printed beside the baseline it was read against
+       
+check-openspec-hygiene-selftest: 2 of 1 cases failed — artifact-hygiene#theShippedSpecRequirementBoundIsRead artifact-hygiene#theShippedSpecRequirementBoundIsRead
+RED-RC=1

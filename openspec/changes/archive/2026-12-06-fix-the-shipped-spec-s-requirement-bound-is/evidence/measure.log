@@ -1,0 +1,20 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=2f5b5260d866674b48d9a02f58e57abf527bf2e9 paths=5 insertions=104 deletions=5
+LOOP-MEASURE-PATH AGENTS.md
+LOOP-MEASURE-PATH architecture/openspec-requirement-bound.baseline
+LOOP-MEASURE-PATH guidelines/Structure.md
+LOOP-MEASURE-PATH tools/check-openspec-hygiene.sh
+LOOP-MEASURE-PATH tools/tests/check-openspec-hygiene-selftest.sh
+LOOP-MEASURE-CHECK tools/check-doc-values.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-values-selftest.sh
+LOOP-MEASURE-CHECK tools/check-doc-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-todo-references.sh
+LOOP-MEASURE-CHECK tools/check-openspec-hygiene.sh
+LOOP-MEASURE-CHECK tools/tests/check-openspec-hygiene-selftest.sh
+LOOP-MEASURE-SUITE cases=630 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE fix-the-shipped-spec-s-requirement-bound-is scenarios=1 cases=0 unnamed=1
+LOOP-MEASURE-SURFACE none — the proposal carries no surface: line
+LOOP-MEASURE-END

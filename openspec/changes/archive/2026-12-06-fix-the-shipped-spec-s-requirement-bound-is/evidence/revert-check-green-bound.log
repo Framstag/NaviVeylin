@@ -1,0 +1,2 @@
+check-openspec-hygiene-selftest: all 1 case passed (throwaway OpenSpec trees, no Gradle)
+GREEN-RC=0

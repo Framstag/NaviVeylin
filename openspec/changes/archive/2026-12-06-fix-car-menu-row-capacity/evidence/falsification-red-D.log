@@ -1,0 +1,6 @@
+MenuPageScreenTest > theDegradedLastPageEndsOnTheEntryBehindTheNotice FAILED
+    java.lang.AssertionError: expected:<[About]> but was:<[]>
+MenuPageScreenTest > theDegradedPageKeepsTheSameSequence FAILED
+    java.lang.AssertionError: expected:<[Search for POIs, Search history, Diagnostics, More (1)]> but was:<[Search history, Diagnostics, About]>
+> Task :auto:testDebugUnitTest FAILED
+BUILD FAILED in 42s

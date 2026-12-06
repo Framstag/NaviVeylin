@@ -7,6 +7,7 @@ import androidx.car.app.navigation.model.MapController
 import androidx.car.app.navigation.model.MapWithContentTemplate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import io.mockk.mockk
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -20,11 +21,34 @@ import org.robolectric.RobolectricTestRunner
 class MapTemplateFactoryTest {
 
     private val noop: () -> Unit = {}
+    private val onEntry: (MapMenuMapper.MenuEntry) -> Unit = {}
 
-    private fun menuContent(): ListTemplate = MapTemplateFactory.buildMenuContent(testCarContext(), noop, noop, noop, noop, noop, noop)
+    /**
+     * The menu's content as the screens build it: the entry sequence sliced at [capacity] and the
+     * [page] index (spec: car-list-row-limit — A car list never presents more rows than the host
+     * displays; design D1/D3, issue #1112).
+     */
+    private fun menuContent(
+        capacity: Int = CarListCapacityReader.LIBRARY_DEFAULT,
+        page: Int = 0,
+        mapUnavailable: Boolean = false,
+        onEntry: (MapMenuMapper.MenuEntry) -> Unit = this.onEntry,
+        onNextPage: () -> Unit = noop
+    ): ListTemplate = MapTemplateFactory.buildMenuContent(
+        carContext = testCarContext(),
+        page = MapMenuMapper.page(
+            entries = MapMenuMapper.menuEntries(mapUnavailable = mapUnavailable),
+            capacity = capacity,
+            page = page
+        ),
+        onEntry = onEntry,
+        onNextPage = onNextPage
+    )
 
-    private fun degradedMenuContent(): ListTemplate =
-        MapTemplateFactory.buildMenuContent(testCarContext(), noop, noop, noop, noop, noop, noop, mapUnavailable = true)
+    private fun rows(content: ListTemplate): List<androidx.car.app.model.Row> =
+        content.singleList!!.items.map { it as androidx.car.app.model.Row }
+
+    private fun titles(content: ListTemplate): List<String> = rows(content).map { it.title.toString() }
 
     private fun controller(): MapController = MapController.Builder().build()
 
@@ -46,23 +70,51 @@ class MapTemplateFactoryTest {
     fun theMenuCarriesSixRowsWithNoStarredEntry() {
         // Spec: auto-map-layout — Content box acts as the app menu (issue #1111): the starred level is
         // reached from the all-favourites group level's first row, so the menu spends no row on a second
-        // entry point and carries one per destination it opens.
+        // entry point and carries one per destination it opens. The library's default capacity holds
+        // the whole sequence, so no page row is needed (issue #1112).
         val content = menuContent()
-        val rows = content.singleList!!.items
+        val rows = rows(content)
         assertEquals(6, rows.size)
-        val titles = rows.map { (it as androidx.car.app.model.Row).title.toString() }
         assertEquals(
             listOf(
                 "Free driving", "All favorites",
                 "Search for POIs", "Search history", "Diagnostics", "About"
             ),
-            titles
+            titles(content)
         )
-        assertTrue(rows.all { (it as androidx.car.app.model.Row).onClickDelegate != null })
+        assertTrue(rows.all { it.onClickDelegate != null })
         assertTrue(
             "the starred entry is not a menu row any more",
-            titles.none { it == testCarContext().getString(R.string.starred_favorites) }
+            titles(content).none { it == testCarContext().getString(R.string.starred_favorites) }
         )
+    }
+
+    @Test
+    fun theMenuFitsTheHostsCapacity() {
+        // Spec: car-list-row-limit — A car list never presents more rows than the host displays /
+        // The final row opens the next page (issue #1112). The menu takes its capacity from the host:
+        // a host that displays four rows gets three entries plus the page row for the rest — the page
+        // row is *inside* the capacity, because a row past it is the row the host ignores.
+        var nextPageTaps = 0
+        val narrow = menuContent(capacity = 4, onNextPage = { nextPageTaps++ })
+        assertEquals(
+            listOf("Free driving", "All favorites", "Search for POIs", "More (3)"),
+            titles(narrow)
+        )
+        assertEquals("no row beyond the host's four", 4, titles(narrow).size)
+        rows(narrow).last().onClickDelegate!!.sendClick(mockk(relaxed = true))
+        assertEquals("the page row opens the next page", 1, nextPageTaps)
+
+        // A host that displays the whole menu gets no page row at all.
+        assertEquals(6, titles(menuContent(capacity = 6)).size)
+        assertTrue(
+            "the last page offers no further row",
+            titles(menuContent(capacity = 6)).none { it.startsWith("More") }
+        )
+
+        // A larger host shows more of the sequence on its first page — still within its own limit.
+        assertEquals(5, titles(menuContent(capacity = 5)).size)
+        assertEquals("More (2)", titles(menuContent(capacity = 5)).last())
     }
 
     @Test
@@ -70,8 +122,10 @@ class MapTemplateFactoryTest {
         // Spec: car-host-fault-isolation — A repeatedly faulting car renderer recovers, then
         // degrades visibly: when the map cannot be drawn (and the surface therefore cannot be
         // trusted to carry the message), the host-drawn content list states it. Not clickable —
-        // it is a state statement, not an action.
-        val rows = degradedMenuContent().singleList!!.items.map { it as androidx.car.app.model.Row }
+        // it is a state statement, not an action. It is an *entry of the menu's sequence*, so it
+        // spends one of the host's rows rather than being added on top of them (issue #1112).
+        val roomy = menuContent(capacity = 7, mapUnavailable = true)
+        val rows = rows(roomy)
 
         assertEquals(
             "the notice leads the list",
@@ -80,12 +134,30 @@ class MapTemplateFactoryTest {
         )
         assertEquals("not clickable", null, rows.first().onClickDelegate)
         assertEquals("the normal rows stay", 7, rows.size)
+
+        // At the library's default capacity the notice is a row the host would otherwise spend on a
+        // destination: the remaining entries move behind the page row instead of being truncated — and
+        // the page row itself stays inside the capacity.
+        val narrowed = menuContent(mapUnavailable = true)
+        assertEquals(
+            "the notice spends a row of the capacity, not one beyond it",
+            6,
+            rows(narrowed).size
+        )
+        assertEquals(
+            "and the entries it displaced stay reachable",
+            testCarContext().getString(R.string.more_items, 2),
+            titles(narrowed).last()
+        )
+        assertTrue(
+            "so the last destinations are behind the page row, not truncated",
+            titles(narrowed).none { it == testCarContext().getString(R.string.about) }
+        )
     }
 
     @Test
     fun aHealthyMapCarriesNoNotice() {
-        val titles = menuContent().singleList!!.items
-            .map { (it as androidx.car.app.model.Row).title.toString() }
+        val titles = titles(menuContent())
 
         assertTrue(titles.none { it == testCarContext().getString(R.string.map_unavailable) })
     }
@@ -140,21 +212,16 @@ class MapTemplateFactoryTest {
         // row's click must reach the MapScreen handler that pushes the
         // free-driving screen (the push itself needs a live CarContext, same
         // constraint as MapScreenTest; the wiring seam is this callback).
-        var clicked = false
-        val content = MapTemplateFactory.buildMenuContent(
-            testCarContext(),
-            onFreeDriving = { clicked = true },
-            onAllFavorites = noop,
-            onPoiSearch = noop,
-            onSearchHistory = noop,
-            onDiagnostics = noop,
-            onAbout = noop
-        )
-        val rows = content.singleList!!.items
-        val freeDrivingRow = rows[0] as androidx.car.app.model.Row
+        val tapped = mutableListOf<MapMenuMapper.MenuEntry>()
+        val content = menuContent(onEntry = { tapped += it })
+        val freeDrivingRow = rows(content)[0]
         assertEquals("Free driving", freeDrivingRow.title.toString())
-        freeDrivingRow.onClickDelegate!!.sendClick(object : androidx.car.app.OnDoneCallback {})
-        assertTrue("Free driving row must invoke its callback", clicked)
+        freeDrivingRow.onClickDelegate!!.sendClick(mockk(relaxed = true))
+        assertEquals(
+            "Free driving row must invoke its callback with its own entry",
+            listOf(MapMenuMapper.MenuEntry.FREE_DRIVING),
+            tapped
+        )
     }
 
     @Test

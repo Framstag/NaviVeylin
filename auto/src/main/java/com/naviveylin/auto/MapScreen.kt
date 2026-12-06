@@ -212,6 +212,14 @@ class MapScreen(
      */
     private var mapDegraded = false
 
+    /**
+     * The row capacity the menu presents (spec: `car-list-row-limit` — A car list never presents
+     * more rows than the host displays; design D1 of `fix-car-menu-row-capacity`, issue #1112).
+     * Starts at the library's own default so the very first template is bounded too, and takes the
+     * host's answer once per started period.
+     */
+    private var rowCapacity: Int = CarListCapacityReader.LIBRARY_DEFAULT
+
     init {
         // Browse-mode overlay: the street-name pill only (design D5/D8, spec:
         // auto/browse). Draw-only, no interactive elements — the
@@ -392,6 +400,7 @@ class MapScreen(
                 surfaceHost.attach(surfaceOwner)
                 rendererGate.resume()
                 screenObservations.start()
+                readRowCapacity()
             }
             override fun onStop(owner: LifecycleOwner) {
                 // The last frame this map drew is the car surface's search distance reference once the
@@ -540,42 +549,40 @@ class MapScreen(
         // Content box = app menu. Every entry mutates the host stack from a click
         // callback, so each push runs through the guard: the car-app library rethrows an
         // app exception on the main thread (spec: car-host-fault-isolation — No fault
-        // escapes into the host path).
+        // escapes into the host path). The menu presents at most the host's capacity and
+        // leaves what follows behind its page row (spec: car-list-row-limit — A car list
+        // never presents more rows than the host displays / The final row opens the next
+        // page; spec: auto-map-layout — Content box acts as the app menu; design D1–D6,
+        // issue #1112).
+        val menuPage = MapMenuMapper.page(
+            entries = MapMenuMapper.menuEntries(mapUnavailable = mapDegraded),
+            capacity = rowCapacity,
+            page = 0
+        )
         val content = MapTemplateFactory.buildMenuContent(
             carContext = carContext,
-            onFreeDriving = {
-                // Push the destination-free navigation-style view (spec:
-                // auto/free-driving). Popping it returns to this map view.
-                armScreenPush(carContext, scope, "FreeDrivingScreen") {
-                    FreeDrivingScreen(carContext, resolvedDark)
-                }
+            page = menuPage,
+            onEntry = { entry ->
+                menuEntryAction(
+                    entry = entry,
+                    carContext = carContext,
+                    scope = scope,
+                    navigationViewModel = navigationViewModel,
+                    resolvedDark = resolvedDark
+                ).invoke()
             },
-            onAllFavorites = {
-                armScreenPush(carContext, scope, "FavoritesScreen") {
-                    FavoritesScreen(carContext, navigationViewModel)
+            onNextPage = {
+                armScreenPush(carContext, scope, "MenuPageScreen") {
+                    MenuPageScreen(
+                        carContext = carContext,
+                        navigationViewModel = navigationViewModel,
+                        page = 1,
+                        resolvedDark = resolvedDark,
+                        mapUnavailable = mapDegraded,
+                        backgroundDispatcher = backgroundDispatcher
+                    )
                 }
-            },
-            onPoiSearch = {
-                armScreenPush(carContext, scope, "PoiSearchScreen") {
-                    PoiSearchScreen(carContext, navigationViewModel)
-                }
-            },
-            onSearchHistory = {
-                armScreenPush(carContext, scope, "SearchHistoryScreen") {
-                    SearchHistoryScreen(carContext, navigationViewModel)
-                }
-            },
-            onDiagnostics = {
-                armScreenPush(carContext, scope, "DiagnosticsScreen") {
-                    DiagnosticsScreen(carContext)
-                }
-            },
-            onAbout = {
-                armScreenPush(carContext, scope, "AboutScreen") {
-                    AboutScreen(carContext)
-                }
-            },
-            mapUnavailable = mapDegraded
+            }
         )
 
         // Right edge: Search (parked-only), Settings (driving-safe), zoom
@@ -604,6 +611,23 @@ class MapScreen(
             .build()
 
         return MapTemplateFactory.buildTemplate(mapController!!, content, actionStrip)
+    }
+
+    /**
+     * Ask the host for the menu's row capacity once per started period, off the host thread, and
+     * re-render with the answer (spec: car-list-row-limit — The capacity follows the host; design
+     * D1). The query is a plain binder call with nothing on its path checking the main thread, so it
+     * runs on [backgroundDispatcher] and never inside a template build; a host that cannot be asked
+     * answers the library default, which is what the first template already used.
+     */
+    private fun readRowCapacity() {
+        scope.launch {
+            val capacity = withContext(backgroundDispatcher) { CarListCapacityReader.read(carContext) }
+            if (capacity != rowCapacity) {
+                rowCapacity = capacity
+                invalidate()
+            }
+        }
     }
 
     /**

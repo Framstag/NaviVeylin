@@ -1,0 +1,6 @@
+MapTemplateFactoryTest > theMenuFitsTheHostsCapacity FAILED
+    java.lang.AssertionError: expected:<[Free driving, All favorites, Search for POIs, More (3)]> but was:<[Free driving, All favorites, Search for POIs]>
+MapTemplateFactoryTest > theDegradedNoticeIsADisabledFirstRow FAILED
+    java.lang.AssertionError: the notice spends a row of the capacity, not one beyond it expected:<6> but was:<5>
+> Task :auto:testDebugUnitTest FAILED
+BUILD FAILED in 38s

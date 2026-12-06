@@ -1,0 +1,10 @@
+MapTemplateFactoryTest > theMenuFitsTheHostsCapacity FAILED
+    java.lang.AssertionError: expected:<[Free driving, All favorites, Search for POIs, More (3)]> but was:<[Free driving, All favorites, Search for POIs, Search history, More (2)]>
+MapTemplateFactoryTest > theDegradedNoticeIsADisabledFirstRow FAILED
+    java.lang.AssertionError: the notice spends a row of the capacity, not one beyond it expected:<6> but was:<7>
+MapMenuMapperTest > theNoticeTravelsWithThePages FAILED
+    java.lang.AssertionError: expected:<[DIAGNOSTICS, ABOUT]> but was:<[ABOUT]>
+MapScreenTest > theMapScreenAsksItsHostForTheMenuCapacity FAILED
+    java.lang.AssertionError: the menu presents at most the host's four rows, its page row included expected:<[Free driving, All favorites, Search for POIs, More (3)]> but was:<[Free driving, All favorites, Search for POIs, Search history, More (2)]>
+> Task :auto:testDebugUnitTest FAILED
+BUILD FAILED in 48s

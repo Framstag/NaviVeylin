@@ -1,0 +1,4 @@
+MapScreenTest > theMapScreenAsksItsHostForTheMenuCapacity FAILED
+    java.lang.AssertionError: the menu presents at most the host's four rows, its page row included expected:<[Free driving, All favorites, Search for POIs, More (3)]> but was:<[Free driving, All favorites, Search for POIs, Search history, Diagnostics, About]>
+> Task :auto:testDebugUnitTest FAILED
+BUILD FAILED in 46s

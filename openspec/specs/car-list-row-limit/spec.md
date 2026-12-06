@@ -61,6 +61,13 @@ A car list screen SHALL present at most as many rows as the connected host displ
 - **THEN** the POI results list SHALL carry at most that many result rows, and both the row slice and the count in its page row SHALL follow the capacity the host reports rather than the Car App Library's default
 - **Case**: `auto: PoiResultsScreenTest.thePoiResultsListFitsTheHostsCapacity`
 
+#### Scenario: The map menu fits the host's capacity
+
+- **WHEN** the car map menu holds more entries than the host's reported capacity
+- **THEN** its content list SHALL carry at most that many rows — the page row counted inside the capacity, because a row past the limit is the row the host drops — and both the slice and the count in its page row SHALL follow the host's answer rather than the Car App Library's default
+- **AND** the entries the page does not show SHALL be reachable through its page row
+- **Case**: `auto: MapScreenTest.theMapScreenAsksItsHostForTheMenuCapacity`
+
 ### Requirement: Items beyond the capacity stay reachable
 
 A car list whose items exceed the host's capacity SHALL offer the remaining items through a clickable final row that opens the next page in the same order, so every item can be reached while driving, and the way back to the previous page SHALL exist.
@@ -88,6 +95,7 @@ A car list whose items exceed the host's capacity SHALL offer the remaining item
 
 - **WHEN** the driver is on a page opened by a page row
 - **THEN** the host's back navigation SHALL return to the page that opened it
+- **Case**: `auto: MenuPageScreenTest.thePageReturnsToTheMenuOnBack`
 
 #### Scenario: The address-book page continues the list the driver was shown
 
@@ -113,3 +121,15 @@ A car list whose items exceed the host's capacity SHALL offer the remaining item
 - **THEN** the page it opens SHALL carry the next fetched result rows in the same order, beginning with the first row the previous page did not show
 - **AND** it SHALL present rows the search already fetched, without a second native walk
 - **Case**: `auto: PoiResultsScreenTest.thePageRowCarriesTheAlreadyFetchedRows`
+
+#### Scenario: The map menu's page continues its entries
+
+- **WHEN** the driver taps the car map menu's page row
+- **THEN** the page it opens SHALL carry the next entries of the same sequence in the same order, beginning with the first entry the menu did not show, and SHALL slice at the capacity it reads for itself
+- **Case**: `auto: MenuPageScreenTest.thePageRowCarriesTheMenusNextEntries`
+
+#### Scenario: The map menu's pages keep a cited entry
+
+- **WHEN** the map has degraded and the menu carries its notice
+- **THEN** the notice SHALL count as an entry of the sequence on every page, so no entry is skipped or repeated and the sequence's tail is still reached
+- **Case**: `auto: MenuPageScreenTest.theDegradedPageKeepsTheSameSequence`

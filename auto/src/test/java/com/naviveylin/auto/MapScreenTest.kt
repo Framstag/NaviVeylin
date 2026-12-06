@@ -3,6 +3,11 @@ package com.naviveylin.auto
 import android.content.Context
 import androidx.car.app.CarContext
 import androidx.car.app.ScreenManager
+import androidx.car.app.constraints.ConstraintManager
+import androidx.car.app.model.ListTemplate
+import androidx.car.app.model.Row
+import androidx.car.app.model.Template
+import androidx.car.app.navigation.model.MapWithContentTemplate
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
 import androidx.test.core.app.ApplicationProvider
@@ -483,6 +488,89 @@ class MapScreenTest {
             clientThreads.size
         )
     }
+
+    @Test
+    fun theMapScreenAsksItsHostForTheMenuCapacity() = runTest(mainDispatcherRule.dispatcher) {
+        // Spec: car-list-row-limit — A car list never presents more rows than the host displays /
+        // The capacity follows the host (issue #1112). The menu used to send its whole sequence and
+        // let the host cut it silently; it now takes the capacity from the host's own constraint
+        // service, so the rows it sends and the entries behind its page row agree with the host.
+        val constraintManager = mockk<ConstraintManager>()
+        var capacityQueries = 0
+        every { carContext.carAppApiLevel } returns 7
+        every { carContext.getCarService(ConstraintManager::class.java) } returns constraintManager
+        every { constraintManager.getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST) } answers {
+            capacityQueries++
+            4
+        }
+        val host = SessionCarSurfaceHost()
+        every { entryPoint.autoSurfaceHost() } returns host
+
+        val screen = MapScreen(
+            carContext,
+            navigationViewModel,
+            resolvedDark = MutableStateFlow(false),
+            backgroundDispatcher = mainDispatcherRule.dispatcher
+        )
+        val lifecycle = screen.lifecycle as LifecycleRegistry
+        host.onSurfaceAvailable(surfaceContainer())
+        lifecycle.currentState = Lifecycle.State.CREATED
+        lifecycle.currentState = Lifecycle.State.STARTED
+        advanceUntilIdle()
+
+        val rows = menuRows(screen.onGetTemplate())
+        assertEquals(
+            "the menu presents at most the host's four rows, its page row included",
+            listOf(
+                "Free driving",
+                "All favorites",
+                "Search for POIs",
+                carContext.getString(R.string.more_items, 3)
+            ),
+            rows.map { it.title.toString() }
+        )
+        assertEquals("the screen asked the host for itself", 1, capacityQueries)
+        destroy(screen)
+    }
+
+    @Test
+    fun theCapacityReadStaysOffTheBuildPath() = runTest(mainDispatcherRule.dispatcher) {
+        // guidelines/UICar.md: the capacity query is a binder call and a template build must not do
+        // it; the first template therefore presents the library's default bound and asks nothing
+        // (design D1). Before ON_START no read has run, so a build that queried would show up here.
+        val constraintManager = mockk<ConstraintManager>()
+        var capacityQueries = 0
+        every { carContext.carAppApiLevel } returns 7
+        every { carContext.getCarService(ConstraintManager::class.java) } returns constraintManager
+        every { constraintManager.getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_LIST) } answers {
+            capacityQueries++
+            4
+        }
+        val host = SessionCarSurfaceHost()
+        every { entryPoint.autoSurfaceHost() } returns host
+
+        val screen = MapScreen(
+            carContext,
+            navigationViewModel,
+            resolvedDark = MutableStateFlow(false),
+            backgroundDispatcher = mainDispatcherRule.dispatcher
+        )
+        val rows = menuRows(screen.onGetTemplate())
+
+        assertEquals("the build asked the host nothing", 0, capacityQueries)
+        assertEquals(
+            "and the library's default still bounds it",
+            MapMenuMapper.menuEntries(mapUnavailable = false).size,
+            rows.size
+        )
+        destroy(screen)
+    }
+
+    /** The rows of the map's content list (the menu the host draws in the content slot). */
+    private fun menuRows(template: Template): List<Row> =
+        (template as MapWithContentTemplate).contentTemplate.let { content ->
+            (content as ListTemplate).singleList!!.items.map { it as Row }
+        }
 
     /**
      * Drive the screen to DESTROYED so its scope (and the renderer it built) stops: a screen

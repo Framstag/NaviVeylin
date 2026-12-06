@@ -213,38 +213,51 @@ it on failure, as it already does on cancellation.
 
 ### Requirement: Arrival is part of the shared navigation state
 
-The shared navigation state SHALL report whether the running navigation reached its destination. The engine SHALL set that fact when the native navigation engine reports the target reached, SHALL keep it while a reroute replaces the route, and SHALL clear it when a new navigation starts and when navigation stops.
+The shared navigation state SHALL report whether the running navigation reached its destination. The engine SHALL set that fact when the native navigation engine reports the target reached, SHALL keep it while an off-route reroute request arrives after arrival — the request is refused rather than replacing the route (spec `reroute-trigger` — A reached destination is not re-acquired) — and SHALL clear it when a new navigation starts and when navigation stops.
 
 #### Scenario: Destination reached is reported in the shared state
 
 - **WHEN** the native navigation engine reports the target reached while navigation is active
 - **THEN** the shared navigation state SHALL report the destination as reached
 - **AND** guidance SHALL otherwise be unchanged: navigation stays active, the step list, route geometry and position updates are unaffected
+- **Case**: `NavigationEngineArrivalTest#destinationReachedIsReportedInTheSharedState`
 
 #### Scenario: Arrival is observable without a surface
 
 - **WHEN** the destination was reached and no surface is displaying the navigation
 - **THEN** the arrival fact SHALL still be readable from the shared state until it is cleared
+- **Case**: `NavigationEngineArrivalTest#arrivalIsObservableWithoutASurface`
+
+#### Scenario: Arrival survives an off-route report after arrival
+
+- **WHEN** the native navigation engine reports off route after the destination was reached
+- **THEN** the shared state SHALL still report the destination as reached
+- **AND** no new route SHALL be acquired for that report
+- **Case**: `NavigationEngineArrivalTest#anOffRouteReportDoesNotDropTheArrivalFact`
 
 #### Scenario: Arrival survives a reroute
 
-- **WHEN** a reroute replaces the route after the destination was reached
+- **WHEN** a reroute replaces the route after the destination was reached, through a path the arrival guard does not
+  refuse (the off-route request of that guard is refused before it replaces the route)
 - **THEN** the shared state SHALL still report the destination as reached while the new route runs
 
 #### Scenario: Arrival cleared on a new navigation
 
 - **WHEN** navigation starts on a newly acquired route that is not a reroute of the running session
 - **THEN** the shared state SHALL NOT report the destination as reached
+- **Case**: `NavigationEngineArrivalTest#newStartClearsTheArrivalFact`
 
 #### Scenario: Arrival cleared on navigation stop
 
 - **WHEN** navigation stops, whether the user stopped it or a surface ended it
 - **THEN** the shared state SHALL NOT report the destination as reached
+- **Case**: `NavigationEngineArrivalTest#stopClearsTheArrivalFact`
 
 #### Scenario: Late arrival report after a stop
 
 - **WHEN** the native navigation engine reports the target reached for a session that was already stopped
 - **THEN** the shared state SHALL NOT report the destination as reached
+- **Case**: `NavigationEngineArrivalTest#lateArrivalReportAfterAStopIsIgnored`
 
 ### Requirement: Surface-less route acquisition is cancellable
 The engine SHALL offer cancellation of an in-flight route acquisition whether or not a surface UI is present, and SHALL release the location lease a surface-less acquisition took whenever that acquisition ends without starting navigation.

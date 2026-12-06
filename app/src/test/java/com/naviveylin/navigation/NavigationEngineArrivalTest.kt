@@ -14,6 +14,7 @@ import com.naviveylin.test.engineUnderTest
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -25,8 +26,8 @@ import org.robolectric.Shadows.shadowOf
 
 /**
  * The arrival fact in the shared navigation state (spec: `navigation-engine` — Arrival is part of
- * the shared navigation state): the native engine's `onTargetReached` reaches the state, a reroute
- * does not lose it, a new navigation and a stop clear it, and arriving does not end the session.
+ * the shared navigation state): the native engine's `onTargetReached` reaches the state, an off-route report
+ * after arrival keeps it, a new navigation and a stop clear it, and arriving does not end the session.
  *
  * No surface participates in any case of this class — the fact is read from the engine's own state,
  * which is what makes it usable after a car session is gone (scenario "Arrival is observable without
@@ -101,16 +102,14 @@ class NavigationEngineArrivalTest {
     }
 
     /**
-     * Report an off-route position that confirms the fast path, then let the engine re-acquire.
-     * A fresh, accurate fix is fed first, because the accuracy guard ignores off-route reports while
-     * no fix has been seen. The re-acquisition runs through the same start path as a first start.
+     * Report an off-route position the fast path would confirm, and let the engine answer it. A fresh,
+     * accurate fix is fed first, because the accuracy guard ignores off-route reports while no fix has been
+     * seen (`lastGpsAccuracy < 0`).
      */
     private fun requestReroute() {
         engine.processLocation(52.5200, 13.4500, 17.8, 5.0, nowMillis)
         listener().onRerouteRequest(52.5218, 13.4500, 90.0, 52.5200, 13.5000)
-        awaitState { client.routeCalculationCount == 1 }
         advanceUntilIdleBlocking()
-        awaitState { engine.state.value.isNavigating }
     }
 
     @Test
@@ -169,18 +168,18 @@ class NavigationEngineArrivalTest {
     }
 
     @Test
-    fun rerouteKeepsTheArrivalFact() = runTest(mainDispatcherRule.dispatcher) {
+    fun anOffRouteReportDoesNotDropTheArrivalFact() = runTest(mainDispatcherRule.dispatcher) {
         startSession()
         reportArrival()
 
+        // ~40 m north of the route: a report the fast path confirms on a session that has not arrived.
         requestReroute()
 
-        assertTrue(
-            "the reroute re-acquired a route to the destination already reached",
-            engine.state.value.isNavigating
+        assertEquals(
+            "the reached destination is not re-acquired", 0, client.routeCalculationCount
         )
         assertTrue(
-            "the arrival fact belongs to the destination, not to the replaced route",
+            "the arrival fact belongs to the destination, not to the route",
             engine.state.value.hasReachedDestination
         )
     }

@@ -93,7 +93,9 @@ row of the declaration a reader points at, not a review note and not a suite fai
   (`FAST_PATH_DISTANCE_M`, `MIN_OFF_ROUTE_DURATION_MS`, `REROUTE_COOLDOWN_MS`, `MAX_REROUTE_ACCURACY`
   and `TUNNEL_REROUTE_GUARD_MS` in `NavigationEngine`; `ReroutePolicyGuidelineParityTest` holds this
   bullet to them). No surface carries its own thresholds, interval gate or confirmation rule; only the
-  *presentation* of the reroute stays per surface.
+  *presentation* of the reroute stays per surface. A session whose destination was reached SHALL NOT
+  re-acquire it on an off-route report: the report is refused (spec `reroute-trigger` — A reached destination
+  is not re-acquired), and a new navigation restores the reroute path.
 - **Rule: street-name labels follow the row rule on both surfaces.** The street-name label's placement
   SHALL key on the anchor row, not on the host's stable/visible-area rects: a bottom-row anchor preset
   (`fy = 0.9`) places the label at the **top** edge, a top-row preset (`fy = 0.1`) and the middle row

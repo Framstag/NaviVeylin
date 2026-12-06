@@ -1172,6 +1172,17 @@ class NavigationEngine @Inject constructor(
                         return@launch
                     }
 
+                    // A reached destination is not re-acquired (spec: `reroute-trigger` — A reached
+                    // destination is not re-acquired). The fact belongs to the session's destination and
+                    // `confirmReroute` keeps that one over the request's, so an accepted report here only
+                    // re-acquires the destination the driver already reached — the "turn around" of a driver
+                    // looking for a parking spot. A new navigation clears the fact and restores this path.
+                    if (_state.value.hasReachedDestination) {
+                        Log.d(TAG, "onRerouteRequest: ignored, destination already reached")
+                        rerouteGate.reset()
+                        return@launch
+                    }
+
                     if (rerouteGate.needsDeviation()) {
                         // First report of an episode: compute the deviation for the
                         // fast path. Pure math on Dispatchers.Default; the decision

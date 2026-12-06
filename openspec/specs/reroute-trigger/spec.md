@@ -73,3 +73,27 @@ Reroute trigger timing SHALL behave identically on the phone UI and on Android A
 #### Scenario: Confirmed deviation reroutes on the car surface
 - **WHEN** navigation runs on the car surface and the deviation is confirmed by the engine policy
 - **THEN** the reroute starts with the same confirmation timing as on the phone
+
+### Requirement: A reached destination is not re-acquired
+
+While the shared navigation state reports the destination reached, the engine SHALL refuse an off-route reroute
+request: no route calculation SHALL start, the reroute gate SHALL be reset, the rerouting state SHALL NOT be
+published, and the reached fact SHALL stay set. A new navigation SHALL restore the reroute path unchanged, because
+starting a navigation clears the fact.
+
+#### Scenario: An off-route report after arrival re-acquires nothing
+
+- **WHEN** the destination of the running navigation was reached and the engine receives an off-route reroute request
+  that the fast path and the confirmation floor would otherwise accept
+- **THEN** the engine SHALL start no route calculation, SHALL publish no rerouting state, and the shared state SHALL
+  still report the destination as reached
+- **Case**: `NavigationEngineRerouteTest#anOffRouteReportAfterArrivalReacquiresNothing`
+
+#### Scenario: A differing destination is refused while the fact is set
+
+- **WHEN** the destination of the running navigation was reached and an off-route reroute request names a different
+  destination
+- **THEN** the engine SHALL start no route calculation, because the session's reached destination is the one a reroute
+  of this callback can carry: the confirmation replaces a request's destination with the session's own whenever the
+  state holds one
+- **Case**: `NavigationEngineRerouteTest#aDifferingDestinationIsRefusedAfterArrival`

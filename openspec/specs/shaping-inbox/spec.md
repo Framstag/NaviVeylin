@@ -141,6 +141,7 @@ not to act, or an item whose verdict a person answers as a decision instead.
 
 The project SHALL provide a named consumer of the inbox that reads `tools/issues/shaping.sh` and, for every open
 item it finds, proposes a **ranked set of shapes** — at least two distinct mechanisms the item could be answered by,
+or where only one mechanism explains the symptom, that one mechanism,
 plus the row that leaves the item as it stands — each naming the `file:line` it was read at and priced by the reader's
 own rubric: the proven cause the shape removes, its cost, its residue, and whether the child it would file already
 exists, that last one decided mechanically by the tracker's own tooling and never by reading. Every row SHALL carry
@@ -166,6 +167,14 @@ records the new shape.
   that leaves the item as it stands, and a single shape is not a proposal
 - **AND** two rows that differ only in wording are one shape, so a set is never padded to reach the count
 - **Case**: `shaping#theSetCarriesTwoDistinctMechanisms`
+
+#### Scenario: The one-mechanism case is stated in the contract
+
+- **WHEN** the requirement and the reader that obeys it are read together
+- **THEN** the requirement states the case where only one mechanism explains the symptom — the set is that row and
+  the row that leaves the item as it stands — in the same words the reader uses, so no proposal is refused for
+  holding fewer than two distinct mechanisms
+- **Case**: `shaping#theOneMechanismCaseIsStated`
 
 #### Scenario: Every row is priced by the rubric
 

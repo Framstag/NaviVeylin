@@ -1,6 +1,6 @@
 ---
 name: reshape-issue
-description: Reads the shaping inbox — the open items carrying `agent/needs-shaping`, whose one comment states the run's verdict and the clause behind it — and proposes a reshape for each — a ranked, priced set of shapes — at least two distinct mechanisms the item could be reshaped into, plus the row that leaves it as it stands, each naming a `file:line` read in the tree and priced by the reader's own rubric, with the set scored in the block the decision queue already parses. Stops for the owner, writes nothing before the owner chooses, and leaves through `tools/issues/create.sh` and `tools/issues/update.sh`. Use when asked "what is waiting to be shaped", "work the shaping inbox", or when a run has handed an item back with `agent/needs-shaping` and nobody has touched it since.
+description: Reads the shaping inbox — the open items carrying `agent/needs-shaping`, whose one comment states the run's verdict and the clause behind it — and proposes a reshape for each — a ranked, priced set of shapes — at least two distinct mechanisms the item could be reshaped into, or, where only one mechanism explains the symptom, that one mechanism, plus the row that leaves it as it stands, each naming a `file:line` read in the tree and priced by the reader's own rubric, with the set scored in the block the decision queue already parses. Stops for the owner, writes nothing before the owner chooses, and leaves through `tools/issues/create.sh` and `tools/issues/update.sh`. Use when asked "what is waiting to be shaped", "work the shaping inbox", or when a run has handed an item back with `agent/needs-shaping` and nobody has touched it since.
 ---
 
 # Reshape an item the inbox holds
@@ -48,8 +48,9 @@ the body decides *what*.
 ## 2. Find the shapes it is missing, in the tree
 
 The act is a **set, priced**: one shape is a guess the owner cannot compare. Every item is proposed as **at least
-two distinct mechanisms** it could be reshaped into, plus **the row that leaves it as it stands**. A row is a
-*mechanism*, not a form — the two forms a mechanism takes are
+two distinct mechanisms** it could be reshaped into, or, where only one mechanism explains the symptom, that one
+mechanism, plus **the row that leaves it as it stands**. A row is a *mechanism*, not a form — the two forms a
+mechanism takes are
 
 - **One mechanism.** The item holds one defect and the verdict was only that nobody stated it — name the mechanism
   that explains the symptom, in one sentence, with the `file:line` you read that shows it. This is one row, never
@@ -59,8 +60,8 @@ two distinct mechanisms** it could be reshaped into, plus **the row that leaves 
 - **leave it.** The item keeps its label and its statement, and nothing is spent. This row is in every set.
 
 Two mechanisms that **differ only in wording are one shape**, so a set padded to reach the count is refused: the
-rows have to explain the symptom by different mechanisms, and where only one mechanism explains it, the set is that
-row and the row that leaves it.
+rows have to explain the symptom by different mechanisms, and where only one mechanism explains the symptom, the
+set is that row and the row that leaves it.
 
 Every proposal names the pointer it read **in this tree**, at the line it read, and the cost of taking it. A
 proposal without a `file:line` is a guess, and the owner cannot price it. Where a proposal rests on a run or a

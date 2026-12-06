@@ -123,6 +123,7 @@ ISSUES_SHELL_CASES=(
   'shaping#everyRowIsPricedByTheRubric'
   'shaping#theDuplicateRowIsDecidedMechanically'
   'shaping#theSetIsScoredInTheQueuesBlock'
+  'shaping#theOneMechanismCaseIsStated'
   'decision-queue#theReaderTakesAnIdOrTheQueue'
   'decision-queue#everyOptionCarriesAnExampleAndTwoViews'
   'decision-queue#theReaderWritesNothingBeforeTheChoice'
@@ -316,6 +317,7 @@ issues_run_shell_case() {
     'shaping#everyRowIsPricedByTheRubric') case_shaping_everyRowIsPricedByTheRubric ;;
     'shaping#theDuplicateRowIsDecidedMechanically') case_shaping_theDuplicateRowIsDecidedMechanically ;;
     'shaping#theSetIsScoredInTheQueuesBlock') case_shaping_theSetIsScoredInTheQueuesBlock ;;
+    'shaping#theOneMechanismCaseIsStated') case_shaping_theOneMechanismCaseIsStated ;;
     'decision-queue#theReaderTakesAnIdOrTheQueue') case_decision_queue_theReaderTakesAnIdOrTheQueue ;;
     'decision-queue#everyOptionCarriesAnExampleAndTwoViews') case_decision_queue_everyOptionCarriesAnExampleAndTwoViews ;;
     'decision-queue#theReaderWritesNothingBeforeTheChoice') case_decision_queue_theReaderWritesNothingBeforeTheChoice ;;
@@ -1827,6 +1829,29 @@ case_shaping_theSetIsScoredInTheQueuesBlock() {
   assert_contains "$body" "The row you recommend holds the highest number" \
     "and the recommendation is the top row, as the queue's own sheet requires"
   assert_contains "$body" "scored on the same scale" "the leave-it row is priced rather than left blank"
+}
+
+# The one-mechanism case is the reader's own rule: where only one mechanism explains the symptom, the set is that
+# row and the row that leaves the item as it stands. A contract that demands two distinct mechanisms while the reader
+# refuses to pad a set is a contract no proposal can meet, so the requirement and the guideline paragraph state the
+# case in the words the reader uses (#1171).
+case_shaping_theOneMechanismCaseIsStated() {
+  local body spec guideline
+  body=$(consumer_skill_body)
+  [ -f "$ISSUES_REPO_ROOT/openspec/specs/shaping-inbox/spec.md" ] || fail "the shaping capability has no spec"
+  [ -f "$ISSUES_REPO_ROOT/guidelines/Backlog.md" ] || fail "the backlog guideline is missing"
+  # The documents are read as one line each: a clause that is stated in a sentence is not stated when the sentence
+  # is cut in two by a line break.
+  spec=$(tr '\n' ' ' < "$ISSUES_REPO_ROOT/openspec/specs/shaping-inbox/spec.md")
+  guideline=$(tr '\n' ' ' < "$ISSUES_REPO_ROOT/guidelines/Backlog.md")
+  assert_contains "$body" "where only one mechanism explains the symptom" \
+    "the reader states the case where only one mechanism explains the symptom"
+  assert_contains "$spec" \
+    "the item could be answered by, or where only one mechanism explains the symptom, that one mechanism, plus the row that leaves the item as it stands" \
+    "and the requirement that governs the reader states it in the same words"
+  assert_contains "$guideline" \
+    "the item could be reshaped into, or where only one mechanism explains the symptom, that one mechanism, plus a row that leaves it as it stands" \
+    "and the guideline paragraph states it in the same words"
 }
 
 # The decision queue's reader is a skill too, so its contract is prose — and it is prose with three things a case

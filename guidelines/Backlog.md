@@ -326,7 +326,8 @@ empty inbox nobody can check is the answer that hides the item (#1094).
 A `needs-diagnosis` skip is not one of them: it states a question, so the run escalates it with
 `agent/needs-decision` and writes no shaping label (#738).
 Its reader is the `.pi/skills/reshape-issue` skill, which reads that listing and proposes a **set**: at least two
-distinct mechanisms the item could be reshaped into, plus a row that leaves it as it stands, each with a
+distinct mechanisms the item could be reshaped into, or where only one mechanism explains the symptom, that one
+mechanism, plus a row that leaves it as it stands, each with a
 `file:line` and the cost of taking it, every row scored 0–10 against one rubric — the proven cause removed, the
 cost, the residue, and whether the tracker already holds it — with the duplicate column read from
 `duplicates.sh`'s fingerprint report and the `nvid` markers rather than from memory, and the set's numbers

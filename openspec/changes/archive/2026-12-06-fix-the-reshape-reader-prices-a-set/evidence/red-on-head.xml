@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The four cases of this change, run on 2026-12-06T00:29:05Z against HEAD 6977e368's
+     .pi/skills/reshape-issue/SKILL.md; the assertion lines are the ones the run printed (evidence/red-on-head.log). -->
+<testsuite name="tools/issues/tests/issue-tooling-selftest.sh --case shaping#theSetCarriesTwoDistinctMechanisms / --case shaping#everyRowIsPricedByTheRubric / --case shaping#theDuplicateRowIsDecidedMechanically / --case shaping#theSetIsScoredInTheQueuesBlock" tests="4" failures="4" errors="0" timestamp="2026-12-06T00:29:05Z">
+  <system-out>FAIL shaping#theSetCarriesTwoDistinctMechanisms — the reader owes a set of mechanisms, not a shape: 'at least two distinct mechanisms' not found in: .pi/skills/reshape-issue/SKILL.md
+FAIL shaping#everyRowIsPricedByTheRubric — the rubric's 'proven cause' column is missing, and a row without it is a wish: '**proven cause**' not found in: .pi/skills/reshape-issue/SKILL.md
+FAIL shaping#theDuplicateRowIsDecidedMechanically — the tracker's own duplicate sweep decides the column: 'tools/issues/duplicates.sh' not found in: .pi/skills/reshape-issue/SKILL.md
+FAIL shaping#theSetIsScoredInTheQueuesBlock — the set ends in the marked block, so a caller finds it: '&lt;!-- decision-scores --&gt;' not found in: .pi/skills/reshape-issue/SKILL.md</system-out>
+</testsuite>

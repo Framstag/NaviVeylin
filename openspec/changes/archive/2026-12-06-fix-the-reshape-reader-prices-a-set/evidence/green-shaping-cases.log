@@ -1,0 +1,10 @@
+# green — the same four cases after the fix
+2026-12-06T00:28:45Z
+PASS shaping#theSetCarriesTwoDistinctMechanisms
+PASS shaping#theSetCarriesTwoDistinctMechanisms
+PASS shaping#everyRowIsPricedByTheRubric
+PASS shaping#everyRowIsPricedByTheRubric
+PASS shaping#theDuplicateRowIsDecidedMechanically
+PASS shaping#theDuplicateRowIsDecidedMechanically
+PASS shaping#theSetIsScoredInTheQueuesBlock
+PASS shaping#theSetIsScoredInTheQueuesBlock

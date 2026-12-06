@@ -1,0 +1,5 @@
+# mutation — the <!-- decision-scores --> line deleted from .pi/skills/reshape-issue/SKILL.md
+2026-12-06T00:28:58Z
+  the set ends in the marked block, so a caller finds it: '<!-- decision-scores -->' not found in: ---
+FAIL shaping#theSetIsScoredInTheQueuesBlock
+# the same case after the restore, byte for byte

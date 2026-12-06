@@ -1,0 +1,10 @@
+# red on HEAD 6977e368 — the four cases, run against HEAD's .pi/skills/reshape-issue/SKILL.md
+2026-12-06T00:29:05Z
+  the reader owes a set of mechanisms, not a shape: 'at least two distinct mechanisms' not found in: ---
+FAIL shaping#theSetCarriesTwoDistinctMechanisms
+  the rubric's 'proven cause' column is missing, and a row without it is a wish: '**proven cause**' not found in: ---
+FAIL shaping#everyRowIsPricedByTheRubric
+  the tracker's own duplicate sweep decides the column: 'tools/issues/duplicates.sh' not found in: ---
+FAIL shaping#theDuplicateRowIsDecidedMechanically
+  the set ends in the marked block, so a caller finds it: '<!-- decision-scores -->' not found in: ---
+FAIL shaping#theSetIsScoredInTheQueuesBlock

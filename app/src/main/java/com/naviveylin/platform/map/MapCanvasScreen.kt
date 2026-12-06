@@ -282,7 +282,7 @@ fun MapCanvasScreen(
     // reaches every surface that presents navigation). Route-panel failures never arrive here:
     // the panel path calls the client itself and publishes to its own state, while the engine path
     // publishes only to the shared state, so the two carriers can never show the same failure twice.
-    val engineFailure = com.naviveylin.navigation.phoneFailureOf(navState)
+    val engineFailure = com.naviveylin.core.phoneFailureOf(navState)
     LaunchedEffect(engineFailure) {
         if (engineFailure != null) {
             viewModel.showSnackbar(navigationFailureText(

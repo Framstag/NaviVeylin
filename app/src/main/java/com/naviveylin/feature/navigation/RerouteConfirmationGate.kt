@@ -1,4 +1,4 @@
-package com.naviveylin.navigation
+package com.naviveylin.feature.navigation
 
 /**
  * Confirmation state machine for reroute triggers (spec: reroute-trigger).

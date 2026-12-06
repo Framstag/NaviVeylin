@@ -1,7 +1,7 @@
 package com.naviveylin.di
 
 import com.naviveylin.navigation.AndroidVoiceOutput
-import com.naviveylin.navigation.VoiceOutput
+import com.naviveylin.feature.navigation.VoiceOutput
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

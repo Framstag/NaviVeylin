@@ -1,4 +1,4 @@
-package com.naviveylin.navigation
+package com.naviveylin.feature.navigation
 
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.EngineTimeSource
@@ -109,7 +109,7 @@ internal class RouteCalculationTracker(
         // Coordinate-free by construction (spec: `auto-diagnostics` — no coordinates in diagnostics); the
         // line's own shape, and the reason it names, are asserted in NavigationEngineCalculationDiagnosticsTest.
         DiagnosticsLog.log(
-            NavigationEngine.ROUTE_TAG,
+            DiagnosticsLog.ROUTE_TAG,
             routeCalculationDoneLine(
                 source = calculationTrigger,
                 durationMillis = timeSource.nowMillis() - calculationStartedAtMillis,

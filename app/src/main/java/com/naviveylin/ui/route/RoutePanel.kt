@@ -81,6 +81,7 @@ import com.framstag.libosmscout.client.OSMScoutClient
 import com.framstag.libosmscout.client.Vehicle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import com.naviveylin.core.routeLengthMeters
 import com.naviveylin.R
 import com.naviveylin.core.ResultMarkings
 import com.naviveylin.core.search.needsResolvedAddress

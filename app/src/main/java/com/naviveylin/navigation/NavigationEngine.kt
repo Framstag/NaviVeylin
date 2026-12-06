@@ -1,5 +1,7 @@
 package com.naviveylin.navigation
 
+import com.naviveylin.feature.navigation.*
+
 import android.content.Context
 import android.util.Log
 import com.framstag.libosmscout.client.CurrentRoadInfo
@@ -30,7 +32,8 @@ import com.naviveylin.location.LocationConsumers
 import com.naviveylin.location.LocationLease
 import com.naviveylin.location.LocationService
 import com.naviveylin.location.SpeedSpikeFilter
-import com.naviveylin.ui.route.routeLengthMeters
+import com.naviveylin.core.navigationFailureOf
+import com.naviveylin.core.routeLengthMeters
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.Lazy
 import java.util.Locale

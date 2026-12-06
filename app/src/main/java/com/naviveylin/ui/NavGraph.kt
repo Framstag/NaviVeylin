@@ -1,4 +1,4 @@
-package com.naviveylin.navigation
+package com.naviveylin.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect

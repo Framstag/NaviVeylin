@@ -23,7 +23,7 @@ import com.naviveylin.data.AmbientLightSensitivity
 import com.naviveylin.data.DarkModeController
 import com.naviveylin.data.DarkModePreference
 import com.naviveylin.data.StartMapResolver
-import com.naviveylin.navigation.NavGraph
+import com.naviveylin.ui.NavGraph
 import com.naviveylin.feature.share.SharedLocationHandler
 import com.naviveylin.feature.share.SharedLocationOutcome
 import com.naviveylin.platform.share.SharedLocationParser

@@ -1,4 +1,4 @@
-package com.naviveylin.navigation
+package com.naviveylin.feature.navigation
 
 import com.naviveylin.core.FailureReason
 import com.naviveylin.core.NavigationFailure

@@ -1,5 +1,10 @@
 package com.naviveylin.navigation
 
+import com.naviveylin.feature.navigation.*
+import com.naviveylin.core.navigationFailureOf
+import com.naviveylin.core.phoneFailureOf
+import com.naviveylin.core.routeLengthMeters
+
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
 import org.junit.Assert.assertEquals

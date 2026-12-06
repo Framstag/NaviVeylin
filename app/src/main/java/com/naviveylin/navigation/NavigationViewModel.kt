@@ -1,5 +1,7 @@
 package com.naviveylin.navigation
 
+import com.naviveylin.feature.navigation.*
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.framstag.libosmscout.client.NavigationPosition

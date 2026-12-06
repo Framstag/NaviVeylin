@@ -1,11 +1,6 @@
-package com.naviveylin.navigation
+package com.naviveylin.core
 
 import com.framstag.libosmscout.client.RouteCallback
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.RouteEndpoint
-import com.naviveylin.core.SurfaceOrigin
 
 /**
  * The failure the phone must present, out of the shared navigation state (spec: `navigation-engine` —
@@ -16,7 +11,7 @@ import com.naviveylin.core.SurfaceOrigin
  * asserted without standing up a map screen, whose unit harness needs three Hilt view models and a
  * renderer initialised.
  */
-internal fun phoneFailureOf(state: NavigationState): NavigationFailure? =
+public fun phoneFailureOf(state: NavigationState): NavigationFailure? =
     state.failure?.takeIf { it.appliesTo(SurfaceOrigin.PHONE) }
 
 /**
@@ -35,7 +30,7 @@ internal fun phoneFailureOf(state: NavigationState): NavigationFailure? =
  * @param origin the surface the failure concerns; [SurfaceOrigin.ENGINE] for the routing layer's own
  *   failures, which every surface presenting navigation shows
  */
-fun navigationFailureOf(
+public fun navigationFailureOf(
     kind: Int,
     detail: String? = null,
     nearestRoadDistanceMeters: Double = Double.NaN,

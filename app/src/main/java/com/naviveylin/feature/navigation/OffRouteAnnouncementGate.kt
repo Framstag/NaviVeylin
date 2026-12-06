@@ -1,4 +1,4 @@
-package com.naviveylin.navigation
+package com.naviveylin.feature.navigation
 
 /**
  * The once-per-departure rule for the spoken off-route cue (spec: `voice-guidance` — A departure

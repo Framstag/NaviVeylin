@@ -1,5 +1,10 @@
 package com.naviveylin.navigation
 
+import com.naviveylin.feature.navigation.*
+import com.naviveylin.core.navigationFailureOf
+import com.naviveylin.core.phoneFailureOf
+import com.naviveylin.core.routeLengthMeters
+
 import com.naviveylin.core.DrivingModeProvider
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

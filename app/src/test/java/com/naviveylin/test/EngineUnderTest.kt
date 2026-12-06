@@ -8,7 +8,7 @@ import com.naviveylin.data.SettingsStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.navigation.NavigationEngine
 import com.naviveylin.navigation.VoiceGuidance
-import com.naviveylin.navigation.VoiceOutput
+import com.naviveylin.feature.navigation.VoiceOutput
 import java.util.Collections
 
 /**

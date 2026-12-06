@@ -1,4 +1,4 @@
-package com.naviveylin.navigation
+package com.naviveylin.feature.navigation
 
 import kotlin.math.cos
 import kotlin.math.sqrt

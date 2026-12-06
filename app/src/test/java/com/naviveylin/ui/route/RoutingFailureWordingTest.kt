@@ -11,7 +11,7 @@ import com.naviveylin.core.SurfaceOrigin
 import com.naviveylin.core.hasMapManagerAction
 import com.naviveylin.core.navigationFailureText
 import com.naviveylin.core.navigationFailureWordingRes
-import com.naviveylin.navigation.navigationFailureOf
+import com.naviveylin.core.navigationFailureOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals

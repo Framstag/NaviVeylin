@@ -11,7 +11,7 @@ import com.framstag.libosmscout.client.RoutingProfile
 import com.naviveylin.core.FailureReason
 import com.naviveylin.core.NavigationFailure
 import com.naviveylin.core.RouteEndpoint
-import com.naviveylin.navigation.navigationFailureOf
+import com.naviveylin.core.navigationFailureOf
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit

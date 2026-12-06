@@ -26,7 +26,7 @@ import com.naviveylin.core.stringResolver
 import com.naviveylin.core.SurfaceOrigin
 import com.naviveylin.core.turnTypeFor
 import com.naviveylin.core.navigationFailureText
-import com.naviveylin.navigation.navigationFailureOf
+import com.naviveylin.core.navigationFailureOf
 import com.naviveylin.core.search.ClientSearchRequests
 import com.naviveylin.core.search.SearchGate
 import com.naviveylin.core.search.SearchGateState

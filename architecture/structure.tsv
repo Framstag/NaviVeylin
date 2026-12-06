@@ -2,7 +2,7 @@
 # Columns, tab-separated, on every line below that does not start with #: module, package, kind, feature, may_import.
 # kind is one of concept, port, feature, platform, shell. feature is the business name a feature or platform row carries, - when the package serves several or none.
 # may_import is the permission the kind's rules give, not a census of the imports the code has today: - is "nothing of ours", "any" is shell only.
-# Measured 2026-12-05: 365 main sources over 36 source packages — the sources: find app/src/main/java auto/src/main/java core/src/main/java -name '*.kt' | wc -l (365); the packages: the same find piped through sed 's#/[^/]*$##' | sort -u | wc -l (36).
+# Measured 2026-12-06: 366 main sources over 37 source packages — the sources: find app/src/main/java auto/src/main/java core/src/main/java -name '*.kt' | wc -l (366); the packages: the same find piped through sed 's#/[^/]*$##' | sort -u | wc -l (37).
 # One row per package as the tree stands today: a package the pilot or a later migration splits keeps its row until the files move. The favourites pilot has moved (item #981): its five files left com.naviveylin.ui.favorites, three for com.naviveylin.feature.favourites and two for com.naviveylin.platform.favourites, so the row set went 33 → 34 — one row split into two, not a row added.
 # The share migration (item #1052) split com.naviveylin.share: the pure outcome types and the handler are
 # com.naviveylin.feature.share, the intent parser is com.naviveylin.platform.share, so the row set went
@@ -24,6 +24,11 @@
 # the screen state types and the tree model are com.naviveylin.feature.mapmanager, the screen,
 # sections and ViewModels are com.naviveylin.platform.mapmanager, so the row set went 39 → 40 —
 # one row split into two, not a row added.
+# The navigation migration (item #1051) split com.naviveylin.navigation: the pure types, gates and geometry are
+# com.naviveylin.feature.navigation, the engine, notification controller, ViewModel and the Android voice
+# classes stay in com.naviveylin.navigation, re-pointed from feature to platform, and the host NavGraph
+# moved to the existing com.naviveylin.ui shell, so the row set went 40 -> 41 — one row split in two, not
+# a row added. The test sources stay in com.naviveylin.navigation, covered by the same platform row.
 # Added 2026-11-11 by change domain-vocabulary-is-declared: com.naviveylin.concept holds the skeleton types the glossary emits for a concept row no file declared, so the row set stays 1:1 with the tree.
 # Added 2026-11-13 by change package-structure-as-five-kinds (task 7.1): com.naviveylin.core.port holds the pilot's port interfaces; the port files are new, no file moved, and every earlier row stands unchanged.
 app	com.naviveylin	shell	-	any
@@ -34,7 +39,8 @@ app	com.naviveylin.feature.favourites	feature	favourites	concept,port
 app	com.naviveylin.feature.share	feature	share	concept,port
 app	com.naviveylin.location	platform	-	concept,port
 app	com.naviveylin.memory	platform	-	concept,port
-app	com.naviveylin.navigation	feature	navigation	concept,port
+app	com.naviveylin.feature.navigation	feature	navigation	concept,port
+app	com.naviveylin.navigation	platform	navigation	concept,port,feature/navigation
 app	com.naviveylin.platform.favourites	platform	favourites	concept,port,feature/favourites
 app	com.naviveylin.platform.share	platform	share	concept,port,feature/share
 app	com.naviveylin.service	platform	-	concept,port
@@ -60,8 +66,8 @@ app	com.naviveylin.util	concept	-	-
 # find app/src/test/java auto/src/test/java core/src/test/java -name '*.kt' -o -name '*.java' | wc -l (502), all
 # four under app/src/test/java. They are declared 'shell' because a test harness assembles every kind it
 # exercises — the kind whose hosting the declaration permits. A fifth test-only package,
-# com.naviveylin.build, is deliberately not declared: Konsist's project scope drops every path carrying a
-# 'build' segment, so its 10 files are unread, and a row for them would name a package the check cannot find.
+# com.naviveylin.build, is deliberately not declared: Konsist's project scope drops every path
+# carrying a 'build' segment, so its 10 files are unread, and a row for them would name a package the check cannot find.
 app	com.framstag.libosmscout.client	shell	-	any
 app	com.naviveylin.featurelist	shell	-	any
 app	com.naviveylin.i18n	shell	-	any

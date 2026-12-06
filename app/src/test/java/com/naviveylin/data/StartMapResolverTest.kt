@@ -2,7 +2,7 @@ package com.naviveylin.data
 
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.InstalledMaps
-import com.naviveylin.navigation.Routes
+import com.naviveylin.ui.Routes
 import java.io.File
 import java.util.Base64
 import java.util.concurrent.atomic.AtomicInteger

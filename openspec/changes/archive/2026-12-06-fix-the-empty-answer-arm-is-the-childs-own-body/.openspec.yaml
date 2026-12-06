@@ -1,0 +1,10 @@
+# This change carries no spec delta, and `skip_specs` says so. The `item` row at order 6 already names
+# `tools/loop/child.sh` (`tools/loop/phases.tsv:31`), so what the lift restores is the row's own claim that a phase's
+# body lives in the file it names — not a new sentence the tree lacks. The requirement's scenario and the case that
+# would drive it are #1233's (`run#theEmptyAnswerArmIsTheChildsOwnBody`), which is blocked by this unit and reads only
+# the two function names it defines; writing the delta here would merge a sentence #1233 then rewrites. See
+# proposal.md, "Spec delta: none, and why".
+schema: spec-driven
+created: 2026-12-06
+x-issue: 1232
+skip_specs: true

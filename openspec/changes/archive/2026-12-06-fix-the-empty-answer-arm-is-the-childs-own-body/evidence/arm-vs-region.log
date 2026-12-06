@@ -1,0 +1,45 @@
+# the arm against the region it replaced (issue #1232)
+#
+# region: tools/loop/run.sh:1054-1125 at the run's base 1a2ad0dd9f95955f3beb78a01ddf7d36c48271c2 — 34 statements
+# arm:    tools/loop/child.sh:929-991 — empty_answer_prep at :929 and empty_answer_phase at :992, 40 statements
+#
+# both sides read the same way: whole-line comments, blank lines, indentation and a line's trailing backslash
+# dropped, order kept (a sorted comparison hides a statement that moved inside a line). `-` is the region, `+` the
+# arm, and every line of the diff is one of: the two bodies' headers, the two braces that close them, the decision
+# the prep hands the entry (`empty_answer_ask=0` / `=1`), the early return that reads it, and the `progress item`
+# site the entry keeps (run.sh:1060), which the arm therefore does not carry.
+#
+--- base-run.sh:1054-1125
++++ child.sh:empty_answer_prep+phase
+@@ -1,3 +1,4 @@
++empty_answer_prep() { # empty_answer_prep → empty_answer_ask 1 when the silence is asked once more, 0 when it is not
+ worker_head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
+ worker_tree_work=""
+ if [ "$worker_head_now" != "$base" ]; then
+@@ -5,6 +6,7 @@
+ elif [ -n "$(git -C "$worktree" status --porcelain 2>/dev/null | head -1)" ]; then
+ worker_tree_work=1
+ fi
++empty_answer_ask=0
+ if [ "$worker_exit" -eq 0 ] && [ "$worker_write_decides" -eq 0 ] && [ "$retry_max" -gt 0 ] && [ "$retry_spent_child_start" -lt "$retry_max" ] && [ -n "$worker_tree_work" ] && ! change_answered "$worker_report"; then
+ answer_bytes=$(wc -c < "$worker_report" 2>/dev/null || printf 0)
+ retry_spent_child_start=$((retry_spent_child_start + 1))
+@@ -20,7 +22,11 @@
+ "LEDGER=$item_ledger" "SCRATCH_DIR=$scratch_dir" "BASE=$base" "GATE_CMD=$LOOP_GATE_CMD"
+ "MEASURE_CMD=$measure_cmd" "WORKER_SKILLS=$LOOP_WORKER_SKILLS"
+ loop_emit change-not-answer-retry bytes="$answer_bytes" --stderr
+-progress item "#${issue} the change child answered nothing — the phase is asked once more from the tree it stands in (retry $retry_spent_child_start of $retry_max), and its report is written to $item_dir/worker-report-retry.md"
++empty_answer_ask=1
++fi
++}
++empty_answer_phase() { # empty_answer_phase → the child the silence is asked once more, and the step it ended on
++[ "$empty_answer_ask" -eq 1 ] || return 0
+ run_child "$item_dir/worker-prompt-retry.md" "$item_dir/worker-report-retry.md"
+ worker_exit=$?
+ worker_report="$item_dir/worker-report-retry.md"
+@@ -31,4 +37,4 @@
+ outside_write_decides && worker_write_decides=1
+ loop_state step A --name worker-answer-retry --status ok
+ --note "exit 0 and no line the run reads (${answer_bytes} B) — the phase was asked once more, and the second asking (exit $worker_exit) wrote $(wc -c < "$worker_report" 2>/dev/null || printf 0) B" >/dev/null 2>&1 || true
+-fi
++}

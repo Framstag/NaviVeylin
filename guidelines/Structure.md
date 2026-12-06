@@ -126,6 +126,14 @@ reports no violation on the tree it was measured against. Every file that has no
 the baseline — a file beside the declaration in `architecture/`, which the change that adds the ratchet writes
 (change `package-structure-rules-and-suite`). A half-migrated tree is legal, because the declaration describes it.
 
+The shape outlives this ratchet, and its second instance is a count: `tools/check-openspec-hygiene.sh`'s seventh
+class holds every shipped requirement body under `openspec/specs/` against the 500-character bound `AGENTS.md`
+states and counts the over-long ones against `architecture/openspec-requirement-bound.baseline` — the two
+properties this section keeps, a count that only shrinks and a green run that prints the count beside its
+baseline — because those bodies have no owning change, so a named `(file, rule)` entry, which owes one, cannot
+carry them. Where an unmigrated file has an owner, the entries below are the shape; where the debt has none, the
+count is.
+
 - **Rule: the tree lands green, and every unmigrated file is a named baseline entry.** Landing the target red
   would jam every change in flight; landing classification alone would leave the disjunction rule — the one that
   makes a feature a unit — unenforced indefinitely.

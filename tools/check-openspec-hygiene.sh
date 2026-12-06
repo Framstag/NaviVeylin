@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# check-openspec-hygiene.sh — the six silent-failure classes of the OpenSpec artifacts, in one script so
+# check-openspec-hygiene.sh — the seven silent-failure classes of the OpenSpec artifacts, in one script so
 # that the pipeline's step and the self-test that mutates each of them run the same code.
 #
-# All six are silent in the OpenSpec CLI: the command exits 0 and the artifact is wrong.
+# All seven are silent in the OpenSpec CLI: the command exits 0 and the artifact is wrong.
 #
 #   1. a `tasks.md` whose items are bare `1. [x]` lines — the task parser only reads `- [x]` / `- [ ]`, so
 #      the change reports `completedTasks: 0, totalTasks: 0, status: "no-tasks"` while `openspec status`
@@ -36,6 +36,15 @@
 #      the block's `Guidelines:` line priced whole-document reads at figures `AGENTS.md`'s split measurement
 #      no longer gives. The facts have one owner (`AGENTS.md`, loaded for every session), so the block is
 #      read as a pointer: it must name `AGENTS.md` and stay at most three lines. Absent, it is not a finding.
+#   7. a shipped spec requirement whose body is longer than the 500 characters `AGENTS.md` allows. The rule says
+#      the bound is read "on the shipped spec after archive", but only the `## Purpose` class above opens
+#      `openspec/specs/`, and the validator's own finding is a WARNING a `MODIFIED` block never meets while it is
+#      a delta — so a `MODIFIED` block archives text that no pass measures, and each such archive can lengthen
+#      it in silence (issue #1235). The count is read against a ratchet baseline that only shrinks, the shape
+#      `guidelines/Structure.md` §4 gives the structure ratchet: a requirement at or under the bound is not
+#      counted, a count above the baseline names every over-long requirement as `path:index (N characters)`, and
+#      the count is printed on every run so a corpus that shrinks is visible before anyone lowers the baseline.
+#      No baseline file reads as `0`, so a tree with no recorded baseline refuses every over-long requirement.
 #
 # Usage: tools/check-openspec-hygiene.sh [--root <dir>]
 # Exit:  0 every artifact is consistent; 1 findings (each printed as a GitHub `::error` annotation);
@@ -187,7 +196,40 @@ else
   echo "Every capability spec states its Purpose."
 fi
 
+# 7. a shipped spec requirement longer than the bound `AGENTS.md` states (issue #1235). A body is the text
+# between a `### Requirement:` heading and the next heading, stripped of surrounding whitespace; its length is
+# that text's characters, a line break counting one — the measure `openspec validate --specs` reports, so the
+# index printed beside the path is the one its `requirements[n]` warning names. The count of over-long bodies is
+# read against a baseline that only shrinks, and the count is printed on every run.
+spec_long=$(find "$root/openspec/specs" -name spec.md -exec awk '
+  function flush(  t) {
+    t = body; sub(/^[[:space:]]+/, "", t); sub(/[[:space:]]+$/, "", t)
+    if (length(t) > 500) printf "%s:%d %d\n", FILENAME, req - 1, length(t)
+  }
+  FNR == 1 { req = 0; body = "" }
+  /^### Requirement:/ {
+    if (req > 0) flush()
+    req++; body = ""; inbody = 1; next
+  }
+  /^#{2,4} / { inbody = 0 }
+  inbody { body = (body == "" ? "" : body "\n") $0 }
+  END { if (req > 0) flush() }
+' {} \; 2>/dev/null)
+spec_over=$(printf '%s\n' "$spec_long" | awk 'NF { n++ } END { printf "%d", n + 0 }')
+spec_baseline=0
+spec_baseline_file="$root/architecture/openspec-requirement-bound.baseline"
+if [ -f "$spec_baseline_file" ]; then
+  spec_baseline=$(awk 'NF { print $1; exit }' "$spec_baseline_file")
+  case "$spec_baseline" in ''|*[!0-9]*) spec_baseline=0 ;; esac
+fi
+if [ "$spec_over" -gt "$spec_baseline" ]; then
+  echo "::error::$spec_over shipped spec requirement(s) are longer than the 500-character bound, above the baseline of $spec_baseline — a requirement's body states the rule, and its examples and edge cases belong in its scenarios"
+  printf '%s\n' "$spec_long" | sed "s|^$root/||" | awk '{ printf "%s (%s characters)\n", $1, $2 }'
+  fail=1
+fi
+echo "Shipped spec requirements over the 500-character bound: $spec_over (baseline $spec_baseline)."
+
 if [ "$fail" -eq 0 ]; then
-  echo "OpenSpec artifacts are consistent: $changes open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, and every capability spec states its Purpose."
+  echo "OpenSpec artifacts are consistent: $changes open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline."
 fi
 exit "$fail"

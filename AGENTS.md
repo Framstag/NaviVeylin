@@ -240,8 +240,10 @@ passes the second with the severity it carries.
   an addition, which the validator reports as the shipped name omitted.
 - a requirement's body stays at most 500 characters — the body, not its scenarios, which is where an example
   or an edge case belongs — and the limit is read on an `ADDED` block before it lands (the validator's
-  `Requirement text is very long (>500 characters)`) and on the shipped spec after archive, a `MODIFIED`
-  block exempt because its text is the existing requirement kept whole.
+  `Requirement text is very long (>500 characters)`) and on the shipped spec after archive by
+  `tools/check-openspec-hygiene.sh`, whose seventh class counts the over-long bodies against
+  `architecture/openspec-requirement-bound.baseline` and refuses a count above it (a `MODIFIED`
+  block exempt because its text is the existing requirement kept whole).
 
 Run `openspec validate <change> --strict` — or `openspec validate --changes --strict` over the open set — before
 the artifact is finished rather than at archive time. Both rules and their rationale are owned by

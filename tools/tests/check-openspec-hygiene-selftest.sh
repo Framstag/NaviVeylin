@@ -473,6 +473,53 @@ elif ! grep -q "no 'x-issue:' field" "$tmp/$case_m-undated.out"; then
 fi
 fi
 
+# ── case 13 ─────────────────────────────────────────────────────────────────────────────────────────────
+# `artifact-hygiene#theShippedSpecRequirementBoundIsRead` (issue #1235): the seventh class. `AGENTS.md` states the
+# bound and names two moments it is read at; the second one — the shipped spec after archive — had no reader. The two
+# helpers write a requirement whose body is exactly N characters on one line, so 501 and 500 are a boundary and not a
+# trend, and the third arm proves the recorded baseline is read rather than ignored.
+bound_body() {
+  printf '%*s' "$1" '' | tr ' ' 'x'
+}
+bound_spec() {
+  local f="$1" n="$2"
+  printf '# demo Specification\n\n## Purpose\n\nWhat this capability is for, written by its author.\n\n## Requirements\n\n### Requirement: A body of a known length\n\n%s\n\n#### Scenario: It happens\n\n- **WHEN** the thing is asked for\n- **THEN** it happens\n' "$(bound_body "$n")" > "$f"
+}
+
+case_n=theShippedSpecRequirementBoundIsRead
+if selected "artifact-hygiene#$case_n"; then
+total=$((total + 1))
+# arm 1: a 501-character body against a tree that records no baseline — refused, naming the file and the index 0
+over="$tmp/tree-bound-over"; clean_tree "$over"
+bound_spec "$over/openspec/specs/demo/spec.md" 501
+run "$case_n" "$over"
+if [ "$CHECK_RC" = 0 ]; then
+  fail_case "artifact-hygiene#$case_n" "a 501-character requirement body passed (exit 0)"
+elif ! grep -q 'spec.md:0 (501 characters)' "$tmp/$case_n.out"; then
+  fail_case "artifact-hygiene#$case_n" "the finding does not name the file and the requirement's own index"
+fi
+# arm 2: a body of exactly 500 characters — under the bound, counted zero, and the count printed on the pass
+at_bound="$tmp/tree-bound-at"; clean_tree "$at_bound"
+bound_spec "$at_bound/openspec/specs/demo/spec.md" 500
+run "$case_n-at" "$at_bound"
+if [ "$CHECK_RC" != 0 ]; then
+  fail_case "artifact-hygiene#$case_n" "a 500-character requirement body was refused (exit $CHECK_RC)"
+elif ! grep -q 'over the 500-character bound: 0 (baseline 0)' "$tmp/$case_n-at.out"; then
+  fail_case "artifact-hygiene#$case_n" "the passing run does not print the count beside the baseline"
+fi
+# arm 3: the same 501-character body against a recorded baseline of one — the ratchet reads the file and accepts it
+recorded="$tmp/tree-bound-recorded"; clean_tree "$recorded"
+bound_spec "$recorded/openspec/specs/demo/spec.md" 501
+mkdir -p "$recorded/architecture"
+printf '1\n' > "$recorded/architecture/openspec-requirement-bound.baseline"
+run "$case_n-recorded" "$recorded"
+if [ "$CHECK_RC" != 0 ]; then
+  fail_case "artifact-hygiene#$case_n" "a count at the recorded baseline was refused (exit $CHECK_RC)"
+elif ! grep -q 'over the 500-character bound: 1 (baseline 1)' "$tmp/$case_n-recorded.out"; then
+  fail_case "artifact-hygiene#$case_n" "the count is not printed beside the baseline it was read against"
+fi
+fi
+
 if [ "$total" -eq 0 ]; then
   echo "$(basename -- "$0" .sh): no case named '$only_case'" >&2
   exit 2

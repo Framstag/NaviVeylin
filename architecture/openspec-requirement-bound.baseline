@@ -1,0 +1,5 @@
+289
+# Shipped spec requirements whose body is longer than the 500 characters `AGENTS.md` allows, measured over
+# `openspec/specs/` on 2026-12-06 by `bash tools/check-openspec-hygiene.sh --root .` (issue #1235).
+# The ratchet shape is `guidelines/Structure.md` §4: this count only ever shrinks, and the hygiene pass refuses a
+# run whose count is above it. Rewrite it only downward, with the run that measured the smaller number.

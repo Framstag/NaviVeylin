@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The one case of this change, run on 2026-12-06T00:59:45Z with the reader, the guideline paragraph and the
+     requirement at HEAD 0e017ad3's text (the review that refused the previous change); the assertion line is the
+     one the run printed (evidence/red-on-head.log). -->
+<testsuite name="tools/issues/tests/issue-tooling-selftest.sh --case shaping#theOneMechanismCaseIsStated" tests="1" failures="1" errors="0" timestamp="2026-12-06T00:59:45Z">
+  <system-out>FAIL shaping#theOneMechanismCaseIsStated — the reader states the case where only one mechanism explains the symptom: 'where only one mechanism explains the symptom' not found in: .pi/skills/reshape-issue/SKILL.md</system-out>
+</testsuite>

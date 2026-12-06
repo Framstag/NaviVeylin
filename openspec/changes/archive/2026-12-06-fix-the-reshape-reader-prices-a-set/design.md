@@ -33,6 +33,14 @@ The reader's output becomes a **set**, priced by a rubric, scored in a block tha
    and a `§N` citation is resolved by `tools/issues/list.sh --id N`, whose exit `4` means nothing carries it. A row
    whose child already exists is a pointer (`#N`), scored as one.
 
+**The one-mechanism case, recorded later.** Step 1 above reads as unconditional, and the requirement and the
+guideline paragraph it fed repeated it that way. The reader's own rule
+(`.pi/skills/reshape-issue/SKILL.md:63`) and this change's own scenarios already allowed the case where only one
+mechanism explains the symptom — the set is that row and the row that leaves the item as it stands. The change
+`fix-the-reshape-states-the-one-mechanism-case` (2026-12-06) records that case in the requirement, the guideline
+paragraph and the reader's summary sentences; step 1 above is left as the plan stood, because a reversal is recorded
+and not deleted (`guidelines/Backlog.md` §14).
+
 ## Why reshape may be looser than the decision queue
 
 `answer-decision` cannot afford a wrong answer: a wrong answer authorises a night of unattended work, so its sheet

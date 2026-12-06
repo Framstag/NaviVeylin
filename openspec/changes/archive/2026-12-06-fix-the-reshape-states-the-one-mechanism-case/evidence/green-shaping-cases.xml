@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The one case of this change, run on 2026-12-06T00:59:54Z with the requirement, the guideline paragraph and the
+     reader carrying the one-mechanism case; the assertion line is the one the run printed
+     (evidence/green-shaping-cases.log). -->
+<testsuite name="tools/issues/tests/issue-tooling-selftest.sh --case shaping#theOneMechanismCaseIsStated" tests="1" failures="0" errors="0" timestamp="2026-12-06T00:59:54Z">
+  <system-out>PASS shaping#theOneMechanismCaseIsStated</system-out>
+</testsuite>

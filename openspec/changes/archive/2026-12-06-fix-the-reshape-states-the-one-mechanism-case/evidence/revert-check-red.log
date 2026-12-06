@@ -1,0 +1,5 @@
+# mutation — the one-mechanism clause deleted from the requirement in openspec/specs/shaping-inbox/spec.md
+2026-12-06T00:59:49Z
+  and the requirement that governs the reader states it in the same words: 'the item could be answered by, or where only one mechanism explains the symptom, that one mechanism, plus the row that leaves the item as it stands' not found in: # shaping-inbox Specification  ## Purpose The state an item c…
+FAIL shaping#theOneMechanismCaseIsStated
+# the same case after the restore, byte for byte

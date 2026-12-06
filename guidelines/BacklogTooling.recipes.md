@@ -105,7 +105,7 @@ holds a change's prose and the frozen copies it keeps as evidence, which no buil
 kept of the file it brought under the bound is not a condition (issue #670) — and files one item per path over
 the bound: the path is the identity, so an item closes when that file drops under it. A recorded condition whose
 path the tree no longer measures clears on its own identity and carries no line count rather than a number
-nobody took. The number, the unit and the scope are the owner's recorded decision (2026-10-21: 1 500 lines, file
+nobody took. The number, the unit and the scope are the owner's recorded decision (2026-11-21: 1 000 lines, file
 level, C++ out); the bound is the row's, so retuning it is one edit in `sensors.json`. It bounds a *file* and not a class: a file carrying
 several classes is one condition here, and separating them needs a counter this tooling does not have.
 

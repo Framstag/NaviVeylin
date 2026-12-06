@@ -2326,7 +2326,7 @@ case_sensors_sourceSizeRow() {
 
   row=$(jq -c '.rows[] | select(.id == "source-size")' "$SENSORS_ENGINE/sensors.json")
   [ -n "$row" ] || fail "the registry declares no source-size row"
-  assert_eq "1500" "$(jq -r '.threshold' <<< "$row")" "the row's bound is the 1500 lines the decision recorded"
+  assert_eq "1000" "$(jq -r '.threshold' <<< "$row")" "the row's bound is the 1000 lines the decision recorded"
   assert_eq "greater-than" "$(jq -r '.comparison' <<< "$row")" "the row fires above its bound"
   assert_eq '["path"]' "$(jq -c '.fingerprint.fields' <<< "$row")" "the condition's identity is the path"
   assert_eq "improvement" "$(jq -r '.class' <<< "$row")" "the row files an improvement"

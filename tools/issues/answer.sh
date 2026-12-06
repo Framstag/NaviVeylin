@@ -119,8 +119,11 @@ if [ "$derive" -eq 1 ]; then
     } >&2
     exit "$ISSUES_EXIT_POLICY"
   fi
-  # The first row that holds is the outcome — the class answers in the order it decided that on.
-  IFS=$'\t' read -r outcome decision proof <<< "$(printf '%s\n' "$derive_rows" | awk -F'\t' '$2 == "held" { print; exit }')"
+  # The first row that holds is the outcome — the class answers in the order it decided that on. The row carries
+  # `name<TAB>held<TAB>clause<TAB>decision<TAB>proof`, so the three fields the answer needs are handed on under their
+  # own names: read straight off the row, `decision` would take the verdict and `proof` the clause (issue #1209 is
+  # the first held row, so the answer path had never been asked for them).
+  IFS=$'\t' read -r outcome decision proof <<< "$(printf '%s\n' "$derive_rows" | awk -F'\t' '$2 == "held" { print $1 "\t" $4 "\t" $5; exit }')"
   [ -n "$decision" ] ||
     issues_die "answer: --derive reached '$outcome' and the predicate names no decision to record"
   [ "$outcome" != "retire" ] || evidence="$proof"

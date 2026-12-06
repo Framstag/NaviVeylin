@@ -1,0 +1,14 @@
+FAIL  routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState — every rule this tree's guidelines state is carried by a route of this tree's own map: expected exit 0 containing '0 rule(s) are reached by no glob', got exit 1:
+        ::error file=tools/doc-routes.json::the rule "a check's own read asks for its own set." in BacklogTooling.md is reached by no glob — a rule no change is told to obey
+::error file=tools/doc-routes.json::the rule "the item a check files carries what its row declares." in BacklogTooling.md is reached by no glob — a rule no change is told to obey
+::error file=tools/doc-routes.json::the rule "a case that could not write is the host's failure and not the change's, and the suite refuses to start on a root that cannot hold its fixtures (issue #1154)." in BuildGate.md is reached by no glob — a rule no change is told to obey
+::error file=tools/doc-routes.json::the rule "a self-test selection is priced from what its cases last cost, and one that cannot fit its bound is refused before it is paid (issue #1146)." in BuildGate.md is reached by no glob — a rule no change is told to obey
+::error file=tools/doc-routes.json::the rule "a destination that no surface words is read from `tools/route-steps.sh`." in BuildNative.md is reached by no glob — a rule no change is told to obey
+::error file=tools/doc-routes.json::the rule "a screen's wait for its own store is bounded, and the spent bound is a state with an exit." in UICar.md is reached by no glob — a rule no change is told to obey
+::error file=tools/doc-routes.json::the rule "the car's preferences are two levels, one list each." in UICar.md is reached by no glob — a rule no change is told to obey
+::error file=tools/doc-routes.json::the rule "dark mode's two rows split by scope." in UI.md is reached by no glob — a rule no change is told to obey
+::error file=tools/doc-routes.json::the rule "a surface write reaches the running map as it is made." in UIPhone.md is reached by no glob — a rule no change is told to obey
+::error file=tools/doc-routes.json::the rule "BROWSE applies no vehicle anchor preset to any map overlay." in UIPhoneMap.md is reached by no glob — a rule no change is told to obey
+check-rule-routes: 0 glob(s) match no tracked path, 10 rule(s) are reached by no glob, 0 rule(s) state no name
+check-rule-routes: 0 document(s) are matched by no glob, 0 guideline route(s) carry a document their glob does not match
+check-rule-routes-selftest: 1 of 1 cases failed

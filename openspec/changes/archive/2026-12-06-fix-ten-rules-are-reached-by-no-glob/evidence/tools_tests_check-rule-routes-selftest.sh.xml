@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/tests/check-rule-routes-selftest.sh" tests="14" failures="0" errors="0" time="6" run="2027483">
+  <system-out>PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and so does the document that shares the backlog concern with a sibling of its own (exit 0) PASS  routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState — this tree's own map reaches every rule its guidelines state — a rule the map never gained is a case, not only a red pipeline (exit 0) check-rule-routes-selftest: all 14 cases passed (</system-out>
+</testsuite>

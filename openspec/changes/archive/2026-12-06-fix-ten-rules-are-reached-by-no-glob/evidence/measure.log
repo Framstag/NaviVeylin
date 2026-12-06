@@ -1,0 +1,13 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=47712cbd76c08ffa840a33e20eda2c6f5348918c paths=3 insertions=29 deletions=3
+LOOP-MEASURE-PATH tools/doc-routes.json
+LOOP-MEASURE-PATH tools/tests/check-rule-routes-mutations.json
+LOOP-MEASURE-PATH tools/tests/check-rule-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/check-rule-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-rule-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list
+LOOP-MEASURE-SUITE cases=630 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE fix-ten-rules-are-reached-by-no-glob scenarios=7 cases=7 unnamed=0
+LOOP-MEASURE-SURFACE none — the proposal carries no surface: line
+LOOP-MEASURE-END

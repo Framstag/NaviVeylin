@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list" tests="0" failures="0" errors="0" time="1" run="2027483">
+  <system-out>guideline-route-names-its-document	routes#aGuidelineRouteCarryingAnotherDocumentIsReported	a route whose glob sits under guidelines/ is compared with the documents its own entries name, so a route carrying a document its glob never reaches is reported rather than silently orphaning that document's reading set route-names-its-document	routes#aGuidelineEditDerivesItsOwnDocument	a guideline glob name</system-out>
+</testsuite>

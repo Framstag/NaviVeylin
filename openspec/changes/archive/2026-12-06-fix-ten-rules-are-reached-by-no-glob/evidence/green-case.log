@@ -1,0 +1,2 @@
+PASS  routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState — this tree's own map reaches every rule its guidelines state — a rule the map never gained is a case, not only a red pipeline (exit 0)
+check-rule-routes-selftest: all 1 cases passed (throwaway fixtures, no Gradle, no device, no network)

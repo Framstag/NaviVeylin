@@ -1,0 +1,6 @@
+every-stated-rule-is-in-the-map	routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState	a rule a guideline states is reached only when some route's rules[] names it, so the map's own data is what this case asserts — with one rule's name reworded the guideline states a rule no glob reaches, the check over this tree's own corpus goes red, and no fixture can show it because a fixture writes its map and its corpus together
+  RED(exit 1)  1 occurrence(s) replaced in tools/doc-routes.json
+  GREEN(exit 0)  restored, and the case passes again
+
+mutate: 1 mutation(s) run, 1 went red and restored green, 0 problem(s)
+mutate: the whole set is falsified — every named case failed with its mutation in place and passed again after the restore

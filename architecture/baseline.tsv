@@ -47,20 +47,16 @@
 # parser). The parser's entry is gone: its file imports android.content.Intent, which its platform row may, so
 # 44 entries remain where 45 stood and the green figure drops by one.
 #
-# The row entries below are the day-one unmirrored platform rows (change package-structure-rules-and-suite,
-# task 1.7's mirror half, item #870) and the settings pair the change settings-taxonomy-and-surface added —
-# ui.settings and its specs subpackage, which the same migration moves. The mirror rule pairs a platform row
-# with a `feature/<name>` row by name, and no package carries either prefix yet, so every one of them fails
-# and one entry per row exempts the whole package — 5 rows against the 149 file entries a per-file mirror rule
-# needed for #870's set. Each entry is stale the moment its row satisfies the rule
-# (`StructureBaselineTest#staleRowExemptionFails`), so the pilot's entry deleted itself in 8.2.
-# Measured 2026-12-06 after the navigation mirror (item #1059): six platform rows now carry a feature —
+# Measured 2026-12-06 after the navigation mirror (item #1059): six platform rows carry a feature —
 # platform.about, platform.addressbook, platform.attribution, platform.favourites, platform.map and
-# platform.mapmanager — and ui.navigation reaches com.naviveylin.feature.navigation, so the mirror rule
-# asks two entries of the tree.
-# awk -F'\t' '!/^#/ && $3=="platform" && $4!="-"' architecture/structure.tsv | wc -l (9) —
-# ui.settings and ui.settings.specs remain; the ui.navigation entry deleted itself when item #1059 moved
-# the pure helpers its overlays word into com.naviveylin.feature.navigation.
+# platform.mapmanager — and ui.navigation reaches com.naviveylin.feature.navigation. The two rows that
+# still failed the mirror rule were ui.settings and ui.settings.specs, and item #1060/#1061 renamed both
+# from `settings` to `-`: a row name is a claim that the package is a feature's platform half, and no
+# feature/settings can exist while the taxonomy is `R.string` and `@StringRes` (a feature imports no
+# Android type) and the controller reads com.naviveylin.data (a feature imports nothing upward). The pair
+# of rows is one fix — the rule pairs by name, so renaming one alone leaves the other named. With the name
+# gone the rows carry no feature, the entries are stale, and the exemption set is the six file entries
+# below. Should the taxonomy ever become resource-free, naming the row again is what re-opens the claim.
 # The navigation migration (item #1051) is the change that removes these entries: the twelve feature entries
 # above are gone because com.naviveylin.navigation is re-pointed from feature to platform and its pure half
 # moved to com.naviveylin.feature.navigation.
@@ -78,5 +74,3 @@ core/src/main/java/com/naviveylin/core/NavigationFailure.kt	concept imports no A
 core/src/main/java/com/naviveylin/core/StringResolver.kt	concept imports no Android type	package-structure-concept-migration
 core/src/main/java/com/naviveylin/core/AutoEntryPoint.kt	concept imports nothing of ours	package-structure-concept-migration
 core/src/main/java/com/naviveylin/core/AutoSearchProvider.kt	concept imports nothing of ours	package-structure-concept-migration
-row app	com.naviveylin.ui.settings	mirror	package-structure-feature-migration
-row app	com.naviveylin.ui.settings.specs	mirror	package-structure-feature-migration

@@ -81,8 +81,15 @@ app	com.naviveylin.platform.mapmanager	platform	mapmanager	concept,port,feature/
 app	com.naviveylin.ui.navigation	platform	navigation	concept,port,feature/navigation
 app	com.naviveylin.feature.route	feature	route	concept,port
 app	com.naviveylin.ui.route	platform	route	concept,port,feature/route
-app	com.naviveylin.ui.settings	platform	settings	concept,port,feature/settings
-app	com.naviveylin.ui.settings.specs	platform	settings	concept,port,feature/settings
+app	com.naviveylin.ui.settings	platform	-	concept,port
+app	com.naviveylin.ui.settings.specs	platform	-	concept,port
+# The settings rows stop naming a feature (items #1060, #1061, measured 2026-12-06): a platform row's name is a
+# claim that the package is a feature's device half, and the mirror rule asks a `feature/<name>` row to exist and
+# to be reached. No feature/settings can exist — the taxonomy is `R.string` and `@StringRes` (a feature imports no
+# Android type) and the controller reads com.naviveylin.data (a feature imports nothing upward) — so the row named
+# a feature the tree cannot hold. Both rows are renamed together, because the rule pairs by name and renaming one
+# alone leaves the other claiming it. `feature/settings` also leaves `may_import`: it permitted a row that no
+# declaration holds. Naming the rows again is what would re-open the claim.
 app	com.naviveylin.ui.theme	platform	-	concept,port
 app	com.naviveylin.util	concept	-	-
 # Test-only packages, added 2026-11-15 by change package-structure-rules-and-suite (task 2.2) once the check

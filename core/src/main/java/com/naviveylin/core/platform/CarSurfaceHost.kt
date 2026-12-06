@@ -40,22 +40,22 @@ interface CarSurfaceOwner {
     /** Stop drawing: the session's surface is gone or replaced. */
     fun onCarSurfaceDestroyed()
     /** Host-reported currently-visible area of the surface. */
-    fun onCarVisibleAreaChanged(visible: Rect) {}
+    fun onCarVisibleAreaChanged(visible: Rect)
 
     /** Host-reported stable area of the surface. */
-    fun onCarStableAreaChanged(stable: Rect) {}
+    fun onCarStableAreaChanged(stable: Rect)
 
     /** Scroll gesture on the surface. */
-    fun onCarScroll(distanceX: Float, distanceY: Float) {}
+    fun onCarScroll(distanceX: Float, distanceY: Float)
 
     /** Fling gesture on the surface. */
-    fun onCarFling(velocityX: Float, velocityY: Float) {}
+    fun onCarFling(velocityX: Float, velocityY: Float)
 
     /** Scale (pinch) gesture on the surface. */
-    fun onCarScale(focusX: Float, focusY: Float, scaleFactor: Float) {}
+    fun onCarScale(focusX: Float, focusY: Float, scaleFactor: Float)
 
     /** Tap on the surface. */
-    fun onCarClick(x: Float, y: Float) {}
+    fun onCarClick(x: Float, y: Float)
 }
 
 /**

@@ -738,6 +738,9 @@ class MapScreen(
                 rendererGate.setViewport(newLat, newLon, vp.zoom, vp.angle)
             }
 
+            // No viewport step on a fling: panning follows the scroll deltas the host forwards.
+            override fun onCarFling(velocityX: Float, velocityY: Float) {}
+
             override fun onCarScale(focusX: Float, focusY: Float, scaleFactor: Float) {
                 val renderer = rendererGate.rendererOrNull() ?: return
                 // Ignore jitter so tiny finger spread during a pan never triggers a zoom step

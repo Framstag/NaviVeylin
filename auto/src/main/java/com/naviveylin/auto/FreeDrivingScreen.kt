@@ -861,6 +861,10 @@ class FreeDrivingScreen(
             override fun onCarScale(focusX: Float, focusY: Float, scaleFactor: Float) {
                 panHandler.onScale(focusX, focusY, scaleFactor)
             }
+
+            // No viewport step on a fling, and nothing selectable: panning follows onCarScroll.
+            override fun onCarFling(velocityX: Float, velocityY: Float) {}
+            override fun onCarClick(x: Float, y: Float) {}
     }
 
     /**

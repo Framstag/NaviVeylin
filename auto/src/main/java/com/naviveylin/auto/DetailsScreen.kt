@@ -1,5 +1,6 @@
 package com.naviveylin.auto
 
+import android.graphics.Rect
 import android.util.Log
 import android.view.Surface
 import android.view.View
@@ -476,10 +477,15 @@ class DetailsScreen(
             rendererGate.onSurfaceDestroyed()
         }
 
+        // Static preview: host areas are not tracked — the preview centers through paneOffsetCenter (applyViewport).
+        override fun onCarVisibleAreaChanged(visible: Rect) {}
+        override fun onCarStableAreaChanged(stable: Rect) {}
+
         // Static preview: no gesture handling (design decision 2).
         override fun onCarScroll(distanceX: Float, distanceY: Float) = Unit
         override fun onCarScale(focusX: Float, focusY: Float, scaleFactor: Float) = Unit
         override fun onCarClick(x: Float, y: Float) = Unit
+        override fun onCarFling(velocityX: Float, velocityY: Float) {}
     }
 
     /**

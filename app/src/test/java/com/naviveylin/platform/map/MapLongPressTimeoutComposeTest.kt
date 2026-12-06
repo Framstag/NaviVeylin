@@ -38,9 +38,11 @@ class MapLongPressTimeoutComposeTest {
     private val callbacks = object : MapGestureCallbacks {
         override fun onPan(dx: Float, dy: Float) {}
         override fun onCentroidPan(dx: Float, dy: Float) {}
+        override fun onGestureCentroid(centroid: Offset) {}
         override fun onRotate(angleDeltaRadians: Double) {}
         override fun onZoom(centroid: Offset, zoomFactor: Float) {}
         override fun onLongPress(position: Offset) { longPresses++ }
+        override fun onDoubleTap(position: Offset) {}
         override fun onRenderRequested() {}
     }
 

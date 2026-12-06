@@ -45,7 +45,7 @@ interface MapGestureCallbacks {
     fun onCentroidPan(dx: Float, dy: Float)
 
     /** Centroid of the two fingers on every multi-touch event (visual transform pivot). */
-    fun onGestureCentroid(centroid: Offset) {}
+    fun onGestureCentroid(centroid: Offset)
 
     /** Two-finger rotation delta in radians (positive = clockwise on screen). */
     fun onRotate(angleDeltaRadians: Double)
@@ -57,7 +57,7 @@ interface MapGestureCallbacks {
     fun onLongPress(position: Offset)
 
     /** Two taps inside the platform's double-tap window and slop, at the given position. */
-    fun onDoubleTap(position: Offset) {}
+    fun onDoubleTap(position: Offset)
 
     /** Request a re-render (gesture ended or viewport changed). */
     fun onRenderRequested()

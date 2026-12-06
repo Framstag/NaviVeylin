@@ -460,6 +460,13 @@ ISSUES_ANSWER_MARKER='<!-- answers: '
 # appends this line to the comment it writes, in the same body, because a park is still one answer.
 ISSUES_PARK_MARKER='<!-- park -->'
 
+# The line a derived answer carries, recording the verdicts it was reached by (issue #1208) — `park=held
+# retire=unheld continue=unheld`. It rides beside the answer's own shape and never replaces it, and a derived park
+# writes `ISSUES_PARK_MARKER` too, so the queue's reader prints `parked: …` off the two marks it reads today and owes
+# no third one. A reader that wants to know why *that* outcome rather than another reads this line; nothing keys on
+# its absence, so an answer a person typed is read exactly as before.
+ISSUES_DERIVED_MARKER='<!-- derived: '
+
 # The question an answer binds to itself (issue #859): the payload of the `answers` marker, or the empty string when
 # the statement carries none. It is what the queue prints for an answer-shaped statement that carries no park's mark —
 # the fork that answer names is still open, and its own first line would print `Decision: …` where a question stands.
@@ -1294,6 +1301,49 @@ issues_stale_citations_of() { # <text> → the tokens whose class is absent, one
     [ "$(issues_citation_class "$tok")" = "absent" ] && printf '%s\n' "$tok"
   done < <(issues_citations_of "$1")
   return 0
+}
+
+# --------------------------------------------------------------------------- the derived answer (issue #1208)
+
+# An outcome the item's own record settles must not be asked of a person: the worker that escalated wrote the fork
+# into the item's comment and whoever answered wrote the verdict beside it, so repeating the outcome in a verb is the
+# folklore #194 and the state-without-its-reason #192 in one call. `answer.sh --derive` takes the outcome from this
+# class instead of from its caller.
+#
+# A row is one predicate: the outcome it derives, and the clause a refusal quotes for it — what the record would have
+# had to name for it to hold, never "the predicate failed". The rows are answered in this order and the first that
+# holds is the outcome, so a record that settles two of them settles the earlier one: a wait outranks a closure,
+# because the item is still waiting then.
+#
+# A predicate is the function `issues_derive_<name>` over the item's issue JSON, and a name with no such function does
+# not hold. This seam declares the three and fills none — #1209 adds `issues_derive_park`, #1210
+# `issues_derive_retire`, #1211 `issues_derive_continue` — so every `--derive` call refuses today, and a half-landed
+# sibling cannot derive an outcome by existing.
+ISSUES_DERIVE_PREDICATES=(
+  'park|the record names a wait the tracker still holds open'
+  'retire|the record names a change the archive holds with a green tally'
+  'continue|the record names a blocker the tree no longer holds'
+)
+
+# issues_derive_answer <issue-json> → one row per predicate, tab-separated: the name, `held` or `unheld`, the clause,
+# the decision the outcome records and the proof a closure closes on. Exits 0 when a predicate holds, 1 when none does
+# — a caller writes nothing on 1 and names every row's clause. A predicate answers its own three fields as
+# `held<TAB>decision<TAB>proof`, or says anything else and does not hold, so a predicate that breaks fails closed.
+issues_derive_answer() {
+  local issue="${1:-}" row name clause verdict decision proof held=0
+  for row in "${ISSUES_DERIVE_PREDICATES[@]}"; do
+    name=${row%%|*}
+    clause=${row#*|}
+    verdict=""
+    decision=""
+    proof=""
+    if declare -F "issues_derive_$name" >/dev/null 2>&1; then
+      IFS=$'\t' read -r verdict decision proof <<< "$("issues_derive_$name" "$issue")"
+    fi
+    if [ "$verdict" = "held" ]; then held=1; else verdict="unheld"; decision=""; proof=""; fi
+    printf '%s\t%s\t%s\t%s\t%s\n' "$name" "$verdict" "$clause" "$decision" "$proof"
+  done
+  [ "$held" -eq 1 ]
 }
 
 # --------------------------------------------------------------------------- discovery, for the self-test

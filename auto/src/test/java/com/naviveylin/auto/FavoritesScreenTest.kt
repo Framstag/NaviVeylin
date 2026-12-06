@@ -904,6 +904,99 @@ class FavoritesScreenTest {
 
     // --- Starred mode (spec auto-favorites — one ordered list; spec starred-ordering) ---
 
+    @Test
+    fun theGroupLevelCarriesTheStarredEntryFirst() = runTest(mainDispatcherRule.dispatcher) {
+        // Spec: auto-favorites — The all-favourites mode lists the starred entry first when there is
+        // one (issue #1111). The entry is the first row of the level's ordered sequence, carries the
+        // starred wording and its count, and the menu no longer spends a row on it.
+        groupStore(2)
+        favoritesProvider.starred.value = starred("Cities" to "Berlin", "Cities" to "Rome")
+
+        val screen = newScreen()
+        advanceUntilIdle()
+
+        val rows = rows(screen.onGetTemplate())
+        assertEquals(
+            listOf("Starred favorites", "Group1", "Group2"),
+            rows.map { it.title.toString() }
+        )
+        assertEquals(
+            "the entry carries the starred level's count",
+            carContext.resources.getQuantityString(R.plurals.favorite_count, 2, 2),
+            rows.first().texts.single().toString()
+        )
+        assertNotNull("the entry opens the starred level", rows.first().onClickDelegate)
+    }
+
+    @Test
+    fun noStarredEntryWhileNothingIsStarred() = runTest(mainDispatcherRule.dispatcher) {
+        groupStore(2)
+
+        val screen = newScreen()
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf("Group1", "Group2"),
+            singleTitles(screen.onGetTemplate())
+        )
+    }
+
+    @Test
+    fun theStarredEntryOpensTheStarredLevel() = runTest(mainDispatcherRule.dispatcher) {
+        groupStore(1)
+        favoritesProvider.starred.value = starred("Cities" to "Berlin")
+
+        val screen = newScreen()
+        advanceUntilIdle()
+
+        pushed.clear()
+        tapRow(screen.onGetTemplate(), "Starred favorites")
+        advanceUntilIdle()
+
+        val pushedScreens = startPushedFavorites()
+        advanceUntilIdle()
+        assertEquals("one push", 1, pushedScreens.size)
+        assertEquals(
+            "the pushed screen is the starred level",
+            carContext.getString(R.string.starred_favorites),
+            pushedScreens.single().onGetTemplate().header!!.title.toString()
+        )
+        assertEquals(
+            listOf("Berlin"),
+            singleTitles(pushedScreens.single().onGetTemplate())
+        )
+    }
+
+    @Test
+    fun theStarredEntryIsPartitionedWithTheGroups() = runTest(mainDispatcherRule.dispatcher) {
+        // Spec: car-list-row-limit — the level's rows are partitioned at the host capacity, so the
+        // starred entry pages with the groups instead of being a fixed header later pages lose
+        // (issue #1111). A capacity of one puts the entry alone on the first page and the groups behind
+        // the page row.
+        hostCapacity = 1
+        groupStore(2)
+        favoritesProvider.starred.value = starred("Cities" to "Berlin")
+
+        val first = newScreen()
+        advanceUntilIdle()
+        assertEquals(
+            listOf("Starred favorites", carContext.getString(R.string.more_items, 2)),
+            singleTitles(first.onGetTemplate())
+        )
+
+        pushed.clear()
+        tapRow(first.onGetTemplate(), carContext.getString(R.string.more_items, 2))
+        advanceUntilIdle()
+        val second = startPushedFavorites().single()
+        advanceUntilIdle()
+
+        assertEquals(
+            "the next page begins with the first row the entry's page did not show",
+            listOf("Group1", carContext.getString(R.string.more_items, 1)),
+            singleTitles(second.onGetTemplate())
+        )
+    }
+
     private fun starred(vararg entries: Pair<String, String>) =
         entries.map { StarredFavoriteLocation(it.first, fav(it.second)) }
 

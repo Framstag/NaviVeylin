@@ -335,39 +335,87 @@ class FavoritesScreen(
 
     /**
      * The rows of the level this screen shows, in its stored order (spec: auto-favorites — Group rows
-     * follow the stored group order / A group row opens that group's favorites; `starred-ordering` for
-     * the starred level).
+     * follow the stored group order / A group row opens that group's favorites / The all-favourites mode
+     * lists the starred entry first when there is one; `starred-ordering` for the starred level).
      */
     private fun levelRows(): List<LevelRow> {
         val group = groupName
         return when {
             starredOnly -> starredOrder.map { LevelRow.Favorite(it.favorite) }
             group != null -> favoritesData[group].orEmpty().map { LevelRow.Favorite(it) }
-            else -> orderedGroupNames(groupOrder, favoritesData.keys).mapNotNull { name ->
-                val favorites = favoritesData[name].orEmpty()
-                if (favorites.isEmpty()) {
-                    // A group holding no favorites is not listed on the car, because no car
-                    // affordance can move a favorite into one (spec: auto-favorites — A group
-                    // holding no favorites is not listed).
-                    null
+            else -> {
+                // The starred level's own entry leads the group level while anything is starred
+                // (issue #1111): it is the first row of the level's ordered sequence, so the host's
+                // capacity partitions it with the groups instead of it being a fixed header that
+                // later pages lose. Nothing starred ⇒ no row, and the starred level keeps its hint.
+                val starred = if (starredOrder.isEmpty()) {
+                    emptyList()
                 } else {
-                    LevelRow.Group(name = name, count = favorites.size)
+                    listOf(LevelRow.Starred(starredOrder.size))
+                }
+                starred + orderedGroupNames(groupOrder, favoritesData.keys).mapNotNull { name ->
+                    val favorites = favoritesData[name].orEmpty()
+                    if (favorites.isEmpty()) {
+                        // A group holding no favorites is not listed on the car, because no car
+                        // affordance can move a favorite into one (spec: auto-favorites — A group
+                        // holding no favorites is not listed).
+                        null
+                    } else {
+                        LevelRow.Group(name = name, count = favorites.size)
+                    }
                 }
             }
         }
     }
 
-    /** One row of a level: a group row on the group level, a favorite row on every level. */
+    /**
+     * One row of a level: the starred entry on the group level, a group row on the group level, a
+     * favorite row on every level.
+     */
     private sealed interface LevelRow {
+        data class Starred(val count: Int) : LevelRow
         data class Group(val name: String, val count: Int) : LevelRow
         data class Favorite(val favorite: FavoriteLocation) : LevelRow
     }
 
-    /** Render one level row: a group opens its own level, a favorite starts the destination picker. */
+    /**
+     * Render one level row: the starred entry opens the starred level, a group opens its own level, a
+     * favorite starts the destination picker.
+     */
     private fun rowFor(row: LevelRow): Row = when (row) {
+        is LevelRow.Starred -> starredRow(row.count)
         is LevelRow.Group -> groupRow(row)
         is LevelRow.Favorite -> favoriteRow(row.favorite)
     }
+
+    /**
+     * The starred level's entry: the starred wording and its count, under the same
+     * [R.plurals.favorite_count] wording the group rows use, so the two levels stay at parity. The
+     * tap pushes the starred level through [armScreenPush] (design D3/D6), so a failing push is a
+     * logged no-op and not a host fault (issue #1111, spec: auto-favorites — The all-favourites mode
+     * lists the starred entry first when there is one).
+     */
+    private fun starredRow(count: Int): Row = Row.Builder()
+        .setTitle(carContext.getString(R.string.starred_favorites))
+        .addText(
+            carContext.resources.getQuantityString(
+                R.plurals.favorite_count,
+                count,
+                count
+            )
+        )
+        .setOnClickListener {
+            Log.d(TAG, "Starred level selected")
+            armScreenPush(carContext, scope, "FavoritesScreen (starred)") {
+                FavoritesScreen(
+                    carContext = carContext,
+                    navigationViewModel = navigationViewModel,
+                    starredOnly = true,
+                    backgroundDispatcher = backgroundDispatcher
+                )
+            }
+        }
+        .build()
 
     /**
      * A group row: the group name and the favorite count under the wording the phone's group card

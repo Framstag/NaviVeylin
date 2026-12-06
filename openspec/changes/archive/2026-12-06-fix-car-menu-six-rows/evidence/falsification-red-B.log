@@ -1,0 +1,4 @@
+    java.lang.AssertionError: expected:<[Starred favorites, Group1, Group2]> but was:<[Group1, Group2]>
+    java.lang.AssertionError: expected:<[Starred favorites, More (2)]> but was:<[Group1, More (1)]>
+2 tests completed, 2 failed
+BUILD FAILED in 30s

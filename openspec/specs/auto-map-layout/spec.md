@@ -56,7 +56,7 @@ The system SHALL draw the navigation compass rose's north pointer at the screen 
 
 ### Requirement: Content box acts as the app menu
 
-The system SHALL use the map template's required content slot as the app menu, headed by the app icon and name, with entries for free driving, starred favorites, all favorites, POI search, search history, diagnostics, and about.
+The system SHALL use the map template's required content slot as the app menu, headed by the app icon and name, with entries for free driving, all favorites, POI search, search history, diagnostics, and about.
 
 #### Scenario: Menu header shows app identity
 
@@ -67,8 +67,6 @@ The system SHALL use the map template's required content slot as the app menu, h
 
 - **WHEN** the user taps "Free driving"
 - **THEN** active navigation stops and the map re-centers on the current GPS position
-- **WHEN** the user taps "Starred favorites"
-- **THEN** a favorites screen filtered to starred favorites opens
 - **WHEN** the user taps "All favorites"
 - **THEN** the full favorites screen opens
 - **WHEN** the user taps "Search for POIs"

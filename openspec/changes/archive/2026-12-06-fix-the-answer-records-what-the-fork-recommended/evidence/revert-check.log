@@ -1,0 +1,12 @@
+M1	answer#theForkRecommendationIsReadFromItsEscalation	the marker read — without it a fork's recorded recommendation never reaches the answer comment
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/answer.sh
+  GREEN(exit 0)  restored, and the case passes again
+M2	answer#theStatedRecommendationWinsOverTheMarker	the branch that names the recommendation — without it every answer records `none` and the disagreement is unreadable
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/answer.sh
+  GREEN(exit 0)  restored, and the case passes again
+M3	answer#aShadowOutcomeOutsideTheFourIsRefused	the refusal of a fifth outcome — without it the record can hold a value nothing compares against
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/answer.sh
+  GREEN(exit 0)  restored, and the case passes again
+
+mutate: 3 mutation(s) run, 3 went red and restored green, 0 problem(s)
+mutate: the whole set is falsified — every named case failed with its mutation in place and passed again after the restore

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/mutate.sh --mutations tools/issues/tests/shadow-mutations.json --list" tests="0" failures="0" errors="0" time="0" run="1457713">
+  <system-out>M1	answer#theForkRecommendationIsReadFromItsEscalation	the marker read — without it a fork's recorded recommendation never reaches the answer comment M2	answer#theStatedRecommendationWinsOverTheMarker	the branch that names the recommendation — without it every answer records `none` and the disagreement is unreadable M3	answer#aShadowOutcomeOutsideTheFourIsRefused	the refusal of a fifth outcome — w</system-out>
+</testsuite>

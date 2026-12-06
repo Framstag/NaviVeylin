@@ -18,7 +18,7 @@ import com.naviveylin.core.NavigationState
 import com.naviveylin.core.StringResolver
 import com.naviveylin.core.haversineDistanceMeters
 import com.naviveylin.core.manoeuvreFromStep
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.navigation.NavigationEngine

@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
  * value behind.
  *
  * **One instance per process**, resolved by the car session for publishing through
- * [com.naviveylin.core.AutoEntryPoint] and by the phone UI for consumption. Under
+ * [com.naviveylin.core.platform.AutoEntryPoint] and by the phone UI for consumption. Under
  * Android Auto projection both live in the same process, which is exactly the case
  * where the phone can display the indication; an Android Automotive OS standalone
  * process publishes it with no phone consumer.

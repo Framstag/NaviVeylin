@@ -5,7 +5,7 @@ import android.util.Log
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.BundledMapStyles.DEFAULT_STYLE_NAME
 import com.naviveylin.core.MapStyleLoadReporter
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 import java.util.Collections
 import java.util.WeakHashMap
 

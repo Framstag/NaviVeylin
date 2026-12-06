@@ -11,7 +11,7 @@ import androidx.car.app.navigation.NavigationManager
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.naviveylin.auto.R
-import com.naviveylin.core.AutoEntryPoint
+import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.platform.DeepLinkParser
 import com.naviveylin.core.platform.DeepLinkResult
 import com.naviveylin.core.DiagnosticsLog
@@ -19,12 +19,12 @@ import com.naviveylin.core.FailureReason
 import com.naviveylin.core.NavigationFailure
 import com.naviveylin.core.NavigationState
 import com.naviveylin.core.hasMapManagerAction
-import com.naviveylin.core.navigationFailureText
+import com.naviveylin.core.platform.navigationFailureText
 import com.naviveylin.core.NavigationViewModel
 import com.naviveylin.core.RouteCalculation
 import com.naviveylin.core.ShortLinkResolver
 import com.naviveylin.core.SurfaceOrigin
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 import dagger.hilt.android.EntryPointAccessors
 import java.io.File
 import kotlinx.coroutines.CoroutineName
@@ -372,7 +372,7 @@ class NavigationSession : Session() {
     }
 
     /** Session-scoped car surface owner (spec: car-host-fault-isolation). */
-    private fun surfaceHost(): com.naviveylin.core.CarSurfaceHost = entryPoint.autoSurfaceHost()
+    private fun surfaceHost(): com.naviveylin.core.platform.CarSurfaceHost = entryPoint.autoSurfaceHost()
 
     override fun onCreateScreen(intent: Intent): Screen {
         SessionLog.onCreateScreen(

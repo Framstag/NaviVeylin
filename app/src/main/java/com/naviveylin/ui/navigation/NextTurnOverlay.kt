@@ -34,7 +34,7 @@ import com.naviveylin.core.formatDistanceNumber
 import com.naviveylin.core.manoeuvreFromStep
 import com.naviveylin.core.nextNextGapMeters
 import com.naviveylin.core.remainingMeters
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.feature.navigation.InstructionLines
 import com.naviveylin.feature.navigation.instructionLines
 import com.naviveylin.core.turnTypeFor

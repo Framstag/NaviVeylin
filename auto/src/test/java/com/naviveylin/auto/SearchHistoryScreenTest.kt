@@ -9,7 +9,7 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
-import com.naviveylin.core.AutoEntryPoint
+import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.AutoSearchHistoryProvider
 import com.naviveylin.core.NavigationViewModel
 import dagger.hilt.EntryPoints

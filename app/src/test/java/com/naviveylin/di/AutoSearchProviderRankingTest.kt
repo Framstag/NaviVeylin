@@ -21,7 +21,7 @@ import org.robolectric.RobolectricTestRunner
 class AutoSearchProviderRankingTest {
 
     private lateinit var client: FakeOSMScoutClient
-    private lateinit var provider: com.naviveylin.core.AutoSearchProvider
+    private lateinit var provider: com.naviveylin.core.platform.AutoSearchProvider
 
     @Before
     fun setUp() {

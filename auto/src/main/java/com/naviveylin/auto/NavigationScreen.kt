@@ -22,10 +22,10 @@ import kotlin.math.roundToInt
 import com.naviveylin.core.AutoPosition
 import com.naviveylin.core.AutoFixDerivation
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.AutoEntryPoint
-import com.naviveylin.core.CarSurfaceOwner
+import com.naviveylin.core.platform.AutoEntryPoint
+import com.naviveylin.core.platform.CarSurfaceOwner
 import com.naviveylin.core.VehicleAnchorPosition
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

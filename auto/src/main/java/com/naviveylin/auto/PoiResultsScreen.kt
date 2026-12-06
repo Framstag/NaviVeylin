@@ -15,7 +15,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.framstag.libosmscout.client.PoiCategories
 import com.framstag.libosmscout.client.PoiEntry
 import com.naviveylin.auto.R
-import com.naviveylin.core.AutoEntryPoint
+import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.NavigationViewModel
 import com.naviveylin.core.formatDistanceNumber
 import com.naviveylin.core.search.POI_CANDIDATE_CAP

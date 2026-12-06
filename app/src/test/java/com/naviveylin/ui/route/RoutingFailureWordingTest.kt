@@ -9,8 +9,8 @@ import com.naviveylin.core.NavigationFailure
 import com.naviveylin.core.RouteEndpoint
 import com.naviveylin.core.SurfaceOrigin
 import com.naviveylin.core.hasMapManagerAction
-import com.naviveylin.core.navigationFailureText
-import com.naviveylin.core.navigationFailureWordingRes
+import com.naviveylin.core.platform.navigationFailureText
+import com.naviveylin.core.platform.navigationFailureWordingRes
 import com.naviveylin.core.navigationFailureOf
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * Process-scoped [CarSessionPresence] (spec: `car-session-presence`).
  *
  * Published by the car session's start/destroy (through
- * [com.naviveylin.core.AutoEntryPoint.carSessionPresence]) and consumed by the
+ * [com.naviveylin.core.platform.AutoEntryPoint.carSessionPresence]) and consumed by the
  * phone map UI, which resolves the same singleton. In-memory only: nothing is
  * written to disk, so a restarted process always begins inactive.
  *

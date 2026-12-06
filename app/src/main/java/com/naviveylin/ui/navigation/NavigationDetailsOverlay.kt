@@ -45,7 +45,7 @@ import com.framstag.libosmscout.client.CurrentRoadInfo
 import com.framstag.libosmscout.client.RouteStep
 import com.naviveylin.core.ManoeuvreLabels
 import com.naviveylin.core.manoeuvreFromStep
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.feature.navigation.currentRoadText
 
 /**

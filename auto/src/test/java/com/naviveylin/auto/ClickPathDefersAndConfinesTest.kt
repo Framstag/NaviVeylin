@@ -10,7 +10,7 @@ import androidx.lifecycle.Lifecycle
 import com.naviveylin.core.AutoSettings
 import com.naviveylin.core.AutoSettingsProvider
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.AutoEntryPoint
+import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.NavigationViewModel
 import dagger.hilt.EntryPoints
 import io.mockk.coEvery

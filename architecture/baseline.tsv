@@ -6,25 +6,25 @@
 # fixing or re-declaring its subject. The check refuses an entry that names no change and an entry whose subject
 # no longer violates the rule (spec architecture-test-suite — "The baseline is shrink-only"), so this file can
 # only shrink.
-# Measured 2026-12-06 by the concept split (item #1050), first pass: 8 of the 14 entries are gone. Seven files
-# of com.naviveylin.core left for the new com.naviveylin.core.platform row — DeepLinkParser, LocationGrant,
-# MapRenderUtil, ManeuverSymbols, RenderBitmapPool, ResultMarkings (two entries, Android and ours) and
-# SearchRowIcons — because every package that references them is platform or shell, which may import platform.
-# One row serves them all: each is a bitmap, canvas, Intent, Uri, Manifest or PackageManager utility, i.e. the
-# module's device half, and a per-concern split would retire the same entries at the price of more rows. The seven
-# unit tests that reference them (DeepLinkParserTest, ShortLinkResolverTest, LocationGrantTest, ManeuverSymbolsTest,
-# RenderBitmapPoolTest, SearchRowIconsTest, ResultMarkingsTest) moved with them into the same package, because a
-# concept-package test may not import platform either and the package is already declared.
-# Six entries remain, and the same measurement is why: their callers are a concept or port or feature package,
-# which may not import platform at all. DiagnosticsLog is used by FreeDrivingStatusProvider, MapStyleLoadReporter,
-# RenderBufferPool (concept) and MapTreeDiscovery (feature mapsource); StringResolver by ManoeuvreLabels (concept) and
-# EngineFaultHandler/InstructionLines (feature navigation); NavigationFailure by NavigationState, NavigationViewModel
-# and NavigationFailureMapping (concept) and RouteCalculationDiagnostics/RouteCalculationTracker (feature navigation);
-# AutoEntryPoint and AutoSearchProvider by the concept CarSessionPresence and the port AddressBookContactsProvider,
-# and AutoEntryPoint itself reads CarSurfaceHost. Moving any of them today would move the caller too, i.e. declare
-# that file's own role platform — the port seam that would let a concept keep the dependency is a separate change
-# (`architecture/baseline.tsv` records the reason, not the plan).
-# 8 entries remain where 16 stood: the 6 above and the 2 settings mirror rows (#1060, #1061).
+# Measured 2026-12-06 by the concept split (item #1050): 13 of the 14 entries are gone, in three passes.
+# First pass — 8 entries, seven files left com.naviveylin.core for the new com.naviveylin.core.platform row
+# (DeepLinkParser, LocationGrant, MapRenderUtil, ManeuverSymbols, RenderBitmapPool, ResultMarkings — two entries,
+# Android and ours — and SearchRowIcons) because every package that references them is platform or shell. The
+# seven unit tests that read them moved into the same package, because a concept-package test may not import
+# platform either and the package is already declared.
+# Second pass — 2 entries, no file moved: the Android half of two concept files split off into the platform
+# package. StringResolver keeps only the `fun interface` (no imports); Context.stringResolver() moved to
+# ContextStringResolver.kt. NavigationFailure keeps the enums and the type; navigationFailureWordingRes and
+# navigationFailureText moved to NavigationFailureWording.kt. Their readers were already platform or shell, so
+# only imports moved.
+# Third pass — 3 entries: AutoEntryPoint, AutoSearchProvider and CarSurfaceHost moved to the platform package,
+# because their readers are auto screens, the app's DI wiring and — after these moves — each other: a platform
+# file may import the port com.naviveylin.core.addressbook and the feature com.naviveylin.core.search.
+# 1 entry remains where 16 stood: DiagnosticsLog. Its readers are still concept (FreeDrivingStatusProvider,
+# MapStyleLoadReporter, RenderBufferPool), feature (DiagnosticLines in feature.map, EngineFaultHandler and
+# RouteCalculationTracker in feature.navigation, MapTreeDiscovery in core.mapsource) and platform/data — a
+# concept or feature may not import platform, so moving it today means moving those readers or introducing a
+# log port. The measurement is here; the port is a separate change.
 # Measured 2026-11-15 by the feature rules of change `package-structure-rules-and-suite` (task 1.6): 23 entries
 # over 11 files — 11 for 'feature imports no Android type', 4 for 'feature imports another feature'
 # (NavigationEngine and NavigationViewModel → com.naviveylin.ui.route; RoutePanel and RoutePanelViewModel →
@@ -68,9 +68,4 @@
 # platform reaching features, which it may. The row is not platform/route because platform.map reads the panel,
 # the ViewModel and the sheet, and two mirror-named platform packages cannot reach one another.
 # 16 entries remain where 26 stood.
-core/src/main/java/com/naviveylin/core/CarSurfaceHost.kt	concept imports no Android type	package-structure-concept-migration
 core/src/main/java/com/naviveylin/core/DiagnosticsLog.kt	concept imports no Android type	package-structure-concept-migration
-core/src/main/java/com/naviveylin/core/NavigationFailure.kt	concept imports no Android type	package-structure-concept-migration
-core/src/main/java/com/naviveylin/core/StringResolver.kt	concept imports no Android type	package-structure-concept-migration
-core/src/main/java/com/naviveylin/core/AutoEntryPoint.kt	concept imports nothing of ours	package-structure-concept-migration
-core/src/main/java/com/naviveylin/core/AutoSearchProvider.kt	concept imports nothing of ours	package-structure-concept-migration

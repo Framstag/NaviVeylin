@@ -19,7 +19,7 @@ import com.naviveylin.core.FreeDrivingStatusProvider
 import com.naviveylin.core.platform.ManeuverSymbols
 import com.naviveylin.core.NavigationViewModel
 import com.naviveylin.core.NotificationIds
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope

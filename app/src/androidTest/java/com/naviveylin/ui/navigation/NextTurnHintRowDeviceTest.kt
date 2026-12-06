@@ -14,7 +14,7 @@ import com.framstag.libosmscout.client.TurnType
 import com.naviveylin.core.ManoeuvreLabels
 import com.naviveylin.core.guidanceStep
 import com.naviveylin.core.manoeuvreFromStep
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule

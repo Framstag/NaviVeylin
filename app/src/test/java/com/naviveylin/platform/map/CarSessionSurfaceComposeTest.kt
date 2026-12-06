@@ -16,7 +16,7 @@ import com.naviveylin.core.ManoeuvreLabels
 import com.naviveylin.core.manoeuvreFromStep
 import com.naviveylin.core.distanceUsesKilometers
 import com.naviveylin.core.formatDistanceNumber
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.test.ComposeSandboxRule
 import org.junit.Assert.assertTrue
 import org.junit.Rule

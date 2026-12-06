@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.LocationEntry
-import com.naviveylin.core.AutoSearchProvider
+import com.naviveylin.core.platform.AutoSearchProvider
 import com.naviveylin.location.GpsFix
 import com.naviveylin.location.LocationService
 import javax.inject.Provider

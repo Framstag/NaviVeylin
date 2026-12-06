@@ -127,7 +127,7 @@ import com.naviveylin.core.FollowRefreshPolicy
 import com.naviveylin.core.VehicleAnchorPosition
 import com.naviveylin.core.platform.LocationGrant
 import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.navigationFailureText
+import com.naviveylin.core.platform.navigationFailureText
 import com.naviveylin.core.ResolvedAnchor
 import com.naviveylin.core.anchorCenter
 import com.naviveylin.core.ZoomAnimation

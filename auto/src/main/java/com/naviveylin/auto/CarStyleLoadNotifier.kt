@@ -8,7 +8,7 @@ import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.MapStyleLoadReporter
 import com.naviveylin.core.NotificationIds
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 
 /**
  * Reports a rejected stylesheet on the car surfaces.

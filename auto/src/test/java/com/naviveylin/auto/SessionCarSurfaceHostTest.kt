@@ -5,7 +5,7 @@ import android.view.Surface
 import androidx.car.app.AppManager
 import androidx.car.app.CarContext
 import androidx.car.app.SurfaceContainer
-import com.naviveylin.core.CarSurfaceOwner
+import com.naviveylin.core.platform.CarSurfaceOwner
 import com.naviveylin.core.DiagnosticsLog
 import io.mockk.every
 import io.mockk.mockk

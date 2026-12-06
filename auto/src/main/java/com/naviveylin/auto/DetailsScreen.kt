@@ -19,9 +19,9 @@ import androidx.lifecycle.LifecycleOwner
 import com.framstag.libosmscout.client.FavoriteLocation
 import com.framstag.libosmscout.client.ObjectDescription
 import com.naviveylin.auto.R
-import com.naviveylin.core.AutoEntryPoint
+import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.AutoPosition
-import com.naviveylin.core.CarSurfaceOwner
+import com.naviveylin.core.platform.CarSurfaceOwner
 import com.naviveylin.core.NavigationViewModel
 import com.naviveylin.core.ProjectionUtils
 import com.naviveylin.core.SurfaceOrigin

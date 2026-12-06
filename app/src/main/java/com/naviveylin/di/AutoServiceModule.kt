@@ -8,12 +8,12 @@ import com.naviveylin.core.AutoClientProvider
 import com.naviveylin.core.AutoFavoritesProvider
 import com.naviveylin.core.AutoLocationProvider
 import com.naviveylin.core.AutoPosition
-import com.naviveylin.core.AutoSearchProvider
+import com.naviveylin.core.platform.AutoSearchProvider
 import com.naviveylin.core.AutoSearchHistoryProvider
 import com.naviveylin.core.AutoSettings
 import com.naviveylin.core.AutoSettingsProvider
 import com.naviveylin.core.CarMapViewportProvider
-import com.naviveylin.core.CarSurfaceHost
+import com.naviveylin.core.platform.CarSurfaceHost
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.DrivingModeProvider
 import com.naviveylin.core.FreeDrivingStatusProvider
@@ -53,7 +53,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * Provides Android Auto service interfaces for search and favorites.
- * These are consumed via [com.naviveylin.core.AutoEntryPoint].
+ * These are consumed via [com.naviveylin.core.platform.AutoEntryPoint].
  */
 @Module
 @InstallIn(SingletonComponent::class)

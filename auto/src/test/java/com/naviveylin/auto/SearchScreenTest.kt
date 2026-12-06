@@ -11,13 +11,13 @@ import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeMapScreenClient
 import com.framstag.libosmscout.client.FavoriteLocation
 import com.framstag.libosmscout.client.LocationEntry
-import com.naviveylin.core.AutoEntryPoint
+import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.AutoClientProvider
 import com.naviveylin.core.AutoFavoritesProvider
 import com.naviveylin.core.AutoSearchHistoryProvider
 import com.naviveylin.core.AutoLocationProvider
 import com.naviveylin.core.AutoPosition
-import com.naviveylin.core.AutoSearchProvider
+import com.naviveylin.core.platform.AutoSearchProvider
 import com.naviveylin.core.CarMapViewportProvider
 import com.naviveylin.core.search.SearchReference
 import com.naviveylin.core.NavigationViewModel

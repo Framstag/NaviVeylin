@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.platform
 
 import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.core.search.SearchReference

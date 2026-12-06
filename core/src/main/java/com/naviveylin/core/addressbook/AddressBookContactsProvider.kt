@@ -5,7 +5,7 @@ package com.naviveylin.core.addressbook
  * Implemented in the [:app] module via Hilt; consumed by the phone
  * address-book sheet and the Android Auto [AddressBookScreen].
  *
- * Mirrors the [com.naviveylin.core.AutoSearchProvider] pattern so [:auto]
+ * Mirrors the [com.naviveylin.core.platform.AutoSearchProvider] pattern so [:auto]
  * (which does not depend on [:app]) can access contacts without duplicating
  * the ContactsContract query.
  */

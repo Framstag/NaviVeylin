@@ -27,7 +27,7 @@ import com.naviveylin.core.remainingMeters
 import com.naviveylin.core.remainingSeconds
 import com.naviveylin.core.roundDistanceMeters
 import com.naviveylin.core.routeRows
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.core.turnTypeFor
 import java.util.TimeZone
 

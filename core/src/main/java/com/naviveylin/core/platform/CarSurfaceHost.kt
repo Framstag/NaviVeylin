@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.platform
 
 import android.content.Context
 import android.graphics.Rect

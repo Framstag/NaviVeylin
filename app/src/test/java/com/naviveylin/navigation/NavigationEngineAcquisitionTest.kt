@@ -134,7 +134,7 @@ class NavigationEngineAcquisitionTest {
         assertEquals(
             "the refusal uses the shared wording (phone + car)",
             context.getString(com.naviveylin.core.R.string.location_precise_required_navigation),
-            com.naviveylin.core.navigationFailureText(
+            com.naviveylin.core.platform.navigationFailureText(
                 context = context,
                 failure = vm.state.value.failure!!,
                 unitMetersRes = R.string.distance_unit_m,

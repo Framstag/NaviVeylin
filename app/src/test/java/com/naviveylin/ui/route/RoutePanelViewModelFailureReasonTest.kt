@@ -98,7 +98,7 @@ class RoutePanelViewModelFailureReasonTest {
         assertEquals(RouteState.Error(state.routeFailure!!), state.routeState)
         // The rendered text is the wording for that reason, not the panel's fixed fallback.
         assertEquals(
-            com.naviveylin.core.navigationFailureText(
+            com.naviveylin.core.platform.navigationFailureText(
                 context = context,
                 failure = state.routeFailure!!,
                 unitMetersRes = com.naviveylin.R.string.distance_unit_m,

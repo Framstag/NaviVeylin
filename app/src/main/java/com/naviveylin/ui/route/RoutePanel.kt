@@ -92,7 +92,7 @@ import com.naviveylin.platform.map.rememberRowTypeIcon
 import com.naviveylin.platform.map.resolveRowAddress
 import com.naviveylin.core.distanceUsesKilometers
 import com.naviveylin.core.hasMapManagerAction
-import com.naviveylin.core.navigationFailureText
+import com.naviveylin.core.platform.navigationFailureText
 import com.naviveylin.core.formatDistanceNumber
 import com.naviveylin.core.formatStepDurationText
 import com.naviveylin.core.search.ResultMarking

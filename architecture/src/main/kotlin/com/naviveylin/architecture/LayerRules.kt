@@ -46,8 +46,9 @@ object LayerRules {
     /**
      * `concept` is self-contained: it imports nothing of ours from another package and no Android type.
      *
-     * `core.ManeuverSymbols` and `core.CarSurfaceHost` are today's exceptions; they are baseline entries, not
-     * declaration rows, because a row addresses a package and declaring them `platform` would move files.
+     * `core.DiagnosticsLog` is today's only exception; it is a baseline entry, not a declaration row,
+     * because a row addresses a package and declaring it `platform` would move files whose readers sit
+     * in concept, port and feature packages (items #1050's measurement names them).
      */
     private fun conceptFindings(file: SourceFile): List<StructureViolation> = file.imports.mapNotNull { name ->
         val rule = when {

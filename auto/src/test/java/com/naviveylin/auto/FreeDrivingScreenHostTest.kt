@@ -13,14 +13,14 @@ import com.framstag.libosmscout.client.FakeMapScreenClient
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.framstag.libosmscout.client.RoadInfo
 import com.naviveylin.core.AutoClientProvider
-import com.naviveylin.core.AutoEntryPoint
+import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.AutoLocationProvider
 import com.naviveylin.core.AutoPosition
 import com.naviveylin.core.AutoSettings
 import com.naviveylin.core.AutoSettingsProvider
 import com.naviveylin.core.BasemapReloadNotifier
 import com.naviveylin.core.CarMapViewportProvider
-import com.naviveylin.core.CarSurfaceHost
+import com.naviveylin.core.platform.CarSurfaceHost
 import com.naviveylin.core.DrivingModeProvider
 import com.naviveylin.core.FreeDrivingStatusProvider
 import dagger.hilt.EntryPoints

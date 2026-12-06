@@ -1,4 +1,26 @@
-package com.naviveylin.core
+package com.naviveylin.core.platform
+
+import com.naviveylin.core.NavigationViewModel
+
+import com.naviveylin.core.FreeDrivingStatusProvider
+
+import com.naviveylin.core.DrivingModeProvider
+
+import com.naviveylin.core.CarSessionPresence
+
+import com.naviveylin.core.CarMapViewportProvider
+
+import com.naviveylin.core.BasemapReloadNotifier
+
+import com.naviveylin.core.AutoSettingsProvider
+
+import com.naviveylin.core.AutoSearchHistoryProvider
+
+import com.naviveylin.core.AutoLocationProvider
+
+import com.naviveylin.core.AutoFavoritesProvider
+
+import com.naviveylin.core.AutoClientProvider
 
 import com.naviveylin.core.addressbook.AddressBookContactsProvider
 import com.naviveylin.core.addressbook.AddressBookSearchProvider

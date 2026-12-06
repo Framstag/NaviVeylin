@@ -10,7 +10,7 @@ import androidx.car.app.model.Row
 import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.Template
 import androidx.test.core.app.ApplicationProvider
-import com.naviveylin.core.AutoEntryPoint
+import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.AutoSettingsProvider
 import com.naviveylin.core.NavigationViewModel
 import com.naviveylin.core.addressbook.AddressBookContactsProvider

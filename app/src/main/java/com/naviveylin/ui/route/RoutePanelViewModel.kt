@@ -25,10 +25,10 @@ import com.naviveylin.core.ManoeuvreLabels
 import com.naviveylin.core.NavigationFailure
 import com.naviveylin.core.RouteRow
 import com.naviveylin.core.routeRows
-import com.naviveylin.core.stringResolver
+import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.core.SurfaceOrigin
 import com.naviveylin.core.turnTypeFor
-import com.naviveylin.core.navigationFailureText
+import com.naviveylin.core.platform.navigationFailureText
 import com.naviveylin.core.navigationFailureOf
 import com.naviveylin.core.search.ClientSearchRequests
 import com.naviveylin.core.search.SearchGate

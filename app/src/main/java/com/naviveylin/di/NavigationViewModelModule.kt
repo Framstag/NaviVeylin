@@ -11,7 +11,7 @@ import dagger.hilt.components.SingletonComponent
 
 /**
  * Binds the process-scoped [NavigationEngine] to the [NavigationViewModel]
- * interface so that [com.naviveylin.core.AutoEntryPoint] and the notification
+ * interface so that [com.naviveylin.core.platform.AutoEntryPoint] and the notification
  * path inject the one engine (spec: `navigation-engine` — Exactly one navigation
  * engine per process).
  * Also binds the process-scoped car-session-presence signal (spec:

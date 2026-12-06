@@ -12,10 +12,10 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.framstag.libosmscout.client.RoadInfo
-import com.naviveylin.core.AutoEntryPoint
+import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.AutoFixDerivation
 import com.naviveylin.core.AutoPosition
-import com.naviveylin.core.CarSurfaceOwner
+import com.naviveylin.core.platform.CarSurfaceOwner
 import com.naviveylin.core.VehicleAnchorPosition
 import com.naviveylin.core.AutoSettings
 import com.naviveylin.core.DiagnosticsLog

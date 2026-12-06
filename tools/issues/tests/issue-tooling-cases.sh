@@ -146,6 +146,8 @@ ISSUES_SHELL_CASES=(
   'answer#deviceMovesToTheDeviceLane'
   'answer#retireClosesAsRetired'
   'answer#deriveRefusesWhenNoPredicateHolds'
+  'answer#deriveParksTheRecordedWait'
+  'answer#deriveRefusesAWaitTheTrackerNoLongerHolds'
   'basis#stableAcrossWhitespaceOnlyBodyEdit'
   'basis#changesWhenAClassLabelChanges'
   'basis#changesWhenTheCitedCodeGoesAway'
@@ -341,6 +343,8 @@ issues_run_shell_case() {
     'answer#deviceMovesToTheDeviceLane') case_answer_deviceMovesToTheDeviceLane ;;
     'answer#retireClosesAsRetired') case_answer_retireClosesAsRetired ;;
     'answer#deriveRefusesWhenNoPredicateHolds') case_answer_deriveRefusesWhenNoPredicateHolds ;;
+    'answer#deriveParksTheRecordedWait') case_answer_deriveParksTheRecordedWait ;;
+    'answer#deriveRefusesAWaitTheTrackerNoLongerHolds') case_answer_deriveRefusesAWaitTheTrackerNoLongerHolds ;;
     'basis#stableAcrossWhitespaceOnlyBodyEdit') case_basis_stableAcrossWhitespaceOnlyBodyEdit ;;
     'basis#changesWhenAClassLabelChanges') case_basis_changesWhenAClassLabelChanges ;;
     'basis#changesWhenTheCitedCodeGoesAway') case_basis_changesWhenTheCitedCodeGoesAway ;;
@@ -2063,6 +2067,54 @@ case_answer_deriveRefusesWhenNoPredicateHolds() {
   out=$(run_tool answer.sh 81 --derive --decision "keep the older wording" 2>&1); status=$?
   assert_eq "2" "$status" "a typed decision beside a derivation is refused: $out"
   assert_contains "$out" "--derive takes the decision from the item's record" "because a typed decision is a person's verdict"
+
+  [ ! -s "$log" ] || fail "a refused derivation wrote something: $(cat "$log")"
+}
+
+# A park is a wait the record states (issue #1209): the escalation's own comment names the condition on the one line
+# no prose imitates, so `--derive` reads the outcome off it instead of asking a person to type the wait again — held
+# while the tracker still holds that item open — and writes the answer a person would have written, with the park's
+# mark and the verdicts it was reached by. A park performs no transition, and a derived park is still a park.
+case_answer_deriveParksTheRecordedWait() {
+  export GH_STUB_DIR="$(scenario derive)"
+  local dir log out status comment
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+
+  out=$(run_tool answer.sh 82 --derive --json 2>&1); status=$?
+  assert_eq "0" "$status" "a record that states an open wait derives a park: $out"
+  assert_eq "park" "$(jq -r '.outcome' <<< "$out")" "the outcome is the park the record settles"
+  assert_eq "wait for #83, the wait the record states and the tracker still holds open" \
+    "$(jq -r '.decision' <<< "$out")" "and the decision is the stated wait, not a sentence a person typed"
+
+  comment=$(grep 'issue comment' "$log"); [ -n "$comment" ] || fail "the derived park was not recorded on the item"
+  assert_contains "$comment" '<!-- park -->' \
+    "the comment carries the mark only a park writes, which is what tells the queue it is one"
+  assert_contains "$comment" '<!-- derived: park=held retire=unheld continue=unheld -->' \
+    "and the verdicts it was reached by, so a reader can see why this outcome rather than another"
+  assert_eq "0" "$(grep -c 'issue \(edit\|close\)' "$log" || true)" \
+    "a park performs no transition: $(cat "$log")"
+}
+
+# The row fails closed (issue #1209): a stated wait the tracker no longer holds open settles nothing, an item the
+# tracker does not resolve settles nothing, and a bare `#N` mention is not a wait at all — measured 2026-12-05, every
+# cross-reference in the open decision set is a citation rather than a condition, so a predicate over mentions would
+# park those items wrongly. None of the three writes anything.
+case_answer_deriveRefusesAWaitTheTrackerNoLongerHolds() {
+  export GH_STUB_DIR="$(scenario derive)"
+  local dir log out status
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  export GH_STUB_RECORD="$log"
+
+  out=$(run_tool answer.sh 84 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "a stated wait the tracker closed derives no outcome: $out"
+  assert_contains "$out" "derives no outcome" "and the refusal says what it could not derive"
+
+  out=$(run_tool answer.sh 86 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "a stated wait on an item the tracker does not resolve derives no outcome: $out"
+
+  out=$(run_tool answer.sh 88 --derive 2>&1); status=$?
+  assert_eq "3" "$status" "a bare mention in the record is not a stated wait: $out"
 
   [ ! -s "$log" ] || fail "a refused derivation wrote something: $(cat "$log")"
 }

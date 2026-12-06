@@ -467,6 +467,32 @@ ISSUES_PARK_MARKER='<!-- park -->'
 # its absence, so an answer a person typed is read exactly as before.
 ISSUES_DERIVED_MARKER='<!-- derived: '
 
+# The wait a record states (issue #1209): the condition the item waits behind, on a line of its own in the comment
+# the escalation writes, rather than a sentence a person types into `answer.sh --park --decision`. The clause
+# `ISSUES_DERIVE_PREDICATES` names for a park is what a marker has to carry to settle one, and the marker is the
+# shape only a writer that looked the condition up can produce: measured 2026-12-05 over the 10 open
+# `agent/needs-decision` items, 4 name a `#N` and every one is a cross-reference rather than a wait, so a predicate
+# over bare mentions would park those items wrongly. The comment is where it lives because the record the answer
+# path reads is the item's comments (`answer.sh`: `gh issue view … --json number,labels,state,comments`), which is
+# also where the escalation writes today. One reader, `issues_wait_of`, so a later writer and this path cannot drift
+# about where the condition is.
+ISSUES_WAIT_MARKER='<!-- wait: '
+
+# The number a wait marker names, or the empty string when the comment states none (issue #1209). The whole line
+# has to be the shape: `<!-- wait: #<n> -->`, one item, no prose around it. Anything else answers nothing, which is
+# what makes the row fail closed — a marker naming a range, a word or two items is not a condition the tracker can
+# be asked to still hold open. It reads `$waitMarker`, which the caller binds with `--arg` from the constant above.
+ISSUES_WAIT_JQ='split("\n")
+  | ([.[] | select(startswith($waitMarker))] | .[-1] // "") as $line
+  | ($line[($waitMarker | length):] | sub("\\s*-->\\s*$"; "")) as $item
+  | if ($line != "" and ($item | test("^#[0-9]+$"))) then ($item | ltrimstr("#")) else "" end'
+
+issues_wait_of() { # <comment-json> → the item the comment states a wait for, or nothing
+  local json="${1:-}"
+  [ -n "$json" ] || json='{}'
+  printf '%s' "$json" | jq -r --arg waitMarker "$ISSUES_WAIT_MARKER" '.body // "" | '"$ISSUES_WAIT_JQ"
+}
+
 # The question an answer binds to itself (issue #859): the payload of the `answers` marker, or the empty string when
 # the statement carries none. It is what the queue prints for an answer-shaped statement that carries no park's mark —
 # the fork that answer names is still open, and its own first line would print `Decision: …` where a question stands.
@@ -1316,14 +1342,29 @@ issues_stale_citations_of() { # <text> → the tokens whose class is absent, one
 # because the item is still waiting then.
 #
 # A predicate is the function `issues_derive_<name>` over the item's issue JSON, and a name with no such function does
-# not hold. This seam declares the three and fills none — #1209 adds `issues_derive_park`, #1210
-# `issues_derive_retire`, #1211 `issues_derive_continue` — so every `--derive` call refuses today, and a half-landed
-# sibling cannot derive an outcome by existing.
+# not hold. #1209 fills `park`; #1210 and #1211 are the two that remain — so a half-landed sibling cannot derive an
+# outcome by existing, and a record the unfilled two would have settled is refused with their clauses.
 ISSUES_DERIVE_PREDICATES=(
   'park|the record names a wait the tracker still holds open'
   'retire|the record names a change the archive holds with a green tally'
   'continue|the record names a blocker the tree no longer holds'
 )
+
+# The park a record states (issue #1209): the item's last comment carries the wait marker `issues_wait_of` reads, and
+# the item it names is still open in the tracker. Held answers the decision the park records — the wait itself, so the
+# queue prints `parked: wait for #<n>` the way it does for a person's typed park — and no proof, because a park closes
+# on nothing. Everything else answers nothing and the row does not hold: no marker, a marker `issues_wait_of` refuses,
+# a number the tracker does not resolve, an item the tracker has closed. A read that fails is the tracker not
+# answering, which settles nothing here either — the clause names a condition the tracker *holds*, so a condition it
+# could not be asked about is not one.
+issues_derive_park() { # <issue-json> → held<TAB>decision<TAB>proof, or anything else and it does not hold
+  local issue="${1:-}" waited state
+  waited=$(issues_wait_of "$(printf '%s' "$issue" | jq -c '(.comments // []) | last // {}')")
+  case "$waited" in ''|*[!0-9]*) return 0 ;; esac
+  state=$(gh issue view "$waited" --json state --jq .state 2>/dev/null) || return 0
+  [ "$state" = "OPEN" ] || return 0
+  printf 'held\twait for #%s, the wait the record states and the tracker still holds open\t\n' "$waited"
+}
 
 # issues_derive_answer <issue-json> → one row per predicate, tab-separated: the name, `held` or `unheld`, the clause,
 # the decision the outcome records and the proof a closure closes on. Exits 0 when a predicate holds, 1 when none does

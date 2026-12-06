@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.naviveylin.BuildConfig
 import com.naviveylin.R
 import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.platform.diagnosticsShareIntent
 import com.naviveylin.ui.openUrl
 
 @Composable
@@ -293,7 +294,7 @@ internal fun DiagnosticsLogView(
                     try {
                         context.startActivity(
                             Intent.createChooser(
-                                DiagnosticsLog.shareIntent(shareText),
+                                diagnosticsShareIntent(shareText),
                                 shareLabel
                             )
                         )

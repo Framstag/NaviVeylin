@@ -10,6 +10,7 @@ import com.framstag.libosmscout.client.RouteCallback
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.RoutingProfile
 import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.platform.configureDiagnosticsLog
 import com.naviveylin.ui.route.routeCensus
 import com.naviveylin.core.routeRows
 import java.io.File
@@ -93,7 +94,7 @@ class RouteRowCensusDeviceTest {
 
     @Test
     fun theCensusOfACityRouteAndALongRouteIsRecorded() {
-        DiagnosticsLog.init(InstrumentationRegistry.getInstrumentation().targetContext)
+        InstrumentationRegistry.getInstrumentation().targetContext.configureDiagnosticsLog()
         val client = client()
         val recorded = mutableListOf<String>()
         try {

@@ -2,6 +2,8 @@ package com.naviveylin
 
 import android.app.Application
 import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.platform.AndroidDiagnosticsPlatform
+import com.naviveylin.core.platform.configureDiagnosticsLog
 import com.naviveylin.data.MapUpdates
 import com.naviveylin.memory.MemoryPressureResponder
 import com.naviveylin.navigation.NavigationNotificationController
@@ -33,7 +35,8 @@ class NaviVeylinApp : Application() {
     lateinit var mapUpdates: MapUpdates
 
     override fun onCreate() {
-        DiagnosticsLog.init(this)
+        DiagnosticsLog.installPlatform(AndroidDiagnosticsPlatform())
+        configureDiagnosticsLog()
         DiagnosticsLog.log(TAG, "Process started")
         DiagnosticsLog.time("Application.onCreate") {
             // Forward native libosmscout osmscout::log output to Logcat

@@ -1,7 +1,6 @@
 package com.naviveylin.core
 
 import android.content.Context
-import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
 import org.junit.After
@@ -40,26 +39,28 @@ class DiagnosticsLogTest {
         File(logFile.parentFile, DiagnosticsLog.ROTATED_FILE).delete()
     }
 
+
     @Test
-    fun initRepointsWhenConfiguredFileIsStale() {
-        // Simulate the app-onCreate path after a previous test left the
-        // singleton pointing at a file whose parent dir no longer exists
-        // (Robolectric per-test temp dir in the shared classloader).
-        DiagnosticsLog.reset()
-        val staleDir = File(System.getProperty("java.io.tmpdir"), "diag-stale-" + System.nanoTime())
-        val staleFile = File(staleDir, DiagnosticsLog.LOG_FILE)
-        staleDir.mkdirs()
-        DiagnosticsLog.initForTest(staleFile)
-        staleDir.delete()
+    fun installPlatformReceivesTheMirroredLine() {
+        val mirrored = mutableListOf<String>()
+        DiagnosticsLog.installPlatform { tag, message, throwable ->
+            mirrored += "$tag $message ${throwable?.message ?: ""}"
+        }
+        try {
+            DiagnosticsLog.log("TEST", "mirror me")
+            DiagnosticsLog.logThrowable("TEST", "boom", IllegalStateException("nope"))
 
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        DiagnosticsLog.init(context)
-
-        val target = File(context.filesDir, "diagnostics/${DiagnosticsLog.LOG_FILE}")
-        DiagnosticsLog.log("TEST", "stale-repoint")
-        assertTrue("the entry reaches the worker's file", DiagnosticsLog.flushNow())
-        assertTrue("log must be re-pointed to the app file", target.exists())
-        assertTrue(target.readText().contains("stale-repoint"))
+            assertTrue(
+                "a plain line reaches the platform with the Diag prefix: $mirrored",
+                mirrored.any { it.startsWith("Diag/TEST mirror me") }
+            )
+            assertTrue(
+                "an exception reaches the platform with its throwable: $mirrored",
+                mirrored.any { it.contains("nope") }
+            )
+        } finally {
+            DiagnosticsLog.installPlatform(null)
+        }
     }
 
     @Test
@@ -130,15 +131,6 @@ class DiagnosticsLogTest {
         DiagnosticsLog.log("TEST", "x".repeat(60_000))
         val exported = DiagnosticsLog.exportText()
         assertTrue(exported.length <= DiagnosticsLog.MAX_SHARE_CHARS + 128)
-    }
-
-    @Test
-    fun shareIntentCarriesLogText() {
-        DiagnosticsLog.log("TEST", "share me")
-        val intent = DiagnosticsLog.shareIntent(DiagnosticsLog.exportText())
-        assertEquals(Intent.ACTION_SEND, intent.action)
-        assertEquals("text/plain", intent.type)
-        assertTrue(intent.getStringExtra(Intent.EXTRA_TEXT)!!.contains("share me"))
     }
 
     @Test

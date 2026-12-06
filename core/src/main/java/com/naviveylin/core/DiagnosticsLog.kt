@@ -1,8 +1,5 @@
 package com.naviveylin.core
 
-import android.content.Context
-import android.content.Intent
-import android.util.Log
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.ArrayDeque
@@ -39,10 +36,27 @@ import kotlinx.coroutines.withContext
  * uncaught exception is written **synchronously** ([installCrashHandler]) so its
  * trace always lands.
  *
- * Null-safe: before [init] (or [initForTest]) every call is a no-op — no buffer,
- * no worker — so host-JVM unit tests and stub builds keep working.
+ * Null-safe: before [initForTest] (or the surface's `configureDiagnosticsLog`) every call is a no-op —
+ * no buffer, no worker — so host-JVM unit tests and stub builds keep working. The Logcat mirror is the
+ * one edge that needs Android and is installed by the surface ([installPlatform]).
  */
 object DiagnosticsLog {
+
+    /** The surface's Logcat edge; null until a surface installs one (host-JVM tests keep it null). */
+    private var platform: DiagnosticsPlatform? = null
+
+    /**
+     * Install the surface's [DiagnosticsPlatform], i.e. the Logcat edge. Null-safe: without one every
+     * line still reaches the file and only the mirror is silent.
+     */
+    fun installPlatform(platform: DiagnosticsPlatform?) {
+        this.platform = platform
+    }
+
+    /** Mirror one line to Logcat through the installed platform; a no-op when none is installed. */
+    private fun logcat(tag: String, message: String, throwable: Throwable?) {
+        platform?.logcat("Diag/$tag", message, throwable)
+    }
 
     const val DIR_NAME = "diagnostics"
     const val LOG_FILE = "app.log"
@@ -160,19 +174,16 @@ object DiagnosticsLog {
         isLenient = false
     }
 
-    /** Initialize with the application context. Safe to call multiple times. */
-    fun init(appContext: Context) {
-        // Always re-point to the canonical app log file: the app's
-        // onCreate must own this path. Without this, a leftover pointer
-        // from an earlier process/classloader (e.g. a previous Robolectric
-        // test's initForTest) makes the app's onCreate silently write to
-        // the wrong file, and the app's own log never appears.
-        val dir = File(appContext.filesDir, DIR_NAME)
-        configureTarget(File(dir, LOG_FILE), dir)
-    }
-
     /** Test hook: point the log at an explicit file, no Android Context needed. */
     fun initForTest(file: File) {
+        configureFile(file)
+    }
+
+    /**
+     * Point the log at [file] (creating its parent when missing). This is the surface's seam: the
+     * device decides where the file lives, and plain file work is all that follows.
+     */
+    fun configureFile(file: File) {
         configureTarget(file, file.parentFile)
     }
 
@@ -225,13 +236,13 @@ object DiagnosticsLog {
 
     /** Append a tagged, timestamped log line (also mirrored to logcat). */
     fun log(tag: String, message: String) {
-        Log.d("Diag/$tag", message)
+        logcat(tag, message, null)
         enqueue("$tag $message")
     }
 
     /** Append a tagged exception as a single log line (truncated stack). */
     fun logThrowable(tag: String, message: String, throwable: Throwable) {
-        Log.e("Diag/$tag", message, throwable)
+        logcat(tag, message, throwable)
         enqueue("$tag $message: $throwable${stackDetail(throwable)}")
     }
 
@@ -282,7 +293,7 @@ object DiagnosticsLog {
             try {
                 file.readLines()
             } catch (e: Exception) {
-                Log.w(TAG, "read failed", e)
+                logcat(TAG, "read failed", e)
                 emptyList()
             }
         }
@@ -322,15 +333,6 @@ object DiagnosticsLog {
                 // Never let logging itself mask the crash
             }
             previousHandler?.uncaughtException(thread, throwable)
-        }
-    }
-
-    /** Build a share intent carrying [logText] as text. */
-    fun shareIntent(logText: String): Intent {
-        return Intent(Intent.ACTION_SEND).apply {
-            type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "NaviVeylin diagnostics log")
-            putExtra(Intent.EXTRA_TEXT, logText)
         }
     }
 
@@ -454,7 +456,7 @@ object DiagnosticsLog {
 
     /** The crash path: logcat plus a direct write on the dying thread. */
     private fun logThrowableDirect(tag: String, message: String, throwable: Throwable) {
-        Log.e("Diag/$tag", message, throwable)
+        logcat(tag, message, throwable)
         appendToFile(timestamped("$tag $message: $throwable${stackDetail(throwable)}"))
     }
     private fun stackDetail(throwable: Throwable): String {
@@ -546,7 +548,7 @@ object DiagnosticsLog {
             }
             file.appendText(stamped + "\n")
         } catch (e: Exception) {
-            Log.w(TAG, "append failed", e)
+            logcat(TAG, "append failed", e)
         }
     }
 
@@ -560,7 +562,7 @@ object DiagnosticsLog {
                 file.renameTo(rotated)
             }
         } catch (e: Exception) {
-            Log.w(TAG, "rotate failed", e)
+            logcat(TAG, "rotate failed", e)
         }
     }
 
@@ -616,7 +618,7 @@ object DiagnosticsLog {
                     }
                 }
             } catch (e: Exception) {
-                Log.w(TAG, "retention read failed", e)
+                logcat(TAG, "retention read failed", e)
                 return@forEach
             }
             if (droppedHere > 0) {
@@ -663,7 +665,7 @@ object DiagnosticsLog {
                 tmp.delete()
             }
         } catch (e: Exception) {
-            Log.w(TAG, "retention rewrite failed", e)
+            logcat(TAG, "retention rewrite failed", e)
         }
     }
 

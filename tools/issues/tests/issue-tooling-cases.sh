@@ -119,6 +119,10 @@ ISSUES_SHELL_CASES=(
   'shaping#theConsumerProposesFromTheItemsOwnStatement'
   'shaping#theConsumerWritesNothingBeforeTheOwnerChooses'
   'shaping#theApprovedReshapeLeavesThroughTheExistingWriters'
+  'shaping#theSetCarriesTwoDistinctMechanisms'
+  'shaping#everyRowIsPricedByTheRubric'
+  'shaping#theDuplicateRowIsDecidedMechanically'
+  'shaping#theSetIsScoredInTheQueuesBlock'
   'decision-queue#theReaderTakesAnIdOrTheQueue'
   'decision-queue#everyOptionCarriesAnExampleAndTwoViews'
   'decision-queue#theReaderWritesNothingBeforeTheChoice'
@@ -308,6 +312,10 @@ issues_run_shell_case() {
     'shaping#theConsumerProposesFromTheItemsOwnStatement') case_shaping_theConsumerProposesFromTheItemsOwnStatement ;;
     'shaping#theConsumerWritesNothingBeforeTheOwnerChooses') case_shaping_theConsumerWritesNothingBeforeTheOwnerChooses ;;
     'shaping#theApprovedReshapeLeavesThroughTheExistingWriters') case_shaping_theApprovedReshapeLeavesThroughTheExistingWriters ;;
+    'shaping#theSetCarriesTwoDistinctMechanisms') case_shaping_theSetCarriesTwoDistinctMechanisms ;;
+    'shaping#everyRowIsPricedByTheRubric') case_shaping_everyRowIsPricedByTheRubric ;;
+    'shaping#theDuplicateRowIsDecidedMechanically') case_shaping_theDuplicateRowIsDecidedMechanically ;;
+    'shaping#theSetIsScoredInTheQueuesBlock') case_shaping_theSetIsScoredInTheQueuesBlock ;;
     'decision-queue#theReaderTakesAnIdOrTheQueue') case_decision_queue_theReaderTakesAnIdOrTheQueue ;;
     'decision-queue#everyOptionCarriesAnExampleAndTwoViews') case_decision_queue_everyOptionCarriesAnExampleAndTwoViews ;;
     'decision-queue#theReaderWritesNothingBeforeTheChoice') case_decision_queue_theReaderWritesNothingBeforeTheChoice ;;
@@ -1763,6 +1771,62 @@ case_shaping_theApprovedReshapeLeavesThroughTheExistingWriters() {
       *"$forbidden"*) fail "the reader writes through '$forbidden', a path beside the writers" ;;
     esac
   done
+}
+
+# The set is what makes a reshape rankable (#1171). One shape is a guess the owner cannot price, so the reader owes
+# at least two distinct mechanisms plus the row that leaves the item as it stands — and distinctness is the clause
+# that makes the count mean something, since two shapes differing only in wording are one shape. The sentence the
+# defect was made of ("every item takes exactly one") is the one this case also refuses: presence alone cannot tell
+# an enumeration obligation from a count kept by whoever writes the proposal.
+case_shaping_theSetCarriesTwoDistinctMechanisms() {
+  local body
+  body=$(consumer_skill_body)
+  assert_contains "$body" "at least two distinct mechanisms" "the reader owes a set of mechanisms, not a shape"
+  assert_contains "$body" "the row that leaves it as it stands" "and the baseline row is part of the set"
+  assert_contains "$body" "differ only in wording are one shape" \
+    "distinctness is stated, so a set is not padded to reach the count"
+  case "$body" in
+    *"every item takes exactly one"*)
+      fail "the reader still says every item takes exactly one, which is the defect this item names" ;;
+  esac
+}
+
+# A row with no price is a shape the owner can only accept or reject blind, so the rubric is the half of the proposal
+# a case can hold: four columns, and the cost priced in the loop's own unit rather than in adjectives (#1171).
+case_shaping_everyRowIsPricedByTheRubric() {
+  local body column
+  body=$(consumer_skill_body)
+  for column in 'proven cause' 'cost' 'residue' 'duplicate'; do
+    assert_contains "$body" "**$column**" "the rubric's '$column' column is missing, and a row without it is a wish"
+  done
+  assert_contains "$body" "rounds to land" "the cost is priced in the loop's own unit"
+}
+
+# The duplicate column is the one a machine answers, and the item named the commands that answer it: the tracker's
+# own sweep, the engine's fingerprint (the digest `create.sh` refuses at filing time) and the marker a `§N` citation
+# resolves through. A reader that re-implements any of them is the second vocabulary this case refuses.
+case_shaping_theDuplicateRowIsDecidedMechanically() {
+  local body
+  body=$(consumer_skill_body)
+  assert_contains "$body" "tools/issues/duplicates.sh" "the tracker's own duplicate sweep decides the column"
+  assert_contains "$body" "nvid" "beside the marker a citation resolves through"
+  assert_contains "$body" "issues_core Fingerprint" "and the engine's own fingerprint, not a re-implementation"
+  assert_contains "$body" "tools/issues/list.sh --id" "with a citation resolved by the lister"
+}
+
+# The set is compared the way the owner already compares options, so it ends in the queue's own block: marked, one row
+# per shape with points, outcome and anchor, the leave-it row on the same scale, and checked by the reader the queue
+# already has before the set is presented (#1171, and the block itself is #1166's).
+case_shaping_theSetIsScoredInTheQueuesBlock() {
+  local body
+  body=$(consumer_skill_body)
+  assert_contains "$body" "<!-- decision-scores -->" "the set ends in the marked block, so a caller finds it"
+  assert_contains "$body" "tools/issues/decision-sheet-check.sh" "checked by the reader the queue already has"
+  assert_contains "$body" "| option | points | outcome | anchor |" \
+    "one row per shape, with the outcome it implies and the clause the number rests on"
+  assert_contains "$body" "The row you recommend holds the highest number" \
+    "and the recommendation is the top row, as the queue's own sheet requires"
+  assert_contains "$body" "scored on the same scale" "the leave-it row is priced rather than left blank"
 }
 
 # The decision queue's reader is a skill too, so its contract is prose — and it is prose with three things a case

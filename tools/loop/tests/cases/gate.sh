@@ -9,6 +9,7 @@
 loop_shell_cases() {
   printf '%s\n' 'gate#theDeltaSelectsTheSuitesItTouches'
   printf '%s\n' 'gate#theMapCoversEveryPipelineStep'
+  printf '%s\n' 'gate#theCompiledStepPackagesWhatThePipelinePackages'
   printf '%s\n' 'gate#aPipelineCheckIsOwedByItsPaths'
   printf '%s\n' 'gate#aPathACheckReadsOwesThatStepsCommandSet'
   printf '%s\n' 'gate#anEnginePathOwesTheRecordCheck'
@@ -124,6 +125,44 @@ case_gate_theMapCoversEveryPipelineStep() {
   [ -n "$map" ] || fail "the profile's suite map is empty"
   missing=$(comm -13 <(printf '%s\n' "$map") <(printf '%s\n' "$cmds"))
   [ -z "$missing" ] || fail "the suite map carries none of these commands the pipeline's Check steps run: $(printf '%s' "$missing" | tr '\n' ' ')"
+}
+# The map's other half is the build. The pin above reads a `Check …` step's `bash`/`sh` line, and the pipeline's
+# *build* step is a Gradle task, so it saw none of it: `LOOP_GATE_COMPILED_CMD` was a test invocation, and
+# `-PjvmTestsOnly` prunes the artefact path on purpose, so a delta that broke Android compilation was green in the
+# run and red on `main` (issue #1181). The profile therefore names the pipeline's packaging invocation in a row of
+# its own, and this case is the pin on that row: the tasks the pipeline packages are the tasks the gate packages, and
+# the two invocations stay two because the build refuses them in one.
+case_gate_theCompiledStepPackagesWhatThePipelinePackages() {
+  # files: tools/loop/loop.conf tools/loop/gate.sh .github/workflows/build.yml
+  local d p conf pipeline base plan pkg_cmd tasks task
+  conf="$LOOP_ENGINE/loop.conf"
+  pipeline=$(sed -n 's/^LOOP_GATE_PIPELINE="\(.*\)"/\1/p' "$conf")
+  # A profile that pins no pipeline has nothing for this row to answer to (the pin above says the same).
+  [ -n "$pipeline" ] || return 0
+  [ -f "$LOOP_PROJECT_ROOT/$pipeline" ] || fail "the profile pins the map to $pipeline, which the project does not carry"
+  tasks=$(grep -o ':app:assemble[A-Za-z]*' "$LOOP_PROJECT_ROOT/$pipeline" | sort -u)
+  [ -n "$tasks" ] || fail "the pipeline at $pipeline packages nothing, so this pin would pass over nothing"
+  pkg_cmd=$(sed -n 's/^LOOP_GATE_PACKAGE_CMD="\(.*\)"/\1/p' "$conf")
+  [ -n "$pkg_cmd" ] || fail "the profile names no LOOP_GATE_PACKAGE_CMD, so its compiled step is a test invocation alone and the pipeline's build step is owed by nothing: $tasks"
+  for task in $tasks; do
+    case "$pkg_cmd" in
+      *"$task"*) ;;
+      *) fail "the profile's packaging row does not run $task, which the pipeline's build step packages: $pkg_cmd" ;;
+    esac
+  done
+  case "$pkg_cmd" in
+    *-PjvmTestsOnly*) fail "-PjvmTestsOnly is refused beside a packaging task (app/build.gradle.kts), so the test suite and the packaging are two invocations: $pkg_cmd" ;;
+  esac
+  # The row is not a comment: a path the compiled patterns make compiled owes the packaging too, and the gate runs a
+  # `compiled` step alone, so the packaging follows the build and precedes every suite.
+  d=$(scratch); p=$(new_project)
+  mkdir -p "$p/app/src"
+  printf 'fun main() {}\n' > "$p/app/src/Main.kt"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'a compiled path' >/dev/null 2>&1 \
+    || fail "could not commit the change in the throwaway repository"
+  base=$(git -C "$p" rev-parse HEAD~1)
+  plan=$( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --plan --base "$base" 2>&1 )
+  assert_contains "$plan" "$pkg_cmd" "the plan for a compiled path owes the packaging invocation: $plan"
 }
 case_gate_aPipelineCheckIsOwedByItsPaths() {
   # files: tools/loop/loop.conf tools/loop/gate.sh tools/build-inputs.sh tools/tests/build-inputs-selftest.sh tools/tests/build-inputs-mutations.sh tools/check-portability.sh tools/pi-child-events.sh tools/tooling.json

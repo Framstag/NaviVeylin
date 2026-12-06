@@ -12,6 +12,9 @@
 #
 #   LOOP_GATE_COMPILED_CMD       the build's own gate, run only when a compiled path changed
 #   LOOP_GATE_COMPILED_PATTERNS  the globs that make a path compiled
+#   LOOP_GATE_PACKAGE_CMD        the packaging invocation the pipeline's build step runs: owed by the same paths
+#                                as the compiled step and run alone right after it, because the build refuses the
+#                                test suite and the packaging in one invocation (issue #1181)
 #   LOOP_GATE_SUITES             `<glob>|<command>` pairs, `;`-separated: the suites a path pulls in
 #   LOOP_GATE_FIRST_STEPS        the same shape, read before the build and before every suite: a step that
 #                                refuses a delta in seconds is not left to the end of the gate
@@ -110,6 +113,7 @@ fi
 
 compiled_cmd=$(loop_conf_value LOOP_GATE_COMPILED_CMD)
 compiled_patterns=$(loop_conf_value LOOP_GATE_COMPILED_PATTERNS)
+package_cmd=$(loop_conf_value LOOP_GATE_PACKAGE_CMD)
 first_steps=$(loop_conf_value LOOP_GATE_FIRST_STEPS)
 suites=$(loop_conf_value LOOP_GATE_SUITES)
 tally_root=$(loop_conf_value LOOP_GATE_TALLY_DIR)
@@ -343,6 +347,23 @@ owe_pairs() { # <kind> <";"-separated `<glob>|<command>` pairs> [every] → ever
   done < <(printf '%s\n' "$pairs" | tr ';' '\n')
 }
 
+# The build is two invocations in a tree whose build says so: the compiled step is a test run, and `-PjvmTestsOnly`
+# prunes the artefact path so the packaging has to be an invocation of its own — the build refuses the combination
+# by name. The profile names the pipeline's packaging invocation in a row of its own, owed by every path the compiled
+# patterns make compiled and run alone right after the compiled step, so a delta that breaks the Android build is
+# refused in the run instead of on `main` (issue #1181).
+owe_package() { # → the packaging step this delta owes, appended after the build
+  local p
+  [ -n "$package_cmd" ] && [ -n "$compiled_patterns" ] || return 0
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    if matches "$compiled_patterns" "$p"; then
+      owed="$owed"$'compiled\t'"${package_cmd//\{base\}/$base}"$'\n'
+      return 0
+    fi
+  done <<< "$paths"
+}
+
 # A step that refuses a delta in seconds is owed before the steps that spend minutes: a delta that writes a case's
 # `# files:` declaration is refused by the one case that reads it, and was refused only by the full suite twelve
 # minutes into the gate (issue #792 — #790's attempt passed the 11 cases its own selection owed and died on a
@@ -354,6 +375,7 @@ owe_pairs() { # <kind> <";"-separated `<glob>|<command>` pairs> [every] → ever
 if [ "$base_red_mode" -eq 1 ]; then
   owe_pairs first "$first_steps" every
   [ -z "$compiled_cmd" ] || owed="$owed"$'compiled\t'"${compiled_cmd//\{base\}/$base}"$'\n'
+  [ -z "$package_cmd" ] || owed="$owed"$'compiled\t'"${package_cmd//\{base\}/$base}"$'\n'
   owe_pairs suite "$suites" every
 else
 owe_pairs first "$first_steps"
@@ -363,6 +385,7 @@ if [ -n "$compiled_patterns" ] && [ -n "$compiled_cmd" ]; then
     if matches "$compiled_patterns" "$p"; then owed="$owed"$'compiled\t'"${compiled_cmd//\{base\}/$base}"$'\n'; break; fi
   done <<< "$paths"
 fi
+owe_package
 if [ -n "$suites" ]; then
   owe_pairs suite "$suites"
 fi

@@ -155,8 +155,16 @@ Measured 2026-10-25, for `Check portability`: `tools/check-portability.sh` opens
 `tools/sensors/sensors.json` is read by three steps — `Check portability`, `Check the build inputs` and
 `Check issue metadata` — which each owe their own commands for it.
 `gate#aPathACheckReadsOwesThatStepsCommandSet` pins the side now, so a project value planted in one of the paths
-is a red loop suite rather than a green run. Two edges stay residual, both hand-kept. A step whose check is
-inline shell or a Gradle task is outside the pin altogether: `Check daemon JVM criteria` (over
+is a red loop suite rather than a green run. The map's other compiled row is the pipeline's *build* step, which is a
+Gradle task and not a `bash`/`sh` command of a `Check …` step, so the pin above saw none of it and the compiled row
+was a test invocation alone: `-PjvmTestsOnly` prunes the artefact path on purpose, and a delta that broke Android
+compilation was green in the run and red on `main` (issue #1181). That step now carries a row of its own —
+`LOOP_GATE_PACKAGE_CMD`, owed by every path `LOOP_GATE_COMPILED_PATTERNS` makes compiled and run alone after the
+compiled step, so the suites that read the build directory still start after the build they owe — and
+`gate#theCompiledStepPackagesWhatThePipelinePackages` reads the pipeline's build step and refuses a profile whose row
+does not run the task it packages, or whose row carries `-PjvmTestsOnly`, which `app/build.gradle.kts` refuses beside
+a packaging task. Two edges stay residual, both hand-kept. A step whose check is inline shell or a Gradle task with
+no row of its own is outside the pin altogether: `Check daemon JVM criteria` (over
 `gradle/gradle-daemon-jvm.properties`, which no compiled pattern matches either) is green in the run today. And a
 step added to the pipeline later carries its own paths and reader edges until someone adds them — the pin turns
 that escape into a red loop suite for the command side, not for the path side.

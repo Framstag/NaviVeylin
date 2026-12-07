@@ -806,6 +806,16 @@ first second, which is why the continuation is refused there too), not started o
 or what the run has left, whichever runs out first. `run#aCutRunsItsGateOnTheKeptWork` pins the gate and the record,
 `run#aCutWhosePatchDoesNotApplyIsLeftCut` the empty case, and `885.1` in `loop-mutations.sh` the arm itself.
 
+**The gate a cut starts is the run's own job, and the run's end ends it** (issue #1266). That gate runs under `set -m`
+in a process group of its own, held beside the run's `$active_child`, so `on_exit` can end it: a run that takes a signal
+while its cut gate runs ends that gate before it writes the item. Left as a foreground command it was one the shell's
+trap cannot run beside — a trapped signal waits for the foreground command to return — so the harness's grace expired
+and its untrappable kill left the gate writing `<item dir>/cut-gate.log` at a tree the next run had already replaced,
+with the item's record naming no gate result at all. A run ended inside that gate records `cutGate.result: bound` beside
+the log the gate was writing: the result the run's own end stands to it, in place of the null an item with no gate
+carries. `run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound` pins both hands, and `1266.1` in `loop-mutations.sh`
+the one call that ends the group.
+
 The run's own deadline bounds that child as well: the wait reads `run.deadlineEpoch` from the run's state once a
 second — the deadline is a whole-second clock, and reading it on every look would spend the finer granularity's
 saving on two forks — and a child still running when the deadline passes is ended exactly as the cap ends one — its

@@ -1575,6 +1575,11 @@ MUTATIONS=(
   # anything against. The case holds the run's own gate as a stub, so the mutation's line removes the only thing that can
   # have started it.
   '885.1@-@tools/loop/run.sh@run#aCutRunsItsGateOnTheKeptWork@the gate the cut arm runs on the work it keeps, so a cut ends with no result measured about the tree it keeps (issue #885)@s|^      gate_the_kept_work "\$issue" "\$item_dir"$|      : # the mutation gates nothing|'
+  # 1266.1 — the run's handle on the gate it started on the work a cut keeps (issue #1266). That gate is a job of the
+  # run's own shell in a group of its own only because `on_exit` ends that group, and the item then records the bound
+  # beside the log the gate was writing. The mutation removes the one call that ends it, so a run ended inside its gate
+  # leaves the gate standing, and the case's own reading of the process table is the only thing that names it.
+  '1266.1@-@tools/loop/run.sh@run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound@the call that ends the gate a cut started, so a run ended inside that gate leaves it writing a log nothing reads (issue #1266)@s|^    loop_end_group "\$cut_gate_pid"$|    : # the mutation ends no gate|'
   # 916.1 — a step that names its failing tests reports a failure, not an environment fault (issue #916). The gate
   # read a suite's numbers out of the summary shape this tree's own shell suites print, so a JVM test task — which
   # prints `<class> > <case> FAILED` per failing case and no summary at all — was tallied as one error whatever it

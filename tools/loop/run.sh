@@ -454,6 +454,11 @@ leftover_patch=""
 # re-deriving one. Empty on every cut that had no work to gate, which is what the record's own null says.
 cut_gate_result=""
 cut_gate_log=""
+# The process group of the gate `gate_the_kept_work` starts on the work a cut keeps (issue #1266). It is a job of the
+# run's own shell in a group of its own and not a member of any child's group, so it is held here beside
+# `$active_child`: a run that takes a signal while that gate runs ends the gate before it writes the item, instead of
+# exiting and leaving a gate writing a log nobody would read.
+cut_gate_pid=""
 # Whether the run's own deadline has ended a child (issue #674). It is the run's budget that ran out rather than a
 # finding about the item, so the run takes no further pass over the queue: a second pre-screen after it excluded the
 # item whose branch the cut run had just made, and the report named a decision the clock — not the item — had asked.
@@ -484,6 +489,13 @@ on_exit() {
   # wait returns — which a signal never takes.
   loop_end_pid "$active_hb"
   active_hb=""
+  # …and the gate a cut ran on the work it keeps (issue #1266), which is a job of this shell in a group of its own
+  # and so is reached by neither signal above. A run ended here ends it, and the item's record below names the bound
+  # that gate's own end stands to.
+  if [ -n "$cut_gate_pid" ]; then
+    loop_end_group "$cut_gate_pid"
+    cut_gate_pid=""
+  fi
   if [ "$interrupted" -eq 1 ]; then
     # The run's own end, written before the lock comes off (issue #755): the item's block below says what became of the
     # item, and `run.stop` is what a report read after this process is gone prints instead of "it recorded no reason".
@@ -494,7 +506,14 @@ on_exit() {
       # A killed run must leave no item looking in progress: the label comes off and the item is recorded
       # blocked, so the next run's pre-screen can take it up again (D7).
       loop_labels unpick "$in_progress" >&2 || true
-      loop_state done "$in_progress" --result blocked --note "interrupted by a signal" >&2 || true
+      # The item was inside the gate its cut started on the kept work, so its record names that gate's log and the
+      # bound the run's own end stands to it (issue #1266) — the result `gate_the_kept_work` would have recorded had
+      # the run lived to read it, in place of the null an item with no gate result carries.
+      ended_args=(--result blocked --note "interrupted by a signal")
+      if [ -n "$cut_gate_log" ]; then
+        ended_args+=(--cut-gate "$cut_gate_log" --cut-gate-result bound)
+      fi
+      loop_state done "$in_progress" "${ended_args[@]}" >&2 || true
     fi
   fi
   loop_state unlock --owner "$$" >&2 || true

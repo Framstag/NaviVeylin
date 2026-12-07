@@ -5863,6 +5863,12 @@ over a kept patch that carries no file, and SHALL NOT start where the change roo
 names; an item with none of those carries `cutGate: null` and no result is claimed for it. The gate's own clock SHALL be
 `LOOP_GATE_STEP_MAX_SECONDS` or the time the run has left before its deadline, whichever is shorter.
 
+That gate SHALL be a job of the run's own shell, in a process group of its own, held in a variable beside the group of
+the child the run is running, so the run's own end can reach it. A run that takes a signal while that gate runs SHALL
+end the gate before the item's record is written, and SHALL record `cutGate.result: bound` beside the log the gate was
+writing — the result the run's own end stands to a gate that did not answer — so no gate is left writing a log the next
+run replaces and no item that was inside its gate carries `cutGate: null`.
+
 #### Scenario: The gate runs on the tree the cut left, and its result is recorded beside the cut
 
 - **WHEN** a run's own bound ends an item's child, the kept patch carries the files the child wrote, the run's deadline
@@ -5880,6 +5886,16 @@ names; an item with none of those carries `cutGate: null` and no result is claim
 - **THEN** no gate is run on that tree, the item's record carries `cutGate: null` rather than a result, and the item is
   still recorded `cut` with the note that says why it was not continued
 - **Case**: `run#aCutWhosePatchDoesNotApplyIsLeftCut`
+
+#### Scenario: A run ended while its cut gate runs ends the gate and records the bound
+
+- **WHEN** the run has started the gate on the work its cut keeps, that gate is still running, and the run takes a
+  signal — the harness's `TERM`, a grace, and then the signal no trap catches
+- **THEN** no process of that gate stands once the run has exited, the run prints no gate line of its own, its record
+  names the signal it took, and the item it was inside carries `cutGate.result: bound` beside a `cutGate.log` inside the
+  item's own directory rather than no gate result at all
+- **Case**: `run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound`
+--- /dev/null
 
 ### Requirement: The declared set agrees with the bodies and the dispatch arms of the cases file
 

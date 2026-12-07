@@ -666,6 +666,7 @@ loop_run_shell_case() {
     'run#aWorkerAtTheCheckpointWithNoWorkRunsOn') fn=case_run_aWorkerAtTheCheckpointWithNoWorkRunsOn ;;
     'run#aCutWhosePatchDoesNotApplyIsLeftCut') fn=case_run_aCutWhosePatchDoesNotApplyIsLeftCut ;;
     'run#aCutRunsItsGateOnTheKeptWork') fn=case_run_aCutRunsItsGateOnTheKeptWork ;;
+    'run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound') fn=case_run_aRunEndedDuringItsCutGateEndsItAndRecordsTheBound ;;
     'run#theRecordedZeroKeepsTheContextBoundOff') fn=case_run_theRecordedZeroKeepsTheContextBoundOff ;;
     'state#aQuotaWindowIsAHoldNotAStop') fn=case_state_aQuotaWindowIsAHoldNotAStop ;;
     'run#theQuotaSwitchIsExplicit') fn=case_run_theQuotaSwitchIsExplicit ;;

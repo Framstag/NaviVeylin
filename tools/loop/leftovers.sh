@@ -376,8 +376,18 @@ gate_the_kept_work() { # <item> <item directory> → sets $cut_gate_result (+ th
   fi
   [ "$bound" -gt 0 ] || return 0
   cut_gate_log="$dir/cut-gate.log"
-  ( cd "$LOOP_WORKTREE" && timeout "$bound" bash -c "$LOOP_GATE_CMD" ) > "$cut_gate_log" 2>&1
-  case "$?" in
+  # The gate is a job of the run's own, in a process group of its own (`set -m`) and held in `$cut_gate_pid` beside
+  # `$active_child` (issue #1266): a run that takes a signal while this gate runs has to end it before it writes the
+  # item, and a foreground command is one the shell's trap cannot run beside — measured 2026-12-06, a run ended with
+  # its cut gate still writing `cut-gate.log` and its item recorded with no gate result at all.
+  set -m
+  ( cd "$LOOP_WORKTREE" && timeout "$bound" bash -c "$LOOP_GATE_CMD" ) > "$cut_gate_log" 2>&1 &
+  cut_gate_pid=$!
+  set +m
+  wait "$cut_gate_pid"
+  cut_gate_status=$?
+  cut_gate_pid=""
+  case "$cut_gate_status" in
     0) cut_gate_result="passed" ;;
     124) cut_gate_result="bound" ;;
     *) cut_gate_result="failed" ;;

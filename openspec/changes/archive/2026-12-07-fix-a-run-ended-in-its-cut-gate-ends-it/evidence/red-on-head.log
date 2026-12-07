@@ -1,0 +1,71 @@
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound|   the gate the run started was still running after the run that started it had gone — a gate outliving its run is the load this item is filed about (issue #1266): agent-issue-loop: items=1 minutes=90 review=off pre-gate-review=off may-close=yes push=no max-decisions=10 max-review-rounds=2 review-read-only=on strict-outside-write=no child-max-seconds=3900 child-turns-max=worker:3,worker-gate:100,worker-tail:65,worker-rework:150,reviewer:81,reviewer-pre-gate:110 child-checks-max=40 item-context-warn=90000 item-context-max=200000 item-context-bounds=worker:200000,worker-gate:200000,worker-tail:200000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:250000 min-free-mib=1024 free-mib=6550 dry-run=0 reset-worktree=0 agent-roles=worker-gate,worker-tail,worker-rework,reviewer,reviewer-pre-gate quota=loop-quota.sh record=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/run-events.jsonl record-max=4194304
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| run: the pre-screen runs next and is not instant; live view: bash tools/loop/state.sh show · state directory /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| lock held: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/lock (owner 2451986)
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| state: budget 1 items / 90 min · review off · may-close yes · max-decisions 10 · max-review-rounds 2 · base 496310ef654c
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| state: bounds result 2000 · context warn 90000 · context max 200000 · worker prompt 30000
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| state: deadline 2026-12-07T18:54:13Z
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| base-red: measured by the gate that first needs a step — no pre-flight runs at the start
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| loop: pre-screen · 7s · started — its own output follows as it is written, its text is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/prescreen.log
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| loop: pre-screen · 9s · finished (exit 0) — the run decides on it next
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261207-172417')
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| HEAD ist jetzt bei 496310e init
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| worktree /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/worktrees/loop on branch loop-20261207-172417 from 496310ef654c (1 local.prop* copied)
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| worktree: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/worktrees/loop on loop-20261207-172417 from 496310ef654c
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| loop: worktree · 10s · ready — loop on loop-20261207-172417 from 496310ef654c
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| stub gh: recorded `gh issue edit`
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| pick #21
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| loop: item · 14s · picked #21 — its report is written to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/items/21/worker-report.md
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| loop: worker-prompt started (log /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/items/21/worker-report.md)
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| LOOP-CONTEXT: the child's context reached 210000 tokens (LOOP_ITEM_CONTEXT_WARN records 90000) — every further turn re-reads it, and below the stop the item's first worker is ended here and continued from the work it left (LOOP_ITEM_CONTEXT_MAX bounds the continuation)
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| loop: worker-prompt finished in 2s (exit 124, log 385 B)
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| loop: item · 18s · continuing #21 from the work its ended worker left — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/items/21/leftover-from-killed-run.patch (1 file(s), 1 hunk(s)) — continuation 1 of 3, and its report is written to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/items/21/worker-continuation-report.md
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| loop: worker-prompt-continuation started (log /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/items/21/worker-continuation-report.md)
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| loop: worker-prompt-continuation finished in 2s (exit 124, log 401 B)
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| loop: commit · 22s · end-item skipped — the run ended this child, so its tree is not committed; HEAD is 496310ef654c (base 496310ef654c)
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| loop: gate · 22s · read — 0 XML in the gate's tally directory app/build/test-results/loop-gate
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| stub gh: recorded `gh issue edit`
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| unpick #21
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| stub gh: recorded `gh issue edit`
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| commented on #21 (left open)
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| too-wide #21 + agent/needs-shaping
+run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/loop-cases.sh: Zeile 354: 2451986 Getötet                   ( cd "$p" && bash "$LOOP_ENGINE/run.sh" "$@" )
+--- run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound[0] (exit 1)
+  the gate the run started was still running after the run that started it had gone — a gate outliving its run is the load this item is filed about (issue #1266): agent-issue-loop: items=1 minutes=90 review=off pre-gate-review=off may-close=yes push=no max-decisions=10 max-review-rounds=2 review-read-only=on strict-outside-write=no child-max-seconds=3900 child-turns-max=worker:3,worker-gate:100,worker-tail:65,worker-rework:150,reviewer:81,reviewer-pre-gate:110 child-checks-max=40 item-context-warn=90000 item-context-max=200000 item-context-bounds=worker:200000,worker-gate:200000,worker-tail:200000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:250000 min-free-mib=1024 free-mib=6550 dry-run=0 reset-worktree=0 agent-roles=worker-gate,worker-tail,worker-rework,reviewer,reviewer-pre-gate quota=loop-quota.sh record=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/run-events.jsonl record-max=4194304
+run: the pre-screen runs next and is not instant; live view: bash tools/loop/state.sh show · state directory /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop
+lock held: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/lock (owner 2451986)
+state: budget 1 items / 90 min · review off · may-close yes · max-decisions 10 · max-review-rounds 2 · base 496310ef654c
+state: bounds result 2000 · context warn 90000 · context max 200000 · worker prompt 30000
+state: deadline 2026-12-07T18:54:13Z
+base-red: measured by the gate that first needs a step — no pre-flight runs at the start
+loop: pre-screen · 7s · started — its own output follows as it is written, its text is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/prescreen.log
+pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+  #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+loop: pre-screen · 9s · finished (exit 0) — the run decides on it next
+Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261207-172417')
+HEAD ist jetzt bei 496310e init
+worktree /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/worktrees/loop on branch loop-20261207-172417 from 496310ef654c (1 local.prop* copied)
+worktree: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/worktrees/loop on loop-20261207-172417 from 496310ef654c
+loop: worktree · 10s · ready — loop on loop-20261207-172417 from 496310ef654c
+state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+stub gh: recorded `gh issue edit`
+pick #21
+loop: item · 14s · picked #21 — its report is written to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/items/21/worker-report.md
+loop: worker-prompt started (log /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/items/21/worker-report.md)
+LOOP-CONTEXT: the child's context reached 210000 tokens (LOOP_ITEM_CONTEXT_WARN records 90000) — every further turn re-reads it, and below the stop the item's first worker is ended here and continued from the work it left (LOOP_ITEM_CONTEXT_MAX bounds the continuation)
+loop: worker-prompt finished in 2s (exit 124, log 385 B)
+loop: item · 18s · continuing #21 from the work its ended worker left — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/items/21/leftover-from-killed-run.patch (1 file(s), 1 hunk(s)) — continuation 1 of 3, and its report is written to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/items/21/worker-continuation-report.md
+loop: worker-prompt-continuation started (log /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4siIEa/cases/0/tree/case.pMWKwL/repo/.pi/issue-loop/items/21/worker-continuation-report.md)
+loop: worker-prompt-continuation finished in 2s (exit 124, log 401 B)
+loop: commit · 22s · end-item skipped — the run ended this child, so its tree is not committed; HEAD is 496310ef654c (base 496310ef654c)
+loop: gate · 22s · read — 0 XML in the gate's tally directory app/build/test-results/loop-gate
+stub gh: recorded `gh issue edit`
+unpick #21
+stub gh: recorded `gh issue edit`
+commented on #21 (left open)
+too-wide #21 + agent/needs-shaping
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/loop-cases.sh: Zeile 354: 2451986 Getötet                   ( cd "$p" && bash "$LOOP_ENGINE/run.sh" "$@" )
+FAIL run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound
+loop-selftest: 1 of 1 cases failed

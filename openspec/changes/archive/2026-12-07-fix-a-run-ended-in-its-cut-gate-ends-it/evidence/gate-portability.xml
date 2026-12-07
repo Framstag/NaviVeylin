@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/check-portability.sh" tests="0" failures="0" errors="1" time="3" run="3083658">
+  <system-out>check-portability: the documented exception — the label that authorises work is declared read-only, once:   tools/loop/lib.sh:75:LOOP_AUTHORISATION_LABEL="agent/eligible" check-portability: 8 leak(s) — a project value belongs in a config, never in an engine</system-out>
+</testsuite>

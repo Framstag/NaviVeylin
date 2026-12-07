@@ -4,6 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.geometry.VehicleAnchorPosition
+import com.naviveylin.core.geometry.anchorCenter
+import com.naviveylin.core.geometry.ProjectionUtils
+import com.naviveylin.core.geometry.FollowPrediction
 
 /**
  * Verifies the vehicle anchor preset model and the rotation-aware anchor

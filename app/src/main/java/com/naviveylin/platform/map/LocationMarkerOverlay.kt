@@ -22,9 +22,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.naviveylin.core.GpsMarkerPalette
-import com.naviveylin.core.ProjectionUtils
-import com.naviveylin.core.VehicleMarkerGeometry
+import com.naviveylin.core.geometry.GpsMarkerPalette
+import com.naviveylin.core.geometry.ProjectionUtils
+import com.naviveylin.core.geometry.VehicleMarkerGeometry
 import android.graphics.Paint as AndroidPaint
 import kotlin.math.atan2
 

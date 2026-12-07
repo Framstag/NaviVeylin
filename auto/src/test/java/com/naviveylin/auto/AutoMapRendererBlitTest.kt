@@ -2,10 +2,10 @@ package com.naviveylin.auto
 
 import android.graphics.Canvas
 import android.view.Surface
-import com.naviveylin.core.OverrunWindow
-import com.naviveylin.core.ProjectionUtils
-import com.naviveylin.core.VehicleAnchorPosition
-import com.naviveylin.core.anchorCenter
+import com.naviveylin.core.geometry.OverrunWindow
+import com.naviveylin.core.geometry.ProjectionUtils
+import com.naviveylin.core.geometry.VehicleAnchorPosition
+import com.naviveylin.core.geometry.anchorCenter
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.slot

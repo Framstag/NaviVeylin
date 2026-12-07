@@ -16,7 +16,7 @@ import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.port.AutoFixDerivation
 import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.platform.CarSurfaceOwner
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.port.DrivingModeProvider

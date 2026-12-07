@@ -3,7 +3,7 @@ package com.naviveylin.auto
 import androidx.annotation.StringRes
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.BundledMapStyles
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 
 /**
  * The settings topics the car's Preferences root lists (spec: `auto/preferences` — "The car's

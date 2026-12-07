@@ -2,7 +2,7 @@ package com.naviveylin.auto
 
 import androidx.car.app.navigation.model.PanModeListener
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import kotlin.math.abs
 
 /**

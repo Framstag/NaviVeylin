@@ -18,6 +18,7 @@ decls_of() {
   awk '
     {
       line = $0
+      if (line ~ /^[[:space:]]/) next   # a member is never imported
       if (line ~ /^[[:space:]]*(private|protected)[[:space:]]/) next
       if (match(line, /^[A-Za-z ]*(class|interface|object|typealias)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*/)) {
         s = substr(line, RSTART, RLENGTH); sub(/^.*[[:space:]]/, "", s); print s; next
@@ -57,16 +58,41 @@ rewrite_fqn() {
   done
 }
 
-# Add `import <pkg>.<name>` to one file, after its last import (or its package line).
+# Add `import <pkg>.<name>` to one file, after its last import (or its package line). Exit 0 when the import was
+# inserted, 1 when the file already carries it, so the loop can tell a round that changed something from one that
+# did not.
 add_import() {
   local file="$1" name="$2" pkg="$3" last
-  grep -qE "^import ([A-Za-z0-9_.]*\.)?$name$" "$file" && return 0
+  grep -qE "^import ([A-Za-z0-9_.]*\.)?$name$" "$file" && return 1
   last=$(grep -n '^import ' "$file" | tail -1 | cut -d: -f1)
   [ -n "$last" ] || last=$(grep -n '^package ' "$file" | head -1 | cut -d: -f1)
-  sed -i "${last}a import $pkg.$name" "$file"
+  printf 'import %s.%s\n' "$pkg" "$name" > /tmp/one.$$
+  sed -i "${last}r /tmp/one.$$" "$file"
+  rm -f /tmp/one.$$
+  return 0
+}
+
+# Delete every import line the compiler rejects. A `val` or a `fun` a class owns is a member, never an import,
+# and a cascade can name one; this pass removes what the map should never have offered. Lines go in descending
+# order inside one file, because deleting one shifts the next.
+prune_round() {
+  local out err file removed=0 lines
+  out=$(./gradlew "$COMPILE_TASK" --offline 2>&1)
+  err=$(printf '%s\n' "$out" | grep -E '^e: file://.*Unresolved reference')
+  [ -n "$err" ] || { echo 0; return 0; }
+  for file in $(printf '%s\n' "$err" | sed -E 's|^e: file://([^:]*):.*|\1|' | sort -u); do
+    lines=$(printf '%s\n' "$err" | grep -F "file://$file:" | sed -E 's|^e: file://[^:]*:([0-9]+):.*|\1|' | sort -rn -u)
+    for lineno in $lines; do
+      sed -n "${lineno}p" "$file" | grep -q '^import ' || continue
+      sed -i "${lineno}d" "$file" && removed=$((removed + 1))
+    done
+  done
+  echo "$removed"
 }
 
 # Compile, and resolve every unresolved reference the compiler names. Returns the number of imports added.
+# A name the map does not hold is a cascade of an earlier error (`id` and `fx` under an unresolved type), not a
+# symbol that needs an import, so it is passed over.
 compile_round() {
   local out err file name pkg candidates added=0
   out=$(./gradlew "$COMPILE_TASK" --offline 2>&1)
@@ -77,6 +103,7 @@ compile_round() {
     name=$(printf '%s' "$line" | sed -E "s/.*Unresolved reference:? *'?([A-Za-z_][A-Za-z0-9_]*)'?.*/\1/")
     [ -n "$file" ] && [ -n "$name" ] || continue
     candidates=$(awk -F'\t' -v n="$name" '$1 == n { print $2 }' "$MAP" | sort -u | grep -v "^$(pkg_of "$file")$")
+    [ -n "$candidates" ] || continue
     if [ "$(printf '%s\n' "$candidates" | grep -c .)" != 1 ]; then
       echo "AMBIGUOUS $name in $file: $(printf '%s ' $candidates)" >&2
       continue
@@ -90,6 +117,22 @@ case "${1:---help}" in
   --help|"")
     sed -n '2,12p' "$0"; exit 0
     ;;
+  --repair)
+    # The loop alone, for a tree whose files have already moved.
+    MAP=$(mktemp)
+    symbol_map > "$MAP"
+    # Alternate: the compiler names what is missing, then what it refuses. A round that changes nothing ends it.
+    for round in 1 2 3 4 5; do
+      changed=0
+      for COMPILE_TASK in :core:compileDebugKotlin :core:compileDebugUnitTestKotlin; do
+        n=$(compile_round); m=$(prune_round)
+        echo "round $round $COMPILE_TASK: $n import(s) added, $m removed"
+        changed=$((changed + n + m))
+      done
+      [ "$changed" = 0 ] && break
+    done
+    rm -f "$MAP"
+    ;;
   *)
     row="$1"; shift
     mkdir -p "$CORE/$row"
@@ -101,9 +144,13 @@ case "${1:---help}" in
     symbol_map > "$MAP"
     rewrite_fqn
     for round in 1 2 3 4 5; do
-      added=$(compile_round)
-      echo "round $round: $added import(s) added"
-      [ "$added" = 0 ] && break
+      changed=0
+      for COMPILE_TASK in :core:compileDebugKotlin :core:compileDebugUnitTestKotlin; do
+        n=$(compile_round); m=$(prune_round)
+        echo "round $round $COMPILE_TASK: $n import(s) added, $m removed"
+        changed=$((changed + n + m))
+      done
+      [ "$changed" = 0 ] && break
     done
     rm -f "$MAP" /tmp/fqn.sed
     echo "moved $# file(s) into com.naviveylin.core.$row"

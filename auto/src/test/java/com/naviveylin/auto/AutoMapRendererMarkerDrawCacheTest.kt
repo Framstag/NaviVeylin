@@ -3,8 +3,8 @@ package com.naviveylin.auto
 import android.graphics.Canvas
 import android.view.Surface
 import com.framstag.libosmscout.client.FakeAutoRenderClient
-import com.naviveylin.core.GpsMarkerPalette
-import com.naviveylin.core.VehicleMarkerGeometry
+import com.naviveylin.core.geometry.GpsMarkerPalette
+import com.naviveylin.core.geometry.VehicleMarkerGeometry
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals

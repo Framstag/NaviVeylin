@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.geometry
 
 import kotlin.math.*
 

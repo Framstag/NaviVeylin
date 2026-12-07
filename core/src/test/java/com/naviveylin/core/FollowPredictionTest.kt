@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.geometry.FollowPrediction
 
 /**
  * Verifies [FollowPrediction]: linear extrapolation along speed + heading,

@@ -1,6 +1,6 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

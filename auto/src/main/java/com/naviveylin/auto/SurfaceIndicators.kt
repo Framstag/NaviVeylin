@@ -6,7 +6,7 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import kotlin.math.roundToInt
 
 /**

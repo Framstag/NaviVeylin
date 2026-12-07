@@ -22,10 +22,10 @@ import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.port.NavigationViewModel
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.core.platform.CarSurfaceOwner
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import dagger.hilt.android.EntryPointAccessors
 import java.io.File
 import kotlin.math.abs

@@ -1,6 +1,6 @@
 package com.naviveylin.platform.map
 import com.naviveylin.core.BasemapReloadNotifier
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 
 import android.content.Context
 import android.location.Location

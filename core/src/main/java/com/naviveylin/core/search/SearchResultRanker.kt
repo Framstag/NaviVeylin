@@ -1,7 +1,7 @@
 package com.naviveylin.core.search
 
 import com.framstag.libosmscout.client.LocationEntry
-import com.naviveylin.core.haversineDistanceMeters
+import com.naviveylin.core.geometry.haversineDistanceMeters
 
 /** Reference point a search distance is measured from. */
 data class SearchReference(val lat: Double, val lon: Double)

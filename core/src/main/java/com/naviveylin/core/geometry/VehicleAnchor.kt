@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.geometry
 
 /**
  * Vehicle anchor position preset: the screen position (fraction of the map

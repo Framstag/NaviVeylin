@@ -56,7 +56,7 @@ import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.R
 import com.naviveylin.core.BasemapReloadNotifier
 import com.naviveylin.core.BundledMapStyles
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.data.AppSettings
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.DarkModeController

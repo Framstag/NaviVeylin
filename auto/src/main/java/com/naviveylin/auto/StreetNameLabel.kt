@@ -6,7 +6,7 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.text.TextPaint
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 
 /**
  * Pure Canvas drawing of the street-name label (spec: auto/free-driving —

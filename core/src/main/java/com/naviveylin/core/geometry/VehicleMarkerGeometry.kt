@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.geometry
 
 /**
  * Shared geometry and palette for the unified vehicle position marker.

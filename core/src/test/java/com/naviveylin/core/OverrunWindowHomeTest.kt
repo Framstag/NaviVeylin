@@ -24,7 +24,7 @@ import java.io.File
 class OverrunWindowHomeTest {
 
     private val repoRoot = File("..").canonicalFile
-    private val corePackage = "core/src/main/java/com/naviveylin/core"
+    private val corePackage = "core/src/main/java/com/naviveylin/core/geometry"
     private val predictionFile = File(repoRoot, "$corePackage/FollowPrediction.kt")
     private val windowFile = File(repoRoot, "$corePackage/OverrunWindow.kt")
 

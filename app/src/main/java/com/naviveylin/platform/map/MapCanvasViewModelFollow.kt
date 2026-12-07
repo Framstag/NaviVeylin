@@ -12,9 +12,9 @@ import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.core.FreeDrivingStatusProvider
 import com.naviveylin.core.SpeedZoomTable
 import com.naviveylin.core.remainingMeters
-import com.naviveylin.core.VehicleAnchorPosition
-import com.naviveylin.core.anchorCenter
-import com.naviveylin.core.resolveAnchorFraction
+import com.naviveylin.core.geometry.VehicleAnchorPosition
+import com.naviveylin.core.geometry.anchorCenter
+import com.naviveylin.core.geometry.resolveAnchorFraction
 import com.naviveylin.location.GpsFix
 import com.naviveylin.location.LocationConsumers
 import com.naviveylin.location.LocationService

@@ -6,8 +6,8 @@ import com.framstag.libosmscout.client.LocationEntry
 import com.framstag.libosmscout.client.ObjectDescription
 import com.framstag.libosmscout.client.PoiEntry
 import com.naviveylin.core.BundledMapStyles.DEFAULT_STYLE_NAME
-import com.naviveylin.core.VehicleAnchorPosition
-import com.naviveylin.core.ResolvedAnchor
+import com.naviveylin.core.geometry.VehicleAnchorPosition
+import com.naviveylin.core.geometry.ResolvedAnchor
 import com.naviveylin.core.search.MergedSearchResult
 import com.naviveylin.core.search.SearchReference
 import com.naviveylin.data.AmbientLightSensitivity

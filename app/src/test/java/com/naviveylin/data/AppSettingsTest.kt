@@ -1,6 +1,6 @@
 package com.naviveylin.data
 
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
 import org.junit.Test

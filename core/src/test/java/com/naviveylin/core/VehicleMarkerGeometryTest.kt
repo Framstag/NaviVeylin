@@ -3,6 +3,7 @@ package com.naviveylin.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.geometry.VehicleMarkerGeometry
 
 /**
  * Spec compliance for the unified vehicle marker geometry (changes

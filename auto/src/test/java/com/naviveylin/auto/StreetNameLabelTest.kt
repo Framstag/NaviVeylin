@@ -2,7 +2,7 @@ package com.naviveylin.auto
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

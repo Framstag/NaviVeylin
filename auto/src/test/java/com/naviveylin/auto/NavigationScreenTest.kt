@@ -5,7 +5,7 @@ import com.naviveylin.core.port.AutoFixDerivation
 import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.NavigationState
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

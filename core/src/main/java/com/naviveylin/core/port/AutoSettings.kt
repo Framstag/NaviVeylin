@@ -40,13 +40,13 @@ data class AutoSettings(
      * auto/navigation-view — Vehicle anchor during navigation), resolved for this
      * read: the car's own value when it has one, else the phone's value it inherits
      * until an anchor is chosen on the car. Persisted as the preset's stable id
-     * (see [com.naviveylin.core.VehicleAnchorPosition]), default `"center"`.
+     * (see [com.naviveylin.core.geometry.VehicleAnchorPosition]), default `"center"`.
      */
-    val routingAnchorId: String = com.naviveylin.core.VehicleAnchorPosition.DEFAULT.id,
+    val routingAnchorId: String = com.naviveylin.core.geometry.VehicleAnchorPosition.DEFAULT.id,
     /**
      * Vehicle anchor preset for free driving **on Android Auto** (spec:
      * auto/free-driving — Follow mode activated), resolved the same way as
      * [routingAnchorId].
      */
-    val freeDrivingAnchorId: String = com.naviveylin.core.VehicleAnchorPosition.DEFAULT.id
+    val freeDrivingAnchorId: String = com.naviveylin.core.geometry.VehicleAnchorPosition.DEFAULT.id
 )

@@ -3,6 +3,9 @@ package com.naviveylin.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.geometry.VehicleAnchorPosition
+import com.naviveylin.core.geometry.resolveAnchorFraction
+import com.naviveylin.core.geometry.clampAnchorOutOfPane
 
 /**
  * Anchor collision resolution (spec: smooth-follow — collision/visible-area

@@ -1,7 +1,7 @@
 package com.naviveylin.platform.map
 
-import com.naviveylin.core.ProjectionUtils
-import com.naviveylin.core.computeZoomPlaceholderRects
+import com.naviveylin.core.geometry.ProjectionUtils
+import com.naviveylin.core.geometry.computeZoomPlaceholderRects
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith

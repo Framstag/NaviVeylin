@@ -8,7 +8,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.port.AutoSettingsProvider
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

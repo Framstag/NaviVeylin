@@ -1,6 +1,6 @@
 package com.naviveylin.platform.map
 
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 
 /**
  * Whether [bbox] stays inside the visible map area at [mag], with the camera

@@ -5,6 +5,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.cos
+import com.naviveylin.core.geometry.FollowDisplayState
+import com.naviveylin.core.geometry.FollowPrediction
 
 /**
  * Verifies [FollowDisplayState]: the bounded-rate advance (spec: `smooth-follow` — Correction

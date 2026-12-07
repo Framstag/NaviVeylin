@@ -4,7 +4,7 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.Row
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.port.AutoSettingsProvider
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

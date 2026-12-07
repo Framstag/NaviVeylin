@@ -72,9 +72,9 @@ class LocationMarkerOverlayTest {
     @Test
     fun bearingSignConventionMatchesNative() {
         // Native: screenBearing = markerBearing + mapRotation. Kotlin helper must match.
-        val bearingDeg = com.naviveylin.core.ProjectionUtils.screenBearing(45.0, Math.toRadians(30.0))
+        val bearingDeg = com.naviveylin.core.geometry.ProjectionUtils.screenBearing(45.0, Math.toRadians(30.0))
         assertEquals(75.0, bearingDeg, 1e-9)
-        val northUp = com.naviveylin.core.ProjectionUtils.screenBearing(0.0, Math.toRadians(30.0))
+        val northUp = com.naviveylin.core.geometry.ProjectionUtils.screenBearing(0.0, Math.toRadians(30.0))
         assertEquals("no bearing → arrow points north on map", 30.0, northUp, 1e-9)
     }
 

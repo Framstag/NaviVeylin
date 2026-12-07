@@ -6,7 +6,7 @@ import com.naviveylin.core.BundledMapStyles
 import com.naviveylin.core.BundledMapStyles.DEFAULT_STYLE_NAME
 import com.naviveylin.core.MapStyleLoadReporter
 import com.naviveylin.core.platform.stringResolver
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.data.AmbientLightSensitivity
 import com.naviveylin.data.AppSettings
 import com.naviveylin.data.DarkModePreference

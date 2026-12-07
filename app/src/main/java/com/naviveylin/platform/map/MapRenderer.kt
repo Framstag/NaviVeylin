@@ -6,8 +6,8 @@ import android.graphics.RectF
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.framstag.libosmscout.client.OSMScoutClient
-import com.naviveylin.core.OverrunWindow
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.OverrunWindow
+import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.core.platform.MapRenderUtil
 import com.naviveylin.core.platform.RenderBitmapPool
 import com.naviveylin.data.RenderMode

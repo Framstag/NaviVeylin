@@ -8,7 +8,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.IntSize
 import android.content.Context
-import com.naviveylin.core.OverrunWindow
+import com.naviveylin.core.geometry.OverrunWindow
 import com.naviveylin.ui.route.RoutePanelUiState
 
 import android.util.Log
@@ -39,7 +39,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.naviveylin.R
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import kotlin.math.abs
 
 

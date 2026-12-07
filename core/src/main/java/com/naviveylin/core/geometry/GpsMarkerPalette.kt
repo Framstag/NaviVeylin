@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.geometry
 
 /**
  * Palette for the two app-drawn overlays that are not the vehicle marker: the accuracy circle and

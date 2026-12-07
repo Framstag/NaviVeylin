@@ -1,6 +1,6 @@
 package com.naviveylin.feature.route
 
-import com.naviveylin.core.haversineDistanceMeters
+import com.naviveylin.core.geometry.haversineDistanceMeters
 
 /**
  * Polyline vertex range belonging to one route row (spec: `route-analysis` — Analysed step is

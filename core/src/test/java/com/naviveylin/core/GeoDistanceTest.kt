@@ -3,6 +3,7 @@ package com.naviveylin.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.geometry.haversineDistanceMeters
 
 /**
  * Unit tests for the shared haversine implementation (task 2.1: one source of

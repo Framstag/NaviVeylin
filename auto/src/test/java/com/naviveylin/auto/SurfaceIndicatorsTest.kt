@@ -3,7 +3,7 @@ package com.naviveylin.auto
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

@@ -3,6 +3,8 @@ package com.naviveylin.core
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Random
+import com.naviveylin.core.geometry.FollowDisplayState
+import com.naviveylin.core.geometry.FollowPrediction
 
 /**
  * Rate-band contract of the follow display: the phone's displayed map position must advance at

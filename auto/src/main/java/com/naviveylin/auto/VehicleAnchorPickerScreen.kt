@@ -11,7 +11,7 @@ import androidx.car.app.model.Row
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.port.AutoSettingsProvider
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
 

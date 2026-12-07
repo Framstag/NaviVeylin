@@ -1,6 +1,6 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 
 /**
  * Fraction of the surface width covered by the host's pane panel

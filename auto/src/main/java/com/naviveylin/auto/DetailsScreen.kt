@@ -23,7 +23,7 @@ import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.platform.CarSurfaceOwner
 import com.naviveylin.core.port.NavigationViewModel
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.core.SurfaceOrigin
 import com.naviveylin.core.details.DetailsInput
 import com.naviveylin.core.details.DetailsResolver

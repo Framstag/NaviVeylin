@@ -4,6 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.geometry.OverrunWindow
+import com.naviveylin.core.geometry.FollowPrediction
+import com.naviveylin.core.geometry.anchorCenter
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 
 /**
  * Verifies [OverrunWindow]: the overrun-window shift the follow display, the pan window and the renderer's

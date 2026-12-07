@@ -11,9 +11,9 @@ import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.core.EngineTimeSource
 import com.naviveylin.core.FreeDrivingStatus
 import com.naviveylin.core.FreeDrivingStatusProvider
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.core.SpeedZoomTable
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.core.ZoomWalk
 import com.naviveylin.core.search.ClientSearchRequests
 import com.naviveylin.core.search.FavoriteSearchMerger

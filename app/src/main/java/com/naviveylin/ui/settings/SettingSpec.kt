@@ -38,7 +38,7 @@ data class SettingChoice(
     @param:StringRes val labelRes: Int? = null,
     /**
      * The option's text when the value carries it: the vehicle anchors' labels come from
-     * [com.naviveylin.core.VehicleAnchorPosition.label], the same source the car's picker reads, so
+     * [com.naviveylin.core.geometry.VehicleAnchorPosition.label], the same source the car's picker reads, so
      * the two pickers cannot drift (spec: `settings-surface` — "The phone edits the settings Android
      * Auto owns").
      */

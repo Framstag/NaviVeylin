@@ -24,7 +24,7 @@ import com.naviveylin.core.port.AutoFixDerivation
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.platform.CarSurfaceOwner
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.core.platform.stringResolver
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers

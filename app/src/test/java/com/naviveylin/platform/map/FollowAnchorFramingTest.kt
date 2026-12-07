@@ -1,11 +1,11 @@
 package com.naviveylin.platform.map
 
-import com.naviveylin.core.FollowPrediction
-import com.naviveylin.core.OverrunWindow
-import com.naviveylin.core.ProjectionUtils
-import com.naviveylin.core.VehicleAnchorPosition
-import com.naviveylin.core.anchorCenter
-import com.naviveylin.core.resolveAnchorFraction
+import com.naviveylin.core.geometry.FollowPrediction
+import com.naviveylin.core.geometry.OverrunWindow
+import com.naviveylin.core.geometry.ProjectionUtils
+import com.naviveylin.core.geometry.VehicleAnchorPosition
+import com.naviveylin.core.geometry.anchorCenter
+import com.naviveylin.core.geometry.resolveAnchorFraction
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -208,7 +208,7 @@ class FollowAnchorFramingTest {
         // the screen projects against anchorCenter(display, resolved)) lands on the
         // map content — still inside the overrun margin, so no strip is uncovered.
         val anchor = VehicleAnchorPosition.BOTTOM_CENTER
-        val resolved = com.naviveylin.core.resolveAnchorFraction(
+        val resolved = com.naviveylin.core.geometry.resolveAnchorFraction(
             anchor, 0, (screenH * 0.19).toInt(), (screenW * 0.07).toInt(), (screenH * 0.18).toInt(),
             screenW, screenH
         )
@@ -277,7 +277,7 @@ class FollowAnchorFramingTest {
         // one: the marker rides ahead of the road by the anchor delta, and the blit is
         // permanently outside the overrun margin (500 ms render churn).
         val anchor = VehicleAnchorPosition.BOTTOM_CENTER
-        val resolved = com.naviveylin.core.resolveAnchorFraction(
+        val resolved = com.naviveylin.core.geometry.resolveAnchorFraction(
             anchor, 0, (screenH * 0.19).toInt(), (screenW * 0.07).toInt(), (screenH * 0.18).toInt(),
             screenW, screenH
         )

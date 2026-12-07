@@ -70,4 +70,48 @@
 # the platform kind may hold, and the ViewModel's edges to core.search and to the navigation package are a
 # platform reaching features, which it may. The row is not platform/route because platform.map reads the panel,
 # the ViewModel and the sheet, and two mirror-named platform packages cannot reach one another.
-# 16 entries remain where 26 stood.
+# 16 entries remain where 26 stood — and all 16 went with the concept split's follow-ups: the file has carried no
+# live entry since 2026-12-06 (measured: `grep -vc '^#' architecture/baseline.tsv` → 0).
+#
+# Measured 2026-12-07 by change `package-structure-completion` (tasks 2.2 and 2.3), the first entries since then:
+# 27 of them, and the first row-subject entries this file carries. The extent rule grants three rows over its
+# ceiling of 15 production files — app.platform.map (38), app.data (30) and core.mapsource (20), the three the
+# epic #1245 names as the next generation's work, each with the reserved change name that will split it. The
+# interface rule grants 24 files, because a `concept` or `feature` row may not declare a Kotlin `interface`:
+# the eight of the `:core` concept row (AutoClientProvider, AutoFavoritesProvider, AutoLocationProvider,
+# AutoSearchHistoryProvider, AutoSettingsProvider, CarSessionPresence, DrivingModeProvider, NavigationViewModel)
+# and the 16 of the feature rows that declare one today — core.mapsource (10), core.search (2), feature.about,
+# feature.mapmanager, feature.navigation and feature.share (one each).
+# The eight concept entries are this change's own: task 4.1 moves those interfaces into the declared core.port
+# row, and the entry then goes stale and must be removed in the same commit — that is the ratchet the extent
+# rule's grants are held to, applied to a file subject. The 16 feature entries are the next generation's work:
+# the change that gives a feature row its port row removes them, and until it lands they are what the rule
+# reports. A `fun interface` is not a port and is not reported at all (three concept files declare one:
+# StringResolver, DiagnosticsPlatform, EngineTimeSource).
+row app	com.naviveylin.platform.map	row-extent	platform-map-split
+row app	com.naviveylin.data	row-extent	data-package-split
+row core	com.naviveylin.core.mapsource	row-extent	mapsource-package-split
+core/src/main/java/com/naviveylin/core/AutoClientProvider.kt	interface is a port	package-structure-completion
+core/src/main/java/com/naviveylin/core/AutoFavoritesProvider.kt	interface is a port	package-structure-completion
+core/src/main/java/com/naviveylin/core/AutoLocationProvider.kt	interface is a port	package-structure-completion
+core/src/main/java/com/naviveylin/core/AutoSearchHistoryProvider.kt	interface is a port	package-structure-completion
+core/src/main/java/com/naviveylin/core/AutoSettingsProvider.kt	interface is a port	package-structure-completion
+core/src/main/java/com/naviveylin/core/CarSessionPresence.kt	interface is a port	package-structure-completion
+core/src/main/java/com/naviveylin/core/DrivingModeProvider.kt	interface is a port	package-structure-completion
+core/src/main/java/com/naviveylin/core/NavigationViewModel.kt	interface is a port	package-structure-completion
+core/src/main/java/com/naviveylin/core/mapsource/BasemapManifest.kt	interface is a port	mapsource-package-split
+core/src/main/java/com/naviveylin/core/mapsource/DatabaseMetadata.kt	interface is a port	mapsource-package-split
+core/src/main/java/com/naviveylin/core/mapsource/DownloadPlan.kt	interface is a port	mapsource-package-split
+core/src/main/java/com/naviveylin/core/mapsource/MapSourceMarker.kt	interface is a port	mapsource-package-split
+core/src/main/java/com/naviveylin/core/mapsource/MapUpdateCheck.kt	interface is a port	mapsource-package-split
+core/src/main/java/com/naviveylin/core/mapsource/RegionIndex.kt	interface is a port	mapsource-package-split
+core/src/main/java/com/naviveylin/core/mapsource/RepositoryFailure.kt	interface is a port	mapsource-package-split
+core/src/main/java/com/naviveylin/core/mapsource/RepositoryFetcher.kt	interface is a port	mapsource-package-split
+core/src/main/java/com/naviveylin/core/mapsource/RepositorySource.kt	interface is a port	mapsource-package-split
+core/src/main/java/com/naviveylin/core/mapsource/StaleInstallCheck.kt	interface is a port	mapsource-package-split
+core/src/main/java/com/naviveylin/core/search/SearchGate.kt	interface is a port	feature-port-migration
+core/src/main/java/com/naviveylin/core/search/SearchRequestClient.kt	interface is a port	feature-port-migration
+app/src/main/java/com/naviveylin/feature/about/LicenseInventory.kt	interface is a port	feature-port-migration
+app/src/main/java/com/naviveylin/feature/mapmanager/MapManagerState.kt	interface is a port	feature-port-migration
+app/src/main/java/com/naviveylin/feature/navigation/VoiceOutput.kt	interface is a port	feature-port-migration
+app/src/main/java/com/naviveylin/feature/share/SharedLocationOutcome.kt	interface is a port	feature-port-migration

@@ -32,7 +32,7 @@ class StructureReportTest {
         assertEquals(
             "the day-one baseline's 14 entries and the mirror rule's 2 rows must be counted as outstanding " +
                 "exemptions: ${report.summary()}",
-            0,
+            27,
             report.exemptions,
         )
         assertEquals(
@@ -41,8 +41,8 @@ class StructureReportTest {
             report.rules,
         )
         assertTrue(
-            "the green run must state its four figures: ${report.summary()}",
-            report.summary().contains("rows=43 files=897 exemptions=0 rules=10"),
+            "the green run must state its five figures: ${report.summary()}",
+            report.summary().contains("rows=43 files=897 exemptions=27 rules=12 extent=85"),
         )
     }
 

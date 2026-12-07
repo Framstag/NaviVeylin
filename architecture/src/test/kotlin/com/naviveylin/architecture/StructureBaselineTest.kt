@@ -129,6 +129,58 @@ class StructureBaselineTest {
         assertTrue("the check must pass once the row entry is removed: ${green.summary()}", green.passed)
     }
 
+    /**
+     * A row-subject entry exempts the extent rule too, and it goes stale the moment the row's split lands — the
+     * grant cannot outlive the split it funded (change `package-structure-completion`, task 2.2; spec
+     * `package-structure` — "A row's extent is bounded, and the grant to exceed it cannot outlive a split").
+     */
+    @Test
+    fun aRowSubjectEntryGoesStaleWhenItsSplitLands() {
+        val declaration = StructureDeclaration.parse(
+            "# test declaration\napp\tcom.naviveylin.platform.big\tplatform\t-\tconcept\n",
+        )
+        val entry = "row app\tcom.naviveylin.platform.big\trow-extent\tpackage-structure-big-split"
+
+        val blob = StructureReport.of(declaration, filesOf("com.naviveylin.platform.big", 20), baselineOf(entry))
+        assertTrue("a row entry must exempt its row: ${blob.summary()}", blob.passed)
+        assertTrue(
+            "the granted row must be counted as an outstanding exemption: ${blob.summary()}",
+            blob.summary().contains("exemptions=1"),
+        )
+
+        val split = StructureReport.of(
+            declaration,
+            filesOf("com.naviveylin.platform.big", DeclarationRules.ROW_EXTENT_CEILING),
+            baselineOf(entry),
+        )
+        assertFalse("a grant whose split has landed must fail: ${split.summary()}", split.passed)
+        assertTrue(
+            "the violation must name the entry at its line: ${split.summary()}",
+            split.summary().contains("$BASELINE_PATH:2"),
+        )
+        assertTrue(
+            "the violation must name the row the entry exempts: ${split.summary()}",
+            split.summary().contains("com.naviveylin.platform.big"),
+        )
+        assertTrue(
+            "the violation must carry the row rule id, not the file one: ${split.summary()}",
+            split.summary().contains(StructureRule.STALE_ROW_EXEMPTION.id) &&
+                !split.summary().contains(StructureRule.STALE_EXEMPTION.id),
+        )
+
+        val green = StructureReport.of(
+            declaration,
+            filesOf("com.naviveylin.platform.big", DeclarationRules.ROW_EXTENT_CEILING),
+            baselineOf(),
+        )
+        assertTrue("the check must pass once the stale entry is removed: ${green.summary()}", green.passed)
+    }
+
+    private fun filesOf(packageName: String, files: Int): List<SourceFile> {
+        val directory = "app/src/main/java/" + packageName.replace('.', '/') + "/"
+        return (1..files).map { SourceFile("$directory/File$it.kt", packageName) }
+    }
+
     @Test
     fun baselinedFileIsCountedNotReported() {
         val report = reportOf(

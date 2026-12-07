@@ -119,6 +119,23 @@ them as the measurement each cites, not as a pass.
   `architecture/structure.tsv` and `guidelines/Structure.md` and stops there: prose is what drifted from the tree
   before the declaration existed, and a second machine-readable copy has no reader.
 
+- **Rule: a row holds at most 15 production files, and a grant to exceed it goes stale.** The ceiling is
+  `DeclarationRules.ROW_EXTENT_CEILING`, and a row over it fails naming the row, its measured count and the
+  ceiling. Exceeding it is granted the way every other exemption is — one row-subject entry in
+  `architecture/baseline.tsv` (`row <module>\t<package>`) — and that entry is refused as stale the moment the row
+  measures at or below the ceiling, so a grant cannot outlive the split it funded. Test sources do not count: a
+  capability's tests outnumber its sources by design, and a bound counting them would report the test suite's
+  shape as a structural defect (the same scope the `package-extent` sensor row measures).
+
+- **Rule: an interface is a port.** A Kotlin `interface` this project defines is declared in a `port` row, so a
+  `concept` or `feature` row that declares one fails naming the file — a seam another kind implements is not a
+  concept, and a feature that declares its own contract cannot be replaced at the seam. A `fun interface` is not a
+  port: it is a named function type, one method, implemented by a lambda, and a concept owns the shape of the
+  callback it calls. `platform` and `shell` rows are exempt where the interface is the framework's own callback
+  shape (a `CarAppService`, a `SensorEventListener`), and that exemption is the rule's rather than a baseline
+  entry, because the framework supplies the shape. A feature row whose interfaces have not moved yet is granted
+  one file-subject entry each.
+
 ## 4. The ratchet baseline, and how it shrinks
 
 The tree lands green with zero file moves: the declaration describes today's packages one-to-one, and the check
@@ -140,17 +157,22 @@ count is.
 
 - **Rule: a baseline entry carries its file, its rule and the owning change.** An entry is a `(file, rule)` pair
   with the change that moves the file, so a reader can find who owes the work and what removing the entry costs.
+  An entry whose subject is a declaration row rather than a file writes it `row <module>\t<package>` — the shape a
+  row-granularity finding carries — and is the same entry in every other respect.
 
 - **Rule: a baseline entry whose file no longer violates its rule fails.** This is the only property that makes a
-  baseline shrink: a list that only grows is a record of accepted debt, and nobody re-reads it.
+  baseline shrink: a list that only grows is a record of accepted debt, and nobody re-reads it. The refusal names
+  its rule (`stale-exemption` for a file subject, `stale-row-exemption` for a row), so a reader can tell the two
+  shapes apart without opening the file.
 
 - **Rule: the baseline is the only exemption.** A suppression annotation naming the check exempts nothing. One
   escape hatch is enumerable, names its owner and goes stale loudly; two mean a reader has to look in two places
   to know what the structure actually is.
 
 - **Rule: a green run prints what it verified.** The declaration's row count, the classified file count, the
-  outstanding exemptions and the rules evaluated — the same four numbers a change quotes when it claims the
-  structure covers something. A run that prints nothing has proved nothing.
+  outstanding exemptions, the rules evaluated and the extent the widest row measures — the same numbers a change
+  quotes when it claims the structure covers something, and the fifth one is what a reader needs to see how close
+  the tree sits to the ceiling without running the sensor rows. A run that prints nothing has proved nothing.
 
 ## 5. Migrating one feature
 
@@ -191,7 +213,12 @@ in `core`, because the phone's sheet and the car's screen both call it and `:aut
 - **Rule: the suite proves the ladder between kinds, never cohesion inside a package.** It reads imports, so it
   sees that a feature imports nothing of another feature and cannot see that a package's own files belong
   together. Bytecode analysis over `:core` and `:auto` is the only way to prove the second, and it is deliberately
-  not part of this suite.
+  not part of this suite. Cohesion and bulk are the sensor rows' subject instead: `package-extent` measures
+  production files per declared row, and `package-blob` and `package-flat` measure the largest connected component
+  of a row's same-package reference graph from above and below. A green gate is therefore not cohesion — read the
+  three rows, or re-take their figures with `bash tools/sensors/run.sh --row package-extent`, before calling a
+  package coherent. The rows are red on today's tree for the five packages the epic #838 names, and a change that
+  splits one quotes its row's figure before and after.
 
 - **Rule: a package boundary is a test, never a compiler error.** Kotlin has no package-private visibility and
   `internal` is module-scoped, so a package boundary enforces nothing by itself and the check is the structure. If

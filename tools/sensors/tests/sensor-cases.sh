@@ -115,6 +115,9 @@ SENSOR_CASES=(
   'workflow#theFindingsReadinessIsReportedApart'
   'run#aFilingCarriesTheRowsType'
   'run#aRecordIssueCarriesTheRowsType'
+  'packageExtent#aPackageOverItsBoundIsOneIssue'
+  'packageCohesion#theLargestComponentShareIsTheMeasurement'
+  'packageCohesion#aRowBelowTheFileFloorReportsNothing'
 )
 
 sensor_cases() {
@@ -150,6 +153,9 @@ sensor_run_case() {
     'run#aFilingSetsTheBaseline') case_run_aFilingSetsTheBaseline ;;
     'run#aFilingCarriesTheRowsType') case_run_aFilingCarriesTheRowsType ;;
     'run#aRecordIssueCarriesTheRowsType') case_run_aRecordIssueCarriesTheRowsType ;;
+    'packageExtent#aPackageOverItsBoundIsOneIssue') case_packageExtent_aPackageOverItsBoundIsOneIssue ;;
+    'packageCohesion#theLargestComponentShareIsTheMeasurement') case_packageCohesion_theLargestComponentShareIsTheMeasurement ;;
+    'packageCohesion#aRowBelowTheFileFloorReportsNothing') case_packageCohesion_aRowBelowTheFileFloorReportsNothing ;;
     'update#commentPostsExactlyOnce') case_update_commentPostsExactlyOnce ;;
     'update#commentRefusesOnPolicyFailure') case_update_commentRefusesOnPolicyFailure ;;
     'close#sensorScopeRefusesAForeignIssue') case_close_sensorScopeRefusesAForeignIssue ;;
@@ -3968,4 +3974,157 @@ case_workflow_theFindingsReadinessIsReportedApart() {
   other=$(grep -n 'sonar-reliability' "$file" | grep -v 'Run the analysis rows' || true)
   assert_eq "1" "$(grep -c 'sonar-reliability,sonar-maintainability,sonar-duplication' "$file")" \
     "one step selects the three rows ($other)"
+}
+
+# The package rows measure the structure declaration, not the tree's directories: a declared row over the bound
+# is one condition whose identity is the row itself, so the issue closes on the commit that splits the row.
+case_packageExtent_aPackageOverItsBoundIsOneIssue() {
+  local dir out status table findings second
+  dir=$(scratch)
+  mkdir -p "$dir/architecture" "$dir/app/src/main/java/com/example/big" "$dir/app/src/main/java/com/example/small"
+  printf 'app\tcom.example.big\tfeature\t-\t-\napp\tcom.example.small\tfeature\t-\t-\n' \
+    > "$dir/architecture/structure.tsv"
+  printf 'class Big1\nclass Big2\n' > "$dir/app/src/main/java/com/example/big/One.kt"
+  printf 'class Big3\n' > "$dir/app/src/main/java/com/example/big/Two.java"
+  printf 'class Small\n' > "$dir/app/src/main/java/com/example/small/Small.kt"
+  out=$(cd "$dir" && SENSORS_ID=package-extent SENSORS_ROOT="$dir" \
+    SENSORS_INPUT="$dir/architecture/structure.tsv" SENSORS_THRESHOLD=1 SENSORS_CONDITIONS='[]' \
+    SENSORS_ROW='{"roots":"app=app/src/main/java"}' SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/package-extent.sh" 2>"$dir/table.txt")
+  status=$?
+  assert_eq "0" "$status" "the measurement runs: $out"
+  table=$(cat "$dir/table.txt")
+  assert_contains "$table" "$(printf '2\tapp\tcom.example.big')" \
+    "the row over the bound is measured as its production file count"
+  assert_contains "$table" "$(printf '1\tapp\tcom.example.small')" "a row under the bound is still measured"
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"package":"com.example.big"' "the row over the bound is its own condition"
+  assert_contains "$findings" '"measurement":"2"' "the measurement is the row's file count"
+  assert_contains "$findings" '"verdict":"violation"' "a row past the bound is a violation"
+  assert_not_contains "$findings" '"package":"com.example.small"' "a row inside the bound is no condition"
+  assert_eq "1" "$(printf '%s\n' "$findings" | grep -c '^{')" "one row over the bound is one condition"
+
+  # The identity is the row and not the run: a second measurement of the same tree carries the same
+  # fingerprint, so the issue that carries it is found rather than duplicated.
+  second=$(cd "$dir" && SENSORS_ID=package-extent SENSORS_ROOT="$dir" \
+    SENSORS_INPUT="$dir/architecture/structure.tsv" SENSORS_THRESHOLD=1 SENSORS_CONDITIONS='[]' \
+    SENSORS_ROW='{"roots":"app=app/src/main/java"}' SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/package-extent.sh" 2>/dev/null)
+  assert_eq "$(printf '%s\n' "$findings" | jq -r '.fingerprint' 2>/dev/null | head -1)" \
+    "$(printf '%s\n' "$second" | grep '^{' | jq -r '.fingerprint' 2>/dev/null | head -1)" \
+    "the same row carries the same identity on the next run"
+
+  # The bound is the row's, not the script's: retuning the check is one edit in the registry.
+  assert_empty "$(grep -nE 'threshold=[0-9]|threshold="?[0-9]' "$SENSORS_ENGINE/metrics/package-extent.sh" || true)" \
+    "the script holds no threshold constant"
+  assert_contains "$(cat "$SENSORS_ENGINE/metrics/package-extent.sh")" 'SENSORS_THRESHOLD' \
+    "the bound comes from the row"
+
+  # A declaration with no row past the bound still reaches a verdict: a row that prints nothing is read as a
+  # failed check, so the clear has to be printed.
+  out=$(cd "$dir" && SENSORS_ID=package-extent SENSORS_ROOT="$dir" \
+    SENSORS_INPUT="$dir/architecture/structure.tsv" SENSORS_THRESHOLD=10 SENSORS_CONDITIONS='[]' \
+    SENSORS_ROW='{"roots":"app=app/src/main/java"}' SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/package-extent.sh" 2>/dev/null)
+  assert_contains "$out" '"verdict":"clear"' "a declaration inside the bound reports a clear: $out"
+  assert_contains "$out" '"module":"none"' "the row-level clear carries the row's own identity"
+
+  # The test roots are out of the scope: a package mirrored in the test tree counts its production files only.
+  mkdir -p "$dir/app/src/test/java/com/example/small"
+  for i in 1 2 3 4 5; do printf 'class SmallTest%s\n' "$i" > "$dir/app/src/test/java/com/example/small/T$i.kt"; done
+  out=$(cd "$dir" && SENSORS_ID=package-extent SENSORS_ROOT="$dir" \
+    SENSORS_INPUT="$dir/architecture/structure.tsv" SENSORS_THRESHOLD=1 SENSORS_CONDITIONS='[]' \
+    SENSORS_ROW='{"roots":"app=app/src/main/java"}' SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/package-extent.sh" 2>"$dir/table.txt")
+  assert_contains "$(cat "$dir/table.txt")" "$(printf '1\tapp\tcom.example.small')" \
+    "a package's tests are not its extent: $out"
+  # The roots are the row's: an engine that named a module's directory would stop being portable, so a row
+  # without them is a failed check, never a clean one.
+  out=$(cd "$dir" && SENSORS_ID=package-extent SENSORS_ROOT="$dir" \
+    SENSORS_INPUT="$dir/architecture/structure.tsv" SENSORS_THRESHOLD=1 SENSORS_CONDITIONS='[]' \
+    SENSORS_ROW='{}' SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/package-extent.sh" 2>/dev/null)
+  assert_contains "$out" '"verdict":"error"' "a row that names no roots cannot determine anything: $out"
+  assert_contains "$out" 'no-roots' "and says which thing it lacked"
+  assert_empty "$(grep -nE 'src/main/java' "$SENSORS_ENGINE/metrics/package-extent.sh" || true)" \
+    "the engine names no project directory"
+}
+
+# The cohesion row's measurement is the share, and the share is the thing the bound compares: a row of three
+# files with one edge is 0.667, not 2 and not 0.85.
+case_packageCohesion_theLargestComponentShareIsTheMeasurement() {
+  local dir out status table findings
+  dir=$(scratch)
+  mkdir -p "$dir/architecture" "$dir/app/src/main/java/com/example/graph"
+  printf 'app\tcom.example.graph\tfeature\t-\t-\n' > "$dir/architecture/structure.tsv"
+  printf 'class Alpha\n' > "$dir/app/src/main/java/com/example/graph/Alpha.kt"
+  printf 'class Beta {\n  fun use() = Alpha()\n}\n' > "$dir/app/src/main/java/com/example/graph/Beta.kt"
+  printf 'class Gamma {\n  val n = 1\n}\n' > "$dir/app/src/main/java/com/example/graph/Gamma.kt"
+
+  out=$(cd "$dir" && SENSORS_ID=package-cohesion SENSORS_ROOT="$dir" \
+    SENSORS_INPUT="$dir/architecture/structure.tsv" SENSORS_THRESHOLD=0.5 SENSORS_COMPARISON=greater-than \
+    SENSORS_CONDITIONS='[]' SENSORS_ROW='{"id":"package-cohesion","roots":"app=app/src/main/java","minFiles":1}' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/package-cohesion.sh" 2>"$dir/table.txt")
+  status=$?
+  assert_eq "0" "$status" "the measurement runs: $out"
+  table=$(cat "$dir/table.txt")
+  assert_contains "$table" "$(printf '0.667\t3\t2\tapp\tcom.example.graph')" \
+    "the share, the file count and the largest component's members are the row's three numbers"
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"measurement":"0.667"' "the measurement is the share, not the member count"
+  assert_contains "$findings" '"verdict":"violation"' "a share past the bound is a violation"
+  assert_contains "$findings" '2 of 3' "the claim names the component and the row's size"
+
+  # The direction is the row's: the same share under `below-floor` at 0.6 is inside the bound, at 0.9 it is the
+  # condition the row exists to report — a row that is no component at all.
+  out=$(cd "$dir" && SENSORS_ID=package-cohesion SENSORS_ROOT="$dir" \
+    SENSORS_INPUT="$dir/architecture/structure.tsv" SENSORS_THRESHOLD=0.6 SENSORS_COMPARISON=below-floor \
+    SENSORS_CONDITIONS='[]' SENSORS_ROW='{"id":"package-cohesion","roots":"app=app/src/main/java","minFiles":1}' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/package-cohesion.sh" 2>/dev/null)
+  assert_contains "$out" '"verdict":"clear"' "the other direction reads the same share as inside the bound: $out"
+  out=$(cd "$dir" && SENSORS_ID=package-cohesion SENSORS_ROOT="$dir" \
+    SENSORS_INPUT="$dir/architecture/structure.tsv" SENSORS_THRESHOLD=0.9 SENSORS_COMPARISON=below-floor \
+    SENSORS_CONDITIONS='[]' SENSORS_ROW='{"id":"package-cohesion","roots":"app=app/src/main/java","minFiles":1}' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/package-cohesion.sh" 2>/dev/null)
+  assert_contains "$out" '"verdict":"violation"' "and reports the row as the flat namespace the other row names: $out"
+}
+
+# A row below the floor is silent rather than healthy: a share of two files says nothing, so the row emits no
+# measurement at all — and a condition it had recorded before it shrank clears as outside the scope.
+case_packageCohesion_aRowBelowTheFileFloorReportsNothing() {
+  local dir out table findings
+  dir=$(scratch)
+  mkdir -p "$dir/architecture" "$dir/app/src/main/java/com/example/tiny"
+  printf 'app\tcom.example.tiny\tfeature\t-\t-\n' > "$dir/architecture/structure.tsv"
+  printf 'class Alpha\n' > "$dir/app/src/main/java/com/example/tiny/Alpha.kt"
+  printf 'class Beta {\n  fun use() = Alpha()\n}\n' > "$dir/app/src/main/java/com/example/tiny/Beta.kt"
+
+  out=$(cd "$dir" && SENSORS_ID=package-cohesion SENSORS_ROOT="$dir" \
+    SENSORS_INPUT="$dir/architecture/structure.tsv" SENSORS_THRESHOLD=0.5 SENSORS_COMPARISON=greater-than \
+    SENSORS_CONDITIONS='[]' SENSORS_ROW='{"id":"package-cohesion","roots":"app=app/src/main/java","minFiles":3}' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/package-cohesion.sh" 2>"$dir/table.txt")
+  table=$(cat "$dir/table.txt")
+  assert_empty "$table" "a row below the file floor is not measured ($table)"
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_not_contains "$findings" '"package":"com.example.tiny"' "a row below the floor emits no condition"
+  assert_not_contains "$findings" '"measurement":"1.000"' "and no share of its own"
+  # The row still reaches a verdict: it prints the row-level clear, which the runner reads as a green run.
+  assert_contains "$findings" '"verdict":"clear"' "the row that measured nothing still reports"
+  assert_contains "$findings" '"module":"none"' "and its verdict is the row's own, not a package's"
+
+  # A condition recorded before the row shrank clears under its own identity, as outside the row's scope.
+  out=$(cd "$dir" && SENSORS_ID=package-cohesion SENSORS_ROOT="$dir" \
+    SENSORS_INPUT="$dir/architecture/structure.tsv" SENSORS_THRESHOLD=0.5 SENSORS_COMPARISON=greater-than \
+    SENSORS_CONDITIONS='[{"state":"OPEN","condition":{"module":"app","package":"com.example.tiny"}}]' \
+    SENSORS_ROW='{"id":"package-cohesion","roots":"app=app/src/main/java","minFiles":3}' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/package-cohesion.sh" 2>/dev/null)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"package":"com.example.tiny"' "the recorded condition is answered under its own row"
+  assert_contains "$findings" '"verdict":"clear"' "a row that shrank below the floor clears its condition"
+  assert_contains "$findings" '"measurement":"outside-scope"' "and says no share was measured, rather than naming one"
 }

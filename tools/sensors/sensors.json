@@ -285,6 +285,53 @@
         "branch": "master",
         "submodule": "app/src/main/cpp/libosmscout"
       }
+    },
+    {
+      "id": "package-extent",
+      "cmd": "tools/sensors/metrics/package-extent.sh",
+      "cron": "0 16 * * 6",
+      "threshold": 15,
+      "comparison": "greater-than",
+      "consecutive": 1,
+      "class": "improvement",
+      "category": "code-quality",
+      "lifecycle": "file+close",
+      "input": "architecture/structure.tsv",
+      "roots": "app=app/src/main/java auto=auto/src/main/java core=core/src/main/java",
+      "comment": "One condition per declared structure row, its production files counted: a row over the bound is a package that has not left its monolith, and the issue closes when the row's split lands. `consecutive: 1` so the first measurement files — the epic that asked for this row needs the red it measures today, not two days of it. `roots` is this project's module-to-source-directory map, the declaration's `module` column resolving through it; the production trees only, because a capability's tests outnumber its sources by design.",
+      "fingerprint": { "fields": ["module", "package"] }
+    },
+    {
+      "id": "package-blob",
+      "cmd": "tools/sensors/metrics/package-cohesion.sh",
+      "cron": "30 16 * * 6",
+      "threshold": 0.85,
+      "comparison": "greater-than",
+      "consecutive": 1,
+      "class": "improvement",
+      "category": "code-quality",
+      "lifecycle": "file+close",
+      "input": "architecture/structure.tsv",
+      "minFiles": 20,
+      "roots": "app=app/src/main/java auto=auto/src/main/java core=core/src/main/java",
+      "comment": "The share of a declared row's files that sit in its largest connected component: above the bound the row is one blob, under the floor of 20 files a share says nothing and the row is silent rather than healthy.",
+      "fingerprint": { "fields": ["module", "package"] }
+    },
+    {
+      "id": "package-flat",
+      "cmd": "tools/sensors/metrics/package-cohesion.sh",
+      "cron": "0 17 * * 6",
+      "threshold": 0.6,
+      "comparison": "below-floor",
+      "consecutive": 1,
+      "class": "improvement",
+      "category": "code-quality",
+      "lifecycle": "file+close",
+      "input": "architecture/structure.tsv",
+      "minFiles": 15,
+      "roots": "app=app/src/main/java auto=auto/src/main/java core=core/src/main/java",
+      "comment": "The other half of the cohesion axis: a row of 15 files or more that is no component at all is a namespace rather than a package, and the flat floor sits one measurement above the worst row of the census so a namespace that keeps dissolving trips it.",
+      "fingerprint": { "fields": ["module", "package"] }
     }
   ]
 }

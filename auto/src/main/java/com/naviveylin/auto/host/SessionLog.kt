@@ -1,8 +1,9 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.host
 
 import android.content.Intent
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.auto.sessionEndNavigationDecisionMessage
 
 /**
  * Centralizes [NavigationSession] event logging so the exact log lines are

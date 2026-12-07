@@ -13,6 +13,10 @@ import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.port.AutoSettingsProvider
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
+import com.naviveylin.auto.host.carScreenScope
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.carListTemplate
+import com.naviveylin.auto.host.guardedHostCall
 
 /**
  * Android Auto overspeed-warning delta picker (spec: auto-map-layout —

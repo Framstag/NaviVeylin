@@ -25,6 +25,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.concurrent.ConcurrentLinkedQueue
+import com.naviveylin.auto.host.CarScreenObservations
 
 /**
  * Tests for [DetailsScreenObservations] (spec: auto/screen-observation — One instance of each

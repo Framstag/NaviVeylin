@@ -6,6 +6,9 @@ import androidx.car.app.model.Action
 import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.SearchTemplate.SearchCallback
 import com.naviveylin.core.R
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.carSearchTemplate
+import com.naviveylin.auto.host.guardedHostCall
 
 /**
  * The POI name filter, as a car search screen (spec: `auto-search` — A car POI result list can be

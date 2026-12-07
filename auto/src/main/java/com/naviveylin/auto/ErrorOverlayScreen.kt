@@ -7,6 +7,9 @@ import androidx.car.app.model.Header
 import androidx.car.app.model.Pane
 import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.carPaneTemplate
+import com.naviveylin.auto.host.guardedHostCall
 
 /**
  * Transient error overlay pushed by the car session on an error state

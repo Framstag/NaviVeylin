@@ -32,6 +32,11 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.naviveylin.auto.host.carScreenScope
+import com.naviveylin.auto.host.CarListCapacityReader
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.carScreenTemplate
+import com.naviveylin.auto.host.armScreenPush
 
 /**
  * POI search results for one [com.framstag.libosmscout.client.PoiCategories]

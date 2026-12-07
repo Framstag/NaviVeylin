@@ -14,6 +14,10 @@ import com.naviveylin.core.port.AutoSettingsProvider
 import com.naviveylin.core.geometry.VehicleAnchorPosition
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
+import com.naviveylin.auto.host.carScreenScope
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.carListTemplate
+import com.naviveylin.auto.host.guardedHostCall
 
 /**
  * Android Auto vehicle anchor picker (spec: auto-map-layout — "Anchor picker

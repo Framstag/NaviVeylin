@@ -5,6 +5,7 @@ import com.naviveylin.core.port.AutoLocationProvider
 import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import kotlinx.coroutines.flow.StateFlow
+import com.naviveylin.auto.host.CarScreenObservations
 
 /**
  * What the free-driving screen observes (spec: auto/screen-observation; design D2).

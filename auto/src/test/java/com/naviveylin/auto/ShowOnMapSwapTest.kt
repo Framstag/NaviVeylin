@@ -19,6 +19,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.host.carScreenScope
+import com.naviveylin.auto.host.armScreenPush
+import com.naviveylin.auto.host.armShowOnMapSwap
+import com.naviveylin.auto.host.SafeScreen
 
 /**
  * Tests the deferred screen push of a host click action (spec: car-host-fault-isolation —

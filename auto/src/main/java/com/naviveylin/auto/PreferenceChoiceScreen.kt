@@ -14,6 +14,10 @@ import com.naviveylin.core.port.AutoSettingsProvider
 import com.naviveylin.core.runtime.BundledMapStyles
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
+import com.naviveylin.auto.host.carScreenScope
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.carListTemplate
+import com.naviveylin.auto.host.guardedHostCall
 
 /**
  * The options of one finite-value settings row, as a list that marks the value in force

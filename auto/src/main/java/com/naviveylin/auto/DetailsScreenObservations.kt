@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import com.naviveylin.auto.host.CarScreenObservations
 
 /**
  * What the destination-details screen observes (spec: auto/screen-observation; design D2).

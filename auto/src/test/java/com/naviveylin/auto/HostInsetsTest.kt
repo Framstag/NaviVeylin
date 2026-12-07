@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.host.HostInsets
 
 /**
  * Tests for [HostInsets] (design D8, street-name-host-views): derivation of

@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.host
 
 import com.naviveylin.core.platform.DeepLinkParser
 import com.naviveylin.core.platform.DeepLinkResult

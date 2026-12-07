@@ -10,6 +10,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.host.RootScreen
 
 /**
  * Regression test: [RootScreen] must build its template without throwing.

@@ -11,6 +11,8 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import com.framstag.libosmscout.client.ObjectDescription
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.carScreenTemplate
 
 /**
  * Candidate picker for Android Auto (spec: auto-map-destination-picker).

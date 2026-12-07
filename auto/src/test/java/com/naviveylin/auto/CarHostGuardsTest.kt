@@ -16,6 +16,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.host.guardedHostCall
+import com.naviveylin.auto.host.reportRejectedCarWork
+import com.naviveylin.auto.host.SESSION_DIAG_TAG
+import com.naviveylin.auto.host.carSessionScope
+import com.naviveylin.auto.host.carFaultHandler
 
 /**
  * Tests the car-facing confinement seam (spec: car-host-fault-isolation — No fault

@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.host
 
 /**
  * Decides whether the car session may mutate host state (push or pop a screen, request a

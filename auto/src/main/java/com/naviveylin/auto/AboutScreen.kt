@@ -10,6 +10,8 @@ import androidx.car.app.model.Header
 import androidx.car.app.model.Pane
 import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.carPaneTemplate
 
 /**
  * About screen: app name, description, installed version, and the

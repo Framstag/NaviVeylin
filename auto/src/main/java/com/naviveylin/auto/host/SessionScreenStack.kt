@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.host
 
 /**
  * Screen-stack bookkeeping for one car session (spec: car-host-fault-isolation — Host

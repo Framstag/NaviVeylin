@@ -22,6 +22,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import com.naviveylin.auto.host.SafeScreen
+import com.naviveylin.auto.host.ErrorScreen
 
 /**
  * Tests for the startup-guard screens: [SafeScreen] template error fallback,

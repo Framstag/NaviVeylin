@@ -3,6 +3,7 @@ package com.naviveylin.auto
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.auto.host.SessionScreenStack
 
 /**
  * The session's calculation notice under a reroute (spec: `rerouting-visual-feedback` — Reroute

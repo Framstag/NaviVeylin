@@ -35,6 +35,10 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.naviveylin.auto.host.carScreenScope
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.carSearchTemplate
+import com.naviveylin.auto.host.armScreenPush
 
 /**
  * Android Auto screen for location search using [SearchTemplate].

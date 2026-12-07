@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.host.readDeepLinkPayload
 
 /**
  * The one network hop of the car deep-link path (spec: auto-deep-links — Short link resolves to a

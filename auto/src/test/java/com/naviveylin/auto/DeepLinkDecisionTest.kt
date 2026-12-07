@@ -4,6 +4,8 @@ import com.naviveylin.core.platform.DeepLinkDestination
 import com.naviveylin.core.platform.DeepLinkResult
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.naviveylin.auto.host.deepLinkAction
+import com.naviveylin.auto.host.DeepLinkAction
 
 /**
  * The car session's decision per parse outcome (spec: auto-deep-links — Deep link parsed into a

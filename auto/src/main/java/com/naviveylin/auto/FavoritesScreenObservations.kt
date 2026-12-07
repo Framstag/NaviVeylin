@@ -11,6 +11,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
+import com.naviveylin.auto.host.CarScreenObservations
+import com.naviveylin.auto.host.CAR_SCREEN_DIAG_TAG
 
 /**
  * What the car favorites list observes (spec: auto/screen-observation; design D6).

@@ -35,6 +35,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.host.carScreenTemplate
+import com.naviveylin.auto.host.carPaneTemplate
+import com.naviveylin.auto.host.carListTemplate
+import com.naviveylin.auto.host.carSearchTemplate
+import com.naviveylin.auto.host.RootScreen
 
 /**
  * Template-build fault isolation for every car screen (spec:

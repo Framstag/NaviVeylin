@@ -15,6 +15,10 @@ import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.port.NavigationViewModel
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.cancel
+import com.naviveylin.auto.host.carScreenScope
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.carScreenTemplate
+import com.naviveylin.auto.host.armScreenPush
 
 /**
  * POI category picker for Android Auto.

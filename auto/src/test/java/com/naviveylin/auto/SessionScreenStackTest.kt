@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.auto.host.SessionScreenStack
 
 /**
  * Tests the session's screen-stack bookkeeping (spec: car-host-fault-isolation — Host

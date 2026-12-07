@@ -3,6 +3,7 @@ package com.naviveylin.auto
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.auto.host.SessionHostGate
 
 /**
  * Tests [SessionHostGate] (spec: car-host-fault-isolation — Bounded host-facing traffic

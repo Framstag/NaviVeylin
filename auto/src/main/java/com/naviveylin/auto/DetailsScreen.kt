@@ -43,6 +43,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.naviveylin.auto.host.carScreenScope
+import com.naviveylin.auto.host.CarScreenObservations
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.guardedHostCall
+import com.naviveylin.auto.host.postTemplateRefresh
+import com.naviveylin.auto.host.carScreenTemplate
+import com.naviveylin.auto.host.armShowOnMapSwap
 
 /**
  * Destination details screen for Android Auto (spec: auto-destination-details).

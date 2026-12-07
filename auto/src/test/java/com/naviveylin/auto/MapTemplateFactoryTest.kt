@@ -11,6 +11,7 @@ import io.mockk.mockk
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.host.CarListCapacityReader
 
 /**
  * Smoke tests for [MapTemplateFactory] (spec: auto-map-layout — the content

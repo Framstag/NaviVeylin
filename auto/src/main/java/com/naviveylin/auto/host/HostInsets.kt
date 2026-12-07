@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.host
 
 import android.graphics.Rect
 

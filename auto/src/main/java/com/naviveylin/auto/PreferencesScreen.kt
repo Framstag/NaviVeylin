@@ -15,6 +15,10 @@ import com.naviveylin.core.port.AutoSettingsProvider
 import com.naviveylin.core.runtime.BundledMapStyles
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
+import com.naviveylin.auto.host.carScreenScope
+import com.naviveylin.auto.host.enableBackNavigation
+import com.naviveylin.auto.host.carListTemplate
+import com.naviveylin.auto.host.armScreenPush
 
 /**
  * Android Auto preferences root (spec: `auto/preferences` — "The car's preferences are grouped

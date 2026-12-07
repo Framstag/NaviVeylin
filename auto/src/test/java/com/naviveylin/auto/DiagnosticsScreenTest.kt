@@ -29,6 +29,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import com.naviveylin.auto.host.CarListCapacityReader
 
 /**
  * Tests for [DiagnosticsScreen] (spec: auto-diagnostics — Reading diagnostics

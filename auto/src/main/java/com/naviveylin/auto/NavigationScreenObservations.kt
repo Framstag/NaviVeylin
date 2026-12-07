@@ -6,6 +6,7 @@ import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.port.NavigationViewModel
 import kotlinx.coroutines.flow.StateFlow
+import com.naviveylin.auto.host.CarScreenObservations
 
 /**
  * What the navigation screen observes (spec: auto/screen-observation; design D2).

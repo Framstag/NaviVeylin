@@ -48,6 +48,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowSystemClock
 import java.time.Duration
+import com.naviveylin.auto.host.SessionCarSurfaceHost
 
 /**
  * Tests for [MapScreen]'s host-callback paths (spec: car-host-fault-isolation — Host callbacks

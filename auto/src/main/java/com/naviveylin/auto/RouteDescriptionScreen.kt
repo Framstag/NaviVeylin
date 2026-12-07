@@ -18,6 +18,9 @@ import com.naviveylin.core.port.NavigationViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import com.naviveylin.auto.host.carScreenScope
+import com.naviveylin.auto.host.SafeScreen
+import com.naviveylin.auto.host.CAR_SCREEN_DIAG_TAG
 
 /**
  * Route description for the active navigation (spec: auto/navigation-view —

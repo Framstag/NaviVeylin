@@ -36,6 +36,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.host.CarListCapacityReader
 
 /**
  * Template tests for [AddressBookScreen] (spec: `car-list-row-limit` — A car list never presents more

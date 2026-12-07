@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import com.naviveylin.auto.host.carScreenScope
 
 /** Current destination marker state (spec: auto-destination-details). */
 internal data class DestinationMarkerState(

@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.host
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -16,6 +16,14 @@ import androidx.lifecycle.LifecycleOwner
 import com.naviveylin.auto.R
 import com.naviveylin.core.port.NavigationViewModel
 import kotlinx.coroutines.cancel
+import com.naviveylin.auto.MapScreen
+import com.naviveylin.auto.SearchScreen
+import com.naviveylin.auto.PoiSearchScreen
+import com.naviveylin.auto.FavoritesScreen
+import com.naviveylin.auto.AddressBookScreen
+import com.naviveylin.auto.PreferencesScreen
+import com.naviveylin.auto.DiagnosticsScreen
+import com.naviveylin.auto.AboutScreen
 
 /**
  * Root Android Auto screen displayed when not navigating.

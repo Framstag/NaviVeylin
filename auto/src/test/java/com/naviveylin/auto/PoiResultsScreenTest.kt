@@ -33,6 +33,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.host.CarListCapacityReader
 
 /**
  * Template tests for the car POI results list's row cap and fetch budget (spec: `car-list-row-limit` — A

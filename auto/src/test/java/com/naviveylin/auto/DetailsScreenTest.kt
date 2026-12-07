@@ -41,6 +41,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.util.Locale
+import com.naviveylin.auto.host.SessionCarSurfaceHost
 
 /**
  * Tests for the shared details screen (spec: auto-destination-details, and — for the observation

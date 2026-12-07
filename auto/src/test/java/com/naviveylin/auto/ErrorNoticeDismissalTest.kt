@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.auto.host.dismissErrorNotice
 
 /**
  * Tests the deferred dismissal of an error notice (spec: car-host-fault-isolation — Host

@@ -11,6 +11,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.host.SessionLog
 
 /**
  * Verifies the exact [SessionLog] lines written for Android Auto session

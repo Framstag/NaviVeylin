@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import com.naviveylin.auto.host.CarScreenObservations
 
 /**
  * Tests for [NavigationScreenObservations] (spec: auto/screen-observation — One

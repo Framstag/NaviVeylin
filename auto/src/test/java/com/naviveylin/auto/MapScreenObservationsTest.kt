@@ -23,6 +23,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.util.concurrent.ConcurrentLinkedQueue
+import com.naviveylin.auto.host.CarScreenObservations
 
 /**
  * Tests for [MapScreenObservations] (spec: auto/screen-observation — One instance of

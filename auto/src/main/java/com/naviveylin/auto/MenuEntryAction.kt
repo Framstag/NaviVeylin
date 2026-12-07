@@ -4,6 +4,7 @@ import androidx.car.app.CarContext
 import com.naviveylin.core.port.NavigationViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
+import com.naviveylin.auto.host.armScreenPush
 
 /**
  * The tap of one menu entry, as the host delivers it (spec: auto-map-layout — Content box acts as

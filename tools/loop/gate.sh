@@ -552,7 +552,28 @@ gate_take_tally() { # → the directory is this run's, or this gate has refused 
 
 gate_tmp=$(mktemp -d "${TMPDIR:-/tmp}/loop-gate-steps.XXXXXX") \
   || loop_die "gate: cannot create the directory that carries the steps' output"
-trap 'gate_release_tally; rm -rf "$gate_tmp"' EXIT
+# A gate ended from outside takes its steps with it (issue #1265). The bound `gate_the_kept_work` holds the gate by
+# is one `timeout` over the gate's shell (`tools/loop/leftovers.sh`), and the signal it sends reaches that shell —
+# a shell `timeout` TERMs does run its EXIT trap — but never the groups `start_step` gave the steps (`set -m`,
+# below): each of those is reparented to the user manager, where it keeps a core and the worktree long after the
+# gate's lock and its temp tree are gone. So the trap ends every step group still standing, with the same
+# `loop_end_group` a step that reaches its own bound is ended by, and only then releases the tally and the temp
+# tree. The slot arrays are declared below, after the refusals that measure nothing: an exit that arrives before
+# the first step was started has nothing to end and reads no unset name.
+gate_end_steps() {
+  local slot
+  declare -p st_pid >/dev/null 2>&1 || return 0
+  for slot in "${!st_pid[@]}"; do
+    [ -n "${st_pid[slot]}" ] || continue
+    loop_end_group "${st_pid[slot]}"
+  done
+}
+gate_end_on_exit() {
+  gate_end_steps
+  gate_release_tally
+  rm -rf "$gate_tmp"
+}
+trap gate_end_on_exit EXIT
 # The directory is claimed before any step writes a tally into it, and after the refusals above: a gate that owes
 # nothing, prints a plan or has spent its runs measures nothing and leaves no lock behind.
 gate_take_tally

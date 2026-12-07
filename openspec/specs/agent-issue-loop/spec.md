@@ -2903,10 +2903,7 @@ directory it reads SHALL be the project's configuration and never a literal in t
 
 ### Requirement: A gate step is bounded, and the step that overran is named
 
-A gate SHALL bound every step it runs with `LOOP_GATE_STEP_MAX_SECONDS` (default `1800`), measured from the moment the
-step starts, and SHALL end a step that reaches it together with everything it started. The step SHALL then be the
-gate's failure: named on the console and in a `LOOP-GATE-STEP:` line of its own tally, counted as an error, and
-invented as no case. A step that returns inside the bound SHALL keep its own status and numbers.
+A gate SHALL bound every step with `LOOP_GATE_STEP_MAX_SECONDS` (default `1800`) from its start, and SHALL end a step that reaches it with everything it started: that step is the gate's failure, named on the console and in a `LOOP-GATE-STEP:` line, counted as an error, and invented as no case. A step inside the bound keeps its own status and numbers, and a gate ended from outside SHALL end every step group it started before it releases its tally and its temp tree.
 
 #### Scenario: A step that does not return is ended and named
 
@@ -2924,6 +2921,17 @@ invented as no case. A step that returns inside the bound SHALL keep its own sta
 - **THEN** the step's exit status is the verdict, its case and failure counts are the summary's, its tally carries no
   error, and its console line is the plain `gate: <command> — <n>s` the console already carried
 - **Case**: `gate#aFailingSuiteIsReadFromTheSameStream`
+
+#### Scenario: A gate ended from outside ends the step groups it started
+
+- **WHEN** a gate is ended by the bound a cut holds it by — the `timeout` `gate_the_kept_work` wraps it in — or by the
+  run that started it, and not by its own step's bound, while a step it started is still running with processes of
+  its own
+- **THEN** the gate's exit trap ends every step group `start_step` created and still standing, with the same
+  `loop_end_group` a step that reaches its own bound is ended by, and only then releases its tally lock and removes
+  its temp tree — so no process of any step outlives the gate that started it, and the tree a cut keeps carries
+  nothing of the steps the cut's own clock ended
+- **Case**: `gate#aGateEndedAtItsBoundEndsTheStepGroups`
 
 ### Requirement: The repair a refusal names repairs the tree it was refused for
 

@@ -167,5 +167,5 @@ gate's live case is red on this tree until the last row of group 5 lands, and th
   split created, no stale), the three sensor rows' verdicts (no row over 15
   files except the three granted entries; no blob share over 0.85), and the two suites' green runs. Record in
   `evidence/` with the commands.
-- [ ] 6.2 The gate over both flavors — `tools/gate.sh` (or `./gradlew build` plus `:architecture:test`), green,
+- [x] 6.2 The gate over both flavors — `tools/gate.sh` (or `./gradlew build` plus `:architecture:test`), green,
   with the three sensor rows' live run recorded beside it. Archive the change; the epic closes with the figures.

@@ -46,6 +46,26 @@ of them, and a package name carries its module root, so the declaration looks a 
   change per module, a build-time regression and a gate-suite change for a boundary a source-reading check
   already proves. The declaration is what a later split would move, so the choice stays reversible.
 
+`:auto` is the staging case the epic #838 settled (change `package-structure-completion`, design D4, option C):
+the module's 85 production files leave `com.naviveylin.auto` in nine `shell` packages — `auto.host`,
+`auto.render`, `auto.map`, `auto.navigation`, `auto.search`, `auto.favourites`, `auto.details`,
+`auto.addressbook`, `auto.settings` — and **no row of that module is `platform` today**. The reason is the
+module graph and not a preference: `:auto` depends on `:core` and on nothing else, while a `platform/<name>`
+row's permissions are `concept`, `port` and `feature/<name>`, and the kind mirrors a feature by name (§2) — so a
+`platform` row in `:auto` could only mirror a `feature/<name>` package that module cannot reach, and its
+permission would be a claim the graph refuses. Each of the nine is therefore `shell`, the kind whose `may_import`
+is `any`. Option A (one Gradle module per kind) and option B (a rule change letting `platform` mirror a feature
+across a module boundary) were both rejected: A is §1's third rule at nine times the cost, and B weakens the
+mirror rule for every module to accommodate one that has no sibling platform to mirror.
+
+- **Rule: a `shell` row in `:auto` is a staging state whose promotion is named.** The promotion is the change
+  that lands the capability's seam in `:core`: once `search`, `favourites`, `details`, `addressbook` and
+  `settings` expose a `feature/<name>` row there, the matching `:auto` row becomes `platform/<name>` and imports
+  it, and the sibling `shell` rows that assemble it keep the wiring. A row that stays `shell` after its seam
+exists is the work the epic named — the reason is on record — and not a second decision. `auto.host`, `auto.render`
+and `auto.map` have no promotion owed: hosting, the renderer and the map's own template assembly are what `shell`
+is for.
+
 ## 2. The rule set
 
 The check is `:architecture:test`: `architecture/src/main/kotlin/com/naviveylin/architecture/StructureCheck.kt`

@@ -639,7 +639,7 @@ reddens the gate when one drifts, printing `LOOP-CHILD-TURNS-MAX: <role> prose <
 
 | role (`LOOP_CHILD_TURNS_MAX_<ROLE>`) | records | the measurement that set it |
 |---|---|---|
-| `LOOP_CHILD_TURNS_MAX_WORKER` | 200 | p50 77.5, p75 104, p90 138.5, p95 161.8, p99 196.6, max 219 over 346 sessions — 200 sits above the p99, where the 170 it replaced (the p95) ended 3–5 % of workers (issue #804) |
+| `LOOP_CHILD_TURNS_MAX_WORKER` | 300 | p50 77.5, p75 104, p90 138.5, p95 161.8, p99 196.6, max 219 over 346 sessions — 200 sat above the p99, where the 170 it replaced (the p95) ended 3–5 % of workers (issue #804); moved to 300 on 2026-12-07, because a `tools/loop/**` item reached **272** turns and was cut at 200 (#1264): those 346 sessions were mostly product items, and the engine's own files are what an engine change must read |
 | `LOOP_CHILD_TURNS_MAX_WORKER_GATE` | 100 | p50 37, p75 47.5, p90 67, p95 69, max 71 over 11 sessions — 80 was that maximum plus a margin and still ended #790's gate child at 80 turns, so 100 is 1.4× the observed maximum (issue #804) |
 | `LOOP_CHILD_TURNS_MAX_WORKER_TAIL` | 65 | p50 27.5, p75 37.5, p90 43.4, p95 56.2, max 60 over 20 tails — above the observed maximum, and the one value the raise of #804 left alone |
 | `LOOP_CHILD_TURNS_MAX_WORKER_REWORK` | 150 | 11 at the least, 60 at the median, 100 at the p95 over 109 rework sessions; 150 is a measured experiment and not a second p95 (issue #842) |

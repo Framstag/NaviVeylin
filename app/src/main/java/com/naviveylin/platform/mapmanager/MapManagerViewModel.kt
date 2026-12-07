@@ -618,7 +618,7 @@ class MapManagerViewModel @Inject constructor(
                             downloadManager.registerMapDirectory(targetDir.toString())
                             publishComplete(mapName, targetDir.toString())
                         }
-                        DownloadOutcome.Cancelled -> publishError(mapName, "Download cancelled")
+                        DownloadOutcome.Cancelled -> publishError(mapName, DOWNLOAD_CANCELLED)
                         is DownloadOutcome.Failed -> failRepositoryDownload(mapName, outcome.failure)
                     }
                 }
@@ -646,9 +646,9 @@ class MapManagerViewModel @Inject constructor(
             downloadRepositoryMap(entry)
             return
         }
-        Log.d("MapManagerVM", "downloadMap: $mapName")
+        Log.d(TAG, "downloadMap: $mapName")
         val targetDir = storageManager.targetDirForMap(mapName)
-        Log.d("MapManagerVM", "targetDir: $targetDir")
+        Log.d(TAG, "targetDir: $targetDir")
 
         val entryState = MapEntryState(
             entry = entry,
@@ -672,7 +672,7 @@ class MapManagerViewModel @Inject constructor(
                 override fun onProgress(m: String, bytes: Long, total: Long) {
                     val now = System.currentTimeMillis()
                     if (now - lastLogTime > 2000) {
-                        Log.d("MapManagerVM", "onProgress: $m $bytes/$total")
+                        Log.d(TAG, "onProgress: $m $bytes/$total")
                         lastLogTime = now
                     }
                     publishProgress(m, bytes, total)
@@ -687,7 +687,7 @@ class MapManagerViewModel @Inject constructor(
                 }
             })
 
-        Log.d("MapManagerVM", "download handle: $handle")
+        Log.d(TAG, "download handle: $handle")
         downloadStates[mapName]?.let { existing ->
             downloadStates[mapName] = existing.copy(downloadHandle = handle)
         }
@@ -720,7 +720,7 @@ class MapManagerViewModel @Inject constructor(
 
     /** Report a finished download for [mapName] and refresh the installed list. */
     private fun publishComplete(mapName: String, dir: String) {
-        Log.d("MapManagerVM", "onComplete: $mapName at $dir")
+        Log.d(TAG, "onComplete: $mapName at $dir")
         downloadStates.remove(mapName)
         _uiState.update {
             it.copy(progressMap = it.progressMap - mapName)
@@ -731,10 +731,10 @@ class MapManagerViewModel @Inject constructor(
 
     /** Report a failed or cancelled download for [mapName]; the error stays until dismissed. */
     private fun publishError(mapName: String, msg: String) {
-        Log.e("MapManagerVM", "onError: $mapName - $msg")
+        Log.e(TAG, "onError: $mapName - $msg")
         val existing = downloadStates[mapName]
         if (existing != null) {
-            val isCancelled = msg == "Download cancelled"
+            val isCancelled = msg == DOWNLOAD_CANCELLED
             downloadStates[mapName] = existing.copy(
                 downloadState = if (isCancelled) DownloadState.Available else DownloadState.Error,
                 progress = 0,
@@ -760,7 +760,7 @@ class MapManagerViewModel @Inject constructor(
         state?.downloadHandle?.let { handle ->
             downloadManager.cancelDownload(handle)
         }
-        publishError(mapName, "Download cancelled")
+        publishError(mapName, DOWNLOAD_CANCELLED)
     }
 
     fun deleteMap(mapName: String) {
@@ -1167,5 +1167,6 @@ class MapManagerViewModel @Inject constructor(
 
     private companion object {
         private const val TAG = "MapManagerVM"
+        private const val DOWNLOAD_CANCELLED = "Download cancelled"
     }
 }

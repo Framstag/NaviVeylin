@@ -32,6 +32,10 @@ import com.naviveylin.ui.OsmAttributionOverlay
 import com.naviveylin.ui.navigation.NavigationStateOverlay
 import com.naviveylin.ui.navigation.NextTurnOverlay
 
+private const val ZOOM_IN_PRESSED_LOG = "zoom+ pressed"
+private const val TAG = "MapCanvasScreen"
+private const val ZOOM_OUT_PRESSED_LOG = "zoom- pressed"
+
 
 /**
  * The phone map screen's [MapLayer.CHROME] band content: the orientation-aware overlay layout with the
@@ -132,7 +136,7 @@ internal fun BoxScope.MapCanvasChromeBandContent(
                     canZoomOut = state.viewport.magnification > MapCanvasViewModel.MIN_MAG,
                     currentMag = state.viewport.magnification,
                     onZoomIn = {
-                        android.util.Log.d("MapCanvasScreen", "zoom+ pressed")
+                        android.util.Log.d(TAG, ZOOM_IN_PRESSED_LOG)
                         attributionInteractionTickState.value++
                         viewModel.disengageFollowMode()
                         viewModel.zoomIn()
@@ -140,7 +144,7 @@ internal fun BoxScope.MapCanvasChromeBandContent(
                         animateDiscreteZoomToCenter()
                     },
                     onZoomOut = {
-                        android.util.Log.d("MapCanvasScreen", "zoom- pressed")
+                        android.util.Log.d(TAG, ZOOM_OUT_PRESSED_LOG)
                         attributionInteractionTickState.value++
                         viewModel.disengageFollowMode()
                         viewModel.zoomOut()
@@ -243,7 +247,7 @@ internal fun BoxScope.MapCanvasChromeBandContent(
                     canZoomOut = state.viewport.magnification > MapCanvasViewModel.MIN_MAG,
                     currentMag = state.viewport.magnification,
                     onZoomIn = {
-                        android.util.Log.d("MapCanvasScreen", "zoom+ pressed")
+                        android.util.Log.d(TAG, ZOOM_IN_PRESSED_LOG)
                         attributionInteractionTickState.value++
                         viewModel.disengageFollowMode()
                         viewModel.zoomIn()
@@ -251,7 +255,7 @@ internal fun BoxScope.MapCanvasChromeBandContent(
                         animateDiscreteZoomToCenter()
                     },
                     onZoomOut = {
-                        android.util.Log.d("MapCanvasScreen", "zoom- pressed")
+                        android.util.Log.d(TAG, ZOOM_OUT_PRESSED_LOG)
                         attributionInteractionTickState.value++
                         viewModel.disengageFollowMode()
                         viewModel.zoomOut()
@@ -433,14 +437,14 @@ internal fun BoxScope.MapCanvasChromeBandContent(
                         canZoomOut = state.viewport.magnification > MapCanvasViewModel.MIN_MAG,
                         currentMag = state.viewport.magnification,
                         onZoomIn = {
-                            android.util.Log.d("MapCanvasScreen", "zoom+ pressed")
+                            android.util.Log.d(TAG, ZOOM_IN_PRESSED_LOG)
                             attributionInteractionTickState.value++
                             viewModel.zoomIn()
                             viewModel.renderMap()
                             animateDiscreteZoomToCenter()
                         },
                         onZoomOut = {
-                            android.util.Log.d("MapCanvasScreen", "zoom- pressed")
+                            android.util.Log.d(TAG, ZOOM_OUT_PRESSED_LOG)
                             attributionInteractionTickState.value++
                             viewModel.zoomOut()
                             viewModel.renderMap()

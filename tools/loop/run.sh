@@ -208,6 +208,26 @@ case "$item_context_warn" in ''|*[!0-9]*) item_context_warn=0 ;; esac
 item_context_max="${LOOP_ITEM_CONTEXT_MAX:-0}"
 case "$item_context_max" in ''|*[!0-9]*) item_context_max=0 ;; esac
 
+# The checkpoint an item's worker is split at, read from the profile by the item's own **category** when the profile
+# names one (issue #1264's measurement: what the checkpoint ends is an engine item's *reading*, not its change).
+# Measured 2026-12-07: `#1264` was recorded `cut · bound` at 90 154 tokens on a twenty-line change, and `#1265` was cut
+# again at **275 turns with the turn bound already at 300** — so the turn bound was not the limit and this one is. The
+# 90 000 was chosen on a spend plateau over 53 items that were mostly product work, and an engine item must read
+# `tools/loop/run.sh` (3 146 lines) and the cases beside it to change twenty. The category is already in the run's own
+# queue record, so the override costs no tracker call; a profile that names no key for the category keeps the
+# item-wide value it always had, which is the whole of the change.
+context_warn_for_category() { # <category> <item-wide value> → the checkpoint this item is split at
+  local category="${1:-}" base="${2:-0}" key override
+  [ -n "$category" ] || { printf '%s\n' "$base"; return 0; }
+  key="LOOP_ITEM_CONTEXT_WARN_$(printf '%s' "$category" | tr 'a-z-' 'A-Z_')"
+  # The key is passed to `loop_conf_value`, which `eval`s a variable name: a category that is not a plain uppercase
+  # token is not a key this profile can carry, so it falls back rather than reaching the evaluator.
+  case "$key" in LOOP_ITEM_CONTEXT_WARN_[A-Z0-9_]*) ;; *) printf '%s\n' "$base"; return 0 ;; esac
+  case "$key" in *[!A-Z0-9_]*) printf '%s\n' "$base"; return 0 ;; esac
+  override=$(loop_conf_value "$key" 2>/dev/null || true)
+  case "${override:-}" in ''|*[!0-9]*) printf '%s\n' "$base" ;; *) printf '%s\n' "$override" ;; esac
+}
+
 # What a child the ceiling ended listed (issue #956). Such a child writes no report block — the run ended it, so
 # there is no `LOOP-DECISION` and no `LOOP-RED-TEST` — and what it did leave is the prose it had written when the
 # bound's own line was appended: measured 2026-11-17, #894's continuation report states the shape in that prose
@@ -965,6 +985,10 @@ while true; do
     break
   fi
   issue="$next_out"
+  # …and the checkpoint this item is split at, chosen by its own category (issue #1264): the value above is the
+  # item-wide default, and a profile that names `LOOP_ITEM_CONTEXT_WARN_<CATEGORY>` replaces it for this item alone.
+  item_category=$(jq -r --argjson i "$issue" '(.queue[]? | select(.issue == $i) | .category // "")' "${LOOP_STATE_FILE:-/dev/null}" 2>/dev/null | head -1)
+  item_context_warn=$(context_warn_for_category "$item_category" "$item_context_warn")
   # The item's start — the dirty-tree refusals, the kept patch the entry applies, the branch the item owns and
   # the pin the attempt is placed at — is `worktree-arm.sh`'s own (issue #1185). It hands back the two edges this
   # loop took with `continue` and `break`: 0 the item started, 1 the next candidate is the queue's, 2 the run stops.

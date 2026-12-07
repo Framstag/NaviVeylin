@@ -48,9 +48,9 @@ class StructureDeclarationTest {
 
     @Test
     fun structureCheckFailsOnDuplicateRow() {
-        val duplicated = declarationText.trimEnd('\n') + "\ncore\tcom.naviveylin.core\tconcept\t-\t-\n"
+        val duplicated = declarationText.trimEnd('\n') + "\ncore\tcom.naviveylin.core.port\tport\t-\tconcept\n"
         val parsed = StructureDeclaration.parse(duplicated)
-        val firstRow = parsed.rowFor("com.naviveylin.core")!!
+        val firstRow = parsed.rowFor("com.naviveylin.core.port")!!
         val secondRow = parsed.rows.last()
 
         val violations = StructureCheck(parsed).violations(treeFiles)

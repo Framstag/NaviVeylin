@@ -110,7 +110,6 @@ app	com.naviveylin.featurelist	shell	-	any
 app	com.naviveylin.i18n	shell	-	any
 app	com.naviveylin.test	shell	-	any
 auto	com.naviveylin.auto	shell	-	any
-core	com.naviveylin.core	concept	-	-
 core	com.naviveylin.core.addressbook	port	-	concept
 core	com.naviveylin.core.details	feature	details	concept,port
 core	com.naviveylin.core.diagnostics	concept	-	-

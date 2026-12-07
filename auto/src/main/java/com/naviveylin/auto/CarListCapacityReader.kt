@@ -2,7 +2,7 @@ package com.naviveylin.auto
 
 import androidx.car.app.CarContext
 import androidx.car.app.constraints.ConstraintManager
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 
 /**
  * How a car list screen learns the row capacity the connected host displays (spec:

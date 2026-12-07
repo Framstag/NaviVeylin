@@ -14,6 +14,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.core.diagnostics.DiagnosticsLog
+import com.naviveylin.core.diagnostics.LogLineCoordinates
 
 /**
  * Tests for the age bound on the on-device diagnostics copy (spec:

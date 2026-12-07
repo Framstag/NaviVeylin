@@ -18,7 +18,7 @@ import com.naviveylin.data.SearchHistoryRepository
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.routingProfileFor
 import com.naviveylin.location.LocationService
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.guidance.FailureReason
 import com.naviveylin.core.platform.LocationGrant
 import com.naviveylin.core.guidance.ManoeuvreLabels

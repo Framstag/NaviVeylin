@@ -17,7 +17,7 @@ import com.naviveylin.test.streetNameOf
 import com.framstag.libosmscout.client.TurnType
 import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.EngineDispatchers
-import com.naviveylin.core.EngineTimeSource
+import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.core.follow.SpeedStaleness
 import com.naviveylin.location.LocationService

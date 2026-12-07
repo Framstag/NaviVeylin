@@ -10,7 +10,7 @@ import androidx.car.app.model.Row
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.naviveylin.auto.R
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel

@@ -1,7 +1,7 @@
 package com.naviveylin.auto
 
 import com.naviveylin.core.port.CarSessionPresence
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

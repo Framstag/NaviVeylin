@@ -12,7 +12,7 @@ import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.RoutingProfile
 import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.EngineDispatchers
-import com.naviveylin.core.EngineTimeSource
+import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.guidance.ManoeuvreLabels
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.guidance.StringResolver

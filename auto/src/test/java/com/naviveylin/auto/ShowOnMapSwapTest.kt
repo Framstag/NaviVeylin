@@ -3,7 +3,7 @@ package com.naviveylin.auto
 import androidx.car.app.Screen
 import androidx.car.app.ScreenManager
 import androidx.car.app.model.Template
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify

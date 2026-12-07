@@ -1,6 +1,6 @@
 package com.naviveylin.di
 
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

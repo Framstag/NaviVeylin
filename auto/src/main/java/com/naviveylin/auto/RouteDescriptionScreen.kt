@@ -13,7 +13,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.framstag.libosmscout.client.RouteStep
 import com.naviveylin.auto.R
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.port.NavigationViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel

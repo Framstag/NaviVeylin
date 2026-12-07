@@ -2,6 +2,7 @@ package com.naviveylin.core
 
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.diagnostics.EngineTimeSource
 
 /** The time-source seam's production value reads the wall clock (spec: `navigation-engine`). */
 class EngineTimeSourceTest {

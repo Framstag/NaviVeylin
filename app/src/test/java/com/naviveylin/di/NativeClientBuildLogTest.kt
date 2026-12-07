@@ -1,6 +1,6 @@
 package com.naviveylin.di
 
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import java.io.File
 import org.junit.Assert.assertTrue
 import org.junit.Rule

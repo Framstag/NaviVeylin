@@ -10,7 +10,7 @@ import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.R
 import com.naviveylin.core.BasemapReloadNotifier
-import com.naviveylin.core.EngineTimeSource
+import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.mapsource.MapSource
 import com.naviveylin.core.mapsource.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker

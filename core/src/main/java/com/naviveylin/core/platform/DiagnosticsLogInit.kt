@@ -1,7 +1,7 @@
 package com.naviveylin.core.platform
 
 import android.content.Context
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import java.io.File
 
 /**

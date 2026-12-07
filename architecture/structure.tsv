@@ -113,6 +113,7 @@ auto	com.naviveylin.auto	shell	-	any
 core	com.naviveylin.core	concept	-	-
 core	com.naviveylin.core.addressbook	port	-	concept
 core	com.naviveylin.core.details	feature	details	concept,port
+core	com.naviveylin.core.diagnostics	concept	-	-
 core	com.naviveylin.core.follow	concept	-	-
 core	com.naviveylin.core.geometry	concept	-	-
 core	com.naviveylin.core.guidance	concept	-	-

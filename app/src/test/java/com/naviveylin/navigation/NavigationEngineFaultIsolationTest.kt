@@ -14,7 +14,7 @@ import com.framstag.libosmscout.client.NavigationPosition
 import com.framstag.libosmscout.client.NavigationState
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.Vehicle
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.guidance.FailureReason
 import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.location.GpsFix

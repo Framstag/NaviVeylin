@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.diagnostics
 
 /**
  * Recognises a diagnostics line that carries a device position, so the retention pass can remove it

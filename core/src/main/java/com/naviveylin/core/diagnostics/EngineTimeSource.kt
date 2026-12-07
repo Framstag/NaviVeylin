@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.diagnostics
 
 /**
  * The clock a component's timing decisions read.

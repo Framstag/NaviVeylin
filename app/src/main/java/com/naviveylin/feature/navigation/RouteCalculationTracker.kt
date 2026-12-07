@@ -1,7 +1,7 @@
 package com.naviveylin.feature.navigation
 
-import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.EngineTimeSource
+import com.naviveylin.core.diagnostics.DiagnosticsLog
+import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.guidance.NavigationFailure
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.guidance.RouteCalculation

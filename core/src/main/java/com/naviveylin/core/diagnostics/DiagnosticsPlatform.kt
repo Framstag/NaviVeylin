@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.diagnostics
 
 /**
  * The device edge of [DiagnosticsLog] (`android.util.Log`), supplied by the surface that owns the

@@ -1,7 +1,7 @@
 package com.naviveylin.auto
 
 import android.content.Intent
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.guidance.NavigationState
 
 /**

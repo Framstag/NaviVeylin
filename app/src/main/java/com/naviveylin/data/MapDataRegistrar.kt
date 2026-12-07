@@ -3,7 +3,7 @@ package com.naviveylin.data
 import android.util.Log
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.BasemapReloadNotifier
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.mapsource.MapTreeDiscovery
 import com.naviveylin.core.mapsource.RepositoryUrlPlanner
 import javax.inject.Inject

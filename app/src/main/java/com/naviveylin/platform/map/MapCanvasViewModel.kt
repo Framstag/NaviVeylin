@@ -8,7 +8,7 @@ import com.framstag.libosmscout.client.RoadInfo
 import com.naviveylin.core.BasemapReloadNotifier
 import com.naviveylin.core.port.CarSessionPresence
 import com.naviveylin.core.port.DrivingModeProvider
-import com.naviveylin.core.EngineTimeSource
+import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.FreeDrivingStatus
 import com.naviveylin.core.FreeDrivingStatusProvider
 import com.naviveylin.core.geometry.ProjectionUtils

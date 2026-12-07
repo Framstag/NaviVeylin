@@ -3,7 +3,7 @@ package com.naviveylin.data
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.core.BasemapReloadNotifier
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.mapsource.MapSource
 import com.naviveylin.core.mapsource.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker

@@ -21,7 +21,7 @@ import com.naviveylin.core.port.AutoSettings
 import kotlin.math.roundToInt
 import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.port.AutoFixDerivation
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.platform.CarSurfaceOwner
 import com.naviveylin.core.geometry.VehicleAnchorPosition

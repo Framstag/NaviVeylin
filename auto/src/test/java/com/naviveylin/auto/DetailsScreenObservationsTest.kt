@@ -281,7 +281,7 @@ class DetailsScreenObservationsTest {
         // observations keep running, and the process survives (TODO.md §51: an app process that dies
         // during a car session takes the templates host down with it).
         val file = java.io.File.createTempFile("diag", ".log")
-        com.naviveylin.core.DiagnosticsLog.initForTest(file)
+        com.naviveylin.core.diagnostics.DiagnosticsLog.initForTest(file)
         try {
             val observations = observations()
             val wiring = DetailsScreenObservations(
@@ -302,7 +302,7 @@ class DetailsScreenObservationsTest {
             assertEquals("the faulting observation ended, its siblings survived", 2, observations.liveObservationCount)
             assertTrue(
                 "the fault is logged with the observation's key",
-                com.naviveylin.core.DiagnosticsLog.readEntries().any { it.contains("observation 'favorites' failed") }
+                com.naviveylin.core.diagnostics.DiagnosticsLog.readEntries().any { it.contains("observation 'favorites' failed") }
             )
 
             val fixesBefore = fixes.size
@@ -310,7 +310,7 @@ class DetailsScreenObservationsTest {
             advanceUntilIdle()
             assertEquals("the position observation still delivers", 1, fixes.size - fixesBefore)
         } finally {
-            com.naviveylin.core.DiagnosticsLog.reset()
+            com.naviveylin.core.diagnostics.DiagnosticsLog.reset()
             file.delete()
         }
     }

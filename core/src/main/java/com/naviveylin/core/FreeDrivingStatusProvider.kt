@@ -5,6 +5,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 
 /**
  * The road (ref + name) and the speed a surface resolved at its latest fix

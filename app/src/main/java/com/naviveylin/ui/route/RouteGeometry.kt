@@ -1,7 +1,7 @@
 package com.naviveylin.ui.route
 
 import com.framstag.libosmscout.client.RouteEntry
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 
 /**
  * The drawable geometry of a route **adopted** from the engine, or `null` when the route carries no

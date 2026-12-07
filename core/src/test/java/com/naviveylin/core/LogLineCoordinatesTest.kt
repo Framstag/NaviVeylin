@@ -3,6 +3,7 @@ package com.naviveylin.core
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.diagnostics.LogLineCoordinates
 
 /**
  * Fixtures for [LogLineCoordinates] (spec: auto-diagnostics — Coordinate-carrying entries do not

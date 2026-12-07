@@ -213,7 +213,7 @@ internal fun AutoMapRenderer.fullRender(surf: Surface, w: Int, h: Int) {
         // position-free frame-vs-pending evidence lives in the `follow` entry above
         // (frameMag/pendingMag/dMag/dAng, the clamped pixel offset, the counters), so
         // the frame centre is not needed for an on-device follow or surface diagnosis.
-        com.naviveylin.core.DiagnosticsLog.log(
+        com.naviveylin.core.diagnostics.DiagnosticsLog.log(
             "MAP",
             renderLogMessage(
                 frameMag = frameMag,

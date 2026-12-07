@@ -383,7 +383,7 @@ class AutoMapRenderer internal constructor(
      * reading the diagnostics file (the shape `RenderLoopSupervisor.record` uses).
      */
     internal var frameWaitReport: (String) -> Unit = { message ->
-        com.naviveylin.core.DiagnosticsLog.log(FRAME_WAIT_DIAG_TAG, message)
+        com.naviveylin.core.diagnostics.DiagnosticsLog.log(FRAME_WAIT_DIAG_TAG, message)
     }
 
     // Throttle for surface-failure diagnostics (a dead surface fails every

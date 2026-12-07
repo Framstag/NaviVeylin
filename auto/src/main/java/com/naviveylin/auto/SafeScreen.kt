@@ -14,7 +14,7 @@ import androidx.car.app.model.SearchTemplate
 import androidx.car.app.model.SearchTemplate.SearchCallback
 import com.naviveylin.auto.R
 import androidx.car.app.model.Template
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 
 /**
  * Screen wrapper that converts any [onGetTemplate] exception into an error

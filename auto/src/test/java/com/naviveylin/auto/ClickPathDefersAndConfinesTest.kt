@@ -9,7 +9,7 @@ import androidx.car.app.model.Row
 import androidx.lifecycle.Lifecycle
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.port.AutoSettingsProvider
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.port.NavigationViewModel
 import dagger.hilt.EntryPoints

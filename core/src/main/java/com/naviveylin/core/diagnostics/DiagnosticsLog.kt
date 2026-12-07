@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.diagnostics
 
 import java.io.File
 import java.text.SimpleDateFormat

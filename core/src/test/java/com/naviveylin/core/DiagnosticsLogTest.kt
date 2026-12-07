@@ -10,6 +10,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.core.diagnostics.DiagnosticsLog
+import com.naviveylin.core.diagnostics.EngineTimeSource
 
 /**
  * Tests for [DiagnosticsLog] — append/read, rotation, timing, export cap,

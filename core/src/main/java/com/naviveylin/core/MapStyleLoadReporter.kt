@@ -1,5 +1,6 @@
 package com.naviveylin.core
 import com.naviveylin.core.guidance.StringResolver
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 
 /**
  * Reporting seam for map stylesheet load failures (change

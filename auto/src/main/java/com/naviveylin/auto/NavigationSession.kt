@@ -14,7 +14,7 @@ import com.naviveylin.auto.R
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.platform.DeepLinkParser
 import com.naviveylin.core.platform.DeepLinkResult
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.guidance.FailureReason
 import com.naviveylin.core.guidance.NavigationFailure
 import com.naviveylin.core.guidance.NavigationState

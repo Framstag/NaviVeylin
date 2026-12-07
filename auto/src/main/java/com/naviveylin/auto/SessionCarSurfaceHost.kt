@@ -9,7 +9,7 @@ import androidx.car.app.SurfaceCallback
 import androidx.car.app.SurfaceContainer
 import com.naviveylin.core.platform.CarSurfaceHost
 import com.naviveylin.core.platform.CarSurfaceOwner
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import java.util.Collections
 import java.util.WeakHashMap
 

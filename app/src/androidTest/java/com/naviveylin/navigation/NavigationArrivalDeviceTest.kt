@@ -16,7 +16,7 @@ import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.RoutingProfile
 import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.EngineDispatchers
-import com.naviveylin.core.EngineTimeSource
+import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.geometry.haversineDistanceMeters
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.location.LocationService

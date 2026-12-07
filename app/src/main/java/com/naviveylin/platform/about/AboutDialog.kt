@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.naviveylin.BuildConfig
 import com.naviveylin.R
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.platform.diagnosticsShareIntent
 import com.naviveylin.ui.openUrl
 

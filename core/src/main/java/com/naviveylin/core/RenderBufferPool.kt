@@ -3,6 +3,7 @@ package com.naviveylin.core
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.IdentityHashMap
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 
 /**
  * Shared pool of direct pixel buffers for renders that write into caller-owned storage

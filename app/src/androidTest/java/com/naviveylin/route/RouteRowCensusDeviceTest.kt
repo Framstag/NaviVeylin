@@ -9,7 +9,7 @@ import com.framstag.libosmscout.client.OSMScoutClientBuilder
 import com.framstag.libosmscout.client.RouteCallback
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.RoutingProfile
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.platform.configureDiagnosticsLog
 import com.naviveylin.ui.route.routeCensus
 import com.naviveylin.core.guidance.routeRows

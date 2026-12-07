@@ -7,7 +7,7 @@ import android.content.res.Configuration
 import androidx.annotation.VisibleForTesting
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.port.CarSessionPresence
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.NativeTileDataCache
 import com.naviveylin.core.TileCacheTrim
 import dagger.Lazy

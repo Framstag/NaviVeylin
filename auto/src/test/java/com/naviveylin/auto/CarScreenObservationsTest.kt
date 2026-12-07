@@ -212,7 +212,7 @@ class CarScreenObservationsTest {
         // uncaught handler: the process dies, and an app process that dies while a car
         // session is live is what takes the templates host down with it (TODO.md §51).
         val file = java.io.File.createTempFile("diag", ".log")
-        com.naviveylin.core.DiagnosticsLog.initForTest(file)
+        com.naviveylin.core.diagnostics.DiagnosticsLog.initForTest(file)
         try {
             val healthy = CountingObservation()
             observations.start()
@@ -222,13 +222,13 @@ class CarScreenObservationsTest {
             advanceUntilIdle()
 
             assertEquals("the faulting observation ended", 1, observations.liveObservationCount)
-            val entries = com.naviveylin.core.DiagnosticsLog.readEntries()
+            val entries = com.naviveylin.core.diagnostics.DiagnosticsLog.readEntries()
             assertTrue(
                 "the fault is logged with the observation's key: $entries",
                 entries.any { it.contains("observation 'gps' failed") }
             )
         } finally {
-            com.naviveylin.core.DiagnosticsLog.reset()
+            com.naviveylin.core.diagnostics.DiagnosticsLog.reset()
             file.delete()
         }
     }

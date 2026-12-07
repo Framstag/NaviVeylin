@@ -3,7 +3,7 @@ package com.naviveylin.auto
 import android.content.Context
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertTrue

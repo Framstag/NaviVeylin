@@ -16,11 +16,11 @@ import com.framstag.libosmscout.client.TurnType
 import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.test.stepOf
 import com.naviveylin.test.streetNameOf
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.EngineDispatchers
 import com.naviveylin.core.guidance.FailureReason
 import com.naviveylin.data.SettingsStorage
-import com.naviveylin.core.EngineTimeSource
+import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.location.LocationConsumers
 import com.naviveylin.location.LocationService
 import com.naviveylin.test.MainDispatcherRule

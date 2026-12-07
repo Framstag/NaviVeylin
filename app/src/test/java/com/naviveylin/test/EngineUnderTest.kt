@@ -3,7 +3,7 @@ package com.naviveylin.test
 import android.content.Context
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.EngineDispatchers
-import com.naviveylin.core.EngineTimeSource
+import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.navigation.NavigationEngine

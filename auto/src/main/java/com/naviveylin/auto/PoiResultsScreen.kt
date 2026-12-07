@@ -17,7 +17,7 @@ import com.framstag.libosmscout.client.PoiEntry
 import com.naviveylin.auto.R
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.port.NavigationViewModel
-import com.naviveylin.core.formatDistanceNumber
+import com.naviveylin.core.guidance.formatDistanceNumber
 import com.naviveylin.core.search.POI_CANDIDATE_CAP
 import com.naviveylin.core.search.SearchGate
 import com.naviveylin.core.search.SearchGateState

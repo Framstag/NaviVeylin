@@ -5,7 +5,7 @@ import androidx.car.app.model.Distance
 import androidx.car.app.navigation.model.NavigationTemplate
 import androidx.car.app.navigation.model.TravelEstimate
 import com.framstag.libosmscout.client.TurnType
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.platform.stringResolver
 import java.util.Date
 import java.time.ZonedDateTime

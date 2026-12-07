@@ -1,6 +1,6 @@
 package com.naviveylin.ui.route
 
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.routeLengthMeters
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,10 +29,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.framstag.libosmscout.client.RouteEntry
 import com.naviveylin.R
-import com.naviveylin.core.distanceUsesKilometers
-import com.naviveylin.core.formatDistanceNumber
-import com.naviveylin.core.formatDurationText
-import com.naviveylin.core.formatStepDurationText
+import com.naviveylin.core.guidance.distanceUsesKilometers
+import com.naviveylin.core.guidance.formatDistanceNumber
+import com.naviveylin.core.guidance.formatDurationText
+import com.naviveylin.core.guidance.formatStepDurationText
 import com.naviveylin.ui.navigation.NavigationArrow
 import com.naviveylin.ui.navigation.navSymbolFor
 

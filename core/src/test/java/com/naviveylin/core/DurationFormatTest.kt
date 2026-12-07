@@ -2,6 +2,8 @@ package com.naviveylin.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.naviveylin.core.guidance.formatDurationText
+import com.naviveylin.core.guidance.formatStepDurationText
 
 /**
  * Unit tests for shared duration formatting (spec: move-routing-summary —

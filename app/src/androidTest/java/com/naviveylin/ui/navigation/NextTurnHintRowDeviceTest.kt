@@ -11,9 +11,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
-import com.naviveylin.core.ManoeuvreLabels
-import com.naviveylin.core.guidanceStep
-import com.naviveylin.core.manoeuvreFromStep
+import com.naviveylin.core.guidance.ManoeuvreLabels
+import com.naviveylin.core.guidance.guidanceStep
+import com.naviveylin.core.guidance.manoeuvreFromStep
 import com.naviveylin.core.platform.stringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

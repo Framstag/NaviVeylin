@@ -28,12 +28,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.naviveylin.R
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.ManoeuvreLabels
-import com.naviveylin.core.manoeuvreFromStep
-import com.naviveylin.core.remainingMeters
-import com.naviveylin.core.distanceUsesKilometers
-import com.naviveylin.core.formatDistanceNumber
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.ManoeuvreLabels
+import com.naviveylin.core.guidance.manoeuvreFromStep
+import com.naviveylin.core.guidance.remainingMeters
+import com.naviveylin.core.guidance.distanceUsesKilometers
+import com.naviveylin.core.guidance.formatDistanceNumber
 import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.ui.navigation.NavigationStatsRow
 import com.naviveylin.ui.route.elapsedTimePercent
@@ -50,7 +50,7 @@ import com.naviveylin.ui.route.routeProgressPercent
  * the spec asks for — bringing the map back for the rest of the session.
  *
  * Labels are not re-invented here. The maneuver line uses
- * [com.naviveylin.core.ManoeuvreLabels], the same localized text the car's routing cue
+ * [com.naviveylin.core.guidance.ManoeuvreLabels], the same localized text the car's routing cue
  * (`NavigationTemplateMapper`) and the phone's own next-turn card use, and the
  * distances go through the shared `com.naviveylin.core` formatters, which the car's
  * `distanceForDisplay` also delegates to — so phone and car describe the same state with the

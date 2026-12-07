@@ -2,9 +2,9 @@ package com.naviveylin.feature.navigation
 
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.EngineTimeSource
-import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.RouteCalculation
+import com.naviveylin.core.guidance.NavigationFailure
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.RouteCalculation
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -30,7 +30,7 @@ internal class RouteCalculationTracker(
 
     /**
      * Token of the newest route calculation request. It is published in
-     * [com.naviveylin.core.RouteCalculation] and increases with every request, so a
+     * [com.naviveylin.core.guidance.RouteCalculation] and increases with every request, so a
      * callback of a calculation that a newer request superseded can be told apart
      * from the live one (spec: `route-calculation-feedback` — A superseded calculation
      * never clears the live calculation's state).

@@ -94,7 +94,7 @@ internal fun stepOf(
 }
 
 internal fun streetNameOf(step: RouteStep?): String? = step?.let {
-    com.naviveylin.core.manoeuvreFromStep(it).displayName
+    com.naviveylin.core.guidance.manoeuvreFromStep(it).displayName
 }
 
 /**

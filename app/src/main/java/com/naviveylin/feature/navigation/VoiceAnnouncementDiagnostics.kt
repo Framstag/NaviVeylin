@@ -1,6 +1,6 @@
 package com.naviveylin.feature.navigation
 
-import com.naviveylin.core.SurfaceOrigin
+import com.naviveylin.core.guidance.SurfaceOrigin
 
 /**
  * Coordinate-free diagnostics for spoken guidance (spec: `voice-guidance`; spec: `auto-diagnostics` —

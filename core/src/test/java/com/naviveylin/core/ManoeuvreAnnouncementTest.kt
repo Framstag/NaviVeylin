@@ -7,6 +7,9 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.naviveylin.core.guidance.guidanceStep
+import com.naviveylin.core.guidance.nextManoeuvreFrom
+import com.naviveylin.core.guidance.nextNextGapMeters
 
 /**
  * The step a guidance surface announces (spec: `next-turn-overlay` — Turn type icon, "Next next" hint;

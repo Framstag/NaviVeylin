@@ -10,8 +10,8 @@ import androidx.core.graphics.drawable.IconCompat
 import com.framstag.libosmscout.client.NavigationPosition
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.StringResolver
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.StringResolver
 import com.naviveylin.core.platform.stringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -140,9 +140,9 @@ class NavigationTripTest {
         val state = navigatingState().copy(
             isRerouting = false,
             isOffRoute = true,
-            failure = com.naviveylin.core.NavigationFailure(
-                reason = com.naviveylin.core.FailureReason.TARGET_UNROUTABLE,
-                endpoint = com.naviveylin.core.RouteEndpoint.TARGET
+            failure = com.naviveylin.core.guidance.NavigationFailure(
+                reason = com.naviveylin.core.guidance.FailureReason.TARGET_UNROUTABLE,
+                endpoint = com.naviveylin.core.guidance.RouteEndpoint.TARGET
             )
         )
 

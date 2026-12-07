@@ -24,10 +24,10 @@ import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.platform.CarSurfaceOwner
 import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.geometry.ProjectionUtils
-import com.naviveylin.core.SurfaceOrigin
+import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.core.details.DetailsInput
 import com.naviveylin.core.details.DetailsResolver
-import com.naviveylin.core.formatCoordinatePair
+import com.naviveylin.core.guidance.formatCoordinatePair
 import dagger.hilt.android.EntryPointAccessors
 import kotlin.math.asin
 import kotlin.math.cos

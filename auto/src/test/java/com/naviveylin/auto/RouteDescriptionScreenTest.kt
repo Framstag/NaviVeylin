@@ -3,10 +3,10 @@ package com.naviveylin.auto
 import com.naviveylin.auto.stepOf
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.formatDistanceNumber
-import com.naviveylin.core.routeRows
-import com.naviveylin.core.turnTypeFor
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.formatDistanceNumber
+import com.naviveylin.core.guidance.routeRows
+import com.naviveylin.core.guidance.turnTypeFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame

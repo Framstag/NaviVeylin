@@ -1,13 +1,13 @@
 package com.naviveylin.navigation
 
 import com.naviveylin.feature.navigation.*
-import com.naviveylin.core.navigationFailureOf
-import com.naviveylin.core.phoneFailureOf
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.navigationFailureOf
+import com.naviveylin.core.guidance.phoneFailureOf
+import com.naviveylin.core.guidance.routeLengthMeters
 
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.RouteEndpoint
+import com.naviveylin.core.guidance.FailureReason
+import com.naviveylin.core.guidance.NavigationFailure
+import com.naviveylin.core.guidance.RouteEndpoint
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

@@ -1,9 +1,9 @@
 package com.naviveylin.navigation
 
 import com.naviveylin.feature.navigation.*
-import com.naviveylin.core.navigationFailureOf
-import com.naviveylin.core.phoneFailureOf
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.navigationFailureOf
+import com.naviveylin.core.guidance.phoneFailureOf
+import com.naviveylin.core.guidance.routeLengthMeters
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -18,7 +18,7 @@ import com.framstag.libosmscout.client.TurnType
 import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.EngineDispatchers
 import com.naviveylin.core.EngineTimeSource
-import com.naviveylin.core.SurfaceOrigin
+import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.core.follow.SpeedStaleness
 import com.naviveylin.location.LocationService
 import com.naviveylin.test.MainDispatcherRule
@@ -433,6 +433,6 @@ class NavigationEngineTest {
         // Guards the instruction plumbing used by the step-index logic.
         val instruction =
             stepOf(100.0, TurnType.LEFT, "Main St", "Turn left", "Turn left")
-        assertEquals(TurnType.LEFT, com.naviveylin.core.turnTypeFor(instruction))
+        assertEquals(TurnType.LEFT, com.naviveylin.core.guidance.turnTypeFor(instruction))
     }
 }

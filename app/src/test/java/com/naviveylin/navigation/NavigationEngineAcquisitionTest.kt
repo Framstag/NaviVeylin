@@ -1,9 +1,9 @@
 package com.naviveylin.navigation
 
 import com.naviveylin.feature.navigation.*
-import com.naviveylin.core.navigationFailureOf
-import com.naviveylin.core.phoneFailureOf
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.navigationFailureOf
+import com.naviveylin.core.guidance.phoneFailureOf
+import com.naviveylin.core.guidance.routeLengthMeters
 
 import android.Manifest
 import android.app.Application
@@ -26,7 +26,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import com.naviveylin.core.EngineDispatchers
-import com.naviveylin.core.FailureReason
+import com.naviveylin.core.guidance.FailureReason
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import androidx.test.core.app.ApplicationProvider

@@ -1,7 +1,7 @@
 package com.naviveylin.platform.map
 
 import androidx.compose.foundation.layout.BoxScope
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.FreeDrivingStatus
 import androidx.compose.runtime.MutableState
 import android.util.Log

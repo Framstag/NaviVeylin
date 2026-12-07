@@ -1,7 +1,8 @@
-package com.naviveylin.core
+package com.naviveylin.core.guidance
 
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
+import com.naviveylin.core.R
 
 /**
  * Localized text for a route row, built from the manoeuvre's own values (spec:

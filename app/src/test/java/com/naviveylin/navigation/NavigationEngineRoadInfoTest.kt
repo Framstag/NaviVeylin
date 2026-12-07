@@ -1,9 +1,9 @@
 package com.naviveylin.navigation
 
 import com.naviveylin.feature.navigation.*
-import com.naviveylin.core.navigationFailureOf
-import com.naviveylin.core.phoneFailureOf
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.navigationFailureOf
+import com.naviveylin.core.guidance.phoneFailureOf
+import com.naviveylin.core.guidance.routeLengthMeters
 
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
@@ -13,7 +13,7 @@ import com.framstag.libosmscout.client.NavigationPosition
 import com.framstag.libosmscout.client.NavigationState
 import com.framstag.libosmscout.client.RoadInfo
 import com.naviveylin.core.EngineDispatchers
-import com.naviveylin.core.SurfaceOrigin
+import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.location.LocationService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -11,11 +11,11 @@ import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.test.stepOf
 import com.framstag.libosmscout.client.TurnType
 import com.naviveylin.R
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.ManoeuvreLabels
-import com.naviveylin.core.manoeuvreFromStep
-import com.naviveylin.core.distanceUsesKilometers
-import com.naviveylin.core.formatDistanceNumber
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.ManoeuvreLabels
+import com.naviveylin.core.guidance.manoeuvreFromStep
+import com.naviveylin.core.guidance.distanceUsesKilometers
+import com.naviveylin.core.guidance.formatDistanceNumber
 import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.test.ComposeSandboxRule
 import org.junit.Assert.assertTrue

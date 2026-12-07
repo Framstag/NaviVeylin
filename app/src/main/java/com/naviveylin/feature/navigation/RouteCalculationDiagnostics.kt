@@ -1,7 +1,7 @@
 package com.naviveylin.feature.navigation
 
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.NavigationFailure
+import com.naviveylin.core.guidance.FailureReason
+import com.naviveylin.core.guidance.NavigationFailure
 import kotlin.math.roundToInt
 
 /**

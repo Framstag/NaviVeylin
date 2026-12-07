@@ -90,6 +90,20 @@ prune_round() {
   echo "$removed"
 }
 
+# `R` is generated, not a source file, so the map does not hold it and the add pass cannot see it: a file that
+# sits in `com.naviveylin.core` resolves the module's resource class by package, and a move out of that package
+# has to carry the import. This pass adds it to the row's own files.
+r_pass() {
+  local row="$1" f added=0
+  for f in "$CORE/$row"/*.kt; do
+    [ -f "$f" ] || continue
+    grep -q '\bR\.' "$f" || continue
+    grep -q '^import com\.naviveylin\.core\.R$' "$f" && continue
+    add_import "$f" R com.naviveylin.core && added=$((added + 1))
+  done
+  echo "$added"
+}
+
 # Compile, and resolve every unresolved reference the compiler names. Returns the number of imports added.
 # A name the map does not hold is a cascade of an earlier error (`id` and `fx` under an unresolved type), not a
 # symbol that needs an import, so it is passed over.
@@ -152,6 +166,7 @@ case "${1:---help}" in
       done
       [ "$changed" = 0 ] && break
     done
+    echo "R pass: $(r_pass "$row") import(s) added"
     rm -f "$MAP" /tmp/fqn.sed
     echo "moved $# file(s) into com.naviveylin.core.$row"
     ;;

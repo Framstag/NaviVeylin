@@ -7,7 +7,7 @@ import androidx.car.app.model.Row
 import androidx.core.graphics.drawable.IconCompat
 import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.core.platform.ResultMarkings
-import com.naviveylin.core.formatDistanceKm
+import com.naviveylin.core.guidance.formatDistanceKm
 import com.naviveylin.core.search.carRowDescription
 import com.naviveylin.core.search.rowTitle
 import com.naviveylin.core.search.MergedSearchResult

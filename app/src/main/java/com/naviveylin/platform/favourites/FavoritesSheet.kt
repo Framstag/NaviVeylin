@@ -81,10 +81,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.framstag.libosmscout.client.FavoriteLocation
 import com.naviveylin.R
-import com.naviveylin.core.formatCoordinate
-import com.naviveylin.core.formatCoordinatePair
-import com.naviveylin.core.parseLatitude
-import com.naviveylin.core.parseLongitude
+import com.naviveylin.core.guidance.formatCoordinate
+import com.naviveylin.core.guidance.formatCoordinatePair
+import com.naviveylin.core.guidance.parseLatitude
+import com.naviveylin.core.guidance.parseLongitude
 import com.naviveylin.core.orderedGroupNames
 import com.naviveylin.feature.favourites.FavoriteOrder
 import com.naviveylin.feature.favourites.GroupOrder

@@ -8,6 +8,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.Locale
+import com.naviveylin.core.guidance.formatCoordinatePair
+import com.naviveylin.core.guidance.formatCoordinate
+import com.naviveylin.core.guidance.parseLatitude
+import com.naviveylin.core.guidance.parseLongitude
 
 /**
  * Tests for the shared coordinate string helpers ([formatCoordinatePair],

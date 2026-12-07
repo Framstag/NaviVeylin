@@ -15,7 +15,7 @@ import com.framstag.libosmscout.client.StarredFavoriteLocation
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.port.AutoFavoritesProvider
 import com.naviveylin.core.port.NavigationViewModel
-import com.naviveylin.core.SurfaceOrigin
+import com.naviveylin.core.guidance.SurfaceOrigin
 import dagger.hilt.EntryPoints
 import io.mockk.every
 import io.mockk.just

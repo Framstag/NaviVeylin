@@ -21,8 +21,8 @@ import com.naviveylin.core.port.AutoLocationProvider
 import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.BasemapReloadNotifier
 import com.naviveylin.core.CarMapViewportProvider
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.formatCoordinatePair
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.formatCoordinatePair
 import dagger.hilt.EntryPoints
 import io.mockk.every
 import io.mockk.mockk

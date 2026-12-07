@@ -125,7 +125,7 @@ internal fun stepOf(
 
 /** The street name a step names, as its manoeuvre publishes it. */
 internal fun streetNameOf(step: RouteStep?): String? = step?.let {
-    com.naviveylin.core.manoeuvreFromStep(it).displayName
+    com.naviveylin.core.guidance.manoeuvreFromStep(it).displayName
 }
 
 /** The step kind a manoeuvre is drawn from, for a fixture that names the manoeuvre only. */

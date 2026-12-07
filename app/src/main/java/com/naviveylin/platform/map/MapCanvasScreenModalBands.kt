@@ -38,7 +38,7 @@ import com.naviveylin.ui.route.RoutePanelViewModel
 import android.content.Context
 import com.naviveylin.ui.route.RoutePanelUiState
 import com.naviveylin.ui.settings.SettingsSurfaceHost
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.data.AddressBookRationaleStore
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.compose.runtime.MutableState

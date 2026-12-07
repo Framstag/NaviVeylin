@@ -4,8 +4,8 @@ import com.naviveylin.test.stepOf
 import com.framstag.libosmscout.client.TurnType
 import com.naviveylin.R
 import com.naviveylin.core.FreeDrivingStatus
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.StringResolver
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.StringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

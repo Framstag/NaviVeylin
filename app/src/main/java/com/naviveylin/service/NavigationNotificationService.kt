@@ -141,7 +141,7 @@ class NavigationNotificationService : Service() {
     }
 
     private fun render(
-        navState: com.naviveylin.core.NavigationState,
+        navState: com.naviveylin.core.guidance.NavigationState,
         freeDriving: Boolean,
         freeDrivingStatus: com.naviveylin.core.FreeDrivingStatus?
     ) {
@@ -176,7 +176,7 @@ class NavigationNotificationService : Service() {
      * (free driving — spec: auto-navigation-hints, "No car surface for free
      * driving"). Null means the notification is not extended for the car host.
      */
-    private fun carHintFor(navState: com.naviveylin.core.NavigationState): CarHintContent? =
+    private fun carHintFor(navState: com.naviveylin.core.guidance.NavigationState): CarHintContent? =
         NavigationNotificationContentFormatter.carHint(navState, stringResolver())
 
     private fun buildNotification(

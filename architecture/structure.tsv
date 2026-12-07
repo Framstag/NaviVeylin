@@ -115,6 +115,7 @@ core	com.naviveylin.core.addressbook	port	-	concept
 core	com.naviveylin.core.details	feature	details	concept,port
 core	com.naviveylin.core.follow	concept	-	-
 core	com.naviveylin.core.geometry	concept	-	-
+core	com.naviveylin.core.guidance	concept	-	-
 core	com.naviveylin.core.mapsource	feature	mapsource	concept,port
 core	com.naviveylin.core.platform	platform	-	concept,port,feature/search
 core	com.naviveylin.core.port	port	-	concept

@@ -3,11 +3,11 @@ package com.naviveylin.service
 import com.naviveylin.test.stepOf
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.R
-import com.naviveylin.core.StringResolver
-import com.naviveylin.core.ManoeuvreLabels
-import com.naviveylin.core.manoeuvreFromStep
+import com.naviveylin.core.guidance.StringResolver
+import com.naviveylin.core.guidance.ManoeuvreLabels
+import com.naviveylin.core.guidance.manoeuvreFromStep
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

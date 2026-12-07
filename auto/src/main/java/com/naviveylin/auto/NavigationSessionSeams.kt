@@ -4,10 +4,10 @@ import android.content.res.Configuration
 import androidx.car.app.navigation.model.Trip
 import com.naviveylin.core.port.CarSessionPresence
 import com.naviveylin.core.platform.DeepLinkResult
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.RouteCalculation
-import com.naviveylin.core.StringResolver
+import com.naviveylin.core.guidance.FailureReason
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.RouteCalculation
+import com.naviveylin.core.guidance.StringResolver
 
 /**
  * The rules [NavigationSession] applies, as pure seams a unit case can drive: a session needs a

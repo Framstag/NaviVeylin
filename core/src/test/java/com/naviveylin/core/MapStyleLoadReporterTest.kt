@@ -5,6 +5,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.core.guidance.StringResolver
 
 /**
  * Tests for [MapStyleLoadReporter] — the single seam that turns a failed

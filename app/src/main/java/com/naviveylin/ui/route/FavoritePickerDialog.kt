@@ -29,7 +29,7 @@ import androidx.compose.ui.unit.dp
 import com.framstag.libosmscout.client.FavoriteLocation
 import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.R
-import com.naviveylin.core.formatCoordinatePair
+import com.naviveylin.core.guidance.formatCoordinatePair
 import com.naviveylin.data.FavoriteRepository
 
 @OptIn(ExperimentalMaterial3Api::class)

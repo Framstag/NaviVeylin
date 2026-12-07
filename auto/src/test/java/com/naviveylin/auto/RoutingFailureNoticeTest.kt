@@ -2,10 +2,10 @@ package com.naviveylin.auto
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.RouteEndpoint
-import com.naviveylin.core.hasMapManagerAction
+import com.naviveylin.core.guidance.FailureReason
+import com.naviveylin.core.guidance.NavigationFailure
+import com.naviveylin.core.guidance.RouteEndpoint
+import com.naviveylin.core.guidance.hasMapManagerAction
 import com.naviveylin.core.platform.navigationFailureText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

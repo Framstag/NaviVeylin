@@ -1,6 +1,6 @@
 package com.naviveylin.feature.route
 
-import com.naviveylin.core.RouteRow
+import com.naviveylin.core.guidance.RouteRow
 
 /**
  * The map position of one route row's manoeuvre (spec: `route-analysis` — Analysed step is

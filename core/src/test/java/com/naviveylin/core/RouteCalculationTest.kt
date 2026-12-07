@@ -3,6 +3,8 @@ package com.naviveylin.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.RouteCalculation
 
 /**
  * Contract of the in-flight route calculation in the shared state

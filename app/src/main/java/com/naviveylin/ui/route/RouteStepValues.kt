@@ -1,15 +1,15 @@
 package com.naviveylin.ui.route
 
 import com.framstag.libosmscout.client.RouteStep
-import com.naviveylin.core.MIN_ROW_LEG_METERS
-import com.naviveylin.core.Manoeuvre
-import com.naviveylin.core.ManoeuvreLabels
-import com.naviveylin.core.ROW_MERGE_WINDOW_METERS
-import com.naviveylin.core.RouteRow
-import com.naviveylin.core.foldName
-import com.naviveylin.core.isDataOnly
-import com.naviveylin.core.manoeuvreFromStep
-import com.naviveylin.core.namesMatch
+import com.naviveylin.core.guidance.MIN_ROW_LEG_METERS
+import com.naviveylin.core.guidance.Manoeuvre
+import com.naviveylin.core.guidance.ManoeuvreLabels
+import com.naviveylin.core.guidance.ROW_MERGE_WINDOW_METERS
+import com.naviveylin.core.guidance.RouteRow
+import com.naviveylin.core.guidance.foldName
+import com.naviveylin.core.guidance.isDataOnly
+import com.naviveylin.core.guidance.manoeuvreFromStep
+import com.naviveylin.core.guidance.namesMatch
 import kotlin.math.abs
 
 /**

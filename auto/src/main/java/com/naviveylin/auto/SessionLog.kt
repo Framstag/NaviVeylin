@@ -2,7 +2,7 @@ package com.naviveylin.auto
 
 import android.content.Intent
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationState
 
 /**
  * Centralizes [NavigationSession] event logging so the exact log lines are

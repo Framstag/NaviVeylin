@@ -33,9 +33,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.naviveylin.R
-import com.naviveylin.core.distanceUsesKilometers
-import com.naviveylin.core.formatDistanceNumber
-import com.naviveylin.core.formatStepDurationText
+import com.naviveylin.core.guidance.distanceUsesKilometers
+import com.naviveylin.core.guidance.formatDistanceNumber
+import com.naviveylin.core.guidance.formatStepDurationText
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -43,8 +43,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.framstag.libosmscout.client.CurrentRoadInfo
 import com.framstag.libosmscout.client.RouteStep
-import com.naviveylin.core.ManoeuvreLabels
-import com.naviveylin.core.manoeuvreFromStep
+import com.naviveylin.core.guidance.ManoeuvreLabels
+import com.naviveylin.core.guidance.manoeuvreFromStep
 import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.feature.navigation.currentRoadText
 

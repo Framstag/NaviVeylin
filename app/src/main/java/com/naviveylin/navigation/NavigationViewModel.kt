@@ -7,9 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.framstag.libosmscout.client.NavigationPosition
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.Vehicle
-import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.SurfaceOrigin
+import com.naviveylin.core.guidance.NavigationFailure
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.ui.route.RoutePanelViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject

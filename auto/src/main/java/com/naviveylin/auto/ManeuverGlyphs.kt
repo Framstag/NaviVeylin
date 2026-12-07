@@ -6,8 +6,8 @@ import androidx.car.app.model.CarIcon
 import androidx.core.graphics.drawable.IconCompat
 import com.framstag.libosmscout.client.LaneTurn
 import com.framstag.libosmscout.client.RouteStep
-import com.naviveylin.core.exitOrdinal
-import com.naviveylin.core.turnTypeFor
+import com.naviveylin.core.guidance.exitOrdinal
+import com.naviveylin.core.guidance.turnTypeFor
 import com.framstag.libosmscout.client.TurnType
 import com.naviveylin.core.platform.ManeuverSymbols
 

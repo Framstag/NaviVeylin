@@ -60,7 +60,7 @@ class ClickPathDefersAndConfinesTest {
      * returns `null` for it — the screens need a real flow.
      */
     private fun navigationViewModel(): NavigationViewModel {
-        val state = MutableStateFlow(com.naviveylin.core.NavigationState())
+        val state = MutableStateFlow(com.naviveylin.core.guidance.NavigationState())
         return mockk<NavigationViewModel>(relaxed = true).apply {
             every { this@apply.state } returns state
         }

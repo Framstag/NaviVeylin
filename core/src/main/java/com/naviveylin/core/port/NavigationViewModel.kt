@@ -2,9 +2,9 @@ package com.naviveylin.core.port
 
 import com.framstag.libosmscout.client.NavigationPosition
 import kotlinx.coroutines.flow.StateFlow
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.SurfaceOrigin
-import com.naviveylin.core.NavigationFailure
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.SurfaceOrigin
+import com.naviveylin.core.guidance.NavigationFailure
 
 /**
  * Interface for the navigation controller, shared between the phone UI and Android Auto.

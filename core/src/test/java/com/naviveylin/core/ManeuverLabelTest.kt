@@ -4,6 +4,9 @@ import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.naviveylin.core.guidance.StringResolver
+import com.naviveylin.core.guidance.Manoeuvre
+import com.naviveylin.core.guidance.ManoeuvreLabels
 
 /**
  * The structure-based label builder for route rows (spec: `turn-instruction-localization` — Route

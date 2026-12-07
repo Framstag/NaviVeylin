@@ -7,6 +7,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.guidance.manoeuvreFromStep
 
 /**
  * The app's projection of a structured route step (spec: `osmscout-jni` — A calculated route

@@ -11,7 +11,7 @@ import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.core.FreeDrivingStatusProvider
 import com.naviveylin.core.follow.SpeedZoomTable
-import com.naviveylin.core.remainingMeters
+import com.naviveylin.core.guidance.remainingMeters
 import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.core.geometry.anchorCenter
 import com.naviveylin.core.geometry.resolveAnchorFraction

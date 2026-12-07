@@ -1,9 +1,9 @@
 package com.naviveylin.navigation
 
 import com.naviveylin.feature.navigation.*
-import com.naviveylin.core.navigationFailureOf
-import com.naviveylin.core.phoneFailureOf
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.navigationFailureOf
+import com.naviveylin.core.guidance.phoneFailureOf
+import com.naviveylin.core.guidance.routeLengthMeters
 
 import android.Manifest
 import android.app.Application
@@ -13,10 +13,10 @@ import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.RouteCallback
 import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.EngineDispatchers
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.RouteEndpoint
-import com.naviveylin.core.SurfaceOrigin
+import com.naviveylin.core.guidance.FailureReason
+import com.naviveylin.core.guidance.NavigationFailure
+import com.naviveylin.core.guidance.RouteEndpoint
+import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.location.GpsFix
 import com.naviveylin.location.LocationService
 import com.naviveylin.test.engineUnderTest
@@ -217,7 +217,7 @@ class NavigationEngineFailureReasonTest {
         // The phone's carrier shows what [phoneFailureOf] returns; a failure another surface caused is not
         // the phone's to show (spec: `navigation-engine` — *Car deep-link failure does not appear on the
         // phone*), and an engine-wide one is.
-        val carOnly = com.naviveylin.core.NavigationState(
+        val carOnly = com.naviveylin.core.guidance.NavigationState(
             failure = NavigationFailure(
                 reason = FailureReason.UNKNOWN,
                 origin = SurfaceOrigin.CAR,
@@ -226,7 +226,7 @@ class NavigationEngineFailureReasonTest {
         )
         assertNull("a car-raised failure stays on the car", phoneFailureOf(carOnly))
 
-        val engineWide = com.naviveylin.core.NavigationState(
+        val engineWide = com.naviveylin.core.guidance.NavigationState(
             failure = NavigationFailure(reason = FailureReason.ENGINE_FAILURE)
         )
         assertEquals(
@@ -235,7 +235,7 @@ class NavigationEngineFailureReasonTest {
             phoneFailureOf(engineWide)?.reason
         )
 
-        val noneAtAll = com.naviveylin.core.NavigationState()
+        val noneAtAll = com.naviveylin.core.guidance.NavigationState()
         assertNull("and a state without a failure shows nothing", phoneFailureOf(noneAtAll))
     }
 

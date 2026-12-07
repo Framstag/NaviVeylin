@@ -1,10 +1,10 @@
 package com.naviveylin.service
 
 import com.framstag.libosmscout.client.NavigationPosition
-import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationFailure
+import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.port.NavigationViewModel
-import com.naviveylin.core.SurfaceOrigin
+import com.naviveylin.core.guidance.SurfaceOrigin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals

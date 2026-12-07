@@ -1,9 +1,9 @@
 package com.naviveylin.navigation
 
 import com.naviveylin.feature.navigation.*
-import com.naviveylin.core.navigationFailureOf
-import com.naviveylin.core.phoneFailureOf
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.navigationFailureOf
+import com.naviveylin.core.guidance.phoneFailureOf
+import com.naviveylin.core.guidance.routeLengthMeters
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -11,8 +11,8 @@ import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.EngineDispatchers
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.SurfaceOrigin
+import com.naviveylin.core.guidance.FailureReason
+import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.location.LocationService
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -103,9 +103,9 @@ class NavigationEngineErrorOriginTest {
     fun originlessErrorIsTreatedAsEngineWide() = runTest(mainDispatcherRule.dispatcher) {
         // A producer that does not set an origin must not be silently hidden: the failure's own origin
         // decides, and its default is engine-wide.
-        val state = com.naviveylin.core.NavigationState(
-            failure = com.naviveylin.core.NavigationFailure(
-                reason = com.naviveylin.core.FailureReason.UNKNOWN
+        val state = com.naviveylin.core.guidance.NavigationState(
+            failure = com.naviveylin.core.guidance.NavigationFailure(
+                reason = com.naviveylin.core.guidance.FailureReason.UNKNOWN
             )
         )
         assertTrue(state.failureAppliesTo(SurfaceOrigin.PHONE))

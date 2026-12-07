@@ -15,7 +15,7 @@ import androidx.car.app.model.Template
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.port.AutoSettings
 import kotlin.math.roundToInt

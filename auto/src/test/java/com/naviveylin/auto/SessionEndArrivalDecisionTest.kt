@@ -1,7 +1,7 @@
 package com.naviveylin.auto
 
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationState
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals

@@ -17,4 +17,4 @@ import java.util.Locale
  * @return formatted value, e.g. "0.5" or "12"
  */
 fun formatDistanceKm(meters: Double, locale: Locale = Locale.getDefault()): String =
-    com.naviveylin.core.formatDistanceKm(meters, locale)
+    com.naviveylin.core.guidance.formatDistanceKm(meters, locale)

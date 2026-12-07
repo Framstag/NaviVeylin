@@ -8,7 +8,7 @@ import com.framstag.libosmscout.client.RoadInfo
 import com.naviveylin.core.BasemapReloadNotifier
 import com.naviveylin.core.FreeDrivingStatus
 import com.naviveylin.core.FreeDrivingStatusProvider
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.DarkModeController

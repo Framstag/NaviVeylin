@@ -12,7 +12,7 @@ import com.framstag.libosmscout.client.RoutingProfile
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.platform.configureDiagnosticsLog
 import com.naviveylin.ui.route.routeCensus
-import com.naviveylin.core.routeRows
+import com.naviveylin.core.guidance.routeRows
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit

@@ -12,7 +12,7 @@ import com.naviveylin.test.stepOf
 import com.framstag.libosmscout.client.TurnType
 import com.naviveylin.MainActivity
 import com.naviveylin.core.platform.ManeuverSymbols
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.platform.stringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

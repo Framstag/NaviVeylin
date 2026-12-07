@@ -9,7 +9,7 @@ import com.framstag.libosmscout.client.PoiCategories
 import com.framstag.libosmscout.client.PoiEntry
 import com.naviveylin.R
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.formatCoordinatePair
+import com.naviveylin.core.guidance.formatCoordinatePair
 import com.naviveylin.core.search.MergedSearchResult
 import com.naviveylin.core.search.POI_CANDIDATE_CAP
 import com.naviveylin.core.search.RegionFixReference

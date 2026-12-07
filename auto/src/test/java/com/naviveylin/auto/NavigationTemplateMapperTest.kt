@@ -11,8 +11,8 @@ import androidx.core.graphics.drawable.IconCompat
 import com.framstag.libosmscout.client.LaneTurn
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.StringResolver
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.StringResolver
 import com.naviveylin.core.platform.stringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -865,7 +865,7 @@ class NavigationTemplateMapperTest {
     private fun offRouteState(
         isOffRoute: Boolean = true,
         isRerouting: Boolean = false,
-        calculation: com.naviveylin.core.RouteCalculation? = null
+        calculation: com.naviveylin.core.guidance.RouteCalculation? = null
     ) = NavigationState(
         isNavigating = true,
         isOffRoute = isOffRoute,
@@ -920,7 +920,7 @@ class NavigationTemplateMapperTest {
         val info = routingInfo(
             offRouteState(
                 isRerouting = true,
-                calculation = com.naviveylin.core.RouteCalculation(
+                calculation = com.naviveylin.core.guidance.RouteCalculation(
                     token = 1L, destLat = 52.5, destLon = 13.4, percent = 40
                 )
             )

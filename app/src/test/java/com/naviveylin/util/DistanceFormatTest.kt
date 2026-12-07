@@ -1,7 +1,7 @@
 package com.naviveylin.util
 
-import com.naviveylin.core.distanceUsesKilometers
-import com.naviveylin.core.formatDistanceNumber
+import com.naviveylin.core.guidance.distanceUsesKilometers
+import com.naviveylin.core.guidance.formatDistanceNumber
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

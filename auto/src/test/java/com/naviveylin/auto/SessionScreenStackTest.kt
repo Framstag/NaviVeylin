@@ -130,7 +130,7 @@ class SessionScreenStackTest {
 
         val shownOnSurface = calculationFailureShownOnSurface(
             isNavigating = true,
-            reason = com.naviveylin.core.FailureReason.NO_ROUTE_FOUND
+            reason = com.naviveylin.core.guidance.FailureReason.NO_ROUTE_FOUND
         )
         if (!shownOnSurface) {
             stack.onErrorNoticePushed(Any())

@@ -29,15 +29,15 @@ import androidx.compose.ui.unit.sp
 import com.framstag.libosmscout.client.LaneTurn
 import com.framstag.libosmscout.client.RouteStep
 import com.naviveylin.R
-import com.naviveylin.core.distanceUsesKilometers
-import com.naviveylin.core.formatDistanceNumber
-import com.naviveylin.core.manoeuvreFromStep
-import com.naviveylin.core.nextNextGapMeters
-import com.naviveylin.core.remainingMeters
+import com.naviveylin.core.guidance.distanceUsesKilometers
+import com.naviveylin.core.guidance.formatDistanceNumber
+import com.naviveylin.core.guidance.manoeuvreFromStep
+import com.naviveylin.core.guidance.nextNextGapMeters
+import com.naviveylin.core.guidance.remainingMeters
 import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.feature.navigation.InstructionLines
 import com.naviveylin.feature.navigation.instructionLines
-import com.naviveylin.core.turnTypeFor
+import com.naviveylin.core.guidance.turnTypeFor
 
 @Composable
 fun NextTurnOverlay(

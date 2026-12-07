@@ -8,8 +8,8 @@ import androidx.car.app.navigation.NavigationManager
 import androidx.car.app.navigation.model.Trip
 import androidx.core.graphics.drawable.IconCompat
 import com.framstag.libosmscout.client.TurnType
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.StringResolver
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.StringResolver
 import com.naviveylin.core.platform.stringResolver
 import io.mockk.every
 import io.mockk.just

@@ -1,6 +1,6 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.RouteCalculation
+import com.naviveylin.core.guidance.RouteCalculation
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

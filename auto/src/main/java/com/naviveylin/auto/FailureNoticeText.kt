@@ -1,8 +1,8 @@
 package com.naviveylin.auto
 
 import android.content.Context
-import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.hasMapManagerAction
+import com.naviveylin.core.guidance.NavigationFailure
+import com.naviveylin.core.guidance.hasMapManagerAction
 import com.naviveylin.core.platform.navigationFailureText
 
 /**

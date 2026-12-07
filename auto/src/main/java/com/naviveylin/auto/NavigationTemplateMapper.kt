@@ -16,19 +16,19 @@ import com.framstag.libosmscout.client.LaneTurn
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
 import com.naviveylin.auto.R
-import com.naviveylin.core.ManoeuvreLabels
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.StringResolver
-import com.naviveylin.core.exitOrdinal
-import com.naviveylin.core.formatDistanceNumber
-import com.naviveylin.core.manoeuvreFromStep
-import com.naviveylin.core.nextManoeuvreFrom
-import com.naviveylin.core.remainingMeters
-import com.naviveylin.core.remainingSeconds
-import com.naviveylin.core.roundDistanceMeters
-import com.naviveylin.core.routeRows
+import com.naviveylin.core.guidance.ManoeuvreLabels
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.StringResolver
+import com.naviveylin.core.guidance.exitOrdinal
+import com.naviveylin.core.guidance.formatDistanceNumber
+import com.naviveylin.core.guidance.manoeuvreFromStep
+import com.naviveylin.core.guidance.nextManoeuvreFrom
+import com.naviveylin.core.guidance.remainingMeters
+import com.naviveylin.core.guidance.remainingSeconds
+import com.naviveylin.core.guidance.roundDistanceMeters
+import com.naviveylin.core.guidance.routeRows
 import com.naviveylin.core.platform.stringResolver
-import com.naviveylin.core.turnTypeFor
+import com.naviveylin.core.guidance.turnTypeFor
 import java.util.TimeZone
 
 /**
@@ -173,10 +173,10 @@ object NavigationTemplateMapper {
      * Round a distance (meters) for display: exact value up to 50 m,
      * multiples of 50 m from 50 m to 1 km, multiples of 100 m (one decimal
      * km) above 1 km (spec: auto/navigation-view — distance display).
-     * Shared with the phone UI (com.naviveylin.core.roundDistanceMeters).
+     * Shared with the phone UI (com.naviveylin.core.guidance.roundDistanceMeters).
      */
     fun roundDistanceMeters(meters: Double): Double =
-        com.naviveylin.core.roundDistanceMeters(meters)
+        com.naviveylin.core.guidance.roundDistanceMeters(meters)
 
     /**
      * Distance for the host instruction panel/travel estimate: rounded, in
@@ -438,7 +438,7 @@ object NavigationTemplateMapper {
     }
 
     /** The manoeuvre of [step], or null for a state without a step. */
-    private fun manoeuvreFromStepOrNull(step: RouteStep?) : com.naviveylin.core.Manoeuvre? =
+    private fun manoeuvreFromStepOrNull(step: RouteStep?) : com.naviveylin.core.guidance.Manoeuvre? =
         step?.let(::manoeuvreFromStep)
 
     /** Transient host state: recalculating, or no usable step/arrival time yet. */

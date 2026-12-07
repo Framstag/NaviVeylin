@@ -8,10 +8,10 @@ import com.framstag.libosmscout.client.OSMScoutClientBuilder
 import com.framstag.libosmscout.client.RouteCallback
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.RoutingProfile
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.RouteEndpoint
-import com.naviveylin.core.navigationFailureOf
+import com.naviveylin.core.guidance.FailureReason
+import com.naviveylin.core.guidance.NavigationFailure
+import com.naviveylin.core.guidance.RouteEndpoint
+import com.naviveylin.core.guidance.navigationFailureOf
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -223,7 +223,7 @@ class RouteEndpointAttachmentDeviceTest {
             )
             assertEquals(
                 "the failure is the engine's own, so every surface presents it",
-                com.naviveylin.core.SurfaceOrigin.ENGINE,
+                com.naviveylin.core.guidance.SurfaceOrigin.ENGINE,
                 outcome.failure!!.origin
             )
             // The native description is a log detail, never the user's message.

@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import com.naviveylin.core.port.DrivingModeProvider
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.service.NavigationNotificationService
 import dagger.hilt.android.qualifiers.ApplicationContext

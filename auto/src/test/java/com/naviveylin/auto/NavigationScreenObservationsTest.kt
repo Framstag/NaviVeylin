@@ -3,7 +3,7 @@ package com.naviveylin.auto
 import com.naviveylin.core.port.AutoLocationProvider
 import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.BasemapReloadNotifier
-import com.naviveylin.core.NavigationState
+import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.port.NavigationViewModel
 import io.mockk.every
 import io.mockk.mockk

@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.guidance
 
 /**
  * Resolves a string resource with optional format arguments.

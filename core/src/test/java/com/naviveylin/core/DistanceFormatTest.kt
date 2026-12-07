@@ -7,6 +7,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.Locale
+import com.naviveylin.core.guidance.formatDistanceNumber
+import com.naviveylin.core.guidance.distanceUsesKilometers
 
 /**
  * Tests for the shared distance display helpers ([formatDistanceNumber],

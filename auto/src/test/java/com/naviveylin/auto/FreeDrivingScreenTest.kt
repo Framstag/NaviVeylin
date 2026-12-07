@@ -13,6 +13,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.AutoZoomController
+import com.naviveylin.auto.render.RendererGate
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.StreetNameLabel
 
 /**
  * Tests for [FreeDrivingScreen.headingAngleRadians] — the heading-up rotation

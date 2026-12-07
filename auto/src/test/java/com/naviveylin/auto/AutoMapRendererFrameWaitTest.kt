@@ -12,6 +12,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.frameIteration
+import com.naviveylin.auto.render.frameWaitIteration
+import com.naviveylin.auto.render.disarmFrameWaitWatchdog
 
 /**
  * The frame-wait bound (spec: auto-map-renderer — A requested car frame that never lands is

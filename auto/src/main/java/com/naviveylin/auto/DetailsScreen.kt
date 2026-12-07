@@ -50,6 +50,10 @@ import com.naviveylin.auto.host.guardedHostCall
 import com.naviveylin.auto.host.postTemplateRefresh
 import com.naviveylin.auto.host.carScreenTemplate
 import com.naviveylin.auto.host.armShowOnMapSwap
+import com.naviveylin.auto.render.RendererGate
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.RendererState
+import com.naviveylin.auto.render.publishCarViewportCenter
 
 /**
  * Destination details screen for Android Auto (spec: auto-destination-details).

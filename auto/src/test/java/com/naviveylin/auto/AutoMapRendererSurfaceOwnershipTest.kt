@@ -13,6 +13,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.isCurrentSurface
+import com.naviveylin.auto.render.renderFrame
+import com.naviveylin.auto.render.overrunSize
+import com.naviveylin.auto.render.isSurfaceFailed
 
 /**
  * Surface lifetime on the renderer side (spec: car-host-fault-isolation —

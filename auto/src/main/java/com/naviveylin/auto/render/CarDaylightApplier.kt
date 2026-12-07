@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 /**
  * Applies the host's day/night state to the native client's stylesheet

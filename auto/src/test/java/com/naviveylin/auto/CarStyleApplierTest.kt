@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.auto.render.CarStyleApplier
 
 /**
  * Tests for [CarStyleApplier]: the persisted phone style reaches the native

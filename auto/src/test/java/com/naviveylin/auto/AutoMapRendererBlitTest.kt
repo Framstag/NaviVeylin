@@ -17,6 +17,18 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.renderFrame
+import com.naviveylin.auto.render.overrunSize
+import com.naviveylin.auto.render.extrapolationTick
+import com.naviveylin.auto.render.extrapolationGateActive
+import com.naviveylin.auto.render.markerScreenPosition
+import com.naviveylin.auto.render.setBlitOffsetForTest
+import com.naviveylin.auto.render.resolvedFollowAnchor
+import com.naviveylin.auto.render.markerPosition
+import com.naviveylin.auto.render.blitOffset
+import com.naviveylin.auto.render.fractionalZoom
+import com.naviveylin.auto.render.displayedMagnification
+import com.naviveylin.auto.render.AutoMapRenderer
 
 /**
  * [AutoMapRenderer]'s frame production: the overrun bitmap, a full render versus a blit,

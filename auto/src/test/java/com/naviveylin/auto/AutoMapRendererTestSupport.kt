@@ -7,6 +7,7 @@ import io.mockk.every
 import io.mockk.mockk
 import org.junit.Before
 import org.junit.Rule
+import com.naviveylin.auto.render.AutoMapRenderer
 
 /**
  * The harness every [AutoMapRenderer] case class shares: one fake render client, one tracked

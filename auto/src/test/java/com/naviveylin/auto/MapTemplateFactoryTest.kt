@@ -12,6 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.auto.host.CarListCapacityReader
+import com.naviveylin.auto.render.CarGlyphs
 
 /**
  * Smoke tests for [MapTemplateFactory] (spec: auto-map-layout — the content

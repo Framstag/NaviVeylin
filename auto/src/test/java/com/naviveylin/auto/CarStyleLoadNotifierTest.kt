@@ -16,6 +16,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import com.naviveylin.auto.render.reportCarStyleLoadFailure
+import com.naviveylin.auto.render.CarStyleLoadNotifier
 
 /**
  * Tests for the car-side stylesheet-failure report (task 3.2 of change

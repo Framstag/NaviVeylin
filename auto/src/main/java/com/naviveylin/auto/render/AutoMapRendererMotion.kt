@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -34,14 +34,14 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import com.naviveylin.auto.AutoMapRenderer.Companion.TAG
-import com.naviveylin.auto.AutoMapRenderer.Companion.surfaceLock
-import com.naviveylin.auto.AutoMapRenderer.Companion.MIN_ZOOM
-import com.naviveylin.auto.AutoMapRenderer.Companion.MAX_ZOOM
-import com.naviveylin.auto.AutoMapRenderer.Companion.MOVEMENT_SPEED_MS
-import com.naviveylin.auto.AutoMapRenderer.Companion.ZOOM_BLIT_LIMIT
-import com.naviveylin.auto.AutoMapRenderer.Companion.ZOOM_EASE_TAU_SEC
-import com.naviveylin.auto.AutoMapRenderer.Companion.ZOOM_WALK_SETTLE
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.TAG
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.surfaceLock
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.MIN_ZOOM
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.MAX_ZOOM
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.MOVEMENT_SPEED_MS
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.ZOOM_BLIT_LIMIT
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.ZOOM_EASE_TAU_SEC
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.ZOOM_WALK_SETTLE
 
 
 // The motion between fixes and between magnifications: the extrapolation tick that

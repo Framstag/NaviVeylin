@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.SurfaceAttribution
 
 /**
  * Tests for [SurfaceAttribution] (spec: osm-attribution — "Attribution shown

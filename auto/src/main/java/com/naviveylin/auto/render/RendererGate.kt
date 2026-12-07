@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 import android.graphics.Canvas
 import android.view.Surface

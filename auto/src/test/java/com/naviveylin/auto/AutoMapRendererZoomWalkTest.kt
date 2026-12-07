@@ -14,6 +14,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.renderFrame
+import com.naviveylin.auto.render.advanceZoomWalk
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.markerPosition
+import com.naviveylin.auto.render.extrapolationTick
+import com.naviveylin.auto.render.extrapolationGateActive
+import com.naviveylin.auto.render.resolvedFollowAnchor
+import com.naviveylin.auto.render.markerScreenPosition
 
 /**
  * [AutoMapRenderer]'s auto-zoom walk: the displayed magnification steps toward its target between

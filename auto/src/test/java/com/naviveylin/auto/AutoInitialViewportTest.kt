@@ -10,6 +10,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import com.naviveylin.auto.render.resolveInitialAutoViewport
+import com.naviveylin.auto.render.latestSavedAutoViewport
 
 /**
  * Tests for the initial-viewport resolution (spec: auto-map-renderer —

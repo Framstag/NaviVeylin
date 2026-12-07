@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -34,9 +34,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import com.naviveylin.auto.AutoMapRenderer.Companion.TAG
-import com.naviveylin.auto.AutoMapRenderer.Companion.surfaceLock
-import com.naviveylin.auto.AutoMapRenderer.Companion.OVERRUN_FACTOR
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.TAG
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.surfaceLock
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.OVERRUN_FACTOR
 
 
 // The render pipeline: the frame decision, the full native render, the bitmap draw, the

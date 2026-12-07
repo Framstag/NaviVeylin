@@ -10,6 +10,7 @@ import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.ManeuverGlyphs
 
 /**
  * Tests for [ManeuverGlyphs] (spec: auto/navigation-view — host maneuver

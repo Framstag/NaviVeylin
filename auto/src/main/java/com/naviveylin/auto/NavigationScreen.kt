@@ -41,6 +41,22 @@ import com.naviveylin.auto.host.postTemplateRefresh
 import com.naviveylin.auto.host.SafeScreen
 import com.naviveylin.auto.host.armScreenPush
 import com.naviveylin.auto.host.CAR_HOST_DIAG_TAG
+import com.naviveylin.auto.render.CarStyleApplier
+import com.naviveylin.auto.render.reportCarStyleLoadFailure
+import com.naviveylin.auto.render.CarStyleLoadNotifier
+import com.naviveylin.auto.render.CarDaylightApplier
+import com.naviveylin.auto.render.AutoZoomController
+import com.naviveylin.auto.render.MapPanHandler
+import com.naviveylin.auto.render.StreetNameUpdater
+import com.naviveylin.auto.render.RendererGate
+import com.naviveylin.auto.render.SurfaceIndicators
+import com.naviveylin.auto.render.SurfaceAttribution
+import com.naviveylin.auto.render.RendererState
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.publishCarViewportCenter
+import com.naviveylin.auto.render.ManeuverGlyphs
+import com.naviveylin.auto.render.resolveCommittedAngle
+import com.naviveylin.auto.render.shouldCommitViewport
 
 /**
  * Android Auto screen that displays turn-by-turn navigation via [NavigationTemplate].

@@ -4,6 +4,7 @@ import com.framstag.libosmscout.client.FakeAutoRenderClient
 import org.junit.rules.TestRule
 import org.junit.runner.Description
 import org.junit.runners.model.Statement
+import com.naviveylin.auto.render.AutoMapRenderer
 
 /**
  * Teardown rule for tests that construct an [AutoMapRenderer] (change

@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -9,6 +9,7 @@ import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.runtime.MapStyleLoadReporter
 import com.naviveylin.core.runtime.NotificationIds
 import com.naviveylin.core.platform.stringResolver
+import com.naviveylin.auto.R
 
 /**
  * Reports a rejected stylesheet on the car surfaces.

@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 import android.util.Log
 import com.framstag.libosmscout.client.OSMScoutClient

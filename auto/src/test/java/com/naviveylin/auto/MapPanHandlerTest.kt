@@ -9,6 +9,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.AutoZoomController
+import com.naviveylin.auto.render.MapPanHandler
+import com.naviveylin.auto.render.shouldCommitViewport
+import com.naviveylin.auto.render.resolveCommittedAngle
+import com.naviveylin.auto.render.angleDeltaRadians
+import com.naviveylin.auto.render.HEADING_DEADBAND_RAD
 
 /**
  * Tests for [MapPanHandler] (spec: auto/map-pan) — pan-mode enter/exit,

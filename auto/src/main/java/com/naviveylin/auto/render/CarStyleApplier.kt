@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 import com.naviveylin.core.platform.ResultMarkings
 import com.naviveylin.core.platform.SearchRowIcons

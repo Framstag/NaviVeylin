@@ -8,6 +8,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.CONSECUTIVE_RENDER_FAULT_THRESHOLD
+import com.naviveylin.auto.render.RENDER_FAULT_WINDOW_MS
+import com.naviveylin.auto.render.MAX_RENDERER_RECOVERIES_PER_PERIOD
+import com.naviveylin.auto.render.RenderLoopSupervisor
+import com.naviveylin.auto.render.RenderLoop
+import com.naviveylin.auto.render.runIteration
+import com.naviveylin.auto.render.RENDER_FAULT_RECORD_INTERVAL_MS
 
 /**
  * Tests the per-iteration confinement of a continuing car map loop and its re-creation

@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 import androidx.car.app.navigation.model.PanModeListener
 import com.naviveylin.core.diagnostics.DiagnosticsLog

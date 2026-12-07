@@ -10,6 +10,7 @@ import com.naviveylin.core.guidance.RouteCalculation
 import com.naviveylin.core.guidance.StringResolver
 import com.naviveylin.auto.host.guardedHostCall
 import com.naviveylin.auto.host.SESSION_DIAG_TAG
+import com.naviveylin.auto.render.ManeuverGlyphs
 
 /**
  * The rules [NavigationSession] applies, as pure seams a unit case can drive: a session needs a

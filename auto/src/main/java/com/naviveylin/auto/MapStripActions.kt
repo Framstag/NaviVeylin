@@ -2,6 +2,7 @@ package com.naviveylin.auto
 
 import androidx.car.app.model.Action
 import androidx.car.app.model.ParkedOnlyOnClickListener
+import com.naviveylin.auto.render.CarGlyphs
 
 /**
  * Pure factories for the map screen host-strip actions (extracted for

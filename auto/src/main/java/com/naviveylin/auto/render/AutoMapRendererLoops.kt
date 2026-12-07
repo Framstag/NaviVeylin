@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -34,12 +34,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import com.naviveylin.auto.AutoMapRenderer.Companion.RENDER_DEBOUNCE_MS
-import com.naviveylin.auto.AutoMapRenderer.Companion.EXTRAPOLATION_FRAME_MS
-import com.naviveylin.auto.AutoMapRenderer.Companion.ZOOM_WALK_FRAME_MS
-import com.naviveylin.auto.AutoMapRenderer.Companion.FRAME_WAIT_BOUND_MS
-import com.naviveylin.auto.AutoMapRenderer.Companion.FRAME_WAIT_MAX_RETRIES
-import com.naviveylin.auto.AutoMapRenderer.Companion.TAG
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.RENDER_DEBOUNCE_MS
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.EXTRAPOLATION_FRAME_MS
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.ZOOM_WALK_FRAME_MS
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.FRAME_WAIT_BOUND_MS
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.FRAME_WAIT_MAX_RETRIES
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.TAG
 
 
 // The three loops this renderer starts and the iteration hooks their supervisor

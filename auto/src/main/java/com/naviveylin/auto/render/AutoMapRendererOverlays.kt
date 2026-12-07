@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter

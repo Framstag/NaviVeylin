@@ -6,6 +6,8 @@ import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.publishCarViewportCenter
 
 /**
  * The car surface's published search distance reference (spec: `search-result-ranking` — Distance

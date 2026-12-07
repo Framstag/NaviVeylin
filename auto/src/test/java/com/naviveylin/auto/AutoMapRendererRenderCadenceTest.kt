@@ -10,6 +10,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.frameIteration
+import com.naviveylin.auto.render.renderFrame
 
 /**
  * Full-render cadence in follow mode (spec: car-host-fault-isolation — Bounded periodic

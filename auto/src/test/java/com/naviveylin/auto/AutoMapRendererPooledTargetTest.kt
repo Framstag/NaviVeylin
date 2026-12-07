@@ -14,6 +14,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.renderFrame
+import com.naviveylin.auto.render.overrunSize
 
 /**
  * The car renderer's pooled render target: the displayed overrun frame holds one target

@@ -13,6 +13,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.markerPosition
+import com.naviveylin.auto.render.extrapolationTick
+import com.naviveylin.auto.render.renderFrame
+import com.naviveylin.auto.render.fractionalZoom
+import com.naviveylin.auto.render.frameIteration
+import com.naviveylin.auto.render.followDiagnosticLine
+import com.naviveylin.auto.render.resolvedFollowAnchor
+import com.naviveylin.auto.render.hostTopInset
 
 /**
  * [AutoMapRenderer]'s follow re-engage and its resolved follow anchor: the frame a re-engage

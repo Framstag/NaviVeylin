@@ -11,6 +11,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.RenderLoop
+import com.naviveylin.auto.render.frameIteration
+import com.naviveylin.auto.render.isSurfaceFailed
+import com.naviveylin.auto.render.renderFrame
+import com.naviveylin.auto.render.displayTickIteration
+import com.naviveylin.auto.render.loopFaultStreak
+import com.naviveylin.auto.render.zoomWalkIteration
 
 /**
  * Per-iteration confinement of the car map renderer's three loops (spec:

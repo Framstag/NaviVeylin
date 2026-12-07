@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 /**
  * Shared surface geometry for the Auto map/navigation layout, mirroring the

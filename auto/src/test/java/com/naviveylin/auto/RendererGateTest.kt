@@ -18,6 +18,17 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.RendererGate
+import com.naviveylin.auto.render.renderFrame
+import com.naviveylin.auto.render.overrunSize
+import com.naviveylin.auto.render.isCurrentSurface
+import com.naviveylin.auto.render.isSurfaceFailed
+import com.naviveylin.auto.render.RenderLoopSupervisor
+import com.naviveylin.auto.render.CONSECUTIVE_RENDER_FAULT_THRESHOLD
+import com.naviveylin.auto.render.RenderLoop
+import com.naviveylin.auto.render.RendererState
+import com.naviveylin.auto.render.MAX_RENDERER_RECOVERIES_PER_PERIOD
 
 /**
  * Tests for [RendererGate] (spec: auto-map-renderer — "Renderer initialization

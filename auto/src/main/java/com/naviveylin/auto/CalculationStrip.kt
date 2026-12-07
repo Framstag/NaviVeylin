@@ -6,6 +6,8 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import java.util.Locale
+import com.naviveylin.auto.render.SurfaceIndicators
+import com.naviveylin.auto.render.SurfaceAttribution
 
 /**
  * Percentage step the strip (and the not-navigating wait notice) displays. A value inside the same

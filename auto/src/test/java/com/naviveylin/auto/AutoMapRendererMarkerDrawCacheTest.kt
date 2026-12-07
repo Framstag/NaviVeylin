@@ -19,6 +19,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.renderFrame
+import com.naviveylin.auto.render.markerDrawObjectsForTest
+import com.naviveylin.auto.render.markerDrawRebuildsForTest
 
 /**
  * The car renderer's marker draw objects are built once and reused across frames, and are

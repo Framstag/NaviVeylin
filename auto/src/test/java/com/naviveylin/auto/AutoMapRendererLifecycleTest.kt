@@ -12,6 +12,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.zoomStep
+import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.render.renderLogMessage
+import com.naviveylin.auto.render.frameIteration
 
 /**
  * [AutoMapRenderer]'s lifecycle and published state: surfaces, shutdown, the marker and favourite

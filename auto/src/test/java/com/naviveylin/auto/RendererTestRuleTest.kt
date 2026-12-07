@@ -15,6 +15,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.model.Statement
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.renderFrame
+import com.naviveylin.auto.render.overrunSize
+import com.naviveylin.auto.render.AutoMapRenderer
 
 /**
  * Tests for [RendererTestRule] (change `fix-auto-unit-test-heap-overflow`, spec

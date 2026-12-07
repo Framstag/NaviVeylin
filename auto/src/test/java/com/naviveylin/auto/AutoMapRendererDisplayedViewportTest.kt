@@ -7,6 +7,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.render.renderFrame
+import com.naviveylin.auto.render.extrapolationTick
+import com.naviveylin.auto.render.blitOffset
+import com.naviveylin.auto.render.markerScreenPosition
+import com.naviveylin.auto.render.setBlitOffsetForTest
 
 /**
  * The car's displayed viewport is ONE derivation (spec: `auto-smooth-follow` — "Single

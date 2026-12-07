@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.render
 
 import android.graphics.Bitmap
 import android.graphics.BlurMaskFilter
@@ -35,7 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import com.naviveylin.auto.AutoMapRenderer.Companion.MAX_DEST_LABEL_CHARS
+import com.naviveylin.auto.render.AutoMapRenderer.Companion.MAX_DEST_LABEL_CHARS
 
 
 // The two surface-drawn markers and the draw-object cache that makes a frame allocate

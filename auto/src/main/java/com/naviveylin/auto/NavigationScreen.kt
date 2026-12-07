@@ -57,6 +57,11 @@ import com.naviveylin.auto.render.publishCarViewportCenter
 import com.naviveylin.auto.render.ManeuverGlyphs
 import com.naviveylin.auto.render.resolveCommittedAngle
 import com.naviveylin.auto.render.shouldCommitViewport
+import com.naviveylin.auto.map.CalculationStrip
+import com.naviveylin.auto.map.MapUnavailableOverlay
+import com.naviveylin.auto.map.MapTemplateFactory
+import com.naviveylin.auto.map.displayedCalculationPercent
+import com.naviveylin.auto.map.isHostPaneOnRight
 
 /**
  * Android Auto screen that displays turn-by-turn navigation via [NavigationTemplate].

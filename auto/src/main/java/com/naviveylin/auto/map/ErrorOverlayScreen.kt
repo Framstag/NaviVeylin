@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.map
 
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
@@ -10,6 +10,7 @@ import androidx.car.app.model.Row
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carPaneTemplate
 import com.naviveylin.auto.host.guardedHostCall
+import com.naviveylin.auto.R
 
 /**
  * Transient error overlay pushed by the car session on an error state

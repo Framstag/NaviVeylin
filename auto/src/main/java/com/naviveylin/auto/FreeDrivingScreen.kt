@@ -51,6 +51,9 @@ import com.naviveylin.auto.render.SurfaceAttribution
 import com.naviveylin.auto.render.publishCarViewportCenter
 import com.naviveylin.auto.render.resolveCommittedAngle
 import com.naviveylin.auto.render.shouldCommitViewport
+import com.naviveylin.auto.map.isHostPaneOnRight
+import com.naviveylin.auto.map.MapUnavailableOverlay
+import com.naviveylin.auto.map.MapTemplateFactory
 
 /**
  * Android Auto free-driving screen (spec: auto/free-driving): a

@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.map
 
 import androidx.car.app.CarContext
 import com.naviveylin.core.port.NavigationViewModel

@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.map
 
 import androidx.car.app.model.Action
 import androidx.car.app.model.ParkedOnlyOnClickListener

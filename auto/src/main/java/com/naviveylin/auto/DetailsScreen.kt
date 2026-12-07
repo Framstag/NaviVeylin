@@ -54,6 +54,9 @@ import com.naviveylin.auto.render.RendererGate
 import com.naviveylin.auto.render.AutoMapRenderer
 import com.naviveylin.auto.render.RendererState
 import com.naviveylin.auto.render.publishCarViewportCenter
+import com.naviveylin.auto.map.MapScreen
+import com.naviveylin.auto.map.MapTemplateFactory
+import com.naviveylin.auto.map.paneOffsetCenter
 
 /**
  * Destination details screen for Android Auto (spec: auto-destination-details).

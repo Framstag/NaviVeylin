@@ -5,6 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.map.ErrorOverlayScreen
 
 /**
  * The car half of the navigation gate's wording (spec: `location-permissions` —

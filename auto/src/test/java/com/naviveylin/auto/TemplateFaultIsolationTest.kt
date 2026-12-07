@@ -40,6 +40,7 @@ import com.naviveylin.auto.host.carPaneTemplate
 import com.naviveylin.auto.host.carListTemplate
 import com.naviveylin.auto.host.carSearchTemplate
 import com.naviveylin.auto.host.RootScreen
+import com.naviveylin.auto.map.ErrorOverlayScreen
 
 /**
  * Template-build fault isolation for every car screen (spec:

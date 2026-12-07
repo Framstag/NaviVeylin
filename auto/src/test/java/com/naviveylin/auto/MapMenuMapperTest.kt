@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.naviveylin.auto.host.CarListCapacityReader
+import com.naviveylin.auto.map.MapMenuMapper
 
 /**
  * The car map menu's ordered entry sequence and its pages (spec: car-list-row-limit — Every item is

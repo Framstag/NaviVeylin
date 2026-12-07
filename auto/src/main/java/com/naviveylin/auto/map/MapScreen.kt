@@ -1,6 +1,6 @@
 @file:Suppress("DEPRECATION") // MapTemplate: no content-free map template exists in the car-app API
 
-package com.naviveylin.auto
+package com.naviveylin.auto.map
 
 import android.graphics.Rect
 import android.os.SystemClock
@@ -60,6 +60,11 @@ import com.naviveylin.auto.render.AutoMapRenderer
 import com.naviveylin.auto.render.publishCarViewportCenter
 import com.naviveylin.auto.render.zoomStep
 import com.naviveylin.auto.render.fractionalZoom
+import com.naviveylin.auto.SearchScreen
+import com.naviveylin.auto.PreferencesScreen
+import com.naviveylin.auto.shouldShowCandidatePicker
+import com.naviveylin.auto.CandidatePickerScreen
+import com.naviveylin.auto.DetailsScreen
 
 /**
  * Android Auto screen that displays a libosmscout-rendered map via [MapTemplate].

@@ -24,6 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 import java.util.concurrent.ConcurrentLinkedQueue
 import com.naviveylin.auto.host.CarScreenObservations
+import com.naviveylin.auto.map.MapScreenObservations
 
 /**
  * Tests for [MapScreenObservations] (spec: auto/screen-observation — One instance of

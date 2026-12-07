@@ -112,6 +112,7 @@ app	com.naviveylin.test	shell	-	any
 auto	com.naviveylin.auto	shell	-	any
 auto	com.naviveylin.auto.host	shell	-	any
 auto	com.naviveylin.auto.render	shell	-	any
+auto	com.naviveylin.auto.map	shell	-	any
 core	com.naviveylin.core.addressbook	port	-	concept
 core	com.naviveylin.core.details	feature	details	concept,port
 core	com.naviveylin.core.diagnostics	concept	-	-

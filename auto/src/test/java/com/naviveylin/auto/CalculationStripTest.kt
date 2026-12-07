@@ -19,6 +19,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.auto.render.SurfaceIndicators
 import com.naviveylin.auto.render.SurfaceAttribution
+import com.naviveylin.auto.map.CalculationStrip
 
 /**
  * The app-drawn strip that reports a route calculation on the navigation surface (spec:

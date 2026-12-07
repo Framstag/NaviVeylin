@@ -1,4 +1,6 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.map
+import com.naviveylin.auto.FavoritesScreenMapper
+import com.naviveylin.auto.R
 
 /**
  * The car map menu's ordered row sequence and its pages (spec: auto-map-layout — Content box acts

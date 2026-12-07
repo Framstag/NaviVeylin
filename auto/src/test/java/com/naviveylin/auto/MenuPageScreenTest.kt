@@ -24,6 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.map.MenuPageScreen
 
 /**
  * One page of the car map menu (spec: car-list-row-limit — The final row opens the next page / Back

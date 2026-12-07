@@ -12,6 +12,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.map.MapUnavailableOverlay
 
 /**
  * The app-drawn car notice for a map that cannot be drawn (spec: car-host-fault-isolation — A

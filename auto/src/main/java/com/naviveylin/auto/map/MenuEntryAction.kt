@@ -1,10 +1,16 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.map
 
 import androidx.car.app.CarContext
 import com.naviveylin.core.port.NavigationViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import com.naviveylin.auto.host.armScreenPush
+import com.naviveylin.auto.FreeDrivingScreen
+import com.naviveylin.auto.FavoritesScreen
+import com.naviveylin.auto.PoiSearchScreen
+import com.naviveylin.auto.SearchHistoryScreen
+import com.naviveylin.auto.DiagnosticsScreen
+import com.naviveylin.auto.AboutScreen
 
 /**
  * The tap of one menu entry, as the host delivers it (spec: auto-map-layout — Content box acts as

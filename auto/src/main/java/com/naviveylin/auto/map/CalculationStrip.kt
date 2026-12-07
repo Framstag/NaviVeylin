@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.map
 
 import android.graphics.Canvas
 import android.graphics.Paint

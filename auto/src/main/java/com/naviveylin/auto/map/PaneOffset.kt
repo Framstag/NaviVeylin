@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.map
 
 import com.naviveylin.core.geometry.ProjectionUtils
 

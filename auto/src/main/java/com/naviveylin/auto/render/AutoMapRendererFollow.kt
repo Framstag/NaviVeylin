@@ -34,7 +34,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import com.naviveylin.auto.PANE_FRACTION
+import com.naviveylin.auto.map.PANE_FRACTION
 
 
 // Follow mode: the diagnostic line, the vehicle anchor and its resolution against the

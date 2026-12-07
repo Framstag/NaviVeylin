@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.map
 
 import androidx.car.app.CarContext
 import com.naviveylin.auto.R
@@ -12,6 +12,7 @@ import androidx.car.app.navigation.model.MapController
 import androidx.car.app.navigation.model.MapWithContentTemplate
 import androidx.car.app.navigation.model.NavigationTemplate
 import androidx.car.app.navigation.model.PanModeListener
+import com.naviveylin.auto.FavoritesScreenMapper
 
 /**
  * Pure factory for the browsing-map template (extracted for testability).

@@ -17,6 +17,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.map.MapMenuMapper
+import com.naviveylin.auto.map.menuEntryAction
 
 /**
  * The one tap dispatcher the car map menu and its pages share (spec: auto-map-layout — Content box

@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.addressbook
 
 import com.naviveylin.core.addressbook.ContactAddressBookEntry
 import com.naviveylin.core.addressbook.ContactPostalAddress

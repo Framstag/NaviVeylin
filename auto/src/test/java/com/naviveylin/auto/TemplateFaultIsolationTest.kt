@@ -48,6 +48,10 @@ import com.naviveylin.auto.search.OverspeedDeltaPickerScreen
 import com.naviveylin.auto.search.SearchHistoryScreen
 import com.naviveylin.auto.search.VehicleAnchorPickerScreen
 import com.naviveylin.auto.search.SearchScreen
+import com.naviveylin.auto.favourites.FavoritesScreen
+import com.naviveylin.auto.details.DetailsScreen
+import com.naviveylin.auto.addressbook.AddressBookAddressPickerScreen
+import com.naviveylin.auto.addressbook.AddressBookScreen
 
 /**
  * Template-build fault isolation for every car screen (spec:

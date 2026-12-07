@@ -31,6 +31,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.auto.host.RootScreen
+import com.naviveylin.auto.favourites.FavoritesScreen
 
 /**
  * Audits the click path of the car screens that push other screens (spec:

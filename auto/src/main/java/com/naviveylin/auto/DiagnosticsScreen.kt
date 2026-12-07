@@ -21,6 +21,7 @@ import com.naviveylin.auto.host.CarListCapacityReader
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carListTemplate
 import com.naviveylin.auto.host.armScreenPush
+import com.naviveylin.auto.favourites.FavoritesScreenMapper
 
 /**
  * Android Auto diagnostics screen: shows the most recent log entries

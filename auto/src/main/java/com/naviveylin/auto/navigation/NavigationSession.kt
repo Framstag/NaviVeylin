@@ -59,7 +59,7 @@ import com.naviveylin.auto.host.dismissErrorNotice
 import com.naviveylin.auto.map.ErrorOverlayScreen
 import com.naviveylin.auto.map.MapScreen
 import com.naviveylin.auto.map.displayedCalculationPercent
-import com.naviveylin.auto.FAVORITES_FILE
+import com.naviveylin.auto.favourites.FAVORITES_FILE
 
 /**
  * Android Auto session that manages the screen stack.

@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.addressbook
 
 import android.util.Log
 import androidx.car.app.CarContext
@@ -26,6 +26,8 @@ import com.naviveylin.auto.host.CarListCapacityReader
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carSearchTemplate
 import com.naviveylin.auto.host.armScreenPush
+import com.naviveylin.auto.favourites.FavoritesScreenMapper
+import com.naviveylin.auto.details.DetailsScreen
 
 /**
  * Android Auto address-book person search (spec: address-book-search).

@@ -4,6 +4,7 @@ import com.naviveylin.core.addressbook.ContactAddressBookEntry
 import com.naviveylin.core.addressbook.ContactPostalAddress
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.naviveylin.auto.addressbook.AddressBookScreenMapper
 
 /**
  * Mapper tests for [AddressBookScreen] (spec: address-book-search — searchable

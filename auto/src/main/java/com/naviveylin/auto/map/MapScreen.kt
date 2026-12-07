@@ -64,7 +64,7 @@ import com.naviveylin.auto.search.SearchScreen
 import com.naviveylin.auto.PreferencesScreen
 import com.naviveylin.auto.search.shouldShowCandidatePicker
 import com.naviveylin.auto.search.CandidatePickerScreen
-import com.naviveylin.auto.DetailsScreen
+import com.naviveylin.auto.details.DetailsScreen
 
 /**
  * Android Auto screen that displays a libosmscout-rendered map via [MapTemplate].

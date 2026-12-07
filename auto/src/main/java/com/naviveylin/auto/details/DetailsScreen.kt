@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.details
 
 import android.util.Log
 import android.view.Surface

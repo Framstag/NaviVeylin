@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.favourites
 
 import com.framstag.libosmscout.client.FavoriteLocation
 

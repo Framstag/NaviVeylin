@@ -45,6 +45,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.concurrent.ConcurrentLinkedQueue
 import com.naviveylin.auto.host.CarListCapacityReader
+import com.naviveylin.auto.favourites.FavoritesScreen
 
 /**
  * Template tests for [FavoritesScreen] (spec: auto-favorites — favorites

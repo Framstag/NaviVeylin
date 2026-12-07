@@ -1,5 +1,5 @@
 package com.naviveylin.auto.map
-import com.naviveylin.auto.FavoritesScreenMapper
+import com.naviveylin.auto.favourites.FavoritesScreenMapper
 import com.naviveylin.auto.R
 
 /**

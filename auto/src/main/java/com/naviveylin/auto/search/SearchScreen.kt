@@ -39,8 +39,8 @@ import com.naviveylin.auto.host.carScreenScope
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carSearchTemplate
 import com.naviveylin.auto.host.armScreenPush
-import com.naviveylin.auto.DetailsScreen
-import com.naviveylin.auto.AddressBookScreen
+import com.naviveylin.auto.details.DetailsScreen
+import com.naviveylin.auto.addressbook.AddressBookScreen
 
 /**
  * Android Auto screen for location search using [SearchTemplate].

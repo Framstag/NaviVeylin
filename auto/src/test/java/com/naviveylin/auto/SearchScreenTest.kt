@@ -47,6 +47,7 @@ import org.robolectric.RobolectricTestRunner
 import com.naviveylin.auto.search.SearchScreen
 import com.naviveylin.auto.search.SearchScreenMapper
 import com.naviveylin.auto.search.PoiSearchScreen
+import com.naviveylin.auto.addressbook.AddressBookScreen
 
 /**
  * Template tests for [SearchScreen] (spec: auto-search-suggestions).

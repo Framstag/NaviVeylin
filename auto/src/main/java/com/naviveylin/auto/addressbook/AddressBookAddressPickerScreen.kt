@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.addressbook
 
 import android.util.Log
 import androidx.car.app.CarContext
@@ -23,6 +23,7 @@ import com.naviveylin.auto.host.carScreenScope
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carListTemplate
 import com.naviveylin.auto.host.guardedHostCall
+import com.naviveylin.auto.details.DetailsScreen
 
 /**
  * Android Auto address picker for a contact with multiple postal addresses

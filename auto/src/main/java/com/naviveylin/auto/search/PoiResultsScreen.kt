@@ -37,8 +37,8 @@ import com.naviveylin.auto.host.CarListCapacityReader
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carScreenTemplate
 import com.naviveylin.auto.host.armScreenPush
-import com.naviveylin.auto.FavoritesScreenMapper
-import com.naviveylin.auto.DetailsScreen
+import com.naviveylin.auto.favourites.FavoritesScreenMapper
+import com.naviveylin.auto.details.DetailsScreen
 
 /**
  * POI search results for one [com.framstag.libosmscout.client.PoiCategories]

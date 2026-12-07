@@ -115,6 +115,9 @@ auto	com.naviveylin.auto.render	shell	-	any
 auto	com.naviveylin.auto.map	shell	-	any
 auto	com.naviveylin.auto.navigation	shell	-	any
 auto	com.naviveylin.auto.search	shell	-	any
+auto	com.naviveylin.auto.favourites	shell	-	any
+auto	com.naviveylin.auto.details	shell	-	any
+auto	com.naviveylin.auto.addressbook	shell	-	any
 core	com.naviveylin.core.addressbook	port	-	concept
 core	com.naviveylin.core.details	feature	details	concept,port
 core	com.naviveylin.core.diagnostics	concept	-	-

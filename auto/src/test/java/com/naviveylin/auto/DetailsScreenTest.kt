@@ -44,6 +44,14 @@ import java.util.Locale
 import com.naviveylin.auto.host.SessionCarSurfaceHost
 import com.naviveylin.auto.render.AutoMapRenderer
 import com.naviveylin.auto.navigation.NavigationTemplateMapper
+import com.naviveylin.auto.details.DetailsScreen
+import com.naviveylin.auto.details.buildAttributeList
+import com.naviveylin.auto.details.buildNavigateRow
+import com.naviveylin.auto.details.buildShowRow
+import com.naviveylin.auto.details.buildSaveFavoriteRow
+import com.naviveylin.auto.details.buildRemoveFavoriteRow
+import com.naviveylin.auto.details.resolveTitle
+import com.naviveylin.auto.details.resolveDestinationName
 
 /**
  * Tests for the shared details screen (spec: auto-destination-details, and — for the observation

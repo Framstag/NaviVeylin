@@ -19,8 +19,8 @@ import kotlinx.coroutines.cancel
 import com.naviveylin.auto.map.MapScreen
 import com.naviveylin.auto.search.SearchScreen
 import com.naviveylin.auto.search.PoiSearchScreen
-import com.naviveylin.auto.FavoritesScreen
-import com.naviveylin.auto.AddressBookScreen
+import com.naviveylin.auto.favourites.FavoritesScreen
+import com.naviveylin.auto.addressbook.AddressBookScreen
 import com.naviveylin.auto.PreferencesScreen
 import com.naviveylin.auto.DiagnosticsScreen
 import com.naviveylin.auto.AboutScreen

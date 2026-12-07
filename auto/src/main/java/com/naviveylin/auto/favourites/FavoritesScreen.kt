@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.favourites
 
 import android.util.Log
 import androidx.car.app.CarContext

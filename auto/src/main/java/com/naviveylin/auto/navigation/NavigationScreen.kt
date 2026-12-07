@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.navigation
 
 import android.graphics.Rect
 import android.util.Log
@@ -62,6 +62,8 @@ import com.naviveylin.auto.map.MapUnavailableOverlay
 import com.naviveylin.auto.map.MapTemplateFactory
 import com.naviveylin.auto.map.displayedCalculationPercent
 import com.naviveylin.auto.map.isHostPaneOnRight
+import com.naviveylin.auto.SearchScreen
+import com.naviveylin.auto.R
 
 /**
  * Android Auto screen that displays turn-by-turn navigation via [NavigationTemplate].

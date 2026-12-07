@@ -5,7 +5,7 @@ import com.naviveylin.core.port.NavigationViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import com.naviveylin.auto.host.armScreenPush
-import com.naviveylin.auto.FreeDrivingScreen
+import com.naviveylin.auto.navigation.FreeDrivingScreen
 import com.naviveylin.auto.FavoritesScreen
 import com.naviveylin.auto.PoiSearchScreen
 import com.naviveylin.auto.SearchHistoryScreen

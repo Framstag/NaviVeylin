@@ -17,6 +17,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import com.naviveylin.auto.host.CarScreenObservations
+import com.naviveylin.auto.navigation.NavigationScreenObservations
 
 /**
  * Tests for [NavigationScreenObservations] (spec: auto/screen-observation — One

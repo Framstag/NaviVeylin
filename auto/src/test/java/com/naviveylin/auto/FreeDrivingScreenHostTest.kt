@@ -41,6 +41,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.navigation.FreeDrivingScreen
 
 /**
  * Host-side cases for [FreeDrivingScreen] (spec: auto/free-driving, car-host-fault-isolation,

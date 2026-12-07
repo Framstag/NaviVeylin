@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.navigation.FreeDrivingScreen
 
 /**
  * The car free-driving screen's publication into the shared status (spec:

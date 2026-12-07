@@ -14,6 +14,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.auto.render.AutoZoomController
+import com.naviveylin.auto.navigation.NavigationScreen
+import com.naviveylin.auto.navigation.FreeDrivingScreen
 
 /**
  * Tests for [NavigationScreen.backCallback] (spec: auto/navigation-view —

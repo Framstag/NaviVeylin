@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.navigation
 
 import android.graphics.Rect
 import android.util.Log
@@ -54,6 +54,7 @@ import com.naviveylin.auto.render.shouldCommitViewport
 import com.naviveylin.auto.map.isHostPaneOnRight
 import com.naviveylin.auto.map.MapUnavailableOverlay
 import com.naviveylin.auto.map.MapTemplateFactory
+import com.naviveylin.auto.R
 
 /**
  * Android Auto free-driving screen (spec: auto/free-driving): a

@@ -14,6 +14,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.auto.host.SessionHostGate
+import com.naviveylin.auto.navigation.NavigationManagerController
+import com.naviveylin.auto.navigation.tripSendAllowed
 
 /**
  * Pins the one host-facing send that is deliberately **not** bounded by the session being

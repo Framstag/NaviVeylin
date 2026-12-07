@@ -43,6 +43,7 @@ import org.robolectric.Shadows.shadowOf
 import java.util.Locale
 import com.naviveylin.auto.host.SessionCarSurfaceHost
 import com.naviveylin.auto.render.AutoMapRenderer
+import com.naviveylin.auto.navigation.NavigationTemplateMapper
 
 /**
  * Tests for the shared details screen (spec: auto-destination-details, and — for the observation

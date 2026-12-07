@@ -15,6 +15,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.navigation.NavigationManagerController
 
 /**
  * Tests [NavigationManagerController] (spec: auto/navigation-view — "Leave

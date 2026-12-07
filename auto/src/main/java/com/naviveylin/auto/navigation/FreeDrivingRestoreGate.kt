@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.navigation
 
 /**
  * At-most-once bookkeeping for the free-driving restore of one car session

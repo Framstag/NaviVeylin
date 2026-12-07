@@ -4,6 +4,10 @@ import com.naviveylin.core.guidance.RouteCalculation
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.auto.navigation.noticeNeedsUpdate
+import com.naviveylin.auto.navigation.needsNoticeArm
+import com.naviveylin.auto.navigation.noticeIsStale
+import com.naviveylin.auto.navigation.noticeIsStillArmedFor
 
 /**
  * The decisions the car session makes about the route-calculation wait notice

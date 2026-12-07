@@ -5,6 +5,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.navigation.shouldRestoreFreeDriving
+import com.naviveylin.auto.navigation.FreeDrivingRestoreGate
 
 /**
  * Pure-seam tests for the session restore decisions (design D1 — the session

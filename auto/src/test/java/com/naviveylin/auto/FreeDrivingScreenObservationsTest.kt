@@ -15,6 +15,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.auto.host.CarScreenObservations
+import com.naviveylin.auto.navigation.FreeDrivingScreenObservations
+import com.naviveylin.auto.navigation.resolveCarDark
 
 /**
  * Tests for [FreeDrivingScreenObservations] (spec: auto/screen-observation — One

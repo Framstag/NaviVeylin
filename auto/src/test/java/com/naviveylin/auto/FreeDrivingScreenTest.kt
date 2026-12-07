@@ -17,6 +17,7 @@ import com.naviveylin.auto.render.AutoZoomController
 import com.naviveylin.auto.render.RendererGate
 import com.naviveylin.auto.render.AutoMapRenderer
 import com.naviveylin.auto.render.StreetNameLabel
+import com.naviveylin.auto.navigation.FreeDrivingScreen
 
 /**
  * Tests for [FreeDrivingScreen.headingAngleRadians] — the heading-up rotation

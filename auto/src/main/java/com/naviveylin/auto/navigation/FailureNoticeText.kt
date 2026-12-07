@@ -1,9 +1,10 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.navigation
 
 import android.content.Context
 import com.naviveylin.core.guidance.NavigationFailure
 import com.naviveylin.core.guidance.hasMapManagerAction
 import com.naviveylin.core.platform.navigationFailureText
+import com.naviveylin.auto.R
 
 /**
  * The text a car error notice shows for [failure] (spec: `routing-failure-reporting` — *Each reason is

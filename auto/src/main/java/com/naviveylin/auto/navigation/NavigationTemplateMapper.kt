@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.navigation
 
 import androidx.car.app.CarContext
 import androidx.car.app.model.CarIcon

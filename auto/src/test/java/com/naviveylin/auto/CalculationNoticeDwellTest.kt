@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.lang.reflect.Method
+import com.naviveylin.auto.navigation.surfaceFailureReportElapsed
+import com.naviveylin.auto.navigation.NavigationSession
 
 /**
  * The minimum visible dwell of the route-calculation wait notice (spec:

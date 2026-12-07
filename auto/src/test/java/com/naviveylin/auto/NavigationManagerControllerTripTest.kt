@@ -21,6 +21,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.navigation.NavigationTemplateMapper
+import com.naviveylin.auto.navigation.NavigationManagerController
 
 /**
  * Tests for trip metadata publication (spec: auto-navigation-hints — "Trip

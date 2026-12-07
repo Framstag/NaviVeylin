@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.navigation
 
 import android.util.Log
 import androidx.car.app.navigation.NavigationManager

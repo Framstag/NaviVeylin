@@ -13,6 +13,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.navigation.failureNoticeText
+import com.naviveylin.auto.navigation.noticeIsStale
 
 /**
  * Verifies the car's side of the failure-reporting contract (spec: `routing-failure-reporting` — *Each

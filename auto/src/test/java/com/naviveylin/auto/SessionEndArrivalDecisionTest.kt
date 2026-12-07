@@ -13,6 +13,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.auto.host.guardedHostCall
 import com.naviveylin.auto.host.SessionLog
+import com.naviveylin.auto.navigation.endNavigationAfterArrival
+import com.naviveylin.auto.navigation.sessionEndNavigationDecisionMessage
 
 /**
  * The car session's end decision (spec: `auto/navigation-view` — Navigation ends when the car

@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.navigation
 
 import android.util.Log
 import com.naviveylin.core.port.AutoLocationProvider

@@ -12,6 +12,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.navigation.publishCarSessionPresenceOnStart
+import com.naviveylin.auto.navigation.publishCarSessionPresenceOnDestroy
 
 /**
  * The lifecycle-specific seams the car session's two presence publishes run through (spec:

@@ -18,6 +18,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.auto.render.ManeuverGlyphs
+import com.naviveylin.auto.navigation.NavigationScreenActions
+import com.naviveylin.auto.navigation.NavigationTemplateFactory
+import com.naviveylin.auto.navigation.NavigationTemplateMapper
 
 /**
  * Smoke tests for [NavigationTemplateFactory] (spec: auto-map-layout — action

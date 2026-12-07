@@ -10,6 +10,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.auto.map.displayedCalculationPercent
+import com.naviveylin.auto.navigation.RouteCalculatingScreen
 
 /**
  * The car wait notice a route calculation raises

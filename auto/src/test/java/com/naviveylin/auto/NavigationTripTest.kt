@@ -23,6 +23,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.TimeZone
+import com.naviveylin.auto.navigation.NavigationTemplateMapper
+import com.naviveylin.auto.navigation.carTripFor
+import com.naviveylin.auto.navigation.NavigationScreen
 
 /**
  * Tests for the host trip metadata of the car session (spec:

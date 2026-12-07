@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.navigation
 
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
@@ -9,6 +9,7 @@ import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
 import com.naviveylin.auto.host.carPaneTemplate
 import com.naviveylin.auto.map.displayedCalculationPercent
+import com.naviveylin.auto.R
 
 
 /**

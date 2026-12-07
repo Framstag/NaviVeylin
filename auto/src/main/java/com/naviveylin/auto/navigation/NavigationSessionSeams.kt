@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.navigation
 
 import android.content.res.Configuration
 import androidx.car.app.navigation.model.Trip

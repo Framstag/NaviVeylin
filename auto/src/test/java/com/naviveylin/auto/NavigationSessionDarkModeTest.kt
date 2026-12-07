@@ -13,6 +13,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.auto.host.SessionLog
+import com.naviveylin.auto.navigation.isNightUiMode
+import com.naviveylin.auto.navigation.resolveCarDark
 
 /**
  * Tests the host day/night mapping and logging of [NavigationSession]'s

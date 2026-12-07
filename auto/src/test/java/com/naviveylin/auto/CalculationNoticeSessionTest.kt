@@ -4,6 +4,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import com.naviveylin.auto.host.SessionScreenStack
+import com.naviveylin.auto.navigation.calculationWaitOnSurface
 
 /**
  * The session's calculation notice under a reroute (spec: `rerouting-visual-feedback` — Reroute

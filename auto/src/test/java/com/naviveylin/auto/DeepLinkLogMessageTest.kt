@@ -5,6 +5,7 @@ import com.naviveylin.core.platform.DeepLinkResult
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Test
+import com.naviveylin.auto.navigation.deepLinkLogMessage
 
 /**
  * The car deep-link log line carries the outcome's *shape*, never the parsed object (spec:

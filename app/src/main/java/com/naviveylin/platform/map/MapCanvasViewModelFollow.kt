@@ -10,7 +10,7 @@ import com.naviveylin.R
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.core.FreeDrivingStatusProvider
-import com.naviveylin.core.SpeedZoomTable
+import com.naviveylin.core.follow.SpeedZoomTable
 import com.naviveylin.core.remainingMeters
 import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.core.geometry.anchorCenter
@@ -18,8 +18,8 @@ import com.naviveylin.core.geometry.resolveAnchorFraction
 import com.naviveylin.location.GpsFix
 import com.naviveylin.location.LocationConsumers
 import com.naviveylin.location.LocationService
-import com.naviveylin.core.FixFreshness
-import com.naviveylin.core.SpeedStaleness
+import com.naviveylin.core.follow.FixFreshness
+import com.naviveylin.core.follow.SpeedStaleness
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow

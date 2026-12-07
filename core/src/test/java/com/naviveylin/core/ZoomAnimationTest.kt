@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.pow
+import com.naviveylin.core.follow.ZoomAnimation
 
 /**
  * Verifies [ZoomAnimation]: ease-out cubic curve at t=0/0.5/1, duration

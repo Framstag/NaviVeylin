@@ -21,7 +21,7 @@ import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.core.FreeDrivingStatusProvider
-import com.naviveylin.core.SpeedStaleness
+import com.naviveylin.core.follow.SpeedStaleness
 import kotlin.math.roundToInt
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.Dispatchers

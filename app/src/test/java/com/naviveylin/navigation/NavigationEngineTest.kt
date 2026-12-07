@@ -19,7 +19,7 @@ import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.EngineDispatchers
 import com.naviveylin.core.EngineTimeSource
 import com.naviveylin.core.SurfaceOrigin
-import com.naviveylin.core.SpeedStaleness
+import com.naviveylin.core.follow.SpeedStaleness
 import com.naviveylin.location.LocationService
 import com.naviveylin.test.MainDispatcherRule
 import com.naviveylin.ui.route.step

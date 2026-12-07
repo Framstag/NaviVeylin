@@ -1,6 +1,6 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.SpeedZoomTable
+import com.naviveylin.core.follow.SpeedZoomTable
 
 /**
  * Speed-driven auto-zoom for free driving (spec: auto/free-driving — "Current

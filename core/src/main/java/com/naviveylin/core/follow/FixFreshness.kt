@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.follow
 
 /**
  * Detects a fix that has aged out of usefulness (spec: `gps-fix-quality` — Fix availability and

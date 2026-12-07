@@ -2,7 +2,7 @@ package com.naviveylin.platform.map
 
 import com.naviveylin.feature.map.followRefreshWindow
 
-import com.naviveylin.core.FollowRefreshPolicy
+import com.naviveylin.core.follow.FollowRefreshPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

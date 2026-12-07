@@ -1,6 +1,6 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.SpeedZoomTable
+import com.naviveylin.core.follow.SpeedZoomTable
 import io.mockk.every
 import kotlin.math.abs
 import kotlinx.coroutines.runBlocking

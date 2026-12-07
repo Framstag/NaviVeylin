@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.follow
 
 /**
  * Speed-to-magnification lookup table for auto-zoom during navigation and

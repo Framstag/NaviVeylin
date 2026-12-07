@@ -12,9 +12,9 @@ import com.naviveylin.core.EngineTimeSource
 import com.naviveylin.core.FreeDrivingStatus
 import com.naviveylin.core.FreeDrivingStatusProvider
 import com.naviveylin.core.geometry.ProjectionUtils
-import com.naviveylin.core.SpeedZoomTable
+import com.naviveylin.core.follow.SpeedZoomTable
 import com.naviveylin.core.geometry.VehicleAnchorPosition
-import com.naviveylin.core.ZoomWalk
+import com.naviveylin.core.follow.ZoomWalk
 import com.naviveylin.core.search.ClientSearchRequests
 import com.naviveylin.core.search.FavoriteSearchMerger
 import com.naviveylin.core.search.SearchGate
@@ -29,7 +29,7 @@ import com.naviveylin.data.ViewportState
 import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationLease
 import com.naviveylin.location.LocationService
-import com.naviveylin.core.FixFreshness
+import com.naviveylin.core.follow.FixFreshness
 import com.naviveylin.navigation.CarSessionPresenceImpl
 import com.naviveylin.feature.share.SharedLocationHandler
 import com.naviveylin.ui.route.RoutePanelViewModel

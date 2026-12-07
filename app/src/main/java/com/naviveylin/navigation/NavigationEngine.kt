@@ -24,7 +24,7 @@ import com.naviveylin.core.ManoeuvreLabels
 import com.naviveylin.core.FailureReason
 import com.naviveylin.core.NavigationFailure
 import com.naviveylin.core.NavigationState
-import com.naviveylin.core.SpeedStaleness
+import com.naviveylin.core.follow.SpeedStaleness
 import com.naviveylin.core.SurfaceOrigin
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.routingProfileFor

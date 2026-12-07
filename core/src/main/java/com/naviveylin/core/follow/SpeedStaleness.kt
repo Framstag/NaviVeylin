@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.follow
 
 /**
  * Detects a stale speed feed (spec: gps-speed-priority / speed-spike-filtering).

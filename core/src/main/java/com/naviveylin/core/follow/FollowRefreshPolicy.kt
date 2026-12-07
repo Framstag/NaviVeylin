@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.follow
 
 /**
  * When the follow display must ask for a new frame (spec: `smooth-follow` — Follow frame refresh

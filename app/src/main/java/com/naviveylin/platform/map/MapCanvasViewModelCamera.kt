@@ -5,7 +5,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.viewModelScope
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.SpeedZoomTable
+import com.naviveylin.core.follow.SpeedZoomTable
 import com.naviveylin.data.ViewportStorage
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.debounce

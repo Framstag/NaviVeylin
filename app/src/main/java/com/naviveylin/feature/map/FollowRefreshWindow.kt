@@ -3,7 +3,7 @@ package com.naviveylin.feature.map
 import kotlin.math.abs
 
 /**
- * The values the follow display loop feeds into [com.naviveylin.core.FollowRefreshPolicy]
+ * The values the follow display loop feeds into [com.naviveylin.core.follow.FollowRefreshPolicy]
  * (spec: `smooth-follow` — Follow frame refresh before the overrun margin is exhausted; design D2).
  *
  * Pure functions so the loop's inputs are testable without a device: the loop's decision is the

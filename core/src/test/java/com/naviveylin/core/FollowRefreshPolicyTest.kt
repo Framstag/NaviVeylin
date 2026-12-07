@@ -3,6 +3,7 @@ package com.naviveylin.core
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.follow.FollowRefreshPolicy
 
 /**
  * Verifies [FollowRefreshPolicy]: the follow frame is requested while margin remains, not once the

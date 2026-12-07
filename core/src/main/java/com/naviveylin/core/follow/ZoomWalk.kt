@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.follow
 
 import kotlin.math.abs
 import kotlin.math.log2

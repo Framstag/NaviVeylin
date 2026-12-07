@@ -8,6 +8,7 @@ import org.junit.Test
 import kotlin.math.abs
 import kotlin.math.log2
 import kotlin.math.pow
+import com.naviveylin.core.follow.ZoomWalk
 
 /**
  * Verifies [ZoomWalk]: cold-start landing, window-bounded steps, render-synchronous

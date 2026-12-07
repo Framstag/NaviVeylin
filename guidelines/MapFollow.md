@@ -156,7 +156,7 @@ Provider-aware inside `LocationService` only:
   the table as NaN and the table returns its stationary level (a NaN input otherwise fell through
   every comparison to the LAST entry, the 130 km/h magnification).
 - Convergence is distance-proportional, not gated. `SpeedZoomTable.stepToward(current, target)`
-  (`core/src/main/java/com/naviveylin/core/SpeedZoomTable.kt`) moves a constant fraction of the
+  (`core/src/main/java/com/naviveylin/core/follow/SpeedZoomTable.kt`) moves a constant fraction of the
   remaining gap (`ZOOM_CONVERGENCE_GAIN = 0.3`), capped at `MAX_ZOOM_STEP_PER_UPDATE = 0.5`
   magnification levels per position update. The zoom moves quickly when far from the target and
   slows down near it, so a large speed change converges over several seconds instead of snapping.

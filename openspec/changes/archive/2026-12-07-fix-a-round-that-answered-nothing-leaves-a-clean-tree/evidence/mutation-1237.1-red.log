@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 506 records (labels: 1237.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.A3WbtG
+RED    1237.1  run#aRoundThatAnsweredNothingTwiceLeavesACleanTree   (the discard that clears the work a round answered nothing over, so no later start is refused for the run-s own dirt) [22272 ms]
+       2026-12-07T00:18:25Z — case log line 1: the retried start meets no work of this round's own: expected '', got 'A  demo-fix.txt
+restore 1237.1 run#aRoundThatAnsweredNothingTwiceLeavesACleanTree green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 22.2 s, green 20.6 s, total 43.0 s

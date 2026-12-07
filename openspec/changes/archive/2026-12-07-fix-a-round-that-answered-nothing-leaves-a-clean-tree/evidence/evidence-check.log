@@ -1,0 +1,10 @@
+FAIL C1 dangling §7 in openspec/changes/fix-a-round-that-answered-nothing-leaves-a-clean-tree (no row for §7 in ./openspec/changes/archive/2026-10-17-migrate-todo-to-github-issues/import-evidence.md; the line names no archived change)
+FAIL C1 dangling §7 in openspec/changes/fix-a-round-that-answered-nothing-leaves-a-clean-tree (no row for §7 in ./openspec/changes/archive/2026-10-17-migrate-todo-to-github-issues/import-evidence.md; the line names no archived change)
+FAIL C1 dangling §7 in openspec/changes/fix-a-round-that-answered-nothing-leaves-a-clean-tree (no row for §7 in ./openspec/changes/archive/2026-10-17-migrate-todo-to-github-issues/import-evidence.md; the line names no archived change)
+ok   C2 test tallies: 0 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 261 resolved and in range, 0 unresolved or ambiguous
+ok   C6 route: 1 of 1 route line(s) resolved against their documents' own headings
+----
+evidence-check: FAIL (3)

@@ -1,0 +1,195 @@
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   the round's work was discarded without a record: agent-issue-loop: items=1 minutes=90 review=off pre-gate-review=off may-close=yes push=no max-decisions=10 max-review-rounds=2 review-read-only=on strict-outside-write=no child-max-seconds=3900 child-turns-max=worker:200,worker-gate:100,worker-tail:65,worker-rework:150,reviewer:81,reviewer-pre-gate:110 child-checks-max=40 item-context-warn=90000 item-context-max=200000 item-context-bounds=worker:200000,worker-gate:200000,worker-tail:200000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:250000 min-free-mib=1024 free-mib=5678 dry-run=0 reset-worktree=0 agent-roles=worker-gate,worker-tail,worker-rework,reviewer,reviewer-pre-gate quota=loop-quota.sh record=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/run-events.jsonl record-max=4194304
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| run: the pre-screen runs next and is not instant; live view: bash tools/loop/state.sh show · state directory /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| lock held: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/lock (owner 3339853)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| state: budget 1 items / 90 min · review off · may-close yes · max-decisions 10 · max-review-rounds 2 · base e85f8015ef75
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| state: bounds result 2000 · context warn 90000 · context max 200000 · worker prompt 30000
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| state: deadline 2026-12-07T01:50:29Z
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| base-red: measured by the gate that first needs a step — no pre-flight runs at the start
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| loop: pre-screen · 5s · started — its own output follows as it is written, its text is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/prescreen.log
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| loop: pre-screen · 7s · finished (exit 0) — the run decides on it next
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261207-002032')
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| HEAD ist jetzt bei e85f801 init
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| worktree /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop on branch loop-20261207-002032 from e85f8015ef75 (1 local.prop* copied)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| worktree: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop on loop-20261207-002032 from e85f8015ef75
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| loop: worktree · 7s · ready — loop on loop-20261207-002032 from e85f8015ef75
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| stub gh: recorded `gh issue edit`
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| pick #21
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| loop: item · 9s · picked #21 — its report is written to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/items/21/worker-report.md
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| loop: worker-prompt started (log /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/items/21/worker-report.md)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| loop: worker-prompt finished in 0s (exit 0, log 1 B)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| run: the change child wrote no line the run reads (1 B) — asking the phase once more
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| loop: item · 11s · #21 the change child answered nothing — the phase is asked once more from the tree it stands in (retry 1 of 1), and its report is written to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/items/21/worker-report-retry.md
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| run: cleared app/build/test-results from the worktree before this child — test results an earlier child wrote, which its gate would have counted
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| loop: worker-prompt-retry started (log /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/items/21/worker-report-retry.md)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| loop: worker-prompt-retry finished in 0s (exit 0, log 1 B)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| loop: note · 13s · the change child's answer is not an answer — the round before the gate and the gate child are not started on it
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| loop: commit · 14s · end-item returned — HEAD e85f8015ef75 (base e85f8015ef75)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| stub gh: recorded `gh issue edit`
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| unpick #21
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| stop: the child could not start — the worker exited 0 with an answer of 1 B and no verdict line, leaving the tree at the base
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| **agent-issue-loop — 2026-12-07T00:20:40Z** (budget 1 items / 90 min · review off · review rounds 2 · may-close yes · max-decisions 10 · base e85f8015ef75)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| 
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| source: the state file is the authority for every figure below · the record is a cross-check (--from-events)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| 
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| bounds: result bound 2000 · context warn 90000 · context max 200000 · worker prompt 30000
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| 
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 · budget left 1 items / 90 min · spent 0 min
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| 
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| stop: the child could not start — the worker exited 0 with an answer of 1 B and no verdict line, leaving the tree at the base
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| 
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| over the item token bound (16858818 tokens): none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| bound: 0 of 0 items (-) · archive: -
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| route: - · no guideline directory at guidelines — a route cannot resolve, so none is counted
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| archive classes: -
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| rounds a bound ended: 0 of 0 item(s) · none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 of 1 items · budget 90 min
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| 
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| | issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round | model |
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| | — | — | — | — | — | — | — | — | — | — | — | — | nothing processed | — | — | — | — | — | — | — |
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| 
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| merged finished attempts: none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| no exclusions
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| 
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| skipped: none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| mis-diagnosed: none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| excluded before any work: none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| cut short by the run's own bound: none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| what the bound cut from a round's input: none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| rounds a bound cut and the run restarted: none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| by epic: none — no item of this run recorded an epic
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| decisions the owner owes: none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| reshape requests: none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| branches: fix/issue-21-an-eligible-bug-whose-cited-path-still-e loop-20261207-002032
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| landed, removable: fix/issue-21-an-eligible-bug-whose-cited-path-still-e loop-20261207-002032
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| publish refused: none
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| worktree: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop (kept for the next run)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| state: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/run.json
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| 
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| trend — this run's own items; no rate is green or red in one run:
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   review: - · no round of this run ended in a verdict · 0 undecided · 0 never reviewed
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   waived: - · no item of this run closed
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   attributed: - · this state records no gate attribution — it was written before the report counted one
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   retried: 1 of 0 items were asked their change child twice · #21
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   wall:   - · no item recorded a wall time
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   calls:  - · no item recorded a turn
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   reads:  - · no item recorded a file read · the rule counted no second read
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   phases: - · no item recorded a phase duration
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   gate share: - · no item recorded a phase duration, so no item holds a gate bucket to take a share of
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   outside items: - · the run recorded a 11 s window and no item recorded a wall, so nothing is inside it
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   roles:  - · no item recorded a session role
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   after the first gate: - · no item of this run ran a gate in its stream
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   truncated: - · no item had its stream rotated
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   landings: - · no item of this run landed
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| 
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| actions the caller owes: decide 0 · land 0 · resume 0 · worktree 1 (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree|   1. keep or remove the worktree /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop — the next run reuses its warm build; --clean-worktree removes it at the end of a run
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| worktree: removed app/build (16384 B)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| worktree: 1 build path(s) removed from the kept worktree: 16384 B — its sources and its git state stay
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| worktree kept for the next run: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| kept fix/issue-21-an-eligible-bug-whose-cited-path-still-e — checked out
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| removed loop-20261207-002032 (its patches are in the base)
+run#aRoundThatAnsweredNothingTwiceLeavesACleanTree| worktree: 1 landed branch(es) removed · 0 kept (carries work the base does not) · 1 kept (checked out) · 0 kept (the reviewer refused it)
+--- run#aRoundThatAnsweredNothingTwiceLeavesACleanTree[0] (exit 1)
+  the round's work was discarded without a record: agent-issue-loop: items=1 minutes=90 review=off pre-gate-review=off may-close=yes push=no max-decisions=10 max-review-rounds=2 review-read-only=on strict-outside-write=no child-max-seconds=3900 child-turns-max=worker:200,worker-gate:100,worker-tail:65,worker-rework:150,reviewer:81,reviewer-pre-gate:110 child-checks-max=40 item-context-warn=90000 item-context-max=200000 item-context-bounds=worker:200000,worker-gate:200000,worker-tail:200000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:250000 min-free-mib=1024 free-mib=5678 dry-run=0 reset-worktree=0 agent-roles=worker-gate,worker-tail,worker-rework,reviewer,reviewer-pre-gate quota=loop-quota.sh record=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/run-events.jsonl record-max=4194304
+run: the pre-screen runs next and is not instant; live view: bash tools/loop/state.sh show · state directory /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop
+lock held: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/lock (owner 3339853)
+state: budget 1 items / 90 min · review off · may-close yes · max-decisions 10 · max-review-rounds 2 · base e85f8015ef75
+state: bounds result 2000 · context warn 90000 · context max 200000 · worker prompt 30000
+state: deadline 2026-12-07T01:50:29Z
+base-red: measured by the gate that first needs a step — no pre-flight runs at the start
+loop: pre-screen · 5s · started — its own output follows as it is written, its text is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/prescreen.log
+pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+  #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+loop: pre-screen · 7s · finished (exit 0) — the run decides on it next
+Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261207-002032')
+HEAD ist jetzt bei e85f801 init
+worktree /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop on branch loop-20261207-002032 from e85f8015ef75 (1 local.prop* copied)
+worktree: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop on loop-20261207-002032 from e85f8015ef75
+loop: worktree · 7s · ready — loop on loop-20261207-002032 from e85f8015ef75
+state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+stub gh: recorded `gh issue edit`
+pick #21
+loop: item · 9s · picked #21 — its report is written to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/items/21/worker-report.md
+loop: worker-prompt started (log /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/items/21/worker-report.md)
+loop: worker-prompt finished in 0s (exit 0, log 1 B)
+run: the change child wrote no line the run reads (1 B) — asking the phase once more
+loop: item · 11s · #21 the change child answered nothing — the phase is asked once more from the tree it stands in (retry 1 of 1), and its report is written to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/items/21/worker-report-retry.md
+run: cleared app/build/test-results from the worktree before this child — test results an earlier child wrote, which its gate would have counted
+loop: worker-prompt-retry started (log /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/items/21/worker-report-retry.md)
+loop: worker-prompt-retry finished in 0s (exit 0, log 1 B)
+loop: note · 13s · the change child's answer is not an answer — the round before the gate and the gate child are not started on it
+loop: commit · 14s · end-item returned — HEAD e85f8015ef75 (base e85f8015ef75)
+stub gh: recorded `gh issue edit`
+unpick #21
+stop: the child could not start — the worker exited 0 with an answer of 1 B and no verdict line, leaving the tree at the base
+**agent-issue-loop — 2026-12-07T00:20:40Z** (budget 1 items / 90 min · review off · review rounds 2 · may-close yes · max-decisions 10 · base e85f8015ef75)
+
+source: the state file is the authority for every figure below · the record is a cross-check (--from-events)
+
+bounds: result bound 2000 · context warn 90000 · context max 200000 · worker prompt 30000
+
+closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 · budget left 1 items / 90 min · spent 0 min
+
+stop: the child could not start — the worker exited 0 with an answer of 1 B and no verdict line, leaving the tree at the base
+
+over the item token bound (16858818 tokens): none
+bound: 0 of 0 items (-) · archive: -
+route: - · no guideline directory at guidelines — a route cannot resolve, so none is counted
+archive classes: -
+rounds a bound ended: 0 of 0 item(s) · none
+closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 of 1 items · budget 90 min
+
+| issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round | model |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — | — | — | — | — | nothing processed | — | — | — | — | — | — | — |
+
+merged finished attempts: none
+no exclusions
+
+skipped: none
+mis-diagnosed: none
+excluded before any work: none
+cut short by the run's own bound: none
+what the bound cut from a round's input: none
+rounds a bound cut and the run restarted: none
+by epic: none — no item of this run recorded an epic
+decisions the owner owes: none
+reshape requests: none
+branches: fix/issue-21-an-eligible-bug-whose-cited-path-still-e loop-20261207-002032
+landed, removable: fix/issue-21-an-eligible-bug-whose-cited-path-still-e loop-20261207-002032
+publish refused: none
+worktree: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop (kept for the next run)
+state: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/issue-loop/run.json
+
+trend — this run's own items; no rate is green or red in one run:
+  review: - · no round of this run ended in a verdict · 0 undecided · 0 never reviewed
+  waived: - · no item of this run closed
+  attributed: - · this state records no gate attribution — it was written before the report counted one
+  retried: 1 of 0 items were asked their change child twice · #21
+  wall:   - · no item recorded a wall time
+  calls:  - · no item recorded a turn
+  reads:  - · no item recorded a file read · the rule counted no second read
+  phases: - · no item recorded a phase duration
+  gate share: - · no item recorded a phase duration, so no item holds a gate bucket to take a share of
+  outside items: - · the run recorded a 11 s window and no item recorded a wall, so nothing is inside it
+  roles:  - · no item recorded a session role
+  after the first gate: - · no item of this run ran a gate in its stream
+  truncated: - · no item had its stream rotated
+  landings: - · no item of this run landed
+
+actions the caller owes: decide 0 · land 0 · resume 0 · worktree 1 (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop)
+  1. keep or remove the worktree /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop — the next run reuses its warm build; --clean-worktree removes it at the end of a run
+worktree: removed app/build (16384 B)
+worktree: 1 build path(s) removed from the kept worktree: 16384 B — its sources and its git state stay
+worktree kept for the next run: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2yF3js/cases/0/tree/case.ce4GSd/repo/.pi/worktrees/loop
+worktree: no published main could be fetched — the sweep compares against the base the run recorded
+kept fix/issue-21-an-eligible-bug-whose-cited-path-still-e — checked out
+removed loop-20261207-002032 (its patches are in the base)
+worktree: 1 landed branch(es) removed · 0 kept (carries work the base does not) · 1 kept (checked out) · 0 kept (the reviewer refused it)
+FAIL run#aRoundThatAnsweredNothingTwiceLeavesACleanTree
+loop-selftest: 1 of 1 cases failed

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 7f3205e47586601dd6cd818a9511010f9bb1dd14" tests="0" failures="0" errors="1" time="80" run="1676523">
+  <system-out>loop-selftest: selected 631 of 631 cases (files: guidelines/Backlog.recipes.md tools/loop/run.sh tools/loop/tests/cases/run-8.sh tools/loop/tests/loop-case-index.sh tools/loop/tests/loop-mutations.sh) LOOP-SELFTEST-SET: a projection of 2656.48 s at 4 worker(s) over the 1800 s bound — 631 case(s), dearest: run#aReviewThatNamedNothingTakesNoSecondRound=164.34 s, run#aNewFindingAtRoundTwoBuysRoundThr</system-out>
+</testsuite>

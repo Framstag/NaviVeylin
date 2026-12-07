@@ -1645,6 +1645,26 @@ while true; do
     # eligible afterwards as it was before the run picked it.
     loop_labels unpick "$issue" >&2 || true
     in_progress=""
+    # The round answered nothing and left the tree at the base, so its work stands uncommitted in the loop's own
+    # working copy — and this arm is where the run either asks the item again or stops on the silence. Either way the
+    # round's work is written to the item's saved copy first (issue #308) and the working copy is then cleared (issue
+    # #1237): a retried start meets a tree carrying none of the round's own work, and a stop leaves the next start a
+    # tree it can accept, instead of the six staged paths that refused every round from 11:28 on 2026-12-06 until a
+    # person reset the tree. The record is written once — an item this run already kept is not written again, or the
+    # record of real work would be replaced by a header and a residual (issue #664) — and a discard that cannot make
+    # the tree clean is named by its own `reset-cannot-discard` and ends the arm here rather than retrying into the
+    # paths it printed.
+    answer_empty_leftovers=$(git -C "$worktree" status --porcelain 2>/dev/null)
+    if [ -n "$answer_empty_leftovers" ]; then
+      own_leftovers_of "$issue" || {
+        keep_leftovers "$issue"
+        [ -z "$leftover_patch" ] || own_leftovers="$own_leftovers$issue "
+      }
+      if ! discard_kept_worktree answer-empty-discard "$answer_empty_leftovers"; then
+        stop_run "the child answered nothing over work this run could not discard — the kept worktree is still dirty after answer-empty-discard, so the next start would be refused for this round's own dirt, and its paths are the ones named above"
+        break
+      fi
+    fi
     # The transient class this arm recognises (issue #752): the child never read the item. Spend the recorded
     # retry budget on it before the stop — once per class per run, with the delay the configuration records by
     # position — so one refused provider costs the item's retry and not the window.

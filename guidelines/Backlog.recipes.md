@@ -1470,6 +1470,15 @@ blocks the item with the attempt count in its reason, and a project that records
 wrote. The cases are `run#aPhaseThatWroteNothingIsAskedOnceMore` and
 `run#aChildTheRunEndedIsNotAskedAgain`, and `tools/loop/tests/loop-mutations.sh` 970.1 the record that keeps the first.
 
+The work that silent round left is written to the item's own patch and the working copy is then cleared, on the one
+arm that ends on the silence and before either the retried start or the stop (issue #1237): the retried child is
+started on a tree carrying none of the round's own work, and a stop on the second silence leaves the next run a tree
+its start accepts, instead of the six staged paths of 2026-12-06 that refused every round from 11:28 until a person
+reset the tree. A record this run already wrote is not written twice, and a discard that cannot make the tree clean
+names itself (`reset-cannot-discard`) and ends the arm there. The case is
+`run#aRoundThatAnsweredNothingTwiceLeavesACleanTree` and `tools/loop/tests/loop-mutations.sh` 1237.1 the record that
+keeps it.
+
 What it does with an item the tracker does not answer for: nothing is decided about that item, so nothing ends the
 run on it. The read is the seam's own — `tools/loop/lib.sh` sources `tools/issues/lib.sh`, so what reaches the run is
 the failure the seam handed back: a refusal it passes through without retrying, or a transport failure it retried and

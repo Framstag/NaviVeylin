@@ -1771,6 +1771,11 @@ MUTATIONS=(
   # `child.sh` and the case reads both names that file defines, so a body renamed there leaves the row naming a step
   # its owner no longer holds — the defect #1183 wrote the row to catch, on the arm the bound's end enters.
   '1227.1@-@tools/loop/child.sh@run#theContinuationArmIsTheChildsOwnBody@the name the continuation row is read against, so the row names a body the file no longer defines (issue #1227)@s|^continuation_prep|continuation_prepare|'
+  # 1237.x — the arm that ends on a round which answered nothing, given its falsification (issue #1237, the owner's
+  # decision A of 2026-12-06T13:23:03Z). The round's work is written to the item's patch and the working copy is then
+  # cleared, so the retried start meets a clean tree and a stop leaves the next start one; the mutation drops the
+  # discard, which leaves exactly the dirt the six staged paths of 2026-12-06 refused every round with.
+  '1237.1@-@tools/loop/run.sh@run#aRoundThatAnsweredNothingTwiceLeavesACleanTree@the discard that clears the work a round answered nothing over, so no later start is refused for the run-s own dirt@s|^      if ! discard_kept_worktree answer-empty-discard|      if false \&\& ! discard_kept_worktree answer-empty-discard|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

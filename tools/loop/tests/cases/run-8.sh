@@ -31,6 +31,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#resetWorktreeRestoresTheWriteBitItNeeds'
   printf '%s\n' 'run#theWorkerArmIsTheChildsOwnBody'
   printf '%s\n' 'run#theContinuationArmIsTheChildsOwnBody'
+  printf '%s\n' 'run#aRoundThatAnsweredNothingTwiceLeavesACleanTree'
 }
 
 case_run_aChainOfZeroContinuationsEndsAtTheCheckpoint() {
@@ -1111,4 +1112,50 @@ EOF
     "both of them"
   assert_eq "child.sh run.sh" "$(awk -F'\t' '$1 == "continuation_prep" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
     "and the declaration names the file that assigns it and the one that reads it"
+}
+
+case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  local d p conf out status f tree patch
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  conf="$d/loop.conf"
+  # One retry and no delay: the arm under test is the spend of that retry, not the wait before it.
+  sed -e 's/^LOOP_RETRY_MAX=.*/LOOP_RETRY_MAX=1/' -e 's/^LOOP_RETRY_DELAYS=.*/LOOP_RETRY_DELAYS=0/' \
+    "$LOOP_CONF" > "$conf" || fail "could not write the loop configuration"
+  grep -qx 'LOOP_RETRY_MAX=1' "$conf" || fail "this case could not record one retry in loop.conf"
+  # The run reads the profile the case wrote, and not the project's own (issue #1237): a budget left at the project's
+  # value spends no retry here, so the arm under test is never reached.
+  export LOOP_CONF="$conf"
+  # The round leaves the work its own commit cannot take — the refusing `pre-commit` hook `run-5.sh` already uses for
+  # that shape — and answers nothing, so `end-item` returns with the tree dirty and `HEAD` still at the base, and the
+  # retried child is started over the round's own work.
+  stub_write "$d" '' 'VERDICT: PASS' \
+    'h=$(git rev-parse --git-path hooks); mkdir -p "$h"; printf "#!/bin/sh\nexit 1\n" > "$h/pre-commit"; chmod +x "$h/pre-commit"'
+  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1); status=$?
+  assert_eq "0" "$status" "the run ends on its own stop, not with a child's failure: $out"
+  f=$(state_file "$p"); tree="$p/.pi/worktrees/loop"
+  patch="$p/.pi/issue-loop/items/21/leftover-from-killed-run.patch"
+  # The empty answer is spent on a second attempt, and that second silence is the stop the run records.
+  assert_eq "2" "$(grep -c '^prompt: worker-prompt' "$PI_STUB_LOG" || true)" \
+    "the empty answer spends the recorded retry and no third child is started: $out"
+  assert_contains "$out" "asked once more from the tree it stands in (retry 1 of 1)" \
+    "the retry names the phase it asks again and the attempt it spent"
+  # The work the round left is written down as the arm that ends on the silence is reached, and never twice: an item
+  # this run already kept is not written again (issue #664).
+  [ -f "$patch" ] || fail "the round's work was discarded without a record: $out"
+  assert_contains "$(cat "$patch")" "demo-fix.txt" "the patch carries the work the round left staged"
+  assert_eq "1" "$(grep -c '^# the work #21 left in' "$patch" || true)" \
+    "and the record it carries is written once"
+  # …and the tree the arm leaves carries none of it, so no later start can be refused for the round's own work: this is
+  # the reading the whole item is about.
+  assert_eq "" "$(git -C "$tree" status --porcelain)" "the retried start meets no work of this round's own"
+  assert_not_contains "$out" "the worktree is not clean" "so no start is refused for the round's own dirt"
+  # The silence is the run's own stop and not the item's block (issue #970), so the item stays for the next round to
+  # pick — and what that round would have met is the dirt this case proves is gone.
+  assert_eq "0" "$(jq -r '.items | length' "$f")" \
+    "the item is left for the next round, not blocked over dirt this round left"
+  assert_contains "$(jq -r '.run.stop.reason // ""' "$f")" "the child could not start" \
+    "and the stop names the silence, never a tree the run could not accept"
+  assert_eq "" "$(git -C "$p" status --porcelain)" "and the case leaves no dirt of its own in the project"
 }

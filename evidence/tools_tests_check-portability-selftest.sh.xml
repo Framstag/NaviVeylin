@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/tests/check-portability-selftest.sh" tests="31" failures="7" errors="0" time="70" run="1676523">
+  <system-out>PASS porting#namesTheAdaptationPoint PASS porting#statesTheCopyCost check-portability-selftest: 7 of 31 cases failed</system-out>
+</testsuite>

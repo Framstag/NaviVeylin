@@ -723,6 +723,7 @@ loop_run_shell_case() {
     'run#resetWorktreeRestoresTheWriteBitItNeeds') fn=case_run_resetWorktreeRestoresTheWriteBitItNeeds ;;
     'run#theWorkerArmIsTheChildsOwnBody') fn=case_run_theWorkerArmIsTheChildsOwnBody ;;
     'run#theContinuationArmIsTheChildsOwnBody') fn=case_run_theContinuationArmIsTheChildsOwnBody ;;
+    'run#aRoundThatAnsweredNothingTwiceLeavesACleanTree') fn=case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree ;;
     'run#aNewFindingAtRoundTwoBuysRoundThree') fn=case_run_aNewFindingAtRoundTwoBuysRoundThree ;;
     'run#aDivergentRouteIsPrintedBesideTheVerdict') fn=case_run_aDivergentRouteIsPrintedBesideTheVerdict ;;
     'driver#aPoolWiderThanTheHostIsRefused') fn=case_driver_aPoolWiderThanTheHostIsRefused ;;

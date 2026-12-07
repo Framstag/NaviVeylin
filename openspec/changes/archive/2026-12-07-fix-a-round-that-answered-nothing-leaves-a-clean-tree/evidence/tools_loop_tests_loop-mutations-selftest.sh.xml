@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-mutations-selftest.sh" tests="52" failures="0" errors="0" time="99" run="1676523">
+  <system-out>ok   --green-jobs x is refused ok   and --green-jobs x says what it takes loop-mutations-selftest: all 52 cases passed — the harness reports an unapplied mutation, an unnoticed one and a real red, it quotes the assertion a red case failed on and the case-log line it read it from, it restores what it touches, it defers and deduplicates the green runs and states what a pass cost, it backs up under t</system-out>
+</testsuite>

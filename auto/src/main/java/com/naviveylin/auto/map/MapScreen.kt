@@ -47,13 +47,8 @@ import com.naviveylin.auto.host.guardedHostCall
 import com.naviveylin.auto.host.SafeScreen
 import com.naviveylin.auto.host.armScreenPush
 import com.naviveylin.auto.host.HostInsets
-import com.naviveylin.auto.render.CarStyleApplier
-import com.naviveylin.auto.render.reportCarStyleLoadFailure
-import com.naviveylin.auto.render.CarStyleLoadNotifier
 import com.naviveylin.auto.render.CarDaylightApplier
 import com.naviveylin.auto.render.RendererGate
-import com.naviveylin.auto.render.StreetNameUpdater
-import com.naviveylin.auto.render.StreetNameLabel
 import com.naviveylin.auto.render.RendererState
 import com.naviveylin.auto.render.resolveInitialAutoViewport
 import com.naviveylin.auto.render.AutoMapRenderer
@@ -61,10 +56,15 @@ import com.naviveylin.auto.render.publishCarViewportCenter
 import com.naviveylin.auto.render.zoomStep
 import com.naviveylin.auto.render.fractionalZoom
 import com.naviveylin.auto.search.SearchScreen
-import com.naviveylin.auto.PreferencesScreen
+import com.naviveylin.auto.settings.PreferencesScreen
 import com.naviveylin.auto.search.shouldShowCandidatePicker
 import com.naviveylin.auto.search.CandidatePickerScreen
 import com.naviveylin.auto.details.DetailsScreen
+import com.naviveylin.auto.surface.CarStyleApplier
+import com.naviveylin.auto.surface.reportCarStyleLoadFailure
+import com.naviveylin.auto.surface.CarStyleLoadNotifier
+import com.naviveylin.auto.surface.StreetNameUpdater
+import com.naviveylin.auto.surface.StreetNameLabel
 
 /**
  * Android Auto screen that displays a libosmscout-rendered map via [MapTemplate].

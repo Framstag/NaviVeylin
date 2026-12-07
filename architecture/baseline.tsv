@@ -108,3 +108,12 @@ app/src/main/java/com/naviveylin/feature/about/LicenseInventory.kt	interface is 
 app/src/main/java/com/naviveylin/feature/mapmanager/MapManagerState.kt	interface is a port	feature-port-migration
 app/src/main/java/com/naviveylin/feature/navigation/VoiceOutput.kt	interface is a port	feature-port-migration
 app/src/main/java/com/naviveylin/feature/share/SharedLocationOutcome.kt	interface is a port	feature-port-migration
+# Measured 2026-12-07 by change `package-structure-completion` (group 5, the `:auto` staging rows): one entry, and
+# it is the split's own doing. `ManoeuvreLabels` left `com.naviveylin.core` — where the generated `R` sat in its
+# own package and needed no import — for `com.naviveylin.core.guidance`, and the import that replaced the
+# same-package visibility is what `concept imports nothing of ours` forbids. The file cannot leave `concept`: its
+# readers are `feature/navigation/InstructionLines` (a feature may import concept and port only), the app's
+# navigation shell, `platform.map` and the auto navigation shell, so a `platform` row would break the feature edge.
+# The exit is the seam `DiagnosticsLog` already took: the concept holds the label keys as its own constants and the
+# platform side maps them to `R.string.*`, so the resolver seam gains the key type and the concept loses the import.
+core/src/main/java/com/naviveylin/core/guidance/ManoeuvreLabels.kt	concept imports nothing of ours	guidance-label-resources

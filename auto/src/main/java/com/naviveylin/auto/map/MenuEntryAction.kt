@@ -9,8 +9,8 @@ import com.naviveylin.auto.navigation.FreeDrivingScreen
 import com.naviveylin.auto.favourites.FavoritesScreen
 import com.naviveylin.auto.search.PoiSearchScreen
 import com.naviveylin.auto.search.SearchHistoryScreen
-import com.naviveylin.auto.DiagnosticsScreen
-import com.naviveylin.auto.AboutScreen
+import com.naviveylin.auto.settings.DiagnosticsScreen
+import com.naviveylin.auto.settings.AboutScreen
 
 /**
  * The tap of one menu entry, as the host delivers it (spec: auto-map-layout — Content box acts as

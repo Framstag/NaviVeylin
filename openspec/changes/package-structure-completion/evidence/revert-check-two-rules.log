@@ -1,0 +1,71 @@
+=== the extent comparison: a row at the ceiling must be red (case extentRule#aRowOverTheCeilingFails)
+--- mutation: architecture/src/main/kotlin/com/naviveylin/architecture/DeclarationRules.kt: s|if (count <= ROW_EXTENT_CEILING)|if (count < ROW_EXTENT_CEILING)|
+--- red run: ./gradlew :architecture:test --tests '*ExtentRuleTest*'
+
+:jar: No valid plugin descriptors were found in META-INF/gradle-plugins
+
+> Configure project :app
+app/release.keystore not found — release builds will be UNSIGNED. Generate it and app/keystore.properties before shipping.
+
+
+
+ExtentRuleTest > aRowOverTheCeilingFails FAILED
+    java.lang.AssertionError: a row at the ceiling is not over it: rows=1 files=15 exemptions=0 rules=12 extent=15
+    row-extent: architecture/structure.tsv:2 com.naviveylin.concept (concept) holds 15 production files, over the ceiling of 15 — a row over the ceiling is a package that has not left its monolith, and a grant to exceed it belongs in architecture/baseline.tsv
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.naviveylin.architecture.ExtentRuleTest.aRowOverTheCeilingFails(ExtentRuleTest.kt:55)
+
+2 tests completed, 1 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':architecture:test'.
+> There were failing tests. See the report at: file:///home/tim/projects/NaviVeylin/.pi/worktrees/struct/architecture/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 24s
+7 actionable tasks: 7 executed
+--- restored: architecture/src/main/kotlin/com/naviveylin/architecture/DeclarationRules.kt is byte-identical to its pre-mutation copy (39f881357bddc7142e4972fe81c10f4a)
+=== the staleness refusal: a granted row that no longer violates must be red (case baselineRule#aRowSubjectEntryGoesStaleWhenItsSplitLands)
+--- mutation: architecture/src/main/kotlin/com/naviveylin/architecture/Baseline.kt: s|if (entry.key !in live) {|if (entry.key !in live \&\& !entry.isRow) {|
+--- red run: ./gradlew :architecture:test --tests '*StructureBaselineTest*'
+
+
+
+StructureBaselineTest > staleRowExemptionFails FAILED
+    java.lang.AssertionError: a row entry whose row is mirrored must fail: rows=3 files=3 exemptions=0 rules=12 extent=1
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertFalse(Assert.java:65)
+        at com.naviveylin.architecture.StructureBaselineTest.staleRowExemptionFails(StructureBaselineTest.kt:113)
+
+StructureBaselineTest > aRowSubjectEntryGoesStaleWhenItsSplitLands FAILED
+    java.lang.AssertionError: a grant whose split has landed must fail: rows=1 files=15 exemptions=0 rules=12 extent=15
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertFalse(Assert.java:65)
+        at com.naviveylin.architecture.StructureBaselineTest.aRowSubjectEntryGoesStaleWhenItsSplitLands(StructureBaselineTest.kt:156)
+
+6 tests completed, 2 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':architecture:test'.
+> There were failing tests. See the report at: file:///home/tim/projects/NaviVeylin/.pi/worktrees/struct/architecture/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 20s
+7 actionable tasks: 7 executed
+--- restored: architecture/src/main/kotlin/com/naviveylin/architecture/Baseline.kt is byte-identical to its pre-mutation copy (4a88978a2928662c613726973e010434)
+=== green run after both restores
+
+BUILD SUCCESSFUL in 5s
+7 actionable tasks: 3 executed, 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html

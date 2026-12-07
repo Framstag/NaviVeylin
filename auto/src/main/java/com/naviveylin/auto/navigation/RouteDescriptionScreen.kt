@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 import com.naviveylin.auto.host.carScreenScope
 import com.naviveylin.auto.host.SafeScreen
 import com.naviveylin.auto.host.CAR_SCREEN_DIAG_TAG
-import com.naviveylin.auto.render.ManeuverGlyphs
+import com.naviveylin.auto.surface.ManeuverGlyphs
 
 /**
  * Route description for the active navigation (spec: auto/navigation-view —

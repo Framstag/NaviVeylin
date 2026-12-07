@@ -41,20 +41,13 @@ import com.naviveylin.auto.host.postTemplateRefresh
 import com.naviveylin.auto.host.SafeScreen
 import com.naviveylin.auto.host.armScreenPush
 import com.naviveylin.auto.host.CAR_HOST_DIAG_TAG
-import com.naviveylin.auto.render.CarStyleApplier
-import com.naviveylin.auto.render.reportCarStyleLoadFailure
-import com.naviveylin.auto.render.CarStyleLoadNotifier
 import com.naviveylin.auto.render.CarDaylightApplier
 import com.naviveylin.auto.render.AutoZoomController
 import com.naviveylin.auto.render.MapPanHandler
-import com.naviveylin.auto.render.StreetNameUpdater
 import com.naviveylin.auto.render.RendererGate
-import com.naviveylin.auto.render.SurfaceIndicators
-import com.naviveylin.auto.render.SurfaceAttribution
 import com.naviveylin.auto.render.RendererState
 import com.naviveylin.auto.render.AutoMapRenderer
 import com.naviveylin.auto.render.publishCarViewportCenter
-import com.naviveylin.auto.render.ManeuverGlyphs
 import com.naviveylin.auto.render.resolveCommittedAngle
 import com.naviveylin.auto.render.shouldCommitViewport
 import com.naviveylin.auto.map.CalculationStrip
@@ -64,6 +57,13 @@ import com.naviveylin.auto.map.displayedCalculationPercent
 import com.naviveylin.auto.map.isHostPaneOnRight
 import com.naviveylin.auto.search.SearchScreen
 import com.naviveylin.auto.R
+import com.naviveylin.auto.surface.CarStyleApplier
+import com.naviveylin.auto.surface.reportCarStyleLoadFailure
+import com.naviveylin.auto.surface.CarStyleLoadNotifier
+import com.naviveylin.auto.surface.StreetNameUpdater
+import com.naviveylin.auto.surface.SurfaceIndicators
+import com.naviveylin.auto.surface.SurfaceAttribution
+import com.naviveylin.auto.surface.ManeuverGlyphs
 
 /**
  * Android Auto screen that displays turn-by-turn navigation via [NavigationTemplate].

@@ -1,0 +1,5 @@
+# Revert-check 1.5 — the emission guard can fail — 2026-12-06T21:59:16Z
+
+MUTATION 1.5: packageCohesion#aRowBelowTheFileFloorReportsNothing red under the mutation, green after the restore — the file floor is the row's own field, so a row below it is silent rather than measured
+
+sensor-mutations: 1 behaved, 0 did not

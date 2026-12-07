@@ -2,7 +2,7 @@ package com.naviveylin.auto.navigation
 
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
-import com.naviveylin.auto.render.CarGlyphs
+import com.naviveylin.auto.surface.CarGlyphs
 
 /**
  * Pure factories for the navigation screen strip actions (extracted for

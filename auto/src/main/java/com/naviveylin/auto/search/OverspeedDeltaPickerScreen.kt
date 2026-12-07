@@ -17,8 +17,8 @@ import com.naviveylin.auto.host.carScreenScope
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carListTemplate
 import com.naviveylin.auto.host.guardedHostCall
-import com.naviveylin.auto.SettingsLoadGuard
-import com.naviveylin.auto.observeSettingsLifecycle
+import com.naviveylin.auto.settings.SettingsLoadGuard
+import com.naviveylin.auto.settings.observeSettingsLifecycle
 import com.naviveylin.auto.R
 
 /**

@@ -1,0 +1,70 @@
+# The three rows' first live run — 2026-12-06T22:11:41Z
+
+Tree: worktree `feat/package-structure-completion` at 7f3205e4, before any package moved. A branch, so
+`run.sh`'s on-main guard refuses a live run here; the rows are driven directly, which is the command
+`run.sh` issues per row (`roots` read from the registry row, as the runner passes it).
+
+## package-extent (threshold 15, greater-than)
+
+85	auto	com.naviveylin.auto
+52	core	com.naviveylin.core
+38	app	com.naviveylin.platform.map
+30	app	com.naviveylin.data
+20	core	com.naviveylin.core.mapsource
+15	core	com.naviveylin.core.platform
+12	app	com.naviveylin.feature.navigation
+11	core	com.naviveylin.core.search
+10	app	com.naviveylin.di
+7	app	com.naviveylin.concept
+7	app	com.naviveylin.navigation
+7	app	com.naviveylin.ui
+7	app	com.naviveylin.ui.route
+7	app	com.naviveylin.ui.settings
+6	app	com.naviveylin
+6	app	com.naviveylin.platform.mapmanager
+6	app	com.naviveylin.ui.settings.specs
+5	app	com.naviveylin.feature.map
+4	app	com.naviveylin.platform.about
+4	app	com.naviveylin.service
+4	app	com.naviveylin.ui.navigation
+4	core	com.naviveylin.core.details
+3	app	com.naviveylin.feature.favourites
+3	app	com.naviveylin.feature.mapmanager
+3	app	com.naviveylin.platform.addressbook
+3	core	com.naviveylin.core.addressbook
+2	app	com.naviveylin.feature.route
+2	app	com.naviveylin.feature.share
+2	app	com.naviveylin.platform.favourites
+2	app	com.naviveylin.ui.theme
+2	core	com.naviveylin.core.port
+1	app	com.naviveylin.feature.about
+1	app	com.naviveylin.feature.addressbook
+1	app	com.naviveylin.feature.attribution
+1	app	com.naviveylin.location
+1	app	com.naviveylin.memory
+1	app	com.naviveylin.platform.attribution
+1	app	com.naviveylin.platform.share
+1	app	com.naviveylin.util{"module":"auto","package":"com.naviveylin.auto","fingerprint":"753a3ac1c52e1ee978dd5f06f83c57fa77d393842a45f54cd704ecb451ada3ac","measurement":"85","verdict":"violation","baseline":"","title":"auto: com.naviveylin.auto holds 85 files","claim":"com.naviveylin.auto holds 85 files, past the row's bound of 15 files for one declared package"}
+{"module":"core","package":"com.naviveylin.core","fingerprint":"ec269b92a21b967ea45ec0f2edcb07b52012806f91c48798e711c643027852c4","measurement":"52","verdict":"violation","baseline":"","title":"core: com.naviveylin.core holds 52 files","claim":"com.naviveylin.core holds 52 files, past the row's bound of 15 files for one declared package"}
+{"module":"app","package":"com.naviveylin.platform.map","fingerprint":"eb85fdd94a0144878294984e3b096253aed4f272bfc37bd27b249fbc2dbf6601","measurement":"38","verdict":"violation","baseline":"","title":"app: com.naviveylin.platform.map holds 38 files","claim":"com.naviveylin.platform.map holds 38 files, past the row's bound of 15 files for one declared package"}
+{"module":"app","package":"com.naviveylin.data","fingerprint":"4b68edda579ede899c435381cb4b9bb926659a3a4a49016f860de591b43c6708","measurement":"30","verdict":"violation","baseline":"","title":"app: com.naviveylin.data holds 30 files","claim":"com.naviveylin.data holds 30 files, past the row's bound of 15 files for one declared package"}
+{"module":"core","package":"com.naviveylin.core.mapsource","fingerprint":"f09780dbcc36916da08b3a17e17f2542d22f7224b803d9b42970be4f934591b5","measurement":"20","verdict":"violation","baseline":"","title":"core: com.naviveylin.core.mapsource holds 20 files","claim":"com.naviveylin.core.mapsource holds 20 files, past the row's bound of 15 files for one declared package"}
+
+## package-blob (threshold 0.85, greater-than, minFiles 20)
+
+1.000	20	20	core	com.naviveylin.core.mapsource
+1.000	30	30	app	com.naviveylin.data
+0.976	85	83	auto	com.naviveylin.auto
+0.846	52	44	core	com.naviveylin.core
+0.842	38	32	app	com.naviveylin.platform.map{"module":"core","package":"com.naviveylin.core.mapsource","fingerprint":"f09780dbcc36916da08b3a17e17f2542d22f7224b803d9b42970be4f934591b5","measurement":"1.000","verdict":"violation","baseline":"","title":"core: com.naviveylin.core.mapsource is 1.000 one component (20 of 20)","claim":"20 of com.naviveylin.core.mapsource's 20 files are one connected component, a share of 1.000 where the row's bound is 0.85 under greater-than"}
+{"module":"app","package":"com.naviveylin.data","fingerprint":"4b68edda579ede899c435381cb4b9bb926659a3a4a49016f860de591b43c6708","measurement":"1.000","verdict":"violation","baseline":"","title":"app: com.naviveylin.data is 1.000 one component (30 of 30)","claim":"30 of com.naviveylin.data's 30 files are one connected component, a share of 1.000 where the row's bound is 0.85 under greater-than"}
+{"module":"auto","package":"com.naviveylin.auto","fingerprint":"753a3ac1c52e1ee978dd5f06f83c57fa77d393842a45f54cd704ecb451ada3ac","measurement":"0.976","verdict":"violation","baseline":"","title":"auto: com.naviveylin.auto is 0.976 one component (83 of 85)","claim":"83 of com.naviveylin.auto's 85 files are one connected component, a share of 0.976 where the row's bound is 0.85 under greater-than"}
+
+## package-flat (threshold 0.6, below-floor, minFiles 15)
+
+1.000	20	20	core	com.naviveylin.core.mapsource
+1.000	30	30	app	com.naviveylin.data
+0.976	85	83	auto	com.naviveylin.auto
+0.846	52	44	core	com.naviveylin.core
+0.842	38	32	app	com.naviveylin.platform.map
+0.733	15	11	core	com.naviveylin.core.platform{"module":"none","package":"none","fingerprint":"cdf037f9082917b5ff55eb8cf7258a1dda68df87a4f6bb2625d4bed63561c220","measurement":"none","verdict":"clear","baseline":"","title":"no declared package is past the cohesion bound","claim":"every measured package row sits inside the bound of 0.6 under below-floor, and no cohesion condition is recorded"}

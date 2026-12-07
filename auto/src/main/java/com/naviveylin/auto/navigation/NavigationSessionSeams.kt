@@ -10,8 +10,8 @@ import com.naviveylin.core.guidance.RouteCalculation
 import com.naviveylin.core.guidance.StringResolver
 import com.naviveylin.auto.host.guardedHostCall
 import com.naviveylin.auto.host.SESSION_DIAG_TAG
-import com.naviveylin.auto.render.ManeuverGlyphs
 import com.naviveylin.auto.map.displayedCalculationPercent
+import com.naviveylin.auto.surface.ManeuverGlyphs
 
 /**
  * The rules [NavigationSession] applies, as pure seams a unit case can drive: a session needs a

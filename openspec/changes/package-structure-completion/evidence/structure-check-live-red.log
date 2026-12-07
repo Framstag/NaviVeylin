@@ -1,0 +1,24 @@
+# The structure check on the live tree, task 2.1-2.3 (2026-12-07, worktree feat/package-structure-completion)
+# Command: ./gradlew :architecture:test --tests '*StructureReportTest*' --console=plain
+
+StructureReportTest > greenRunPrintsFigures FAILED
+    java.lang.AssertionError: the project's own tree must pass the check: rows=43 files=897 exemptions=27 rules=12 extent=85
+    row-extent: architecture/structure.tsv:112 com.naviveylin.auto (shell) holds 85 production files, over the ceiling of 15 — a row over the ceiling is a package that has not left its monolith, and a grant to exceed it belongs in architecture/baseline.tsv
+    row-extent: architecture/structure.tsv:113 com.naviveylin.core (concept) holds 52 production files, over the ceiling of 15 — a row over the ceiling is a package that has not left its monolith, and a grant to exceed it belongs in architecture/baseline.tsv
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.naviveylin.architecture.StructureReportTest.greenRunPrintsFigures(StructureReportTest.kt:25)
+
+2 tests completed, 1 failed
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':architecture:test'.
+> There were failing tests. See the report at: file:///home/tim/projects/NaviVeylin/.pi/worktrees/struct/architecture/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 11s

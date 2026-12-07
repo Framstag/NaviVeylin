@@ -109,15 +109,16 @@ app	com.framstag.libosmscout.client	shell	-	any
 app	com.naviveylin.featurelist	shell	-	any
 app	com.naviveylin.i18n	shell	-	any
 app	com.naviveylin.test	shell	-	any
-auto	com.naviveylin.auto	shell	-	any
 auto	com.naviveylin.auto.host	shell	-	any
 auto	com.naviveylin.auto.render	shell	-	any
+auto	com.naviveylin.auto.surface	shell	-	any
 auto	com.naviveylin.auto.map	shell	-	any
 auto	com.naviveylin.auto.navigation	shell	-	any
 auto	com.naviveylin.auto.search	shell	-	any
 auto	com.naviveylin.auto.favourites	shell	-	any
 auto	com.naviveylin.auto.details	shell	-	any
 auto	com.naviveylin.auto.addressbook	shell	-	any
+auto	com.naviveylin.auto.settings	shell	-	any
 core	com.naviveylin.core.addressbook	port	-	concept
 core	com.naviveylin.core.details	feature	details	concept,port
 core	com.naviveylin.core.diagnostics	concept	-	-

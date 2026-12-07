@@ -38,16 +38,12 @@ import com.naviveylin.auto.host.guardedHostCall
 import com.naviveylin.auto.host.postTemplateRefresh
 import com.naviveylin.auto.host.SafeScreen
 import com.naviveylin.auto.host.HostInsets
-import com.naviveylin.auto.render.StreetNameUpdater
 import com.naviveylin.auto.render.AutoZoomController
 import com.naviveylin.auto.render.MapPanHandler
 import com.naviveylin.auto.render.RendererGate
 import com.naviveylin.auto.render.CarDaylightApplier
 import com.naviveylin.auto.render.AutoMapRenderer
 import com.naviveylin.auto.render.RendererState
-import com.naviveylin.auto.render.SurfaceIndicators
-import com.naviveylin.auto.render.StreetNameLabel
-import com.naviveylin.auto.render.SurfaceAttribution
 import com.naviveylin.auto.render.publishCarViewportCenter
 import com.naviveylin.auto.render.resolveCommittedAngle
 import com.naviveylin.auto.render.shouldCommitViewport
@@ -55,6 +51,10 @@ import com.naviveylin.auto.map.isHostPaneOnRight
 import com.naviveylin.auto.map.MapUnavailableOverlay
 import com.naviveylin.auto.map.MapTemplateFactory
 import com.naviveylin.auto.R
+import com.naviveylin.auto.surface.StreetNameUpdater
+import com.naviveylin.auto.surface.SurfaceIndicators
+import com.naviveylin.auto.surface.StreetNameLabel
+import com.naviveylin.auto.surface.SurfaceAttribution
 
 /**
  * Android Auto free-driving screen (spec: auto/free-driving): a

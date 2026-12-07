@@ -51,6 +51,7 @@ loop_shell_cases() {
   printf '%s\n' 'gate#aStepThatNamesNoCaseIsAttributedByItsStep'
   printf '%s\n' 'gate#theBlockStaysInsideTheRecordedBound'
   printf '%s\n' 'gate#theStepBoundIsClampedByTheCeilingTheCallerNamed'
+  printf '%s\n' 'gate#aGateEndedAtItsBoundEndsTheStepGroups'
 }
 
 case_gate_theDeltaSelectsTheSuitesItTouches() {
@@ -2004,4 +2005,59 @@ case_gate_runsUnderTheWorktreeEnvironment() {
   rm -f "$d/canary"
   out=$( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --base "$base" 2>&1 )
   assert_eq "unset" "$(cat "$d/canary" 2>/dev/null)" "a tree without the file still gates ($out)"
+}
+
+case_gate_aGateEndedAtItsBoundEndsTheStepGroups() {
+  # files: tools/loop/gate.sh tools/loop/lib.sh tools/loop/loop.conf
+  local d p conf base log out rc step i left
+  d=$(scratch); p=$(new_project)
+  conf="$d/gate.conf"
+  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  {
+    printf 'LOOP_GATE_COMPILED_CMD=""\n'
+    printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
+    printf 'LOOP_GATE_SUITES="notes/*|bash %s/suite.sh"\n' "$d"
+    printf 'LOOP_GATE_TALLY_DIR="%s/tally"\n' "$d"
+    # The step's own bound is far past the cut this case takes: nothing inside the gate may end the step, so the only
+    # thing that can end it is what the gate leaves behind when it goes.
+    printf 'LOOP_GATE_STEP_MAX_SECONDS=120\n'
+  } >> "$conf"
+  # A step that starts a worker of its own and waits for it, recording the group `start_step` gave it (`set -m`) where
+  # this case reads it: whether that worker outlives the gate is the whole question, and the step's own pid is the
+  # group's.
+  cat > "$d/suite.sh" <<'SUITE'
+printf '%s\n' "$$" > "$STEP_PID"
+sleep 987654 &
+wait
+SUITE
+  mkdir -p "$p/notes"
+  printf 'a note\n' > "$p/notes/a.md"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'the change' >/dev/null 2>&1 \
+    || fail "could not commit the change in the throwaway repository"
+  base=$(git -C "$p" rev-parse HEAD~1)
+  log="$d/cut-gate.log"
+  # `timeout` is the shape `gate_the_kept_work` ends a gate with (`tools/loop/leftovers.sh`): it starts the gate in a
+  # process group and signals that group, which is the signal that reaches the gate's shell and not the step's own
+  # group. Five seconds is many times the time the gate needs to reach its first step; a host slow enough to miss it
+  # fails below, on the record the step never wrote, rather than passing on nothing.
+  ( cd "$p" && STEP_PID="$d/step.pid" LOOP_CONF="$conf" timeout 5 bash "$LOOP_ENGINE/gate.sh" --base "$base" ) \
+    > "$log" 2>&1
+  rc=$?
+  out=$(cat "$log")
+  assert_eq "124" "$rc" "the gate is ended at the bound this case holds it by, not by its own step's bound: $out"
+  step=$(cat "$d/step.pid" 2>/dev/null || true)
+  [ -n "$step" ] || fail "the gate never started the step, so this case proved nothing: $out"
+  # The gate has returned by here, so whatever it did about its steps is done; three seconds of grace read a group a
+  # fix is still ending rather than reporting the race as this case's own finding.
+  for ((i = 0; i < 30; i++)); do
+    left=$(loop_pids_under "$p")
+    [ -z "$left" ] && break
+    sleep 0.1
+  done
+  assert_eq "0" "$(loop_pids_under "$p" | grep -c . || true)" \
+    "no process of the step outlives the gate that started it: $(loop_pids_under "$p" | tr '\n' ' ')"
+  if kill -0 "$step" 2>/dev/null; then
+    kill -s KILL -- -"$step" 2>/dev/null
+    fail "the step's own shell $step outlived the gate, with the worker it started: a gate ended at its bound released its tally and its temp tree and left every step group it started running"
+  fi
 }

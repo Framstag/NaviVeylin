@@ -294,6 +294,7 @@ loop_run_shell_case() {
     'gate#aStepEndsWithItsCommandNotWithItsWatchers') fn=case_gate_aStepEndsWithItsCommandNotWithItsWatchers ;;
     'gate#aStepCannotReadTheCallersStdin') fn=case_gate_aStepCannotReadTheCallersStdin ;;
     'gate#aStepIsBoundedAndTheOverrunNamesIt') fn=case_gate_aStepIsBoundedAndTheOverrunNamesIt ;;
+    'gate#aGateEndedAtItsBoundEndsTheStepGroups') fn=case_gate_aGateEndedAtItsBoundEndsTheStepGroups ;;
     'gate#aFailingSuiteIsReadFromTheSameStream') fn=case_gate_aFailingSuiteIsReadFromTheSameStream ;;
     'gate#aFailingSuiteWithNoSummaryInventsNoTest') fn=case_gate_aFailingSuiteWithNoSummaryInventsNoTest ;;
     'gate#aCompiledStepsTallyIsNotHidden') fn=case_gate_aCompiledStepsTallyIsNotHidden ;;
@@ -701,6 +702,7 @@ loop_run_shell_case() {
     'run#aFreeTextReasonSurvivesTheRoundTrip') fn=case_run_aFreeTextReasonSurvivesTheRoundTrip ;;
     'run#aGreenCutIsTheItemsDelivery') fn=case_run_aGreenCutIsTheItemsDelivery ;;
     'run#aBoundEndedChildOnItsOwnDeliveryIsNotACut') fn=case_run_aBoundEndedChildOnItsOwnDeliveryIsNotACut ;;
+    'run#theCheckpointFollowsTheItemsCategory') fn=case_run_theCheckpointFollowsTheItemsCategory ;;
     'core#theDigestIsTheCompileKey') fn=case_core_theDigestIsTheCompileKey ;;
     'core#theDigestReadsASymlinkedCore') fn=case_core_theDigestReadsASymlinkedCore ;;
     'core#oneCompilePerDigest') fn=case_core_oneCompilePerDigest ;;

@@ -1,0 +1,5 @@
+gate#aGateEndedAtItsBoundEndsTheStepGroups|   no process of the step outlives the gate that started it: 1911996 1911998 1912002 : expected '0', got '3'
+--- gate#aGateEndedAtItsBoundEndsTheStepGroups[0] (exit 1)
+  no process of the step outlives the gate that started it: 1911996 1911998 1912002 : expected '0', got '3'
+FAIL gate#aGateEndedAtItsBoundEndsTheStepGroups
+loop-selftest: 1 of 1 cases failed

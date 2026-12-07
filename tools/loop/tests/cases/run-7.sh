@@ -190,7 +190,7 @@ EOF
   shipped=$(for key in WORKER WORKER_GATE WORKER_TAIL WORKER_REWORK REVIEWER REVIEWER_PRE_GATE; do
     sed -n "s/^LOOP_CHILD_TURNS_MAX_${key}=//p" "$LOOP_PROJECT_ROOT/tools/loop/loop.conf" | head -1
   done | paste -sd, -)
-  assert_eq "200,100,65,150,81,110" "$shipped" \
+  assert_eq "300,100,65,150,81,110" "$shipped" \
     "the six turn bounds the shipped loop.conf records: worker, worker-gate, worker-tail, worker-rework, reviewer, reviewer-pre-gate"
   worker_report="$p/.pi/issue-loop/items/21/worker-report.md"
   reviewer_report="$p/.pi/issue-loop/items/21/reviewer-report-1.md"

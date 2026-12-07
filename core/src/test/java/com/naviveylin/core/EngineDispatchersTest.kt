@@ -3,6 +3,7 @@ package com.naviveylin.core
 import kotlinx.coroutines.Dispatchers
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.naviveylin.core.runtime.EngineDispatchers
 
 /** The dispatcher seam's production values are the process-wide dispatchers (spec: `navigation-engine`). */
 class EngineDispatchersTest {

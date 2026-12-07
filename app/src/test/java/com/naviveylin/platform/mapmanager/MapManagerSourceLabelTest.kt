@@ -162,10 +162,10 @@ class MapManagerSourceLabelTest {
             provider,
             storage,
             com.naviveylin.data.MapSourceRegistry(storage, provider, com.naviveylin.data.HttpUrlFetcher()),
-            com.naviveylin.core.BasemapReloadNotifier(),
+            com.naviveylin.core.runtime.BasemapReloadNotifier(),
             com.naviveylin.data.BasemapRegistrar(
                 com.framstag.libosmscout.client.FakeOSMScoutClient(),
-                com.naviveylin.core.BasemapReloadNotifier()
+                com.naviveylin.core.runtime.BasemapReloadNotifier()
             )
         )
         viewModel.ioDispatcher = mainDispatcherRule.dispatcher

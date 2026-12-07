@@ -1,6 +1,6 @@
 package com.naviveylin.core.platform
 
-import com.naviveylin.core.RenderBufferPool
+import com.naviveylin.core.runtime.RenderBufferPool
 
 import android.graphics.Bitmap
 import com.framstag.libosmscout.client.OSMScoutClient

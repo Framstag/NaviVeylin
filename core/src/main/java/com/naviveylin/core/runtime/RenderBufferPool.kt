@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.runtime
 
 import java.nio.ByteBuffer
 import java.nio.ByteOrder

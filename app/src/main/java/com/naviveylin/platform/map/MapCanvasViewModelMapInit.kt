@@ -5,9 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.naviveylin.R
 import com.naviveylin.core.mapsource.MapTreeDiscovery
-import com.naviveylin.core.NativeTileDataCache
-import com.naviveylin.core.StartMapSelection
-import com.naviveylin.core.TileCacheConfig
+import com.naviveylin.core.runtime.NativeTileDataCache
+import com.naviveylin.core.runtime.StartMapSelection
+import com.naviveylin.core.runtime.TileCacheConfig
 import com.naviveylin.data.ViewportState
 import com.naviveylin.data.ViewportStorage
 import kotlin.coroutines.coroutineContext

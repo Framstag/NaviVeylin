@@ -12,7 +12,7 @@ import com.naviveylin.auto.R
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.port.AutoSettingsProvider
-import com.naviveylin.core.BundledMapStyles
+import com.naviveylin.core.runtime.BundledMapStyles
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
 

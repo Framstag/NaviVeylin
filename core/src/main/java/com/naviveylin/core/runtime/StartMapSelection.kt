@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.runtime
 
 /**
  * Picks the phone's start map out of the installed databases.

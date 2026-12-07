@@ -7,6 +7,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.core.runtime.NativeTileDataCache
+import com.naviveylin.core.runtime.TileCacheConfig
+import com.naviveylin.core.runtime.TileCacheTrim
 
 /**
  * Tests for the tile data cache seam ([NativeTileDataCache]) — the constants the spec constrains, the

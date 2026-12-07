@@ -1,7 +1,7 @@
 package com.naviveylin.auto
 
 import com.framstag.libosmscout.client.RoadInfo
-import com.naviveylin.core.FreeDrivingStatusProvider
+import com.naviveylin.core.runtime.FreeDrivingStatusProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

@@ -18,7 +18,7 @@ import com.naviveylin.core.port.AutoSearchHistoryProvider
 import com.naviveylin.core.port.AutoLocationProvider
 import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.platform.AutoSearchProvider
-import com.naviveylin.core.CarMapViewportProvider
+import com.naviveylin.core.runtime.CarMapViewportProvider
 import com.naviveylin.core.search.SearchReference
 import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.addressbook.AddressBookContactsProvider

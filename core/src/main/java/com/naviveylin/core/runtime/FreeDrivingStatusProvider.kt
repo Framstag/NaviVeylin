@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.runtime
 
 import com.framstag.libosmscout.client.RoadInfo
 import kotlin.math.roundToInt

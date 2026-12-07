@@ -15,7 +15,7 @@ import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.guidance.SurfaceOrigin
-import com.naviveylin.core.orderedGroupNames
+import com.naviveylin.core.runtime.orderedGroupNames
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import dagger.hilt.android.EntryPointAccessors

@@ -9,7 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.naviveylin.R
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.port.DrivingModeProvider
-import com.naviveylin.core.FreeDrivingStatusProvider
+import com.naviveylin.core.runtime.FreeDrivingStatusProvider
 import com.naviveylin.core.follow.SpeedZoomTable
 import com.naviveylin.core.guidance.remainingMeters
 import com.naviveylin.core.geometry.VehicleAnchorPosition

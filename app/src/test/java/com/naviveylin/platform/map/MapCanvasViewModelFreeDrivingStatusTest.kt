@@ -5,9 +5,9 @@ import android.location.Location
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.RoadInfo
-import com.naviveylin.core.BasemapReloadNotifier
-import com.naviveylin.core.FreeDrivingStatus
-import com.naviveylin.core.FreeDrivingStatusProvider
+import com.naviveylin.core.runtime.BasemapReloadNotifier
+import com.naviveylin.core.runtime.FreeDrivingStatus
+import com.naviveylin.core.runtime.FreeDrivingStatusProvider
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.data.AssetCopier

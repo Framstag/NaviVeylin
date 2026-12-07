@@ -8,7 +8,7 @@ import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.LocationEntry
 import com.framstag.libosmscout.client.RouteEntry
 import com.naviveylin.core.geometry.ProjectionUtils
-import com.naviveylin.core.BasemapReloadNotifier
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.DarkModeController
 import com.naviveylin.data.FavoriteRepository

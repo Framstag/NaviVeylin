@@ -11,7 +11,7 @@ import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.Vehicle
-import com.naviveylin.core.EngineDispatchers
+import com.naviveylin.core.runtime.EngineDispatchers
 import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.data.AppSettings
 import com.naviveylin.data.SettingsStorage

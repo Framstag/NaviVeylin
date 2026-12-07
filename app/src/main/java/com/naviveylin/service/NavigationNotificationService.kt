@@ -15,10 +15,10 @@ import com.naviveylin.MainActivity
 import com.naviveylin.NaviVeylinCarAppService
 import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.core.diagnostics.DiagnosticsLog
-import com.naviveylin.core.FreeDrivingStatusProvider
+import com.naviveylin.core.runtime.FreeDrivingStatusProvider
 import com.naviveylin.core.platform.ManeuverSymbols
 import com.naviveylin.core.port.NavigationViewModel
-import com.naviveylin.core.NotificationIds
+import com.naviveylin.core.runtime.NotificationIds
 import com.naviveylin.core.platform.stringResolver
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -143,7 +143,7 @@ class NavigationNotificationService : Service() {
     private fun render(
         navState: com.naviveylin.core.guidance.NavigationState,
         freeDriving: Boolean,
-        freeDrivingStatus: com.naviveylin.core.FreeDrivingStatus?
+        freeDrivingStatus: com.naviveylin.core.runtime.FreeDrivingStatus?
     ) {
         val content = NavigationNotificationContentFormatter.format(
             navState,

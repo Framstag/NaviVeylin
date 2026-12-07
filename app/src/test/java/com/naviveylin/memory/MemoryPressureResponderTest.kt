@@ -7,7 +7,7 @@ import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.naviveylin.core.diagnostics.DiagnosticsLog
-import com.naviveylin.core.NativeTileDataCache
+import com.naviveylin.core.runtime.NativeTileDataCache
 import com.naviveylin.navigation.CarSessionPresenceImpl
 import dagger.Lazy
 import java.io.File

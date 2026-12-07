@@ -77,7 +77,7 @@ add_import() {
 # order inside one file, because deleting one shifts the next.
 prune_round() {
   local out err file removed=0 lines
-  out=$(./gradlew "$COMPILE_TASK" --offline 2>&1)
+  out=$(./gradlew "$COMPILE_TASK" --offline --rerun 2>&1)
   err=$(printf '%s\n' "$out" | grep -E '^e: file://.*Unresolved reference')
   [ -n "$err" ] || { echo 0; return 0; }
   for file in $(printf '%s\n' "$err" | sed -E 's|^e: file://([^:]*):.*|\1|' | sort -u); do
@@ -109,7 +109,7 @@ r_pass() {
 # symbol that needs an import, so it is passed over.
 compile_round() {
   local out err file name pkg candidates added=0
-  out=$(./gradlew "$COMPILE_TASK" --offline 2>&1)
+  out=$(./gradlew "$COMPILE_TASK" --offline --rerun 2>&1)
   err=$(printf '%s\n' "$out" | grep -E '^e: file://.*Unresolved reference')
   [ -n "$err" ] || { printf '%s\n' "$out" | grep -E '^(e|w): file://' | grep -v 'Unresolved reference' | head -5 >&2; echo 0; return 0; }
   while IFS= read -r line; do

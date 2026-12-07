@@ -1,6 +1,6 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.CarMapViewportProvider
+import com.naviveylin.core.runtime.CarMapViewportProvider
 import io.mockk.every
 import io.mockk.mockk
 import org.junit.Assert.assertEquals

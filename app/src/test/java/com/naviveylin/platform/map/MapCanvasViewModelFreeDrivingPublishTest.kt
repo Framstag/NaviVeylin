@@ -63,7 +63,7 @@ class MapCanvasViewModelFreeDrivingPublishTest {
             locationService = locationService,
             darkModeController = DarkModeController(SettingsStorage(context)),
             sharedLocationHandler = SharedLocationHandler(),
-            basemapReloadNotifier = com.naviveylin.core.BasemapReloadNotifier(),
+            basemapReloadNotifier = com.naviveylin.core.runtime.BasemapReloadNotifier(),
             drivingModeProvider = drivingModeProvider,
             context = context
         )

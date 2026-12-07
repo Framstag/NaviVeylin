@@ -3,6 +3,7 @@ package com.naviveylin.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.naviveylin.core.runtime.StartMapSelection
 
 /**
  * Tests for [StartMapSelection.choose], the rule that decides which installed database the phone

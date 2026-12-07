@@ -2,15 +2,15 @@ package com.naviveylin.core.platform
 
 import com.naviveylin.core.port.NavigationViewModel
 
-import com.naviveylin.core.FreeDrivingStatusProvider
+import com.naviveylin.core.runtime.FreeDrivingStatusProvider
 
 import com.naviveylin.core.port.DrivingModeProvider
 
 import com.naviveylin.core.port.CarSessionPresence
 
-import com.naviveylin.core.CarMapViewportProvider
+import com.naviveylin.core.runtime.CarMapViewportProvider
 
-import com.naviveylin.core.BasemapReloadNotifier
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 
 import com.naviveylin.core.port.AutoSettingsProvider
 

@@ -95,7 +95,7 @@ class ClickPathDefersAndConfinesTest {
             every { autoLocationProvider() } returns mockk<com.naviveylin.core.port.AutoLocationProvider>().apply {
                 every { position() } returns MutableStateFlow(null)
             }
-            every { basemapReloadNotifier() } returns mockk<com.naviveylin.core.BasemapReloadNotifier>().apply {
+            every { basemapReloadNotifier() } returns mockk<com.naviveylin.core.runtime.BasemapReloadNotifier>().apply {
                 every { revision } returns MutableStateFlow(0L)
             }
         }

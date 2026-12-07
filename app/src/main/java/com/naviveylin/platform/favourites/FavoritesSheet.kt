@@ -85,7 +85,7 @@ import com.naviveylin.core.guidance.formatCoordinate
 import com.naviveylin.core.guidance.formatCoordinatePair
 import com.naviveylin.core.guidance.parseLatitude
 import com.naviveylin.core.guidance.parseLongitude
-import com.naviveylin.core.orderedGroupNames
+import com.naviveylin.core.runtime.orderedGroupNames
 import com.naviveylin.feature.favourites.FavoriteOrder
 import com.naviveylin.feature.favourites.GroupOrder
 import com.naviveylin.feature.favourites.StarredOrder

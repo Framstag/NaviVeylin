@@ -1,7 +1,7 @@
 package com.naviveylin.service
 
 import com.naviveylin.R
-import com.naviveylin.core.FreeDrivingStatus
+import com.naviveylin.core.runtime.FreeDrivingStatus
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.guidance.StringResolver
 import org.junit.Assert.assertFalse

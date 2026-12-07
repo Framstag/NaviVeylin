@@ -10,7 +10,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.Vehicle
-import com.naviveylin.core.EngineDispatchers
+import com.naviveylin.core.runtime.EngineDispatchers
 import com.naviveylin.core.guidance.FailureReason
 import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.location.LocationService

@@ -10,6 +10,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.core.runtime.RenderBufferPool
 
 /**
  * Tests for [RenderBufferPool] — the caller-owned pixel storage of the render path

@@ -6,7 +6,7 @@ import com.naviveylin.core.guidance.ManoeuvreLabels
 import com.naviveylin.core.guidance.exitOrdinal
 import com.naviveylin.core.guidance.manoeuvreFromStep
 import com.naviveylin.core.guidance.turnTypeFor
-import com.naviveylin.core.FreeDrivingStatus
+import com.naviveylin.core.runtime.FreeDrivingStatus
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.R
 import com.naviveylin.core.guidance.StringResolver

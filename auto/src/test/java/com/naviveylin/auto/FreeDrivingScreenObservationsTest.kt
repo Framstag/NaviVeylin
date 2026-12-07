@@ -2,7 +2,7 @@ package com.naviveylin.auto
 
 import com.naviveylin.core.port.AutoLocationProvider
 import com.naviveylin.core.port.AutoPosition
-import com.naviveylin.core.BasemapReloadNotifier
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

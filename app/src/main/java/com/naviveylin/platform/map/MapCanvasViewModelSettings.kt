@@ -2,9 +2,9 @@ package com.naviveylin.platform.map
 
 import android.util.Log
 import androidx.lifecycle.viewModelScope
-import com.naviveylin.core.BundledMapStyles
-import com.naviveylin.core.BundledMapStyles.DEFAULT_STYLE_NAME
-import com.naviveylin.core.MapStyleLoadReporter
+import com.naviveylin.core.runtime.BundledMapStyles
+import com.naviveylin.core.runtime.BundledMapStyles.DEFAULT_STYLE_NAME
+import com.naviveylin.core.runtime.MapStyleLoadReporter
 import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.data.AmbientLightSensitivity

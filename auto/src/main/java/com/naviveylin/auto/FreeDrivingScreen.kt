@@ -20,7 +20,7 @@ import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.port.DrivingModeProvider
-import com.naviveylin.core.FreeDrivingStatusProvider
+import com.naviveylin.core.runtime.FreeDrivingStatusProvider
 import com.naviveylin.core.follow.SpeedStaleness
 import kotlin.math.roundToInt
 import dagger.hilt.android.EntryPointAccessors

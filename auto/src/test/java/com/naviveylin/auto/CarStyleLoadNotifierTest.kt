@@ -5,7 +5,7 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeStyleLoadClient
 import com.framstag.libosmscout.client.OSMScoutClient
-import com.naviveylin.core.NotificationIds
+import com.naviveylin.core.runtime.NotificationIds
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull

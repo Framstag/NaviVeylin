@@ -5,7 +5,7 @@ import android.location.Location
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.LocationEntry
-import com.naviveylin.core.BasemapReloadNotifier
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.search.SearchReference
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.DarkModeController

@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.runtime
 
 /**
  * The app's notification identities (spec: navigation-ongoing-notification — Distinct

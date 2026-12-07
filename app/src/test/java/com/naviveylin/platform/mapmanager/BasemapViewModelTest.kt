@@ -7,7 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.BasemapManager
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.MapProvider
-import com.naviveylin.core.BasemapReloadNotifier
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.data.BasemapRegistrar
 import com.naviveylin.data.HttpUrlFetcher
 import com.naviveylin.data.MapSourceRegistry

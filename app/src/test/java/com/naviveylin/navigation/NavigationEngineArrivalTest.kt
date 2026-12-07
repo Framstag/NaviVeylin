@@ -11,7 +11,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.Vehicle
-import com.naviveylin.core.EngineDispatchers
+import com.naviveylin.core.runtime.EngineDispatchers
 import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.location.LocationService
 import com.naviveylin.test.MainDispatcherRule

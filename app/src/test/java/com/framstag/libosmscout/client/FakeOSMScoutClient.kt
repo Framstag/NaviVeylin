@@ -1,6 +1,6 @@
 package com.framstag.libosmscout.client
 
-import com.naviveylin.core.BundledMapStyles
+import com.naviveylin.core.runtime.BundledMapStyles
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.CountDownLatch

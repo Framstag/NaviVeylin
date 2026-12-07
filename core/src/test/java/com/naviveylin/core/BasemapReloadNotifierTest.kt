@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 
 /**
  * Tests for [BasemapReloadNotifier]: bump increments the revision and

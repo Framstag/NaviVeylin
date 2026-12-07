@@ -18,11 +18,11 @@ import com.naviveylin.core.port.AutoLocationProvider
 import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.port.AutoSettingsProvider
-import com.naviveylin.core.BasemapReloadNotifier
-import com.naviveylin.core.CarMapViewportProvider
+import com.naviveylin.core.runtime.BasemapReloadNotifier
+import com.naviveylin.core.runtime.CarMapViewportProvider
 import com.naviveylin.core.platform.CarSurfaceHost
 import com.naviveylin.core.port.DrivingModeProvider
-import com.naviveylin.core.FreeDrivingStatusProvider
+import com.naviveylin.core.runtime.FreeDrivingStatusProvider
 import dagger.hilt.EntryPoints
 import io.mockk.coEvery
 import io.mockk.every

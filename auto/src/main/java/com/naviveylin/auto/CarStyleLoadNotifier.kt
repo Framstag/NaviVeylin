@@ -6,8 +6,8 @@ import android.content.Context
 import androidx.core.app.NotificationCompat
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.diagnostics.DiagnosticsLog
-import com.naviveylin.core.MapStyleLoadReporter
-import com.naviveylin.core.NotificationIds
+import com.naviveylin.core.runtime.MapStyleLoadReporter
+import com.naviveylin.core.runtime.NotificationIds
 import com.naviveylin.core.platform.stringResolver
 
 /**

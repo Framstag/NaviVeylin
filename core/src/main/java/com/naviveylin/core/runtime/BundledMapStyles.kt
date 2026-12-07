@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.runtime
 
 /**
  * The top-level `*.oss` stylesheets bundled from the libosmscout submodule at

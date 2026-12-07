@@ -14,7 +14,7 @@ import com.framstag.libosmscout.client.MapDownloadListener
 import com.naviveylin.core.mapsource.BasemapAvailability as RepositoryAvailability
 import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.MapProvider
-import com.naviveylin.core.BasemapReloadNotifier
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.mapsource.DatabaseMetadata
 import com.naviveylin.core.mapsource.DatabaseMetadataResult
 import com.naviveylin.core.mapsource.DatabaseMetadataParser

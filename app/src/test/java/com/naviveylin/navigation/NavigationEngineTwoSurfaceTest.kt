@@ -16,7 +16,7 @@ import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.data.SearchHistoryRepository
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.location.LocationService
-import com.naviveylin.core.EngineDispatchers
+import com.naviveylin.core.runtime.EngineDispatchers
 import com.naviveylin.test.MainDispatcherRule
 import com.naviveylin.test.engineUnderTest
 import com.naviveylin.ui.route.RoutePanelViewModel

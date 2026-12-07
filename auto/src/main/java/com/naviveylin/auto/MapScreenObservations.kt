@@ -4,7 +4,7 @@ import com.framstag.libosmscout.client.FavoriteLocation
 import com.naviveylin.core.port.AutoFavoritesProvider
 import com.naviveylin.core.port.AutoLocationProvider
 import com.naviveylin.core.port.AutoPosition
-import com.naviveylin.core.BasemapReloadNotifier
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.StateFlow

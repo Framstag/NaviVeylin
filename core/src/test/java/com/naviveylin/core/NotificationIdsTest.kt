@@ -3,6 +3,7 @@ package com.naviveylin.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Test
+import com.naviveylin.core.runtime.NotificationIds
 
 /**
  * Tests for [NotificationIds] (spec: navigation-ongoing-notification — Distinct

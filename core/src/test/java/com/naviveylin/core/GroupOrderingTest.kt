@@ -2,6 +2,7 @@ package com.naviveylin.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.naviveylin.core.runtime.orderedGroupNames
 
 /**
  * Tests for [orderedGroupNames], the rule both group-listing surfaces use to pair

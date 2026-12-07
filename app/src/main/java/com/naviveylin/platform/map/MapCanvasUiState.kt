@@ -5,7 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.framstag.libosmscout.client.LocationEntry
 import com.framstag.libosmscout.client.ObjectDescription
 import com.framstag.libosmscout.client.PoiEntry
-import com.naviveylin.core.BundledMapStyles.DEFAULT_STYLE_NAME
+import com.naviveylin.core.runtime.BundledMapStyles.DEFAULT_STYLE_NAME
 import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.core.geometry.ResolvedAnchor
 import com.naviveylin.core.search.MergedSearchResult

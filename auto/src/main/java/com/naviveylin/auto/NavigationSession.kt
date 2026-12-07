@@ -22,7 +22,7 @@ import com.naviveylin.core.guidance.hasMapManagerAction
 import com.naviveylin.core.platform.navigationFailureText
 import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.guidance.RouteCalculation
-import com.naviveylin.core.ShortLinkResolver
+import com.naviveylin.core.runtime.ShortLinkResolver
 import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.core.platform.stringResolver
 import dagger.hilt.android.EntryPointAccessors

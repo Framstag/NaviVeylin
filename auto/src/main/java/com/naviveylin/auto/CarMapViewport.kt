@@ -1,6 +1,6 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.CarMapViewportProvider
+import com.naviveylin.core.runtime.CarMapViewportProvider
 
 /**
  * Publish the center of the frame [renderer] has drawn as the car surface's search

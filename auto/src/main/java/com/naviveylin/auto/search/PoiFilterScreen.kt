@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.search
 
 import androidx.car.app.CarContext
 import androidx.car.app.Screen

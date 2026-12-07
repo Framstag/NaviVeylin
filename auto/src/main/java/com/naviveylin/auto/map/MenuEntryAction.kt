@@ -7,8 +7,8 @@ import kotlinx.coroutines.flow.StateFlow
 import com.naviveylin.auto.host.armScreenPush
 import com.naviveylin.auto.navigation.FreeDrivingScreen
 import com.naviveylin.auto.FavoritesScreen
-import com.naviveylin.auto.PoiSearchScreen
-import com.naviveylin.auto.SearchHistoryScreen
+import com.naviveylin.auto.search.PoiSearchScreen
+import com.naviveylin.auto.search.SearchHistoryScreen
 import com.naviveylin.auto.DiagnosticsScreen
 import com.naviveylin.auto.AboutScreen
 

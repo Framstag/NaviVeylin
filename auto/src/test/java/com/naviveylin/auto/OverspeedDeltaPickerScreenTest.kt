@@ -27,6 +27,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.search.OverspeedDeltaPickerScreen
 
 /**
  * Tests for [OverspeedDeltaPickerScreen]: the 0-30 value list with the

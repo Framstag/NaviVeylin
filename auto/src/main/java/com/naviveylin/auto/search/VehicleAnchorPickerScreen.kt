@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.search
 
 import android.util.Log
 import androidx.car.app.CarContext
@@ -11,31 +11,44 @@ import androidx.car.app.model.Row
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.port.AutoSettingsProvider
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch
 import com.naviveylin.auto.host.carScreenScope
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carListTemplate
 import com.naviveylin.auto.host.guardedHostCall
+import com.naviveylin.auto.SettingsLoadGuard
+import com.naviveylin.auto.observeSettingsLifecycle
+import com.naviveylin.auto.R
 
 /**
- * Android Auto overspeed-warning delta picker (spec: auto-map-layout —
- * "Overspeed delta presented as a value picker"): lists every whole km/h
- * from 0 to 30 inclusive, marks the currently configured delta, and persists
- * the selection through [AutoSettingsProvider] to the same shared settings
- * storage the phone app reads — the delta is global for Android Auto and the
- * phone (default 5, both surfaces warn at `current >= max + delta`).
+ * Android Auto vehicle anchor picker (spec: auto-map-layout — "Anchor picker
+ * shows the 5×3 grid"): lists all 15 presets of the 5×3 grid
+ * ([VehicleAnchorPosition], horizontal 10/30/50/70/90% × vertical 10/50/90%),
+ * marks the currently configured anchor, and persists the selection through
+ * [AutoSettingsProvider] to the same shared settings storage the phone app
+ * reads — the anchor is global for Android Auto and the phone.
+ *
+ * [mode] selects which of the two per-mode anchors (routing vs free driving)
+ * the screen edits; the labels come from the shared enum so phone and car
+ * pickers stay in label parity (guidelines/UI.md).
  */
-class OverspeedDeltaPickerScreen(
+class VehicleAnchorPickerScreen(
     carContext: CarContext,
     /**
      * Shared-settings provider; defaults to the Hilt-resolved instance.
      * Tests inject a fake via the primary constructor.
      */
-    private val settingsProvider: AutoSettingsProvider = settingsProviderFor(carContext)
+    private val settingsProvider: AutoSettingsProvider = settingsProviderFor(carContext),
+    /** Which per-mode anchor this picker edits. */
+    private val mode: Mode = Mode.ROUTING
 ) : Screen(carContext) {
 
-    private val scope = carScreenScope("OverspeedDeltaPickerScreen")
+    /** The anchor being edited: routing or free driving. */
+    enum class Mode { ROUTING, FREE_DRIVING }
+
+    private val scope = carScreenScope("VehicleAnchorPickerScreen")
 
     private var settings: AutoSettings? = null
 
@@ -96,12 +109,13 @@ class OverspeedDeltaPickerScreen(
                 .addItem(Row.Builder().setTitle(carContext.getString(R.string.loading)).build())
                 .build()
         } else {
+            val currentId = currentId(current)
             val builder = ItemList.Builder()
-            (0..30).forEach { delta ->
+            VehicleAnchorPosition.entries.forEach { anchor ->
                 builder.addItem(
                     Row.Builder()
-                        .setTitle(deltaRowTitle(delta, delta == current.overspeedWarningDeltaKmh))
-                        .setOnClickListener { onSelect(delta) }
+                        .setTitle(anchorRowTitle(anchor, anchor.id == currentId))
+                        .setOnClickListener { onSelect(anchor.id) }
                         .build()
                 )
             }
@@ -111,7 +125,7 @@ class OverspeedDeltaPickerScreen(
         return ListTemplate.Builder()
             .setHeader(
                 Header.Builder()
-                    .setTitle(carContext.getString(R.string.overspeed_warning))
+                    .setTitle(carContext.getString(headerTitleRes()))
                     .setStartHeaderAction(Action.BACK)
                     .build()
             )
@@ -119,22 +133,28 @@ class OverspeedDeltaPickerScreen(
             .build()
     }
 
+    private fun currentId(settings: AutoSettings): String =
+        if (mode == Mode.ROUTING) settings.routingAnchorId else settings.freeDrivingAnchorId
+
+    private fun headerTitleRes(): Int =
+        if (mode == Mode.ROUTING) R.string.vehicle_position_routing else R.string.vehicle_position_free_driving
+
     /** True while a persist is in flight — rejects a second tap (double-pop guard). */
     private var saveInFlight = false
 
     /**
-     * Persist the chosen delta to the shared settings, then return to the
+     * Persist the chosen anchor id to the shared settings, then return to the
      * preferences screen — the pop runs only AFTER the write completed, so
      * dismissing the picker can never drop the selection (spec: auto-map-layout
      * — "Anchor selection survives immediate dismissal"). A failed save keeps
      * the picker open with the guard's error/retry row instead of silently
      * losing the value.
      */
-    internal fun onSelect(delta: Int) {
+    internal fun onSelect(anchorId: String) {
         if (saveInFlight) return
         saveInFlight = true
         scope.launch {
-            val saved = runCatching { persistSelection(delta) }.isSuccess
+            val saved = runCatching { persistSelection(anchorId) }.isSuccess
             if (saved) {
                 finishSelection()
             } else {
@@ -147,26 +167,35 @@ class OverspeedDeltaPickerScreen(
 
     /** Pop back to the preferences screen after the selection is persisted. */
     internal fun finishSelection() {
-        guardedHostCall("pop (overspeed picker)") { screenManager.pop() }
+        guardedHostCall("pop (anchor picker)") { screenManager.pop() }
     }
 
     /**
-     * Persist [delta] to the shared settings through [AutoSettingsProvider];
+     * Persist [anchorId] to the shared settings through [AutoSettingsProvider];
      * split from [onSelect]'s screen stack pop so the selection can be
      * verified in unit tests, where the screen is not attached to a host.
      */
-    internal suspend fun persistSelection(delta: Int) {
-        val current = settings ?: return
-        settings = current.copy(overspeedWarningDeltaKmh = delta)
-        settingsProvider.save(settings!!)
+    internal suspend fun persistSelection(anchorId: String) {
+        // Freeze the CAR's own value (does not touch the phone's anchors): the car
+        // inherits the phone's anchor only until the driver picks one here
+        // (spec: auto-map-layout — "Anchor selection persisted for Android Auto").
+        if (mode == Mode.ROUTING) {
+            settingsProvider.saveCarAnchor(routingAnchorId = anchorId)
+        } else {
+            settingsProvider.saveCarAnchor(freeDrivingAnchorId = anchorId)
+        }
+        settings = settings?.let { current ->
+            if (mode == Mode.ROUTING) current.copy(routingAnchorId = anchorId)
+            else current.copy(freeDrivingAnchorId = anchorId)
+        }
     }
 
-    /** Row title: the delta value plus a "(current)" marker on the active one. */
-    internal fun deltaRowTitle(delta: Int, selected: Boolean): String =
-        "$delta km/h" + if (selected) " (current)" else ""
+    /** Row title: the preset label plus a "(current)" marker on the active one. */
+    internal fun anchorRowTitle(anchor: VehicleAnchorPosition, selected: Boolean): String =
+        anchor.label + if (selected) " (current)" else ""
 
     private companion object {
-        private const val TAG = "OverspeedDeltaPickerScreen"
+        private const val TAG = "VehicleAnchorPickerScreen"
 
         fun settingsProviderFor(carContext: CarContext): AutoSettingsProvider =
             EntryPointAccessors.fromApplication(

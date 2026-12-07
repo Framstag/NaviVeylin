@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.search
 
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
@@ -20,6 +20,7 @@ import com.naviveylin.auto.host.CarListCapacityReader
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carListTemplate
 import com.naviveylin.auto.host.armScreenPush
+import com.naviveylin.auto.FavoritesScreenMapper
 
 /**
  * Android Auto search history screen (shared with the phone app's search

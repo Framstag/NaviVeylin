@@ -44,6 +44,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.search.SearchScreen
+import com.naviveylin.auto.search.SearchScreenMapper
+import com.naviveylin.auto.search.PoiSearchScreen
 
 /**
  * Template tests for [SearchScreen] (spec: auto-search-suggestions).

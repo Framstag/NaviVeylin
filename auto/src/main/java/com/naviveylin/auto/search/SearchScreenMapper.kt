@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.search
 
 import android.graphics.Bitmap
 import androidx.car.app.CarContext
@@ -15,6 +15,7 @@ import com.naviveylin.core.search.ResultMarking
 import com.naviveylin.core.search.SearchReference
 import com.naviveylin.core.search.SearchResultRanker
 import com.naviveylin.core.search.resultMarkingOf
+import com.naviveylin.auto.R
 
 /**
  * Pure functions for building [SearchScreen] content.

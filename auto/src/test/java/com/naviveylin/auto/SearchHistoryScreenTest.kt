@@ -31,6 +31,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.auto.host.CarListCapacityReader
+import com.naviveylin.auto.search.SearchHistoryScreen
 
 /**
  * Template tests for [SearchHistoryScreen] (spec: `car-list-row-limit` — A car list never presents

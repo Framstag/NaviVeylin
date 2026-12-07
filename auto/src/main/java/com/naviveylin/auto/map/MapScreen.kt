@@ -60,10 +60,10 @@ import com.naviveylin.auto.render.AutoMapRenderer
 import com.naviveylin.auto.render.publishCarViewportCenter
 import com.naviveylin.auto.render.zoomStep
 import com.naviveylin.auto.render.fractionalZoom
-import com.naviveylin.auto.SearchScreen
+import com.naviveylin.auto.search.SearchScreen
 import com.naviveylin.auto.PreferencesScreen
-import com.naviveylin.auto.shouldShowCandidatePicker
-import com.naviveylin.auto.CandidatePickerScreen
+import com.naviveylin.auto.search.shouldShowCandidatePicker
+import com.naviveylin.auto.search.CandidatePickerScreen
 import com.naviveylin.auto.DetailsScreen
 
 /**

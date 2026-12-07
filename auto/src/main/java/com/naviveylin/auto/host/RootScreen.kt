@@ -17,8 +17,8 @@ import com.naviveylin.auto.R
 import com.naviveylin.core.port.NavigationViewModel
 import kotlinx.coroutines.cancel
 import com.naviveylin.auto.map.MapScreen
-import com.naviveylin.auto.SearchScreen
-import com.naviveylin.auto.PoiSearchScreen
+import com.naviveylin.auto.search.SearchScreen
+import com.naviveylin.auto.search.PoiSearchScreen
 import com.naviveylin.auto.FavoritesScreen
 import com.naviveylin.auto.AddressBookScreen
 import com.naviveylin.auto.PreferencesScreen

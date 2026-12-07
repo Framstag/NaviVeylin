@@ -26,6 +26,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.search.VehicleAnchorPickerScreen
 
 /**
  * Tests for [PreferencesTopicScreen]: one settings topic as one row list, one level below the

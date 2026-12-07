@@ -62,7 +62,7 @@ import com.naviveylin.auto.map.MapUnavailableOverlay
 import com.naviveylin.auto.map.MapTemplateFactory
 import com.naviveylin.auto.map.displayedCalculationPercent
 import com.naviveylin.auto.map.isHostPaneOnRight
-import com.naviveylin.auto.SearchScreen
+import com.naviveylin.auto.search.SearchScreen
 import com.naviveylin.auto.R
 
 /**

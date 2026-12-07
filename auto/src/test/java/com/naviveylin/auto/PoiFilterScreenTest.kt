@@ -14,6 +14,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.search.PoiFilterScreen
 
 /**
  * Template tests for [PoiFilterScreen] (spec: `auto-search` — A car POI result list can be narrowed by

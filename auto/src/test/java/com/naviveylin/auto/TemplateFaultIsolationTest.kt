@@ -41,6 +41,13 @@ import com.naviveylin.auto.host.carListTemplate
 import com.naviveylin.auto.host.carSearchTemplate
 import com.naviveylin.auto.host.RootScreen
 import com.naviveylin.auto.map.ErrorOverlayScreen
+import com.naviveylin.auto.search.CandidatePickerScreen
+import com.naviveylin.auto.search.PoiResultsScreen
+import com.naviveylin.auto.search.PoiSearchScreen
+import com.naviveylin.auto.search.OverspeedDeltaPickerScreen
+import com.naviveylin.auto.search.SearchHistoryScreen
+import com.naviveylin.auto.search.VehicleAnchorPickerScreen
+import com.naviveylin.auto.search.SearchScreen
 
 /**
  * Template-build fault isolation for every car screen (spec:

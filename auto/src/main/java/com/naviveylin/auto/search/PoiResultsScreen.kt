@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.search
 
 import android.util.Log
 import androidx.car.app.CarContext
@@ -37,6 +37,8 @@ import com.naviveylin.auto.host.CarListCapacityReader
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carScreenTemplate
 import com.naviveylin.auto.host.armScreenPush
+import com.naviveylin.auto.FavoritesScreenMapper
+import com.naviveylin.auto.DetailsScreen
 
 /**
  * POI search results for one [com.framstag.libosmscout.client.PoiCategories]

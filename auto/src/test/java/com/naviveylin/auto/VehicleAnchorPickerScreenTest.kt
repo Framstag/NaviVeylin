@@ -28,6 +28,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.auto.search.VehicleAnchorPickerScreen
 
 /**
  * Tests for [VehicleAnchorPickerScreen]: the 15-preset 5×3 grid list with the

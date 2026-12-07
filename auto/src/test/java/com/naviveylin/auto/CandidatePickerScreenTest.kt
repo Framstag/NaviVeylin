@@ -5,6 +5,9 @@ import com.framstag.libosmscout.client.ObjectDescription
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import com.naviveylin.auto.search.candidateName
+import com.naviveylin.auto.search.candidateType
+import com.naviveylin.auto.search.shouldShowCandidatePicker
 
 /**
  * Tests for the AA candidate picker row mapping (spec:

@@ -10,6 +10,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import com.naviveylin.auto.navigation.RouteCalculatingScreen
+import com.naviveylin.auto.search.SearchScreenMapper
 
 /**
  * German rendering verification for the :auto module (spec: German is fully

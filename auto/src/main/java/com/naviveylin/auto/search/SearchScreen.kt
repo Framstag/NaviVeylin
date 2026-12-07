@@ -1,4 +1,4 @@
-package com.naviveylin.auto
+package com.naviveylin.auto.search
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -39,6 +39,8 @@ import com.naviveylin.auto.host.carScreenScope
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carSearchTemplate
 import com.naviveylin.auto.host.armScreenPush
+import com.naviveylin.auto.DetailsScreen
+import com.naviveylin.auto.AddressBookScreen
 
 /**
  * Android Auto screen for location search using [SearchTemplate].

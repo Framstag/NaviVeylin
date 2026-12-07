@@ -31,7 +31,8 @@ first-generation children and stated they are "not a fix for intra-package cohes
   carries a row-subject entry, and that entry is refused as *stale* the moment the row measures at or below the
   ceiling — a grant cannot outlive the split it funded. A `concept` or `feature` row that declares an
   `interface` fails; an interface is a port.
-- **`:auto` is split into nine `shell` packages** — host, render, map, navigation, search, favourites, details,
+- **`:auto` is split into ten `shell` packages** — host, render, surface, map, navigation, search, favourites,
+  details,
   addressbook, settings — with nothing left at the module root. Option C of the three the design weighs: no
   rule is weakened, and each package can be promoted to `platform/<name>` by a later change once the seam it
   would import exists in `:core`.

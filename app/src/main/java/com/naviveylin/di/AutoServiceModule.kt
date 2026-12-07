@@ -3,7 +3,7 @@ package com.naviveylin.di
 import android.util.Log
 import com.framstag.libosmscout.client.LocationEntry
 import com.framstag.libosmscout.client.OSMScoutClient
-import com.naviveylin.auto.SessionCarSurfaceHost
+import com.naviveylin.auto.host.SessionCarSurfaceHost
 import com.naviveylin.core.port.AutoClientProvider
 import com.naviveylin.core.port.AutoFavoritesProvider
 import com.naviveylin.core.port.AutoLocationProvider

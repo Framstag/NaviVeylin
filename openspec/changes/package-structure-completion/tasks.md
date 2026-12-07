@@ -63,7 +63,7 @@ in the order that keeps every row's figure going down and never up.
 
 ## 3. The `:auto` decision is written down (spec: `package-structure`)
 
-- [x] 3.1 `guidelines/Structure.md` §1 records the staging state the epic settled: `:auto`'s nine `shell`
+- [x] 3.1 `guidelines/Structure.md` §1 records the staging state the epic settled: `:auto`'s ten `shell`
   packages, why a `platform` row is not available there yet (`:auto → :core` only, so a sibling `platform`
   import has no target), and named exit — the promotion change for `search`, `favourites`, `details`,
   `addressbook` and `settings` once their seam exists in `:core`. Verified by the section quoting this change
@@ -98,21 +98,21 @@ remaining `row-extent` violations are this change's measurement, not a regressio
   `:core` suites filtered by `*Projection*`, `*Anchor*`, `*Overrun*` — 50 tests, 0 failed
   (`evidence/group-4-core-split.log`); `com.naviveylin.core` 52 → 42 → 34 production files, `core.port` 12,
   `core.geometry` 8.
-- [ ] 4.3 `core.follow` — `FollowRefreshPolicy`, `SpeedStaleness`, `SpeedZoomTable`, `FixFreshness`,
+- [x] 4.3 `core.follow` — `FollowRefreshPolicy`, `SpeedStaleness`, `SpeedZoomTable`, `FixFreshness`,
   `ZoomAnimation`, `ZoomWalk`; the row's kind `concept`. Verified: `./gradlew :core:testDebugUnitTest --tests '*Follow*'
   --tests '*Zoom*'`.
-- [ ] 4.4 `core.guidance` — `Manoeuvre`, `ManoeuvreTurnTypes`, `ManoeuvreLabels`, `RouteLength`, `RouteRows`,
+- [x] 4.4 `core.guidance` — `Manoeuvre`, `ManoeuvreTurnTypes`, `ManoeuvreLabels`, `RouteLength`, `RouteRows`,
   `RouteStepGuidance`, `NavigationState`, `NavigationFailure`, `NavigationFailureMapping`, `CoordinateFormat`,
   `DistanceFormat`, `StringResolver`; the row's kind `concept` (`StringResolver` is a `fun interface`, which the
   interface rule does not read as a port). Verified: `:core` suites filtered by `*Route*`, `*Manoeuvre*`.
-- [ ] 4.5 `core.diagnostics` — `DiagnosticsLog`, `DiagnosticsPlatform`, `LogLineCoordinates`, `EngineTimeSource`;
+- [x] 4.5 `core.diagnostics` — `DiagnosticsLog`, `DiagnosticsPlatform`, `LogLineCoordinates`, `EngineTimeSource`;
   the row's kind `concept`, because `feature/navigation` and `core.mapsource` import two of the four and a
   `feature` row may import `concept` and `port` only. Verified: `:core` suites filtered by `*Diagnostics*`.
-- [ ] 4.6 `core.runtime` — `EngineDispatchers`, `NotificationIds`, `NativeTileDataCache`, `MapStyleLoadReporter`,
+- [x] 4.6 `core.runtime` — `EngineDispatchers`, `NotificationIds`, `NativeTileDataCache`, `MapStyleLoadReporter`,
   `ShortLinkResolver`, `BasemapReloadNotifier`, `StartMapSelection`, `BundledMapStyles`, `CarMapViewportProvider`,
   `FreeDrivingStatusProvider`, `RenderBufferPool`, `GroupOrdering`; the row's kind `platform`, which no `feature`
   row imports. Verified: `./gradlew :core:testDebugUnitTest --tests '*Cache*' --tests '*Style*' --tests '*Link*'`.
-- [ ] 4.7 The module root is empty: `ls core/src/main/java/com/naviveylin/core/*.kt` prints nothing, so the
+- [x] 4.7 The module root is empty: `ls core/src/main/java/com/naviveylin/core/*.kt` prints nothing, so the
   `com.naviveylin.core` row leaves `architecture/structure.tsv` in the same commit. Verified: the extent row no
   longer lists `com.naviveylin.core`, `grep -rn 'com.naviveylin.core\.' --include=*.kt app/src auto/src core/src`
   resolves with no unmatched import, and `./gradlew :architecture:test` reports the six rows' figures.
@@ -125,35 +125,35 @@ extent figure quoted before and after. Nothing may be left at `com.naviveylin.au
 A slice's filtered run is taken with `-x :architecture:test`, for the reason the group-4 preamble states: the
 gate's live case is red on this tree until the last row of group 5 lands, and that is the measurement.
 
-- [ ] 5.1 `auto.host` — `RootScreen`, `SessionCarSurfaceHost`, `SessionHostGate`, `SessionScreenStack`,
+- [x] 5.1 `auto.host` — `RootScreen`, `SessionCarSurfaceHost`, `SessionHostGate`, `SessionScreenStack`,
   `SessionLog`, `CarHostGuards`, `CarScreenObservations`, `SafeScreen`, `TemplateRefresh`, `DeepLinkAction`,
   `AutoBack`, `HostInsets`, `CarListCapacityReader`. Verified: `./gradlew :auto:testDebugUnitTest --tests '*Session*'
   --tests '*Host*'` and the car host path's own cases; `blob` share falls from 0.94 by the moved count.
-- [ ] 5.2 `auto.render` — `AutoMapRenderer*` (7 files), `RendererGate`, `RenderLoopSupervisor`, `CarMapViewport`,
+- [x] 5.2 `auto.render` — `AutoMapRenderer*` (7 files), `RendererGate`, `RenderLoopSupervisor`, `CarMapViewport`,
   `AutoInitialViewport`, `AutoZoomController`, `MapPanHandler`, `CarDaylightApplier` (14 files). Verified:
   `./gradlew :auto:testDebugUnitTest --tests '*Renderer*'`. The nine surface files named below left this row in
   slice 5.8, because the row held 23 production files and the ceiling is 15.
-- [ ] 5.3 `auto.map` — `MapScreen`, `MapScreenObservations`, `MapTemplateFactory`, `MapMenuMapper`,
+- [x] 5.3 `auto.map` — `MapScreen`, `MapScreenObservations`, `MapTemplateFactory`, `MapMenuMapper`,
   `MenuPageScreen`, `MenuEntryAction`, `MapStripActions`, `MapUnavailableOverlay`, `PaneOffset`,
   `ErrorOverlayScreen`, `CalculationStrip`. Verified: `./gradlew :auto:testDebugUnitTest --tests '*MapScreen*'
   --tests '*MapMenu*'`.
-- [ ] 5.4 `auto.navigation` — `NavigationSession`, `NavigationSessionSeams`, `NavigationScreen`,
+- [x] 5.4 `auto.navigation` — `NavigationSession`, `NavigationSessionSeams`, `NavigationScreen`,
   `NavigationScreenActions`, `NavigationScreenObservations`, `NavigationTemplateFactory`,
   `NavigationTemplateMapper`, `NavigationManagerController`, `FreeDrivingScreen`,
   `FreeDrivingScreenObservations`, `FreeDrivingRestoreGate`, `RouteCalculatingScreen`,
   `RouteDescriptionScreen`, `FailureNoticeText`. Verified: `./gradlew :auto:testDebugUnitTest --tests '*Navigation*'
   --tests '*FreeDriving*'`.
-- [ ] 5.5 `auto.search` — `SearchScreen`, `SearchScreenMapper`, `SearchHistoryScreen`, `PoiSearchScreen`,
+- [x] 5.5 `auto.search` — `SearchScreen`, `SearchScreenMapper`, `SearchHistoryScreen`, `PoiSearchScreen`,
   `PoiResultsScreen`, `PoiFilterScreen`, `CandidatePickerScreen`, `VehicleAnchorPickerScreen`,
   `OverspeedDeltaPickerScreen`. Verified: `./gradlew :auto:testDebugUnitTest --tests '*Search*' --tests '*Picker*'`.
-- [ ] 5.6 `auto.favourites`, `auto.details`, `auto.addressbook` — three rows in one slice:
+- [x] 5.6 `auto.favourites`, `auto.details`, `auto.addressbook` — three rows in one slice:
   `FavoritesScreen*`, `DetailsScreen*`, `AddressBook*`. Verified: `./gradlew :auto:testDebugUnitTest --tests '*Favorites*'
   --tests '*Details*' --tests '*AddressBook*'`.
-- [ ] 5.7 `auto.settings` — `PreferencesScreen*`, `PreferenceChoiceScreen`, `PreferencesTopicScreen`,
+- [x] 5.7 `auto.settings` — `PreferencesScreen*`, `PreferenceChoiceScreen`, `PreferencesTopicScreen`,
   `SettingsLoadGuard`, `AboutScreen`, `DiagnosticsScreen`. Verified: `./gradlew :auto:testDebugUnitTest --tests
   '*Preferences*' --tests '*About*'`, and `ls auto/src/main/java/com/naviveylin/auto/*.kt` is empty, so the
   module root carries no file and its `structure.tsv` row is removed in the same commit.
-- [ ] 5.8 `auto.surface` — the drawing kit, and the tenth row the extent ceiling forced: `SurfaceLayout`,
+- [x] 5.8 `auto.surface` — the drawing kit, and the tenth row the extent ceiling forced: `SurfaceLayout`,
   `SurfaceIndicators`, `SurfaceAttribution`, `CarStyleApplier`, `CarStyleLoadNotifier`, `CarGlyphs`,
   `ManeuverGlyphs`, `StreetNameLabel`, `StreetNameUpdater` (9 files) leave `auto.render`, which keeps the loop,
   the gate, the viewport and the controller (14). Verified: `./gradlew :auto:testDebugUnitTest --tests '*Surface*'
@@ -162,7 +162,7 @@ gate's live case is red on this tree until the last row of group 5 lands, and th
 
 ## 6. Closing figures (spec: `package-structure`)
 
-- [ ] 6.1 Re-take every figure: `architecture/structure.tsv` rows (43 → 56), `StructureReportTest`'s classified
+- [x] 6.1 Re-take every figure: `architecture/structure.tsv` rows (43 → 56), `StructureReportTest`'s classified
   files, `architecture/baseline.tsv` (4 entries — the three row grants and the one file exemption the `:core`
   split created, no stale), the three sensor rows' verdicts (no row over 15
   files except the three granted entries; no blob share over 0.85), and the two suites' green runs. Record in

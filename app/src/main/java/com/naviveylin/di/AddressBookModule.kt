@@ -13,7 +13,7 @@ import javax.inject.Singleton
 /**
  * Provides the address-book providers (contacts + address resolution)
  * consumed by the phone address-book sheet and the Android Auto
- * [com.naviveylin.auto.AddressBookScreen] via AutoEntryPoint.
+ * [com.naviveylin.auto.addressbook.AddressBookScreen] via AutoEntryPoint.
  */
 @Module
 @InstallIn(SingletonComponent::class)

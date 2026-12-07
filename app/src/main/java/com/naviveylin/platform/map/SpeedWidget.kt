@@ -25,7 +25,7 @@ import kotlin.math.roundToInt
 /**
  * On-map speed widget (spec: map-speed-widget): a current-speed badge with
  * the max speed as a round sign below it, mirroring the Android Auto
- * [com.naviveylin.auto.SurfaceIndicators] visualisation. The badge turns red
+ * [com.naviveylin.auto.render.SurfaceIndicators] visualisation. The badge turns red
  * when the current speed exceeds the max speed by 5 km/h or more. Hidden
  * entirely when no current-speed data is available.
  *

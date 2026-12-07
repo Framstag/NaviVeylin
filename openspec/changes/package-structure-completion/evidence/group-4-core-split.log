@@ -147,3 +147,41 @@ architecture/baseline.tsv carries one file entry naming the change that takes it
     -> 48 tests, 1 failed: StructureReportTest > greenRunPrintsFigures, "every declaration row must be read:
        rows=56 files=897 exemptions=20 rules=12 extent=38 expected:<43> but was:<56>" — the live case's own
        figures, which group 6 re-takes. No rule reports a violation on the tree.
+=== 6.1 — the closing figures (2026-12-07) ===
+$ ./gradlew :architecture:test --offline
+  -> 48 tests completed, 0 failed. BUILD SUCCESSFUL
+     rows=56 files=897 exemptions=20 rules=12 extent=38 (the figures StructureReportTest now asserts)
+$ bash tools/sensors/run.sh --only package-extent     (55 rows, descending; the head and every row over 15)
+  38  app   com.naviveylin.platform.map     <- granted (platform-map-split)
+  30  app   com.naviveylin.data             <- granted (data-package-split)
+  20  core  com.naviveylin.core.mapsource   <- granted (mapsource-package-split)
+  15  core  com.naviveylin.core.platform    <- at the ceiling, not over
+  14  auto  com.naviveylin.auto.navigation
+  14  auto  com.naviveylin.auto.render
+  13  auto  com.naviveylin.auto.host
+  12  app   com.naviveylin.feature.navigation, core.guidance, core.port, core.runtime, ...
+  No row is over the ceiling but the three granted.
+$ bash tools/sensors/run.sh --only package-blob
+  1.000 20/20  core  com.naviveylin.core.mapsource   <- granted
+  1.000 30/30  app   com.naviveylin.data            <- granted
+  0.842 32/38  app   com.naviveylin.platform.map    <- granted, and under the 0.85 the epic's target names
+  (the three `:auto` rows and the `:core` blob that the census measured at 0.976 and 0.846 are gone: every row
+   the split produced is under the threshold, which is what the row's exit condition asked for)
+$ bash tools/sensors/run.sh --only package-flat
+  -> verdict=clear, recorded on the row's record (a 1-file row is a record, not a violation)
+$ bash tools/check-portability.sh
+  -> 8 leak(s) — the pre-existing count, unchanged by this change
+
+=== 6.2 — the gate (2026-12-07) ===
+$ ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+  -> BUILD SUCCESSFUL in 11m 56s, exit 0. Both `:app` flavors, `:auto`, `:core` and `:architecture`.
+     (`-PjvmTestsOnly` keeps the SBOM and licence chain out of the test graph; without it the automotive
+      flavor's `:app:mergeNativeSbom` needs `vcpkg/`, which this worktree has not checked out.)
+Two red runs were diagnosed on the way and neither was this change's:
+  - `:app:testAutomotiveDebugUnitTest > UnitTestSourceDeprecationBaselineTest > no unit test asserts
+    notification silence through the deprecated defaults bitmask` — a real consequence of the `:auto` split:
+    the guard hard-codes `auto/src/test/java/com/naviveylin/auto/CarStyleLoadNotifierTest.kt`, and the test
+    moved with its subject to `.../auto/surface/`. Path updated; the guard is green.
+  - `:app:testAutomotiveDebugUnitTest > SettingsSurfaceTest > theStyleRowOpensItsSelectionSurface` — a flake
+    ("The component is not displayed!", SettingsSurfaceTest.kt:698), in a `:app` settings surface this change
+    does not touch. Re-run twice alone: BUILD SUCCESSFUL both times; green in the next full gate. Not filed.

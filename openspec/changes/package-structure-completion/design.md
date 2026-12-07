@@ -88,7 +88,7 @@ Risk: the rule pushes an interface that is genuinely a value-type marker into `p
 Accepted: `port` is "a seam the delivery layer implements", and a marker interface implemented by a platform is
 exactly that; a reviewer who disagrees can widen the rule by a later change with its own measurement.
 
-## D4 — `:auto` becomes nine `shell` packages (option C)
+## D4 — `:auto` becomes ten `shell` packages (option C)
 
 Weighed in the epic: **(A)** move the renderer contract, host guards and session stack into `:core` ports first,
 then declare `:auto`'s packages `platform/<name>` with the mirror rule applying; **(B)** relax
@@ -102,15 +102,22 @@ imports nothing upward" for every module, and the seam it opens (`host`) becomes
 whatever cannot be classified.
 
 **Chosen: C.** Nine `shell` rows — `host`, `render`, `map`, `navigation`, `search`, `favourites`, `details`,
-`addressbook`, `settings` — each holding one capability, with `RootScreen`, the session stack, the host guards,
+`addressbook`, `settings` (a tenth, `surface`, was added by the extent ceiling; see the amendment below) — each
+holding one capability, with `RootScreen`, the session stack, the host guards,
 `TemplateRefresh`, `CarListCapacityReader` and the observation seam in `host`. Nothing stays at
 `com.naviveylin.auto`. A later change promotes the packages that need no sibling edge (`favourites`, `details`,
 `addressbook`, `settings`, `search`) to `platform/<name>`, which is why the split's boundaries follow capability
 rather than layer.
 
-Risk: nine `shell` rows tell the reader less than one ladder does — a `shell` row may import anything, so the
+Risk: ten `shell` rows tell the reader less than one ladder does — a `shell` row may import anything, so the
 gate cannot bite inside `:auto`. Accepted as a staging state with an exit: the promotion change is named in the
 epic, and the extent and cohesion rows bite today.
+
+**Amended 2026-12-07, by the measurement this design asked for.** The nine became ten: the split's own extent
+figure put `auto.render` at 23 production files, over `DeclarationRules.ROW_EXTENT_CEILING` (15), so the drawing
+kit left it for `auto.surface` (9) and the renderer's loop, gate, viewport and controller stayed (14). A row over
+the ceiling is the monolith this change exists to remove, so it was split rather than granted an entry in
+`architecture/baseline.tsv`; `guidelines/Structure.md` §1 carries the tenth row and its reason.
 
 ## D5 — `:core` leaves the `concept` blob, in six rows
 

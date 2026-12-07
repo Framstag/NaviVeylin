@@ -95,7 +95,7 @@ prune_round() {
 # has to carry the import. This pass adds it to the row's own files.
 r_pass() {
   local row="$1" f added=0
-  for f in "$CORE/$row"/*.kt; do
+  for f in "$CORE/$row"/*.kt core/src/test/java/com/naviveylin/core/$row/*.kt; do
     [ -f "$f" ] || continue
     grep -q '\bR\.' "$f" || continue
     grep -q '^import com\.naviveylin\.core\.R$' "$f" && continue
@@ -144,6 +144,10 @@ case "${1:---help}" in
         changed=$((changed + n + m))
       done
       [ "$changed" = 0 ] && break
+    done
+    for row in ${NEWROWS//|/ }; do
+      short=${row##*.}
+      echo "R pass $short: $(r_pass "$short") import(s) added"
     done
     rm -f "$MAP"
     ;;

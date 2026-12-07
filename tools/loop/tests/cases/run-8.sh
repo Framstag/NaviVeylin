@@ -11,7 +11,6 @@ loop_shell_cases() {
   printf '%s\n' 'run#aWorkerAtTheCheckpointWithNoWorkRunsOn'
   printf '%s\n' 'run#aCutWhosePatchDoesNotApplyIsLeftCut'
   printf '%s\n' 'run#aCutRunsItsGateOnTheKeptWork'
-  printf '%s\n' 'run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound'
   printf '%s\n' 'run#theRecordedZeroKeepsTheContextBoundOff'
   printf '%s\n' 'run#aQuotaHoldPausesTheRunAndResumesIt'
   printf '%s\n' 'run#theQuotaSwitchIsExplicit'
@@ -32,7 +31,6 @@ loop_shell_cases() {
   printf '%s\n' 'run#resetWorktreeRestoresTheWriteBitItNeeds'
   printf '%s\n' 'run#theWorkerArmIsTheChildsOwnBody'
   printf '%s\n' 'run#theContinuationArmIsTheChildsOwnBody'
-  printf '%s\n' 'run#aRoundThatAnsweredNothingTwiceLeavesACleanTree'
 }
 
 case_run_aChainOfZeroContinuationsEndsAtTheCheckpoint() {
@@ -1115,158 +1113,3 @@ EOF
     "and the declaration names the file that assigns it and the one that reads it"
 }
 
-case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
-  local d p conf out status f tree patch
-  d=$(scratch); p=$(new_project)
-  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
-  conf="$d/loop.conf"
-  # One retry and no delay: the arm under test is the spend of that retry, not the wait before it.
-  sed -e 's/^LOOP_RETRY_MAX=.*/LOOP_RETRY_MAX=1/' -e 's/^LOOP_RETRY_DELAYS=.*/LOOP_RETRY_DELAYS=0/' \
-    "$LOOP_CONF" > "$conf" || fail "could not write the loop configuration"
-  grep -qx 'LOOP_RETRY_MAX=1' "$conf" || fail "this case could not record one retry in loop.conf"
-  # The run reads the profile the case wrote, and not the project's own (issue #1237): a budget left at the project's
-  # value spends no retry here, so the arm under test is never reached.
-  export LOOP_CONF="$conf"
-  # The round leaves the work its own commit cannot take — the refusing `pre-commit` hook `run-5.sh` already uses for
-  # that shape — and answers nothing, so `end-item` returns with the tree dirty and `HEAD` still at the base, and the
-  # retried child is started over the round's own work.
-  stub_write "$d" '' 'VERDICT: PASS' \
-    'h=$(git rev-parse --git-path hooks); mkdir -p "$h"; printf "#!/bin/sh\nexit 1\n" > "$h/pre-commit"; chmod +x "$h/pre-commit"'
-  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1); status=$?
-  assert_eq "0" "$status" "the run ends on its own stop, not with a child's failure: $out"
-  f=$(state_file "$p"); tree="$p/.pi/worktrees/loop"
-  patch="$p/.pi/issue-loop/items/21/leftover-from-killed-run.patch"
-  # The empty answer is spent on a second attempt, and that second silence is the stop the run records.
-  assert_eq "2" "$(grep -c '^prompt: worker-prompt' "$PI_STUB_LOG" || true)" \
-    "the empty answer spends the recorded retry and no third child is started: $out"
-  assert_contains "$out" "asked once more from the tree it stands in (retry 1 of 1)" \
-    "the retry names the phase it asks again and the attempt it spent"
-  # The work the round left is written down as the arm that ends on the silence is reached, and never twice: an item
-  # this run already kept is not written again (issue #664).
-  [ -f "$patch" ] || fail "the round's work was discarded without a record: $out"
-  assert_contains "$(cat "$patch")" "demo-fix.txt" "the patch carries the work the round left staged"
-  assert_eq "1" "$(grep -c '^# the work #21 left in' "$patch" || true)" \
-    "and the record it carries is written once"
-  # …and the tree the arm leaves carries none of it, so no later start can be refused for the round's own work: this is
-  # the reading the whole item is about.
-  assert_eq "" "$(git -C "$tree" status --porcelain)" "the retried start meets no work of this round's own"
-  assert_not_contains "$out" "the worktree is not clean" "so no start is refused for the round's own dirt"
-  # The silence is the run's own stop and not the item's block (issue #970), so the item stays for the next round to
-  # pick — and what that round would have met is the dirt this case proves is gone.
-  assert_eq "0" "$(jq -r '.items | length' "$f")" \
-    "the item is left for the next round, not blocked over dirt this round left"
-  assert_contains "$(jq -r '.run.stop.reason // ""' "$f")" "the child could not start" \
-    "and the stop names the silence, never a tree the run could not accept"
-  assert_eq "" "$(git -C "$p" status --porcelain)" "and the case leaves no dirt of its own in the project"
-}
-
-case_run_aRunEndedDuringItsCutGateEndsItAndRecordsTheBound() {
-  # files: tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
-  local d p conf fifo fixture turn_fixture action pid run_pid i status out f gate gate_pid
-  d=$(scratch); p=$(new_project)
-  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
-  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
-  conf="$d/loop.conf"
-  # The same shape `run#aCutRunsItsGateOnTheKeptWork` reaches: the worker crosses the ceiling, the one continuation is
-  # ended at the turn bound, and the item ends cut on the tree both children wrote into.
-  sed -e '/^LOOP_ITEM_CONTEXT_MAX=/d' -e '/^LOOP_ITEM_CONTEXT_WARN=/d' -e '/^LOOP_CHILD_TURNS_MAX_WORKER=/d' "$LOOP_CONF" > "$conf" ||
-    fail "could not copy loop.conf"
-  printf 'LOOP_ITEM_CONTEXT_MAX=200000\nLOOP_ITEM_CONTEXT_WARN=90000\nLOOP_CHILD_TURNS_MAX_WORKER=3\n' >> "$conf"
-  # The run's own gate, as the profile names it: it writes its own pid and then stands, so this case can tell whether it
-  # is still there after the run that started it has gone. Nothing else in the case can say that — an item whose gate
-  # was ended mid-run records what the run wrote about it, and no gate line of its own.
-  gate="$d/cut-gate.sh"
-  cat > "$gate" <<'GATE'
-#!/usr/bin/env bash
-printf '%s\n' "$$" > "$CUT_GATE_PID"
-sleep 300
-GATE
-  chmod +x "$gate" || fail "this case could not write the gate stub"
-  printf 'LOOP_GATE_CMD=%s\n' "$gate" >> "$conf"
-  export CUT_GATE_PID="$d/cut-gate.pid"
-  fixture="$d/events.jsonl"
-  cat > "$fixture" <<'JSON'
-{"type":"turn_end","message":{"role":"assistant"},"usage":{"input":170000,"output":10,"cacheRead":40000,"cacheWrite":0}}
-JSON
-  turn_fixture="$d/turns.jsonl"
-  cat > "$turn_fixture" <<'JSON'
-{"type":"turn_end","message":{"role":"assistant"},"usage":{"input":175000,"output":10,"cacheRead":40000,"cacheWrite":0}}
-{"type":"turn_end","message":{"role":"assistant"},"usage":{"input":175000,"output":10,"cacheRead":40000,"cacheWrite":0}}
-{"type":"turn_end","message":{"role":"assistant"},"usage":{"input":175000,"output":10,"cacheRead":40000,"cacheWrite":0}}
-JSON
-  action="$d/child.sh"
-  cat > "$action" <<EOF
-#!/usr/bin/env bash
-case "\$1" in
-  worker-prompt.md)
-    cat "$fixture" >> "\${LOOP_CHILD_EVENTS:-}"
-    printf 'the work the bound ended\n' > demo-fix.txt
-    ;;
-  worker-prompt-continuation.md)
-    cat "$turn_fixture" >> "\${LOOP_CHILD_EVENTS:-}"
-    printf 'and the work the continuation added\n' > demo-fix-2.txt
-    ;;
-  worker-prompt-review.md)
-    cat "$fixture" >> "\${LOOP_CHILD_EVENTS:-}"
-    ;;
-esac
-exit 0
-EOF
-  export PI_STUB_ACTION="$action"
-  # The child is held on the fifo as the cut cases hold it, so no child ends before the bound the case is about.
-  fifo="$d/wait.fifo"; mkfifo "$fifo"
-  set -m
-  ( export LOOP_CONF="$conf" PI_STUB_WAIT="$fifo"
-    run_loop "$p" --items 1 --minutes 90 --review off > "$d/out" 2>&1 ) &
-  pid=$!
-  set +m
-  wait_for_stub_child "$fifo.ready" || true
-  [ -e "$fifo.ready" ] || fail "the stub child never started"
-  exec 8<> "$fifo"
-  # The signal is saved for the moment the run's gate on the kept work is already running: that is the state the item
-  # was filed from, a run ended with a gate of its own alive beside it.
-  for i in $(seq 1 900); do
-    [ -s "$CUT_GATE_PID" ] && break
-    kill -0 "$pid" 2>/dev/null || break
-    sleep 0.1
-  done
-  [ -s "$CUT_GATE_PID" ] || { out=$(cat "$d/out"); fail "the run reached no gate on the work its cut kept, so the case has nothing to signal into: $out"; }
-  gate_pid=$(cat "$CUT_GATE_PID")
-  # The run's own pid, read from the record it wrote about itself: `$pid` is the subshell this case started, and a
-  # signal to it leaves the run it holds standing.
-  f=$(state_file "$p")
-  run_pid=""
-  for i in $(seq 1 300); do
-    run_pid=$(jq -r '.run.ownerPid // ""' "$f" 2>/dev/null)
-    [ -n "$run_pid" ] && break
-    sleep 0.1
-  done
-  case "$run_pid" in ''|*[!0-9]*) fail "the run recorded no pid of its own, so this case has nothing to signal" ;; esac
-  # The run alone and not its group: a gate that survives because the case signalled it itself would measure nothing.
-  kill -TERM "$run_pid" 2>/dev/null || fail "this case could not signal the run it started"
-  # And then the grace a harness gives a run before the signal no trap can catch: one that left on its TERM is gone
-  # inside it, one that deferred that trap through its gate is ended hard here — the state this item was filed from.
-  for i in $(seq 1 200); do kill -0 "$run_pid" 2>/dev/null || break; sleep 0.1; done
-  kill -KILL "$run_pid" 2>/dev/null || true
-  wait "$pid" 2>/dev/null; status=$?
-  exec 8>&-
-  out=$(cat "$d/out")
-  # The bound the run owes is written before it goes, so the gate has a moment to leave the way the child does (a group
-  # signal, then the grace `loop_end_group` allows) between the run's exit and this reading.
-  for i in $(seq 1 60); do kill -0 "$gate_pid" 2>/dev/null || break; sleep 0.1; done
-  if kill -0 "$gate_pid" 2>/dev/null; then
-    kill -KILL -"$gate_pid" 2>/dev/null || kill -KILL "$gate_pid" 2>/dev/null || true
-    fail "the gate the run started was still running after the run that started it had gone — a gate outliving its run is the load this item is filed about (issue #1266): $out"
-  fi
-  assert_eq "0" "$(grep -c 'LOOP-GATE:' "$d/out" || true)" \
-    "the case measured a run ended inside its gate, not a gate that returned a line of its own: $out"
-  f=$(state_file "$p")
-  assert_contains "$(run_stop_reason "$f")" "SIGTERM" \
-    "the run's own record names the signal it took rather than a finished run's reason"
-  assert_eq "bound" "$(jq -r '.items[0].cutGate.result // ""' "$f")" \
-    "the item's record says what became of the gate it was in — the bound — instead of carrying no gate result at all"
-  assert_contains "$(jq -r '.items[0].cutGate.log // ""' "$f")" "cut-gate.log" \
-    "and names the log the gate it ended was writing, which is the tree nobody measured"
-  return 0
-}

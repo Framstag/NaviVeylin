@@ -20,7 +20,7 @@ import com.naviveylin.core.NavigationFailure
 import com.naviveylin.core.NavigationState
 import com.naviveylin.core.hasMapManagerAction
 import com.naviveylin.core.platform.navigationFailureText
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.RouteCalculation
 import com.naviveylin.core.ShortLinkResolver
 import com.naviveylin.core.SurfaceOrigin

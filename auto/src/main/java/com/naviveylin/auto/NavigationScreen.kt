@@ -16,11 +16,11 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.naviveylin.core.NavigationState
-import com.naviveylin.core.NavigationViewModel
-import com.naviveylin.core.AutoSettings
+import com.naviveylin.core.port.NavigationViewModel
+import com.naviveylin.core.port.AutoSettings
 import kotlin.math.roundToInt
-import com.naviveylin.core.AutoPosition
-import com.naviveylin.core.AutoFixDerivation
+import com.naviveylin.core.port.AutoPosition
+import com.naviveylin.core.port.AutoFixDerivation
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.platform.CarSurfaceOwner
@@ -220,7 +220,7 @@ class NavigationScreen(
      * Effective speed/bearing derivation (spec: auto-smooth-follow — "Fix
      * feed from follow-mode screens"): GPS value when valid, else
      * movement-derived, else the last effective value. Shared with free
-     * driving via core [com.naviveylin.core.AutoPositionUtil]. The derived
+     * driving via core [com.naviveylin.core.port.AutoPositionUtil]. The derived
      * speed feeds the renderer so the extrapolation loop (smooth scrolling)
      * runs — without it the routing map snaps per 1 Hz fix.
      */

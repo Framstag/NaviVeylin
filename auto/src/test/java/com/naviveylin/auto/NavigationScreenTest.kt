@@ -1,9 +1,9 @@
 package com.naviveylin.auto
 
 import com.framstag.libosmscout.client.CurrentRoadInfo
-import com.naviveylin.core.AutoFixDerivation
-import com.naviveylin.core.AutoPosition
-import com.naviveylin.core.AutoSettings
+import com.naviveylin.core.port.AutoFixDerivation
+import com.naviveylin.core.port.AutoPosition
+import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.NavigationState
 import com.naviveylin.core.VehicleAnchorPosition
 import org.junit.Assert.assertEquals

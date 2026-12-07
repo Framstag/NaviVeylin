@@ -30,7 +30,7 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class NavigationViewModel @Inject constructor(
     private val engine: NavigationEngine
-) : ViewModel(), com.naviveylin.core.NavigationViewModel {
+) : ViewModel(), com.naviveylin.core.port.NavigationViewModel {
 
     override val state: StateFlow<NavigationState> = engine.state
 

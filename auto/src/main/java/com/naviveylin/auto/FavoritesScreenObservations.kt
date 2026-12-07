@@ -2,9 +2,9 @@ package com.naviveylin.auto
 
 import com.framstag.libosmscout.client.FavoriteLocation
 import com.framstag.libosmscout.client.StarredFavoriteLocation
-import com.naviveylin.core.AutoFavoritesProvider
+import com.naviveylin.core.port.AutoFavoritesProvider
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.FavoritesSnapshot
+import com.naviveylin.core.port.FavoritesSnapshot
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

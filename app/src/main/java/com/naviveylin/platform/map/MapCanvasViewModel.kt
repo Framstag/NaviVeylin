@@ -6,8 +6,8 @@ import androidx.lifecycle.viewModelScope
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.framstag.libosmscout.client.RoadInfo
 import com.naviveylin.core.BasemapReloadNotifier
-import com.naviveylin.core.CarSessionPresence
-import com.naviveylin.core.DrivingModeProvider
+import com.naviveylin.core.port.CarSessionPresence
+import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.core.EngineTimeSource
 import com.naviveylin.core.FreeDrivingStatus
 import com.naviveylin.core.FreeDrivingStatusProvider

@@ -3,7 +3,7 @@ package com.naviveylin.auto
 import android.content.pm.PackageManager
 import androidx.car.app.model.Row
 import androidx.car.app.CarContext
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import io.mockk.mockk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

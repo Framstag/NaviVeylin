@@ -5,7 +5,7 @@ import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.ScreenManager
 import androidx.test.core.app.ApplicationProvider
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.ExperimentalCoroutinesApi

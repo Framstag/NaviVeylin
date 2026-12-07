@@ -1,6 +1,6 @@
 package com.naviveylin.data
 
-import com.naviveylin.core.AutoSettings
+import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.VehicleAnchorPosition
 import org.junit.Assert.assertEquals
 import org.junit.Test

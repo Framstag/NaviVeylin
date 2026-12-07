@@ -6,8 +6,8 @@ import androidx.car.app.model.Action
 import androidx.car.app.model.Row
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
-import com.naviveylin.core.AutoSettings
-import com.naviveylin.core.AutoSettingsProvider
+import com.naviveylin.core.port.AutoSettings
+import com.naviveylin.core.port.AutoSettingsProvider
 import com.naviveylin.core.VehicleAnchorPosition
 import io.mockk.coEvery
 import io.mockk.coVerify

@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.port
 
 /**
  * Provides the search history (shared with the phone app) to Android Auto

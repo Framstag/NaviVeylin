@@ -1,7 +1,7 @@
 package com.naviveylin.auto
 
 import androidx.car.app.CarContext
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.StateFlow
 

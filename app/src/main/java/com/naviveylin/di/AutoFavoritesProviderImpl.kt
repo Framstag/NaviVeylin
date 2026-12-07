@@ -2,8 +2,8 @@ package com.naviveylin.di
 
 import com.framstag.libosmscout.client.FavoriteLocation
 import com.framstag.libosmscout.client.StarredFavoriteLocation
-import com.naviveylin.core.AutoFavoritesProvider
-import com.naviveylin.core.FavoritesSnapshot
+import com.naviveylin.core.port.AutoFavoritesProvider
+import com.naviveylin.core.port.FavoritesSnapshot
 import com.naviveylin.data.FavoriteRepository
 import dagger.Lazy
 import kotlinx.coroutines.flow.StateFlow

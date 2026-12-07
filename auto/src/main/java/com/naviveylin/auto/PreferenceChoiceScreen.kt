@@ -10,7 +10,7 @@ import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import com.naviveylin.auto.R
 import com.naviveylin.core.platform.AutoEntryPoint
-import com.naviveylin.core.AutoSettingsProvider
+import com.naviveylin.core.port.AutoSettingsProvider
 import com.naviveylin.core.BundledMapStyles
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.launch

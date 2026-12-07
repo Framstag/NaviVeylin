@@ -47,7 +47,7 @@ of them, and a package name carries its module root, so the declaration looks a 
   already proves. The declaration is what a later split would move, so the choice stays reversible.
 
 `:auto` is the staging case the epic #838 settled (change `package-structure-completion`, design D4, option C):
-the module's 85 production files leave `com.naviveylin.auto` in nine `shell` packages — `auto.host`,
+the module's 85 production files leave the module root in nine `shell` packages — `auto.host`,
 `auto.render`, `auto.map`, `auto.navigation`, `auto.search`, `auto.favourites`, `auto.details`,
 `auto.addressbook`, `auto.settings` — and **no row of that module is `platform` today**. The reason is the
 module graph and not a preference: `:auto` depends on `:core` and on nothing else, while a `platform/<name>`

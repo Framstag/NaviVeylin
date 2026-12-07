@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.naviveylin.R
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.DrivingModeProvider
+import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.core.FreeDrivingStatusProvider
 import com.naviveylin.core.SpeedZoomTable
 import com.naviveylin.core.remainingMeters

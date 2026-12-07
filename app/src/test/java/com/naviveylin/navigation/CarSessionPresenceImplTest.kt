@@ -5,7 +5,7 @@ import com.naviveylin.core.navigationFailureOf
 import com.naviveylin.core.phoneFailureOf
 import com.naviveylin.core.routeLengthMeters
 
-import com.naviveylin.core.CarSessionPresence
+import com.naviveylin.core.port.CarSessionPresence
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

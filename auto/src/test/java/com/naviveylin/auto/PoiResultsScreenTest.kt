@@ -12,11 +12,11 @@ import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeMapScreenClient
 import com.framstag.libosmscout.client.PoiCategories
 import com.framstag.libosmscout.client.PoiEntry
-import com.naviveylin.core.AutoClientProvider
+import com.naviveylin.core.port.AutoClientProvider
 import com.naviveylin.core.platform.AutoEntryPoint
-import com.naviveylin.core.AutoLocationProvider
-import com.naviveylin.core.AutoPosition
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.AutoLocationProvider
+import com.naviveylin.core.port.AutoPosition
+import com.naviveylin.core.port.NavigationViewModel
 import dagger.hilt.EntryPoints
 import io.mockk.every
 import io.mockk.mockk

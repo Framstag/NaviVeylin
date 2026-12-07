@@ -17,7 +17,7 @@ import org.robolectric.Shadows.shadowOf
 /**
  * Verifies the Android Auto location provider mapping (spec:
  * gps-bearing-smoothing — Car map uses smoothed bearing): [AutoServiceModule]
- * maps a [GpsFix] to an [com.naviveylin.core.AutoPosition] with bearing =
+ * maps a [GpsFix] to an [com.naviveylin.core.port.AutoPosition] with bearing =
  * `smoothedBearing`, so the car map rotation does not churn.
  */
 @RunWith(RobolectricTestRunner::class)

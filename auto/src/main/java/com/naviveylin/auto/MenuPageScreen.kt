@@ -1,7 +1,7 @@
 package com.naviveylin.auto
 
 import androidx.car.app.CarContext
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import androidx.car.app.Screen
 import androidx.car.app.model.Template
 import androidx.lifecycle.DefaultLifecycleObserver

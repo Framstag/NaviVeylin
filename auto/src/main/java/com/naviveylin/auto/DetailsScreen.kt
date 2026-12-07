@@ -20,9 +20,9 @@ import com.framstag.libosmscout.client.FavoriteLocation
 import com.framstag.libosmscout.client.ObjectDescription
 import com.naviveylin.auto.R
 import com.naviveylin.core.platform.AutoEntryPoint
-import com.naviveylin.core.AutoPosition
+import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.platform.CarSurfaceOwner
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.ProjectionUtils
 import com.naviveylin.core.SurfaceOrigin
 import com.naviveylin.core.details.DetailsInput

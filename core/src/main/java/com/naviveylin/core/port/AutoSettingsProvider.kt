@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.port
 
 /**
  * Read/write access to the shared navigation settings for the Android Auto

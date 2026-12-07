@@ -119,7 +119,7 @@ import com.naviveylin.ui.route.sessionEndClosesTheSurface
 import com.framstag.libosmscout.client.LocationEntry
 import com.framstag.libosmscout.client.PoiEntry
 import com.naviveylin.core.ProjectionUtils
-import com.naviveylin.core.CarSessionPresence
+import com.naviveylin.core.port.CarSessionPresence
 import com.naviveylin.core.FollowDisplayState
 import com.naviveylin.core.FollowPrediction
 import com.naviveylin.core.OverrunWindow

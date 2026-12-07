@@ -1,7 +1,7 @@
 package com.naviveylin.auto
 
 import com.framstag.libosmscout.client.FakeAutoRenderClient
-import com.naviveylin.core.AutoPositionUtil
+import com.naviveylin.core.port.AutoPositionUtil
 import com.naviveylin.core.VehicleAnchorPosition
 import io.mockk.spyk
 import io.mockk.verify

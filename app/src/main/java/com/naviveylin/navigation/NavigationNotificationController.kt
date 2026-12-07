@@ -5,9 +5,9 @@ import com.naviveylin.feature.navigation.*
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.naviveylin.core.DrivingModeProvider
+import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.core.NavigationState
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.service.NavigationNotificationService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject

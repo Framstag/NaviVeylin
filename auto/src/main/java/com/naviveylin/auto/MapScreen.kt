@@ -19,9 +19,9 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.naviveylin.core.platform.AutoEntryPoint
-import com.naviveylin.core.AutoPosition
-import com.naviveylin.core.AutoSettings
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.AutoPosition
+import com.naviveylin.core.port.AutoSettings
+import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.ProjectionUtils
 import com.naviveylin.core.platform.CarSurfaceOwner
 import com.naviveylin.core.DiagnosticsLog
@@ -458,7 +458,7 @@ class MapScreen(
      * re-read periodically so changes from the settings screen take effect
      * without a screen restart.
      */
-    private fun applySettings(settings: com.naviveylin.core.AutoSettings) {
+    private fun applySettings(settings: com.naviveylin.core.port.AutoSettings) {
         browseAnchor = VehicleAnchorPosition.fromId(settings.freeDrivingAnchorId)
         // When opened via the details "Show" action (initialCenter set), the
         // map must stay centered on the requested destination — follow mode

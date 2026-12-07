@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.port
 
 import kotlin.math.cos
 import kotlin.math.sqrt

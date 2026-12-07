@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.port
 
 import com.framstag.libosmscout.client.OSMScoutClient
 

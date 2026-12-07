@@ -1,6 +1,6 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.AutoPositionUtil
+import com.naviveylin.core.port.AutoPositionUtil
 import com.naviveylin.core.SpeedZoomTable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

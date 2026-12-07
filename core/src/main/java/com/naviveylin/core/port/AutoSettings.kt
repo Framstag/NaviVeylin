@@ -1,4 +1,4 @@
-package com.naviveylin.core
+package com.naviveylin.core.port
 
 /**
  * Car-relevant subset of the app's persisted settings, shared with the

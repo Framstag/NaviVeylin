@@ -1,8 +1,8 @@
 package com.naviveylin.auto
 
-import com.naviveylin.core.AutoFixDerivation
-import com.naviveylin.core.AutoPosition
-import com.naviveylin.core.AutoPositionUtil
+import com.naviveylin.core.port.AutoFixDerivation
+import com.naviveylin.core.port.AutoPosition
+import com.naviveylin.core.port.AutoPositionUtil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

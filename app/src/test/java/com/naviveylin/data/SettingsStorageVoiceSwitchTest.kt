@@ -1,7 +1,7 @@
 package com.naviveylin.data
 
 import androidx.test.core.app.ApplicationProvider
-import com.naviveylin.core.AutoSettings
+import com.naviveylin.core.port.AutoSettings
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Test

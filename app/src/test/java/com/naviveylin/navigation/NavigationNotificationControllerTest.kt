@@ -11,10 +11,10 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
-import com.naviveylin.core.DrivingModeProvider
+import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.core.NavigationFailure
 import com.naviveylin.core.NavigationState
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.service.NavigationNotificationService
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi

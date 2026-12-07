@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# THROWAWAY (change package-structure-completion, group 4): one `:core` slice of the blob split.
+#
+#   .tmp-core-move.sh <row> <file.kt>…   move files into com.naviveylin.core.<row> and repair every import
+#
+# The repair has two halves. A fully-qualified reference (`com.naviveylin.core.X`, in an import or inline) is
+# rewritten from the symbol→package map, which is built from every `core/**` source — so a slice needs no
+# knowledge of the slices before it. The same-package references that became cross-package ones are found by the
+# Kotlin compiler itself: the slice compiles, every `Unresolved reference: X` is resolved against the map, and
+# the import it needs is added; the loop repeats until the compile reports nothing new. A guess is never inserted,
+# which is why the pass costs a few compiles instead of a token scan that cannot tell a call from a member.
+set -u
+CORE=core/src/main/java/com/naviveylin/core
+NEWROWS='com.naviveylin.core.port|com.naviveylin.core.geometry|com.naviveylin.core.follow|com.naviveylin.core.guidance|com.naviveylin.core.diagnostics|com.naviveylin.core.runtime'
+COMPILE_TASK=${COMPILE_TASK:-:core:compileDebugKotlin}
+
+decls_of() {
+  awk '
+    {
+      line = $0
+      if (line ~ /^[[:space:]]*(private|protected)[[:space:]]/) next
+      if (match(line, /^[A-Za-z ]*(class|interface|object|typealias)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*/)) {
+        s = substr(line, RSTART, RLENGTH); sub(/^.*[[:space:]]/, "", s); print s; next
+      }
+      if (match(line, /^[A-Za-z ]*fun[[:space:]]*(<[^>]*>[[:space:]]*)?([A-Za-z_][A-Za-z0-9_.<>,?]*\.)?[A-Za-z_][A-Za-z0-9_]*[[:space:]]*\(/)) {
+        s = substr(line, RSTART, RLENGTH); sub(/[[:space:]]*\($/, "", s); sub(/^.*[.[:space:]]/, "", s); print s; next
+      }
+      if (match(line, /^[A-Za-z ]*(val|var)[[:space:]]+([A-Za-z_][A-Za-z0-9_.<>,?]*\.)?[A-Za-z_][A-Za-z0-9_]*/)) {
+        s = substr(line, RSTART, RLENGTH); sub(/^.*[.[:space:]]/, "", s); print s; next
+      }
+    }
+  ' "$1"
+}
+
+symbol_map() {
+  local f pkg
+  for f in $(find "$CORE" -name '*.kt' | sort); do
+    pkg=$(sed -n 's/^package \(.*\)$/\1/p' "$f" | head -1)
+    decls_of "$f" | while read -r n; do printf '%s\t%s\n' "$n" "$pkg"; done
+  done
+}
+
+kotlin_files() { find app/src auto/src core/src -name '*.kt' 2>/dev/null | sort; }
+pkg_of() { sed -n 's/^package \(.*\)$/\1/p' "$1" | head -1; }
+
+# The stale fully-qualified references: the symbol moved, so `com.naviveylin.core.X` must name its new package.
+rewrite_fqn() {
+  local f
+  awk -F'\t' -v rows="$NEWROWS" '
+    BEGIN { n = split(rows, r, "|"); for (i = 1; i <= n; i++) want[r[i]] = 1 }
+    want[$2] { printf "s/com\\.naviveylin\\.core\\.%s\\b/%s.%s/g\n", $1, $2, $1 }
+  ' "$MAP" | sort -u > /tmp/fqn.sed
+  [ -s /tmp/fqn.sed ] || return 0
+  for f in $(kotlin_files); do
+    grep -q 'com\.naviveylin\.core\.' "$f" || continue
+    sed -i -f /tmp/fqn.sed "$f"
+  done
+}
+
+# Add `import <pkg>.<name>` to one file, after its last import (or its package line).
+add_import() {
+  local file="$1" name="$2" pkg="$3" last
+  grep -qE "^import ([A-Za-z0-9_.]*\.)?$name$" "$file" && return 0
+  last=$(grep -n '^import ' "$file" | tail -1 | cut -d: -f1)
+  [ -n "$last" ] || last=$(grep -n '^package ' "$file" | head -1 | cut -d: -f1)
+  sed -i "${last}a import $pkg.$name" "$file"
+}
+
+# Compile, and resolve every unresolved reference the compiler names. Returns the number of imports added.
+compile_round() {
+  local out err file name pkg candidates added=0
+  out=$(./gradlew "$COMPILE_TASK" --offline 2>&1)
+  err=$(printf '%s\n' "$out" | grep -E '^e: file://.*Unresolved reference')
+  [ -n "$err" ] || { printf '%s\n' "$out" | grep -E '^(e|w): file://' | grep -v 'Unresolved reference' | head -5 >&2; echo 0; return 0; }
+  while IFS= read -r line; do
+    file=$(printf '%s' "$line" | sed -E 's|^e: file://([^:]*):.*|\1|')
+    name=$(printf '%s' "$line" | sed -E "s/.*Unresolved reference:? *'?([A-Za-z_][A-Za-z0-9_]*)'?.*/\1/")
+    [ -n "$file" ] && [ -n "$name" ] || continue
+    candidates=$(awk -F'\t' -v n="$name" '$1 == n { print $2 }' "$MAP" | sort -u | grep -v "^$(pkg_of "$file")$")
+    if [ "$(printf '%s\n' "$candidates" | grep -c .)" != 1 ]; then
+      echo "AMBIGUOUS $name in $file: $(printf '%s ' $candidates)" >&2
+      continue
+    fi
+    add_import "$file" "$name" "$candidates" && added=$((added + 1))
+  done <<<"$err"
+  echo "$added"
+}
+
+case "${1:---help}" in
+  --help|"")
+    sed -n '2,12p' "$0"; exit 0
+    ;;
+  *)
+    row="$1"; shift
+    mkdir -p "$CORE/$row"
+    for f in "$@"; do
+      git mv "$CORE/$f" "$CORE/$row/$f" || { echo "move failed: $f" >&2; exit 1; }
+      sed -i "s/^package com\.naviveylin\.core$/package com.naviveylin.core.$row/" "$CORE/$row/$f"
+    done
+    MAP=$(mktemp)
+    symbol_map > "$MAP"
+    rewrite_fqn
+    for round in 1 2 3 4 5; do
+      added=$(compile_round)
+      echo "round $round: $added import(s) added"
+      [ "$added" = 0 ] && break
+    done
+    rm -f "$MAP" /tmp/fqn.sed
+    echo "moved $# file(s) into com.naviveylin.core.$row"
+    ;;
+esac

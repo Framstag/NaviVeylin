@@ -7,11 +7,11 @@ import androidx.car.app.ScreenManager
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import androidx.lifecycle.Lifecycle
-import com.naviveylin.core.AutoSettings
-import com.naviveylin.core.AutoSettingsProvider
+import com.naviveylin.core.port.AutoSettings
+import com.naviveylin.core.port.AutoSettingsProvider
 import com.naviveylin.core.DiagnosticsLog
 import com.naviveylin.core.platform.AutoEntryPoint
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import dagger.hilt.EntryPoints
 import io.mockk.coEvery
 import io.mockk.every
@@ -89,10 +89,10 @@ class ClickPathDefersAndConfinesTest {
             // The pushed screens collect these flows in their init; a relaxed mock of a
             // StateFlow throws KotlinNothingValueException on collect, so real flows are
             // supplied (same reason MapScreenTest does it).
-            every { autoFavoritesProvider() } returns mockk<com.naviveylin.core.AutoFavoritesProvider>().apply {
+            every { autoFavoritesProvider() } returns mockk<com.naviveylin.core.port.AutoFavoritesProvider>().apply {
                 every { favoriteLocations() } returns MutableStateFlow(emptyMap())
             }
-            every { autoLocationProvider() } returns mockk<com.naviveylin.core.AutoLocationProvider>().apply {
+            every { autoLocationProvider() } returns mockk<com.naviveylin.core.port.AutoLocationProvider>().apply {
                 every { position() } returns MutableStateFlow(null)
             }
             every { basemapReloadNotifier() } returns mockk<com.naviveylin.core.BasemapReloadNotifier>().apply {
@@ -188,7 +188,7 @@ class ClickPathDefersAndConfinesTest {
             )
         )
         val entry = mockk<AutoEntryPoint>(relaxed = true)
-        every { entry.autoFavoritesProvider() } returns mockk<com.naviveylin.core.AutoFavoritesProvider>().apply {
+        every { entry.autoFavoritesProvider() } returns mockk<com.naviveylin.core.port.AutoFavoritesProvider>().apply {
             every { favoriteLocations() } returns favorites
             every { groupOrder() } returns MutableStateFlow(listOf("Cities", "Work"))
             every { starredOrder() } returns MutableStateFlow(emptyList())

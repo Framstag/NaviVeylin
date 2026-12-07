@@ -13,7 +13,7 @@ import com.framstag.libosmscout.client.StarredFavoriteLocation
 import com.naviveylin.auto.R
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.SurfaceOrigin
 import com.naviveylin.core.orderedGroupNames
 import androidx.lifecycle.DefaultLifecycleObserver

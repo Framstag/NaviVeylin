@@ -12,7 +12,7 @@ import androidx.car.app.model.Template
 import com.framstag.libosmscout.client.PoiCategories
 import com.naviveylin.auto.R
 import com.naviveylin.core.platform.AutoEntryPoint
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.cancel
 

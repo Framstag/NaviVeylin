@@ -117,7 +117,7 @@ class NavigationEngine @Inject constructor(
     // Spoken guidance for the native voice sample sequence (spec: `voice-guidance`). The seam is
     // injected so a test records the sentence without starting a platform TTS engine.
     private val voiceGuidance: VoiceGuidance
-) : com.naviveylin.core.NavigationViewModel {
+) : com.naviveylin.core.port.NavigationViewModel {
 
     /**
      * Process-lifetime scope (spec: `navigation-engine` — Engine lifecycle and

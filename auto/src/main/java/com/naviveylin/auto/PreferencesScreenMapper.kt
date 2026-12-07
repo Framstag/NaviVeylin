@@ -1,7 +1,7 @@
 package com.naviveylin.auto
 
 import androidx.annotation.StringRes
-import com.naviveylin.core.AutoSettings
+import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.BundledMapStyles
 import com.naviveylin.core.VehicleAnchorPosition
 

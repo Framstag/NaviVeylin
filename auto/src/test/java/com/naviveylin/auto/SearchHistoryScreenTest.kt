@@ -10,8 +10,8 @@ import androidx.car.app.model.Row
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.core.platform.AutoEntryPoint
-import com.naviveylin.core.AutoSearchHistoryProvider
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.AutoSearchHistoryProvider
+import com.naviveylin.core.port.NavigationViewModel
 import dagger.hilt.EntryPoints
 import io.mockk.coEvery
 import io.mockk.every

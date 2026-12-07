@@ -13,13 +13,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.framstag.libosmscout.client.RoadInfo
 import com.naviveylin.core.platform.AutoEntryPoint
-import com.naviveylin.core.AutoFixDerivation
-import com.naviveylin.core.AutoPosition
+import com.naviveylin.core.port.AutoFixDerivation
+import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.platform.CarSurfaceOwner
 import com.naviveylin.core.VehicleAnchorPosition
-import com.naviveylin.core.AutoSettings
+import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.DrivingModeProvider
+import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.core.FreeDrivingStatusProvider
 import com.naviveylin.core.SpeedStaleness
 import kotlin.math.roundToInt
@@ -139,7 +139,7 @@ class FreeDrivingScreen(
      * Effective speed/bearing derivation (spec: auto-smooth-follow — "Fix
      * feed from follow-mode screens"): GPS value when valid, else
      * movement-derived, else the last effective value. Shared with
-     * [NavigationScreen] via core [com.naviveylin.core.AutoPositionUtil].
+     * [NavigationScreen] via core [com.naviveylin.core.port.AutoPositionUtil].
      */
     private val fixDerivation = AutoFixDerivation()
 

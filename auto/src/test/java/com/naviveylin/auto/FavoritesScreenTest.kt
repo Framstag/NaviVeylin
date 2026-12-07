@@ -13,8 +13,8 @@ import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FavoriteLocation
 import com.framstag.libosmscout.client.StarredFavoriteLocation
 import com.naviveylin.core.platform.AutoEntryPoint
-import com.naviveylin.core.AutoFavoritesProvider
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.AutoFavoritesProvider
+import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.SurfaceOrigin
 import dagger.hilt.EntryPoints
 import io.mockk.every

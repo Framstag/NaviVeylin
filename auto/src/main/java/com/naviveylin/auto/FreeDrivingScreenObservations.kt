@@ -1,8 +1,8 @@
 package com.naviveylin.auto
 
 import android.util.Log
-import com.naviveylin.core.AutoLocationProvider
-import com.naviveylin.core.AutoPosition
+import com.naviveylin.core.port.AutoLocationProvider
+import com.naviveylin.core.port.AutoPosition
 import com.naviveylin.core.BasemapReloadNotifier
 import kotlinx.coroutines.flow.StateFlow
 

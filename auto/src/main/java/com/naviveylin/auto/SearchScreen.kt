@@ -16,7 +16,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.auto.R
 import com.naviveylin.core.platform.AutoEntryPoint
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.platform.SEARCH_ROW_ICON_DP
 import com.naviveylin.core.platform.SearchRowIcons
 import com.naviveylin.core.platform.TypeIconSource

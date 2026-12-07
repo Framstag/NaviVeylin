@@ -25,6 +25,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aFreeTextReasonSurvivesTheRoundTrip'
   printf '%s\n' 'run#aGreenCutIsTheItemsDelivery'
   printf '%s\n' 'run#aBoundEndedChildOnItsOwnDeliveryIsNotACut'
+  printf '%s\n' 'run#theCheckpointFollowsTheItemsCategory'
   printf '%s\n' 'run#aDivergentRouteIsPrintedBesideTheVerdict'
   printf '%s
 ' 'run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn'
@@ -1158,4 +1159,82 @@ case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
   assert_contains "$(jq -r '.run.stop.reason // ""' "$f")" "the child could not start" \
     "and the stop names the silence, never a tree the run could not accept"
   assert_eq "" "$(git -C "$p" status --porcelain)" "and the case leaves no dirt of its own in the project"
+}
+case_run_theCheckpointFollowsTheItemsCategory() {
+  # files: tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # The item-wide checkpoint is one number for populations that are not one population (issue #1264). Measured
+  # 2026-12-07: #1264 was recorded `cut · bound` at 90 154 tokens on a twenty-line change, and #1265 was cut again at
+  # 275 turns with the turn bound already at 300 — so the checkpoint, not the turn bound, is what ends an engine item.
+  # One reading is run twice — 100 000 tokens, above the item-wide 90 000 — and only the profile decides the outcome.
+  local d p conf fifo fixture action pid i status out f
+  arm() { # <dir> <project> <the one profile line this arm adds> <the line the run must print, or the empty string>
+    local dd="$1" pp="$2" line="$3" want="$4"
+    conf="$dd/loop.conf"
+    sed -e '/^LOOP_ITEM_CONTEXT_WARN=/d' -e '/^LOOP_ITEM_CONTEXT_WARN_[A-Z_]*=/d' "$LOOP_CONF" > "$conf" ||
+      fail "could not copy loop.conf"
+    printf 'LOOP_ITEM_CONTEXT_WARN=90000\n%s\n' "$line" >> "$conf"
+    grep -qx 'LOOP_ITEM_CONTEXT_WARN=90000' "$conf" || fail "this case could not record the item-wide checkpoint"
+    stub_write "$dd" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+    fixture="$dd/events.jsonl"
+    cat > "$fixture" <<'JSON'
+{"type":"turn_end","message":{"role":"assistant"},"usage":{"input":100000,"output":10,"cacheRead":0,"cacheWrite":0}}
+JSON
+    action="$dd/child.sh"
+    cat > "$action" <<EOF
+#!/usr/bin/env bash
+case "\$1" in
+  worker-prompt.md)
+    cat "$fixture" >> "\${LOOP_CHILD_EVENTS:-}"
+    mkdir -p openspec/changes/archive/2026-01-01-fix-demo/evidence
+    printf 'the work the checkpoint ended\n' > demo-fix.txt
+    printf 'archived\n' > openspec/changes/archive/2026-01-01-fix-demo/proposal.md
+    ;;
+  worker-prompt-continuation.md)
+    printf 'a continuation this profile started\n' >> "$dd/continuation-ran.txt"
+    ;;
+esac
+exit 0
+EOF
+    export PI_STUB_ACTION="$action"
+    fifo="$dd/wait.fifo"; mkfifo "$fifo"
+    set -m
+    ( export LOOP_CONF="$conf" PI_STUB_WAIT="$fifo"
+      run_loop "$pp" --items 1 --minutes 90 --review off > "$dd/out" 2>&1 ) &
+    pid=$!
+    set +m
+    wait_for_stub_child "$fifo.ready" || true
+    [ -e "$fifo.ready" ] || fail "the stub child never started"
+    exec 8<> "$fifo"
+    # The checkpoint is only observable while the child runs, and the child is held until the case has looked: the
+    # loop polls the stream, so a stub that wrote its reading and exited would show nothing either way.
+    for i in $(seq 1 300); do
+      grep -q '^LOOP-CONTEXT:' "$dd/out" 2>/dev/null && break
+      kill -0 "$pid" 2>/dev/null || break
+      sleep 0.1
+    done
+    printf 'go\n' >&8 2>/dev/null || true
+    wait "$pid"; status=$?
+    exec 8>&-
+    out=$(cat "$dd/out")
+    assert_eq "0" "$status" "the run ends cleanly: $out"
+    if [ -n "$want" ]; then
+      assert_contains "$out" "$want" "this profile splits the child at the reading it recorded: $out"
+    else
+      assert_eq "0" "$(printf '%s' "$out" | grep -c '^LOOP-CONTEXT:' || true)" \
+        "this profile does not split the child at a reading it allows: $out"
+    fi
+    f=$(state_file "$pp")
+  }
+  # ── the item's category names its own checkpoint: 150 000, and the 100 000 reading is not a split ────────────
+  d=$(scratch); p=$(new_project); export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  arm "$d" "$p" 'LOOP_ITEM_CONTEXT_WARN_CAR=150000' ''
+  assert_eq "0" "$(jq -r '[.steps[] | select(.name == "worker-checkpoint")] | length' "$f")" \
+    "and no continuation step is recorded for the item whose category allows the reading"
+  [ ! -f "$d/continuation-ran.txt" ] || fail "a continuation child ran although the category's checkpoint allows it"
+  # ── the same reading, no category key: the item-wide 90 000 splits it — which is what the key changes ─────────
+  d=$(scratch); p=$(new_project); export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  arm "$d" "$p" '# no category key: the item-wide checkpoint applies' 'LOOP-CONTEXT:'
+  assert_eq "1" "$(jq -r '[.steps[] | select(.name == "worker-checkpoint")] | length' "$f")" \
+    "and the item-wide profile records the continuation step the split took"
+  return 0
 }

@@ -620,18 +620,40 @@ fi
 # the gate is run on the base itself, otherwise the repository's main worktree, which is where the run keeps the base
 # branch checked out and where a pre-flight measured before issue #944 (so the compiled step finds the build output
 # the base already has, and pays a compile rather than a cold native build in a fresh checkout).
-base_tree() { # → the path of a clean tree at $base, or nothing
-  local tree head
+base_tree() { # → 0 and $base_tree_found when a tree at $base stands, making a detached worktree when it must
+  local tree head tmp
+  # The worktree it creates, when it creates one: `release_base_tree` removes it after the measurement, so a gate that
+  # measures a moved base leaves no tree behind (issue #1236). It is a variable and not a second line of output: the
+  # caller reads it in this shell, so a `tree=$(base_tree)` would set it in a subshell and lose it.
+  base_tree_temp=""
+  base_tree_found=""
   for tree in "$(git rev-parse --show-toplevel 2>/dev/null)" \
               "$(loop_main_worktree "$LOOP_ROOT" 2>/dev/null)"; do
     [ -n "$tree" ] && [ -d "$tree" ] || continue
     head=$(git -C "$tree" rev-parse HEAD 2>/dev/null) || continue
     [ "$head" = "$base" ] || continue
     [ -z "$(git -C "$tree" status --porcelain 2>/dev/null)" ] || continue
-    printf '%s\n' "$tree"
+    base_tree_found="$tree"
     return 0
   done
-  return 1
+  # Neither tree stands at the base: `main` moved while this gate ran, or its worktree carries work. A detached
+  # worktree at the base is a tree at the base, and it is the one thing this needs — measured 2026-12-06, a gate whose
+  # `main` had advanced between the item's start and its gate skipped the measurement entirely and left the base's red
+  # with the item (`LOOP-GATE-BASERED-UNMEASURED`). It is the fallback and not the first choice: a fresh checkout has
+  # no build output, so a compiled step measured here pays a cold build the main worktree would not.
+  tmp="$(dirname "$LOOP_STATE_FILE")/base-red-tree"
+  rm -rf "$tmp" 2>/dev/null || true
+  git -C "$LOOP_ROOT" worktree add --detach "$tmp" "$base" >/dev/null 2>&1 || return 1
+  base_tree_temp="$tmp"
+  base_tree_found="$tmp"
+  return 0
+}
+release_base_tree() { # remove the detached worktree `base_tree` made, when it made one
+  [ -n "${base_tree_temp:-}" ] || return 0
+  git -C "$LOOP_ROOT" worktree remove --force "$base_tree_temp" >/dev/null 2>&1 ||
+    git -C "$LOOP_ROOT" worktree prune >/dev/null 2>&1 || true
+  base_tree_temp=""
+  return 0
 }
 # The record is written from the measurement's own output, and `state.sh base-red-step` merges it: the record a run
 # already holds stays, one step wider, and `run.baseRedBase` names the commit this measurement was taken on. A step the
@@ -642,10 +664,11 @@ measure_step_base() { # <command> → 0 when the run's record now holds this ste
   [ "$base_red_mode" -eq 0 ] || return 1
   [ "$base_red_on" -eq 1 ] || return 1
   [ -n "${LOOP_STATE_FILE:-}" ] && [ -f "$LOOP_STATE_FILE" ] || return 1
-  if ! tree=$(base_tree); then
+  if ! base_tree; then
     say "LOOP-GATE-BASERED-UNMEASURED:$cmd — no clean tree at ${base:0:12} to measure it in, so its red stays with the item"
     return 1
   fi
+  tree="$base_tree_found"
   dir=$(dirname "$LOOP_STATE_FILE")
   log="$dir/base-red.log"
   mkdir -p "$dir" 2>/dev/null || true
@@ -679,7 +702,8 @@ measure_step_base() { # <command> → 0 when the run's record now holds this ste
     cat "$log.step" 2>/dev/null || true
   } >> "$log" 2>/dev/null || true
   rm -f "$log.step" 2>/dev/null || true
-  [ "$status" = 0 ] || [ "$status" = 1 ] || return 1
+  [ "$status" = 0 ] || [ "$status" = 1 ] || { release_base_tree; return 1; }
+  release_base_tree
   base_red_json=$(loop_state get run.baseRed 2>/dev/null || true)
   case "$base_red_json" in ''|null) base_red_json="" ;; esac
   printf '%s' "$base_red_json" | jq -e 'type == "object"' >/dev/null 2>&1 || base_red_json=""

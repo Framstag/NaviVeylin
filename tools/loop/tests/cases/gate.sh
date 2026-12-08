@@ -52,6 +52,7 @@ loop_shell_cases() {
   printf '%s\n' 'gate#theBlockStaysInsideTheRecordedBound'
   printf '%s\n' 'gate#theStepBoundIsClampedByTheCeilingTheCallerNamed'
   printf '%s\n' 'gate#aGateEndedAtItsBoundEndsTheStepGroups'
+  printf '%s\n' 'gate#aBaseThatMovedDuringTheGateIsStillMeasured'
 }
 
 case_gate_theDeltaSelectsTheSuitesItTouches() {
@@ -2060,4 +2061,62 @@ SUITE
     kill -s KILL -- -"$step" 2>/dev/null
     fail "the step's own shell $step outlived the gate, with the worker it started: a gate ended at its bound released its tally and its temp tree and left every step group it started running"
   fi
+}
+case_gate_aBaseThatMovedDuringTheGateIsStillMeasured() {
+  # files: tools/loop/gate.sh tools/loop/state.sh tools/loop/lib.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p conf state base wt out rc
+  d=$(scratch); p=$(new_project)
+  conf="$d/gate.conf"
+  state="$p/.pi/issue-loop/run.json"
+  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  {
+    printf 'LOOP_GATE_COMPILED_CMD=""\n'
+    printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
+    printf 'LOOP_GATE_FIRST_STEPS=""\n'
+    printf 'LOOP_GATE_SUITES="notes/*|./suite-one"\n'
+    printf 'LOOP_GATE_TALLY_DIR="%s/tally"\n' "$d"
+    printf 'LOOP_GATE_POOL_JOBS=1\n'
+    printf 'LOOP_GATE_STEP_MAX_SECONDS=30\n'
+  } >> "$conf"
+  cat > "$p/suite-one" <<'SUITE'
+printf 'FAIL notes#aCaseThatWasRed\n'
+printf 'notes: 1 of 2 cases failed\n'
+exit 1
+SUITE
+  chmod +x "$p/suite-one"
+  mkdir -p "$p/notes"
+  printf 'a note\n' > "$p/notes/a.md"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'the base' >/dev/null 2>&1 \
+    || fail "could not commit the base in the throwaway repository"
+  base=$(git -C "$p" rev-parse HEAD)
+  wt="$d/wt"
+  git -C "$p" worktree add -q "$wt" -b item "$base" >/dev/null 2>&1 \
+    || fail "could not create the item's worktree"
+  printf 'a changed note\n' > "$wt/notes/a.md"
+  git -C "$wt" add -A >/dev/null 2>&1 && git -C "$wt" commit -qm 'the change' >/dev/null 2>&1 \
+    || fail "could not commit the change in the item's worktree"
+  ( cd "$p" && LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/state.sh" init --items 1 --minutes 1 --review off --may-close no --base "$base" ) \
+    >/dev/null 2>&1 || fail "could not initialize the run state"
+  # Neither tree stands at the base any more, which is the shape the item was filed for: `main` moved while the item
+  # was worked, and the project's own worktree carries a note the run did not write. Before #1236 the measurement was
+  # skipped here and the base's red stayed with the item — `#1170`'s gate, 2026-12-06.
+  printf 'a scratch note\n' > "$p/notes/b.md"
+  out=$( cd "$wt" && LOOP_CONF="$conf" LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/gate.sh" --base "$base" 2>&1 )
+  rc=$?
+  assert_eq "0" "$rc" "the gate measures a base no tree stands at, and carries the red it found: $out"
+  assert_contains "$out" 'LOOP-GATE-BASERED-MEASURE:./suite-one' \
+    "the gate goes to measure the base it cannot stand in: $out"
+  assert_not_contains "$out" 'LOOP-GATE-BASERED-UNMEASURED:' \
+    "and never reports the measurement as untaken: $out"
+  assert_contains "$out" 'LOOP-GATE-BASERED:./suite-one:1' "it subtracts the pair the base carried: $out"
+  assert_contains "$out" 'tests=2 failures=0 errors=0' "leaving a tally with no red of its own: $out"
+  assert_eq "$base" "$(jq -r '.run.baseRedBase // ""' "$state")" \
+    "the run's record names the commit the measurement was taken on: $(jq -c '.run' "$state")"
+  assert_contains "$(jq -c '.run.baseRed' "$state")" 'notes#aCaseThatWasRed' \
+    "and holds the case the base failed on: $(jq -c '.run.baseRed' "$state")"
+  # The tree the measurement stood in is the gate's own leftover if it is left: a detached worktree per measurement
+  # would accumulate in the state directory, and the next start would find trees it never made.
+  [ ! -e "$(dirname "$state")/base-red-tree" ] ||
+    fail "the detached worktree the measurement used was left behind: $(dirname "$state")/base-red-tree"
+  return 0
 }

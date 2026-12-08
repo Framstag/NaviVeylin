@@ -1784,6 +1784,8 @@ MUTATIONS=(
   '1264.1@-@tools/loop/run.sh@run#aRefusedEndItemCommitIsNamedByTheRun@the status read of the run-s own commit, so a commit a project-s hook refused is named and its tree read as uncommitted@s#^    end_item_out=\$(bash "\$LOOP_DIR/worktree.sh" end-item "\$issue" "\$slug" 2>&1) || end_item_status=\$?$#    bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" >/dev/null 2>\&1 || true#'
   '1228.1@-@tools/loop/child.sh@run#theEmptyAnswerArmIsTheChildsOwnBody@the name the retry row is read against, so the row names a phase the file no longer defines (issue #1228)@s|^empty_answer_phase|empty_answer_stage|'
   '1229.1@-@tools/loop/run.sh@run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies@the entry entering the round before the gate, so the arm the case says is entered once is entered nowhere@s|^    pre_gate_round$|    :|'
+  '1236.1@-@tools/loop/gate.sh@gate#aBaseThatMovedDuringTheGateIsStillMeasured@the detached worktree that stands at a base no tree stands at, so the measurement is skipped and the base red stays with the item@s|^  git -C "\$LOOP_ROOT" worktree add --detach "\$tmp" "\$base" >/dev/null 2>&1 \|\| return 1$|  return 1|'
+  '1236.2@-@tools/loop/gate.sh@gate#aBaseThatMovedDuringTheGateIsStillMeasured@the release of the tree the measurement stood in, so every measurement leaves a detached worktree in the run state directory@s#^  \[ -n "\${base_tree_temp:-}" \] \|\| return 0$#  [ -z "${base_tree_temp:-}" ] || return 0#'
   '1230.1@-@tools/loop/child.sh@run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies@the row naming a phase the file no longer defines, so the corrective round the entry calls is a name nothing assigns@s|^corrective_round\(\)|corrective_pass()|'
 )
 

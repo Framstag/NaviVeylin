@@ -523,7 +523,13 @@ left that tree dirty for the next run (#272). What such a child leaves is **not 
 fires the tree holds whatever the child was doing, so a commit of it asserts work the child never claimed — the
 run reads the child's status before it commits, skips `end-item`, and the branch stays where it stood (at the base,
 when the item's own worker is the one the cap ended), the tree kept exactly as the child left it (nothing is
-discarded without `--reset-worktree`). The rule covers both commits a run makes for an item: the item's worker, and
+discarded without `--reset-worktree`). The same reading covers the commit a run does make (issue #1264):
+`end-item` returns a status and one line, and a status other than 0 — a `pre-commit` hook the project owns refusing
+the commit — is named in the run's step and in the item's note with the head the tree stands at and the base it
+never moved from, and the arm that follows reads that tree as uncommitted and keeps it as the child left it. A
+refused commit and a tree nothing was written to are the same HEAD and not the same fact: only the status tells
+them apart, so a run that discards it escalates the item for an empty tree while its work stands staged. The rule
+covers both commits a run makes for an item: the item's worker, and
 the rework worker a refusing review round starts, whose round blocked the item instead of committing what it left
 (the round-1 review of #271 found that second site unguarded, hours after the rule was written as if it were
 universal). Measured 2026-10-22: the worker of

@@ -1781,6 +1781,7 @@ MUTATIONS=(
   # cleared, so the retried start meets a clean tree and a stop leaves the next start one; the mutation drops the
   # discard, which leaves exactly the dirt the six staged paths of 2026-12-06 refused every round with.
   '1237.1@-@tools/loop/run.sh@run#aRoundThatAnsweredNothingTwiceLeavesACleanTree@the discard that clears the work a round answered nothing over, so no later start is refused for the run-s own dirt@s|^      if ! discard_kept_worktree answer-empty-discard|      if false \&\& ! discard_kept_worktree answer-empty-discard|'
+  '1264.1@-@tools/loop/run.sh@run#aRefusedEndItemCommitIsNamedByTheRun@the status read of the run-s own commit, so a commit a project-s hook refused is named and its tree read as uncommitted@s#^    end_item_out=\$(bash "\$LOOP_DIR/worktree.sh" end-item "\$issue" "\$slug" 2>&1) || end_item_status=\$?$#    bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" >/dev/null 2>\&1 || true#'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

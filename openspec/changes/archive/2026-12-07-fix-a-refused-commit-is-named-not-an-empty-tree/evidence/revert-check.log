@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 507 records (labels: 1264.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.uhA2qI
+RED    1264.1  run#aRefusedEndItemCommitIsNamedByTheRun   (the status read of the run-s own commit, so a commit a project-s hook refused is named and its tree read as uncommitted) [21887 ms]
+       2026-12-07T10:38:45Z — case log line 191: 1. decide #21 — the run escalated it (blocked): reported success but the tree is still at the base commit — nothing was committed · the comment itself: gh issue view 21
+restore 1264.1 run#aRefusedEndItemCommitIsNamedByTheRun green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 21.8 s, green 21.6 s, total 43.6 s

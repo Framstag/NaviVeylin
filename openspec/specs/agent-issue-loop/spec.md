@@ -617,6 +617,15 @@ child answers nothing is a failed phase.
   writes for a child that never read the item
 - **Case**: `run#anEmptyTreeIsRefusedBeforeTheGateChild`
 
+#### Scenario: A commit the project's own hook refused is named, and its tree read as uncommitted
+
+- **WHEN** the run commits an item's work with `end-item` and that commit exits non-zero — a `pre-commit` hook the
+  project owns refuses it — leaving the tree staged at the run's base commit
+- **THEN** the status and the one line the refusal printed are recorded in the run's own step, naming the head the
+  tree stands at and the base it never moved from, the item's note carries the same refusal, the tree is kept exactly
+  as the child left it, and no arm of the run reads the work as committed
+- **Case**: `run#aRefusedEndItemCommitIsNamedByTheRun`
+
 #### Scenario: A phase that answers nothing is that phase's failure
 
 - **WHEN** the child of a phase exits 0 and its report carries no closing line — no `LOOP-GATE` and no

@@ -1647,13 +1647,31 @@ while true; do
   cut_tree_uncommitted=0
   cut_delivery=0
   cut_gate_ran=0
+  # `end-item`'s status is a fact about the tree and not a line to throw away (issue #1264): a `pre-commit` hook the
+  # project owns can refuse both of its commits, and the tree a refusal leaves is staged at the run's base — the exact
+  # shape a child that wrote nothing leaves. Measured 2026-12-06 (item #1237): the refusal was recorded as `end-item
+  # returned — HEAD <base>` and every arm that followed read the work as committed while it stood staged, so the
+  # cause a person had to look at — the project's own hook — was named nowhere.
+  commit_refused=0
+  end_item_status=0
+  end_item_words=""
+  end_item_out=""
   if [ "$last_exit" -eq "$LOOP_CHILD_TIMEOUT" ] || [ -n "$timeout_claim" ]; then
     cut_tree_uncommitted=1
     progress commit "end-item skipped — the run ended this child, so its tree is not committed; HEAD is ${head_now:0:12} (base ${base:0:12})"
   else
-    bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" >/dev/null 2>&1 || true
+    # The status is read (`|| end_item_status=$?`) and so is the one line the commit refused with, because the arm that
+    # follows decides on it: the work stays where `end-item` left it — nothing is discarded because a hook is the
+    # project's (issue #173) — and the item's own note names the refusal instead of the absence of a commit.
+    end_item_out=$(bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" 2>&1) || end_item_status=$?
+    end_item_words=$(printf '%s\n' "$end_item_out" | tail -1)
     head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
-    progress commit "end-item returned — HEAD ${head_now:0:12} (base ${base:0:12})"
+    if [ "$end_item_status" -eq 0 ]; then
+      progress commit "end-item returned — HEAD ${head_now:0:12} (base ${base:0:12})"
+    else
+      commit_refused=1
+      progress commit "end-item's commit was refused (status $end_item_status)${end_item_words:+: $end_item_words} — the tree stands uncommitted at HEAD ${head_now:0:12} (base ${base:0:12})"
+    fi
   fi
 
   # A child that never started is the run's fault, not the item's (issue #212). `run_child` returns the child's
@@ -1888,7 +1906,14 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
     # person has to look at instead of the item's tree.
     block child-failed "$phase_failure"
   elif [ "$head_now" = "$base" ]; then
-    block uncommitted "reported success but the tree is still at the base commit — nothing was committed$(item_outside_write_clause)"
+    # A refused commit and a child that wrote nothing are the same tree and not the same fact (issue #1264): the
+    # first has work standing in it and a cause outside the item, the second has neither, so the note a person reads
+    # names the refusal and the head it left rather than blaming the item for an empty tree.
+    if [ "$commit_refused" -eq 1 ]; then
+      block uncommitted "end-item's commit was refused (status $end_item_status)${end_item_words:+: $end_item_words} — the tree stands uncommitted at HEAD ${head_now:0:12} (base ${base:0:12}) and is kept as the child left it$(item_outside_write_clause)"
+    else
+      block uncommitted "reported success but the tree is still at the base commit — nothing was committed$(item_outside_write_clause)"
+    fi
   elif [ -z "$change" ]; then
     block uncommitted "reported success but no archived change appears in the run's diff"
   elif [ -n "$LOOP_GATE_CMD" ] && [ -n "$gate_claim" ] && [ "$gate_found" -eq 0 ]; then

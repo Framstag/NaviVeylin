@@ -11,6 +11,7 @@
 loop_shell_cases() {
   printf '%s\n' 'run#aRoundThatAnsweredNothingTwiceLeavesACleanTree'
   printf '%s\n' 'run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound'
+  printf '%s\n' 'run#aRefusedEndItemCommitIsNamedByTheRun'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -167,4 +168,35 @@ EOF
   assert_contains "$(jq -r '.items[0].cutGate.log // ""' "$f")" "cut-gate.log" \
     "and names the log the gate it ended was writing, which is the tree nobody measured"
   return 0
+}
+case_run_aRefusedEndItemCommitIsNamedByTheRun() {
+  # files: tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/loop/lib.sh tools/pi-child-events.sh tools/loop/tests/fixtures/scenarios/ tools/tooling.json
+  local d p out f note tree
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  # The project's own `pre-commit` hook refuses both of `end-item`'s commits, so the child's work stays staged with
+  # HEAD at the run's base — the shape a tree with nothing to commit has, unless the run reads the commit's status
+  # (issue #1264). The item's report claims a close, so every arm that follows is reached on it.
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' \
+    'h=$(git rev-parse --git-path hooks); mkdir -p "$h"; printf "#!/bin/sh\nexit 1\n" > "$h/pre-commit"; chmod +x "$h/pre-commit"'
+  out=$(run_loop "$p" --items 1 --minutes 90 2>&1)
+  f=$(state_file "$p"); tree="$p/.pi/worktrees/loop"; note=$(jq -r '.items[0].note // ""' "$f")
+  # The run's own step names the commit that did not land, and the head it left — the two facts a reader needs to
+  # tell a refused commit from a tree the child never touched.
+  # `end-item`'s own refusal is `loop_die`'s status (`LOOP_USAGE`, `tools/loop/lib.sh:21`), so the number the run
+  # quotes is the exit code it read and not one it invented.
+  assert_contains "$out" "end-item's commit was refused (status 2)" \
+    "the run's step names the commit the project's hook refused: $out"
+  assert_matches "$out" "the tree stands uncommitted at HEAD [0-9a-f]{12} \\(base [0-9a-f]{12}\\)" \
+    "and names the head it left beside the base the tree never moved from"
+  assert_not_contains "$out" "end-item returned" \
+    "no arm reports the refused commit as one the run made"
+  # The item's own note carries the refusal, so the escalation a person reads names the cause and not only the
+  # absence of a commit.
+  assert_contains "$note" "end-item's commit was refused" "the item's note carries the refusal its tree met"
+  # The work itself is kept where the run keeps work it could not commit: nothing is discarded because a hook is the
+  # project's (issue #173).
+  assert_contains "$(git -C "$tree" status --porcelain 2>/dev/null)" "demo-fix.txt" \
+    "and the work the hook refused is still the tree's, not silently dropped"
+  assert_eq "" "$(git -C "$p" status --porcelain)" "the case leaves no dirt of its own in the project"
 }

@@ -699,10 +699,7 @@ project_dirt=$(git -C "$LOOP_ROOT" status --porcelain 2>/dev/null)
 # owner's, and the two are told apart without a reading: this process created it (issue #798).
 state_rel="${LOOP_STATE_FILE#"$LOOP_ROOT"/}"
 state_dir_rel=$(dirname "$state_rel")
-project_dirt=$(printf '%s\n' "$project_dirt" | awk -v sd="$state_dir_rel" 'NF {
-  p = $0; sub(/^.../, "", p); sub(/\/$/, "", p)
-  if (p == sd || index(p, sd "/") == 1 || index(sd, p "/") == 1) next
-  print }')
+project_dirt=$(loop_project_dirt "$LOOP_ROOT" "$state_dir_rel")
 # …and the run's own residue, which *is* decidable (#1144): an **untracked** path whose name matches a declared pattern
 # is not an edit an owner made — an owner's file is not called `.wp<issue>.md`, and a Python cache is not work — so it is
 # moved into the quarantine and named, and the start goes on. Nothing is discarded: the quarantine is a move, and its
@@ -712,15 +709,31 @@ project_residue=""
 if [ -n "$project_dirt" ] && [ -n "${LOOP_PROJECT_RESIDUE_PATTERNS:-}" ]; then
   residue_dir="$(dirname "$LOOP_STATE_FILE")/quarantine/$(date -u +%Y%m%dT%H%M%SZ)"
   residue_kept_lines=""
+  residue_moved=""
   while IFS= read -r dirt_line; do
     [ -n "$dirt_line" ] || continue
     case "$dirt_line" in
       '?? '*)
         dirt_path=${dirt_line#?? }
-        if loop_is_project_residue "$dirt_path"; then
-          mkdir -p "$residue_dir/$(dirname "$dirt_path")" 2>/dev/null || true
-          if mv "$LOOP_ROOT/$dirt_path" "$residue_dir/$dirt_path" 2>/dev/null; then
-            project_residue="$project_residue $dirt_path"
+        # The reading is the landing's (`loop_project_dirt`, `-uall`, issue #988), so a directory's files arrive one by
+        # one and the name that matches a residue pattern may be an **ancestor** of the path this line names: the
+        # topmost matching ancestor is what is moved, once, and every later line inside it is already gone.
+        residue_path=""
+        residue_q=${dirt_path%/}
+        while [ -n "$residue_q" ]; do
+          if loop_is_project_residue "$residue_q"; then residue_path="$residue_q"; fi
+          case "$residue_q" in
+            */*) residue_q=${residue_q%/*} ;;
+            *) break ;;
+          esac
+        done
+        [ -n "$residue_path" ] || residue_path=$dirt_path
+        if loop_is_project_residue "$residue_path"; then
+          case " $residue_moved " in *" $residue_path "*) continue ;; esac
+          mkdir -p "$residue_dir/$(dirname "$residue_path")" 2>/dev/null || true
+          if mv "$LOOP_ROOT/$residue_path" "$residue_dir/$residue_path" 2>/dev/null; then
+            residue_moved="$residue_moved $residue_path"
+            project_residue="$project_residue $residue_path"
             continue
           fi
         fi

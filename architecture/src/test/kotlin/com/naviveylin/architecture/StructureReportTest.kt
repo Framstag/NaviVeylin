@@ -26,14 +26,13 @@ class StructureReportTest {
         assertEquals("every declaration row must be read: ${report.summary()}", 57, report.rows)
         assertEquals(
             "every main and test source file of the three modules must be classified: ${report.summary()}",
-            919,
+            920,
             report.files,
         )
         assertEquals(
-            "the three row grants, the sixteen interfaces a feature still owns and the one concept file the " +
-                "`:core` split left importing the generated `R` must be counted as outstanding exemptions: " +
-                "${report.summary()}",
-            20,
+            "the three row grants and the sixteen interfaces a feature still owns must be counted as " +
+                "outstanding exemptions: ${report.summary()}",
+            19,
             report.exemptions,
         )
         assertEquals(
@@ -43,7 +42,7 @@ class StructureReportTest {
         )
         assertTrue(
             "the green run must state its five figures: ${report.summary()}",
-            report.summary().contains("rows=57 files=919 exemptions=20 rules=12 extent=43"),
+            report.summary().contains("rows=57 files=920 exemptions=19 rules=12 extent=43"),
         )
     }
 

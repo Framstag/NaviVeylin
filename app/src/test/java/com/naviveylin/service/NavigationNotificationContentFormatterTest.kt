@@ -5,7 +5,9 @@ import com.framstag.libosmscout.client.TurnType
 import com.naviveylin.R
 import com.naviveylin.core.runtime.FreeDrivingStatus
 import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.ManoeuvreLabel
 import com.naviveylin.core.guidance.StringResolver
+import com.naviveylin.core.guidance.stringResolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -31,26 +33,33 @@ class NavigationNotificationContentFormatterTest {
     )
 
     /** English forms of the formatter's own text, as `values/` ships them. */
-    private val resolver = StringResolver { resId, args ->
-        when (resId) {
-            com.naviveylin.core.R.string.nav_hint_neutral -> "Navigation active"
-            com.naviveylin.core.R.string.nav_hint_distance_eta -> "${args[0]} · ${args[1]}"
-            R.string.navigation_notification_title_free_driving -> "Free driving"
-            R.string.road_offroad -> "Offroad"
-            R.string.speed_unit_kmh -> "%1${'$'}s km/h".format(args.firstOrNull() ?: 0)
-            // The manoeuvre wording comes from `:core`, so the notification now resolves the same
-            // strings the phone overlay does (spec: `turn-instruction-localization`).
-            com.naviveylin.core.R.string.nav_turn_left -> "Turn left"
-            com.naviveylin.core.R.string.nav_turn_right -> "Turn right"
-            com.naviveylin.core.R.string.nav_start -> "Start"
-            com.naviveylin.core.R.string.nav_arrive -> "Arrive"
-            com.naviveylin.core.R.string.nav_straight_on -> "Straight on"
-            com.naviveylin.core.R.string.nav_turn_into -> "%1${'$'}s into %2${'$'}s".format(args[0], args[1])
-            com.naviveylin.core.R.string.nav_keep_onto -> "%1${'$'}s onto %2${'$'}s".format(args[0], args[1])
-            com.naviveylin.core.R.string.nav_exit_roundabout -> "Exit %1${'$'}d".format(args[0])
-            else -> "?"
+    private val resolver: StringResolver = stringResolver(
+        byId = { resId, args ->
+            when (resId) {
+                com.naviveylin.core.R.string.nav_hint_neutral -> "Navigation active"
+                com.naviveylin.core.R.string.nav_hint_distance_eta -> "${args[0]} · ${args[1]}"
+                R.string.navigation_notification_title_free_driving -> "Free driving"
+                R.string.road_offroad -> "Offroad"
+                R.string.speed_unit_kmh -> "%1${'$'}s km/h".format(args.firstOrNull() ?: 0)
+                else -> "?"
+            }
+        },
+        // The manoeuvre wording comes from `:core` as a label key now, so the notification and the
+        // phone overlay resolve one wording set (spec: `turn-instruction-localization`, issue #1278).
+        byLabel = { label, args ->
+            when (label) {
+                ManoeuvreLabel.TURN_LEFT -> "Turn left"
+                ManoeuvreLabel.TURN_RIGHT -> "Turn right"
+                ManoeuvreLabel.START -> "Start"
+                ManoeuvreLabel.ARRIVE -> "Arrive"
+                ManoeuvreLabel.STRAIGHT_ON -> "Straight on"
+                ManoeuvreLabel.TURN_INTO -> "%1${'$'}s into %2${'$'}s".format(args[0], args[1])
+                ManoeuvreLabel.KEEP_ONTO -> "%1${'$'}s onto %2${'$'}s".format(args[0], args[1])
+                ManoeuvreLabel.EXIT_ROUNDABOUT -> "Exit %1${'$'}d".format(args[0])
+                else -> "?"
+            }
         }
-    }
+    )
 
     @Test
     fun navigationShowsDestinationAndInstruction() {
@@ -447,6 +456,9 @@ class NavigationNotificationContentFormatterTest {
 
 /** Minimal resolver for the hint's instruction text (the hint only needs a string back). */
 private class TestResolver : StringResolver {
+    override fun get(label: ManoeuvreLabel, vararg args: Any): String =
+        if (args.isEmpty()) "text" else args.joinToString(" ")
+
     override fun get(resId: Int, vararg args: Any): String =
         if (args.isEmpty()) "text" else args.joinToString(" ")
 }

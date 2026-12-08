@@ -1591,14 +1591,7 @@ while true; do
       green_cut_blocking=$(blocking_findings "${final_report:-}" 2>/dev/null || true)
       if [ "$cut_gate_result" = passed ] && [ "${green_cut_blocking:-0}" -eq 0 ]; then
         cut_delivery=1
-        bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" >/dev/null 2>&1 || true
-        head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
-        # …and the change is read again now that the archive is committed, because every arm below reads it: the
-        # no-archived-change block, the evidence check and the closure's own evidence path.
-        archives=$(git -C "$worktree" diff --name-only "$base"..HEAD -- openspec/changes/archive 2>/dev/null |
-          awk -F/ 'NF > 3 {print $4}' | sort -u)
-        change=$(printf '%s\n' "$archives" | grep -x -- "${change_claim:-}" 2>/dev/null | head -1)
-        [ -n "$change" ] || change=$(printf '%s\n' "$archives" | head -1)
+        delivery_commit "$issue" "$slug"
         progress commit "end-item taken for a bound-ended child whose tree is the item's delivery — HEAD ${head_now:0:12} (base ${base:0:12})"
       fi
     fi

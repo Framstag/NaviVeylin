@@ -41,6 +41,7 @@ cut_gate_pid	run.sh	leftovers.sh
 deadline_at	report.sh	child.sh
 deadline_epoch	report.sh	child.sh
 decision_agent	run.sh	leftovers.sh
+delivery_commit	worktree-arm.sh	run.sh
 discard_kept_worktree	leftovers.sh	run.sh worktree-arm.sh
 dry_run	run.sh	leftovers.sh prescreen-arm.sh worktree-arm.sh
 empty_answer_phase	child.sh	run.sh

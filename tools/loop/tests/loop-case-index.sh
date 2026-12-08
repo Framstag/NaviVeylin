@@ -324,6 +324,7 @@ loop_run_shell_case() {
     'driver#aCeilingThatCoversTheSetIsRecorded') fn=case_driver_aCeilingThatCoversTheSetIsRecorded ;;
     'driver#theRefusalNamesThePoolItAssumed') fn=case_driver_theRefusalNamesThePoolItAssumed ;;
     'driver#aScratchRootACaseMadeReadOnlyIsStillRemoved') fn=case_driver_aScratchRootACaseMadeReadOnlyIsStillRemoved ;;
+    'driver#theDeliveryArmIsItsOwnersBody') fn=case_driver_theDeliveryArmIsItsOwnersBody ;;
     'gate#anArchivedArtefactOwesNoBuild') fn=case_gate_anArchivedArtefactOwesNoBuild ;;
     'gate#aModuleResourceOwesTheBuild') fn=case_gate_aModuleResourceOwesTheBuild ;;
     'gate#theGateNamesTheProfileItRead') fn=case_gate_theGateNamesTheProfileItRead ;;

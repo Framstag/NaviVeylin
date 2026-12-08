@@ -68,6 +68,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#aCeilingThatCoversTheSetIsRecorded'
   printf '%s\n' 'driver#theRefusalNamesThePoolItAssumed'
   printf '%s\n' 'driver#aScratchRootACaseMadeReadOnlyIsStillRemoved'
+  printf '%s\n' 'driver#theDeliveryArmIsItsOwnersBody'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2136,7 +2137,10 @@ case_driver_aCeilingThatCoversTheSetIsRecorded() {
 
   out=$(LOOP_CONF="$conf" LOOP_SELFTEST_SET_MAX_SECONDS=lots LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 2>&1); rc=$?
   assert_eq "0" "$rc" "a malformed bound is the default rather than a refused suite: $out"
-  assert_contains "$out" "LOOP_SELFTEST_SET_MAX_SECONDS=lots is not a positive whole number — reading 1800 s (the gate's step bound)" \
+  # The default is the gate's step bound, read from the profile this case hands the suite — so the figure is read here
+  # too and not spelled: the bound moves when the measurement behind it moves (`cdd1cb0d` took it 1800 → 2400).
+  expect_bound=$(sed -n 's/^LOOP_GATE_STEP_MAX_SECONDS=//p' "$LOOP_CONF" | tail -1)
+  assert_contains "$out" "LOOP_SELFTEST_SET_MAX_SECONDS=lots is not a positive whole number — reading $expect_bound s (the gate's step bound)" \
     "and the suite says which bound it read instead: $out"
   return 0
 }
@@ -2330,4 +2334,31 @@ CASES
   # scratch the suite could not empty stands there with the read-only tree inside it.
   [ -z "$(ls -A "$tmp" 2>/dev/null)" ] ||
     fail "the suite removed nothing of its scratch root, and named nothing: $(ls -A "$tmp" | tr '\n' ' ')"
+}
+case_driver_theDeliveryArmIsItsOwnersBody() {
+  # files: tools/loop/run.sh tools/loop/worktree-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv
+  local arm entry body
+  # The delivery arm (#1160) commits the tree a bound-ended child left when the gate run on that tree passed. Its body
+  # was the entry's own text until #1286; it is `worktree-arm.sh`'s now, which is the file the `commit` rows of
+  # `phases.tsv` and the `worktree` rows of `layout.tsv` name for this phase's own work.
+  arm="$LOOP_ENGINE/worktree-arm.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^delivery_commit\(\)' "$arm")" \
+    "the delivery arm is a function of the file its phase's row names"
+  assert_eq "1" "$(grep -c -x '        delivery_commit "$issue" "$slug"' "$entry")" \
+    "the entry enters it through one call"
+  # The `progress commit` site stays in the entry: the phase table is one row per line the entry prints, and a body
+  # that printed its own phase would leave that row with no site at all.
+  body=$(sed -n '/^delivery_commit()/,/^}/p' "$arm")
+  case "$body" in
+    *progress*) fail "the arm prints the phase the entry's table names: $body" ;;
+  esac
+  assert_contains "$body" 'end-item' "the arm performs the commit the item delivery needs"
+  assert_contains "$body" 'archive' "and reads the change back off the archive it just committed"
+  assert_contains "$(awk -F'\t' '$1 == "worktree-arm.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "delivery_commit" \
+    "the layout row owns the name"
+  assert_eq "worktree-arm.sh run.sh" \
+    "$(awk -F'\t' '$1 == "delivery_commit" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
+  assert_eq "1" "$(grep -c 'progress commit "end-item taken for a bound-ended child' "$entry")" \
+    "the entry still prints the phase's own site"
 }

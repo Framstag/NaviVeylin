@@ -258,3 +258,21 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
   # arrives only when it exits, so that file is the view that exists in between (issue #191).
   return 0
 }
+
+# ── the delivery arm (issue #1160, issue #1286) ────────────────────────────────────────────────────────────
+#
+# The tree a bound-ended child left is the item delivery when the gate run on that very tree passed and the
+# round blocking count is zero: the arm commits it and reads the change back, because every arm below it
+# reads that change — the no-archived-change block, the evidence check and the closure own evidence path.
+# The entry keeps the guard (`$cut_delivery`) and the `progress commit` site the phase table names; what
+# moves here is the work, and it hands back the three values those arms read.
+delivery_commit() { # <issue> <slug> → sets $head_now, $archives and $change from the delivered tree
+  local issue="$1" slug="$2"
+  bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" >/dev/null 2>&1 || true
+  head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
+  # …and the change is read again now that the archive is committed, because every arm below reads it.
+  archives=$(git -C "$worktree" diff --name-only "$base"..HEAD -- openspec/changes/archive 2>/dev/null |
+    awk -F/ 'NF > 3 {print $4}' | sort -u)
+  change=$(printf '%s\n' "$archives" | grep -x -- "${change_claim:-}" 2>/dev/null | head -1)
+  [ -n "$change" ] || change=$(printf '%s\n' "$archives" | head -1)
+}

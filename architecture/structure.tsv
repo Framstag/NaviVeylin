@@ -114,6 +114,13 @@ auto	com.naviveylin.auto.render	shell	-	any
 auto	com.naviveylin.auto.surface	shell	-	any
 auto	com.naviveylin.auto.map	shell	-	any
 auto	com.naviveylin.auto.navigation	shell	-	any
+# `com.naviveylin.auto.navigation.host` holds the two navigation screens' state and fix half — what they observe
+# from the ViewModel and the GPS feed, and the notices they push. It exists because its parent row had reached the
+# 15-file ceiling and the `source-size` row asked for two more files there (issues #1271, #1277): the two screens
+# and the session were each past 1000 lines. §3 states the rule — a row over the ceiling is split, not granted —
+# so the screens' halves are a sibling package rather than three more files in the parent. Both are `shell` (a
+# screen assembles a feature and hosts it), so no mirror claim changes.
+auto	com.naviveylin.auto.navigation.host	shell	-	any
 auto	com.naviveylin.auto.search	shell	-	any
 auto	com.naviveylin.auto.favourites	shell	-	any
 auto	com.naviveylin.auto.details	shell	-	any

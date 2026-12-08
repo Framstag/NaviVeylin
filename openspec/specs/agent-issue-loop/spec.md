@@ -7824,6 +7824,22 @@ refused rather than left to a run whose stop becomes a silent carry-on.
   `worker_prompt`, `continuation_too_wide`, `continuation_phases`) set in the caller's shell
 - **Case**: `run#theContinuationArmIsTheChildsOwnBody`
 
+#### Scenario: The run enters at the empty answer's arm, and its row names the two bodies
+
+- **WHEN** an item's change child exits 0, writes none of the lines the run reads and left its work in the tree, so the
+  run asks that phase once more instead of ending the item on the first silence
+- **THEN** the entry enters `tools/loop/child.sh` at two sites — `empty_answer_prep`, which reads the three guards and
+  the tree, composes the continuation's prompt into `worker-prompt-retry.md` and leaves `empty_answer_ask` as the value
+  the site reads, and `empty_answer_phase`, which starts that child into `worker-report-retry.md` and records its
+  `step A --name worker-answer-retry` site
+- **AND** `phases.tsv`'s `item` row at order 6 names that file, `layout.tsv`'s `child.sh` row carries both names, and
+  `shared.tsv` declares them `child.sh` → `run.sh`, so a body renamed in the file its row names reddens a case rather
+  than a run
+- **AND** the answer the retry writes is the one the arms below the site read (`worker_report`, `worker_exit`,
+  `worker_prompt`), and the `pi` fixture stages it as a role of its own — `PI_STUB_REPORT_RETRY`, read for a prompt
+  whose name ends `-retry`
+- **Case**: `run#theEmptyAnswerArmIsTheChildsOwnBody`
+
 ### Requirement: The gate packages what the pipeline's build step packages
 
 The compiled step SHALL NOT be a test invocation alone. The profile SHALL name the packaging invocation the

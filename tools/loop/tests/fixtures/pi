@@ -150,6 +150,11 @@ case "${prompt##*/}" in
   # give the first reading and the reading that replaced it different reports — the shape in which one named a finding
   # and the other ended at its bound writing none.
   *-restart*) report="${PI_STUB_REPORT_RESTART:-${PI_STUB_REPORT_REVIEWER:-$report}}" ;;
+  # The item's own retry — the child the run asks once more when the change child exited 0 and wrote no line it reads
+  # (issue #970) — is a worker pass with an answer of its own, so a case can stage a change child that answered nothing
+  # and a retry that answered for it (issue #1233). The arm is the name `empty_answer_phase` renders and no wider: a
+  # `*retry*)` arm would take the review rounds' retried prompts before the reviewer arm could.
+  worker-prompt-retry*) report="${PI_STUB_REPORT_RETRY:-${PI_STUB_REPORT_WORKER:-$report}}" ;;
   worker*) [ -n "${PI_STUB_REPORT_WORKER:-}" ] && report="$PI_STUB_REPORT_WORKER" ;;
   reviewer*) [ -n "${PI_STUB_REPORT_REVIEWER:-}" ] && report="$PI_STUB_REPORT_REVIEWER" ;;
 esac

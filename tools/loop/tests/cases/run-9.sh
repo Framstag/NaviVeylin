@@ -12,6 +12,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aRoundThatAnsweredNothingTwiceLeavesACleanTree'
   printf '%s\n' 'run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound'
   printf '%s\n' 'run#aRefusedEndItemCommitIsNamedByTheRun'
+  printf '%s\n' 'run#theEmptyAnswerArmIsTheChildsOwnBody'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -199,4 +200,56 @@ case_run_aRefusedEndItemCommitIsNamedByTheRun() {
   assert_contains "$(git -C "$tree" status --porcelain 2>/dev/null)" "demo-fix.txt" \
     "and the work the hook refused is still the tree's, not silently dropped"
   assert_eq "" "$(git -C "$p" status --porcelain)" "the case leaves no dirt of its own in the project"
+}
+
+case_run_theEmptyAnswerArmIsTheChildsOwnBody() {
+  # files: tools/loop/tests/fixtures/pi tools/loop/tests/fixtures/scenarios/ tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/layout.tsv tools/loop/leftovers.sh tools/loop/phases.tsv tools/loop/prompts/ tools/loop/run.sh tools/loop/shared.tsv tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  # The answer the run asks for once more when the change child exited 0 and wrote no line it reads is one body in the
+  # file its `phases.tsv` row names (issue #1228), the way the pre-screen, the worktree, the worker and the continuation
+  # arms were lifted before it (#1183, #1185, #1226, #1227). The `item` row at order 6 has named `child.sh` since #1183
+  # while the body stood in the entry, and the entry keeps the `progress item` site that reports the phase.
+  #
+  # The case enters the run at that arm: the change child answers with nothing at all over a tree it moved, so the arm
+  # asks the phase once more, and what it left is read — the prompt it rendered, the report the second child wrote, the
+  # step it ended on — beside the declarations that keep the body where the row says it is.
+  local d p out f log arm entry owner
+  # The body stands where its row says it is before the run is paid for: the two names are the file's, the entry enters
+  # each once, and the three declarations name the file that holds them.
+  arm="$LOOP_ENGINE/child.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^empty_answer_prep\(\)' "$arm")" \
+    "the guards and the tree are read by a function of the file its row names"
+  assert_eq "1" "$(grep -c -E '^empty_answer_phase\(\)' "$arm")" "and so is the child it asks once more"
+  assert_eq "1" "$(grep -c -x '  empty_answer_prep' "$entry")" "the entry enters the first through one call"
+  assert_eq "1" "$(grep -c -x '    empty_answer_phase' "$entry")" "and the second through one call of its own"
+  owner=$(awk -F'\t' '$1 == "item" && $6 == "6" { print $2 }' "$LOOP_ENGINE/phases.tsv")
+  assert_eq "child.sh" "$owner" "the retry's row names the file that performs it"
+  assert_contains "$(awk -F'\t' '$1 == "child.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "empty_answer_prep" \
+    "and the layout row owns the names the bodies define"
+  assert_contains "$(awk -F'\t' '$1 == "child.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "empty_answer_phase" \
+    "both of them"
+  assert_eq "child.sh run.sh" "$(awk -F'\t' '$1 == "empty_answer_prep" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  # The silence is the change child's and the answer is the retry's: the two roles are staged apart, because the second
+  # answer is the one the item is read from.
+  export PI_STUB_REPORT_RETRY="$d/worker-report.txt"
+  out=$( ( export PI_STUB_REPORT_WORKER=""; run_loop "$p" --items 1 --minutes 90 --review off ) 2>&1 ) ||
+    fail "the run that asked the phase once more failed: $out"
+  assert_contains "$out" "the change child answered nothing" \
+    "the entry reports the phase the arm performs"
+  [ -f "$p/.pi/issue-loop/items/21/worker-prompt-retry.md" ] || fail "the arm rendered no retry prompt"
+  assert_not_contains "$(cat "$p/.pi/issue-loop/items/21/worker-prompt-retry.md")" '{{' \
+    "and every placeholder of it was filled"
+  [ -f "$p/.pi/issue-loop/items/21/worker-report-retry.md" ] ||
+    fail "the child the arm started wrote no report"
+  f=$(state_file "$p")
+  assert_eq "1" "$(jq -r '[.steps[] | select(.name == "worker-answer-retry")] | length' "$f")" \
+    "the step the arm records is the retry's own: $out"
+  log=$(cat "$PI_STUB_LOG")
+  assert_eq "1" "$(grep -c '^prompt: worker-prompt-retry.md$' <<<"$log" || true)" \
+    "and exactly one retry child was started from the tree the silence left"
+  assert_eq "1" "$(grep -c '^prompt: worker-prompt.md$' <<<"$log" || true)" \
+    "after the one change child that answered nothing"
 }

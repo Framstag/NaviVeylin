@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 506 records (labels: 1228.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.aZo7Hy
+RED    1228.1  run#theEmptyAnswerArmIsTheChildsOwnBody   (the name the retry row is read against, so the row names a phase the file no longer defines (issue #1228)) [992 ms]
+       2026-12-07T04:26:38Z — case log line 1: and so is the child it asks once more: expected '1', got '0'
+restore 1228.1 run#theEmptyAnswerArmIsTheChildsOwnBody green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 0.9 s, green 24.1 s, total 25.3 s

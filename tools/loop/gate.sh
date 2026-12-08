@@ -128,7 +128,7 @@ tally_root=$(loop_conf_value LOOP_GATE_TALLY_DIR)
 # check already read PASS, and the item was recorded `blocked` with its work uncommitted. The bound is a recorded
 # value like the other two, it is read here, and the wave below enforces it per step (issue #801).
 step_max=$(loop_conf_value LOOP_GATE_STEP_MAX_SECONDS)
-case "$step_max" in ''|*[!0-9]*|0) step_max=1800 ;; esac
+case "$step_max" in ''|*[!0-9]*|0) step_max=2400 ;; esac
 # …and the bound is the smaller of that and the ceiling of whatever started this gate (issue #692): the harness a
 # child runs under ends one tool call at a ceiling of its own (900 s on the measured host, twice on 2026-10-28), and a
 # step bound above it is not a bound — the caller ends the gate first, mid-step, and neither the console line nor the

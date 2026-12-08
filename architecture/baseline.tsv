@@ -116,4 +116,3 @@ app/src/main/java/com/naviveylin/feature/share/SharedLocationOutcome.kt	interfac
 # navigation shell, `platform.map` and the auto navigation shell, so a `platform` row would break the feature edge.
 # The exit is the seam `DiagnosticsLog` already took: the concept holds the label keys as its own constants and the
 # platform side maps them to `R.string.*`, so the resolver seam gains the key type and the concept loses the import.
-core/src/main/java/com/naviveylin/core/guidance/ManoeuvreLabels.kt	concept imports nothing of ours	guidance-label-resources

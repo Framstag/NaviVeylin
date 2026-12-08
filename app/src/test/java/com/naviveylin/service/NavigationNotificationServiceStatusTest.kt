@@ -4,6 +4,7 @@ import com.naviveylin.R
 import com.naviveylin.core.runtime.FreeDrivingStatus
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.guidance.StringResolver
+import com.naviveylin.core.guidance.stringResolver
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,7 +19,7 @@ import org.junit.Test
  */
 class NavigationNotificationServiceStatusTest {
 
-    private val resolver = StringResolver { resId, args ->
+    private val resolver: StringResolver = stringResolver { resId, args ->
         when (resId) {
             R.string.navigation_notification_title_free_driving -> "Free driving"
             R.string.road_offroad -> "Offroad"

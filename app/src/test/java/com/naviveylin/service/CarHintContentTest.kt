@@ -5,7 +5,9 @@ import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.R
+import com.naviveylin.core.guidance.ManoeuvreLabel
 import com.naviveylin.core.guidance.StringResolver
+import com.naviveylin.core.guidance.stringResolver
 import com.naviveylin.core.guidance.ManoeuvreLabels
 import com.naviveylin.core.guidance.manoeuvreFromStep
 import org.junit.Assert.assertEquals
@@ -22,20 +24,30 @@ import java.util.Locale
  */
 class CarHintContentTest {
 
-    private val resolver = StringResolver { resId, args ->
-        when (resId) {
-            R.string.nav_turn_left -> "Turn left"
-            R.string.nav_turn_right -> "Turn right"
-            R.string.nav_straight_on -> "Straight on"
-            R.string.nav_keep_right -> "Keep right"
-            R.string.nav_towards -> "towards ${args[0]}"
-            R.string.nav_start -> "Start"
-            R.string.nav_leave_motorway -> "Leave motorway"
-            R.string.nav_hint_neutral -> "Navigation active"
-            R.string.nav_hint_distance_eta -> "${args[0]} · ${args[1]}"
-            else -> "res:$resId"
+    private val resolver: StringResolver = stringResolver(
+        byId = { resId, args ->
+            when (resId) {
+                R.string.nav_hint_neutral -> "Navigation active"
+                R.string.nav_hint_distance_eta -> "${args[0]} · ${args[1]}"
+                else -> "res:$resId"
+            }
+        },
+        byLabel = { label, args ->
+            when (label) {
+                ManoeuvreLabel.TURN_LEFT -> "Turn left"
+                ManoeuvreLabel.TURN_RIGHT -> "Turn right"
+                ManoeuvreLabel.STRAIGHT_ON -> "Straight on"
+                ManoeuvreLabel.KEEP_RIGHT -> "Keep right"
+                ManoeuvreLabel.TOWARDS -> "towards ${args[0]}"
+                ManoeuvreLabel.START -> "Start"
+                ManoeuvreLabel.LEAVE_MOTORWAY -> "Leave motorway"
+                ManoeuvreLabel.KEEP_ONTO -> "Keep onto ${args[0]}"
+                ManoeuvreLabel.ENTER_ONTO -> "Enter ${args[0]}"
+                ManoeuvreLabel.TURN_INTO -> "Turn into ${args[0]}"
+                else -> error("no wording for $label")
+            }
         }
-    }
+    )
 
     private fun instruction(
         turnType: TurnType = TurnType.LEFT,

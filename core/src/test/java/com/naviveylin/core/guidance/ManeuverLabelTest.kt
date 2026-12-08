@@ -5,9 +5,11 @@ import com.framstag.libosmscout.client.TurnType
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import com.naviveylin.core.guidance.StringResolver
+import com.naviveylin.core.guidance.ManoeuvreLabel
 import com.naviveylin.core.guidance.Manoeuvre
 import com.naviveylin.core.guidance.ManoeuvreLabels
 import com.naviveylin.core.R
+import com.naviveylin.core.platform.stringRes
 
 /**
  * The structure-based label builder for route rows (spec: `turn-instruction-localization` — Route
@@ -23,6 +25,9 @@ class ManeuverLabelTest {
             val template = strings[resId] ?: error("no string for resId $resId")
             return if (args.isEmpty()) template else String.format(template, *args)
         }
+
+        /** A label resolves through the id this module maps it to, so the fake stays one table. */
+        override fun get(label: ManoeuvreLabel, vararg args: Any): String = get(label.stringRes, *args)
     }
 
     private val en = FakeResolver(ENGLISH)

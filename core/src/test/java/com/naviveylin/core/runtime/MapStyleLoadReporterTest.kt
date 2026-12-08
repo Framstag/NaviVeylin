@@ -6,6 +6,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.core.guidance.StringResolver
+import com.naviveylin.core.guidance.stringResolver
 import com.naviveylin.core.runtime.MapStyleLoadReporter
 import com.naviveylin.core.R
 
@@ -21,14 +22,14 @@ import com.naviveylin.core.R
 @RunWith(RobolectricTestRunner::class)
 class MapStyleLoadReporterTest {
 
-    private val resolver = StringResolver { resId, args ->
+    private val resolver = stringResolver(byId = { resId, args ->
         when (resId) {
             R.string.map_style_load_failed -> "Map style \"${args[0]}\" could not be loaded"
             R.string.map_style_load_failed_kept ->
                 "Map style \"${args[0]}\" could not be loaded — still using \"${args[1]}\""
             else -> error("unexpected resource $resId")
         }
-    }
+    })
 
     @Test
     fun keepsPreviousStyleMessageNamesBothStyles() {

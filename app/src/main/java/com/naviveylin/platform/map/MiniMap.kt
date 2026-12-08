@@ -42,8 +42,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.R
-import com.naviveylin.core.GpsMarkerPalette
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.GpsMarkerPalette
+import com.naviveylin.core.geometry.ProjectionUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

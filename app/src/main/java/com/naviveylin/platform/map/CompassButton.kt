@@ -29,7 +29,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.naviveylin.R
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import kotlin.math.cos
 import kotlin.math.sin
 

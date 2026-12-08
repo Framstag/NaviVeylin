@@ -1,9 +1,9 @@
 package com.naviveylin.navigation
 
 import com.naviveylin.feature.navigation.*
-import com.naviveylin.core.navigationFailureOf
-import com.naviveylin.core.phoneFailureOf
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.navigationFailureOf
+import com.naviveylin.core.guidance.phoneFailureOf
+import com.naviveylin.core.guidance.routeLengthMeters
 
 import android.app.Application
 import android.content.ComponentName
@@ -11,10 +11,10 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import androidx.test.core.app.ApplicationProvider
-import com.naviveylin.core.DrivingModeProvider
-import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.NavigationViewModel
+import com.naviveylin.core.port.DrivingModeProvider
+import com.naviveylin.core.guidance.NavigationFailure
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.service.NavigationNotificationService
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -166,11 +166,11 @@ class NavigationNotificationControllerTest {
             destLat: Double,
             destLon: Double,
             destinationName: String?,
-            origin: com.naviveylin.core.SurfaceOrigin
+            origin: com.naviveylin.core.guidance.SurfaceOrigin
         ) = Unit
         override fun clearError() = Unit
         override fun cancelAcquisition() = Unit
-        override fun reportError(message: String, origin: com.naviveylin.core.SurfaceOrigin) = Unit
+        override fun reportError(message: String, origin: com.naviveylin.core.guidance.SurfaceOrigin) = Unit
         override fun reportFailure(failure: NavigationFailure) = Unit
     }
 

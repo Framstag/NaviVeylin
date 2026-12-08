@@ -1,10 +1,10 @@
 package com.naviveylin.platform.map
 
 import androidx.compose.ui.geometry.Offset
-import com.naviveylin.core.ResolvedAnchor
-import com.naviveylin.core.VehicleAnchorPosition
-import com.naviveylin.core.ZoomAnimation
-import com.naviveylin.core.ZoomWalk
+import com.naviveylin.core.geometry.ResolvedAnchor
+import com.naviveylin.core.geometry.VehicleAnchorPosition
+import com.naviveylin.core.follow.ZoomAnimation
+import com.naviveylin.core.follow.ZoomWalk
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

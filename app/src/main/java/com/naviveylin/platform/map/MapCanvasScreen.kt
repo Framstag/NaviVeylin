@@ -118,20 +118,20 @@ import com.naviveylin.ui.route.routeProgressPercent
 import com.naviveylin.ui.route.sessionEndClosesTheSurface
 import com.framstag.libosmscout.client.LocationEntry
 import com.framstag.libosmscout.client.PoiEntry
-import com.naviveylin.core.ProjectionUtils
-import com.naviveylin.core.CarSessionPresence
-import com.naviveylin.core.FollowDisplayState
-import com.naviveylin.core.FollowPrediction
-import com.naviveylin.core.OverrunWindow
-import com.naviveylin.core.FollowRefreshPolicy
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.ProjectionUtils
+import com.naviveylin.core.port.CarSessionPresence
+import com.naviveylin.core.geometry.FollowDisplayState
+import com.naviveylin.core.geometry.FollowPrediction
+import com.naviveylin.core.geometry.OverrunWindow
+import com.naviveylin.core.follow.FollowRefreshPolicy
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.core.platform.LocationGrant
-import com.naviveylin.core.NavigationFailure
+import com.naviveylin.core.guidance.NavigationFailure
 import com.naviveylin.core.platform.navigationFailureText
-import com.naviveylin.core.ResolvedAnchor
-import com.naviveylin.core.anchorCenter
-import com.naviveylin.core.ZoomAnimation
-import com.naviveylin.core.ZoomWalk
+import com.naviveylin.core.geometry.ResolvedAnchor
+import com.naviveylin.core.geometry.anchorCenter
+import com.naviveylin.core.follow.ZoomAnimation
+import com.naviveylin.core.follow.ZoomWalk
 import kotlinx.coroutines.isActive
 import com.naviveylin.data.DarkModePreference
 import com.naviveylin.data.RenderMode
@@ -282,7 +282,7 @@ fun MapCanvasScreen(
     // reaches every surface that presents navigation). Route-panel failures never arrive here:
     // the panel path calls the client itself and publishes to its own state, while the engine path
     // publishes only to the shared state, so the two carriers can never show the same failure twice.
-    val engineFailure = com.naviveylin.core.phoneFailureOf(navState)
+    val engineFailure = com.naviveylin.core.guidance.phoneFailureOf(navState)
     LaunchedEffect(engineFailure) {
         if (engineFailure != null) {
             viewModel.showSnackbar(navigationFailureText(

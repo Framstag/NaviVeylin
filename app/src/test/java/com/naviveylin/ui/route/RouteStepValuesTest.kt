@@ -1,8 +1,8 @@
 package com.naviveylin.ui.route
 
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.routeLengthMeters
 
-import com.naviveylin.core.routeRows
+import com.naviveylin.core.guidance.routeRows
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.RouteStep
 import org.junit.Assert.assertEquals

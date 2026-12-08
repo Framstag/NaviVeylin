@@ -8,7 +8,7 @@ import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.MapProvider
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.framstag.libosmscout.client.OSMScoutClientBuilder
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.BasemapAdmission
 import com.naviveylin.data.BasemapDataFormat

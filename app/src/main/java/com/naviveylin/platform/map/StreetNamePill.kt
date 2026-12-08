@@ -15,13 +15,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 
 /**
  * Bottom-center street-name pill for the phone map in free driving (spec:
  * current-road-info — current road shown when no route is active). Dark pill
  * with the road's "ref name" text, styled like the Auto surface's
- * [com.naviveylin.auto.StreetNameLabel]. Blank text draws nothing.
+ * [com.naviveylin.auto.render.StreetNameLabel]. Blank text draws nothing.
  */
 @Composable
 fun StreetNamePill(text: String, modifier: Modifier = Modifier) {

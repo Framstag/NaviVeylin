@@ -2,8 +2,8 @@ package com.naviveylin.data
 
 import android.util.Log
 import com.framstag.libosmscout.client.InstalledMaps
-import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.EngineTimeSource
+import com.naviveylin.core.diagnostics.DiagnosticsLog
+import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.mapsource.MapUpdateCheckResult
 import com.naviveylin.core.mapsource.MapUpdateChecker
 import com.naviveylin.core.mapsource.MapUpdateItem

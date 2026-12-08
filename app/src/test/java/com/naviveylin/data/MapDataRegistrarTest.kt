@@ -3,7 +3,7 @@ package com.naviveylin.data
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeOSMScoutClient
-import com.naviveylin.core.BasemapReloadNotifier
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 import java.nio.file.Files
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

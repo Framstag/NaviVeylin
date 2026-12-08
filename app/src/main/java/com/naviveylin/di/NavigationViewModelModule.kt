@@ -1,7 +1,7 @@
 package com.naviveylin.di
 
-import com.naviveylin.core.NavigationViewModel
-import com.naviveylin.core.CarSessionPresence
+import com.naviveylin.core.port.NavigationViewModel
+import com.naviveylin.core.port.CarSessionPresence
 import com.naviveylin.navigation.CarSessionPresenceImpl
 import com.naviveylin.navigation.NavigationEngine
 import dagger.Binds

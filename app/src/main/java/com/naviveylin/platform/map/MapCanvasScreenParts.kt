@@ -66,9 +66,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.naviveylin.R
-import com.naviveylin.core.CarSessionPresence
-import com.naviveylin.core.ProjectionUtils
-import com.naviveylin.core.ResolvedAnchor
+import com.naviveylin.core.port.CarSessionPresence
+import com.naviveylin.core.geometry.ProjectionUtils
+import com.naviveylin.core.geometry.ResolvedAnchor
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors

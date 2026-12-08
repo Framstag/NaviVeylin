@@ -15,10 +15,10 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.IntSize
-import com.naviveylin.core.FollowDisplayState
-import com.naviveylin.core.FollowPrediction
-import com.naviveylin.core.FollowRefreshPolicy
-import com.naviveylin.core.ZoomAnimation
+import com.naviveylin.core.geometry.FollowDisplayState
+import com.naviveylin.core.geometry.FollowPrediction
+import com.naviveylin.core.follow.FollowRefreshPolicy
+import com.naviveylin.core.follow.ZoomAnimation
 import kotlinx.coroutines.isActive
 import kotlin.math.abs
 import kotlin.math.pow

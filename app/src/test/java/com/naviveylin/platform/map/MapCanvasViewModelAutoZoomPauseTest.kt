@@ -1,5 +1,5 @@
 package com.naviveylin.platform.map
-import com.naviveylin.core.BasemapReloadNotifier
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

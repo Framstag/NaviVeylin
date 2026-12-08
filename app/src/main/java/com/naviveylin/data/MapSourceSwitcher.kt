@@ -1,7 +1,7 @@
 package com.naviveylin.data
 
-import com.naviveylin.core.BasemapReloadNotifier
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.runtime.BasemapReloadNotifier
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.mapsource.MapSource
 import com.naviveylin.core.mapsource.MapSourceMarker
 import com.naviveylin.core.mapsource.RepositoryUrlPlanner

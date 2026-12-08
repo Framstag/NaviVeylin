@@ -1,7 +1,7 @@
 package com.naviveylin.core.platform
 
 import android.content.Context
-import com.naviveylin.core.StringResolver
+import com.naviveylin.core.guidance.StringResolver
 
 /** [StringResolver] backed by [Context.getString]. */
 fun Context.stringResolver(): StringResolver =

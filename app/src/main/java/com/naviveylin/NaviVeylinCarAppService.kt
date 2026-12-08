@@ -5,8 +5,8 @@ import androidx.car.app.HostInfo
 import androidx.car.app.Session
 import androidx.car.app.SessionInfo
 import androidx.car.app.validation.HostValidator
-import com.naviveylin.auto.NavigationSession
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.auto.navigation.NavigationSession
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 
 /**
  * Android Auto entry point in the app module.

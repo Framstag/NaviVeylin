@@ -7,9 +7,9 @@ import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.LocationEntry
 import com.framstag.libosmscout.client.RouteCallback
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.RouteEndpoint
-import com.naviveylin.core.hasMapManagerAction
+import com.naviveylin.core.guidance.FailureReason
+import com.naviveylin.core.guidance.RouteEndpoint
+import com.naviveylin.core.guidance.hasMapManagerAction
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.data.SearchHistoryRepository
 import com.naviveylin.data.SettingsStorage

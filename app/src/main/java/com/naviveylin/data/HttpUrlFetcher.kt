@@ -1,7 +1,7 @@
 package com.naviveylin.data
 
 import android.security.NetworkSecurityPolicy
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.mapsource.RepositoryFailure
 import com.naviveylin.core.mapsource.RepositoryFetcher
 import com.naviveylin.core.mapsource.RepositoryTransferCancelled

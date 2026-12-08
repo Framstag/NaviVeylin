@@ -1,16 +1,16 @@
 package com.naviveylin.navigation
 
 import com.naviveylin.feature.navigation.*
-import com.naviveylin.core.navigationFailureOf
-import com.naviveylin.core.phoneFailureOf
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.navigationFailureOf
+import com.naviveylin.core.guidance.phoneFailureOf
+import com.naviveylin.core.guidance.routeLengthMeters
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.Vehicle
-import com.naviveylin.core.EngineDispatchers
+import com.naviveylin.core.runtime.EngineDispatchers
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.data.SearchHistoryRepository
 import com.naviveylin.data.SettingsStorage

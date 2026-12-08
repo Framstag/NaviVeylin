@@ -3,7 +3,7 @@ package com.naviveylin.platform.map
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeOSMScoutClient
-import com.naviveylin.core.DrivingModeProvider
+import com.naviveylin.core.port.DrivingModeProvider
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.DarkModeController
 import com.naviveylin.data.FavoriteRepository
@@ -63,7 +63,7 @@ class MapCanvasViewModelFreeDrivingPublishTest {
             locationService = locationService,
             darkModeController = DarkModeController(SettingsStorage(context)),
             sharedLocationHandler = SharedLocationHandler(),
-            basemapReloadNotifier = com.naviveylin.core.BasemapReloadNotifier(),
+            basemapReloadNotifier = com.naviveylin.core.runtime.BasemapReloadNotifier(),
             drivingModeProvider = drivingModeProvider,
             context = context
         )

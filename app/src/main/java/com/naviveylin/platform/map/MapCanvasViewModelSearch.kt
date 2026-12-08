@@ -8,8 +8,8 @@ import com.framstag.libosmscout.client.ObjectDescription
 import com.framstag.libosmscout.client.PoiCategories
 import com.framstag.libosmscout.client.PoiEntry
 import com.naviveylin.R
-import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.formatCoordinatePair
+import com.naviveylin.core.diagnostics.DiagnosticsLog
+import com.naviveylin.core.guidance.formatCoordinatePair
 import com.naviveylin.core.search.MergedSearchResult
 import com.naviveylin.core.search.POI_CANDIDATE_CAP
 import com.naviveylin.core.search.RegionFixReference
@@ -813,7 +813,7 @@ fun MapCanvasViewModel.onLongPress(lat: Double, lon: Double, screenX: Int? = nul
     Log.d(MapCanvasViewModel.TAG, "onLongPress x=${screenX ?: -1} y=${screenY ?: -1} map=$mapName")
     // File-backed diagnostics: verify the resolved point against the
     // clicked object (screen→geo mapping check).
-    com.naviveylin.core.DiagnosticsLog.log(
+    com.naviveylin.core.diagnostics.DiagnosticsLog.log(
         "LONGPRESS",
         "x=${screenX ?: -1} y=${screenY ?: -1} mag=${_uiState.value.viewport.magnification} map=$mapName"
     )

@@ -10,7 +10,7 @@ import com.framstag.libosmscout.client.RouteCallback
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.RoutingProfile
-import com.naviveylin.core.haversineDistanceMeters
+import com.naviveylin.core.geometry.haversineDistanceMeters
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit

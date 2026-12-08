@@ -84,7 +84,7 @@ class UnitTestSourceDeprecationBaselineTest {
     fun `no unit test asserts notification silence through the deprecated defaults bitmask`() {
         val sources = unitTestSources()
         val deprecated = Regex("""\.defaults\b""")
-        val silenceTest = "auto/src/test/java/com/naviveylin/auto/CarStyleLoadNotifierTest.kt"
+        val silenceTest = "auto/src/test/java/com/naviveylin/auto/surface/CarStyleLoadNotifierTest.kt"
 
         val source = sources.singleOrNull { it.relative == silenceTest }
         assertTrue(

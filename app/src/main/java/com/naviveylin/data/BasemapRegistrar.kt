@@ -2,7 +2,7 @@ package com.naviveylin.data
 
 import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.OSMScoutClient
-import com.naviveylin.core.BasemapReloadNotifier
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 import java.nio.file.Paths
 import javax.inject.Inject
 import javax.inject.Singleton

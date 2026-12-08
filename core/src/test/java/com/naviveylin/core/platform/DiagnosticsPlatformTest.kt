@@ -2,7 +2,7 @@ package com.naviveylin.core.platform
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

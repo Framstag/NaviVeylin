@@ -81,7 +81,7 @@ import com.framstag.libosmscout.client.OSMScoutClient
 import com.framstag.libosmscout.client.Vehicle
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.routeLengthMeters
 import com.naviveylin.R
 import com.naviveylin.core.platform.ResultMarkings
 import com.naviveylin.core.search.needsResolvedAddress
@@ -90,11 +90,11 @@ import com.naviveylin.core.search.rowTitle
 import com.naviveylin.platform.map.RowAddressCache
 import com.naviveylin.platform.map.rememberRowTypeIcon
 import com.naviveylin.platform.map.resolveRowAddress
-import com.naviveylin.core.distanceUsesKilometers
-import com.naviveylin.core.hasMapManagerAction
+import com.naviveylin.core.guidance.distanceUsesKilometers
+import com.naviveylin.core.guidance.hasMapManagerAction
 import com.naviveylin.core.platform.navigationFailureText
-import com.naviveylin.core.formatDistanceNumber
-import com.naviveylin.core.formatStepDurationText
+import com.naviveylin.core.guidance.formatDistanceNumber
+import com.naviveylin.core.guidance.formatStepDurationText
 import com.naviveylin.core.search.ResultMarking
 import com.naviveylin.core.search.SearchQueryParser
 import com.naviveylin.core.search.SearchReference
@@ -247,13 +247,13 @@ fun RoutePanel(
                         val routeLength = routeLengthMeters(route)
                         Text(
                             text = stringResource(
-                                if (com.naviveylin.core.distanceUsesKilometers(routeLength)) {
+                                if (com.naviveylin.core.guidance.distanceUsesKilometers(routeLength)) {
                                     R.string.distance_unit_km
                                 } else {
                                     R.string.distance_unit_m
                                 },
-                                com.naviveylin.core.formatDistanceNumber(routeLength)
-                            ) + " · " + com.naviveylin.core.formatDurationText(route.duration),
+                                com.naviveylin.core.guidance.formatDistanceNumber(routeLength)
+                            ) + " · " + com.naviveylin.core.guidance.formatDurationText(route.duration),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

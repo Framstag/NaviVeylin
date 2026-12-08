@@ -10,7 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.framstag.libosmscout.client.BasemapManager
 import com.framstag.libosmscout.client.MapDownloadListener
 import com.naviveylin.R
-import com.naviveylin.core.BasemapReloadNotifier
+import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.mapsource.BasemapAvailability as RepositoryAvailability
 import com.naviveylin.core.mapsource.BasemapUpdate
 import com.naviveylin.core.mapsource.BasemapVersion

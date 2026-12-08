@@ -1,6 +1,6 @@
 package com.naviveylin.navigation
 
-import com.naviveylin.core.CarSessionPresence
+import com.naviveylin.core.port.CarSessionPresence
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow

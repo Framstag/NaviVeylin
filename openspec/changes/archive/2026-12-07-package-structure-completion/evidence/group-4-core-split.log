@@ -1,0 +1,187 @@
+# Group 4 — the `:core` blob splits into six declared rows
+
+Taken 2026-12-07 in `.pi/worktrees/struct` (branch `feat/package-structure-completion`), JDK 21, `--offline`.
+
+## The tool: the compiler is the authority on an import
+
+`.tmp-core-move.sh` moves files with `git mv`, rewrites `package com.naviveylin.core` → `…core.<row>`, rewrites
+the fully-qualified references by a symbol → package map, then alternates two passes over
+`:core:compileDebugKotlin` and `:core:compileDebugUnitTestKotlin` until neither changes anything:
+
+- **add** — every `Unresolved reference: X` whose `X` the map holds as a top-level declaration of exactly one
+  other package becomes an `import` in that file;
+- **prune** — every `Unresolved reference` reported *on an import line* deletes that line.
+
+The prune pass is what the token-scanning alternative could not do: a `val` or a `fun` a class owns is a member
+and never an import, but a cascade under an unresolved type names it, and the map offered it (`fx`, `fy`,
+`advance`, `second` — members of `VehicleAnchorPosition` and of two geometry test helpers, whose *declaration*
+lines are indented and are now skipped: `if (line ~ /^[[:space:]]/) next   # a member is never imported`).
+
+Ambiguity is never guessed: a name the map holds in two packages is printed as `AMBIGUOUS` and left for a human.
+
+## Task 4.1 — the interfaces leave for `core.port`
+
+```
+round 1 :core:compileDebugKotlin: 6 import(s) added
+round 2 :core:compileDebugKotlin: 0 import(s) added
+moved 10 file(s) into com.naviveylin.core.port
+BUILD SUCCESSFUL          # :core:compileDebugKotlin
+```
+
+`architecture/baseline.tsv`: the eight `:core` concept interface grants removed (the ratchet), header reworded
+(24 → 16 interface grants; 19 non-comment entries in 108 lines).
+
+## Task 4.2 — `core.geometry`
+
+```
+round 1 :core:compileDebugKotlin: 0 import(s) added
+```
+
+Two test sources the slice had to carry:
+
+- `OverrunWindowHomeTest` pins the two files it reads by path — `corePackage` now
+  `core/src/main/java/com/naviveylin/core/geometry` (the guard's subject moved with its files; the rule it holds
+  is unchanged).
+- the unit-test sources of `:core` needed 201 `import com.naviveylin.core.<row>.<Symbol>` lines across the two
+  slices, added by the add pass above, and 6 bogus ones removed by the prune pass.
+
+```
+./gradlew :core:compileDebugKotlin :core:compileDebugUnitTestKotlin --offline
+BUILD SUCCESSFUL in 2s
+
+./gradlew :core:testDebugUnitTest --offline --tests '*Projection*' --tests '*Anchor*' --tests '*Overrun*'
+  --tests '*VehicleMarkerGeometry*' --tests '*FollowDisplay*' --tests '*GeoDistance*' -x :architecture:test
+BUILD SUCCESSFUL in 12s          # 50 tests, 0 failed
+```
+
+## The extent, before and after (sensor `package-extent`, `--only package-extent`)
+
+| row | before | after 4.1 | after 4.2 |
+|---|---|---|---|
+| `core com.naviveylin.core` | 52 | 42 | 34 |
+| `core com.naviveylin.core.port` | — | 12 | 12 |
+| `core com.naviveylin.core.geometry` | — | — | 8 |
+
+## The gate's live state after 4.2 (intentional red)
+
+`./gradlew :architecture:test` → 48 tests, 1 failed. The one failure is
+`StructureReportTest#greenRunPrintsFigures`, whose two `row-extent` violations are this change's own
+measurement:
+
+```
+row-extent: architecture/structure.tsv:112 com.naviveylin.auto (shell) holds 85 production files, over the ceiling of 15
+row-extent: architecture/structure.tsv:113 com.naviveylin.core (concept) holds 34 production files, over the ceiling of 15
+```
+
+No third violation: `core.port` (12) and `core.geometry` (8) are inside the ceiling, and the eight interface
+grants the tree no longer needs are gone from the baseline.
+
+## 4.7 — the module root is empty, and the test tree follows the rows
+
+Moves, tasks 4.3–4.6: `core.follow` 6, `core.guidance` 12, `core.diagnostics` 4, `core.runtime` 12.
+Task 4.7 removes the `core com.naviveylin.core` row (the module root holds no production file any more) and
+moves the 36 flat test classes out of `core/src/test/java/com/naviveylin/core` into the row each class's
+subject lives in.
+
+`bash tools/sensors/run.sh --only package-extent` after 4.7 — the `:core` rows, every one inside the ceiling:
+
+```
+20	core	com.naviveylin.core.mapsource
+15	core	com.naviveylin.core.platform
+12	core	com.naviveylin.core.guidance
+12	core	com.naviveylin.core.port
+12	core	com.naviveylin.core.runtime
+11	core	com.naviveylin.core.search
+8	core	com.naviveylin.core.geometry
+6	core	com.naviveylin.core.follow
+4	core	com.naviveylin.core.details
+4	core	com.naviveylin.core.diagnostics
+```
+
+No `core com.naviveylin.core` line: the row is gone, so the flat root is gone with it.
+
+Suites after 4.7: `:core:testDebugUnitTest` green (the whole module suite, `-x :architecture:test`);
+`:app:compileMobileDebugUnitTestKotlin`, `:app:compileAutomotiveDebugUnitTestKotlin` and
+`:auto:compileDebugUnitTestKotlin` green. `./gradlew :architecture:test` → 48 tests, 1 failed, and that one
+failure is this change's own measurement — the `:auto` row-extent violation, which group 5 splits:
+
+```
+row-extent: architecture/structure.tsv:112 com.naviveylin.auto (shell) holds 85 production files, over the ceiling of 15
+```
+
+Two repairs the move tool needed and now carries, both found by this task: the generated resource class `R`
+is not a source file the symbol map can hold, so a row's files that name `R.` get the import added directly
+(`r_pass`), for the test tree as well as the main tree; and a test class whose subject moved has to be found
+by *name* rather than by path, because the row map is built from the row directories themselves.
+
+`StructureDeclarationTest#structureCheckFailsOnDuplicateRow` duplicated the `com.naviveylin.core` row to
+build its fixture; the row no longer exists, so the check reported `ROW_WITHOUT_PACKAGE` for it before it
+reached the duplicate. The fixture now duplicates `com.naviveylin.core.port`, a row the tree holds — the case
+still asserts the duplicate is one violation naming both lines.
+
+=== 5.7, and the tenth `:auto` row (2026-12-07) ===
+auto.settings: 7 files (PreferencesScreen*, PreferenceChoiceScreen, PreferencesTopicScreen, SettingsLoadGuard,
+AboutScreen, DiagnosticsScreen) left the module root; `ls auto/src/main/java/com/naviveylin/auto/*.kt` is empty,
+so the bare `auto com.naviveylin.auto` row left architecture/structure.tsv in the same commit.
+Tests: .tmp-auto-tests.sh --apply planned=110 left=0; .tmp-fix-auto-pkgs.sh (the tests' `sed` still named the
+`:core` package) reported `package lines wrong: 0`.
+  ./gradlew :auto:testDebugUnitTest --offline -x :architecture:test   -> BUILD SUCCESSFUL
+
+auto.render held 23 production files, over DeclarationRules.ROW_EXTENT_CEILING = 15, so the ceiling was paid
+rather than granted: the drawing kit left for a tenth row, `auto.surface` (9) — SurfaceLayout, SurfaceIndicators,
+SurfaceAttribution, CarStyleApplier, CarStyleLoadNotifier, CarGlyphs, ManeuverGlyphs, StreetNameLabel,
+StreetNameUpdater — and auto.render kept the renderer, the gate, the loop supervisor, the viewport, the initial
+viewport, the zoom controller, the pan handler and the daylight applier (14).
+  ./gradlew :auto:testDebugUnitTest --offline -x :architecture:test   -> BUILD SUCCESSFUL
+  bash tools/sensors/run.sh --only package-extent                      -> over 15: 38, 30, 20 (the three grants)
+
+The split exposed one violation the move itself created: core.guidance.ManoeuvreLabels imported
+com.naviveylin.core.R. In `com.naviveylin.core` the generated `R` sat in the file's own package and needed no
+import; `com.naviveylin.core.guidance` is a different package, and the import that replaced the same-package
+visibility is what `concept imports nothing of ours` forbids. The file cannot leave `concept` —
+app/feature/navigation/InstructionLines imports it, and a feature may import concept and port only — so the exit
+is the seam DiagnosticsLog took (the concept holds the keys, the platform side maps them to R.string.*), and
+architecture/baseline.tsv carries one file entry naming the change that takes it: `guidance-label-resources`.
+
+  ./gradlew :architecture:test --offline
+    -> 48 tests, 1 failed: StructureReportTest > greenRunPrintsFigures, "every declaration row must be read:
+       rows=56 files=897 exemptions=20 rules=12 extent=38 expected:<43> but was:<56>" — the live case's own
+       figures, which group 6 re-takes. No rule reports a violation on the tree.
+=== 6.1 — the closing figures (2026-12-07) ===
+$ ./gradlew :architecture:test --offline
+  -> 48 tests completed, 0 failed. BUILD SUCCESSFUL
+     rows=56 files=897 exemptions=20 rules=12 extent=38 (the figures StructureReportTest now asserts)
+$ bash tools/sensors/run.sh --only package-extent     (55 rows, descending; the head and every row over 15)
+  38  app   com.naviveylin.platform.map     <- granted (platform-map-split)
+  30  app   com.naviveylin.data             <- granted (data-package-split)
+  20  core  com.naviveylin.core.mapsource   <- granted (mapsource-package-split)
+  15  core  com.naviveylin.core.platform    <- at the ceiling, not over
+  14  auto  com.naviveylin.auto.navigation
+  14  auto  com.naviveylin.auto.render
+  13  auto  com.naviveylin.auto.host
+  12  app   com.naviveylin.feature.navigation, core.guidance, core.port, core.runtime, ...
+  No row is over the ceiling but the three granted.
+$ bash tools/sensors/run.sh --only package-blob
+  1.000 20/20  core  com.naviveylin.core.mapsource   <- granted
+  1.000 30/30  app   com.naviveylin.data            <- granted
+  0.842 32/38  app   com.naviveylin.platform.map    <- granted, and under the 0.85 the epic's target names
+  (the three `:auto` rows and the `:core` blob that the census measured at 0.976 and 0.846 are gone: every row
+   the split produced is under the threshold, which is what the row's exit condition asked for)
+$ bash tools/sensors/run.sh --only package-flat
+  -> verdict=clear, recorded on the row's record (a 1-file row is a record, not a violation)
+$ bash tools/check-portability.sh
+  -> 8 leak(s) — the pre-existing count, unchanged by this change
+
+=== 6.2 — the gate (2026-12-07) ===
+$ ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+  -> BUILD SUCCESSFUL in 11m 56s, exit 0. Both `:app` flavors, `:auto`, `:core` and `:architecture`.
+     (`-PjvmTestsOnly` keeps the SBOM and licence chain out of the test graph; without it the automotive
+      flavor's `:app:mergeNativeSbom` needs `vcpkg/`, which this worktree has not checked out.)
+Two red runs were diagnosed on the way and neither was this change's:
+  - `:app:testAutomotiveDebugUnitTest > UnitTestSourceDeprecationBaselineTest > no unit test asserts
+    notification silence through the deprecated defaults bitmask` — a real consequence of the `:auto` split:
+    the guard hard-codes `auto/src/test/java/com/naviveylin/auto/CarStyleLoadNotifierTest.kt`, and the test
+    moved with its subject to `.../auto/surface/`. Path updated; the guard is green.
+  - `:app:testAutomotiveDebugUnitTest > SettingsSurfaceTest > theStyleRowOpensItsSelectionSurface` — a flake
+    ("The component is not displayed!", SettingsSurfaceTest.kt:698), in a `:app` settings surface this change
+    does not touch. Re-run twice alone: BUILD SUCCESSFUL both times; green in the next full gate. Not filed.

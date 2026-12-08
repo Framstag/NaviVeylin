@@ -1,6 +1,6 @@
 package com.naviveylin.core.search
 
-import com.naviveylin.core.haversineDistanceMeters
+import com.naviveylin.core.geometry.haversineDistanceMeters
 
 /** Position reference a search region is resolved for. */
 data class RegionFixReference(

@@ -1,7 +1,7 @@
 package com.naviveylin.ui.route
 
 import com.framstag.libosmscout.client.RouteEntry
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

@@ -67,9 +67,30 @@ object ProjectSources {
                     path = path,
                     packageName = file.packagee?.name ?: "",
                     imports = file.imports.map { it.name },
+                    declaresInterface = declaresInterface(file.text),
                 )
             }
             .sortedBy { it.path }
+
+    /**
+     * Whether a source text declares a Kotlin `interface` (change `package-structure-completion`, task 2.3).
+     *
+     * Read line by line and anchored at the start of a line, so a comment (`// interface Foo`), a KDoc body
+     * (` * interface Foo`) and an import (`import kotlin.Any`) match nothing. A nested declaration counts: an
+     * interface inside a class is still a seam another kind implements, which is the statement
+     * [StructureRule.INTERFACE_IS_A_PORT] makes.
+     *
+     * A `fun interface` is not one: it is a named function type — one method, implemented by a lambda — and a
+     * concept owns the shape of the callback it calls. The concept split of 2026-12-06 kept three of them
+     * (`StringResolver`, `DiagnosticsPlatform`, `EngineTimeSource`) and the design keeps them where they are, so
+     * the rule counts a multi-member contract, which is what a port is.
+     */
+    internal fun declaresInterface(text: String): Boolean =
+        text.lineSequence().any { INTERFACE_DECLARATION.containsMatchIn(it) }
+
+    private val INTERFACE_DECLARATION = Regex(
+        """^\s*(?:(?:public|internal|private|protected|abstract|open|expect|actual|sealed)\s+)*interface\s+[A-Za-z_]""",
+    )
 
     /** The baseline as the tree ships it, comment lines and all (task 1.7). */
     fun baselineText(): String = ProjectRoot.resolve(BASELINE_PATH)

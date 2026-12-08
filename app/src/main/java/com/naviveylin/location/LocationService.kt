@@ -16,9 +16,9 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.naviveylin.core.platform.AccuracyClass
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.platform.LocationGrant
-import com.naviveylin.core.SpeedStaleness
+import com.naviveylin.core.follow.SpeedStaleness
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton

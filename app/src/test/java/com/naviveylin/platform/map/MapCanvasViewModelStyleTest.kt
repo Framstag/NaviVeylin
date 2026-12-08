@@ -1,6 +1,6 @@
 package com.naviveylin.platform.map
-import com.naviveylin.core.BasemapReloadNotifier
-import com.naviveylin.core.NativeTileDataCache
+import com.naviveylin.core.runtime.BasemapReloadNotifier
+import com.naviveylin.core.runtime.NativeTileDataCache
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -13,7 +13,7 @@ import com.naviveylin.data.SearchHistoryRepository
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.ui.settings.SettingsController
 import com.naviveylin.data.ViewportStorage
-import com.naviveylin.core.BundledMapStyles
+import com.naviveylin.core.runtime.BundledMapStyles
 import com.naviveylin.location.LocationService
 import com.naviveylin.feature.share.SharedLocationHandler
 import com.naviveylin.test.MainDispatcherRule

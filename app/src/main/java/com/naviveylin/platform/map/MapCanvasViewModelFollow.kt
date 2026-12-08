@@ -7,19 +7,19 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.naviveylin.R
-import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.DrivingModeProvider
-import com.naviveylin.core.FreeDrivingStatusProvider
-import com.naviveylin.core.SpeedZoomTable
-import com.naviveylin.core.remainingMeters
-import com.naviveylin.core.VehicleAnchorPosition
-import com.naviveylin.core.anchorCenter
-import com.naviveylin.core.resolveAnchorFraction
+import com.naviveylin.core.diagnostics.DiagnosticsLog
+import com.naviveylin.core.port.DrivingModeProvider
+import com.naviveylin.core.runtime.FreeDrivingStatusProvider
+import com.naviveylin.core.follow.SpeedZoomTable
+import com.naviveylin.core.guidance.remainingMeters
+import com.naviveylin.core.geometry.VehicleAnchorPosition
+import com.naviveylin.core.geometry.anchorCenter
+import com.naviveylin.core.geometry.resolveAnchorFraction
 import com.naviveylin.location.GpsFix
 import com.naviveylin.location.LocationConsumers
 import com.naviveylin.location.LocationService
-import com.naviveylin.core.FixFreshness
-import com.naviveylin.core.SpeedStaleness
+import com.naviveylin.core.follow.FixFreshness
+import com.naviveylin.core.follow.SpeedStaleness
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -622,13 +622,13 @@ internal fun MapCanvasViewModel.refreshBrowseReCenter(state: MapCanvasUiState) {
 
 /**
  * Evidence for the derived re-center rule — no screenshot shows why the
- * button appeared. [com.naviveylin.core.DiagnosticsLog.log] only buffers, so
+ * button appeared. [com.naviveylin.core.diagnostics.DiagnosticsLog.log] only buffers, so
  * this never touches the file on the caller's thread.
  */
 internal fun MapCanvasViewModel.logBrowseReCenter(offsetPx: Double, visible: Boolean) {
     val offset = if (offsetPx.isNaN()) "-" else diagnosticNumber("%.1f", offsetPx)
     Log.d(MapCanvasViewModel.TAG, "browse re-center off=" + offset + "px vis=" + visible)
-    com.naviveylin.core.DiagnosticsLog.log(
+    com.naviveylin.core.diagnostics.DiagnosticsLog.log(
         "RECENTER",
         "off=" + offset + "px vis=" + visible +
             " mag=" + diagnosticNumber("%.2f", _uiState.value.viewport.magnification)

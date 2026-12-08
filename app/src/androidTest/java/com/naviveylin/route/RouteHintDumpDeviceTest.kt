@@ -10,13 +10,13 @@ import com.framstag.libosmscout.client.RouteCallback
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.RoutingProfile
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.StringResolver
-import com.naviveylin.core.manoeuvreFromStep
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.StringResolver
+import com.naviveylin.core.guidance.manoeuvreFromStep
 import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.service.NavigationNotificationContentFormatter
 import com.naviveylin.feature.navigation.instructionLines
-import com.naviveylin.core.ManoeuvreLabels
+import com.naviveylin.core.guidance.ManoeuvreLabels
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit

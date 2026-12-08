@@ -109,6 +109,25 @@ nobody took. The number, the unit and the scope are the owner's recorded decisio
 level, C++ out); the bound is the row's, so retuning it is one edit in `sensors.json`. It bounds a *file* and not a class: a file carrying
 several classes is one condition here, and separating them needs a counter this tooling does not have.
 
+Three rows watch a **declared package**, because the structure check cannot: the suite reads imports, so it proves
+the ladder between the five kinds and nothing about a package's bulk or its cohesion (`Structure.md` §6).
+`package-extent` measures the **production files of one row** of `architecture/structure.tsv` — tests out, for the
+reason `source-size` states and the check's own ceiling gives — and files one item per `(module, package)` over 15,
+which is the same ceiling `DeclarationRules.ROW_EXTENT_CEILING` enforces in the gate; the row is the cross-check
+between two gate runs, and a granted row is granted in `architecture/baseline.tsv`, not in the row. `package-blob`
+and `package-flat` measure the **largest connected component** of a row's same-package reference graph, from above
+(0.85) and below (0.60): file A depends on file B when A's text carries B's declared top-level type name, which is
+the edge Kotlin's same-package visibility leaves without an import to read. The file floor is the metric's own
+emission guard and not a second comparison — the engine's four comparisons are `greater-than`, `below-floor`,
+`boolean` and `baseline-multiple`, so a *floor on files* is declared as the row's `minFiles` field (20 for blob,
+15 for flat) and a row below it is silent rather than healthy. The module-to-source-directory map is the row's
+`roots` field (`module=path[+path]`, space-separated) for the same reason an engine names no project value: a
+hard-coded `core/src/main/java` would be this project's directory, and `tools/check-portability.sh` refuses it; a
+row whose `roots` name no module directory of the tree reports `error-no-roots` and files nothing, so the missing
+map is a failed check rather than a clean one. Measured on the tree this landed on (2026-12-07, five conditions):
+`:auto` 85 files, `:core` 52, `app.platform.map` 38, `app.data` 30, `core.mapsource` 20, and three blob shares at
+or above the floor — `core.mapsource` 1.000 (20 of 20), `app.data` 1.000 (30 of 30), `:auto` 0.976 (83 of 85).
+
 Two rows bound **what a session must read before it works**, because nothing did (issue #197):
 `routed-section-size` measures every section the routing table names — the pair (document, section) is read
 out of `AGENTS.md`'s own Documentation Map, so a section the table stops routing stops being a condition

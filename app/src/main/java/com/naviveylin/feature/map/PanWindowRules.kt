@@ -1,6 +1,6 @@
 package com.naviveylin.feature.map
 
-import com.naviveylin.core.OverrunWindow
+import com.naviveylin.core.geometry.OverrunWindow
 
 /**
  * The pan display window's decision rules, extracted from the map screen so the seam

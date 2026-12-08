@@ -1,7 +1,7 @@
 package com.naviveylin.core.platform
 
 import android.util.Log
-import com.naviveylin.core.DiagnosticsPlatform
+import com.naviveylin.core.diagnostics.DiagnosticsPlatform
 
 /**
  * The Logcat edge of `DiagnosticsLog`, backed by `android.util.Log`.

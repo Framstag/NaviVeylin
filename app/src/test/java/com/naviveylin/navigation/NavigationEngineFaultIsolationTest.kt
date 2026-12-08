@@ -1,9 +1,9 @@
 package com.naviveylin.navigation
 
 import com.naviveylin.feature.navigation.*
-import com.naviveylin.core.navigationFailureOf
-import com.naviveylin.core.phoneFailureOf
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.navigationFailureOf
+import com.naviveylin.core.guidance.phoneFailureOf
+import com.naviveylin.core.guidance.routeLengthMeters
 
 import android.Manifest
 import android.app.Application
@@ -14,9 +14,9 @@ import com.framstag.libosmscout.client.NavigationPosition
 import com.framstag.libosmscout.client.NavigationState
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.Vehicle
-import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.SurfaceOrigin
+import com.naviveylin.core.diagnostics.DiagnosticsLog
+import com.naviveylin.core.guidance.FailureReason
+import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.location.GpsFix
 import com.naviveylin.location.LocationService
 import java.io.File
@@ -40,7 +40,7 @@ import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
-import com.naviveylin.core.EngineDispatchers
+import com.naviveylin.core.runtime.EngineDispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import com.naviveylin.test.engineUnderTest
@@ -292,8 +292,8 @@ class NavigationEngineFaultIsolationTest {
         // Two surfaces observe the one shared state; neither may be torn down by a
         // fault in the engine they share (spec: car-host-fault-isolation — Engine
         // fault while a car session is live).
-        val phoneSeen = mutableListOf<com.naviveylin.core.NavigationState>()
-        val carSeen = mutableListOf<com.naviveylin.core.NavigationState>()
+        val phoneSeen = mutableListOf<com.naviveylin.core.guidance.NavigationState>()
+        val carSeen = mutableListOf<com.naviveylin.core.guidance.NavigationState>()
         val observers = CoroutineScope(Dispatchers.Main + Job())
         observers.launch { vm.state.collect { phoneSeen += it } }
         observers.launch { vm.state.collect { carSeen += it } }

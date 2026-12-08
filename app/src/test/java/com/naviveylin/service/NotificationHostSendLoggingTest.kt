@@ -1,6 +1,6 @@
 package com.naviveylin.service
 
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

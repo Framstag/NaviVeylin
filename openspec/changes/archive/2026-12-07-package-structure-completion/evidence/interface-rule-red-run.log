@@ -1,0 +1,33 @@
+# The interface rule on the live tree, task 2.3: the eight ':core' concept interfaces are what the rule
+# reports once their grant is taken away — the same run with the 8 entries removed, restored afterwards.
+# Command: (baseline with the 8 'package-structure-completion' entries filtered) ./gradlew :architecture:test --tests '*StructureReportTest*'
+
+StructureReportTest > greenRunPrintsFigures FAILED
+    java.lang.AssertionError: the project's own tree must pass the check: rows=43 files=897 exemptions=19 rules=12 extent=85
+    row-extent: architecture/structure.tsv:112 com.naviveylin.auto (shell) holds 85 production files, over the ceiling of 15 — a row over the ceiling is a package that has not left its monolith, and a grant to exceed it belongs in architecture/baseline.tsv
+    row-extent: architecture/structure.tsv:113 com.naviveylin.core (concept) holds 52 production files, over the ceiling of 15 — a row over the ceiling is a package that has not left its monolith, and a grant to exceed it belongs in architecture/baseline.tsv
+    interface is a port: core/src/main/java/com/naviveylin/core/AutoClientProvider.kt is declared 'concept' and declares a Kotlin interface — an interface is a seam another kind implements, so it belongs in a 'port' row
+    interface is a port: core/src/main/java/com/naviveylin/core/AutoFavoritesProvider.kt is declared 'concept' and declares a Kotlin interface — an interface is a seam another kind implements, so it belongs in a 'port' row
+    interface is a port: core/src/main/java/com/naviveylin/core/AutoLocationProvider.kt is declared 'concept' and declares a Kotlin interface — an interface is a seam another kind implements, so it belongs in a 'port' row
+    interface is a port: core/src/main/java/com/naviveylin/core/AutoSearchHistoryProvider.kt is declared 'concept' and declares a Kotlin interface — an interface is a seam another kind implements, so it belongs in a 'port' row
+    interface is a port: core/src/main/java/com/naviveylin/core/AutoSettingsProvider.kt is declared 'concept' and declares a Kotlin interface — an interface is a seam another kind implements, so it belongs in a 'port' row
+    interface is a port: core/src/main/java/com/naviveylin/core/CarSessionPresence.kt is declared 'concept' and declares a Kotlin interface — an interface is a seam another kind implements, so it belongs in a 'port' row
+    interface is a port: core/src/main/java/com/naviveylin/core/DrivingModeProvider.kt is declared 'concept' and declares a Kotlin interface — an interface is a seam another kind implements, so it belongs in a 'port' row
+    interface is a port: core/src/main/java/com/naviveylin/core/NavigationViewModel.kt is declared 'concept' and declares a Kotlin interface — an interface is a seam another kind implements, so it belongs in a 'port' row
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at com.naviveylin.architecture.StructureReportTest.greenRunPrintsFigures(StructureReportTest.kt:25)
+
+2 tests completed, 1 failed
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':architecture:test'.
+> There were failing tests. See the report at: file:///home/tim/projects/NaviVeylin/.pi/worktrees/struct/architecture/build/reports/tests/test/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 11s

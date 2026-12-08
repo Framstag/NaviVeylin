@@ -2,7 +2,7 @@ package com.naviveylin.platform.map
 
 import com.naviveylin.feature.map.autoZoomSpeedKmH
 
-import com.naviveylin.core.SpeedZoomTable
+import com.naviveylin.core.follow.SpeedZoomTable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

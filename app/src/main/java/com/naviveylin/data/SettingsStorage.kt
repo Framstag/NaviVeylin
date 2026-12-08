@@ -143,13 +143,13 @@ data class AppSettings(
      * [autoRoutingAnchorId]/[autoFreeDrivingAnchorId], because the regions its
      * surface covers differ from the phone's.
      */
-    val routingAnchorId: String = com.naviveylin.core.VehicleAnchorPosition.DEFAULT.id,
+    val routingAnchorId: String = com.naviveylin.core.geometry.VehicleAnchorPosition.DEFAULT.id,
     /**
      * Vehicle anchor preset for free driving **on the phone** (spec: smooth-follow —
      * Vehicle position anchor in follow mode). Persisted as the preset's stable id;
      * default `"center"`.
      */
-    val freeDrivingAnchorId: String = com.naviveylin.core.VehicleAnchorPosition.DEFAULT.id,
+    val freeDrivingAnchorId: String = com.naviveylin.core.geometry.VehicleAnchorPosition.DEFAULT.id,
     /**
      * Android Auto's OWN routing anchor. `null` means "not configured on the car
      * yet": the car then inherits [routingAnchorId] (the pre-split behavior), so

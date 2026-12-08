@@ -1,7 +1,7 @@
 package com.naviveylin.data
 
 import android.util.Log
-import com.naviveylin.core.StartMapSelection
+import com.naviveylin.core.runtime.StartMapSelection
 import com.naviveylin.core.mapsource.MapTreeDiscovery
 import javax.inject.Inject
 import javax.inject.Singleton

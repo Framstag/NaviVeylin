@@ -1,6 +1,6 @@
 package com.naviveylin.data
 
-import com.naviveylin.core.AutoSettings
+import com.naviveylin.core.port.AutoSettings
 
 /**
  * Mapping between the phone app's persisted [AppSettings] and the shared

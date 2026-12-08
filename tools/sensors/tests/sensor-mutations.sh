@@ -78,6 +78,7 @@ MUTATIONS=(
   '4.14@tools/sensors/metrics/sonar-reliability.sh@s/"\$rule: reliability findings at or above the floor"/"a reliability finding"/@sensors#aConditionTitleNamesItsRule@the reliability row titles its conditions by rule as well'
   '5.4@.github/workflows/sensors.yml@s/--workflow sonar.yml --artifact sonar-findings/--workflow sonar.yml --artifact scan-inputs/@workflow#theFindingsRecordIsFetchedBeforeItsRowsRun@the findings record is fetched from its own artifact'
   '5.5@.github/workflows/sensors.yml@s/echo "findings-ready=false"/echo "findings-ready=true"/@workflow#theFindingsReadinessIsReportedApart@a record that is not there is reported as not-ready, not as ready'
+  '1.5@tools/sensors/metrics/package-cohesion.sh@s/floor=\$(row_field minFiles)/floor=0/@packageCohesion#aRowBelowTheFileFloorReportsNothing@the file floor is the row'"'"'s own field, so a row below it is silent rather than measured'
 )
 
 if [ "$mode" = "list" ]; then

@@ -1,0 +1,5 @@
+# The item this change answers. `x-` is the CLI's own prefix for tool metadata: a bare key is a warning
+# that `--strict` counts as a failure (issue #999), and `none` is the value for a change no item is owed.
+schema: spec-driven
+x-issue: 1245
+created: 2026-12-07

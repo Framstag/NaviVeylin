@@ -1,7 +1,7 @@
 package com.naviveylin.ui.route
 
-import com.naviveylin.core.routeRows
-import com.naviveylin.core.turnTypeFor
+import com.naviveylin.core.guidance.routeRows
+import com.naviveylin.core.guidance.turnTypeFor
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag

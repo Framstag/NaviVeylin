@@ -1,7 +1,7 @@
 package com.naviveylin.core.mapsource
 
 import com.framstag.libosmscout.client.InstalledMaps
-import com.naviveylin.core.DiagnosticsLog
+import com.naviveylin.core.diagnostics.DiagnosticsLog
 import java.nio.file.Path
 import java.nio.file.Paths
 

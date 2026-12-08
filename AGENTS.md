@@ -22,7 +22,8 @@ give.
 | what you are changing | read |
 |---|---|
 | module layering, DI, ViewModel/state, threading, the native boundary | `Design.md` §1, §3, §4; `DesignNative.md` §5a 8.0 kB, §5b 6.5 kB (the native boundary) |
-| where a package sits, which of the five kinds it is, and what it may import | `Structure.md` §1 "The five kinds, and what each holds", §2 "The rule set", §3 "Adding a package", §4 "The ratchet baseline, and how it shrinks", §6 "What the suite cannot prove" — the declaration itself is `architecture/structure.tsv`, and this table enumerates no package |
+| where a package sits, which of the five kinds it is, and what it may import | `Structure.md` §1 "The five kinds, and what each holds", §2 "The rule set", §3 "Adding a package" (a row's extent ceiling and the interface rule), §4 "The ratchet baseline, and how it shrinks" (the row subject), §6 "What the suite cannot prove" (a green gate is not cohesion) — the declaration itself is `architecture/structure.tsv`, and this table enumerates no package |
+| a package's bulk or its cohesion, or the row that measures one | `Structure.md` §3, §6; `BacklogTooling.md` §9; the three rows (`package-extent`, `package-blob`, `package-flat`) and their floors, `roots` map and first figures are in `BacklogTooling.recipes.md`, under its section 9 |
 | a new screen, sheet or composable structure, or a new dependency | `DesignStack.md` §2, §9; the recipes for a dependency, a screen, a full-screen sheet, a details sheet and a native function are in `Design.recipes.md`, under its section "Adding to the stack" |
 | how the map is drawn — the pipeline, bitmaps, throttling, epochs | `MapRendering.md` §1 (the index) — §1a 6.0 kB, §1b 3.1 kB, §1c 1.3 kB, §1d 10.3 kB, §1e 2.3 kB; also §2, §4, §5 |
 | a frame's delivery — front-buffer emission, the overrun display window, the rotation-gesture handoff | `MapFrames.md` §12, §13, §14 |

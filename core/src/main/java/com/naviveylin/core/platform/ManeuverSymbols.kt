@@ -1,8 +1,8 @@
 package com.naviveylin.core.platform
 
-import com.naviveylin.core.exitOrdinal
+import com.naviveylin.core.guidance.exitOrdinal
 
-import com.naviveylin.core.turnTypeFor
+import com.naviveylin.core.guidance.turnTypeFor
 
 import android.graphics.Bitmap
 import android.graphics.Canvas

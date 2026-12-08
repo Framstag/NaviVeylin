@@ -13,7 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.R
-import com.naviveylin.core.VehicleAnchorPosition
+import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.data.AppSettings
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.toAutoSettings

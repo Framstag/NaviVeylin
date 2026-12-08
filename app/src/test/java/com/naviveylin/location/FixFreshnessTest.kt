@@ -1,6 +1,6 @@
 package com.naviveylin.location
 
-import com.naviveylin.core.FixFreshness
+import com.naviveylin.core.follow.FixFreshness
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

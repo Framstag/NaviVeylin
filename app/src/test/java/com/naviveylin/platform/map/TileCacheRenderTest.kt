@@ -1,7 +1,7 @@
 package com.naviveylin.platform.map
 
 import com.framstag.libosmscout.client.FakeOSMScoutClient
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.CoroutineScope

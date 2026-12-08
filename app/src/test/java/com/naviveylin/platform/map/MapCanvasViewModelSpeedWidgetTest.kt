@@ -1,6 +1,6 @@
 package com.naviveylin.platform.map
-import com.naviveylin.core.BasemapReloadNotifier
-import com.naviveylin.core.SpeedStaleness
+import com.naviveylin.core.runtime.BasemapReloadNotifier
+import com.naviveylin.core.follow.SpeedStaleness
 
 import android.content.Context
 import android.location.Location

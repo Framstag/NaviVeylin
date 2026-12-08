@@ -1,6 +1,6 @@
 package com.naviveylin.navigation
 
-import com.naviveylin.core.DrivingModeProvider
+import com.naviveylin.core.port.DrivingModeProvider
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.MutableStateFlow

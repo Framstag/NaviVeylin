@@ -17,7 +17,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 
 /** Test tag of the analysed-segment layer; absent when no step is analysed. */
 internal const val ROUTE_SEGMENT_HIGHLIGHT_TAG = "RouteSegmentHighlightOverlay"

@@ -3,7 +3,7 @@ package com.naviveylin.platform.share
 import android.content.Intent
 import com.naviveylin.core.platform.DeepLinkParser
 import com.naviveylin.core.platform.DeepLinkResult
-import com.naviveylin.core.ShortLinkResolver
+import com.naviveylin.core.runtime.ShortLinkResolver
 import com.naviveylin.feature.share.SharedLocationOutcome
 import com.naviveylin.feature.share.SharedLocationRequest
 import kotlinx.coroutines.Dispatchers

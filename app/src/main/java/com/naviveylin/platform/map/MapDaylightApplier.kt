@@ -3,8 +3,8 @@ package com.naviveylin.platform.map
 import android.content.Context
 import android.util.Log
 import com.framstag.libosmscout.client.OSMScoutClient
-import com.naviveylin.core.BundledMapStyles.DEFAULT_STYLE_NAME
-import com.naviveylin.core.MapStyleLoadReporter
+import com.naviveylin.core.runtime.BundledMapStyles.DEFAULT_STYLE_NAME
+import com.naviveylin.core.runtime.MapStyleLoadReporter
 import com.naviveylin.core.platform.stringResolver
 import java.util.Collections
 import java.util.WeakHashMap

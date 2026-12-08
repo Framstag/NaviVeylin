@@ -384,6 +384,8 @@
         "Structure.md §3 \"adding structure is one declaration row, never a rule.\"",
         "Structure.md §3 \"a declaration row states the permission its kind gives, not the imports the code has today.\"",
         "Structure.md §3 \"no document enumerates a package.\"",
+        "Structure.md §3 \"a row holds at most 15 production files, and a grant to exceed it goes stale.\"",
+        "Structure.md §3 \"an interface is a port.\"",
         "Structure.md §4 \"the tree lands green, and every unmigrated file is a named baseline entry.\"",
         "Structure.md §4 \"a baseline entry carries its file, its rule and the owning change.\"",
         "Structure.md §4 \"a baseline entry whose file no longer violates its rule fails.\"",
@@ -457,12 +459,15 @@
         "Structure.md §3 \"adding structure is one declaration row, never a rule.\"",
         "Structure.md §3 \"a declaration row states the permission its kind gives, not the imports the code has today.\"",
         "Structure.md §3 \"no document enumerates a package.\"",
+        "Structure.md §3 \"a row holds at most 15 production files, and a grant to exceed it goes stale.\"",
+        "Structure.md §3 \"an interface is a port.\"",
         "Structure.md §4 \"the tree lands green, and every unmigrated file is a named baseline entry.\"",
         "Structure.md §4 \"a baseline entry carries its file, its rule and the owning change.\"",
         "Structure.md §4 \"a baseline entry whose file no longer violates its rule fails.\"",
         "Structure.md §4 \"the baseline is the only exemption.\"",
         "Structure.md §4 \"a green run prints what it verified.\"",
-        "Structure.md §5 \"a change that edits a baselined file migrates it, or names why it does not.\""
+        "Structure.md §5 \"a change that edits a baselined file migrates it, or names why it does not.\"",
+        "Structure.md §1 \"a `shell` row in `:auto` is a staging state whose promotion is named.\""
       ]
     },
     {
@@ -492,6 +497,8 @@
         "Structure.md §3 \"adding structure is one declaration row, never a rule.\"",
         "Structure.md §3 \"a declaration row states the permission its kind gives, not the imports the code has today.\"",
         "Structure.md §3 \"no document enumerates a package.\"",
+        "Structure.md §3 \"a row holds at most 15 production files, and a grant to exceed it goes stale.\"",
+        "Structure.md §3 \"an interface is a port.\"",
         "Structure.md §4 \"the tree lands green, and every unmigrated file is a named baseline entry.\"",
         "Structure.md §4 \"a baseline entry carries its file, its rule and the owning change.\"",
         "Structure.md §4 \"a baseline entry whose file no longer violates its rule fails.\"",
@@ -1461,6 +1468,8 @@
         "Structure.md §3 \"adding structure is one declaration row, never a rule.\"",
         "Structure.md §3 \"a declaration row states the permission its kind gives, not the imports the code has today.\"",
         "Structure.md §3 \"no document enumerates a package.\"",
+        "Structure.md §3 \"a row holds at most 15 production files, and a grant to exceed it goes stale.\"",
+        "Structure.md §3 \"an interface is a port.\"",
         "Structure.md §4 \"the tree lands green, and every unmigrated file is a named baseline entry.\"",
         "Structure.md §4 \"a baseline entry carries its file, its rule and the owning change.\"",
         "Structure.md §4 \"a baseline entry whose file no longer violates its rule fails.\"",
@@ -1472,7 +1481,8 @@
         "Structure.md §5 \"a migration runs the three modules' suites and the structure check, forced.\"",
         "Structure.md §6 \"the suite proves the ladder between kinds, never cohesion inside a package.\"",
         "Structure.md §6 \"a package boundary is a test, never a compiler error.\"",
-        "Structure.md §6 \"only the merge closes the exclude-task escape.\""
+        "Structure.md §6 \"only the merge closes the exclude-task escape.\"",
+        "Structure.md §1 \"a `shell` row in `:auto` is a staging state whose promotion is named.\""
       ]
     },
     {
@@ -1491,6 +1501,8 @@
         "Structure.md §2 \"an undeclared package fails by default.\"",
         "Structure.md §2 \"the check fails closed on a declaration it cannot read.\"",
         "Structure.md §2 \"a violation names the file, the import, the kind and the contradicted row.\"",
+        "Structure.md §3 \"a row holds at most 15 production files, and a grant to exceed it goes stale.\"",
+        "Structure.md §3 \"an interface is a port.\"",
         "Structure.md §4 \"the tree lands green, and every unmigrated file is a named baseline entry.\"",
         "Structure.md §4 \"a baseline entry carries its file, its rule and the owning change.\"",
         "Structure.md §4 \"a baseline entry whose file no longer violates its rule fails.\"",

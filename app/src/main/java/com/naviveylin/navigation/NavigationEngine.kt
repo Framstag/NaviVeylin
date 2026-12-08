@@ -14,26 +14,26 @@ import com.framstag.libosmscout.client.RouteCallback
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.Vehicle
-import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.EngineDispatchers
-import com.naviveylin.core.EngineTimeSource
-import com.naviveylin.core.guidanceStep
-import com.naviveylin.core.manoeuvreFromStep
+import com.naviveylin.core.diagnostics.DiagnosticsLog
+import com.naviveylin.core.runtime.EngineDispatchers
+import com.naviveylin.core.diagnostics.EngineTimeSource
+import com.naviveylin.core.guidance.guidanceStep
+import com.naviveylin.core.guidance.manoeuvreFromStep
 import com.naviveylin.core.platform.LocationGrant
-import com.naviveylin.core.ManoeuvreLabels
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.NavigationFailure
-import com.naviveylin.core.NavigationState
-import com.naviveylin.core.SpeedStaleness
-import com.naviveylin.core.SurfaceOrigin
+import com.naviveylin.core.guidance.ManoeuvreLabels
+import com.naviveylin.core.guidance.FailureReason
+import com.naviveylin.core.guidance.NavigationFailure
+import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.follow.SpeedStaleness
+import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.routingProfileFor
 import com.naviveylin.location.LocationConsumers
 import com.naviveylin.location.LocationLease
 import com.naviveylin.location.LocationService
 import com.naviveylin.location.SpeedSpikeFilter
-import com.naviveylin.core.navigationFailureOf
-import com.naviveylin.core.routeLengthMeters
+import com.naviveylin.core.guidance.navigationFailureOf
+import com.naviveylin.core.guidance.routeLengthMeters
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.Lazy
 import java.util.Locale
@@ -117,7 +117,7 @@ class NavigationEngine @Inject constructor(
     // Spoken guidance for the native voice sample sequence (spec: `voice-guidance`). The seam is
     // injected so a test records the sentence without starting a platform TTS engine.
     private val voiceGuidance: VoiceGuidance
-) : com.naviveylin.core.NavigationViewModel {
+) : com.naviveylin.core.port.NavigationViewModel {
 
     /**
      * Process-lifetime scope (spec: `navigation-engine` — Engine lifecycle and

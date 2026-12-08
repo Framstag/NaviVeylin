@@ -2,7 +2,7 @@ package com.naviveylin.ui.route
 
 import com.naviveylin.feature.route.rowAnchors
 import com.naviveylin.feature.route.StepAnchor
-import com.naviveylin.core.routeRows
+import com.naviveylin.core.guidance.routeRows
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
 import org.junit.Assert.assertEquals

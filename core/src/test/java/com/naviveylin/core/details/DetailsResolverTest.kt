@@ -3,7 +3,7 @@ package com.naviveylin.core.details
 import com.framstag.libosmscout.client.DescriptionEntry
 import com.framstag.libosmscout.client.LocationEntry
 import com.framstag.libosmscout.client.ObjectDescription
-import com.naviveylin.core.formatCoordinatePair
+import com.naviveylin.core.guidance.formatCoordinatePair
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull

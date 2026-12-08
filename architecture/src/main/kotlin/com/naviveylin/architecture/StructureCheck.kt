@@ -8,6 +8,12 @@ data class SourceFile(
     val path: String,
     val packageName: String,
     val imports: List<String> = emptyList(),
+    /**
+     * Whether the file declares a Kotlin `interface` — the shape [StructureRule.INTERFACE_IS_A_PORT] is a
+     * statement about. Read from the source text rather than from a declaration API, so a nested interface
+     * counts too: one declared inside a class is still a seam the delivery layer implements.
+     */
+    val declaresInterface: Boolean = false,
 ) {
 
     /**
@@ -92,6 +98,14 @@ enum class StructureRule(val id: String) {
     /** A row-granularity baseline entry whose row no longer violates the rule it exempts (spec
      * `architecture-test-suite`, "The baseline is shrink-only"). */
     STALE_ROW_EXEMPTION("stale-row-exemption"),
+
+    /** A declared row holding more production files than the ceiling (spec `package-structure`, "A row's extent
+     * is bounded"). The finding addresses the row, so one baseline entry exempts the package. */
+    ROW_EXTENT("row-extent"),
+
+    /** A `concept` or `feature` row declaring a Kotlin interface (spec `package-structure`, "An interface is a
+     * port"). The finding addresses the file, because the file is what moves. */
+    INTERFACE_IS_A_PORT("interface is a port"),
 }
 
 /**

@@ -6,10 +6,10 @@ import android.content.Context
 import android.content.res.Configuration
 import androidx.annotation.VisibleForTesting
 import com.framstag.libosmscout.client.OSMScoutClient
-import com.naviveylin.core.CarSessionPresence
-import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.NativeTileDataCache
-import com.naviveylin.core.TileCacheTrim
+import com.naviveylin.core.port.CarSessionPresence
+import com.naviveylin.core.diagnostics.DiagnosticsLog
+import com.naviveylin.core.runtime.NativeTileDataCache
+import com.naviveylin.core.runtime.TileCacheTrim
 import dagger.Lazy
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject

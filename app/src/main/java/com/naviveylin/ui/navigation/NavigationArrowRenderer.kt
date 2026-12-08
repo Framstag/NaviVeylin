@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.framstag.libosmscout.client.LaneTurn
 import com.framstag.libosmscout.client.TurnType
-import com.naviveylin.core.exitOrdinal
-import com.naviveylin.core.turnTypeFor
+import com.naviveylin.core.guidance.exitOrdinal
+import com.naviveylin.core.guidance.turnTypeFor
 import com.naviveylin.core.platform.ManeuverSymbols
 import kotlin.math.PI
 import kotlin.math.cos

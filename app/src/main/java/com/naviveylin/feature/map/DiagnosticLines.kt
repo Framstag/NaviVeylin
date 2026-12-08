@@ -1,7 +1,7 @@
 package com.naviveylin.feature.map
 
-import com.naviveylin.core.FollowPrediction
-import com.naviveylin.core.OverrunWindow
+import com.naviveylin.core.geometry.FollowPrediction
+import com.naviveylin.core.geometry.OverrunWindow
 import java.util.Locale
 
 /**

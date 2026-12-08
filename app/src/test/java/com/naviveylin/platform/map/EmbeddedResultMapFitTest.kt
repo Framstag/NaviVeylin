@@ -1,7 +1,7 @@
 package com.naviveylin.platform.map
 
 import com.framstag.libosmscout.client.PoiEntry
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test

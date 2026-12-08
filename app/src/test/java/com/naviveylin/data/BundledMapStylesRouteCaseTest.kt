@@ -2,7 +2,7 @@ package com.naviveylin.data
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.naviveylin.core.BundledMapStyles
+import com.naviveylin.core.runtime.BundledMapStyles
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test

@@ -2,11 +2,11 @@ package com.naviveylin.core.platform
 
 import android.content.Context
 import androidx.annotation.StringRes
-import com.naviveylin.core.FailureReason
-import com.naviveylin.core.NavigationFailure
+import com.naviveylin.core.guidance.FailureReason
+import com.naviveylin.core.guidance.NavigationFailure
 import com.naviveylin.core.R
-import com.naviveylin.core.distanceUsesKilometers
-import com.naviveylin.core.formatDistanceNumber
+import com.naviveylin.core.guidance.distanceUsesKilometers
+import com.naviveylin.core.guidance.formatDistanceNumber
 
 /**
  * The wording half of [NavigationFailure], which lives in `com.naviveylin.core` as a concept.

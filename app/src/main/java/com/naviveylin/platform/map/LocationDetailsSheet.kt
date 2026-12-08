@@ -59,7 +59,7 @@ import com.naviveylin.core.details.ContactLink
 import com.naviveylin.core.details.ContactLinks
 import com.naviveylin.core.details.DetailsInput
 import com.naviveylin.core.details.DetailsResolver
-import com.naviveylin.core.formatCoordinatePair
+import com.naviveylin.core.guidance.formatCoordinatePair
 import com.naviveylin.ui.launchContactLink
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

@@ -1,8 +1,8 @@
 package com.naviveylin.feature.navigation
 
-import com.naviveylin.core.Manoeuvre
-import com.naviveylin.core.ManoeuvreLabels
-import com.naviveylin.core.StringResolver
+import com.naviveylin.core.guidance.Manoeuvre
+import com.naviveylin.core.guidance.ManoeuvreLabels
+import com.naviveylin.core.guidance.StringResolver
 
 /**
  * The two lines a guidance row shows, worded from `:core` alone so `ui.navigation` reaches its

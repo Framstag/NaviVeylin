@@ -2,7 +2,7 @@ package com.naviveylin.platform.map
 
 import com.naviveylin.feature.map.PanWindowRules
 
-import com.naviveylin.core.ProjectionUtils
+import com.naviveylin.core.geometry.ProjectionUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

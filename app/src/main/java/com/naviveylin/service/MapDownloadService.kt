@@ -13,8 +13,8 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.naviveylin.MainActivity
 import com.naviveylin.R
-import com.naviveylin.core.DiagnosticsLog
-import com.naviveylin.core.NotificationIds
+import com.naviveylin.core.diagnostics.DiagnosticsLog
+import com.naviveylin.core.runtime.NotificationIds
 import dagger.hilt.android.AndroidEntryPoint
 
 /**

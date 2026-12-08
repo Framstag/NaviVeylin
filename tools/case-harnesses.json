@@ -12,7 +12,7 @@
       "id": "sensors",
       "kind": "command",
       "command": ["bash", "tools/sensors/tests/sensor-selftest.sh", "--list"],
-      "groups": ["Registry", "close", "create", "guard", "hotspot", "layers", "lib", "reopen", "report", "run", "sensors", "update", "workflow"],
+      "groups": ["Registry", "close", "create", "guard", "hotspot", "layers", "lib", "packageCohesion", "packageExtent", "reopen", "report", "run", "sensors", "update", "workflow"],
       "why": "the sensor tooling's shell cases; `run` is shared with the loop row on purpose — two lifecycle suites both name a group `run`, and the shared claim is declared here rather than renamed."
     },
     {

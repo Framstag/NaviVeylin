@@ -23,7 +23,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
-import com.naviveylin.core.GpsMarkerPalette
+import com.naviveylin.core.geometry.GpsMarkerPalette
 import com.naviveylin.test.ComposeSandboxRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

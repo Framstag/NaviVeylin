@@ -64,134 +64,20 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import javax.inject.Inject
 
-/** What the repository URL test action found. */
-sealed interface SourceTestOutcome {
-
-    /** The URL serves a region index with [regionCount] top-level regions and [leafCount] leaves. */
-    data class Success(
-        val url: String,
-        val regionCount: Int,
-        val leafCount: Int
-    ) : SourceTestOutcome
-
-    /** The URL does not serve a usable region index; [failure] says why and [url] names what was asked. */
-    data class Failure(val url: String, val failure: RepositoryFailure) : SourceTestOutcome
-}
-
-/** What is known about a repository leaf's database metadata. */
-sealed interface LeafMetadataState {
-
-    /** The metadata is being read. */
-    data object Probing : LeafMetadataState
-
-    /** The metadata was read. */
-    data class Loaded(val metadata: DatabaseMetadata) : LeafMetadataState
-
-    /** The leaf publishes no database for this app's database format version. */
-    data class NotPublished(val databaseFormatVersion: Int) : LeafMetadataState
-
-    /** The probe failed; [failure] says why. */
-    data class Failed(val failure: RepositoryFailure) : LeafMetadataState
-}
-
-/** Top-level state for the MapManagerScreen. */
-data class MapManagerUiState(
-    val availableEntries: List<AvailableMapEntry> = emptyList(),
-    val activeDownloads: List<MapEntryState> = emptyList(),
-    val installedMapPaths: Set<String> = emptySet(),
-    /**
-     * Which source installed each installed map directory, keyed by directory path. An unmarked
-     * directory is attributed to the built-in provider (spec `map-download-ui` — "Installed maps name
-     * their source").
-     */
-    val installedSources: Map<String, MapSourceRecord> = emptyMap(),
-    /**
-     * How many declared map types each installed map's data lacks, keyed by directory path.
-     *
-     * A directory the map does not name carries every declared name, or could not be judged — an
-     * unreadable `types.dat` and a foreign format version are never a shortfall (spec `map-updates`
-     * — "An installed database that predates the shipped stylesheet is reported").
-     */
-    val installedTypeShortfalls: Map<String, Int> = emptyMap(),
-    /** The sources the selector offers, the built-in provider first. */
-    val sources: List<MapSource> = emptyList(),
-    /** The active source. */
-    val activeSource: MapSource = MapSource.BuiltInProvider,
-    /** The repository base URL as the user has it in the field. */
-    val repositoryUrlDraft: String = "",
-    /**
-     * True once the user reached for the repository source while it had no URL yet: the URL field is
-     * revealed so it can be entered and tested before the switch runs (spec `map-source-selection` —
-     * "Base URL of the repository source is validated before use").
-     */
-    val repositoryUrlRevealed: Boolean = false,
-    /** The last test action's outcome, or null when none ran since the URL changed. */
-    val sourceTestOutcome: SourceTestOutcome? = null,
-    /** True while a test action is in flight. */
-    val isTestingSource: Boolean = false,
-    /** A source switch waiting for confirmation, with what it would delete. */
-    val pendingSourceSwitch: MapSourceSwitchPlan? = null,
-    /** The source a confirmed switch would activate. */
-    val pendingSourceTarget: MapSource? = null,
-    /** The active repository's leaves, in index order. */
-    val repositoryLeaves: List<AvailableMapEntry> = emptyList(),
-    /**
-     * Localized names of the active repository's region nodes, keyed by their identifier path
-     * (`europe/germany`). The tree builder labels a group row from its path segment, which for a
-     * repository is an identifier — this map supplies the index's name for it instead (spec
-     * `map-repository-source` — "Tree rendered with localized names").
-     */
-    val repositoryRegionLabels: Map<String, String> = emptyMap(),
-    /** What is known about each repository leaf's metadata, keyed by its identifier path. */
-    val leafMetadata: Map<String, LeafMetadataState> = emptyMap(),
-    val downloadingNames: Set<String> = emptySet(),
-    val progressMap: Map<String, Int> = emptyMap(),
-    /**
-     * The update transfers of this screen, keyed by the installation's directory name. Only the transfer's
-     * own state is here; its progress is shown in the active-downloads section, like the basemap's
-     * (spec `map-updates` — "Updating every listed item is a queue").
-     */
-    val updateTransfers: Map<String, UpdateTransferState> = emptyMap(),
-    /** True while the update queue runs, so its actions are not taken twice. */
-    val isUpdating: Boolean = false,
-    val isLoading: Boolean = false,
-    val error: String? = null
-) {
-
-    /**
-     * The plain-HTTP URL the map manager must mark as unencrypted, or null when there is none (spec
-     * `map-source-selection` — "An unencrypted repository source is marked as such").
-     *
-     * The field's value while it holds one, because that is the URL the user is working with right
-     * now; otherwise the active repository source's, so a source selected earlier is still marked when
-     * the field has been cleared. Derived rather than stored: a stored copy would go stale on the next
-     * keystroke.
-     */
-    val unencryptedUrl: String?
-        get() {
-            val draft = RepositoryUrlPlanner.normaliseBaseUrl(repositoryUrlDraft)
-            val candidate = when {
-                draft.isNotBlank() -> draft
-                activeSource.isRepository -> RepositoryUrlPlanner.normaliseBaseUrl(activeSource.baseUrl)
-                else -> ""
-            }
-            return candidate.takeIf { it.isNotBlank() && RepositoryUrlPlanner.isUnencrypted(it) }
-        }
-}
 
 @HiltViewModel
 class MapManagerViewModel @Inject constructor(
-    private val application: Application,
+    internal val application: Application,
     private val downloadManager: MapDownloadManager,
-    private val storageManager: MapStorageManager,
+    internal val storageManager: MapStorageManager,
     private val defaultProvider: MapProvider,
     private val settingsStorage: SettingsStorage,
-    private val sourceRegistry: MapSourceRegistry,
+    internal val sourceRegistry: MapSourceRegistry,
     private val basemapReloadNotifier: BasemapReloadNotifier,
-    private val basemapRegistrar: BasemapRegistrar,
-    private val basemapManager: BasemapManager,
-    private val mapUpdates: MapUpdates,
-    private val mapDataRegistrar: MapDataRegistrar,
+    internal val basemapRegistrar: BasemapRegistrar,
+    internal val basemapManager: BasemapManager,
+    internal val mapUpdates: MapUpdates,
+    internal val mapDataRegistrar: MapDataRegistrar,
     private val assetCopier: AssetCopier
 ) : ViewModel() {
 
@@ -206,7 +92,7 @@ class MapManagerViewModel @Inject constructor(
      */
     val updates: StateFlow<MapUpdatesState> = mapUpdates.state
 
-    private val _uiState = MutableStateFlow(MapManagerUiState())
+    internal val _uiState = MutableStateFlow(MapManagerUiState())
     val uiState: StateFlow<MapManagerUiState> = _uiState.asStateFlow()
 
     /**
@@ -222,185 +108,22 @@ class MapManagerViewModel @Inject constructor(
     private val cancelledRepositoryDownloads = mutableSetOf<String>()
 
     /** The update transfers of this screen, keyed by the installation's directory name. */
-    private val updateTransfers = mutableMapOf<String, UpdateTransferState>()
+    internal val updateTransfers = mutableMapOf<String, UpdateTransferState>()
 
     /** Updates the user cancelled, by installation directory name; polled by the running transfer. */
-    private val cancelledUpdates = mutableSetOf<String>()
+    internal val cancelledUpdates = mutableSetOf<String>()
 
     /** True while the update queue runs, so the download service is held for the whole queue. */
     @Volatile
-    private var isUpdating = false
+    internal var isUpdating = false
 
     /** Serialises the update queue: one transfer at a time, whichever action asked for it. */
-    private val updateQueueMutex = Mutex()
+    internal val updateQueueMutex = Mutex()
 
     init {
         refreshInstalledMaps()
     }
 
-    /** Run the update check now, whatever the daily throttle says (spec `map-updates` — the manual check). */
-    fun checkForUpdates() {
-        mapUpdates.checkNow()
-    }
-
-    /** Update one installation the section lists. */
-    fun update(item: MapUpdateItem) {
-        enqueueUpdates(listOf(item))
-    }
-
-    /** Update every installation the section lists, one transfer at a time. */
-    fun updateAll() {
-        enqueueUpdates(updates.value.updates)
-    }
-
-    /** Cancel one running update transfer; its partial data is removed by the install path. */
-    fun cancelUpdate(directoryName: String) {
-        cancelledUpdates += directoryName
-    }
-
-    /** Dismiss a failed update's message; the row returns to its update action. */
-    fun dismissUpdateError(directoryName: String) {
-        updateTransfers.remove(directoryName)
-        publishUpdateTransfers()
-    }
-
-    /**
-     * Run [items] as a queue: one transfer at a time, each cancellable on its own, a failure reported for its
-     * own item and never stopping the rest (spec `map-updates` — "Updating every listed item is a queue").
-     *
-     * The queue recomputes the list from the source when it is done: what was just installed is no longer an
-     * update, and the check is what says so.
-     */
-    private fun enqueueUpdates(items: List<MapUpdateItem>) {
-        if (items.isEmpty()) return
-        // A fresh request is the user asking for these updates now, so a cancellation of an earlier attempt
-        // does not apply to it.
-        cancelledUpdates.clear()
-        viewModelScope.launch(ioDispatcher) {
-            updateQueueMutex.withLock {
-                _uiState.update { it.copy(isUpdating = true) }
-                isUpdating = true
-                syncUpdateService()
-                try {
-                    items.forEach { item -> runUpdate(item) }
-                } finally {
-                    isUpdating = false
-                    syncUpdateService()
-                    _uiState.update { it.copy(isUpdating = false) }
-                }
-            }
-            mapUpdates.checkNow()
-        }
-    }
-
-    /** Run one update transfer and record its outcome. */
-    private suspend fun runUpdate(item: MapUpdateItem) {
-        val source = _uiState.value.activeSource
-        if (!source.isRepository) return
-        if (item.directoryName in cancelledUpdates) {
-            // The user cancelled this one while it was still queued: it must not run at all, or a cancel would
-            // be undone by the queue reaching the item it was meant to stop.
-            updateTransfers[item.directoryName] =
-                UpdateTransferState.Failed(application.getString(R.string.update_cancelled))
-            publishUpdateTransfers()
-            return
-        }
-        updateTransfers[item.directoryName] = UpdateTransferState.Transferring(0)
-        publishUpdateTransfers()
-
-        val outcome = when (item.kind) {
-            MapUpdateKind.REGION -> installRegionUpdate(item, source)
-            MapUpdateKind.BASEMAP -> installBasemapUpdate(source)
-        }
-
-        when (outcome) {
-            DownloadOutcome.Completed -> updateTransfers.remove(item.directoryName)
-            else -> updateTransfers[item.directoryName] = UpdateTransferState.Failed(updateFailureText(outcome))
-        }
-        publishUpdateTransfers()
-    }
-
-    /**
-     * Replace an installed regional database with the version the repository publishes, and let the running
-     * client render it.
-     */
-    private suspend fun installRegionUpdate(item: MapUpdateItem, source: MapSource): DownloadOutcome {
-        val idPath = item.idPath ?: return DownloadOutcome.Failed(RepositoryFailure.NoFilesPublished)
-        val outcome = sourceRegistry.databaseInstaller().install(
-            source = source,
-            idPath = idPath,
-            targetDirectory = storageManager.mapsRootDir.resolve(item.directoryName),
-            isCancelled = { item.directoryName in cancelledUpdates },
-            onProgress = { done, total -> publishUpdateProgress(item.directoryName, done, total) }
-        )
-        if (outcome == DownloadOutcome.Completed) {
-            // The installed directory keeps its name and its marker; the client re-opens the set and the
-            // renderers drop what was drawn from the data that is gone.
-            mapDataRegistrar.apply()
-        }
-        return outcome
-    }
-
-    /** Replace the installed basemap with the version the repository's manifest publishes. */
-    private suspend fun installBasemapUpdate(source: MapSource): DownloadOutcome {
-        val basemap = sourceRegistry.repositoryBasemap(source)
-        val version = when (val availability = basemap.availableVersion()) {
-            is RepositoryAvailability.Available -> availability.version
-            RepositoryAvailability.Unavailable, is RepositoryAvailability.Failed ->
-                return DownloadOutcome.Failed(RepositoryFailure.DatabaseNotPublished)
-        }
-        val basemapDirectory = basemapManager.getBasemapDirectory()
-        val outcome = basemap.install(
-            version = version,
-            basemapDirectory = basemapDirectory,
-            isCancelled = { basemapDirectory.fileName.toString() in cancelledUpdates },
-            onProgress = { done, total ->
-                publishUpdateProgress(basemapDirectory.fileName.toString(), done, total)
-            }
-        )
-        if (outcome == DownloadOutcome.Completed) {
-            basemapRegistrar.apply(basemapDirectory.toString())
-        }
-        return outcome
-    }
-
-    /** Publish one transfer's progress: the row's own state, the service notification and the shared state. */
-    private fun publishUpdateProgress(directoryName: String, done: Long, total: Long) {
-        val percent = if (total > 0L) ((done * 100) / total).toInt().coerceIn(0, 99) else 0
-        updateTransfers[directoryName] = UpdateTransferState.Transferring(percent)
-        publishUpdateTransfers()
-        MapDownloadService.update(application, 1)
-    }
-
-    private fun publishUpdateTransfers() {
-        _uiState.update { it.copy(updateTransfers = updateTransfers.toMap()) }
-    }
-
-    /** Hold the download service for the whole queue rather than start and stop it per item. */
-    private fun syncUpdateService() {
-        if (isUpdating) {
-            MapDownloadService.start(application)
-        } else {
-            MapDownloadService.stop(application)
-        }
-    }
-
-    /** The user-actionable text for an update that did not complete. */
-    private fun updateFailureText(outcome: DownloadOutcome): String = when (outcome) {
-        DownloadOutcome.Cancelled -> application.getString(R.string.update_cancelled)
-        is DownloadOutcome.Failed -> when (val failure = outcome.failure) {
-            is RepositoryFailure.VerificationFailed ->
-                application.getString(R.string.map_download_checksum_failed, failure.fileName)
-            RepositoryFailure.DatabaseNotPublished ->
-                application.getString(R.string.map_download_not_published)
-            is RepositoryFailure.HttpStatus ->
-                application.getString(R.string.map_download_http_failed, failure.status)
-            RepositoryFailure.InstallFailed ->
-                application.getString(R.string.update_install_failed)
-            else -> application.getString(R.string.map_download_failed)
-        }
-        DownloadOutcome.Completed -> ""
-    }
 
     fun refreshAvailableMaps() {
         viewModelScope.launch(ioDispatcher) {

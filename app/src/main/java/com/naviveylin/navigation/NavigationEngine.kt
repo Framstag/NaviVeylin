@@ -1,23 +1,17 @@
 package com.naviveylin.navigation
 
 import com.naviveylin.feature.navigation.*
-
 import android.content.Context
 import android.util.Log
-import com.framstag.libosmscout.client.CurrentRoadInfo
-import com.framstag.libosmscout.client.LaneTurn
 import com.framstag.libosmscout.client.NavigationController
-import com.framstag.libosmscout.client.NavigationListener
 import com.framstag.libosmscout.client.NavigationPosition
 import com.framstag.libosmscout.client.OSMScoutClient
-import com.framstag.libosmscout.client.RouteCallback
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.runtime.EngineDispatchers
 import com.naviveylin.core.diagnostics.EngineTimeSource
-import com.naviveylin.core.guidance.guidanceStep
 import com.naviveylin.core.guidance.manoeuvreFromStep
 import com.naviveylin.core.platform.LocationGrant
 import com.naviveylin.core.guidance.ManoeuvreLabels
@@ -27,12 +21,10 @@ import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.follow.SpeedStaleness
 import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.data.SettingsStorage
-import com.naviveylin.data.routingProfileFor
 import com.naviveylin.location.LocationConsumers
 import com.naviveylin.location.LocationLease
 import com.naviveylin.location.LocationService
 import com.naviveylin.location.SpeedSpikeFilter
-import com.naviveylin.core.guidance.navigationFailureOf
 import com.naviveylin.core.guidance.routeLengthMeters
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.Lazy
@@ -52,12 +44,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
+
 
 /**
  * The process-scoped navigation engine: exactly one per app process, owning the
@@ -104,19 +95,19 @@ class NavigationEngine @Inject constructor(
     // warmup resolve it at app start), so the OSMScoutClient is injected lazily and
     // built on first navigation — the engine does no work in init beyond its scope
     // and state (design D6).
-    private val client: Lazy<OSMScoutClient>,
+    internal val client: Lazy<OSMScoutClient>,
     private val locationService: LocationService,
     @param:ApplicationContext private val context: Context,
-    private val timeSource: EngineTimeSource,
-    private val dispatchers: EngineDispatchers,
+    internal val timeSource: EngineTimeSource,
+    internal val dispatchers: EngineDispatchers,
     // Read, not watched: the vehicle's usual maximum speed is resolved per calculation, so a slider
     // change applies to the next one — the acquisition of the next destination and the next reroute —
     // and never restarts a calculation in flight (spec: `routing-max-speed` — A speed change does not
     // restart a calculation).
-    private val settingsStorage: SettingsStorage,
+    internal val settingsStorage: SettingsStorage,
     // Spoken guidance for the native voice sample sequence (spec: `voice-guidance`). The seam is
     // injected so a test records the sentence without starting a platform TTS engine.
-    private val voiceGuidance: VoiceGuidance
+    internal val voiceGuidance: VoiceGuidance
 ) : com.naviveylin.core.port.NavigationViewModel {
 
     /**
@@ -127,7 +118,7 @@ class NavigationEngine @Inject constructor(
      * work instead of reaching the main thread's uncaught-exception handler, which
      * kills the process (and with it a live car session's templates host).
      */
-    private val scope = CoroutineScope(
+    internal val scope = CoroutineScope(
         SupervisorJob() + Dispatchers.Main + engineFaultHandler { message -> publishEngineFault(message) }
     )
 
@@ -166,10 +157,10 @@ class NavigationEngine @Inject constructor(
         }
     }
 
-    private val _state = MutableStateFlow(NavigationState())
+    internal val _state = MutableStateFlow(NavigationState())
     override val state: StateFlow<NavigationState> = _state.asStateFlow()
 
-    private val _positionFlow = MutableStateFlow<NavigationPosition?>(null)
+    internal val _positionFlow = MutableStateFlow<NavigationPosition?>(null)
     override val positionFlow: StateFlow<NavigationPosition?> = _positionFlow.asStateFlow()
 
     /**
@@ -179,7 +170,7 @@ class NavigationEngine @Inject constructor(
      * session's route (spec: `navigation-controller` — Reroute handling, surface
      * route views). Null while no engine-acquired route is active.
      */
-    private val _acquiredRoute = MutableStateFlow<RouteEntry?>(null)
+    internal val _acquiredRoute = MutableStateFlow<RouteEntry?>(null)
     val acquiredRoute: StateFlow<RouteEntry?> = _acquiredRoute.asStateFlow()
 
     private var nativeController: NavigationController? = null
@@ -201,7 +192,7 @@ class NavigationEngine @Inject constructor(
      * not name a surface starts a phone session, which is the behaviour before the switches existed.
      * Reset in [stopNavigation].
      */
-    private var sessionOrigin: SurfaceOrigin = SurfaceOrigin.PHONE
+    internal var sessionOrigin: SurfaceOrigin = SurfaceOrigin.PHONE
 
     /**
      * The GPS sample ordinal currently held, or the last one announced (spec: `voice-guidance` —
@@ -222,18 +213,18 @@ class NavigationEngine @Inject constructor(
      * departure from the planned route is announced once). Re-armed when the vehicle is back on a
      * route and dropped with the session.
      */
-    private val offRouteAnnouncement = OffRouteAnnouncementGate()
+    internal val offRouteAnnouncement = OffRouteAnnouncementGate()
 
     /** Timestamp of the last fix forwarded to the native controller (feed dedupe). */
     private var lastFedFixTime = 0L
 
     // Road info lookup throttle
-    private var lastRoadInfoTime = 0L
-    private var lastRoadInfoLat = Double.NaN
-    private var lastRoadInfoLon = Double.NaN
+    internal var lastRoadInfoTime = 0L
+    internal var lastRoadInfoLat = Double.NaN
+    internal var lastRoadInfoLon = Double.NaN
 
     // Last GPS accuracy from the location feed; extra guard with the tunnel guard
-    private var lastGpsAccuracy: Double = -1.0
+    internal var lastGpsAccuracy: Double = -1.0
 
     // Last fix timestamp seen by the feed (staleness guard for the displayed
     // speed; spec: gps-speed-priority).
@@ -241,14 +232,14 @@ class NavigationEngine @Inject constructor(
 
     // Last plausible speed, spike-filtered with stale-value decay. Shared pure
     // logic — see SpeedSpikeFilter (spec: speed-spike-filtering).
-    private val speedSpikeFilter = SpeedSpikeFilter(maxPlausibleSpeedKmH = MAX_PLAUSIBLE_SPEED_KMH)
+    internal val speedSpikeFilter = SpeedSpikeFilter(maxPlausibleSpeedKmH = MAX_PLAUSIBLE_SPEED_KMH)
 
     // Reroute confirmation gate: fast first trigger + post-reroute cooldown.
     // Native controller fires every ~5s while off-route (RouteStateAgent.cpp:84).
     // Its timing decisions read the injected time source, never the system clock
     // (contract: `EngineTimeSource` — no system clock at a timing decision), so a
     // test moves the floor, the window and the cooldown instead of waiting for them.
-    private val rerouteGate = RerouteConfirmationGate(
+    internal val rerouteGate = RerouteConfirmationGate(
         now = timeSource::nowMillis,
         minConfirmCount = MIN_REROUTE_CONFIRM_COUNT,
         minOffRouteDurationMs = MIN_OFF_ROUTE_DURATION_MS,
@@ -259,8 +250,8 @@ class NavigationEngine @Inject constructor(
 
     // Ignore reroute requests shortly after tunnel/NoGpsSignal to avoid GPS noise
     // false positives.
-    private var lastTunnelOrNoSignalTime = 0L
-    private var lastOnRouteTime = 0L
+    internal var lastTunnelOrNoSignalTime = 0L
+    internal var lastOnRouteTime = 0L
 
     init {
         // Stale-speed ticker (spec: gps-speed-priority — stationary reads zero).
@@ -338,7 +329,7 @@ class NavigationEngine @Inject constructor(
      * `route-calculation-feedback` — A superseded calculation never clears the live calculation's state).
      * The bookkeeping is [RouteCalculationTracker]'s; this holds it and calls it. Main-thread only.
      */
-    private val calculationTracker = RouteCalculationTracker(_state, timeSource)
+    internal val calculationTracker = RouteCalculationTracker(_state, timeSource)
 
     /**
      * Start navigation on a route a surface acquired (phone route panel with its
@@ -366,7 +357,7 @@ class NavigationEngine @Inject constructor(
      * geometry the total is the route's own length, never a second app-side sum of it
      * (spec: `osmscout-jni` — One route length for a calculated route).
      */
-    private fun startInternal(routeEntry: RouteEntry, vehicle: Vehicle, keepRerouteCooldown: Boolean) {
+    internal fun startInternal(routeEntry: RouteEntry, vehicle: Vehicle, keepRerouteCooldown: Boolean) {
         val handle = routeEntry.routeHandle
         if (handle == 0L) {
             Log.e(TAG, "start: routeHandle is 0, cannot start")
@@ -515,128 +506,6 @@ class NavigationEngine @Inject constructor(
     }
 
     /** Calculate a route with [vehicle] and start navigation on it. */
-    private fun calculateAndStart(
-        startLat: Double,
-        startLon: Double,
-        destLat: Double,
-        destLon: Double,
-        vehicle: Vehicle,
-        fromReroute: Boolean
-    ) {
-        // Lease ownership belongs to the attempt that took it: a surface-less acquisition
-        // leases GPS for its start position (`navigateTo`), while a reroute reuses the lease
-        // the running navigation holds (`startInternal`) — releasing the latter would starve
-        // live guidance (spec: `navigation-engine` — A failed route attempt releases only the
-        // lease it took). Read here, on the thread every entry point runs on, so the decision
-        // is taken before either failure handler can observe a changed navigation state.
-        val ownsLease = !_state.value.isNavigating
-        val token = calculationTracker.beginCalculation(
-            destLat, destLon, if (fromReroute) "reroute" else "acquisition"
-        )
-        scope.launch(dispatchers.compute) {
-            try {
-                // The profile every calculation uses: the calculation vehicle's own stored maximum speed
-                // and the stored avoidance choices, read here so the reroute of a running session and a
-                // fresh acquisition both use them (spec: `routing-max-speed`; spec: `routing-avoidance` —
-                // One builder produces the profile every calculation uses), and so a slider change cannot
-                // alter a route already calculated.
-                val profile = settingsStorage.loadOnCallerDispatcher().routingProfileFor(vehicle)
-                client.get().calculateRouteWithProfile(
-                    startLat, startLon, destLat, destLon, profile,
-                    object : RouteCallback {
-                        override fun onProgress(percent: Int) {
-                            // Called from the routing thread (rate-limited in native,
-                            // see JavaRoutingProgress): the state write is marshalled to
-                            // the dispatcher that owns navigation-state publication
-                            // (guidelines/Design.md §4).
-                            scope.launch(Dispatchers.Main) {
-                                calculationTracker.publishCalculationProgress(token, percent)
-                            }
-                        }
-
-                        override fun onSuccess(route: RouteEntry) {
-                            scope.launch(Dispatchers.Main) {
-                                // A superseded calculation must not start navigation: its
-                                // route handle is already invalid (native: a handle is valid
-                                // only until the next calculation) and the driver asked for
-                                // the newer destination last (spec: `route-calculation-feedback`
-                                // — A superseded calculation never clears the live
-                                // calculation's state).
-                                if (!calculationTracker.endCalculation(token, CalculationOutcome.OK)) {
-                                    Log.d(TAG, "acquire: superseded route result ignored")
-                                    return@launch
-                                }
-                                Log.d(TAG, "acquire: route calculated, starting navigation")
-                                _state.update { it.withFailure(null) }
-                                _acquiredRoute.value = route
-                                startInternal(route, vehicle, keepRerouteCooldown = fromReroute)
-                            }
-                        }
-
-                        /**
-                         * The routing layer named the cause (spec: `routing-failure-reporting` — A
-                         * failed route calculation reports a reason): the kind, the failing end and the
-                         * distance to the nearest road the router could use reach the surfaces as one
-                         * typed failure.
-                         */
-                        override fun onErrorDetail(
-                            kind: Int,
-                            detail: String,
-                            nearestRoadDistanceMeters: Double
-                        ) {
-                            scope.launch(Dispatchers.Main) {
-                                val failure = navigationFailureOf(
-                                    kind = kind,
-                                    detail = detail,
-                                    nearestRoadDistanceMeters = nearestRoadDistanceMeters
-                                )
-                                Log.e(TAG, "acquire: route calculation failed: reason=${failure.reason} detail=$detail")
-                                if (!calculationTracker.endCalculation(token, CalculationOutcome.ERROR, failure)) {
-                                    return@launch
-                                }
-                                if (ownsLease) releaseNavLease()
-                                _state.update { it.withoutRerouteAttemptFlag().withFailure(failure) }
-                            }
-                        }
-
-                        /**
-                         * The callback interface's fallback: reached only by a native library that calls
-                         * the plain failure callback, so the cause is unknown.
-                         */
-                        override fun onError(message: String) {
-                            onErrorDetail(RouteCallback.KIND_UNKNOWN, message, Double.NaN)
-                        }
-
-                        override fun onCancel() {
-                            scope.launch(Dispatchers.Main) {
-                                // A cancel this engine asked for has already cleared the
-                                // state; this path covers a cancellation by a newer native
-                                // request. Either way only the live token clears state.
-                                calculationTracker.endCalculation(token, CalculationOutcome.CANCELLED)
-                            }
-                        }
-                    }
-                )
-            } catch (e: Throwable) {
-                // Confines a native throwable that is not an Exception as well (spec:
-                // `navigation-engine` — Native failure is confined, not fatal).
-                withContext(Dispatchers.Main) {
-                    Log.e(TAG, "acquire failed", e)
-                    val failure = NavigationFailure(
-                        reason = FailureReason.ENGINE_FAILURE,
-                        detail = e.message
-                    )
-                    if (!calculationTracker.endCalculation(token, CalculationOutcome.ERROR, failure)) {
-                        return@withContext
-                    }
-                    if (ownsLease) releaseNavLease()
-                    _state.update {
-                        it.withoutRerouteAttemptFlag().withFailure(failure)
-                    }
-                }
-            }
-        }
-    }
 
     /**
      * Navigate to a destination from the current GPS position (car deep link,
@@ -700,21 +569,9 @@ class NavigationEngine @Inject constructor(
         }
     }
 
-    /**
-     * One coordinate-free line per roundabout manoeuvre, not one per position update: the engine is
-     * fed on every fix, and the fields only change when the manoeuvre does (task 7.2). Main-thread only,
-     * like the state it reads. The line's shape is asserted in `RoundaboutInstructionDiagnosticsTest`.
-     */
-    private fun logRoundaboutStep(step: RouteStep) {
-        if (!logsRoundabout(step)) return
-        val line = roundaboutStepLine(step)
-        if (line == lastRoundaboutLine) return
-        lastRoundaboutLine = line
-        DiagnosticsLog.log(ROUNDABOUT_TAG, line)
-    }
 
     /** Last roundabout line logged, so an unchanged manoeuvre is not logged again per fix. */
-    private var lastRoundaboutLine: String? = null
+    internal var lastRoundaboutLine: String? = null
 
     /**
      * The reroute flag belongs to the attempt that set it, so every terminal outcome ends the
@@ -729,7 +586,7 @@ class NavigationEngine @Inject constructor(
      * at the site that publishes the outcome, so a failure reaches the surfaces as one update
      * carrying both the error and the cleared flag. Main-thread only.
      */
-    private fun NavigationState.withoutRerouteAttemptFlag(): NavigationState =
+    internal fun NavigationState.withoutRerouteAttemptFlag(): NavigationState =
         if (isRerouting) copy(isRerouting = false) else this
 
     // ---------------------------------------------------------------------
@@ -786,7 +643,7 @@ class NavigationEngine @Inject constructor(
      * disagree with it, and a surface words it from the shared resource for the reason it names (design
      * D4). Main-thread only, like every state write.
      */
-    private fun NavigationState.withFailure(failure: NavigationFailure?): NavigationState =
+    internal fun NavigationState.withFailure(failure: NavigationFailure?): NavigationState =
         copy(failure = failure)
 
     /** Acquire the navigation-scoped location lease (idempotent). */
@@ -798,7 +655,7 @@ class NavigationEngine @Inject constructor(
      * Silent outside a session and with the switch off; a suppressed departure is not replayed when
      * the switch is turned on while the vehicle stays off route.
      */
-    private fun announceOffRouteDeparture() {
+    internal fun announceOffRouteDeparture() {
         scope.launch(Dispatchers.Main) {
             val settings = settingsStorage.load()
             val voiceEnabled = when (sessionOrigin) {
@@ -835,7 +692,7 @@ class NavigationEngine @Inject constructor(
      * announcement is spoken only after the state held). The opposite state replaces the hold, so a
      * flap speaks only the state that survived; a repeat of the same state changes nothing.
      */
-    private fun holdGpsState(state: Int, samples: IntArray) {
+    internal fun holdGpsState(state: Int, samples: IntArray) {
         if (gpsStateInFlight == state) return
         if (gpsStateInFlight != null) {
             // The state it replaces never survived the window (spec: `voice-guidance` — A GPS
@@ -903,7 +760,7 @@ class NavigationEngine @Inject constructor(
      * The motorway manoeuvre names its signposted destination). The gate is `:core`'s, so `:app`
      * asks the same predicate the screens ask instead of deriving a second copy.
      */
-    private fun spokenDestination(): String? {
+    internal fun spokenDestination(): String? {
         val step = _state.value.nextStep ?: return null
         val manoeuvre = manoeuvreFromStep(step)
         return manoeuvre.destination.takeIf { ManoeuvreLabels.carriesDestination(manoeuvre) }
@@ -916,7 +773,7 @@ class NavigationEngine @Inject constructor(
     }
 
     /** Release the navigation-scoped location lease (idempotent). */
-    private fun releaseNavLease() {
+    internal fun releaseNavLease() {
         navLease?.release()
         navLease = null
     }
@@ -986,340 +843,11 @@ class NavigationEngine @Inject constructor(
     // Native listener
     // ---------------------------------------------------------------------
 
-    internal fun createListener(): NavigationListener {
-        return object : NavigationListener {
-            override fun onPositionEstimate(position: NavigationPosition) {
-                scope.launch(Dispatchers.Main) {
-                    val now = timeSource.nowMillis()
-                    when (position.state) {
-                        com.framstag.libosmscout.client.NavigationState.EstimateInTunnel,
-                        com.framstag.libosmscout.client.NavigationState.NoGpsSignal ->
-                            lastTunnelOrNoSignalTime = now
-                        com.framstag.libosmscout.client.NavigationState.OnRoute -> lastOnRouteTime = now
-                        else -> {}
-                    }
-                    _state.update { it.copy(position = position) }
-                    _positionFlow.value = position
-                    updateRoadInfoFromPosition(position)
-                }
-            }
 
-            override fun onLaneUpdate(
-                oneway: Boolean, count: Int, suggested: Boolean,
-                suggestedFrom: Int, suggestedTo: Int, turn: String,
-                turns: Array<LaneTurn>
-            ) {
-                scope.launch(Dispatchers.Main) {
-                    _state.update { it.copy(
-                        laneOneway = oneway,
-                        laneCount = count,
-                        laneSuggested = suggested,
-                        laneSuggestedFrom = suggestedFrom,
-                        laneSuggestedTo = suggestedTo,
-                        laneTurns = turns.toList()
-                    ) }
-                }
-            }
 
-            override fun onNextRouteStep(step: RouteStep) {
-                scope.launch(Dispatchers.Main) {
-                    val announced = guidanceStep(step)
-                    val idx = nextStepIndex(
-                        _state.value.steps,
-                        _state.value.currentStepIndex,
-                        announced
-                    )
-                    logRoundaboutStep(announced)
-                    _state.update { it.copy(
-                        nextStep = announced,
-                        currentStepIndex = idx
-                    ) }
-                }
-            }
-
-            override fun onRouteSteps(steps: Array<RouteStep>) {
-                scope.launch(Dispatchers.Main) {
-                    _state.update { it.copy(
-                        steps = steps.toList(),
-                        currentStepIndex = 0,
-                        isRerouting = false,
-                        isOffRoute = false
-                    ) }
-                    // Back on a route: the next departure is announced again (spec: `voice-guidance`
-                    // — A departure from the planned route is announced once).
-                    offRouteAnnouncement.rearm()
-                    if (steps.isNotEmpty()) {
-                        val list = steps.toList()
-                        _state.update { it.copy(nextStep = guidanceStep(list[0])) }
-                    }
-                }
-            }
-
-            override fun onArrivalEstimate(arrivalEstimate: Long, remainingDistance: Double) {
-                scope.launch(Dispatchers.Main) {
-                    _state.update { it.copy(
-                        etaMillis = arrivalEstimate,
-                        remainingDistance = remainingDistance
-                    ) }
-                }
-            }
-
-            override fun onCurrentSpeed(speedKmH: Double) {
-                scope.launch(Dispatchers.Main) {
-                    // Spike-filtered; native sends negative when unknown — normalize to NaN.
-                    val filtered = speedSpikeFilter.filter(speedKmH)
-                    _state.update { it.copy(
-                        currentSpeedKmH = filtered.takeIf { it >= 0.0 } ?: Double.NaN
-                    ) }
-                }
-            }
-
-            override fun onMaxAllowedSpeed(maxSpeedKmH: Double) {
-                scope.launch(Dispatchers.Main) {
-                    // Native engine sends negative when unknown — normalize to NaN.
-                    _state.update { it.copy(
-                        maxSpeedKmH = maxSpeedKmH.takeIf { it > 0.0 } ?: Double.NaN
-                    ) }
-                }
-            }
-
-            override fun onVoiceInstruction(samples: IntArray) {
-                scope.launch(Dispatchers.Main) {
-                    // A sample that races the end of a session must not speak after the stop hook
-                    // (spec: `voice-guidance` — A voice instruction after navigation stops is silent).
-                    if (!_state.value.isNavigating) return@launch
-                    val settings = settingsStorage.load()
-                    val gpsState = voiceGuidance.gpsStateOf(samples)
-                    if (gpsState != null) {
-                        // GPS announcements are one shared switch, off by default, independent of the
-                        // surface's voice switch (spec: `voice-guidance` — GPS announcements are one
-                        // shared switch; The spoken GPS wording follows the same rule on both surfaces).
-                        if (!settings.announceGpsState) {
-                            DiagnosticsLog.log(
-                                VOICE_TAG,
-                                voiceAnnouncementLine(
-                                    VoiceAnnouncementKind.GPS,
-                                    sessionOrigin,
-                                    VoiceAnnouncementOutcome.SUPPRESSED,
-                                    VoiceAnnouncementReason.GPS_SWITCH_OFF
-                                )
-                            )
-                            return@launch
-                        }
-                        holdGpsState(gpsState, samples)
-                    } else {
-                        // Turns follow the switch of the surface that started this session
-                        // (spec: `voice-guidance` — The voice switch is per surface).
-                        val enabled = when (sessionOrigin) {
-                            SurfaceOrigin.CAR -> settings.autoVoiceGuidanceEnabled
-                            else -> settings.voiceGuidanceEnabled
-                        }
-                        if (!enabled) {
-                            DiagnosticsLog.log(
-                                VOICE_TAG,
-                                voiceAnnouncementLine(
-                                    VoiceAnnouncementKind.TURN,
-                                    sessionOrigin,
-                                    VoiceAnnouncementOutcome.SUPPRESSED,
-                                    VoiceAnnouncementReason.VOICE_SWITCH_OFF
-                                )
-                            )
-                            return@launch
-                        }
-                        voiceGuidance.announce(samples, spokenDestination())
-                        DiagnosticsLog.log(
-                            VOICE_TAG,
-                            voiceAnnouncementLine(
-                                VoiceAnnouncementKind.TURN,
-                                sessionOrigin,
-                                VoiceAnnouncementOutcome.SPOKEN
-                            )
-                        )
-                    }
-                }
-            }
-
-            override fun onTargetReached(bearing: Double, distance: Double) {
-                // The arrival of the destination (spec: `navigation-engine` — Arrival is part
-                // of the shared navigation state). The native engine reports it on every fix
-                // inside its approach radius, so the write is guarded against the two cases
-                // where it would be wrong or wasteful: a report that arrives after the session
-                // was already stopped, and a repeat of a fact the state already carries.
-                scope.launch(Dispatchers.Main) {
-                    if (!_state.value.isNavigating || _state.value.hasReachedDestination) return@launch
-                    _state.update { it.copy(hasReachedDestination = true) }
-                    Log.d(TAG, "onTargetReached: destination reached")
-                }
-            }
-
-            override fun onRerouteRequest(
-                lat: Double, lon: Double, bearing: Double, destLat: Double, destLon: Double
-            ) {
-                scope.launch(Dispatchers.Main) {
-                    val now = timeSource.nowMillis()
-
-                    // Ignore reroute requests shortly after tunnel / no-GPS state or
-                    // with poor GPS accuracy. Native PositionAgent estimates in
-                    // tunnel; when GPS returns it may briefly report OffRoute due to
-                    // a noisy fix. Don't treat that as a real deviation
-                    // (spec: reroute-trigger — Noise guards preserved).
-                    val recentTunnelOrNoSignal = now - lastTunnelOrNoSignalTime < TUNNEL_REROUTE_GUARD_MS
-                    val poorAccuracy = lastGpsAccuracy < 0 || lastGpsAccuracy > MAX_REROUTE_ACCURACY
-                    if (recentTunnelOrNoSignal || poorAccuracy) {
-                        Log.d(
-                            TAG,
-                            "onRerouteRequest: ignored, tunnel/no-signal=$recentTunnelOrNoSignal " +
-                                    "poorAccuracy=$poorAccuracy"
-                        )
-                        rerouteGate.reset()
-                        return@launch
-                    }
-
-                    // A reached destination is not re-acquired (spec: `reroute-trigger` — A reached
-                    // destination is not re-acquired). The fact belongs to the session's destination and
-                    // `confirmReroute` keeps that one over the request's, so an accepted report here only
-                    // re-acquires the destination the driver already reached — the "turn around" of a driver
-                    // looking for a parking spot. A new navigation clears the fact and restores this path.
-                    if (_state.value.hasReachedDestination) {
-                        Log.d(TAG, "onRerouteRequest: ignored, destination already reached")
-                        rerouteGate.reset()
-                        return@launch
-                    }
-
-                    if (rerouteGate.needsDeviation()) {
-                        // First report of an episode: compute the deviation for the
-                        // fast path. Pure math on Dispatchers.Default; the decision
-                        // resumes on Main.
-                        val lats = _state.value.routeLats
-                        val lons = _state.value.routeLons
-                        scope.launch(dispatchers.compute) {
-                            val deviation = if (lats != null && lons != null) {
-                                distanceToPolyline(lat, lon, lats, lons)
-                            } else {
-                                Double.NaN
-                            }
-                            withContext(Dispatchers.Main) {
-                                if (rerouteGate.onRequest(deviation)) {
-                                    confirmReroute(
-                                        lat, lon, destLat, destLon,
-                                        deviationMeters = deviation,
-                                        confirmElapsedMs = rerouteGate.lastConfirmElapsedMs
-                                    )
-                                }
-                            }
-                        }
-                    } else {
-                        if (rerouteGate.onRequest(null)) {
-                            confirmReroute(
-                                lat, lon, destLat, destLon,
-                                deviationMeters = null,
-                                confirmElapsedMs = rerouteGate.lastConfirmElapsedMs
-                            )
-                        }
-                    }
-                }
-            }
-
-            override fun onError(message: String) {
-                scope.launch(Dispatchers.Main) {
-                    Log.e(TAG, "Navigation error: $message")
-                }
-            }
-        }
-    }
-
-    /**
-     * Start a reroute calculation once the confirmation gate accepts an off-route
-     * report. Self-sufficient: the retained destination and the vehicle profile of
-     * the running session are used, so no surface participates
-     * (spec: `navigation-engine` — Reroute without a surface UI).
-     */
-    private fun confirmReroute(
-        lat: Double,
-        lon: Double,
-        destLat: Double,
-        destLon: Double,
-        deviationMeters: Double?,
-        confirmElapsedMs: Long
-    ) {
-        _state.update { it.copy(isRerouting = true, isOffRoute = true) }
-        announceOffRouteDeparture()
-        val vehicle = _state.value.vehicle ?: Vehicle.CAR
-        val retainedDestLat = _state.value.destLat.takeIf { !it.isNaN() } ?: destLat
-        val retainedDestLon = _state.value.destLon.takeIf { !it.isNaN() } ?: destLon
-        // Coordinate-free latency measurement (spec: `reroute-trigger` — End-to-end latency
-        // bound on either surface): the off-route age at confirmation, the confirmation floor
-        // that was actually elapsed, and the deviation the fast path saw. `lastOnRouteTime` is
-        // 0 for a session that never reported `OnRoute`, so no off-route age is known then.
-        DiagnosticsLog.log(
-            REROUTE_TAG,
-            rerouteDiagnosticLine(
-                offrouteMs = (timeSource.nowMillis() - lastOnRouteTime).takeIf { lastOnRouteTime > 0L },
-                confirmMs = confirmElapsedMs,
-                deviationM = deviationMeters
-            )
-        )
-        Log.d(TAG, "onRerouteRequest: rerouting vehicle=$vehicle")
-        calculateAndStart(lat, lon, retainedDestLat, retainedDestLon, vehicle, fromReroute = true)
-    }
-
-    /**
-     * Look up road info for the given position estimate.
-     *
-     * On route with a resolved way, the engine's way IS the route's street — its
-     * name/ref/type are used directly, no area search and no throttle (a free state
-     * copy per estimate; spec: current-road-info). Off route or without way info, a
-     * throttled bearing-aware lookup (`getRoadAt`) runs off the main thread
-     * (spec: current-road-info off-route scenario).
-     */
-    internal fun updateRoadInfoFromPosition(position: NavigationPosition) {
-        val onRoute = position.state == com.framstag.libosmscout.client.NavigationState.OnRoute
-        if (onRoute && (position.wayName.isNotEmpty() || position.wayRef.isNotEmpty())) {
-            _state.update { it.copy(
-                currentRoadInfo = CurrentRoadInfo(position.wayRef, position.wayType, position.wayName)
-            ) }
-            return
-        }
-
-        val now = timeSource.nowMillis()
-        if (now - lastRoadInfoTime < ROAD_INFO_THROTTLE_MS) return
-
-        // Skip if position hasn't moved significantly (~50m at mid-latitudes)
-        if (!lastRoadInfoLat.isNaN() && !lastRoadInfoLon.isNaN()) {
-            val dx = position.lat - lastRoadInfoLat
-            val dy = position.lon - lastRoadInfoLon
-            if (dx * dx + dy * dy < 0.0005 * 0.0005) return
-        }
-
-        lastRoadInfoTime = now
-        lastRoadInfoLat = position.lat
-        lastRoadInfoLon = position.lon
-
-        scope.launch(dispatchers.io) {
-            try {
-                val road = client.get().getRoadAt(position.lat, position.lon, position.bearing)
-                // The lookup stays off the main thread; its result is published through the
-                // main dispatcher that owns navigation-state publication, so this background
-                // worker cannot publish a snapshot of its own (spec: `navigation-engine` —
-                // Engine lifecycle and threading).
-                withContext(Dispatchers.Main) {
-                    _state.update { it.copy(
-                        currentRoadInfo = road?.let { info ->
-                            CurrentRoadInfo(info.ref, info.typeName, info.name)
-                        } ?: null
-                    ) }
-                }
-            } catch (e: Throwable) {
-                // A road-name lookup is cosmetic: confine it (including a native
-                // Error) and keep navigating (spec: `navigation-engine` — Native
-                // failure is confined, not fatal).
-                Log.e(TAG, "Road info lookup failed", e)
-            }
-        }
-    }
 
     companion object {
-        private const val TAG = "NavigationEngine"
+        internal const val TAG = "NavigationEngine"
 
         /**
          * How long a GPS state must hold before it is announced (spec: `voice-guidance` — A GPS

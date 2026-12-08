@@ -3,13 +3,8 @@ package com.naviveylin.platform.mapmanager
 import com.naviveylin.feature.mapmanager.DownloadState
 import com.naviveylin.feature.mapmanager.MapEntryState
 import com.naviveylin.feature.mapmanager.TreeItemData
-import com.naviveylin.feature.mapmanager.UpdateTransferState
 import com.naviveylin.feature.mapmanager.buildTreeItems
 import com.naviveylin.feature.mapmanager.toggleExpandedDirs
-
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,7 +36,6 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -61,7 +55,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -73,6 +66,7 @@ import com.framstag.libosmscout.client.AvailableMapEntry
 import com.naviveylin.core.mapsource.MapSource
 import com.naviveylin.data.MapSourceSwitchPlan
 import com.naviveylin.R
+
 
 /**
  * Unified map management screen combining available maps browsing,
@@ -597,240 +591,13 @@ internal fun SourceSwitchConfirmationDialog(
 
 // ── Active Downloads Section ───────────────────────────────────
 
-@Composable
-private fun ActiveDownloadsSection(
-    downloads: List<MapEntryState>,
-    progressMap: Map<String, Int>,
-    onCancel: (MapEntryState) -> Unit,
-    onDismissError: (MapEntryState) -> Unit,
-    basemapDownloading: Boolean = false,
-    basemapProgress: Int = 0,
-    onCancelBasemap: () -> Unit = {},
-    updateTransfers: Map<String, UpdateTransferState> = emptyMap(),
-    onCancelUpdate: (String) -> Unit = {}
-) {
-    var expanded by remember { mutableStateOf(true) }
-    // One transfer is presented once: an update's progress belongs here, its state and actions in the
-    // updates section (spec `map-updates` — "The queue is visible as a download").
-    val running = updateTransfers.filterValues { it is UpdateTransferState.Transferring }
 
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { expanded = !expanded }
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = pluralStringResource(
-                    R.plurals.active_downloads,
-                    downloads.size + (if (basemapDownloading) 1 else 0) + running.size,
-                    downloads.size + (if (basemapDownloading) 1 else 0) + running.size
-                ),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold
-            )
-            Spacer(modifier = Modifier.weight(1f))
-            Icon(
-                imageVector = if (expanded) Icons.Default.KeyboardArrowDown else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = if (expanded) stringResource(R.string.collapse) else stringResource(R.string.expand)
-            )
-        }
 
-        AnimatedVisibility(
-            visible = expanded,
-            enter = expandVertically(),
-            exit = shrinkVertically()
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (dl in downloads) {
-                    key(dl.entry.name) {
-                        ActiveDownloadRow(
-                            dl = dl,
-                            progress = progressMap[dl.entry.name] ?: dl.progress,
-                            onCancel = { onCancel(dl) },
-                            onDismissError = { onDismissError(dl) }
-                        )
-                    }
-                }
-                if (basemapDownloading) {
-                    key("basemap-download") {
-                        BasemapDownloadRow(
-                            progress = basemapProgress,
-                            onCancel = onCancelBasemap
-                        )
-                    }
-                }
-                for ((directoryName, transfer) in running) {
-                    key("update-$directoryName") {
-                        UpdateDownloadRow(
-                            directoryName = directoryName,
-                            progress = (transfer as UpdateTransferState.Transferring).progress,
-                            onCancel = { onCancelUpdate(directoryName) }
-                        )
-                    }
-                }
-            }
-        }
 
-        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-    }
-}
 
-@Composable
-private fun BasemapDownloadRow(
-    progress: Int,
-    onCancel: () -> Unit
-) {
-    DownloadProgressRow(
-        label = stringResource(R.string.world_basemap),
-        progress = progress,
-        onCancel = onCancel
-    )
-}
-
-/**
- * One running update transfer, shown where the other downloads are.
- *
- * Named after the installation's directory, which is what an update replaces and what its staged transfer
- * belongs to (spec `map-updates` — "The queue is visible as a download").
- */
-@Composable
-private fun UpdateDownloadRow(
-    directoryName: String,
-    progress: Int,
-    onCancel: () -> Unit
-) {
-    DownloadProgressRow(
-        label = directoryName,
-        progress = progress,
-        onCancel = onCancel
-    )
-}
-
-@Composable
-private fun DownloadProgressRow(
-    label: String,
-    progress: Int,
-    onCancel: () -> Unit
-) {
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = "$progress%",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            LinearProgressIndicator(
-                progress = { progress / 100f },
-                modifier = Modifier.weight(1f).height(6.dp)
-            )
-            TextButton(onClick = onCancel) {
-                Text(stringResource(R.string.cancel), style = MaterialTheme.typography.labelSmall)
-            }
-        }
-    }
-}
-
-@Composable
-private fun ActiveDownloadRow(
-    dl: MapEntryState,
-    progress: Int,
-    onCancel: () -> Unit,
-    onDismissError: () -> Unit
-) {
-    val isError = dl.downloadState == DownloadState.Error
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = dl.entry.name,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            if (!isError) {
-                Text(
-                    text = dl.statusText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        if (isError) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = dl.statusText,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.weight(1f)
-                )
-                TextButton(onClick = onDismissError) {
-                    Text(stringResource(R.string.ok), style = MaterialTheme.typography.labelSmall)
-                }
-            }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                LinearProgressIndicator(
-                    progress = { progress / 100f },
-                    modifier = Modifier.weight(1f).height(6.dp)
-                )
-                TextButton(onClick = onCancel) {
-                    Text(stringResource(R.string.cancel), style = MaterialTheme.typography.labelSmall)
-                }
-            }
-        }
-    }
-}
 
 // ── Tree Item Row ──────────────────────────────────────────────
 
-/**
- * The status line of an available row that is not installed: for a repository leaf, what the probe of
- * its own version slot found (spec `map-repository-source` — "Leaf published for another database
- * version").
- */
-@Composable
-private fun leafStatusText(entry: AvailableMapEntry, state: LeafMetadataState?): String? = when (state) {
-    null -> null
-    LeafMetadataState.Probing -> stringResource(R.string.leaf_metadata_probing)
-    is LeafMetadataState.Loaded ->
-        // The size is the entry's own (shown above this line); the version is what the metadata adds.
-        stringResource(R.string.leaf_map_version, state.metadata.typeConfigVersion)
-    is LeafMetadataState.NotPublished ->
-        stringResource(R.string.leaf_not_published, state.databaseFormatVersion)
-    is LeafMetadataState.Failed -> stringResource(R.string.leaf_metadata_failed)
-}
 
 @Composable
 private fun TreeItemRow(

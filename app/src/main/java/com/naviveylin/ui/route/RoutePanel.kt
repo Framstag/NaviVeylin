@@ -1,8 +1,6 @@
 package com.naviveylin.ui.route
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,33 +16,23 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -53,54 +41,25 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.framstag.libosmscout.client.LocationEntry
-import com.framstag.libosmscout.client.OSMScoutClient
 import com.framstag.libosmscout.client.Vehicle
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.launch
 import com.naviveylin.core.guidance.routeLengthMeters
 import com.naviveylin.R
-import com.naviveylin.core.platform.ResultMarkings
-import com.naviveylin.core.search.needsResolvedAddress
-import com.naviveylin.core.search.rowDetail
-import com.naviveylin.core.search.rowTitle
-import com.naviveylin.platform.map.RowAddressCache
-import com.naviveylin.platform.map.rememberRowTypeIcon
-import com.naviveylin.platform.map.resolveRowAddress
 import com.naviveylin.core.guidance.distanceUsesKilometers
 import com.naviveylin.core.guidance.hasMapManagerAction
 import com.naviveylin.core.platform.navigationFailureText
 import com.naviveylin.core.guidance.formatDistanceNumber
-import com.naviveylin.core.guidance.formatStepDurationText
-import com.naviveylin.core.search.ResultMarking
-import com.naviveylin.core.search.SearchQueryParser
-import com.naviveylin.core.search.SearchReference
-import com.naviveylin.core.search.SearchResultRanker
-import com.naviveylin.util.formatDistanceKm
-import kotlin.math.roundToInt
 
 /**
  * Whether the session's overlay docks to the side instead of using the phone card
@@ -870,444 +829,5 @@ fun RoutePanel(
                 }
             }
         }
-    }
-}
-
-/**
- * The phone's step selector (spec: `route-analysis` — Step navigator; design D10): the
- * analysed step's instruction, distance and duration, where it sits in the route, and the
- * two controls that move the selection. Pinned to the card's bottom edge, so the map above
- * keeps showing the route while the selection moves the camera (never a full-height list).
- */
-@Composable
-private fun StepNavigator(
-    steps: List<RouteStepDisplay>,
-    analysedIndex: Int?,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    onStepNameClick: () -> Unit,
-    onEndSession: () -> Unit
-) {
-    val count = steps.size
-    if (count == 0) return
-    // The route always has a current step (the first one after a calculation), so the
-    // indicator always names one (owner finding, 2026-10-03: "– / n" before the first paging
-    // was wrong).
-    val index = (analysedIndex ?: 0).coerceIn(0, count - 1)
-    val step = steps.getOrNull(index)
-    Column(modifier = Modifier.fillMaxWidth()) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(
-                onClick = onPrevious,
-                enabled = index > 0,
-                modifier = Modifier.testTag("routeStepPrevious")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = stringResource(R.string.route_step_previous)
-                )
-            }
-            // The step name is the way back to the list (owner directive: in MIN a tap on the
-            // step name shows the list again).
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .clickable { onStepNameClick() }
-                    .testTag("analysedStepName")
-            ) {
-                Text(
-                    text = step?.instruction ?: stringResource(R.string.route_step_none),
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.testTag("analysedStepText")
-                )
-                val detail = listOfNotNull(
-                    step?.takeIf { it.distanceMeters > 0.0 }?.let { stepWithValues ->
-                        stringResource(
-                            if (distanceUsesKilometers(stepWithValues.distanceMeters))
-                                R.string.distance_unit_km
-                            else R.string.distance_unit_m,
-                            formatDistanceNumber(stepWithValues.distanceMeters)
-                        )
-                    },
-                    step?.let { formatStepDurationText(it.durationSeconds) }?.takeIf { it.isNotEmpty() }
-                ).joinToString(" · ")
-                if (detail.isNotEmpty()) {
-                    Text(
-                        text = detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-                Text(
-                    // The indicator agrees with the current step, which always exists.
-                    text = stringResource(R.string.route_step_progress, index + 1, count),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.testTag("analysedStepProgress")
-                )
-            }
-            IconButton(
-                onClick = onNext,
-                enabled = index < count - 1,
-                modifier = Modifier.testTag("routeStepNext")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = stringResource(R.string.route_step_next)
-                )
-            }
-            // MIN is the analysis view and carries no header, so its exit lives here: the
-            // explicit End action the session owes the user (spec: route-planning-session —
-            // "the user starts navigation or ends the session", and the exits are Cancel, the
-            // system back gesture or an explicit End action). Without it the only way out of a
-            // minimised analysis was to open the list again (owner finding, 2026-10-03).
-            IconButton(
-                onClick = onEndSession,
-                modifier = Modifier.testTag("routeEndSessionCompact")
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Close,
-                    contentDescription = stringResource(R.string.route_end_session)
-                )
-            }
-        }
-    }
-}
-
-/**
- * The stopped state's actions (spec: `route-planning-session` — Grace period after navigation is
- * stopped): Restart resumes navigation on the route the session still holds, End ends the session
- * immediately and clears the route. They stand in for the planning actions for as long as the
- * grace runs, in both phone anchors and in the docked panel.
- */
-/**
- * The read-only review's Stop action — the session's way out of the navigation it reviews
- * (spec: `route-planning-session` — Reviewing a route during navigation is read-only: Stop
- * Navigation SHALL be offered). One composable for both phone frames (the MAX action band and the
- * compact strip), so the two anchors cannot drift apart.
- */
-@Composable
-private fun ReviewStopAction(
-    onStopNavigation: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Button(
-        onClick = onStopNavigation,
-        modifier = modifier
-            .fillMaxWidth()
-            .testTag("stopNavigationReview")
-    ) {
-        Text(stringResource(R.string.stop_navigation))
-    }
-}
-
-@Composable
-private fun StoppedActions(
-    onRestartNavigation: () -> Unit,
-    onEndSession: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Button(
-            onClick = onRestartNavigation,
-            modifier = Modifier
-                .weight(1f)
-                .testTag("restartNavigation")
-        ) {
-            Text(stringResource(R.string.restart_navigation))
-        }
-        OutlinedButton(
-            onClick = onEndSession,
-            modifier = Modifier
-                .weight(1f)
-                .testTag("routeEndSessionStopped")
-        ) {
-            Text(stringResource(R.string.route_end_session))
-        }
-    }
-}
-
-@Composable
-private fun RouteSearchField(
-    value: String,
-    placeholder: String,
-    isActive: Boolean,
-    onFocus: () -> Unit,
-    onBlur: () -> Unit = {},
-    onQueryChanged: (String) -> Unit,
-    onClear: () -> Unit,
-    enabled: Boolean = true,
-    requestFocus: Boolean = false
-) {
-    val isReadOnly = value.isNotEmpty() && !isActive
-    // A field that is opened programmatically (tapping the read-only route line, which is how
-    // the edit path is reached while a route is on screen) must take focus itself: an
-    // unfocused field reports a focus loss straight away and closes the edit state again.
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(requestFocus) {
-        if (requestFocus) {
-            runCatching { focusRequester.requestFocus() }
-        }
-    }
-
-    OutlinedTextField(
-        value = value,
-        onValueChange = { newValue ->
-            if (isActive) {
-                onQueryChanged(newValue)
-            } else if (!isReadOnly) {
-                onFocus()
-            }
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .focusRequester(focusRequester)
-            .onFocusChanged { focusState ->
-                // Tap on an empty field must open the results popup (with the
-                // convenience entries) immediately — not only after the first
-                // keystroke. Losing focus closes the popup again.
-                if (focusState.isFocused) {
-                    onFocus()
-                } else {
-                    onBlur()
-                }
-            },
-        placeholder = { Text(placeholder) },
-        readOnly = isReadOnly,
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = null
-            )
-        },
-        trailingIcon = {
-            if (value.isNotEmpty()) {
-                IconButton(onClick = onClear) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.clear)
-                    )
-                }
-            }
-        },
-        singleLine = true,
-        enabled = enabled
-    )
-}
-
-@Composable
-private fun RouteSearchResults(
-    query: String,
-    results: List<LocationEntry>,
-    client: OSMScoutClient?,
-    isSearching: Boolean,
-    gpsAvailable: Boolean,
-    reference: SearchReference?,
-    onSelectCurrentLocation: () -> Unit,
-    onSelectFavorite: () -> Unit,
-    onSelectResult: (LocationEntry) -> Unit
-) {
-    // The perfect-match fact is derived from the same query the ranking used, so
-    // the marking and the order agree (spec: search-result-ranking).
-    val criteria = remember(query) { SearchQueryParser.criteriaOf(query) }
-    // The same row composition as the search dialog: a shared label shows what tells the
-    // entries apart, and a name hit gets the address resolved at its position
-    // (spec: location-search — Result item display).
-    val duplicateLabels = remember(results) {
-        results.groupBy { it.label }
-            .filter { it.value.size > 1 }
-            .keys
-    }
-    val addresses = remember(results) { RowAddressCache() }
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(max = 200.dp)
-    ) {
-        // Convenience entries (Current Location, Select Favorite) are shown
-        // only while the query is empty. Typing a query lists search results
-        // only; clearing the field restores both entries immediately.
-        if (query.isEmpty()) {
-            // First entry: Current Location (if GPS available)
-            if (gpsAvailable) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onSelectCurrentLocation)
-                        .padding(vertical = 10.dp, horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MyLocation,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(end = 12.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.current_location),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
-                HorizontalDivider()
-            }
-
-            // Second entry: Select Favorite
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onSelectFavorite)
-                    .padding(vertical = 10.dp, horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Favorite,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(end = 12.dp)
-                )
-                Text(
-                    text = stringResource(R.string.select_favorite),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
-            HorizontalDivider()
-        }
-
-        // Search results
-        when {
-            isSearching -> {
-                CircularProgressIndicator(
-                    modifier = Modifier
-                        .align(Alignment.CenterHorizontally)
-                        .padding(16.dp)
-                        .size(24.dp)
-                )
-            }
-
-            query.length >= 2 && results.isEmpty() -> {
-                Text(
-                    text = stringResource(R.string.no_results_found),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
-
-            results.isNotEmpty() -> {
-                LazyColumn(
-                    modifier = Modifier.heightIn(max = 160.dp)
-                ) {
-                    items(results) { entry ->
-                        // Distance from the ranking reference, right-aligned in a
-                        // smaller font (spec: location-search — Result distance
-                        // display); the same point the order was computed from.
-                        val meters = SearchResultRanker.distanceMeters(entry, reference)
-                        val distanceText = if (meters != null) {
-                            stringResource(R.string.distance_unit_km, formatDistanceKm(meters))
-                        } else {
-                            null
-                        }
-                        val isPerfect = SearchResultRanker.isPerfectMatch(entry, criteria)
-                        if (needsResolvedAddress(entry) && !addresses.contains(entry.lat, entry.lon)) {
-                            LaunchedEffect(entry.lat, entry.lon) {
-                                addresses.put(entry.lat, entry.lon, resolveRowAddress(client, entry))
-                            }
-                        }
-                        val marking = if (isPerfect) ResultMarking.PERFECT else ResultMarking.NONE
-                        val typeIcon = rememberRowTypeIcon(client, entry.objectTypeName)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(onClick = { onSelectResult(entry) })
-                                .padding(vertical = 10.dp, horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (marking != ResultMarking.NONE || typeIcon != null) {
-                                Image(
-                                    bitmap = ResultMarkings.bitmapFor(marking, typeIcon).asImageBitmap(),
-                                    contentDescription = if (isPerfect) {
-                                        stringResource(R.string.search_result_exact_match)
-                                    } else {
-                                        null
-                                    },
-                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-                                    modifier = Modifier.padding(end = 12.dp)
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = rowTitle(entry),
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                                val detailText = rowDetail(
-                                    entry = entry,
-                                    isDuplicate = entry.label in duplicateLabels,
-                                    resolvedAddress = addresses.get(entry.lat, entry.lon)
-                                )
-                                if (detailText != null) {
-                                    Text(
-                                        text = detailText,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            if (distanceText != null) {
-                                Text(
-                                    text = distanceText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(start = 8.dp)
-                                )
-                            }
-                        }
-                        HorizontalDivider()
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun VehicleButton(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val color = if (selected) {
-        MaterialTheme.colorScheme.primary
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-    val textColor = if (selected) {
-        MaterialTheme.colorScheme.onPrimary
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-
-    FilledTonalButton(
-        onClick = onClick,
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = color
-        ),
-        modifier = Modifier.height(40.dp)
-    ) {
-        Text(
-            text = label,
-            color = textColor,
-            style = MaterialTheme.typography.bodyMedium
-        )
     }
 }

@@ -430,6 +430,11 @@ on_exit() {
   # them because the tree was gone). The sweep is the same test `loop-clean.sh` reports with, run before the tree
   # is removed, so a run still standing in it is named, ended and attributed to this suite.
   loop_end_pids_under "$tmp"
+  # …then the write bit, before anything is removed (issue #1194): a case that clears a mode on the directory it made
+  # leaves what `rm -rf` cannot empty — measured 2026-12-02, `.tmp/junit1/junit2/maps/berlin` at 0555, every entry
+  # answering `Keine Berechtigung`, the suite removing nothing. The shape recurs with every case that chmods a fixture,
+  # and the teardown is the one place that sees all of them.
+  chmod -R u+w "$tmp" 2>/dev/null || true
   rm -rf "$tmp"
   # …and the repository's lock last, when nothing of this suite is left that a second one could be refused by.
   # Only the suite that took it releases it: the path is set on that one way through `selftest_lock_take`.

@@ -67,6 +67,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#aSetOverItsBoundRunsNothing'
   printf '%s\n' 'driver#aCeilingThatCoversTheSetIsRecorded'
   printf '%s\n' 'driver#theRefusalNamesThePoolItAssumed'
+  printf '%s\n' 'driver#aScratchRootACaseMadeReadOnlyIsStillRemoved'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2297,4 +2298,36 @@ case_driver_everyScriptASelfTestRunsIsExecutable() {
   done
   assert_eq "" "$bad" "every script a self-test runs as a program carries the exec bit in the index:$bad"
   return 0
+}
+case_driver_aScratchRootACaseMadeReadOnlyIsStillRemoved() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d nested tmp conf out
+  d=$(scratch); nested="$d/nested"; tmp="$d/tmp"
+  mkdir -p "$tmp"
+  # A case that clears a mode on the directory it made leaves what `rm -rf` cannot empty: the shape measured in a
+  # JUnit scratch on 2026-12-02, `.tmp/junit1/junit2/maps/berlin` at 0555 — the write bit is off, so every entry inside
+  # answers `Keine Berechtigung` and the suite removes nothing. The shape recurs in every case that chmods a fixture,
+  # so the suite's own teardown restores the write bit over its whole scratch root before it removes it, and the tree
+  # a case made read-only goes the way a clean one goes (issue #1194).
+  nested=$(nested_tree "$d")
+  cat > "$nested/tools/loop/tests/loop-cases.sh" <<'CASES'
+LOOP_SHELL_CASES=('stub#clearsAMode')
+loop_shell_cases() { printf '%s\n' "${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() {
+  local tree
+  tree=$(mktemp -d "$LOOP_CASE_TMP/case.XXXXXX")
+  mkdir -p "$tree/maps/berlin"
+  printf 'x\n' > "$tree/maps/berlin/map.lib"
+  chmod 555 "$tree/maps/berlin"
+}
+CASES
+  conf="$d/loop.conf"
+  sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$tmp\"|" "$LOOP_CONF" > "$conf" || fail "could not write the loop configuration"
+  export LOOP_CONF="$conf"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --case 'stub#clearsAMode' 2>&1)
+  assert_eq "0" "$?" "a case that clears a mode is green, and its suite is too: $out"
+  # The suite makes its own root *under* `$tmp`, so what proves the teardown worked is that nothing of it is left: a
+  # scratch the suite could not empty stands there with the read-only tree inside it.
+  [ -z "$(ls -A "$tmp" 2>/dev/null)" ] ||
+    fail "the suite removed nothing of its scratch root, and named nothing: $(ls -A "$tmp" | tr '\n' ' ')"
 }

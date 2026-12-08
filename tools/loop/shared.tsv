@@ -36,6 +36,7 @@ continuation_phase	child.sh	run.sh
 continuation_prep	child.sh	run.sh
 count	prescreen.sh	gate.sh
 cut_gate_log	run.sh	leftovers.sh
+cut_gate_pid	run.sh	leftovers.sh
 deadline_at	report.sh	child.sh
 deadline_epoch	report.sh	child.sh
 decision_agent	run.sh	leftovers.sh
@@ -63,7 +64,7 @@ item_context_warn	run.sh	child.sh
 item	measure.sh	report.sh
 item_outside_write_clause	evidence.sh	run.sh
 item_start_phase	worktree-arm.sh	run.sh
-keep_leftovers	leftovers.sh	child.sh worktree-arm.sh
+keep_leftovers	leftovers.sh	child.sh run.sh worktree-arm.sh
 last_line	evidence.sh	run.sh
 leftover_patch	run.sh	child.sh leftovers.sh
 LOOP_AUTHORISATION_LABEL	lib.sh	prescreen.sh
@@ -142,7 +143,7 @@ outside_write_patch	leftovers.sh	child.sh evidence.sh
 outside_write_patch_of	leftovers.sh	child.sh
 outside_write_seen	evidence.sh	child.sh
 owner_of_marker	leftovers.sh	run.sh worktree-arm.sh
-own_leftovers_of	leftovers.sh	worktree-arm.sh
+own_leftovers_of	leftovers.sh	run.sh worktree-arm.sh
 own_leftovers	run.sh	child.sh leftovers.sh
 path_count	measure.sh	report.sh
 place_submodule_pin	leftovers.sh	run.sh worktree-arm.sh

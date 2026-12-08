@@ -65,10 +65,12 @@ abstract class SettingsSurfaceTestBase {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
-    private lateinit var context: Context
-    private lateinit var controller: SettingsController
-    private var mapManagerOpened = 0
-    private var aboutOpened = 0
+    internal lateinit var context: Context
+    internal lateinit var controller: SettingsController
+    internal var mapManagerOpened = 0
+    internal var aboutOpened = 0
+    internal lateinit var viewModel: MapCanvasViewModel
+    internal lateinit var routePanelViewModel: RoutePanelViewModel
 
     @Before
     fun setUp() {
@@ -86,7 +88,7 @@ abstract class SettingsSurfaceTestBase {
 
     // ---- fixtures ----
 
-    private fun launchSurface(
+    internal fun launchSurface(
         root: List<SettingsTopicTable> = SettingsRegistry.root,
         topic: SettingsTopic? = null
     ) {
@@ -105,10 +107,10 @@ abstract class SettingsSurfaceTestBase {
     }
 
     /** A resource-backed label, resolved the way the surface resolves it. */
-    private fun label(res: Int): String = context.getString(res)
+    internal fun label(res: Int): String = context.getString(res)
 
     /** The one switch a row carries: the row's tag is on the label column, the toggle is below it. */
-    private fun switchOf(key: String) = composeRule.onNode(
+    internal fun switchOf(key: String) = composeRule.onNode(
         isToggleable() and hasAnyAncestor(hasTestTag(SETTINGS_ROW_TAG_PREFIX + key)),
         useUnmergedTree = true
     )
@@ -117,7 +119,7 @@ abstract class SettingsSurfaceTestBase {
      * One numeric row's slider as the user can reach it: the value it shows is the stored one and the
      * range it offers is the row's own payload, read off the control rather than off the code.
      */
-    private fun assertSliderRange(key: String, current: Int, min: Int, max: Int) {
+    internal fun assertSliderRange(key: String, current: Int, min: Int, max: Int) {
         val slider = composeRule
             .onNodeWithTag(SETTINGS_SLIDER_TAG_PREFIX + key)
             .performScrollTo()
@@ -127,7 +129,7 @@ abstract class SettingsSurfaceTestBase {
     }
 
     /** The tags the topic page shows, in the order it shows them: sections and rows, top to bottom. */
-    private fun pageOrder(): List<String> =
+    internal fun pageOrder(): List<String> =
         composeRule.onNodeWithTag(SETTINGS_TOPIC_TAG)
             .onChildren()
             .fetchSemanticsNodes()
@@ -137,7 +139,7 @@ abstract class SettingsSurfaceTestBase {
      * Wait until the settings file holds a document [holds] accepts: a row's write is a coroutine on
      * the rule's scheduler and lands in the file on the storage's own dispatcher.
      */
-    private fun awaitStored(holds: (AppSettings) -> Boolean) {
+    internal fun awaitStored(holds: (AppSettings) -> Boolean) {
         composeRule.waitForIdle()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         composeRule.waitUntil(timeoutMillis = 5_000) {
@@ -150,7 +152,7 @@ abstract class SettingsSurfaceTestBase {
         }
     }
 
-    private fun row(
+    internal fun row(
         key: String,
         section: SettingsSection,
         labelRes: Int = android.R.string.copy,
@@ -177,7 +179,7 @@ abstract class SettingsSurfaceTestBase {
         write = write
     )
 
-    private companion object {
+    internal companion object {
         /** The car's own voice switch: the row whose long help this class opens. */
         const val CAR_ROW = "voice-guidance-car"
 
@@ -190,7 +192,7 @@ abstract class SettingsSurfaceTestBase {
     }
 
     /** The map screen's own dependencies, as `MapLayerStackComposeTest` builds them. */
-    private fun setUpMap(): FakeOSMScoutClient {
+    internal fun setUpMap(): FakeOSMScoutClient {
         val client = FakeOSMScoutClient()
         val locationService = LocationService(context)
         // The controller's storage reads the document on the settings dispatcher, and the row shows
@@ -236,14 +238,14 @@ abstract class SettingsSurfaceTestBase {
         return client
     }
 
-    private fun entry(label: String): LocationEntry = LocationEntry().apply {
+    internal fun entry(label: String): LocationEntry = LocationEntry().apply {
         this.label = label
         lat = 51.5136
         lon = 7.4653
         matchQuality = "coordinate"
     }
 
-    private fun route(): RouteEntry = RouteEntry().apply {
+    internal fun route(): RouteEntry = RouteEntry().apply {
         distance = 12_400.0
         duration = 1_500.0
         latitudes = doubleArrayOf(51.5136, 51.5226)
@@ -251,7 +253,7 @@ abstract class SettingsSurfaceTestBase {
     }
 
     /** Opens the session in REVIEWING on a two-point route, as `RouteSessionCardExitTest` does. */
-    private fun openSessionOnRoute() {
+    internal fun openSessionOnRoute() {
         routePanelViewModel.setStartLocation(entry("Start"))
         routePanelViewModel.setDestLocation(entry("Destination"))
         routePanelViewModel.adoptRoute(route(), Vehicle.CAR)

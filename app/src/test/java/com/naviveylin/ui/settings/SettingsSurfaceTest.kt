@@ -454,8 +454,6 @@ class SettingsSurfaceTest : SettingsSurfaceTestBase() {
 
     // ---- the map behind the surface (tasks.md 2.2) ----
 
-    private lateinit var viewModel: MapCanvasViewModel
-    private lateinit var routePanelViewModel: RoutePanelViewModel
 
     /**
      * The surface is an overlay in the map screen's modal band: the map band keeps its size, follow

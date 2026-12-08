@@ -1760,9 +1760,9 @@ MUTATIONS=(
   # both directions, so a row is what a case owns: the count and the owner (`everyEngineScriptIsInTheTable`), the body
   # behind the owner (`anOwnedFunctionIsInItsOwnersFile`) and the position the row stands at (`theSourceOrderIsDeclared`).
   # One record per case, because a record that moved two of them would leave one of the three revertible.
-  '1183.1@-@tools/loop/phases.tsv@driver#everyEngineScriptIsInTheTable@the last row, so the table describes ten of the eleven phase lines and the row count is what refuses it (issue #1183)@s|^commit\tworktree.sh\tworktree base gate\tcommit branch\tcommit\t11$||'
+  '1183.1@-@tools/loop/phases.tsv@driver#everyEngineScriptIsInTheTable@the last row, so the table describes eleven of the twelve phase lines and the row count is what refuses it (issue #1183)@s|^commit\tworktree.sh\tworktree base gate\tcommit branch\tcommit\t12$||'
   '1183.2@-@tools/loop/phases.tsv@driver#anOwnedFunctionIsInItsOwnersFile@the worktree row handed to a script that holds no function, so a phase names a file with no body behind it (issue #1183)@s|^worktree\tworktree-arm.sh\t|worktree\tlabels.sh\t|'
-  '1183.3@-@tools/loop/phases.tsv@driver#theSourceOrderIsDeclared@the gate row carrying an order it does not stand at, so position 10 is declared twice and nothing declares the eleventh site (issue #1183)@s|^gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t10$|gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t9|'
+  '1183.3@-@tools/loop/phases.tsv@driver#theSourceOrderIsDeclared@the gate row carrying an order it does not stand at, so position 11 is declared twice and nothing declares the twelfth site (issue #1183)@s|^gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t11$|gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t10|'
   # 1184.x — the pre-screen arm's own verdict, given its falsification. The arm's three exits are one `case`: `0` is
   # the ordinary way on, `3` is "nothing eligible" (a stopped clock, not a failure) and anything else is the refusal
   # that records why. `prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible` enters the run at that arm and reads

@@ -98,8 +98,10 @@ class MapMenuBackOrderComposeTest {
     fun `the menu band is declared after the chrome band and before the modal band`() {
         // The source order of the bands is what fixes the back-handler order (see the class KDoc);
         // the band *values* decide the paint order and are asserted in `MapLayerBandsTest`.
+        // The three bands are composed by `MapCanvasScreenContent`, which `MapCanvasScreen` forwards to
+        // (issue #1276's split): the screen itself is the surface contract and composes nothing.
         val source = java.io.File(
-            "src/main/java/com/naviveylin/platform/map/MapCanvasScreen.kt"
+            "src/main/java/com/naviveylin/platform/map/MapCanvasScreenContent.kt"
         ).readText()
         val chrome = source.indexOf("zIndex(MapLayer.CHROME.z)")
         val menu = source.indexOf("zIndex(MapLayer.MENU.z)")

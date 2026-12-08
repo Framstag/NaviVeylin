@@ -318,7 +318,7 @@ class BasemapManagerTest {
             java.nio.file.Files.write(tempTar, gzOut.toByteArray());
 
             // Extract
-            BasemapManager.extractTarGz(tempTar, tempDir);
+            TarGz.extractTarGz(tempTar, tempDir);
 
             // Verify
             java.nio.file.Path extracted = tempDir.resolve("hello.txt");
@@ -344,7 +344,7 @@ class BasemapManagerTest {
             }
             java.nio.file.Files.write(tempTar, gzOut.toByteArray());
 
-            BasemapManager.extractTarGz(tempTar, tempDir);
+            TarGz.extractTarGz(tempTar, tempDir);
 
             assertTrue(java.nio.file.Files.isDirectory(tempDir.resolve("subdir")));
             assertTrue(java.nio.file.Files.exists(tempDir.resolve("subdir/file.txt")));

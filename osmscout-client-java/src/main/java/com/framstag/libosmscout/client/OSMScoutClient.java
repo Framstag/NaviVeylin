@@ -1,9 +1,5 @@
 package com.framstag.libosmscout.client;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -148,38 +144,9 @@ public class OSMScoutClient {
      */
     public native boolean loadStyleSheet(String name);
 
-    /**
-     * Returns the names of all available map styles.
-     * <p>
-     * Styles are derived from the top-level {@code *.oss} files in the
-     * stylesheet directory; the name is the file name without the {@code .oss}
-     * extension. The result is sorted alphabetically.
-     *
-     * @return sorted style names, or an empty list when no stylesheet files
-     *         exist or the directory cannot be read
-     */
+    /** See {@link OSMScoutClientConveniences#getAvailableStyleSheets}. */
     public List<String> getAvailableStyleSheets() {
-        String directory = getStyleSheetDirectory();
-        if (directory == null || directory.isEmpty()) {
-            return List.of();
-        }
-        Path dir = Path.of(directory);
-        if (!Files.isDirectory(dir)) {
-            return List.of();
-        }
-        List<String> styles = new ArrayList<>();
-        try (var stream = Files.list(dir)) {
-            stream
-                .filter(Files::isRegularFile)
-                .map(p -> p.getFileName().toString())
-                .filter(name -> name.endsWith(".oss"))
-                .map(name -> name.substring(0, name.length() - 4))
-                .sorted()
-                .forEach(styles::add);
-        } catch (IOException e) {
-            return List.of();
-        }
-        return styles;
+        return OSMScoutClientConveniences.getAvailableStyleSheets(this);
     }
 
     /**
@@ -278,22 +245,9 @@ public class OSMScoutClient {
     public native LocationEntry[] searchLocations(String query, int limit, long adminRegionHandle,
                                                   long generation);
 
-    /**
-     * A standalone location search, for a caller that owns no request of its own: it begins and ends a
-     * request for the place slot, so it supersedes nothing a search gate is running and leaves no
-     * request behind.
-     * <p>
-     * The address book's contact fallback uses this form. A surface whose search is superseded by typing
-     * passes a generation to the overload above instead (spec: `search-request-lifecycle`).
-     */
+    /** See {@link OSMScoutClientConveniences#searchLocations}. */
     public LocationEntry[] searchLocations(String query, int limit, long adminRegionHandle) {
-        final long generation = beginSearch(SEARCH_SLOT_PLACES);
-
-        try {
-            return searchLocations(query, limit, adminRegionHandle, generation);
-        } finally {
-            cancelSearch(generation);
-        }
+        return OSMScoutClientConveniences.searchLocations(this, query, limit, adminRegionHandle);
     }
 
     /**
@@ -340,24 +294,11 @@ public class OSMScoutClient {
         String adminRegion, String postalArea, String location, String address, int limit,
         long generation);
 
-    /**
-     * A standalone structured address search, for a caller that owns no request of its own: it begins and
-     * ends a request for the place slot. The string search of the same query has ended its own request by
-     * then, so beginning this one supersedes nothing that is still running.
-     * <p>
-     * The address book's contact fallback uses this form; a search surface that owns a request passes its
-     * generation to the overload above (spec: `search-request-lifecycle`).
-     */
+    /** See {@link OSMScoutClientConveniences#searchLocationByForm}. */
     public LocationEntry[] searchLocationByForm(
         String adminRegion, String postalArea, String location, String address, int limit) {
-        final long generation = beginSearch(SEARCH_SLOT_PLACES);
-
-        try {
-            return searchLocationByForm(adminRegion, postalArea, location, address, limit,
-                                        generation);
-        } finally {
-            cancelSearch(generation);
-        }
+        return OSMScoutClientConveniences.searchLocationByForm(
+            this, adminRegion, postalArea, location, address, limit);
     }
 
     /**
@@ -521,41 +462,13 @@ public class OSMScoutClient {
                                                int limit,
                                                long generation);
 
-    /**
-     * Search for POIs of the given category within a radius around a coordinate.
-     * <p>
-     * Resolves the category to its hardcoded OSM type names via
-     * {@link PoiCategories} and delegates to
-     * {@link #searchPOIsByTypes(String[], double, double, double, int, long)}, beginning and
-     * ending the POI slot's request itself: a standalone POI search for a caller that owns no
-     * request. The POI sheet's search passes its gate's generation instead
-     * (spec: `search-request-lifecycle`).
-     *
-     * @param category     category id (see {@link PoiCategories#HOTELS},
-     *                     {@link PoiCategories#RESTAURANTS}, {@link PoiCategories#GROCERY})
-     * @param lat          center latitude in degrees
-     * @param lon          center longitude in degrees
-     * @param radiusMeters search radius in meters
-     * @param limit        maximum number of results to return
-     * @return array of matching PoiEntry objects, or empty array if none found
-     */
+    /** See {@link OSMScoutClientConveniences#searchPOIs}. */
     public PoiEntry[] searchPOIs(String category,
                                  double lat,
                                  double lon,
                                  double radiusMeters,
                                  int limit) {
-        String[] typeNames = PoiCategories.getTypeNames(category);
-        if (typeNames == null || typeNames.length == 0 || radiusMeters <= 0) {
-            return new PoiEntry[0];
-        }
-
-        final long generation = beginSearch(SEARCH_SLOT_POI);
-
-        try {
-            return searchPOIsByTypes(typeNames, lat, lon, radiusMeters, limit, generation);
-        } finally {
-            cancelSearch(generation);
-        }
+        return OSMScoutClientConveniences.searchPOIs(this, category, lat, lon, radiusMeters, limit);
     }
 
     /**
@@ -688,16 +601,10 @@ public class OSMScoutClient {
     public native NavigationController startNavigationWithVehicle(
         long routeHandle, Vehicle vehicle, NavigationListener listener);
 
-    /**
-     * Start navigation with default vehicle (car).
-     *
-     * @param routeHandle the route handle from the route callback
-     * @param listener    callback for navigation events
-     * @return a NavigationController for controlling the session
-     */
+    /** See {@link OSMScoutClientConveniences#startNavigation}. */
     public NavigationController startNavigation(
         long routeHandle, NavigationListener listener) {
-        return startNavigationWithVehicle(routeHandle, Vehicle.CAR, listener);
+        return OSMScoutClientConveniences.startNavigation(this, routeHandle, listener);
     }
 
     /**
@@ -799,24 +706,7 @@ public class OSMScoutClient {
         double[] trackLats, double[] trackLons,
         java.nio.ByteBuffer pixels);
 
-    /**
-     * Render the current map view to an ARGB pixel array, with optional route overlay.
-     * <p>
-     * Convenience overload that calls {@link #renderWithRouteAndPois(int, int, double,
-     * double, double, double, double, double[], double[], double[], double[], double, double, double[], double[])}
-     * with no track, favorite, or selected-search markers.
-     *
-     * @param width         viewport width in pixels
-     * @param height        viewport height in pixels
-     * @param lat           center latitude in degrees
-     * @param lon           center longitude in degrees
-     * @param angle         map rotation angle in radians (0 = north-up)
-     * @param magnification map magnification scale factor (2^z; fractional values allowed)
-     * @param dpi           physical DPI of the display the frame is rendered for
-     * @param routeLats     array of route waypoint latitudes, or null for no route
-     * @param routeLons     array of route waypoint longitudes, or null for no route
-     * @return int[] ARGB pixel data, or null if not initialised or invalid params
-     */
+    /** See {@link OSMScoutClientConveniences#renderWithRoute}. */
     public int[] renderWithRoute(int width, int height,
                                  double lat, double lon,
                                  double angle,
@@ -824,11 +714,8 @@ public class OSMScoutClient {
                                  double dpi,
                                  double[] routeLats,
                                  double[] routeLons) {
-        return renderWithRouteAndPois(width, height, lat, lon, angle, magnification, dpi,
-                                      routeLats, routeLons,
-                                      null, null,
-                                      Double.NaN, Double.NaN,
-                                      null, null);
+        return OSMScoutClientConveniences.renderWithRoute(
+            this, width, height, lat, lon, angle, magnification, dpi, routeLats, routeLons);
     }
 
     /**

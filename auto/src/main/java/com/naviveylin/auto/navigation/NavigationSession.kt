@@ -2,7 +2,6 @@ package com.naviveylin.auto.navigation
 
 import android.content.Intent
 import android.content.res.Configuration
-import android.os.SystemClock
 import android.util.Log
 import androidx.car.app.Screen
 import androidx.car.app.ScreenManager
@@ -15,13 +14,8 @@ import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.platform.DeepLinkParser
 import com.naviveylin.core.platform.DeepLinkResult
 import com.naviveylin.core.diagnostics.DiagnosticsLog
-import com.naviveylin.core.guidance.FailureReason
-import com.naviveylin.core.guidance.NavigationFailure
 import com.naviveylin.core.guidance.NavigationState
-import com.naviveylin.core.guidance.hasMapManagerAction
-import com.naviveylin.core.platform.navigationFailureText
 import com.naviveylin.core.port.NavigationViewModel
-import com.naviveylin.core.guidance.RouteCalculation
 import com.naviveylin.core.runtime.ShortLinkResolver
 import com.naviveylin.core.guidance.SurfaceOrigin
 import com.naviveylin.core.platform.stringResolver
@@ -54,11 +48,8 @@ import com.naviveylin.auto.host.ErrorScreen
 import com.naviveylin.auto.host.readDeepLinkPayload
 import com.naviveylin.auto.host.deepLinkAction
 import com.naviveylin.auto.host.DeepLinkAction
-import com.naviveylin.auto.host.CAR_HOST_DIAG_TAG
-import com.naviveylin.auto.host.dismissErrorNotice
 import com.naviveylin.auto.map.ErrorOverlayScreen
 import com.naviveylin.auto.map.MapScreen
-import com.naviveylin.auto.map.displayedCalculationPercent
 import com.naviveylin.auto.favourites.FAVORITES_FILE
 
 /**
@@ -96,13 +87,13 @@ class NavigationSession : Session() {
      * exception from any of them would otherwise reach the main thread's uncaught handler
      * and kill the process.
      */
-    private val scope = carSessionScope()
+    internal val scope = carSessionScope()
     private var observeJob: Job? = null
     private var errorJob: Job? = null
     private var tripJob: Job? = null
     private var noticeJob: Job? = null
     private var warmupJob: Job? = null
-    private var errorDismissalJob: Job? = null
+    internal var errorDismissalJob: Job? = null
     private var navigationScreen: NavigationScreen? = null
 
     /**
@@ -113,14 +104,14 @@ class NavigationSession : Session() {
      * succeeded, never the attempt: recording a refused push would make this early-return
      * forever. [ScreenManager] exposes no public top-screen getter, hence the flag.
      */
-    private val screenStack = SessionScreenStack()
+    internal val screenStack = SessionScreenStack()
 
     /**
      * The error notice currently on the stack, or null. Held so the dismissal removes
      * exactly this screen (`ScreenManager.remove`) instead of popping the stack back to
      * the root — which used to take the navigation view down with it (design D5).
      */
-    private var errorNotice: ErrorOverlayScreen? = null
+    internal var errorNotice: ErrorOverlayScreen? = null
 
     /**
      * The route-calculation wait notice on the stack, or null (spec:
@@ -128,44 +119,44 @@ class NavigationSession : Session() {
      * Held so the removal names exactly this screen and a stale removal cannot take a
      * newer notice down (design D5).
      */
-    private var calculationNotice: RouteCalculatingScreen? = null
+    internal var calculationNotice: RouteCalculatingScreen? = null
 
     /**
      * The percentage step the notice currently displays, or null while no notice is up. Kept so a
      * percent change *inside* the same 5 % step costs no host push (design D5).
      */
-    private var calculationNoticeBucket: Int? = null
+    internal var calculationNoticeBucket: Int? = null
 
     /**
      * The delay that keeps a fast route from flashing a screen, and the calculation token it
      * was armed for: a calculation that ends (or is superseded) before the delay elapses
      * never raises a notice.
      */
-    private var noticeArmJob: Job? = null
-    private var noticeArmToken: Long? = null
+    internal var noticeArmJob: Job? = null
+    internal var noticeArmToken: Long? = null
 
     /**
      * When the notice on the stack was pushed (monotonic), or null while no notice is up: its
      * minimum visible dwell is measured from here (spec: `route-calculation-feedback` — A notice
      * the navigation view replaces stays visible for a minimum dwell).
      */
-    private var calculationNoticeShownAtMs: Long? = null
+    internal var calculationNoticeShownAtMs: Long? = null
 
     /** The removal owed to the end of the notice's minimum visible dwell, while one is pending. */
-    private var calculationNoticeDwellJob: Job? = null
+    internal var calculationNoticeDwellJob: Job? = null
 
     /**
      * The pending end of a calculation-failure report drawn on the map surface (spec:
      * `route-calculation-feedback` — The failure notice ends by itself). One job, cancelled by a
      * retried calculation, a session end and nothing else.
      */
-    private var surfaceFailureJob: Job? = null
+    internal var surfaceFailureJob: Job? = null
 
     /** When the surface's failure report was raised (monotonic), while one is showing. */
-    private var surfaceFailureShownAtMs: Long? = null
+    internal var surfaceFailureShownAtMs: Long? = null
 
     @Volatile
-    private var sessionDestroyed = false
+    internal var sessionDestroyed = false
 
     @Volatile
     private var warmupCompleted = false
@@ -176,7 +167,7 @@ class NavigationSession : Session() {
      * backgrounded (guidance and trip metadata must keep updating), but the host state
      * is only mutated while the session is started.
      */
-    private val hostGate = SessionHostGate()
+    internal val hostGate = SessionHostGate()
 
     /**
      * At-most-once bookkeeping for the free-driving restore (spec: auto/free-driving —
@@ -184,7 +175,7 @@ class NavigationSession : Session() {
      * paths and the free-driving flag survives a session destroy, so the push must be
      * consumed once per session.
      */
-    private val freeDrivingRestore = FreeDrivingRestoreGate()
+    internal val freeDrivingRestore = FreeDrivingRestoreGate()
 
     @Volatile
     private var lastWarmupStep: String = "warmup not started"
@@ -353,7 +344,7 @@ class NavigationSession : Session() {
         startWarmup()
     }
 
-    private val navigationViewModel: NavigationViewModel by lazy {
+    internal val navigationViewModel: NavigationViewModel by lazy {
         entryPoint.navigationViewModel()
     }
 
@@ -379,7 +370,7 @@ class NavigationSession : Session() {
             onStop = { navigationViewModel.stopNavigation() }
         ).also { navigationManagerController = it }
 
-    private val entryPoint: AutoEntryPoint by lazy {
+    internal val entryPoint: AutoEntryPoint by lazy {
         val application = carContext.applicationContext
         EntryPointAccessors.fromApplication(
             application,
@@ -949,368 +940,9 @@ class NavigationSession : Session() {
      * free-driving flag survives a session destroy, so an unguarded restore pushed the
      * view twice (two renderers, plus a ghost view under the top one).
      */
-    private fun restoreDrivingMode() {
-        if (sessionDestroyed) return
-        val shouldRestore = freeDrivingRestore.shouldPush(
-            isNavigating = navigationViewModel.state.value.isNavigating,
-            freeDrivingActive = entryPoint.autoDrivingModeProvider().freeDrivingActive.value
-        )
-        if (!shouldRestore) return
-        if (!hostGate.allowHostMutation()) {
-            // Deferred, not consumed: the next started sync restores it.
-            Log.d(TAG, "session not started — free-driving restore deferred")
-            return
-        }
-        freeDrivingRestore.recordPush(landed = false)
-        SessionLog.push("FreeDrivingScreen (restore)")
-        val landed = guardedHostCall("push FreeDrivingScreen (restore)") {
-            carContext.getCarService(ScreenManager::class.java).push(FreeDrivingScreen(carContext, resolvedDark))
-        }
-        // Only a landed push consumes the session's one restore (spec:
-        // car-host-fault-isolation — Host screen-stack mutations are balanced): consuming it
-        // on a refused push loses the free-driving view for the rest of the session.
-        freeDrivingRestore.recordPush(landed)
-    }
-    /**
-     * A change of the route calculation in flight: show, update or remove the wait notice.
-     *
-     * The notice is a host mutation, so while the session is not started the gate defers the
-     * sync (and owes it to the next start). A calculation that ended in the meantime is then
-     * never shown — there is no notice for it to outlive
-     * (spec: `route-calculation-feedback` — The car notice never outlives its calculation).
-     */
-    private fun onCalculationChanged(calculation: RouteCalculation?) {
-        if (!hostGate.allowHostMutation()) {
-            Log.d(TAG, "session not started — calculation notice sync deferred")
-            return
-        }
-        applyCalculationNotice(calculation)
-    }
-
-    /**
-     * Show, update or remove the notice for [calculation]. Host mutations are allowed here —
-     * the caller checked the gate (the started sync and the observer both go through
-     * [onCalculationChanged], the sync through a guarded call).
-     */
-    private fun applyCalculationNotice(calculation: RouteCalculation?) {
-        if (sessionDestroyed) return
-        // A reroute runs with the navigation view on screen, and a pushed screen IS the displayed
-        // template: the wait is the map surface's strip instead, however long the calculation runs
-        // (spec: `auto/navigation-view` — Reroute keeps the navigation view on screen).
-        if (calculationWaitOnSurface(navigationViewModel.state.value.isNavigating)) {
-            cancelNoticeArm()
-            return
-        }
-        if (calculation == null) {
-            cancelNoticeArm()
-            if (noticeIsStale(calculation, noticeShown = calculationNotice != null)) {
-                scheduleCalculationNoticeRemoval()
-            }
-            return
-        }
-        // A notice for a live calculation must stay: a removal owed to the previous notice's
-        // dwell would take it down (spec: `route-calculation-feedback` — One notice only).
-        cancelNoticeDwell()
-        // A new calculation replaces a failure the surface is still reporting, and clears it so a
-        // successful retry leaves no stale report behind (spec: `route-calculation-feedback` — A
-        // retried calculation clears the failure).
-        cancelSurfaceFailureReport()
-        val navState = navigationViewModel.state.value
-        if (navState.failure != null) navigationViewModel.clearError()
-        val notice = calculationNotice
-        if (notice != null) {
-            // A notice is up: update it instead of stacking a second screen (spec:
-            // `route-calculation-feedback` — One notice only) — and only when the *displayed*
-            // step changed, so a progressing calculation costs one push per 5 %, not one per
-            // percent (design D5).
-            val shown = calculation.percent
-            if (!noticeNeedsUpdate(calculationNoticeBucket, shown)) return
-            calculationNoticeBucket = displayedCalculationPercent(shown)
-            notice.update(navigationViewModel.state.value.destinationName, shown)
-            DiagnosticsLog.log(
-                CAR_HOST_DIAG_TAG,
-                "calculation notice update pct=$calculationNoticeBucket"
-            )
-            guardedHostCall("invalidate calculation notice") { notice.invalidate() }
-            return
-        }
-        if (!needsNoticeArm(
-                live = calculation,
-                navigating = navState.isNavigating,
-                noticeShown = false,
-                armedToken = noticeArmToken,
-                arming = noticeArmJob?.isActive == true
-            )
-        ) {
-            return
-        }
-        cancelNoticeArm()
-        val token = calculation.token
-        noticeArmToken = token
-        noticeArmJob = scope.launch(CoroutineName("calculation-notice-delay")) {
-            delay(CALCULATION_NOTICE_DELAY_MS)
-            // Still the live calculation? The engine's state is the truth and the delay is only
-            // ours, so a calculation that ended — or a newer one that superseded it — must not
-            // raise this notice (spec: `route-calculation-feedback`).
-            if (!noticeIsStillArmedFor(token, navigationViewModel.state.value.calculation)) {
-                Log.d(TAG, "calculation notice not shown: the wait is over")
-                return@launch
-            }
-            pushCalculationNotice(calculation)
-        }
-    }
-
-    private fun cancelNoticeArm() {
-        noticeArmJob?.cancel()
-        noticeArmJob = null
-        noticeArmToken = null
-    }
-
-    /** Push the wait notice. Only called once the delay has elapsed for a live calculation. */
-    private fun pushCalculationNotice(calculation: RouteCalculation) {
-        if (sessionDestroyed) return
-        if (!hostGate.allowHostMutation()) {
-            Log.d(TAG, "session not started — calculation notice push deferred")
-            return
-        }
-        if (!screenStack.needsCalculationNoticePush()) {
-            // A notice landed while the delay ran (a previous push was deferred and re-applied):
-            // update that one instead of pushing a second screen.
-            applyCalculationNotice(navigationViewModel.state.value.calculation)
-            return
-        }
-        val navState = navigationViewModel.state.value
-        val notice = RouteCalculatingScreen(
-            carContext = carContext,
-            destinationName = navState.destinationName,
-            percent = calculation.percent,
-            // A reroute runs with guidance still live: it is neither cancelled nor popped away
-            // from under the driver (spec: `auto/navigation-view` — Reroute keeps the navigation
-            // view live under the notice; owner decision R2).
-            cancellable = !navState.isNavigating,
-            onCancel = { cancelCalculation() }
-        )
-        SessionLog.push("RouteCalculatingScreen")
-        // A host-facing send is recorded like every other one (AGENTS.md diagnostics: the tag
-        // HOST carries what the session sent the host) — this line is what makes the notice's
-        // percentage verifiable on a device whose template tree no UI dump can see.
-        calculationNoticeBucket = displayedCalculationPercent(calculation.percent)
-        DiagnosticsLog.log(
-            CAR_HOST_DIAG_TAG,
-            "calculation notice push pct=$calculationNoticeBucket " +
-                "cancellable=${!navState.isNavigating}"
-        )
-        val landed = guardedHostCall("push RouteCalculatingScreen") {
-            carContext.getCarService(ScreenManager::class.java).push(notice)
-        }
-        // Only a landed push is recorded (spec: car-host-fault-isolation — Host screen-stack
-        // mutations are balanced): a refused push must not claim a screen, and the next state
-        // emission retries.
-        if (landed) {
-            calculationNotice = notice
-            calculationNoticeShownAtMs = SystemClock.elapsedRealtime()
-            screenStack.onCalculationNoticePushed(notice)
-        }
-    }
-
-    /**
-     * Remove the notice whose calculation is over — or owe its removal to the end of its minimum
-     * visible dwell first, when the navigation view is what replaces it (spec:
-     * `route-calculation-feedback` — A notice the navigation view replaces stays visible for a
-     * minimum dwell).
-     *
-     * The navigation view is pushed on the `isNavigating` edge, i.e. *under* this notice, so the
-     * removal is what reveals it: a route that arrives just after [CALCULATION_NOTICE_DELAY_MS]
-     * used to swap a screen the driver had seen for 443 ms (measured 2026-10-05). A cancellation
-     * with no navigation view below the notice, and a failure whose error notice stands over none,
-     * are not the navigation view replacing it — the driver's own answer and that error notice are
-     * shown at once, so the dwell does not delay them. A failed **reroute** keeps the navigation
-     * view live, so the dwell is owed there too: the error notice covers the notice on the same
-     * emission and this job removes it behind the overlay.
-     */
-    private fun scheduleCalculationNoticeRemoval() {
-        val notice = calculationNotice ?: return
-        val navigationLive = navigationViewModel.state.value.isNavigating
-        val shownForMs = calculationNoticeShownAtMs
-            ?.let { SystemClock.elapsedRealtime() - it }
-            ?: 0L
-        val remainingMs = calculationNoticeDwellRemainingMs(shownForMs, navigationLive)
-        if (remainingMs <= 0L) {
-            removeCalculationNotice()
-            return
-        }
-        cancelNoticeDwell()
-        Log.d(TAG, "calculation notice dwell pending ms=$remainingMs")
-        calculationNoticeDwellJob = scope.launch(CoroutineName("calculation-notice-dwell")) {
-            delay(remainingMs)
-            // Only the notice this job was armed for may be removed by it: a newer notice on the
-            // stack is not this one's to take down.
-            if (calculationNotice !== notice) return@launch
-            removeCalculationNotice()
-        }
-    }
-
-    private fun cancelNoticeDwell() {
-        calculationNoticeDwellJob?.cancel()
-        calculationNoticeDwellJob = null
-    }
-
-    /**
-     * Report [failure] on the map surface for [ERROR_DISPLAY_MS], then clear it: the report ends by
-     * itself, with no tap and no host screen (spec: `route-calculation-feedback` — The failure notice
-     * ends by itself). A newer failure restarts the window; a retried calculation cancels it through
-     * [cancelSurfaceFailureReport].
-     */
-    private fun scheduleSurfaceFailureReport(failure: NavigationFailure) {
-        cancelSurfaceFailureReport()
-        surfaceFailureShownAtMs = SystemClock.elapsedRealtime()
-        DiagnosticsLog.log(CAR_HOST_DIAG_TAG, "calculation failure reported on the surface")
-        surfaceFailureJob = scope.launch(CoroutineName("surface-failure-report")) {
-            delay(ERROR_DISPLAY_MS)
-            val navState = navigationViewModel.state.value
-            val elapsed = surfaceFailureShownAtMs
-                ?.let { SystemClock.elapsedRealtime() - it }
-                ?: ERROR_DISPLAY_MS
-            if (sessionDestroyed || !surfaceFailureReportElapsed(elapsed)) return@launch
-            if (!navState.isNavigating || navState.failure !== failure) return@launch
-            navigationViewModel.clearError()
-            surfaceFailureShownAtMs = null
-            DiagnosticsLog.log(CAR_HOST_DIAG_TAG, "calculation failure report end")
-        }
-    }
-
-    private fun cancelSurfaceFailureReport() {
-        surfaceFailureJob?.cancel()
-        surfaceFailureJob = null
-        surfaceFailureShownAtMs = null
-    }
-
-    /**
-     * Abort the calculation the notice describes. The engine clears its state, and the synced
-     * notice leaves through [applyCalculationNotice] — so the removal has exactly one path and
-     * cannot leave a screen behind (spec: `route-calculation-feedback` — Cancelling a
-     * calculation aborts it and releases its resources).
-     */
-    private fun cancelCalculation() {
-        guardedHostCall("cancel route calculation") { navigationViewModel.cancelAcquisition() }
-    }
-
-    /**
-     * Remove the notice that is on the stack, or owe its removal to the next started period
-     * (spec: car-host-fault-isolation — Bounded host-facing traffic while not visible).
-     */
-    private fun removeCalculationNotice() {
-        val notice = calculationNotice ?: return
-        if (!hostGate.allowHostMutation()) {
-            Log.d(TAG, "session not started — calculation notice removal deferred")
-            screenStack.onCalculationNoticeDismissalDeferred()
-            return
-        }
-        val removed = guardedHostCall("remove RouteCalculatingScreen") {
-            carContext.getCarService(ScreenManager::class.java).remove(notice)
-        }
-        if (removed) {
-            calculationNotice = null
-            calculationNoticeBucket = null
-            calculationNoticeShownAtMs = null
-            cancelNoticeDwell()
-            screenStack.onCalculationNoticeDismissed(notice)
-        }
-    }
-
-    /**
-     * The notice's text for [failure]: the wording for its reason, and — where the cause is something
-     * the map manager can fix — that the maps belong to the phone, because a car session must not launch
-     * a phone screen (spec: `routing-failure-reporting` — A reason whose cause the user can act on offers
-     * the action). The same reasoning the phone words its action with, stated instead of offered. The
-     * wording itself is built by [failureNoticeText], which is asserted in RoutingFailureNoticeTest.
-     */
-    private fun failureNoticeText(failure: NavigationFailure): String =
-        failureNoticeText(
-            context = carContext,
-            failure = failure,
-            mapsOnPhoneMessage = carContext.getString(R.string.car_failure_maps_on_phone)
-        )
-
-    private fun showError(message: String) {
-        if (sessionDestroyed) return
-        if (!hostGate.allowHostMutation()) {
-            Log.d(TAG, "session not started — error screen deferred")
-            return
-        }
-        Log.d(TAG, "Showing error: $message")
-        SessionLog.errorOverlay(message)
-
-        val current = errorNotice
-        if (current != null && !screenStack.needsErrorNoticePush()) {
-            // A notice is already up: update it instead of stacking a second screen
-            // (spec: car-host-fault-isolation — Host screen-stack mutations are balanced,
-            // "Repeated errors").
-            current.updateMessage(message)
-            guardedHostCall("invalidate error notice") { current.invalidate() }
-            scheduleErrorNoticeDismissal(current)
-            return
-        }
-
-        val notice = ErrorOverlayScreen(carContext, message)
-        val landed = guardedHostCall("push ErrorOverlayScreen") {
-            carContext.getCarService(ScreenManager::class.java).push(notice)
-        }
-        if (landed) {
-            errorNotice = notice
-            screenStack.onErrorNoticePushed(notice)
-            scheduleErrorNoticeDismissal(notice)
-        }
-    }
-
-    /**
-     * Auto-dismiss the error notice after [ERROR_DISPLAY_MS] (spec:
-     * car-host-fault-isolation — Host screen-stack mutations are balanced; design D5).
-     *
-     * Two rules, both of which the previous `popToRoot()` dismissal broke: the pop is
-     * scoped to **this notice** (`ScreenManager.remove` — a `popToRoot` took the navigation
-     * view down with it while the session still believed it was shown), and a mutation that
-     * would run after the session stopped or ended is **discarded** (spec — Bounded
-     * host-facing traffic while not visible, "Deferred mutation after the session ended").
-     * The local error state is cleared either way, so a skipped host call cannot pin the
-     * error.
-     */
-    private fun scheduleErrorNoticeDismissal(notice: ErrorOverlayScreen) {
-        errorDismissalJob?.cancel()
-        errorDismissalJob = scope.launch(CoroutineName("error-dismissal")) {
-            dismissErrorNotice(
-                notice = notice,
-                delayMs = ERROR_DISPLAY_MS,
-                // Unconditional: a skipped host call must not pin the error (design D5).
-                clearLocalError = { navigationViewModel.clearError() },
-                // Destroyed, or a newer notice took this one's place.
-                isSessionUsable = { !sessionDestroyed && errorNotice === notice },
-                // The gate's `started`, not `allowHostMutation()`: asking the gate here would
-                // record a host sync owed for a dismissal that is deferred anyway.
-                hostMutationAllowed = { hostGate.started },
-                removeNotice = { target ->
-                    guardedHostCall("remove ErrorOverlayScreen") {
-                        carContext.getCarService(ScreenManager::class.java)
-                            .remove(target as ErrorOverlayScreen)
-                    }
-                },
-                onRemoved = {
-                    errorNotice = null
-                    screenStack.onErrorNoticeDismissed(notice)
-                },
-                onDeferred = {
-                    // No host call while the session is not started; the removal is owed to
-                    // the next started sync.
-                    screenStack.onErrorNoticeDismissalDeferred()
-                    Log.d(TAG, "session not started — error notice dismissal deferred")
-                },
-                onSkipped = { reason -> Log.d(TAG, "error notice dismissal skipped: $reason") }
-            )
-        }
-    }
 
     companion object {
-        private const val TAG = "NavigationSession"
+        internal const val TAG = "NavigationSession"
 
         /**
          * How long a notice the session pushed stays up without a tap (spec:
@@ -1327,7 +959,7 @@ class NavigationSession : Session() {
          * `show-route-calculation-progress`, task 5.3): a fast route must never flash a screen,
          * a long one must not leave the driver in silence.
          */
-        private const val CALCULATION_NOTICE_DELAY_MS = 400L
+        internal const val CALCULATION_NOTICE_DELAY_MS = 400L
         private const val MAX_GEOCODE_RESULTS = 1
 
         // The favourites persistence file (same as the phone app's) is declared once for the car path in

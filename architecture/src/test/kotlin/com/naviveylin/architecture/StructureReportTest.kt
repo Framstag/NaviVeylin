@@ -23,10 +23,10 @@ class StructureReportTest {
         )
 
         assertTrue("the project's own tree must pass the check: ${report.summary()}", report.passed)
-        assertEquals("every declaration row must be read: ${report.summary()}", 56, report.rows)
+        assertEquals("every declaration row must be read: ${report.summary()}", 57, report.rows)
         assertEquals(
             "every main and test source file of the three modules must be classified: ${report.summary()}",
-            915,
+            919,
             report.files,
         )
         assertEquals(
@@ -43,7 +43,7 @@ class StructureReportTest {
         )
         assertTrue(
             "the green run must state its five figures: ${report.summary()}",
-            report.summary().contains("rows=56 files=915 exemptions=20 rules=12 extent=43"),
+            report.summary().contains("rows=57 files=919 exemptions=20 rules=12 extent=43"),
         )
     }
 

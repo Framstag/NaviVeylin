@@ -55,6 +55,9 @@ import com.naviveylin.auto.surface.StreetNameUpdater
 import com.naviveylin.auto.surface.SurfaceIndicators
 import com.naviveylin.auto.surface.StreetNameLabel
 import com.naviveylin.auto.surface.SurfaceAttribution
+import com.naviveylin.auto.navigation.host.applyFix
+import com.naviveylin.auto.navigation.host.resolveStreet
+import com.naviveylin.auto.navigation.host.leaveFreeDriving
 
 /**
  * Android Auto free-driving screen (spec: auto/free-driving): a
@@ -77,17 +80,17 @@ class FreeDrivingScreen(
     private val resolvedDark: StateFlow<Boolean>
 ) : Screen(carContext) {
 
-    private val scope = carScreenScope("FreeDrivingScreen")
-    private var streetJob: Job? = null
+    internal val scope = carScreenScope("FreeDrivingScreen")
+    internal var streetJob: Job? = null
 
-    private val entryPoint = EntryPointAccessors.fromApplication(
+    internal val entryPoint = EntryPointAccessors.fromApplication(
         carContext.applicationContext,
         AutoEntryPoint::class.java
     )
     private val locationProvider = entryPoint.autoLocationProvider()
     private val settingsProvider = entryPoint.autoSettingsProvider()
-    private val drivingModeProvider = entryPoint.autoDrivingModeProvider()
-    private val freeDrivingStatusProvider = entryPoint.autoFreeDrivingStatusProvider()
+    internal val drivingModeProvider = entryPoint.autoDrivingModeProvider()
+    internal val freeDrivingStatusProvider = entryPoint.autoFreeDrivingStatusProvider()
 
     /**
      * Session-scoped car surface owner (spec: car-host-fault-isolation — Single-owner
@@ -97,8 +100,8 @@ class FreeDrivingScreen(
      */
     private val surfaceHost = entryPoint.autoSurfaceHost()
 
-    private val streetNameUpdater = StreetNameUpdater()
-    private val autoZoomController = AutoZoomController()
+    internal val streetNameUpdater = StreetNameUpdater()
+    internal val autoZoomController = AutoZoomController()
 
     /**
      * Host pan-mode handling (spec: auto/map-pan): disengages follow and
@@ -106,7 +109,7 @@ class FreeDrivingScreen(
      * converts pan/pinch gestures to viewport changes. Lazy so the renderer
      * is not forced before the surface is available.
      */
-    private val panHandler: MapPanHandler by lazy {
+    internal val panHandler: MapPanHandler by lazy {
         MapPanHandler({ rendererGate.rendererOrNull() }, autoZoomController) { surfaceWidth to surfaceHeight }
     }
 
@@ -125,15 +128,15 @@ class FreeDrivingScreen(
 
     /** Current street name label text; null/blank = nothing drawn. */
     @Volatile
-    private var streetName: String? = null
+    internal var streetName: String? = null
 
     /** Latest heading in radians for the compass rose and viewport; null until a fix. */
     @Volatile
-    private var headingRadians: Double? = null
+    internal var headingRadians: Double? = null
 
     /** Latest ground speed (km/h) for the speed readout; NaN when unknown. */
     @Volatile
-    private var currentSpeedKmH: Double = Double.NaN
+    internal var currentSpeedKmH: Double = Double.NaN
 
     /**
      * Wall-clock time of the last processed fix — staleness guard for the
@@ -141,15 +144,15 @@ class FreeDrivingScreen(
      * goes silent at standstill, so this ages until the next fix.
      */
     @Volatile
-    private var lastFixTimeMs: Long = 0L
+    internal var lastFixTimeMs: Long = 0L
 
     /** Latest road speed limit (km/h) for the limit sign; NaN when undefined. */
     @Volatile
-    private var maxSpeedKmH: Double = Double.NaN
+    internal var maxSpeedKmH: Double = Double.NaN
 
     /** Auto-zoom from the shared settings (default on). */
     @Volatile
-    private var autoZoomEnabled: Boolean = true
+    internal var autoZoomEnabled: Boolean = true
 
     /** Free-driving vehicle anchor from the shared settings (default center). */
     @Volatile
@@ -165,7 +168,7 @@ class FreeDrivingScreen(
      * movement-derived, else the last effective value. Shared with
      * [NavigationScreen] via core [com.naviveylin.core.port.AutoPositionUtil].
      */
-    private val fixDerivation = AutoFixDerivation()
+    internal val fixDerivation = AutoFixDerivation()
 
     /**
      * (Re)load the shared settings — auto-zoom, overspeed and the
@@ -268,7 +271,7 @@ class FreeDrivingScreen(
         locationProvider = locationProvider,
         basemapNotifier = entryPoint.basemapReloadNotifier(),
         resolvedDark = resolvedDark,
-        onFix = ::onGpsFix,
+        onFix = ::applyFix,
         onDark = { pushDark() },
         onBasemapRevision = { rendererGate.invalidateData() }
     )
@@ -615,7 +618,7 @@ class FreeDrivingScreen(
         // so the host renders the bare map; free driving never touches the
         // session's isNavigating state machine (design D1). The host draws its
         // own compass — cosmetic overlap with the app's rose, accepted.
-        val mapActionStrip = NavigationScreenActions.freeDrivingMapActionStrip { exitFreeDriving() }
+        val mapActionStrip = NavigationScreenActions.freeDrivingMapActionStrip { leaveFreeDriving() }
         val actionStrip = ActionStrip.Builder()
             .addAction(NavigationScreenActions.zoomInAction { onZoomIn() })
             .addAction(NavigationScreenActions.zoomOutAction { onZoomOut() })
@@ -661,137 +664,6 @@ class FreeDrivingScreen(
         commitAutoZoom(rendererGate, newZoom, reason)
     }
 
-    /**
-     * Apply a GPS fix: marker, heading-up rotation, auto-zoom, street name.
-     * GPX replay tracks usually lack a GPS bearing — fall back to the
-     * movement direction between fixes so heading-up still engages.
-     */
-    private fun onGpsFix(pos: AutoPosition) {
-        val nowMs = System.currentTimeMillis()
-        lastFixTimeMs = nowMs
-        val (speed, bearing) = fixDerivation.derive(pos, nowMs)
-        Log.d(
-            TAG,
-            "GPS fix bearing=${pos.bearing} " +
-                "effBearing=$bearing speedKmH=${pos.speedKmH} effSpeed=$speed acc=${pos.accuracy}"
-        )
-        currentSpeedKmH = speed
-        rendererGate.setGpsMarker(
-            pos.lat, pos.lon, bearing, pos.accuracy,
-            speedKmH = speed,
-            timeMs = nowMs
-        )
-
-        // Heading-up always (spec: "Heading-up orientation"), independent of
-        // the shared navNorthUp setting.
-        val rawAngle = headingAngleRadians(bearing)
-        if (rawAngle != null) {
-            headingRadians = rawAngle
-        }
-        // Speed-driven auto-zoom (shared setting; speed → magnification).
-        // The feed is gated on !panning (design D2) so the controller state
-        // stays frozen during a pan; the commit is gated on !panning too
-        // (design D1) so a band-crossing zoom can never re-engage follow
-        // mid-pan.
-        val newZoom = autoZoomTarget(panHandler.panning, autoZoomEnabled, speed, autoZoomController)
-
-        // Heading commit deadband (design D2): the rotation is re-committed only
-        // when the smoothed heading moved beyond the deadband from the COMMITTED
-        // rotation — below it the fix commits a centre-only change served by the
-        // overrun blit instead of a full native render (~1 forced render per fix
-        // for a ~0.9°/s signal before the change; spec: auto-smooth-follow —
-        // Heading commit deadband / Re-anchor below the heading deadband is
-        // served by a blit).
-        val committedAngle = rendererGate.rendererOrNull()?.viewportState?.value?.angle
-        val commitAngle = resolveCommittedAngle(panHandler.panning, rawAngle, committedAngle)
-
-        if (shouldCommitViewport(panHandler.panning, commitAngle, committedAngle, newZoom)) {
-            val commitRenderer = rendererGate.rendererOrNull() ?: return
-            // setViewport disengages follow mode, so re-engage + re-center
-            // right after (same pattern as NavigationScreen). While panned the
-            // commit is gated off — heading-up is always computed here, so
-            // without the gate every fix would re-engage follow and yank the
-            // map back (spec: auto/map-pan — follow suspended while panned).
-            val vp = commitRenderer.viewportState.value
-            // Keep the CURRENT FRACTIONAL magnification when the controller has no new
-            // target (spec: auto-speed-zoom — Fractional target is committed, not
-            // rounded; change `aa-follow-framing-and-zoom-parity`). `vp.zoom` is the
-            // integer model level only: using it here rounded the committed
-            // magnification to the whole level on every fix without a zoom target, so
-            // the display oscillated between (e.g.) 13.08 and 13.00 once per fix —
-            // the map breathing in and out radially about the anchor.
-            val zoom = newZoom ?: vp.zoomFraction
-            // The integer slot keeps the viewport model level; the 5th arg is
-            // the fractional render magnification (spec: auto-speed-zoom —
-            // Smooth zoom transitions delta — same shape as pinch zoomStep).
-            // `commitAngle ?: vp.angle` keeps the committed rotation when the
-            // fix's heading change is below the deadband.
-            rendererGate.setViewport(vp.lat, vp.lon, zoom.roundToInt(), commitAngle ?: vp.angle, zoom, walkZoom = newZoom != null)
-            // Re-engage follow WITHOUT snapping: the extrapolation loop eases
-            // the display to the fix (smooth correction, spec:
-            // auto-smooth-follow). reCenter() would snap the map back per fix.
-            rendererGate.reengageFollow()
-            if (newZoom != null) {
-                Log.d(TAG, "autoZoom commit speed=${pos.speedKmH} mag=$newZoom")
-            }
-        }
-
-        resolveStreetName(pos)
-    }
-
-    /**
-     * Throttled bearing-aware road lookup (design D4): native call off the
-     * main thread; on success update/clear the label and the limit sign and
-     * mark the position as resolved — on failure keep the last values. One
-     * `getRoadAt` call feeds both the street label (name + ref) and the
-     * speed-limit sign, so they always describe the same road (spec:
-     * auto/free-driving, road-lookup-bearing).
-     */
-    private fun resolveStreetName(pos: AutoPosition) {
-        if (!streetNameUpdater.shouldGeocode(pos.lat, pos.lon)) return
-        if (streetJob?.isActive == true) return
-        streetJob = scope.launch {
-            var failed = false
-            val road = withContext(Dispatchers.Default) {
-                try {
-                    entryPoint.autoClientProvider().client().getRoadAt(pos.lat, pos.lon, pos.bearing)
-                } catch (e: Exception) {
-                    Log.w(TAG, "road info lookup failed", e)
-                    failed = true
-                    null
-                }
-            }
-            // A failed lookup keeps the last values (design D4): it is not the
-            // "no road at this position" answer and must not blank the label or
-            // publish an empty status.
-            if (failed) return@launch
-            if (road != null) {
-                streetName = StreetNameUpdater.roadDisplayText(road.ref, road.name)
-                // getRoadAt returns NaN when the road has no limit — hide the
-                // sign (spec: "No sign without a limit").
-                maxSpeedKmH = road.maxSpeedKmH.takeIf { !it.isNaN() } ?: Double.NaN
-                streetNameUpdater.markGeocoded(pos.lat, pos.lon)
-                rendererGate.requestRender()
-            }
-            // Publish the car's own resolution into the shared free-driving status
-            // (spec: `current-road-info` — Car publishes its own resolution into the
-            // same status): the same road/speed the car label shows is what the
-            // ongoing notification renders. A null road is a real publish
-            // ("no road here") — the label disappears, the notification keeps the
-            // fallback text.
-            publishCarRoadStatus(freeDrivingStatusProvider, road, currentSpeedKmH)
-        }
-    }
-
-    private fun exitFreeDriving() {
-        Log.d(TAG, "Exit free driving")
-        drivingModeProvider.setFreeDriving(DrivingModeProvider.SURFACE_AUTO, false)
-        // Leaving the mode drops the car's published status, so no road from an
-        // ended session survives into the notification (spec: `current-road-info`
-        // — Status is empty before the first fix).
-        clearCarRoadStatus(freeDrivingStatusProvider)
-        guardedHostCall("pop (exit free driving)") { screenManager.pop() }
-    }
 
     private fun onZoomIn() {
         val renderer = rendererGate.rendererOrNull() ?: return
@@ -1016,7 +888,7 @@ class FreeDrivingScreen(
             return resolved.takeIf { it != current }
         }
 
-        private const val TAG = "FreeDrivingScreen"
+        internal const val TAG = "FreeDrivingScreen"
         private const val TEMPLATE_TAG = "TEMPLATE"
         private const val DEFAULT_DPI = 160.0
 

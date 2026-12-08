@@ -830,7 +830,7 @@ MUTATIONS=(
   # fired — the sentence #753 and #819 carried, whose 200 427 and 200 733 tokens sat above the 200 000 context stop
   # and were named nowhere on the item. The case asks the item's note for the bound, its figure and the key it is
   # recorded in.
-  '73.2@-@tools/loop/run.sh@run#aPreGateReviewEndedAtItsBoundNamesIt@the reason a bound-ended round leaves on the item naming the bound it hit and the figure it reached, quoted from the transcript line the child wrote (issue #829)@s#^          pre_gate_timeout_line=\$(report_field "\$pre_gate_report" LOOP-TIMEOUT)$#          pre_gate_timeout_line="one of its spend bounds"#'
+  '73.2@-@tools/loop/child.sh@run#aPreGateReviewEndedAtItsBoundNamesIt@the reason a bound-ended round leaves on the item naming the bound it hit and the figure it reached, quoted from the transcript line the child wrote (issue #829)@s#^      pre_gate_timeout_line=\$(report_field "\$pre_gate_report" LOOP-TIMEOUT)$#      pre_gate_timeout_line="one of its spend bounds"#'
   # 74.1/74.2 — the change an item names (`agent-issue-loop`, "A change the item names is handed to its worktree" and
   # "A tier-B item is verified, never planned again"): the copy refuses what the tree does not hold, and the pre-screen
   # refuses a change the readiness checker no longer passes. Each is the one line that decides its refusal.
@@ -881,14 +881,14 @@ MUTATIONS=(
   # the hand-off of the findings to that child, and the outcome arm a round the run cut records.
   '79.1@-@tools/loop/child.sh@run#thePreGateReviewRunsBeforeTheGate@the section `worker.md` is handed, so the change child is told which end its session has (issue #758)@s|^  if \[ "\${1:-off}" = on \]; then cat "\$LOOP_DIR/prompts/gate-deferred.md"; else cat "\$LOOP_DIR/prompts/gate-own.md"; fi$|  if false; then cat "$LOOP_DIR/prompts/gate-deferred.md"; else cat "$LOOP_DIR/prompts/gate-own.md"; fi|'
   '79.2@-@tools/loop/run.sh@run#thePreGateReviewRunsBeforeTheGate@the block that reads the diff before the gate and starts the child that runs it (issue #758)@s|^  if \[ "\$pre_gate" = on \] \&\& \[ "\$worker_exit" -eq 0 \] \&\& \[ "\$worker_write_decides" -eq 0 \]; then$|  if false; then|'
-  '79.3@-@tools/loop/run.sh@run#thePreGateReviewRunsBeforeTheGate@the findings the refuting round wrote, handed to the child that runs the gate (issue #758; the reading moved to the verdict reader with issue #793)@s|^        if \[ "\$pre_gate_verdict" = FAIL \] && \[ -n "\$blocking" \] && \[ "\$blocking" -gt 0 \]; then$|        if false; then|'
+  '79.3@-@tools/loop/child.sh@run#thePreGateReviewRunsBeforeTheGate@the findings the refuting round wrote, handed to the child that runs the gate (issue #758; the reading moved to the verdict reader with issue #793)@s|^      if \[ "\$pre_gate_verdict" = FAIL \] && \[ -n "\$blocking" \] && \[ "\$blocking" -gt 0 \]; then$|      if false; then|'
   '79.4@-@tools/loop/run.sh@run#aPreGateReviewEndedAtItsBoundNamesIt@the outcome arm a bound the run enforces records on a round it cut, so a round the deadline or a spend bound ended is left for the next run instead of closing (issues #758, #953; the case moved when a transport cut stopped taking this arm)@s|^  if \[ -n "\$pre_gate_refusal" \]; then$|  if false; then|'
   # 953.1 — a round the transport cut twice answered nothing and refuses nothing (issue #953). The round before the gate
   # is advisory: it hands findings to the child that runs the gate and is not a round of the review budget, so an answer
   # that never arrived cannot end the item. The record puts back the refusal the branch wrote before this rule landed,
   # which is the shape the run of 2026-11-17T10:58Z ended two items on (#916, #917 — a reviewer that answered with a
   # question, a byte-identical retry, and 20.4 Mtok handed to a person), so the case that owns the new answer fails.
-  '953.1@-@tools/loop/run.sh@run#aPreGateReviewCutTwiceIsUnansweredAndTheGateDecides@the arm that records a round the transport cut twice as `unanswered` and lets the gate child decide the item, so a question the run can never answer refuses an item whose gate was never started (issue #953)@s|^            pre_gate_unanswered=1$|            pre_gate_refusal="the pre-gate reviewer answered nothing twice — no reviewer refused this change"|'
+  '953.1@-@tools/loop/child.sh@run#aPreGateReviewCutTwiceIsUnansweredAndTheGateDecides@the arm that records a round the transport cut twice as `unanswered` and lets the gate child decide the item, so a question the run can never answer refuses an item whose gate was never started (issue #953)@s|^          pre_gate_unanswered=1$|          pre_gate_refusal="the pre-gate reviewer answered nothing twice — no reviewer refused this change"|'
 
   # 80.x — a round the run's own bound ended is recorded `cut`, not `blocked` (issue #785). Measured 2026-11-05: #780
   # had a tail that wrote `LOOP-VERDICT: closed`, a gate of `tests=460 failures=0`, an archived change and three
@@ -999,7 +999,7 @@ MUTATIONS=(
   # eight records over the archive paid for (2026-10-23 #260 at 1 915 s, 2026-10-27 #319 at 1 422 s, 2026-11-03 #721 at
   # 916 s). The sed removes the reading alone: the outcome block's arm 9.5 owns still blocks the item, so the case this
   # record names fails on the children it asserts nobody started.
-  '91.1@-@tools/loop/run.sh@run#anEmptyTreeIsRefusedBeforeTheGateChild@the reading that refuses an empty tree before the child that would run the gate, so nothing follows a child that committed nothing (issue #797)@s|^      if \[ "$head_now" = "$base" \]; then|      if false; then|'
+  '91.1@-@tools/loop/child.sh@run#anEmptyTreeIsRefusedBeforeTheGateChild@the reading that refuses an empty tree before the child that would run the gate, so nothing follows a child that committed nothing (issue #797)@s|^    if \[ "$head_now" = "$base" \]; then|    if false; then|'
 
   # 92.x — a phase the run's own bound ended is recorded `cut`, not `blocked` (issue #790): #786 recorded the
   # mechanism and left the result a block, so the item's own child is the arm the rule did not reach while the
@@ -1149,7 +1149,7 @@ MUTATIONS=(
   # child's 0-byte report starts no tail and the item is decided from the empty file, so its reason is the arm that
   # names the item's own tree: "reported success but no archived change appears in the run's diff" over a branch that
   # carries a commit, which is the note item #755 was recorded with after 11 m 49 s.
-  '101.1@-@tools/loop/run.sh@run#aPhaseThatAnswersNothingIsThatPhasesFailure@the reading that asks a phase whose report carries no closing line once more, so a child that exits 0 and answers nothing is read as the item'"'"'s own tree (issue #810)@s|^        if \[ "\$gate_exit" -eq 0 \] && ! gate_answered "\$gate_report"; then$|        if false; then|'
+  '101.1@-@tools/loop/child.sh@run#aPhaseThatAnswersNothingIsThatPhasesFailure@the reading that asks a phase whose report carries no closing line once more, so a child that exits 0 and answers nothing is read as the item'"'"'s own tree (issue #810)@s|^  if \[ "\$gate_exit" -eq 0 \] && ! gate_answered "\$gate_report"; then$|  if false; then|'
   # 102.1 — the refusal read out of the child's own stream and named in the stop (issue #828). Without it the stop is
   # the shape the run always wrote — the status and the answer's size — which could not tell a provider that refused
   # every call from a child that broke, so a run ended on the first refused child and its record named neither the
@@ -1640,7 +1640,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t3497\t#run.sh\t2796\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2585\t#run.sh\t2584\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1760,9 +1760,9 @@ MUTATIONS=(
   # both directions, so a row is what a case owns: the count and the owner (`everyEngineScriptIsInTheTable`), the body
   # behind the owner (`anOwnedFunctionIsInItsOwnersFile`) and the position the row stands at (`theSourceOrderIsDeclared`).
   # One record per case, because a record that moved two of them would leave one of the three revertible.
-  '1183.1@-@tools/loop/phases.tsv@driver#everyEngineScriptIsInTheTable@the last row, so the table describes eleven of the twelve phase lines and the row count is what refuses it (issue #1183)@s|^commit\tworktree.sh\tworktree base gate\tcommit branch\tcommit\t12$||'
+  '1183.1@-@tools/loop/phases.tsv@driver#everyEngineScriptIsInTheTable@the last row, so the table describes ten of the eleven phase lines and the row count is what refuses it (issue #1183)@s|^commit\tworktree.sh\tworktree base gate\tcommit branch\tcommit\t11$||'
   '1183.2@-@tools/loop/phases.tsv@driver#anOwnedFunctionIsInItsOwnersFile@the worktree row handed to a script that holds no function, so a phase names a file with no body behind it (issue #1183)@s|^worktree\tworktree-arm.sh\t|worktree\tlabels.sh\t|'
-  '1183.3@-@tools/loop/phases.tsv@driver#theSourceOrderIsDeclared@the gate row carrying an order it does not stand at, so position 11 is declared twice and nothing declares the twelfth site (issue #1183)@s|^gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t11$|gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t10|'
+  '1183.3@-@tools/loop/phases.tsv@driver#theSourceOrderIsDeclared@the gate row carrying an order it does not stand at, so position 10 is declared twice and nothing declares the eleventh site (issue #1183)@s|^gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t10$|gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t9|'
   # 1184.x — the pre-screen arm's own verdict, given its falsification. The arm's three exits are one `case`: `0` is
   # the ordinary way on, `3` is "nothing eligible" (a stopped clock, not a failure) and anything else is the refusal
   # that records why. `prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible` enters the run at that arm and reads
@@ -1783,6 +1783,8 @@ MUTATIONS=(
   '1237.1@-@tools/loop/run.sh@run#aRoundThatAnsweredNothingTwiceLeavesACleanTree@the discard that clears the work a round answered nothing over, so no later start is refused for the run-s own dirt@s|^      if ! discard_kept_worktree answer-empty-discard|      if false \&\& ! discard_kept_worktree answer-empty-discard|'
   '1264.1@-@tools/loop/run.sh@run#aRefusedEndItemCommitIsNamedByTheRun@the status read of the run-s own commit, so a commit a project-s hook refused is named and its tree read as uncommitted@s#^    end_item_out=\$(bash "\$LOOP_DIR/worktree.sh" end-item "\$issue" "\$slug" 2>&1) || end_item_status=\$?$#    bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" >/dev/null 2>\&1 || true#'
   '1228.1@-@tools/loop/child.sh@run#theEmptyAnswerArmIsTheChildsOwnBody@the name the retry row is read against, so the row names a phase the file no longer defines (issue #1228)@s|^empty_answer_phase|empty_answer_stage|'
+  '1229.1@-@tools/loop/run.sh@run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies@the entry entering the round before the gate, so the arm the case says is entered once is entered nowhere@s|^    pre_gate_round$|    :|'
+  '1230.1@-@tools/loop/child.sh@run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies@the row naming a phase the file no longer defines, so the corrective round the entry calls is a name nothing assigns@s|^corrective_round\(\)|corrective_pass()|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

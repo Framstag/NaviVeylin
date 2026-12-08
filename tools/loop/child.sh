@@ -1112,3 +1112,252 @@ retry_delay_at() { # retry_delay_at <n> <delays> → the n-th delay, or the last
   printf '%s\n' "$2" | awk -v n="$1" '{ v=$NF; for (i=1; i<=NF; i++) if (i==n) { v=$i; break } print v }'
 }
 
+
+# ── the round before the gate (issue #758) and the child it hands its findings to (issue #1230) ─────────
+#
+# The arm the entry used to hold inline, lifted beside the continuation and the empty-answer arms (#1229,
+# #1230): the entry reports the phase, and the round reads the diff, restarts a cut reading, names a refusal and
+# keeps its step; the gate child applies the blocking findings when there are any. `pre_gate_ready` is the one
+# value that leaves this file — it says the round read a diff and nothing refused it.
+pre_gate_round() { # no arguments: the round before the gate, and it sets $pre_gate_ready
+  pre_gate_ready=0
+  change_diff_ready=$(report_field "$gate_report" LOOP-DIFF-READY)
+  change_gate_claim=$(report_field "$gate_report" LOOP-GATE)
+  change_verdict=$(report_field "$gate_report" LOOP-VERDICT)
+  if [ -n "$change_diff_ready" ] && [ -z "$change_gate_claim" ] && [ -z "$change_verdict" ] &&
+    [ -z "$(report_field "$gate_report" LOOP-TIMEOUT)" ] &&
+    [ -z "$(report_field "$gate_report" LOOP-DEADLINE)" ]; then
+    # The change is committed before anything reads it: the round's diff is `git diff <base>..HEAD`, and work the
+    # run has not committed is not that.
+    bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" >/dev/null 2>&1 || true
+    head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
+    progress commit "the change child stopped at the diff — HEAD ${head_now:0:12} (base ${base:0:12})"
+    # …and a child that stopped at the diff and left the tree at the run's base committed nothing (issue #797). The
+    # outcome block's own arm names that reading and keeps its place as the invariant; what must not happen is
+    # everything that arm would be paid for first — the reviewer, the gate child and the tail — on a tree there is
+    # nothing to read, run a gate on or archive. Measured 2026-11-06 (`runs/2026-11-06T11:44:21Z.json`): a gate phase
+    # is 20–22 min of a 40–50 min item, and eight items over the archive learned their tree was at the base only after
+    # one was paid. A child that answered the diff marker did read the item, so what this leaves is the item's own
+    # block and not the run's "could not start" stop that the same empty tree beside an answer with nothing in it is.
+    if [ "$head_now" = "$base" ]; then
+      empty_tree_reading="the item ends at this reading, before any gate child: the change child stopped at the diff and the tree is still at the base commit, so nothing was committed$(item_outside_write_clause)"
+      loop_state step A --name empty-tree --status ok --note "$empty_tree_reading" >/dev/null 2>&1 || true
+      progress note "$empty_tree_reading"
+    fi
+    if [ "$head_now" != "$base" ]; then
+      # The round's diff, its file and the pathspec are the post-gate round's own: one reviewer contract, one diff.
+      review_exclude_spec=$(loop_conf_value LOOP_REVIEW_EXCLUDE_PATHSPEC)
+      diff_base="$base"
+      diff_file="$item_dir/review-pre-gate.diff"
+      write_review_diff "$diff_base" "$diff_file"
+      # No round ran before this one, so the bound covers the two parts there are: the diff and the change's files.
+      review_inputs=$(bound_review_inputs "$diff_file" "")
+      review_input_cut_scale=$(review_input_scale_of "$diff_file")
+      # ── the round is skipped when its own input is halved (issue #969) ────────────────────────────────────────
+      #
+      # A diff cut past half is one whose middle the round cannot see. The record does not make such a cut the cause
+      # of the rounds that ended: of the three pre-gate rounds the run 2026-11-18T22:18Z ended at
+      # `LOOP_CHILD_TURNS_MAX_REVIEWER_PRE_GATE=110`, none had its pre-gate input cut past half — while the cap cut
+      # 5 of that run's 8 review inputs and `reviewer-pre-gate` spent 60.3 Mtok, 25 % of its 240.6 Mtok. A larger
+      # cap does not answer it: #901's part is 98 662 B and #902's 149 838 B, so the cap moves the cut
+      # rather than removing it. What is read instead is the share the cut already measured, which is why the
+      # decision and the item's record are the same string (`metrics.reviewInput`): past half, the round is skipped
+      # and the reason is recorded. The gate child decides the item on the diff itself — the round is advisory by its
+      # own contract — and the item's first round reads the same diff whether this one ran or not.
+      if review_input_cut_halved "$review_input_cut_scale"; then
+        pre_gate_skipped=1
+        pre_gate_skip_reason="the round before the gate was skipped: its input is halved — $review_input_cut_scale — so it cannot read the diff whole and the gate child decides the item on it"
+        progress note "#${issue} $pre_gate_skip_reason"
+      fi
+      # The arm below keeps the indentation it had before the guard: it is one block, and moving eighty lines whose
+      # text did not change is a diff the reader pays for and learns nothing from.
+      if [ "$pre_gate_skipped" -eq 0 ]; then
+      before=$( { git -C "$worktree" status --porcelain; git -C "$worktree" diff; } |
+        { if command -v sha256sum >/dev/null 2>&1; then sha256sum; else cksum | tr -d ' '; fi; } | cut -c1-16)
+      pre_gate_report="$item_dir/pre-gate-review.md"
+      render_reviewer_prompt "$item_dir/reviewer-pre-gate-prompt.md" "" \
+        "$(cat "$LOOP_DIR/prompts/pre-gate-review.md")" "$review_inputs"
+      run_child "$item_dir/reviewer-pre-gate-prompt.md" "$pre_gate_report"
+      # An answer cut on its way to the file decides nothing, and it is the run's own transport rather than a
+      # reviewer that stayed quiet, so the round is asked once more — the rule the rounds after the gate follow
+      # (#224). A round a clock ended says so in its own report and is read as it stands.
+      pre_gate_deadline=$(report_field "$pre_gate_report" LOOP-DEADLINE 2>/dev/null || true)
+      if [ -z "$pre_gate_deadline" ] && [ -z "$(report_field "$pre_gate_report" LOOP-TIMEOUT)" ] &&
+        ! answer_complete "$pre_gate_report" '^VERDICT: (PASS|FAIL)'; then
+        loop_emit pre-gate-cut-retry last="$(last_line "$pre_gate_report")" --stderr
+        pre_gate_replaced_report="$pre_gate_report"
+        pre_gate_report="$item_dir/pre-gate-review-retry.md"
+        render_reviewer_prompt "$item_dir/reviewer-pre-gate-prompt-retry.md" "" \
+          "$(cat "$LOOP_DIR/prompts/pre-gate-review.md")" "$review_inputs"
+        run_child "$item_dir/reviewer-pre-gate-prompt-retry.md" "$pre_gate_report"
+        pre_gate_deadline=$(report_field "$pre_gate_report" LOOP-DEADLINE 2>/dev/null || true)
+      fi
+      # ── a bound ended this round: the run restarts it rather than handing the item forward (issue #918) ────────
+      #
+      # The restart reads the same bounded input in a fresh session and is handed the findings the cut round had
+      # written; `LOOP_REVIEW_RESTART_MAX` bounds how many times one round may take it, and a restart begun past the
+      # run's deadline is not started at all. The **final** report is the one the guards and the arms below read, so
+      # only a second bound is the item's cut — the pre-#918 shape, kept for the round that cannot be answered.
+      pre_gate_timeout_line=$(report_field "$pre_gate_report" LOOP-TIMEOUT)
+      if [ -n "$pre_gate_timeout_line" ] && [ -z "$pre_gate_deadline" ] &&
+        [ "$review_restarts_used" -lt "$review_restart_max" ] && review_restart_before_deadline; then
+        review_restarts_used=$((review_restarts_used + 1))
+        review_restart_note "the round before the gate" "$pre_gate_timeout_line" "$pre_gate_report"
+        render_reviewer_prompt "$item_dir/reviewer-pre-gate-prompt-restart.md" "" \
+          "$(cat "$LOOP_DIR/prompts/pre-gate-review.md")" "$review_inputs" \
+          "$(review_restart_scope "$pre_gate_report" "$pre_gate_timeout_line" "round before the gate" "")"
+        pre_gate_replaced_report="$pre_gate_report"
+        pre_gate_report="$item_dir/pre-gate-review-restart.md"
+        progress note "#${issue} restarts the round before the gate in a fresh session: the run ended it at $pre_gate_timeout_line, and the findings it had written are handed to the restart"
+        run_child "$item_dir/reviewer-pre-gate-prompt-restart.md" "$pre_gate_report"
+        pre_gate_deadline=$(report_field "$pre_gate_report" LOOP-DEADLINE 2>/dev/null || true)
+      fi
+      after=$( { git -C "$worktree" status --porcelain; git -C "$worktree" diff; } |
+        { if command -v sha256sum >/dev/null 2>&1; then sha256sum; else cksum | tr -d ' '; fi; } | cut -c1-16)
+      # A reviewer that wrote cannot have been the reviewer (D3), and the two guards come first for the reason the
+      # post-gate round states: the round is discarded whatever ended the child.
+      if [ "$read_only" = on ] && [ "$before" != "$after" ]; then
+        pre_gate_refusal_verdict="reviewer-wrote"
+        pre_gate_refusal="the pre-gate review round was discarded: the working tree changed while the reviewer ran"
+      elif outside_write_decides; then
+        pre_gate_refusal_verdict="reviewer-wrote"
+        pre_gate_refusal="the pre-gate review round was discarded: the project's own tree changed while the reviewer ran — $outside_write_note${outside_write_attributed:+ (attributed to this round: $outside_write_attributed)}"
+      else
+        if [ -n "$outside_write_note" ]; then
+          loop_state step A --name outside-write-pre-gate --status ok --note "$outside_write_note" >/dev/null 2>&1 || true
+          progress note "$outside_write_note"
+        fi
+        pre_gate_timeout_line=$(report_field "$pre_gate_report" LOOP-TIMEOUT)
+        if [ -n "$pre_gate_deadline" ]; then
+          deadline_claim="$pre_gate_deadline"
+          pre_gate_cut=1
+          pre_gate_refusal_verdict="deadline"
+          pre_gate_refusal="the run's deadline passed while the pre-gate reviewer was running — the round was cut, not refused, so the change is left for the next run"
+          # The restart the run paid for was ended at a bound too, so this reading is the second of two and what both
+          # wrote is kept for whoever resumes the item (issue #987). The call prints nothing unless the report's own
+          # name says it is a restart, so a round the deadline ended once keeps the shape it had. The reading this
+          # restart stands in place of is the one the run had in hand before it named the restart — the retry, when
+          # the round's first answer was cut on its way to the file — and not the name of its first attempt (#1045).
+          review_findings_file=$(review_findings_for_double_cut "$item_dir" "$pre_gate_report" "$pre_gate_replaced_report" || true)
+        elif [ -n "$pre_gate_timeout_line" ]; then
+          pre_gate_cut=1
+          pre_gate_refusal_verdict="cut-short"
+          # The ended child's own transcript names the bound and the figure it reached, and the reason on the item
+          # quotes that line: a reader of the blocked item must not have to choose between the two bounds, or
+          # re-derive from a transcript nobody handed them which number ended the round (issue #829).
+          pre_gate_refusal="the run ended the pre-gate reviewer at one of its spend bounds — $pre_gate_timeout_line — the round was cut, not refused, so the change is left for the next run"
+          # …and the round's ending is recorded beside the refusals it did not write (issue #923): the item keeps no
+          # class for it, so without this the bound that ended the round survives only in the reason's prose.
+          # …and, when this is the second bound this round took, what the two readings wrote (issue #987). A
+          # restart handed the first reading's findings in its prompt and wrote none of them down, so without this
+          # the run's account of the change dies with the sessions that produced it.
+          review_findings_file=$(review_findings_for_double_cut "$item_dir" "$pre_gate_report" "$pre_gate_replaced_report" || true)
+          round_bound_round="pre-gate"
+          round_bound_line=$(bound_key_value "$pre_gate_timeout_line")
+          round_bound_key="${round_bound_line%% *}"
+          round_bound_value="${round_bound_line##* }"
+        elif ! answer_complete "$pre_gate_report" '^VERDICT: (PASS|FAIL)'; then
+          # The round's answer never arrived, twice. It refuses nothing — a round that answered nothing is not a
+          # reviewer that refused the change (issue #953) — so the round is recorded `unanswered` beside the answers
+          # it did not write, and the run carries on to the gate child below: the gate is the item's one verdict.
+          pre_gate_unanswered=1
+        fi
+      fi
+      fi
+    fi
+    if [ -z "$pre_gate_refusal" ] && [ "$head_now" != "$base" ]; then
+      # What the round found, in the shape the post-gate round is read in: only an explicit refusal with a count
+      # hands anything to the child that follows. A `VERDICT: FAIL` with zero blocking findings is a pass whose
+      # notes are recorded, and a report with no count line at all refuses nothing.
+      blocking=$(blocking_count "$pre_gate_report")
+      pre_gate_findings=""
+      pre_gate_verdict=$(report_verdict "$pre_gate_report")
+      case "$pre_gate_verdict" in PASS|FAIL|NOTES) ;; *) pre_gate_verdict="" ;; esac
+      # A round that answered nothing is the fourth answer the item's record can carry (issue #953): neither a pass
+      # nor a refusal, and not the `cut-short` a bound leaves either — no bound ended it, the transport did.
+      if [ "$pre_gate_unanswered" -eq 1 ] && [ -z "$pre_gate_verdict" ]; then
+        pre_gate_verdict="unanswered"
+      fi
+      if [ "$pre_gate_verdict" = FAIL ] && [ -n "$blocking" ] && [ "$blocking" -gt 0 ]; then
+        pre_gate_findings="$pre_gate_report"
+      fi
+      # The step the item keeps for this round: the diff read before the gate, or the skip its own input bought
+      # (issue #969) — the status the report counts as its own class on the `review:` line.
+      if [ "$pre_gate_skipped" -eq 1 ]; then
+        loop_state step A --name pre-gate-review --status skip --note "$pre_gate_skip_reason" >/dev/null
+      else
+        # The note's own words first, and the step second: a value handed to `--note` is data, and the run's lines
+        # are the record's (`events.tsv`), so this branch composes no line of its own.
+        if [ "$pre_gate_verdict" = unanswered ]; then
+          pre_gate_note='the round before the gate answered nothing, so it records `unanswered` and the gate child decides the item'
+        elif [ -n "$pre_gate_findings" ]; then
+          pre_gate_note="$blocking blocking finding(s) handed to the gate child"
+        else
+          pre_gate_note='no blocking finding'
+        fi
+        loop_state step A --name pre-gate-review --status ok \
+          --note "the diff was read before the gate: $pre_gate_note" >/dev/null
+      fi
+      if [ "$pre_gate_verdict" = unanswered ]; then
+        progress note "#${issue} the round before the gate answered nothing twice — the round is recorded unanswered and the gate child decides the item"
+      fi
+    # The diff was read and nothing refused it, so the corrective round is the next thing the run does.
+    pre_gate_ready=1
+  fi
+fi
+}
+
+corrective_round() { # no arguments: the gate child handed the round's blocking findings, and its retry
+  gate_prompt_values=(
+    "ISSUE=$issue" "CHANGE_ROOT=$worktree" "EVIDENCE_DIR=$item_dir" "BASE=$base"
+    "SCRATCH_DIR=$scratch_dir"
+    "GATE_CMD=$LOOP_GATE_CMD" "WORKER_SKILLS=$LOOP_WORKER_SKILLS"
+    "CHANGE_NAME=${change_diff_ready:--}" "CHANGE_ANSWER=$(report_field "$gate_report" LOOP-CHANGE)"
+    "ROOT_CAUSE=$(report_field "$gate_report" LOOP-ROOT-CAUSE)"
+    "RED_TEST=$(report_field "$gate_report" LOOP-RED-TEST)"
+    "FINDINGS_PATH=${pre_gate_findings:-$(if [ "$pre_gate_verdict" = unanswered ]; then printf 'none — the round before the gate never answered, so nothing was handed forward'; elif [ "$pre_gate_skipped" -eq 1 ]; then printf 'none — the round before the gate was skipped: its input is halved, so this child decides the item on the diff itself'; else printf 'none — the round read before the gate found no blocking finding'; fi)}"
+  )
+  render_prompt "$LOOP_DIR/prompts/worker-gate.md" "$item_dir/worker-gate-prompt.md" \
+    "${gate_prompt_values[@]}"
+  # The findings are appended rather than substituted, for the reason the post-gate rework appends them: a
+  # report is arbitrary text, and a value substituted into a skeleton is a value the skeleton's own
+  # placeholders would then rewrite.
+  if [ -n "$pre_gate_findings" ]; then
+    printf '\n## The round that read this diff before the gate refused it; apply exactly these findings\n\n' \
+      >> "$item_dir/worker-gate-prompt.md"
+    cat "$pre_gate_findings" >> "$item_dir/worker-gate-prompt.md"
+  fi
+  run_child "$item_dir/worker-gate-prompt.md" "$item_dir/worker-gate-report.md"
+  gate_exit=$?
+  gate_child="gate worker"
+  gate_prompt="$item_dir/worker-gate-prompt.md"
+  gate_report="$item_dir/worker-gate-report.md"
+  # A phase's report is the phase's **answer**, not optional text beside it (issue #810). Measured 2026-11-06 on
+  # item #755: the gate child exited 0 and left a 0-byte report, `tail_after_gate` found no gate line and started
+  # no tail, the item was decided from that empty file — whose change claim is empty — and the arm that names the
+  # item's own tree wrote "reported success but no archived change appears in the run's diff" over a branch that
+  # carries a commit. The rule the rounds already follow (#224) is asked of the phase here: an answer that is not
+  # an answer is asked once more, the same prompt contract written to a name of its own, and the second silence is
+  # this phase's failure — carried to the item's reason by `phase_failure`, never read as the item's tree.
+  gate_note="exit $gate_exit"
+  if [ "$gate_exit" -eq 0 ] && ! gate_answered "$gate_report"; then
+    loop_emit gate-not-answer-retry last="$(last_line "$gate_report")" --stderr
+    gate_report="$item_dir/worker-gate-report-retry.md"
+    gate_prompt="$item_dir/worker-gate-prompt-retry.md"
+    render_prompt "$LOOP_DIR/prompts/worker-gate.md" "$gate_prompt" \
+      "${gate_prompt_values[@]}"
+    run_child "$gate_prompt" "$gate_report"
+    gate_exit=$?
+    gate_note="exit $gate_exit"
+    if [ "$gate_exit" -eq 0 ] && ! gate_answered "$gate_report"; then
+      phase_failure="the gate worker exited 0 and wrote no report, twice — the phase that would have run the gate produced no answer the run could read, so the item is stopped by that phase and not by its own tree"
+      gate_note="exit 0 and no report"
+    fi
+  fi
+  gate_write_note="$outside_write_note"
+  gate_write_decides=0
+  outside_write_decides && gate_write_decides=1
+  loop_state step A --name worker-gate \
+    --status "$(if [ "$gate_exit" -eq 0 ] && [ -z "$phase_failure" ]; then printf ok; else printf fail; fi)" \
+    --note "$gate_note" >/dev/null
+}

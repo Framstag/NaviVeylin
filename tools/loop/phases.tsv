@@ -29,9 +29,8 @@ worktree	worktree-arm.sh	worktree base branch	worktree branch	worktree	3
 item	child.sh	issue_json item_change item_dir state	item_dir work-package.md worker-reference.md worker-prompt.md worker-report.md	item	4
 item	child.sh	continuation-patch item_dir	worker-prompt-continuation.md worker-continuation-report.md	item	5
 item	child.sh	worker-report item_dir	worker-prompt-retry.md worker-report-retry.md	item	6
-commit	worktree.sh	worktree base	commit branch	commit	7
-commit	worktree.sh	worktree	-	commit	8
+commit	worktree.sh	worktree	-	commit	7
+commit	worktree.sh	worktree base	commit branch	commit	8
 commit	worktree.sh	worktree base	commit branch	commit	9
-commit	worktree.sh	worktree base	commit branch	commit	10
-gate	gate.sh	gate-tally gate_xmls	gate_xmls	gate	11
-commit	worktree.sh	worktree base gate	commit branch	commit	12
+gate	gate.sh	gate-tally gate_xmls	gate_xmls	gate	10
+commit	worktree.sh	worktree base gate	commit branch	commit	11

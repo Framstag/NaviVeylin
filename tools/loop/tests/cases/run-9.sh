@@ -13,6 +13,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound'
   printf '%s\n' 'run#aRefusedEndItemCommitIsNamedByTheRun'
   printf '%s\n' 'run#theEmptyAnswerArmIsTheChildsOwnBody'
+  printf '%s\n' 'run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -252,4 +253,32 @@ case_run_theEmptyAnswerArmIsTheChildsOwnBody() {
     "and exactly one retry child was started from the tree the silence left"
   assert_eq "1" "$(grep -c '^prompt: worker-prompt.md$' <<<"$log" || true)" \
     "after the one change child that answered nothing"
+}
+case_run_thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies() {
+  # files: tools/loop/child.sh tools/loop/run.sh tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/phases.tsv tools/loop/tests/loop-selftest.sh
+  local arm entry owned shared_pg shared_cr
+  # The round that reads the diff before the gate and the child it hands its findings to were the entry's own bodies
+  # until #1229 and #1230: they stood in `run.sh` between the change child and the tail, which is why an item that
+  # touched them read the whole entry to change a line. They are `child.sh`'s arms now, entered once each, and the
+  # `item` row that owns them already named that file. This case reads the four declarations that keep them there, so
+  # a later move has to move the row with it.
+  arm="$LOOP_ENGINE/child.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^pre_gate_round\(\)' "$arm")" \
+    "the round before the gate is a function of the file its row names"
+  assert_eq "1" "$(grep -c -E '^corrective_round\(\)' "$arm")" "and so is the child it hands its findings to"
+  assert_eq "1" "$(grep -c -x '    pre_gate_round' "$entry")" "the entry enters the first through one call"
+  assert_eq "1" "$(grep -c -x '      corrective_round' "$entry")" "and the second through one call of its own"
+  # The second call is decided on a value the first one leaves, so the two cannot be reordered without the case
+  # noticing: `pre_gate_ready` is the round's own reading and the entry's own guard.
+  assert_contains "$(grep -A1 -x '    pre_gate_round' "$entry")" 'if [ "$pre_gate_ready" -eq 1 ]; then' \
+    "the corrective round is entered only when the round read a diff nothing refused"
+  assert_eq "0" "$(awk -F'\t' '$2 == "run.sh"' "$LOOP_ENGINE/phases.tsv" | wc -l | tr -d ' ')" \
+    "no phase row names the entry as its owner"
+  owned=$(awk -F'\t' '$1 == "child.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")
+  assert_contains "$owned" "pre_gate_round" "the layout row owns the first arm"
+  assert_contains "$owned" "corrective_round" "and the second"
+  shared_pg=$(awk -F'\t' '$1 == "pre_gate_round" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")
+  shared_cr=$(awk -F'\t' '$1 == "corrective_round" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")
+  assert_eq "child.sh run.sh" "$shared_pg" "the declaration names the file that assigns the first and the one that reads it"
+  assert_eq "child.sh run.sh" "$shared_cr" "and the same for the second"
 }

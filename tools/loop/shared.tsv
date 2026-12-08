@@ -9,17 +9,17 @@
 adopt_finished_attempt	leftovers.sh	worktree-arm.sh
 adopt_finished_exclusions	leftovers.sh	prescreen-arm.sh
 adoption_refusal	run.sh	leftovers.sh
-answer_complete	evidence.sh	run.sh
+answer_complete	evidence.sh	child.sh run.sh
 attribute_red_gate	evidence.sh	run.sh
 blocked	report.sh	prescreen.sh
 block	evidence.sh	run.sh
-blocking_count	evidence.sh	run.sh
+blocking_count	evidence.sh	child.sh run.sh
 blocking_finding_lines	evidence.sh	run.sh
 blocking_findings	evidence.sh	run.sh
 body	phase.sh	prescreen.sh
 bound_class_jq	lib.sh	report.sh state.sh
-bound_key_value	evidence.sh	run.sh
-bound_review_inputs	evidence.sh	run.sh
+bound_key_value	evidence.sh	child.sh run.sh
+bound_review_inputs	evidence.sh	child.sh run.sh
 cases	gate.sh	measure.sh
 change_answered	evidence.sh	child.sh run.sh
 child_agent_cmd_key	child.sh	run.sh
@@ -34,6 +34,7 @@ child_turn_bound	child.sh	run.sh
 continuation_listing	run.sh	child.sh
 continuation_phase	child.sh	run.sh
 continuation_prep	child.sh	run.sh
+corrective_round	child.sh	run.sh
 count	prescreen.sh	gate.sh
 cut_gate_log	run.sh	leftovers.sh
 cut_gate_pid	run.sh	leftovers.sh
@@ -42,16 +43,16 @@ deadline_epoch	report.sh	child.sh
 decision_agent	run.sh	leftovers.sh
 discard_kept_worktree	leftovers.sh	run.sh worktree-arm.sh
 dry_run	run.sh	leftovers.sh prescreen-arm.sh worktree-arm.sh
+empty_answer_phase	child.sh	run.sh
+empty_answer_prep	child.sh	run.sh
 end_run	run.sh	prescreen-arm.sh
 errors	gate.sh	phase.sh
 escalate_prescreen_decisions	run.sh	prescreen-arm.sh
-empty_answer_phase	child.sh	run.sh
-empty_answer_prep	child.sh	run.sh
 evidence	labels.sh	prescreen.sh
 failures	gate.sh	phase.sh
 fmt_elapsed	lib.sh	child.sh
 free_mib	run.sh	worktree-arm.sh
-gate_answered	evidence.sh	run.sh
+gate_answered	evidence.sh	child.sh
 gate_check_programs	lib.sh	state.sh
 gate_program	lib.sh	state.sh
 gate_step_text	child.sh	run.sh
@@ -62,10 +63,10 @@ issue	labels.sh	child.sh evidence.sh leftovers.sh phase.sh prescreen.sh report.s
 item_context_max	run.sh	child.sh
 item_context_warn	run.sh	child.sh
 item	measure.sh	report.sh
-item_outside_write_clause	evidence.sh	run.sh
+item_outside_write_clause	evidence.sh	child.sh run.sh
 item_start_phase	worktree-arm.sh	run.sh
 keep_leftovers	leftovers.sh	child.sh run.sh worktree-arm.sh
-last_line	evidence.sh	run.sh
+last_line	evidence.sh	child.sh run.sh
 leftover_patch	run.sh	child.sh leftovers.sh
 LOOP_AUTHORISATION_LABEL	lib.sh	prescreen.sh
 loop_base_ref	lib.sh	gate.sh labels.sh leftovers.sh loop-clean.sh run.sh state.sh worktree.sh
@@ -147,6 +148,7 @@ own_leftovers_of	leftovers.sh	run.sh worktree-arm.sh
 own_leftovers	run.sh	child.sh leftovers.sh
 path_count	measure.sh	report.sh
 place_submodule_pin	leftovers.sh	run.sh worktree-arm.sh
+pre_gate_round	child.sh	run.sh
 pre_gate	run.sh	child.sh
 pre_screen	prescreen-arm.sh	run.sh
 pre_screen_verdict	prescreen-arm.sh	run.sh
@@ -156,6 +158,7 @@ project_state_diff	evidence.sh	leftovers.sh
 project_state	evidence.sh	child.sh leftovers.sh
 push_branch	leftovers.sh	run.sh
 read_err	prescreen.sh	worktree-arm.sh
+read_only	run.sh	child.sh
 reason	labels.sh	prescreen.sh report.sh state.sh
 record_cut_round	child.sh	run.sh
 record_dir	run.sh	leftovers.sh
@@ -165,22 +168,23 @@ relay	lib.sh	leftovers.sh run.sh worktree-arm.sh
 render_prompt	child.sh	run.sh
 render_reviewer_prompt	child.sh	run.sh
 report_field	evidence.sh	child.sh run.sh
-report_verdict	evidence.sh	run.sh
+report_verdict	evidence.sh	child.sh run.sh
 restore_project_difference	leftovers.sh	child.sh
 retry_delay_at	child.sh	run.sh
 retry_max	run.sh	child.sh
 retry_spent_child_start	run.sh	child.sh
 retry_start_item	leftovers.sh	worktree-arm.sh
 review_correction_scope	evidence.sh	run.sh
-review_findings_for_double_cut	evidence.sh	run.sh
-review_input_cut_halved	evidence.sh	run.sh
-review_input_cut_scale	run.sh	evidence.sh
-review_input_scale_of	evidence.sh	run.sh
+review_findings_for_double_cut	evidence.sh	child.sh run.sh
+review_input_cut_halved	evidence.sh	child.sh
+review_input_cut_scale	run.sh	child.sh evidence.sh
+review_input_scale_of	evidence.sh	child.sh run.sh
 review_notes	evidence.sh	run.sh
-review_restart_before_deadline	evidence.sh	run.sh
+review_restart_before_deadline	evidence.sh	child.sh run.sh
 review_restart_line	run.sh	evidence.sh
-review_restart_note	evidence.sh	run.sh
-review_restart_scope	evidence.sh	run.sh
+review_restart_max	run.sh	child.sh
+review_restart_note	evidence.sh	child.sh run.sh
+review_restart_scope	evidence.sh	child.sh run.sh
 round_findings_not_in	evidence.sh	run.sh
 run_child	child.sh	run.sh
 score_landings	leftovers.sh	run.sh
@@ -198,4 +202,4 @@ worker_phase	child.sh	run.sh
 worker_prompt_bound_check	child.sh	run.sh
 worktree_is_dirty	leftovers.sh	run.sh
 worktree_phase	worktree-arm.sh	run.sh
-write_review_diff	evidence.sh	run.sh
+write_review_diff	evidence.sh	child.sh run.sh

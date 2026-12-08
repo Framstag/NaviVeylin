@@ -1596,14 +1596,8 @@ while true; do
       fi
     fi
   fi
-  # Evidence has to outlive the run: a change that cites a test result must carry it in its own
-  # `evidence/` directory, because that is the versioned half of the change (invariant 1).
-  cited_evidence=0
-  if [ -n "$red_test" ] || [ -n "$gate_claim" ]; then cited_evidence=1; fi
-  change_evidence=""
-  [ -n "$change" ] && change_evidence="$worktree/openspec/changes/archive/$change/evidence"
-  carried=0
-  if [ -d "$change_evidence" ] && [ -n "$(ls -A "$change_evidence" 2>/dev/null)" ]; then carried=1; fi
+  # Evidence has to outlive the run (invariant 1): the reading is `evidence.sh`'s body (issue #1287).
+  evidence_reading "${red_test:-}" "${gate_claim:-}" "${change:-}" "${worktree:-}"
 
   # A difference the run cannot tie to this child is recorded and does not decide the item (#274, #276, #285,
   # #286): the tree it measures is one the run's own landings fast-forward in the project and a peer session

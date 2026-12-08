@@ -878,3 +878,20 @@ clear_stale_test_results() {
   loop_emit tests-cleared cleared="$cleared"
 }
 
+
+# ── what the item cited and what it carried (issue #1287) ──────────────────────────────────────────────────
+#
+# Evidence has to outlive the run: a change that cites a test result must carry it in its own `evidence/`
+# directory, because that is the versioned half of the change (invariant 1). The three facts the closure
+# reads are one reading of that rule: whether the item cited anything, which directory its archived change
+# carries, and whether that directory holds an entry. They stood in the entry until #1287.
+evidence_reading() { # <red test> <gate claim> <change> <worktree> → sets $cited_evidence, $change_evidence, $carried
+  local red_test="${1:-}" gate_claim="${2:-}" change="${3:-}" worktree="${4:-}"
+  cited_evidence=0
+  if [ -n "$red_test" ] || [ -n "$gate_claim" ]; then cited_evidence=1; fi
+  change_evidence=""
+  [ -n "$change" ] && change_evidence="$worktree/openspec/changes/archive/$change/evidence"
+  carried=0
+  if [ -d "$change_evidence" ] && [ -n "$(ls -A "$change_evidence" 2>/dev/null)" ]; then carried=1; fi
+  return 0
+}

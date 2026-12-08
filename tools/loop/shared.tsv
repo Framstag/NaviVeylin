@@ -50,6 +50,7 @@ end_run	run.sh	prescreen-arm.sh
 errors	gate.sh	phase.sh
 escalate_prescreen_decisions	run.sh	prescreen-arm.sh
 evidence	labels.sh	prescreen.sh
+evidence_reading	evidence.sh	run.sh
 failures	gate.sh	phase.sh
 fmt_elapsed	lib.sh	child.sh
 free_mib	run.sh	worktree-arm.sh

@@ -69,6 +69,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#theRefusalNamesThePoolItAssumed'
   printf '%s\n' 'driver#aScratchRootACaseMadeReadOnlyIsStillRemoved'
   printf '%s\n' 'driver#theDeliveryArmIsItsOwnersBody'
+  printf '%s\n' 'driver#theEvidenceReadingIsItsOwnersBody'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2361,4 +2362,26 @@ case_driver_theDeliveryArmIsItsOwnersBody() {
     "and the declaration names the file that assigns it and the one that reads it"
   assert_eq "1" "$(grep -c 'progress commit "end-item taken for a bound-ended child' "$entry")" \
     "the entry still prints the phase's own site"
+}
+case_driver_theEvidenceReadingIsItsOwnersBody() {
+  # files: tools/loop/run.sh tools/loop/evidence.sh tools/loop/layout.tsv tools/loop/shared.tsv
+  local arm entry body
+  # The three facts the closure rests on — whether the item cited anything, which directory its archived change carries,
+  # and whether that directory holds an entry — stood in the entry until #1287. `evidence.sh` owns them now: it is the
+  # file `layout.tsv` names for the evidence subject, and the reading is one call.
+  arm="$LOOP_ENGINE/evidence.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^evidence_reading\(\)' "$arm")" \
+    "the evidence reading is a function of the file its subject's row names"
+  assert_eq "1" "$(grep -c -E '^  evidence_reading "' "$entry")" "the entry enters it through one call"
+  body=$(sed -n '/^evidence_reading()/,/^}/p' "$arm")
+  for fact in cited_evidence change_evidence carried; do
+    assert_contains "$body" "$fact" "the arm assigns $fact"
+    assert_eq "0" "$(grep -c -E "^  ${fact}=" "$entry")" "and the entry does not compute it again"
+  done
+  assert_contains "$body" 'openspec/changes/archive' "the directory it names is the archived change's own"
+  assert_contains "$(awk -F'\t' '$1 == "evidence.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "evidence_reading" \
+    "the layout row owns the name"
+  assert_eq "evidence.sh run.sh" \
+    "$(awk -F'\t' '$1 == "evidence_reading" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
 }

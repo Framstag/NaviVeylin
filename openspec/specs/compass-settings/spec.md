@@ -64,14 +64,14 @@ The system SHALL provide two orientation modes for each of the two map modes (fr
 - **THEN** the map SHALL rotate to driving direction
 - **WHEN** navigation stops
 - **THEN** the map SHALL return to 0° rotation
-- **Case**: `app: AppSettingsTest#partialOrientationFields`, `app: SettingsSurfaceTest#orientationStaysInSyncAcrossTheSheet`
+- **Case**: `app: AppSettingsTest#partialOrientationFields`, `app: SettingsSurfaceRowsTest#orientationStaysInSyncAcrossTheSheet`
 
 #### Scenario: Compass button toggles orientation
 
 - **WHEN** the user long-presses the compass button
 - **THEN** the orientation mode SHALL toggle between "North always up" and "Follow direction"
 - **AND** the quick settings sheet SHALL reflect the updated selection
-- **Case**: `app: CompassButtonComposeTest#longPressTriggersToggleOrientation`, `app: SettingsSurfaceTest#orientationStaysInSyncAcrossTheSheet`
+- **Case**: `app: CompassButtonComposeTest#longPressTriggersToggleOrientation`, `app: SettingsSurfaceRowsTest#orientationStaysInSyncAcrossTheSheet`
 
 #### Scenario: Bottom sheet and compass stay in sync
 
@@ -79,7 +79,7 @@ The system SHALL provide two orientation modes for each of the two map modes (fr
 - **THEN** the compass button SHALL reflect the updated mode
 - **WHEN** the user toggles orientation via the compass button long press
 - **THEN** both the quick settings sheet and the settings surface SHALL show the updated orientation selection
-- **Case**: `app: SettingsSurfaceTest#orientationStaysInSyncAcrossTheSheet`
+- **Case**: `app: SettingsSurfaceRowsTest#orientationStaysInSyncAcrossTheSheet`
 
 ### Requirement: Orientation settings persisted
 

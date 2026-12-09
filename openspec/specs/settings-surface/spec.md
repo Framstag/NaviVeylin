@@ -99,13 +99,13 @@ The settings surface SHALL expose every persisted setting the phone can change, 
 
 - **WHEN** the user opens the Karte topic
 - **THEN** the page offers map style, POI symbols, dark mode with its ambient-light sensitivity, auto-zoom, orientation, render mode, keep screen on and the long-press delay
-- **Case**: `SettingsSurfaceTest#theKartePageRendersEveryRowItDeclares`
+- **Case**: `SettingsSurfaceRowsTest#theKartePageRendersEveryRowItDeclares`
 
 #### Scenario: Navigation & Route carries routing values
 
 - **WHEN** the user opens the Navigation & Route topic
 - **THEN** the page offers the three vehicle maximum speeds, the three avoidance switches and the vehicle anchors for routing and free driving
-- **Case**: `SettingsSurfaceTest#theNavigationTopicCarriesTheRoutingValues`
+- **Case**: `SettingsSurfaceRowsTest#theNavigationTopicCarriesTheRoutingValues`
 
 #### Scenario: Hinweise & Sprache carries the announcement values
 
@@ -153,7 +153,7 @@ Every change on the surface SHALL apply to the running map without a save action
 - **WHEN** the user switches POI symbols off
 - **THEN** the map reflects it immediately
 - **AND** after an app restart the surface shows the switch off
-- **Case**: `SettingsSurfaceTest#aChangePersistsWithoutASaveAction`
+- **Case**: `SettingsSurfaceRowsTest#aChangePersistsWithoutASaveAction`
 
 #### Scenario: A shared change reaches the car
 
@@ -170,13 +170,13 @@ A topic page SHALL render its rows as one scrolling column grouped under section
 - **WHEN** the user opens the Karte topic
 - **THEN** its rows appear under the section titles that own them
 - **AND** the section titles are not tappable
-- **Case**: `SettingsSurfaceTest#theKartePageGroupsItsRowsUnderSectionTitles`
+- **Case**: `SettingsSurfaceRowsTest#theKartePageGroupsItsRowsUnderSectionTitles`
 
 #### Scenario: An inapplicable section is omitted
 
 - **WHEN** dark mode is not Automatic and the Karte topic is open
 - **THEN** the ambient-light sensitivity row is not shown
-- **Case**: `SettingsSurfaceTest#anInapplicableRowIsOmitted`
+- **Case**: `SettingsSurfaceRowsTest#anInapplicableRowIsOmitted`
 
 ### Requirement: A finite value set is presented as options, never only by cycling
 
@@ -186,13 +186,13 @@ A row whose setting has a finite set of values SHALL present those values with t
 
 - **WHEN** the dark mode row is displayed
 - **THEN** Off, On and Automatic are offered as a selection list with the current value marked
-- **Case**: `SettingsSurfaceTest#aChoiceRowNamesItsOptionAndPersistsThePick`
+- **Case**: `SettingsSurfaceRowsTest#aChoiceRowNamesItsOptionAndPersistsThePick`
 
 #### Scenario: Map style opens a selection surface
 
 - **WHEN** the user selects the map style row
 - **THEN** a surface opens listing every available style with the current one marked
-- **Case**: `SettingsSurfaceTest#theStyleRowOpensItsSelectionSurface`
+- **Case**: `SettingsSurfaceRowsTest#theStyleRowOpensItsSelectionSurface`
 
 ### Requirement: A numeric range is a slider with labelled endpoints
 
@@ -202,13 +202,13 @@ A setting with a numeric range SHALL render as a slider that shows its current v
 
 - **WHEN** the overspeed warning row is displayed
 - **THEN** it shows its current value in km/h and a slider covering 0 to 30 km/h
-- **Case**: `SettingsSurfaceTest#theOverspeedSliderOffersOneKilometreSteps`
+- **Case**: `SettingsSurfaceRowsTest#theOverspeedSliderOffersOneKilometreSteps`
 
 #### Scenario: A vehicle speed shows its full range
 
 - **WHEN** the car's maximum speed row is displayed
 - **THEN** every whole value from 30 to 160 km/h is reachable
-- **Case**: `SettingsSurfaceTest#theThreeSpeedSlidersKeepTheirRanges`
+- **Case**: `SettingsSurfaceRowsTest#theThreeSpeedSlidersKeepTheirRanges`
 
 ### Requirement: A link row leaves the surface
 
@@ -245,7 +245,7 @@ A row whose control is a switch SHALL toggle when the user taps anywhere on the 
 - **WHEN** the user taps the label of a switch row
 - **THEN** the switch moves to its other position
 - **AND** the new value is stored without a save action
-- **Case**: `SettingsSurfaceTest#aSwitchTogglesFromTheWholeRow`
+- **Case**: `SettingsSurfaceRowsTest#aSwitchTogglesFromTheWholeRow`
 
 ### Requirement: A superseded document is never published
 

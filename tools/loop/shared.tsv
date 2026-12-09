@@ -14,7 +14,7 @@ attribute_red_gate	evidence.sh	gate-arm.sh
 blocked	report.sh	prescreen.sh
 block	evidence.sh	gate-arm.sh review-arm.sh run.sh
 blocking_count	evidence.sh	child.sh review-arm.sh
-blocking_finding_lines	evidence.sh	run.sh
+blocking_finding_lines	evidence.sh	review-arm.sh run.sh
 blocking_findings	evidence.sh	review-arm.sh run.sh
 body	phase.sh	prescreen.sh
 bound_class_jq	lib.sh	report.sh state.sh
@@ -139,6 +139,7 @@ loop_unlanded_commits	lib.sh	loop-clean.sh prescreen.sh report.sh worktree.sh
 LOOP_USAGE	lib.sh	phase.sh state.sh
 loop_worktree_branches	lib.sh	loop-clean.sh worktree.sh
 LOOP_WORKTREE	lib.sh	child.sh evidence.sh leftovers.sh loop-clean.sh phase.sh report.sh run.sh worktree-arm.sh worktree.sh
+max_review_rounds	run.sh	review-arm.sh
 measure_cmd	run.sh	child.sh
 merge_committed_branch	leftovers.sh	run.sh
 merge_refusal	run.sh	leftovers.sh
@@ -181,7 +182,8 @@ retry_max	run.sh	child.sh
 retry_spent_child_start	run.sh	child.sh
 retry_start_item	leftovers.sh	worktree-arm.sh
 review_bound_arms	review-arm.sh	run.sh
-review_correction_scope	evidence.sh	run.sh
+review_correction_scope	evidence.sh	review-arm.sh
+review_extra_rounds	review-arm.sh	run.sh
 review_findings_for_double_cut	evidence.sh	child.sh review-arm.sh
 review_input_cut_halved	evidence.sh	child.sh
 review_input_cut_scale	run.sh	child.sh evidence.sh
@@ -195,7 +197,7 @@ review_restart_scope	evidence.sh	child.sh review-arm.sh
 review_round_child	review-arm.sh	run.sh
 review_verdict_of	review-arm.sh	run.sh
 review_write_guards	review-arm.sh	run.sh
-round_findings_not_in	evidence.sh	run.sh
+round_findings_not_in	evidence.sh	review-arm.sh
 run_child	child.sh	review-arm.sh run.sh
 score_landings	leftovers.sh	run.sh
 size	phase.sh	loop-clean.sh

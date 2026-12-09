@@ -262,13 +262,13 @@ MUTATIONS=(
   '25.1@-@tools/loop/lib.sh@worktree#keepsSourcesNotBuildOutput@the symlink refusal that keeps the cleanup inside a kept worktree@s|^  if \[ -L "$target" \]; then$|  if false; then|'
   '25.2@-@tools/loop/loop-clean.sh@clean#reportsWithoutApplyAndRemovesWithIt@the age gate that keeps a scratch tree a live suite may be writing into@s|^  if \[ -z "$(find "$dir" -maxdepth 0 -mmin +"$stale_minutes" 2>/dev/null)" \]; then$|  if false; then|'
   '19.1@-@tools/loop/run.sh@run#reviewBudgetIsARecordedValue@the round budget coming from the recorded value instead of a literal@s|^    round_cap="$max_review_rounds"$|    round_cap=2|'
-  '19.2@-@tools/loop/run.sh@run#aCorrectiveRefusalEarnsOneMoreRound@the extra round a corrective refusal earns@s|^        if \[ "$corrective_round_used" -eq 0 \] && \[ "$corrections_only" = "yes" \]; then$|        if false; then|'
+  '19.2@-@tools/loop/review-arm.sh@run#aCorrectiveRefusalEarnsOneMoreRound@the extra round a corrective refusal earns@s|^    if \[ "$corrective_round_used" -eq 0 \] && \[ "$corrections_only" = "yes" \]; then$|    if false; then|'
   '19.3@-@tools/loop/run.sh@run#escalationCarriesTheDecision@the escalation carrying the reviewer decision@s|^      if \[ -n "$decision_field" \]; then$|      if false; then|'
   # The round a corrective refusal buys is handed the corrections, not the change again (issue #245): the diff's
   # base is that round's own, and the refusing report travels in the prompt. One mutation per half — the case
   # asserts the narrowed range first and the quoted findings second.
   '40.1@-@tools/loop/run.sh@run#aCorrectiveRoundIsHandedTheCorrections@the base the extra round_diff is built from@s|^      write_review_diff "\$diff_base" "\$diff_file"$|      write_review_diff "\$base" "\$diff_file"|'
-  '40.2@-@tools/loop/run.sh@run#aCorrectiveRoundIsHandedTheCorrections@the refusing report the extra round reads@s|^          correction_scope=\$(review_correction_scope "\$diff_base" "\$reviewer_report")$|          correction_scope=""|'
+  '40.2@-@tools/loop/review-arm.sh@run#aCorrectiveRoundIsHandedTheCorrections@the refusing report the extra round reads@s|^      correction_scope=\$(review_correction_scope "\$diff_base" "\$reviewer_report")$|      correction_scope=""|'
   # The section names `{{DIFF_PATH}}`/`{{CHANGE_ROOT}}` itself, so the pair it is substituted from has to be the
   # *first* one: rendered last, the paths the section names survive as literal placeholders and the round that
   # exists to verify corrections points its reviewer at a file called `{{DIFF_PATH}}` (item #245's round-1 review).
@@ -1640,7 +1640,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2377\t#run.sh\t2376\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2354\t#run.sh\t2353\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1794,6 +1794,8 @@ MUTATIONS=(
   '1296.1@-@tools/loop/run.sh@driver#theReviewWriteGuardsAreTheArmsBody@the entry entering the write guards, so a round the reviewer wrote through is never discarded and its answer is read as the reviewer answer@s|^      review_write_guards$|      :|'
   '1297.1@-@tools/loop/run.sh@driver#theReviewBoundArmsAndTheGreenCutAreTheArmsBody@the entry entering the bound arms, so a round a bound ended is not read as one and its verdict is decided by the code after the loop@s|^      review_bound_arms$|      :|'
   '1294.1@-@tools/loop/run.sh@driver#theReviewVerdictIsTheArmsBody@the entry entering the verdict reading, so a round answer is never read and the item goes on to the rework on a report nobody graded@s|^      review_verdict_of$|      :|'
+  '1190.1@-@tools/loop/run.sh@driver#theRoundsARefusalEarnsAreTheArmsBody@the entry entering the extra-round decision, so a refusal that earns a corrective round never gets it and the item stops a round early@s|^      review_extra_rounds$|      :|'
+  '1190.2@-@tools/loop/review-arm.sh@run#aCorrectiveRefusalEarnsOneMoreRound@the corrective round the entry is promised, so a refusal that names only deletions stops at the cap instead of buying the round@s|^      corrective_round_used=1$|      :|'
   '1294.2@-@tools/loop/review-arm.sh@run#aPassingRoundEndsTheReview@the exit a passing round takes, so the rounds go on past a review that already answered and the next one reads the same report@s|^      return 2$|      return 0|'
   '1297.2@-@tools/loop/review-arm.sh@run#aGreenCutIsTheItemsDelivery@the condition the green cut stands on, so a round a bound ended over a tree the gate passed is cut instead of delivered@s|^      if \[ "\$(gate_tally_state "\$gate_field")" = green \] &&|      if false \&\&|'
   '1295.2@-@tools/loop/run.sh@driver#theReviewPhaseHasARowAndASite@the site the review row names, so the table describes a phase the entry never prints@s|^    progress review "|    : "|'

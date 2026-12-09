@@ -1855,32 +1855,9 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       # over and 0 when the refusal it read buys the rework below.
       review_verdict_of
       case "$?" in 2) break ;; esac
-      round_findings=$(blocking_finding_lines "$reviewer_report")
-      if [ "$round" -eq 1 ]; then
-        round1_findings="$round_findings"
-      fi
-      if [ "$round" -ge "$round_cap" ]; then
-        # A corrective refusal earns one more round, once: a reviewer that says "nothing here adds a claim" has
-        # answered the question its FAIL otherwise leaves open (#186, #187). That round exists only to decide the
-        # findings the refusing round wrote, so it is handed the correction round — the refused round's own HEAD
-        # as the diff's base — and the refusing report, rather than the whole change again (#245).
-        corrections_only=$(report_field "$reviewer_report" LOOP-CORRECTIONS-ONLY)
-        if [ "$corrective_round_used" -eq 0 ] && [ "$corrections_only" = "yes" ]; then
-          corrective_round_used=1
-          round_cap=$((round_cap + 1))
-          diff_base=$(git -C "$worktree" rev-parse HEAD 2>/dev/null || printf '%s' "$base")
-          correction_scope=$(review_correction_scope "$diff_base" "$reviewer_report")
-        elif [ "$earned_round_used" -eq 0 ] && [ "$round" -ge 2 ] && [ "$round" -eq "$max_review_rounds" ] &&
-          [ -z "$(report_field "$reviewer_report" LOOP-TIMEOUT)" ] &&
-          [ -n "$(round_findings_not_in "$reviewer_report" "$round1_findings")" ]; then
-          # The finding moved (issue #1090): round 2 named a `BLOCKING:` line round 1 did not, so one more round grades
-          # a rework a worker can still act on. A round the bound ended names nothing and buys none.
-          earned_round_used=1
-          round_cap=$((round_cap + 1))
-        else
-          break
-        fi
-      fi
+      # The rounds a refusal earns are `review-arm.sh`'s body (issue #1190): it hands back 2 when none is earned.
+      review_extra_rounds
+      case "$?" in 2) break ;; esac
       # FAIL: the same change goes back to a new worker process with the reviewer's findings. Its session runs the
       # gate itself (`gate_step_text off`): the round that refused it came *after* a gate, so there is nothing left to
       # read before one, and the round its repair buys is the next review round.

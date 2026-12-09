@@ -266,3 +266,45 @@ review_verdict_of() { # reads $reviewer_report, $review_worker_report, $change, 
   # The findings this round wrote, and round 1's kept for the comparison an earned round makes (issue #1090).
 return 0
 }
+
+
+# ── the rounds a refusal earns (issues #186, #187, #245, #1090; #1190) ──────────────────────────────────────
+#
+# A corrective refusal earns one more round, once: a reviewer that says "nothing here adds a claim" has answered the
+# question its FAIL otherwise leaves open, so that round exists only to decide on the findings the refusing round
+# wrote — it is handed the refused round's own diff as the base and the report, not the whole change again.
+#
+# And a finding that moved earns one more: round 2 that named a `BLOCKING:` line round 1 did not is a rework a
+# worker can still act on (#1090), while a round the bound ended names nothing and buys none. A round that earns
+# neither ends the rounds, so this arm hands back 2 for the entry to break on — the verdict handling and the rework
+# below stand inside that loop.
+review_extra_rounds() { # reads $round, $round_cap, $reviewer_report and the round counters; sets the findings, the
+#   cap and the scope the next round reads; returns 2 when no round is earned.
+  round_findings=$(blocking_finding_lines "$reviewer_report")
+  if [ "$round" -eq 1 ]; then
+    round1_findings="$round_findings"
+  fi
+  if [ "$round" -ge "$round_cap" ]; then
+    # A corrective refusal earns one more round, once: a reviewer that says "nothing here adds a claim" has
+    # answered the question its FAIL otherwise leaves open (#186, #187). That round exists only to decide the
+    # findings the refusing round wrote, so it is handed the correction round — the refused round's own HEAD
+    # as the diff's base — and the refusing report, rather than the whole change again (#245).
+    corrections_only=$(report_field "$reviewer_report" LOOP-CORRECTIONS-ONLY)
+    if [ "$corrective_round_used" -eq 0 ] && [ "$corrections_only" = "yes" ]; then
+      corrective_round_used=1
+      round_cap=$((round_cap + 1))
+      diff_base=$(git -C "$worktree" rev-parse HEAD 2>/dev/null || printf '%s' "$base")
+      correction_scope=$(review_correction_scope "$diff_base" "$reviewer_report")
+    elif [ "$earned_round_used" -eq 0 ] && [ "$round" -ge 2 ] && [ "$round" -eq "$max_review_rounds" ] &&
+      [ -z "$(report_field "$reviewer_report" LOOP-TIMEOUT)" ] &&
+      [ -n "$(round_findings_not_in "$reviewer_report" "$round1_findings")" ]; then
+      # The finding moved (issue #1090): round 2 named a `BLOCKING:` line round 1 did not, so one more round grades
+      # a rework a worker can still act on. A round the bound ended names nothing and buys none.
+      earned_round_used=1
+      round_cap=$((round_cap + 1))
+    else
+        return 2
+    fi
+  fi
+return 0
+}

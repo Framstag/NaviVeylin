@@ -77,6 +77,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#theReviewWriteGuardsAreTheArmsBody'
   printf '%s\n' 'driver#theReviewBoundArmsAndTheGreenCutAreTheArmsBody'
   printf '%s\n' 'driver#theReviewVerdictIsTheArmsBody'
+  printf '%s\n' 'driver#theRoundsARefusalEarnsAreTheArmsBody'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2557,7 +2558,7 @@ case_driver_theReviewBoundArmsAndTheGreenCutAreTheArmsBody() {
   assert_eq "0" "$(printf '%s\n' "$body" | grep -c -E '^ *break$')" "no loop edge is left inside the arm"
   assert_eq "3" "$(printf '%s\n' "$body" | grep -c -E '^ *return 2$')" "all three exits hand back the value 2"
   # Every arm that hands back 2 has its mapping: the write guards, these bounds, and the verdict (#1294).
-  assert_eq "3" "$(grep -c -F 'case "$?" in 2) break ;; esac' "$entry")" \
+  assert_eq "4" "$(grep -c -F 'case "$?" in 2) break ;; esac' "$entry")" \
     "and the entry breaks the rounds at each arm's site that hands back 2"
   assert_contains "$(awk -F'\t' '$1 == "review-arm.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" \
     "review_bound_arms" "the layout row owns the name"
@@ -2591,5 +2592,32 @@ case_driver_theReviewVerdictIsTheArmsBody() {
     "review_verdict_of" "the layout row owns the name"
   assert_eq "review-arm.sh run.sh" \
     "$(awk -F'\t' '$1 == "review_verdict_of" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
+}
+
+case_driver_theRoundsARefusalEarnsAreTheArmsBody() {
+  # files: tools/loop/run.sh tools/loop/review-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv
+  local arm entry body
+  # The two rounds a refusal can earn — the corrective round (#186, #187, #245) and the earned third round a finding
+  # that moved buys (#1090) — stood in the entry's rounds loop until #1190. They are one unit because they decide the
+  # same thing: whether the next round exists at all, and what it reads.
+  arm="$LOOP_ENGINE/review-arm.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^review_extra_rounds\(\)' "$arm")" "the extra rounds are a function of the arm file"
+  assert_eq "1" "$(grep -c -x '      review_extra_rounds' "$entry")" "the entry enters it through one call"
+  body=$(sed -n '/^review_extra_rounds()/,/^}/p' "$arm")
+  for part in round1_findings corrections_only corrective_round_used earned_round_used round_findings_not_in \
+    review_correction_scope; do
+    assert_contains "$body" "$part" "the arm decides $part"
+  done
+  # One exit ends the rounds when neither round is earned, and it hands back 2 for the entry to break on — the verdict
+  # handling and the rework stand inside that loop.
+  assert_eq "1" "$(printf '%s\n' "$body" | grep -c -E '^ *return 2$')" "the round that earns nothing hands back 2"
+  assert_eq "1" "$(printf '%s\n' "$body" | grep -c -E '^ *return 0$')" "and an earned round returns to the entry"
+  assert_contains "$(grep -A1 -x '      review_extra_rounds' "$entry")" 'case "$?" in 2) break ;; esac' \
+    "which breaks the rounds on it"
+  assert_contains "$(awk -F'\t' '$1 == "review-arm.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" \
+    "review_extra_rounds" "the layout row owns the name"
+  assert_eq "review-arm.sh run.sh" \
+    "$(awk -F'\t' '$1 == "review_extra_rounds" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
     "and the declaration names the file that assigns it and the one that reads it"
 }

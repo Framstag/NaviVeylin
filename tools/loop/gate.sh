@@ -562,6 +562,10 @@ gate_tmp=$(mktemp -d "${TMPDIR:-/tmp}/loop-gate-steps.XXXXXX") \
 # the first step was started has nothing to end and reads no unset name.
 gate_end_steps() {
   local slot
+  # The base-red measurement is a job of the gate's own and not a step in a slot (issue #1288): it is ended here with
+  # the steps, because a measurement left running is a suite paying for an answer nobody reads.
+  [ -z "${base_red_pid:-}" ] || loop_end_group "$base_red_pid"
+  base_red_pid=""
   declare -p st_pid >/dev/null 2>&1 || return 0
   for slot in "${!st_pid[@]}"; do
     [ -n "${st_pid[slot]}" ] || continue
@@ -574,6 +578,12 @@ gate_end_on_exit() {
   rm -rf "$gate_tmp"
 }
 trap gate_end_on_exit EXIT
+# A signal takes the same path (issue #1288): without a trap the shell dies on TERM and never runs its EXIT trap, so
+# the measurement and the step groups it would have ended are reparented and keep running. `exit 143` is the shape
+# `run.sh` already uses, and it makes the trap above the one path every ending takes.
+trap 'exit 143' TERM
+trap 'exit 130' INT
+trap 'exit 129' HUP
 # The directory is claimed before any step writes a tally into it, and after the refusals above: a gate that owes
 # nothing, prints a plan or has spent its runs measures nothing and leaves no lock behind.
 gate_take_tally
@@ -686,8 +696,16 @@ measure_step_base() { # <command> → 0 when the run's record now holds this ste
   # measure a step of another rule. Its own steps run with the measurement switched off (`--base-red` above), so no
   # run is started inside one.
   loop_state base-red-attempt --step "$cmd" --base "$base" >/dev/null 2>&1 || true
+  # The measurement is a job of the gate's own, in a group of its own (issue #1288): a suite run reparented to the user
+  # manager keeps a core and the worktree long after the round that started it is gone, and a stop that ends the gate
+  # leaves it standing. Held here, the exit trap below ends it with the gate.
+  set -m
   ( cd "$tree" && LOOP_CONF="$LOOP_CONF_PATH" bash "$here/gate.sh" --base-red --step "$cmd" --base "$base" ) \
-    > "$log.step" 2>&1 || status=$?
+    > "$log.step" 2>&1 &
+  base_red_pid=$!
+  set +m
+  wait "$base_red_pid" || status=$?
+  base_red_pid=""
   # 0 is a base the step is green at and 1 is one it carries red at: both are a measurement. Any other status is a
   # measurement that did not run, and a record written from it would claim a base state nothing measured.
   case "$status" in

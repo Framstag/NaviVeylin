@@ -2187,3 +2187,4 @@ SUITE
     "and the run holds the note the measurement was paid on, so a second round reads it: $(jq -c '.run.baseRedTried' "$state")"
   return 0
 }
+

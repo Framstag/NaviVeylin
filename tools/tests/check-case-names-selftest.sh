@@ -4,6 +4,8 @@
 #
 #   traceability#aNameTheLoopSuiteRunsResolves              a command row's `group#case` resolves, exit 0
 #   traceability#aNameAnotherHarnessRunsResolves            a second suite's name and a Gradle `module: Class#m`
+#   traceability#aCaseABaseHoldsResolvesUnderItsSubclass     a case an abstract base declares, named by the subclass
+#   traceability#aBaseCaseDoesNotLeakToASiblingClass         a class that inherits nothing gains no base case
 #   traceability#aNameNoHarnessRunsIsRefused                a name no row lists — refused with file, line, scenario
 #   traceability#aSharedGroupIsDeclared                     two rows claim `run` — declared, printed once, no refusal
 #   traceability#aDuplicateFullNameIsRefused                one full name in two rows — refused naming both
@@ -40,6 +42,8 @@ done
 CASES=(
   'traceability#aNameTheLoopSuiteRunsResolves'
   'traceability#aNameAnotherHarnessRunsResolves'
+  'traceability#aCaseABaseHoldsResolvesUnderItsSubclass'
+  'traceability#aBaseCaseDoesNotLeakToASiblingClass'
   'traceability#aNameNoHarnessRunsIsRefused'
   'traceability#aSharedGroupIsDeclared'
   'traceability#aDuplicateFullNameIsRefused'
@@ -185,6 +189,46 @@ spec "$tree" '- **Case**: `hotspot#aLayerIsDeclared`' '- **Case**: `core: Fixtur
 expect traceability#aNameAnotherHarnessRunsResolves \
   "a second suite's name and a Gradle 'module: Class#method' both resolve, so one suite alone reports no false dead reference" 0 \
   "CASE-NAMES: ok" "$tree"
+
+# A suite whose cases sit in an abstract base, as a source-size split leaves them: the name a JUnit run reports is
+# the concrete class that inherits the case, so that is the name a spec may use.
+tree="$tmp/inherited-case"
+mk_tree "$tree"; registry "$tree"
+cat > "$tree/logic/src/test/kotlin/fixture/SharedBase.kt" <<'KT'
+package fixture
+
+abstract class SharedBase {
+    fun theCaseTheBaseHolds() {
+    }
+}
+KT
+cat > "$tree/logic/src/test/kotlin/fixture/InheritingTest.kt" <<'KT'
+package fixture
+
+class InheritingTest : SharedBase() {
+    fun itsOwnCase() {
+    }
+}
+KT
+cat > "$tree/logic/src/test/kotlin/fixture/Bystander.kt" <<'KT'
+package fixture
+
+class Bystander {
+    fun itsOwnCase() {
+    }
+}
+KT
+spec "$tree" '- **Case**: `core: InheritingTest#theCaseTheBaseHolds`'
+expect traceability#aCaseABaseHoldsResolvesUnderItsSubclass \
+  "a case an abstract base declares resolves under the concrete class that inherits it" 0 \
+  "CASE-NAMES: ok" "$tree"
+
+tree="$tmp/inherited-sibling"
+cp -R "$tmp/inherited-case" "$tree"
+spec "$tree" '- **Case**: `core: Bystander#theCaseTheBaseHolds`'
+expect traceability#aBaseCaseDoesNotLeakToASiblingClass \
+  "a class that inherits nothing gains no case its neighbour's base declares, so the edge is inheritance and not the root" 1 \
+  "unresolved=1" "$tree"
 
 tree="$tmp/unresolved"
 mk_tree "$tree"; registry "$tree"

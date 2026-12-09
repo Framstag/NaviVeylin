@@ -25,7 +25,11 @@
 #               test trees, qualified by the module whose tests hold the case
 #   class-prose `Class.a display sentence`      the class is the case; the tail is a display name, not a name
 # A reference resolves VERBATIM against the declared set — no case is normalised — so a suite that renames a
-# form is red on the commit that renames it.
+# form is red on the commit that renames it. A `classes` row reads a case from the class its file is named after,
+# and declares that case ALSO under every class that inherits it (`class ConcreteTest : AbstractTestBase()`),
+# because that is the name a JUnit run reports — so a suite whose cases sit in an abstract base, or were split into
+# one, still resolves under the concrete class a spec names. The harvest reads declarations, not annotations, so a
+# helper function is listed like a case, as it always was.
 #
 # `**Case**: none — <reason>` is the shipped style for a scenario no case can exercise. This check counts those
 # lines and judges nothing about them: whether the reason is present is the readiness checker's rule over a
@@ -114,11 +118,12 @@ harvest_command() { # <i> <id> <out>
   grep -oE "$RE_HASH" "$work/out.$id" | sort -u | sed 's|$|\t|' > "$out"
 }
 harvest_classes() { # <i> <id> <out> <groups out>
-  local i=$1 id=$2 out=$3 groups=$4 pairs nroots j rel module qual f cls m bare
+  local i=$1 id=$2 out=$3 groups=$4 pairs bases nroots j rel module qual f cls m decl base bare
   # `//` would read a declared false as absent, so the default is spelled out: a row that says `"bare": false`
   # declares no unqualified name at all, and one that stays silent declares them.
   bare=$(jq -r --argjson i "$i" 'if .harnesses[$i].bare == false then "false" else "true" end' "$reg")
   pairs="$work/pairs.$id"; : > "$pairs"
+  bases="$work/bases.$id"; : > "$bases"       # class \t its declared superclass
   nroots=$(jq -r --argjson i "$i" '.harnesses[$i].roots | length' "$reg")
   j=0
   while [ "$j" -lt "$nroots" ]; do
@@ -130,6 +135,17 @@ harvest_classes() { # <i> <id> <out> <groups out>
       while IFS= read -r f; do
         cls=$(basename -- "$f"); cls=${cls%.*}
         printf '%s\t%s\t%s\t\n' "$module" "$qual" "$cls" >> "$pairs"
+        # A case a base class holds belongs to every class that inherits it: JUnit reports an inherited `@Test`
+        # under the class that runs it, so a spec names the concrete class and never the base. The edge is read
+        # from the declaration (`class X : Y()`, `class X extends Y`), never declared by hand, so a split that
+        # moves cases into a base cannot leave the registry stale.
+        decl=$(grep -E "^[[:space:]]*((abstract|open|internal|private|sealed|public|final)[[:space:]]+)*class[[:space:]]+$cls([^A-Za-z0-9_]|$)" "$f" 2>/dev/null | head -1)
+        base=""
+        case "$decl" in
+          *extends*) base=$(printf '%s\n' "$decl" | sed -E 's/.*extends[[:space:]]+([A-Za-z_][A-Za-z0-9_.]*).*/\1/') ;;
+          *:*)       base=$(printf '%s\n' "$decl" | sed -E 's/.*:[[:space:]]*([A-Za-z_][A-Za-z0-9_.]*).*/\1/') ;;
+        esac
+        [ -n "$base" ] && [ "$base" != "$cls" ] && printf '%s\t%s\n' "$cls" "$base" >> "$bases"
         grep -oE '(fun|void)[[:space:]]+(`[^`]+`|[A-Za-z_][A-Za-z0-9_]*)' "$f" 2>/dev/null \
           | sed -E 's/^(fun|void)[[:space:]]+//; s/^`//; s/`$//' \
           | awk 'length($0) > 0 && $0 !~ / /' | sort -u > "$work/m.$id"
@@ -144,8 +160,30 @@ harvest_classes() { # <i> <id> <out> <groups out>
   done
   # how many of the row's own modules hold this class name: a bare form is declared only when the answer is one
   awk -F'\t' '{ k=$3; if (!(k in seen)) { seen[k]=1; n[k]=0 } if (index(mods[k], "|" $1 "|") == 0) { mods[k]=mods[k] "|" $1 "|"; n[k]++ } } END { for (k in n) print k "\t" n[k] }' "$pairs" > "$work/clsmods.$id"
+  # The closure of the inheritance edges: every pair a base holds is repeated under each class that inherits it,
+  # transitively, so `ConcreteTest#aCase` resolves when an abstract base declares the case. Compared by
+  # `FILENAME` rather than `FNR == NR`, because the bases file is empty for a row whose tests inherit nothing.
+  awk -F'\t' -v OFS='\t' '
+    FILENAME == ARGV[1] {
+      if ($1 != "" && $2 != "" && $1 != $2) { nsub[$2]++; kids[$2, nsub[$2]] = $1 }
+      next
+    }
+    { n++; pm[n]=$1; pq[n]=$2; pc[n]=$3; pf[n]=$4; seen[$1 SUBSEP $2 SUBSEP $3 SUBSEP $4]=1 }
+    END {
+      for (i = 1; i <= n; i++) {
+        k = pc[i]
+        for (j = 1; j <= nsub[k]; j++) {
+          child = kids[k, j]
+          key = pm[i] SUBSEP pq[i] SUBSEP child SUBSEP pf[i]
+          if (key in seen) continue
+          seen[key] = 1
+          n++; pm[n]=pm[i]; pq[n]=pq[i]; pc[n]=child; pf[n]=pf[i]
+        }
+      }
+      for (i = 1; i <= n; i++) print pm[i], pq[i], pc[i], pf[i]
+    }' "$bases" "$pairs" > "$work/expanded.$id"
   awk -F'\t' -v OFS='\t' -v bareflag="$bare" '
-    FNR == NR { nmods[$1]=$2; next }
+    FILENAME == ARGV[1] { nmods[$1]=$2; next }
     { mod=$1; q=$2; cls=$3; m=$4; qual=(q == "" ? "" : "(" q ")")
       cid = mod qual ": " cls (m == "" ? "" : "." m)
       print mod qual ": " cls (m == "" ? "" : "." m), cid
@@ -154,7 +192,7 @@ harvest_classes() { # <i> <id> <out> <groups out>
         if (m == "") print cls, cid
         else { print cls "." m, cid; print cls "#" m, cid }
       }
-    }' "$work/clsmods.$id" "$pairs" | sort -u > "$out"
+    }' "$work/clsmods.$id" "$work/expanded.$id" | sort -u > "$out"
 }
 
 i=0

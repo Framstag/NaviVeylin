@@ -16,7 +16,10 @@ change, only the document that carries them.
   suite: the file or command that lists its cases, the groups it claims) and refuses a name no row lists, with the
   spec file, the line, the scenario and the name; it compares identifiers and reads no sentence. Re-take it with
   `bash tools/check-case-names.sh`; its falsification is `bash tools/tests/check-case-names-selftest.sh`, and the
-  four rules' mutations are `bash tools/mutate.sh --mutations tools/tests/check-case-names-mutations.json`.
+  four rules' mutations are `bash tools/mutate.sh --mutations tools/tests/check-case-names-mutations.json`. A
+  `classes` row reads its inheritance edge from the class declaration (`class ConcreteTest : AbstractTestBase()`),
+  so a case that sits in an abstract base still resolves under the concrete class a spec names — which is the name
+  a JUnit run reports, and the one a source-size split leaves behind.
 
 Every sub-section states one family of constraints; read the one your case falls under. §6a "The JNI stub and
 the classloader sandbox", §6b "Teardown, the Compose sandbox and geometry claims", §6c "Queue post-conditions

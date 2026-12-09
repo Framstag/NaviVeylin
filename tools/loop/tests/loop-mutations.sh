@@ -235,7 +235,7 @@ MUTATIONS=(
   # kept worktree is read now, so a live run is refused at the lock and never reaches that check; the invariant
   # the record still owns is the refusal itself: a live owner'"'"'s lock is a refusal, not a takeover.
   '13.6@-@tools/loop/state.sh@state#secondRunRefusesWithExit5@the refusal of a live owner'"'"'s lock@s|^      exit "\$LOOP_REFUSE"$|      exit 0 # the mutation accepts a live owner'"'"'s lock|'
-  '13.7@-@tools/loop/run.sh@worktree#keepsByDefaultAndRemovesOnRequest@the end-of-run form honoured wherever the run ends@s|^  if \[ "$clean_worktree" -eq 1 \]; then$|  if false; then|'
+  '13.7@-@tools/loop/report-arm.sh@worktree#keepsByDefaultAndRemovesOnRequest@the end-of-run form honoured wherever the run ends@s|^  if \[ "$clean_worktree" -eq 1 \]; then$|  if false; then|'
   '12.8@-@tools/loop/run.sh@run#aSkipClearsTheInProgressMark@the skip exit path clearing the in-progress mark@s|^      loop_labels unpick "$issue" >&2 \|\| true   # the exit path clears the mark$|      : # the mutation keeps the mark|'
   '14.1@-@tools/loop/report.sh@report#escalatedSkipNamesTheLabelWritten@the decision list read from the label the escalation recorded, not the verdict@s|(\.escalatedLabel // "") != ""|(.verdict == $d)|'
   '14.2@-@tools/loop/run.sh@report#escalatedSkipNamesTheLabelWritten@the skip escalation recording the label it wrote@s|^          escalated_label="\$decision_label"   # the skip.s own escalation$|          : # the mutation records no escalation|'
@@ -1640,7 +1640,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2310\t#run.sh\t2309\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2295\t#run.sh\t2294\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1797,6 +1797,7 @@ MUTATIONS=(
   '1190.1@-@tools/loop/run.sh@driver#theRoundsARefusalEarnsAreTheArmsBody@the entry entering the extra-round decision, so a refusal that earns a corrective round never gets it and the item stops a round early@s|^      review_extra_rounds$|      :|'
   '1299.1@-@tools/loop/run.sh@driver#theCloseMergeIsTheArmsBody@the entry entering the merge, so a closed item is closed on a branch nobody merged into the base@s|^    close_merge "|    : "|'
   '1300.1@-@tools/loop/run.sh@driver#theClosureIsTheArmsBody@the entry entering the closure, so a closed item leaves no evidence list, no reason and no state write behind it@s|^      close_write_closure$|      :|'
+  '1192.1@-@tools/loop/run.sh@driver#theRunsReportIsTheArmsBody@the entry entering the run own record, so a run that ends prints no report and leaves its worktree and branches behind@s|^  run_report_arm$|  :|'
   '1299.2@-@tools/loop/close-arm.sh@run#aMergedBranchIsRemoved@the release of the branch the merge consumed, so the branch the run merged is still standing when its report is printed and only the end sweep answers for it@s#^  bash "\$LOOP_DIR/worktree.sh" release-branch "\$branch" >&2 \|\| true$#  :#'
   '1190.2@-@tools/loop/review-arm.sh@run#aCorrectiveRefusalEarnsOneMoreRound@the corrective round the entry is promised, so a refusal that names only deletions stops at the cap instead of buying the round@s|^      corrective_round_used=1$|      :|'
   '1294.2@-@tools/loop/review-arm.sh@run#aPassingRoundEndsTheReview@the exit a passing round takes, so the rounds go on past a review that already answered and the next one reads the same report@s|^      return 2$|      return 0|'

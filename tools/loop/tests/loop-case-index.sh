@@ -336,6 +336,7 @@ loop_run_shell_case() {
     'driver#theRoundsARefusalEarnsAreTheArmsBody') fn=case_driver_theRoundsARefusalEarnsAreTheArmsBody ;;
     'driver#theCloseMergeIsTheArmsBody') fn=case_driver_theCloseMergeIsTheArmsBody ;;
     'driver#theClosureIsTheArmsBody') fn=case_driver_theClosureIsTheArmsBody ;;
+    'driver#theRunsReportIsTheArmsBody') fn=case_driver_theRunsReportIsTheArmsBody ;;
     'gate#anArchivedArtefactOwesNoBuild') fn=case_gate_anArchivedArtefactOwesNoBuild ;;
     'gate#aModuleResourceOwesTheBuild') fn=case_gate_aModuleResourceOwesTheBuild ;;
     'gate#theGateNamesTheProfileItRead') fn=case_gate_theGateNamesTheProfileItRead ;;

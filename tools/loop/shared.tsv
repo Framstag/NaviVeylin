@@ -31,6 +31,7 @@ child_ended_by_context_bound	child.sh	run.sh
 child_max	run.sh	child.sh
 child_refusal	child.sh	run.sh
 child_turn_bound	child.sh	run.sh
+clean_worktree	run.sh	report-arm.sh
 close_merge	close-arm.sh	run.sh
 close_write_closure	close-arm.sh	run.sh
 continuation_listing	run.sh	child.sh
@@ -45,7 +46,7 @@ deadline_epoch	report.sh	child.sh
 decision_agent	run.sh	leftovers.sh
 delivery_commit	worktree-arm.sh	run.sh
 discard_kept_worktree	leftovers.sh	run.sh worktree-arm.sh
-dry_run	run.sh	leftovers.sh prescreen-arm.sh worktree-arm.sh
+dry_run	run.sh	leftovers.sh prescreen-arm.sh report-arm.sh worktree-arm.sh
 empty_answer_phase	child.sh	run.sh
 empty_answer_prep	child.sh	run.sh
 end_run	run.sh	prescreen-arm.sh
@@ -91,9 +92,9 @@ LOOP_CONF_PATH	lib.sh	child.sh gate.sh measure.sh run.sh state.sh
 loop_conf_value	lib.sh	child.sh evidence.sh gate-arm.sh gate.sh leftovers.sh loop-clean.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree-arm.sh worktree.sh
 loop_core	lib.sh	child.sh evidence.sh state.sh
 loop_die	lib.sh	child.sh gate.sh labels.sh leftovers.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh
-LOOP_DIR	lib.sh	child.sh close-arm.sh evidence.sh leftovers.sh prescreen-arm.sh prescreen.sh report.sh review-arm.sh run.sh worktree-arm.sh worktree.sh
+LOOP_DIR	lib.sh	child.sh close-arm.sh evidence.sh leftovers.sh prescreen-arm.sh prescreen.sh report-arm.sh report.sh review-arm.sh run.sh worktree-arm.sh worktree.sh
 loop_drop_ignorable_writes	lib.sh	evidence.sh worktree.sh
-loop_emit	lib.sh	child.sh evidence.sh leftovers.sh prescreen-arm.sh review-arm.sh run.sh worktree-arm.sh
+loop_emit	lib.sh	child.sh evidence.sh leftovers.sh prescreen-arm.sh report-arm.sh review-arm.sh run.sh worktree-arm.sh
 loop_end_group	lib.sh	gate.sh run.sh
 loop_end_pid	lib.sh	child.sh gate.sh loop-clean.sh run.sh
 loop_end_pids_under	lib.sh	child.sh
@@ -178,6 +179,7 @@ render_prompt	child.sh	run.sh
 render_reviewer_prompt	child.sh	review-arm.sh
 report_field	evidence.sh	child.sh review-arm.sh run.sh
 report_verdict	evidence.sh	child.sh review-arm.sh
+reset_worktree	run.sh	report-arm.sh
 restore_project_difference	leftovers.sh	child.sh
 retry_delay_at	child.sh	run.sh
 retry_max	run.sh	child.sh
@@ -201,10 +203,11 @@ review_verdict_of	review-arm.sh	run.sh
 review_write_guards	review-arm.sh	run.sh
 round_findings_not_in	evidence.sh	review-arm.sh
 run_child	child.sh	review-arm.sh run.sh
+run_report_arm	report-arm.sh	run.sh
 score_landings	leftovers.sh	close-arm.sh
 size	phase.sh	loop-clean.sh
 slugify	evidence.sh	worktree-arm.sh
-stage_dir	run.sh	worktree-arm.sh
+stage_dir	run.sh	report-arm.sh worktree-arm.sh
 stop_reason	report.sh	run.sh
 stop_run	run.sh	child.sh prescreen-arm.sh worktree-arm.sh
 strict_outside_write	run.sh	evidence.sh leftovers.sh

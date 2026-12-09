@@ -80,6 +80,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#theRoundsARefusalEarnsAreTheArmsBody'
   printf '%s\n' 'driver#theCloseMergeIsTheArmsBody'
   printf '%s\n' 'driver#theClosureIsTheArmsBody'
+  printf '%s\n' 'driver#theRunsReportIsTheArmsBody'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2670,5 +2671,34 @@ case_driver_theClosureIsTheArmsBody() {
     "close_write_closure" "the layout row owns the name"
   assert_eq "close-arm.sh run.sh" \
     "$(awk -F'\t' '$1 == "close_write_closure" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
+}
+
+case_driver_theRunsReportIsTheArmsBody() {
+  # files: tools/loop/run.sh tools/loop/report-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv
+  local arm entry body
+  # The run's own record — the report a caller reads, the kept worktree and the sweep of the branches the base already
+  # holds — was `end_run`, the entry's last function, until #1192.
+  arm="$LOOP_ENGINE/report-arm.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^run_report_arm\(\)' "$arm")" "the run's record is the report arm's function"
+  assert_eq "1" "$(grep -c -x '  run_report_arm' "$entry")" "the entry enters it through one call"
+  body=$(sed -n '/^run_report_arm()/,/^}/p' "$arm")
+  for part in 'report.sh' 'prune-landed' 'worktree-kept'; do
+    assert_contains "$body" "$part" "the arm performs $part"
+  done
+  # `end_run` keeps its name and its callers (`on_exit`, `on_signal`): it is the entry's one call into the arm, so a
+  # reader who follows the trap still lands on a function of the entry.
+  assert_contains "$(sed -n '/^end_run()/,/^}/p' "$entry")" 'run_report_arm' \
+    "the entry's own end_run is the arm's call"
+  # Four other sites in the entry call the report (the start's refusals, the lock, the dry run): what changed is
+  # that `end_run` — the one a run that worked items ends through — is the arm's call now, not another site.
+  assert_eq "1" "$(sed -n '/^end_run()/,/^}/p' "$entry" | grep -c 'run_report_arm')" \
+    "and its own body is the call, with no report of its own"
+  assert_eq "0" "$(sed -n '/^end_run()/,/^}/p' "$entry" | grep -c 'report.sh')" \
+    "so the report is printed from the arm and nowhere in the entry's end"
+  assert_contains "$(awk -F'\t' '$1 == "report-arm.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" \
+    "run_report_arm" "the layout row owns the name"
+  assert_eq "report-arm.sh run.sh" \
+    "$(awk -F'\t' '$1 == "run_report_arm" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
     "and the declaration names the file that assigns it and the one that reads it"
 }

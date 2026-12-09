@@ -51,6 +51,8 @@ source "$here/gate-arm.sh"
 source "$here/review-arm.sh"
 # shellcheck source=tools/loop/close-arm.sh
 source "$here/close-arm.sh"
+# shellcheck source=tools/loop/report-arm.sh
+source "$here/report-arm.sh"
 
 items=""
 minutes=""
@@ -396,25 +398,8 @@ merge_refused_paths=()
 # whole, and nothing is removed from a tree the caller named as the thing to repair with `--reset-worktree`:
 # that flag is the caller's own statement about what the previous run left there, and this step makes no
 # further decision about the tree's contents.
-end_run() {
-  bash "$LOOP_DIR/report.sh"
-  if [ "$clean_worktree" -eq 1 ]; then
-    bash "$LOOP_DIR/worktree.sh" remove || true
-  elif [ -n "${worktree:-}" ] && [ -d "$worktree" ]; then
-    if [ "$reset_worktree" -eq 0 ]; then
-      bash "$LOOP_DIR/worktree.sh" strip-scratch || true
-    fi
-    loop_emit worktree-kept worktree="$worktree"
-  fi
-  # The branches the loop made are the run's leftovers too, and the next reader should not have to run a command
-  # to learn which are dead refs (issue #239): the run sweeps the ones whose patches the base already holds. It
-  # runs after the worktree step, so `--clean-worktree` also releases the branch that tree held, and it is skipped
-  # for a dry run and for a run that ended before the pre-screen (a budget of zero items writes nothing, so it
-  # sweeps nothing either). A branch that still carries work, a branch a worktree holds, and a branch whose change
-  # a reviewer refused are the sweep's refusals, not its work.
-  if [ "$dry_run" -eq 0 ] && [ -n "${stage_dir:-}" ]; then
-    bash "$LOOP_DIR/worktree.sh" prune-landed --apply || true
-  fi
+end_run() { # the run's own record: `report-arm.sh`'s body (issue #1192)
+  run_report_arm
 }
 
 

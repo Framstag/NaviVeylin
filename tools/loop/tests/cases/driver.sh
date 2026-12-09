@@ -78,6 +78,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#theReviewBoundArmsAndTheGreenCutAreTheArmsBody'
   printf '%s\n' 'driver#theReviewVerdictIsTheArmsBody'
   printf '%s\n' 'driver#theRoundsARefusalEarnsAreTheArmsBody'
+  printf '%s\n' 'driver#theCloseMergeIsTheArmsBody'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2619,5 +2620,28 @@ case_driver_theRoundsARefusalEarnsAreTheArmsBody() {
     "review_extra_rounds" "the layout row owns the name"
   assert_eq "review-arm.sh run.sh" \
     "$(awk -F'\t' '$1 == "review_extra_rounds" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
+}
+
+case_driver_theCloseMergeIsTheArmsBody() {
+  # files: tools/loop/run.sh tools/loop/close-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv
+  local arm entry body
+  # A finished item is not closed until the fix is in the tree (#229): the branch the run committed on is merged onto the
+  # base, and a merge the run cannot take blocks the item rather than closing it. That decision and the release of the
+  # branch it consumes stood in the entry until #1299.
+  arm="$LOOP_ENGINE/close-arm.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^close_merge\(\)' "$arm")" "the merge is a function of the close arm"
+  assert_eq "1" "$(grep -c -x '    close_merge "$issue" "fix/issue-$issue-$slug"' "$entry")" \
+    "the entry enters it through one call"
+  body=$(sed -n '/^close_merge()/,/^}/p' "$arm")
+  assert_contains "$body" 'merge_committed_branch' "the arm performs the merge"
+  assert_contains "$body" 'block unmergeable' "and blocks an item whose merge it cannot take"
+  assert_contains "$body" 'release-branch' "and releases the branch the merge consumed"
+  assert_eq "0" "$(grep -c -E '^    merge_committed_branch ' "$entry")" "the entry no longer merges by hand"
+  assert_eq "0" "$(grep -c -F 'release-branch "fix/issue-' "$entry")" "nor releases the branch itself"
+  assert_contains "$(awk -F'\t' '$1 == "close-arm.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "close_merge" \
+    "the layout row owns the name"
+  assert_eq "close-arm.sh run.sh" \
+    "$(awk -F'\t' '$1 == "close_merge" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
     "and the declaration names the file that assigns it and the one that reads it"
 }

@@ -12,7 +12,7 @@ adoption_refusal	run.sh	leftovers.sh
 answer_complete	evidence.sh	child.sh review-arm.sh
 attribute_red_gate	evidence.sh	gate-arm.sh
 blocked	report.sh	prescreen.sh
-block	evidence.sh	gate-arm.sh review-arm.sh run.sh
+block	evidence.sh	close-arm.sh gate-arm.sh review-arm.sh run.sh
 blocking_count	evidence.sh	child.sh review-arm.sh
 blocking_finding_lines	evidence.sh	review-arm.sh run.sh
 blocking_findings	evidence.sh	review-arm.sh run.sh
@@ -31,6 +31,7 @@ child_ended_by_context_bound	child.sh	run.sh
 child_max	run.sh	child.sh
 child_refusal	child.sh	run.sh
 child_turn_bound	child.sh	run.sh
+close_merge	close-arm.sh	run.sh
 continuation_listing	run.sh	child.sh
 continuation_phase	child.sh	run.sh
 continuation_prep	child.sh	run.sh
@@ -89,7 +90,7 @@ LOOP_CONF_PATH	lib.sh	child.sh gate.sh measure.sh run.sh state.sh
 loop_conf_value	lib.sh	child.sh evidence.sh gate-arm.sh gate.sh leftovers.sh loop-clean.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree-arm.sh worktree.sh
 loop_core	lib.sh	child.sh evidence.sh state.sh
 loop_die	lib.sh	child.sh gate.sh labels.sh leftovers.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh
-LOOP_DIR	lib.sh	child.sh evidence.sh leftovers.sh prescreen-arm.sh prescreen.sh report.sh review-arm.sh run.sh worktree-arm.sh worktree.sh
+LOOP_DIR	lib.sh	child.sh close-arm.sh evidence.sh leftovers.sh prescreen-arm.sh prescreen.sh report.sh review-arm.sh run.sh worktree-arm.sh worktree.sh
 loop_drop_ignorable_writes	lib.sh	evidence.sh worktree.sh
 loop_emit	lib.sh	child.sh evidence.sh leftovers.sh prescreen-arm.sh review-arm.sh run.sh worktree-arm.sh
 loop_end_group	lib.sh	gate.sh run.sh
@@ -141,7 +142,7 @@ loop_worktree_branches	lib.sh	loop-clean.sh worktree.sh
 LOOP_WORKTREE	lib.sh	child.sh evidence.sh leftovers.sh loop-clean.sh phase.sh report.sh run.sh worktree-arm.sh worktree.sh
 max_review_rounds	run.sh	review-arm.sh
 measure_cmd	run.sh	child.sh
-merge_committed_branch	leftovers.sh	run.sh
+merge_committed_branch	leftovers.sh	close-arm.sh
 merge_refusal	run.sh	leftovers.sh
 min_free_mib	run.sh	worktree-arm.sh
 outside_write_clause_of	evidence.sh	child.sh leftovers.sh

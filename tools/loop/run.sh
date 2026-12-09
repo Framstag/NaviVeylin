@@ -49,6 +49,8 @@ source "$here/worktree-arm.sh"
 source "$here/gate-arm.sh"
 # shellcheck source=tools/loop/review-arm.sh
 source "$here/review-arm.sh"
+# shellcheck source=tools/loop/close-arm.sh
+source "$here/close-arm.sh"
 
 items=""
 minutes=""
@@ -2006,15 +2008,8 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   merged_commits=""
   merged_sha=""
   if [ "$outcome" = "closed" ]; then
-    merge_committed_branch "$issue" "fix/issue-$issue-$slug" || {
-      block unmergeable "the branch fix/issue-$issue-$slug could not be merged onto the base, so the item is not closed on a fix the tree does not have — $merge_refusal"
-    }
-    # The branch the run committed for this item is done with once the run merged it: the work is in the
-    # base, and the branch is the run's own leftover. The release frees the worktree from it and the
-    # deletion is git's safe one, which refuses a branch whose work is not in the base.
-    if [ "$outcome" = "closed" ]; then
-      bash "$LOOP_DIR/worktree.sh" release-branch "fix/issue-$issue-$slug" >&2 || true
-    fi
+    # The merge and the branch release are `close-arm.sh`'s body (issue #1299).
+    close_merge "$issue" "fix/issue-$issue-$slug"
   fi
 
   # The wall time is recorded in milliseconds-derived seconds: a stub run finishes inside one second, and

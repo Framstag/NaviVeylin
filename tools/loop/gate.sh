@@ -664,6 +664,13 @@ measure_step_base() { # <command> → 0 when the run's record now holds this ste
   [ "$base_red_mode" -eq 0 ] || return 1
   [ "$base_red_on" -eq 1 ] || return 1
   [ -n "${LOOP_STATE_FILE:-}" ] && [ -f "$LOOP_STATE_FILE" ] || return 1
+  # A step this run already paid for is not paid twice (issue #1290): the record `base-red-step` writes is an answer,
+  # and a measurement that overran or was ended with its round gave none — so the attempt is noted before the child
+  # starts, and a gate that finds the note measures nothing and says so.
+  if [ "$(loop_state get run.baseRedTried 2>/dev/null | jq -r --arg c "$cmd" '.[$c] // ""' 2>/dev/null || true)" = "$base" ]; then
+    say "LOOP-GATE-BASERED-PAID:$cmd — this run already measured this step on ${base:0:12} or tried to, so it is not measured again; its red stays with the item"
+    return 1
+  fi
   if ! base_tree; then
     say "LOOP-GATE-BASERED-UNMEASURED:$cmd — no clean tree at ${base:0:12} to measure it in, so its red stays with the item"
     return 1
@@ -678,6 +685,7 @@ measure_step_base() { # <command> → 0 when the run's record now holds this ste
   # measured command byte-identical to the one the gate ran, and a child that resolved a different profile would
   # measure a step of another rule. Its own steps run with the measurement switched off (`--base-red` above), so no
   # run is started inside one.
+  loop_state base-red-attempt --step "$cmd" --base "$base" >/dev/null 2>&1 || true
   ( cd "$tree" && LOOP_CONF="$LOOP_CONF_PATH" bash "$here/gate.sh" --base-red --step "$cmd" --base "$base" ) \
     > "$log.step" 2>&1 || status=$?
   # 0 is a base the step is green at and 1 is one it carries red at: both are a measurement. Any other status is a

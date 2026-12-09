@@ -296,6 +296,7 @@ loop_run_shell_case() {
     'gate#aStepIsBoundedAndTheOverrunNamesIt') fn=case_gate_aStepIsBoundedAndTheOverrunNamesIt ;;
     'gate#aGateEndedAtItsBoundEndsTheStepGroups') fn=case_gate_aGateEndedAtItsBoundEndsTheStepGroups ;;
     'gate#aBaseThatMovedDuringTheGateIsStillMeasured') fn=case_gate_aBaseThatMovedDuringTheGateIsStillMeasured ;;
+    'gate#aBaseRedMeasurementIsNotPaidTwice') fn=case_gate_aBaseRedMeasurementIsNotPaidTwice ;;
     'gate#aFailingSuiteIsReadFromTheSameStream') fn=case_gate_aFailingSuiteIsReadFromTheSameStream ;;
     'gate#aFailingSuiteWithNoSummaryInventsNoTest') fn=case_gate_aFailingSuiteWithNoSummaryInventsNoTest ;;
     'gate#aCompiledStepsTallyIsNotHidden') fn=case_gate_aCompiledStepsTallyIsNotHidden ;;

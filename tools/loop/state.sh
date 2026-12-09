@@ -47,6 +47,10 @@
 #                         # one step's base state, measured by the gate that first needed it (issue #944): the
 #                         # measurement is merged into `run.baseRed` and `run.baseRedBase` names the commit it was
 #                         # taken on, so a record taken after the run started is dated like the one the start took
+#   state.sh base-red-attempt --step <command> --base <sha>
+#                         # the attempt a gate notes **before** it measures (issue #1290): an answer is
+#                         # written only when the measurement returns one, so an overrun or a round ended
+#                         # with its gate left no note and the same run paid the suite a second time
 #   state.sh base-red-used --step <command> --count <n> [--step … --count …]
 #                         # what a gate subtracted because the base already had it, so the record says which reds
 #                         # were carried instead of charged (issue #921)
@@ -670,6 +674,27 @@ cmd_base_red() { # the red the run's base already carried, from the measurement'
 # already holds, so a second item's gate reads what the first one measured. A step the base is **green** at names no
 # line here and records nothing: absence is what "the base carried no red at this step" already means to the gate,
 # and a record written from a call that measured nothing is the one thing this must never produce.
+# The attempt a gate makes **before** it measures (issue #1290). The record `base-red-step` writes is an
+# *answer*, and a measurement that overruns its bound or is ended with the round gives none — so the run paid the
+# suite and held no note of it, and the next round of the same run paid the same 25-40 minutes again. This is the
+# note: the step and the base, written before the child starts, read by the gate that would measure it next.
+cmd_base_red_attempt() { # --step <command> --base <sha>
+  require_state
+  local base="" step=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --base) need_value "$@"; base="${2:-}"; shift 2 ;;
+      --step) need_value "$@"; step="${2:-}"; shift 2 ;;
+      *) loop_die "base-red-attempt: unknown argument $1" ;;
+    esac
+  done
+  [ -n "$base" ] || loop_die "base-red-attempt: usage: state.sh base-red-attempt --step <command> --base <sha>"
+  [ -n "$step" ] || loop_die "base-red-attempt: usage: state.sh base-red-attempt --step <command> --base <sha>"
+  patch_state '.run.baseRedTried = ((.run.baseRedTried // {}) + {($step): $base})' --arg step "$step" --arg base "$base"
+  printf 'state: base state of %s attempted at %s — recorded, so this run does not pay for it twice\n' \
+    "$step" "${base:0:12}"
+}
+
 cmd_base_red_step() { # <the measurement's output> → the record, one step wider (issue #944)
   require_state
   local from="" base="" step="" red others
@@ -1584,6 +1609,7 @@ case "$cmd" in
   set-base) cmd_set_base "$@" ;;
   base-red) cmd_base_red "$@" ;;
   base-red-step) cmd_base_red_step "$@" ;;
+  base-red-attempt) cmd_base_red_attempt "$@" ;;
   base-red-used) cmd_base_red_used "$@" ;;
   stop) cmd_stop "$@" ;;
   hold) cmd_hold "$@" ;;

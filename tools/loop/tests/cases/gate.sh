@@ -53,6 +53,7 @@ loop_shell_cases() {
   printf '%s\n' 'gate#theStepBoundIsClampedByTheCeilingTheCallerNamed'
   printf '%s\n' 'gate#aGateEndedAtItsBoundEndsTheStepGroups'
   printf '%s\n' 'gate#aBaseThatMovedDuringTheGateIsStillMeasured'
+  printf '%s\n' 'gate#aBaseRedMeasurementIsNotPaidTwice'
 }
 
 case_gate_theDeltaSelectsTheSuitesItTouches() {
@@ -2118,5 +2119,71 @@ SUITE
   # would accumulate in the state directory, and the next start would find trees it never made.
   [ ! -e "$(dirname "$state")/base-red-tree" ] ||
     fail "the detached worktree the measurement used was left behind: $(dirname "$state")/base-red-tree"
+  return 0
+}
+
+case_gate_aBaseRedMeasurementIsNotPaidTwice() {
+  # files: tools/loop/gate.sh tools/loop/state.sh tools/loop/lib.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p conf state base wt out rc tried
+  d=$(scratch); p=$(new_project)
+  conf="$d/gate.conf"
+  state="$p/.pi/issue-loop/run.json"
+  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  {
+    printf 'LOOP_GATE_COMPILED_CMD=""\n'
+    printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
+    printf 'LOOP_GATE_FIRST_STEPS=""\n'
+    printf 'LOOP_GATE_SUITES="notes/*|./suite-one"\n'
+    printf 'LOOP_GATE_TALLY_DIR="%s/tally"\n' "$d"
+    printf 'LOOP_GATE_POOL_JOBS=1\n'
+    printf 'LOOP_GATE_STEP_MAX_SECONDS=30\n'
+  } >> "$conf"
+  cat > "$p/suite-one" <<'SUITE'
+printf 'FAIL notes#aCaseThatWasRed\n'
+printf 'notes: 1 of 2 cases failed\n'
+exit 1
+SUITE
+  chmod +x "$p/suite-one"
+  mkdir -p "$p/notes"
+  printf 'a note\n' > "$p/notes/a.md"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'the base' >/dev/null 2>&1 \
+    || fail "could not commit the base in the throwaway repository"
+  base=$(git -C "$p" rev-parse HEAD)
+  wt="$d/wt"
+  git -C "$p" worktree add -q "$wt" -b item "$base" >/dev/null 2>&1 \
+    || fail "could not create the item's worktree"
+  printf 'a changed note\n' > "$wt/notes/a.md"
+  git -C "$wt" add -A >/dev/null 2>&1 && git -C "$wt" commit -qm 'the change' >/dev/null 2>&1 \
+    || fail "could not commit the change in the item's worktree"
+  ( cd "$p" && LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/state.sh" init --items 1 --minutes 1 --review off --may-close no --base "$base" ) \
+    >/dev/null 2>&1 || fail "could not initialize the run state"
+  # The note a gate leaves **before** it measures (issue #1290): a measurement that overruns or is ended with its round
+  # writes no answer, so without this the same run paid the same suite twice. It is seeded here as the overrun would
+  # leave it, and the gate that follows must read it and measure nothing.
+  ( cd "$p" && LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/state.sh" base-red-attempt --step './suite-one' --base "$base" ) \
+    >/dev/null 2>&1 || fail "could not record the attempt in the run state"
+  tried=$(jq -r '.run.baseRedTried["./suite-one"] // ""' "$state")
+  assert_eq "$base" "$tried" "the attempt names the step and the base it was paid on"
+  out=$( cd "$wt" && LOOP_CONF="$conf" LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/gate.sh" --base "$base" 2>&1 )
+  rc=$?
+  assert_contains "$out" 'LOOP-GATE-BASERED-PAID:./suite-one' \
+    "the gate says the step was already paid for, by name: $out"
+  case "$out" in
+    *'LOOP-GATE-BASERED-MEASURE:./suite-one'*)
+      fail "the gate measured a step this run had already paid for: $out" ;;
+  esac
+  # …and the red stays with the item, because no answer was recorded for it: the same reading the unmeasured arm gives.
+  assert_eq "1" "$rc" "the gate counts the red it could not attribute: $rc"
+  assert_eq "null" "$(jq -r '.run.baseRed // "null"' "$state")" \
+    "and the record still holds no base state for the step: $(jq -c '.run.baseRed' "$state")"
+
+  # …and the note is written by the gate that *does* measure (issue #1290): a fresh state, no seed, and the same red step
+  # — the gate takes the measurement and leaves the note behind, which is what a round ended before the answer reads.
+  ( cd "$p" && LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/state.sh" init --items 1 --minutes 1 --review off --may-close no --base "$base" ) \
+    >/dev/null 2>&1 || fail "could not re-initialize the run state"
+  out=$( cd "$wt" && LOOP_CONF="$conf" LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/gate.sh" --base "$base" 2>&1 )
+  assert_contains "$out" 'LOOP-GATE-BASERED-MEASURE:./suite-one' "a step this run has not paid for is measured: $out"
+  assert_eq "$base" "$(jq -r '.run.baseRedTried["./suite-one"] // ""' "$state")" \
+    "and the run holds the note the measurement was paid on, so a second round reads it: $(jq -c '.run.baseRedTried' "$state")"
   return 0
 }

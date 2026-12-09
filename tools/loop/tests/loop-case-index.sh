@@ -297,6 +297,7 @@ loop_run_shell_case() {
     'gate#aGateEndedAtItsBoundEndsTheStepGroups') fn=case_gate_aGateEndedAtItsBoundEndsTheStepGroups ;;
     'gate#aBaseThatMovedDuringTheGateIsStillMeasured') fn=case_gate_aBaseThatMovedDuringTheGateIsStillMeasured ;;
     'gate#aBaseRedMeasurementIsNotPaidTwice') fn=case_gate_aBaseRedMeasurementIsNotPaidTwice ;;
+    'gate#aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement') fn=case_gate_aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement ;;
     'gate#aFailingSuiteIsReadFromTheSameStream') fn=case_gate_aFailingSuiteIsReadFromTheSameStream ;;
     'gate#aFailingSuiteWithNoSummaryInventsNoTest') fn=case_gate_aFailingSuiteWithNoSummaryInventsNoTest ;;
     'gate#aCompiledStepsTallyIsNotHidden') fn=case_gate_aCompiledStepsTallyIsNotHidden ;;

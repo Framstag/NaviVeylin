@@ -54,6 +54,7 @@ loop_shell_cases() {
   printf '%s\n' 'gate#aGateEndedAtItsBoundEndsTheStepGroups'
   printf '%s\n' 'gate#aBaseThatMovedDuringTheGateIsStillMeasured'
   printf '%s\n' 'gate#aBaseRedMeasurementIsNotPaidTwice'
+  printf '%s\n' 'gate#aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement'
 }
 
 case_gate_theDeltaSelectsTheSuitesItTouches() {
@@ -2188,3 +2189,76 @@ SUITE
   return 0
 }
 
+case_gate_aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement() {
+  # files: tools/loop/gate.sh tools/loop/state.sh tools/loop/lib.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p conf state base wt out rc started calls i
+  d=$(scratch); p=$(new_project)
+  conf="$d/gate.conf"
+  state="$p/.pi/issue-loop/run.json"
+  started="$d/measured"
+  calls="$d/calls"
+  : > "$calls"
+  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  {
+    printf 'LOOP_GATE_COMPILED_CMD=""\n'
+    printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
+    printf 'LOOP_GATE_FIRST_STEPS=""\n'
+    printf 'LOOP_GATE_SUITES="notes/*|./suite-one"\n'
+    printf 'LOOP_GATE_TALLY_DIR="%s/tally"\n' "$d"
+    printf 'LOOP_GATE_POOL_JOBS=1\n'
+    printf 'LOOP_GATE_STEP_MAX_SECONDS=120\n'
+  } >> "$conf"
+  # The step is fast on its first call — that is the gate's own run of it — and slow on its second, which is the base-red
+  # measurement's: the marker is written by the *measurement*, so a case that waits for it is waiting for the right
+  # process (issue #1302; the first two attempts read the step's own start and raced the wrong one).
+  cat > "$p/suite-one" <<SUITE
+printf 'x\n' >> '$calls'
+if [ "\$(wc -l < '$calls')" -eq 1 ]; then
+  printf 'FAIL notes#aCaseThatWasRed\n'
+  printf 'notes: 1 of 2 cases failed\n'
+  exit 1
+fi
+printf 'started\n' > '$started'
+sleep 120
+printf 'notes: all 1 cases passed\n'
+SUITE
+  chmod +x "$p/suite-one"
+  mkdir -p "$p/notes"
+  printf 'a note\n' > "$p/notes/a.md"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'the base' >/dev/null 2>&1 \
+    || fail "could not commit the base in the throwaway repository"
+  base=$(git -C "$p" rev-parse HEAD)
+  wt="$d/wt"
+  git -C "$p" worktree add -q "$wt" -b item "$base" >/dev/null 2>&1 \
+    || fail "could not create the item's worktree"
+  printf 'a changed note\n' > "$wt/notes/a.md"
+  git -C "$wt" add -A >/dev/null 2>&1 && git -C "$wt" commit -qm 'the change' >/dev/null 2>&1 \
+    || fail "could not commit the change in the item's worktree"
+  ( cd "$p" && LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/state.sh" init --items 1 --minutes 1 --review off --may-close no --base "$base" ) \
+    >/dev/null 2>&1 || fail "could not initialize the run state"
+  # The gate runs in the background so the case can end it the way a run that takes a signal does. A red step is what
+  # makes the gate go and measure it: the tally this item's own tree leaves is green, so the carrier has to come from the
+  # base — which is what `--base` + a red suite in that tree does.
+  ( cd "$wt" && LOOP_CONF="$conf" LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/gate.sh" --base "$base" ) \
+    >"$d/gate.log" 2>&1 &
+  rc=$!
+  for i in $(seq 1 300); do
+    [ -f "$started" ] && break
+    sleep 0.1
+  done
+  if [ ! -f "$started" ]; then
+    kill -TERM "$rc" 2>/dev/null || true
+    for pid in $(loop_pids_under "$wt" 2>/dev/null || true); do kill -TERM "$pid" 2>/dev/null || true; done
+    fail "the gate never reached its measurement: $(tail -3 "$d/gate.log")"
+  fi
+  # …and the measurement is what the marker says it is: the gate is waiting on it, and it has no result yet.
+  kill -TERM "$rc" 2>/dev/null || true
+  wait "$rc" 2>/dev/null || true
+  for i in $(seq 1 100); do
+    [ -z "$(loop_pids_under "$wt" 2>/dev/null || true)" ] && break
+    sleep 0.2
+  done
+  out=$(loop_pids_under "$wt" 2>/dev/null || true)
+  [ -z "$out" ] || { for pid in $(loop_pids_under "$wt" 2>/dev/null || true); do kill -TERM "$pid" 2>/dev/null || true; done; fail "the gate's measurement outlived the gate: $out"; }
+  return 0
+}

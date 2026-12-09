@@ -44,6 +44,7 @@ MUTATIONS=(
   '5.12@.github/workflows/sensors.yml@s/inputs.apply == true/inputs.apply == '\''true'\''/@sensor:workflow#onlyTwoTriggers@the dispatch apply is compared as the boolean it is declared to be'
   '5.13@tools/fetch-build-inputs.sh@s/^conclusion=.*/conclusion=success/@inputs#reportsTheRunsConclusion@the conclusion the caller gates its rows on is the run'"'"'s own'
   '5.14@tools/build-inputs.sh@s/xml_instruction_percentage "\$jacoco_vendored_xml"/xml_instruction_percentage "$jacoco_xml"/@inputs#splitsTheJavaModulesCoverageByProvenance@the vendored provenance is read from its own report, not from the module'"'"'s own one'
+  '5.15@tools/build-inputs.sh@s/tree_holds "\$path"/false/@inputs#aTreeFileIsItsOwnProducer@a file the commit holds is a producer beside this script and the pipelines, so a package row can name the structure declaration it measures'
   '3.3@tools/build-inputs.sh@s/"\$scan_result" "\$sonar_findings" "\$job_timings"/"$scan_result" "$job_timings"/@inputs#theFindingsRecordIsPairedNotWritten@the manifest pairs the scan'"'"'s findings record with its producer without writing it'
   '1.6@tools/sonar-findings.sh@s/--arg revision "\$revision"/--arg revision "$analysis_date"/@sonar:sonar-findings#theRecordNamesTheCommitItMeasured@the record names the commit the analysis carries, not the analysis'"'"'s date'
   '1.7@tools/sonar-findings.sh@s/select(.revision == \$rev)/select(true)/@sonar:sonar-findings#aStaleAnalysisIsRefused@only an analysis carrying the commit'"'"'s revision is published'

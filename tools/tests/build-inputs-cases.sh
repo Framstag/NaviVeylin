@@ -12,6 +12,7 @@ INPUTS_CASES=(
   'workflow#tickMinutesCoverTheRegistryCrons'
   'inputs#manifestIsTheProducerSet'
   'inputs#refusesADeclaredInputWithNoProducer'
+  'inputs#aTreeFileIsItsOwnProducer'
   'inputs#writesTheGateTimingRecord'
   'inputs#convertsPerModuleCoverage'
   'inputs#splitsTheJavaModulesCoverageByProvenance'
@@ -35,6 +36,7 @@ inputs_run_case() {
     'workflow#tickMinutesCoverTheRegistryCrons') case_workflow_tickMinutesCoverTheRegistryCrons ;;
     'inputs#manifestIsTheProducerSet') case_inputs_manifestIsTheProducerSet ;;
     'inputs#refusesADeclaredInputWithNoProducer') case_inputs_refusesADeclaredInputWithNoProducer ;;
+    'inputs#aTreeFileIsItsOwnProducer') case_inputs_aTreeFileIsItsOwnProducer ;;
     'inputs#writesTheGateTimingRecord') case_inputs_writesTheGateTimingRecord ;;
     'inputs#convertsPerModuleCoverage') case_inputs_convertsPerModuleCoverage ;;
     'inputs#splitsTheJavaModulesCoverageByProvenance') case_inputs_splitsTheJavaModulesCoverageByProvenance ;;
@@ -234,6 +236,39 @@ case_inputs_refusesADeclaredInputWithNoProducer() {
   registry_with_input "$registry" "api-row" ""
   publisher --check --registry "$registry" >/dev/null 2>&1 \
     || fail "a row with no input was refused, though it reads no file"
+}
+
+# A row may read a file the repository itself holds, and that is the third producer beside this script and the
+# pipelines' other steps: the three package rows measure the committed structure declaration, so a tracked path
+# is satisfied without a pipeline. Only the commit is a producer here — a file the tree merely holds is not, or
+# a row could name a build output and pass on a developer's machine while the artifact carries nothing.
+case_inputs_aTreeFileIsItsOwnProducer() {
+  local dir registry out status repo
+  dir=$(scratch)
+  registry="$dir/registry.json"
+
+  registry_with_input "$registry" "package-extent" "architecture/structure.tsv"
+  out=$(publisher --check --registry "$registry" 2>&1); status=$?
+  [ "$status" -eq 0 ] || fail "--check refused a committed input, which no pipeline has to publish: $out"
+
+  # …and an untracked file in a root that *is* a repository is refused, so the bound is the commit and not the
+  # directory listing.
+  repo="$dir/repo"
+  mkdir -p "$repo/generated"
+  git -C "$repo" init -q
+  printf 'kept\n' > "$repo/kept.txt"
+  printf 'a build artefact\n' > "$repo/generated/untracked.txt"
+  git -C "$repo" add kept.txt
+  git -C "$repo" -c user.email=selftest@example.invalid -c user.name=selftest commit -qm one
+  registry_with_input "$registry" "untracked-row" "generated/untracked.txt"
+  out=$(publisher --root "$repo" --check --registry "$registry" 2>&1); status=$?
+  [ "$status" -eq 1 ] || fail "--check accepted an untracked input, expected 1: $out"
+  assert_contains "$out" "untracked-row" "the refusal names the row"
+  assert_contains "$out" "generated/untracked.txt" "and the path"
+
+  registry_with_input "$registry" "tracked-row" "kept.txt"
+  publisher --root "$repo" --check --registry "$registry" >/dev/null 2>&1 \
+    || fail "a tracked input in the same root was refused, though the commit holds it"
 }
 
 case_inputs_writesTheGateTimingRecord() {

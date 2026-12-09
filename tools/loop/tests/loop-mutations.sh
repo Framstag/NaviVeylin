@@ -341,7 +341,7 @@ MUTATIONS=(
   '30.2@-@tools/loop/run.sh@run#falsificationWithAChangedTreeIsBlocked@the second read of the tree after the review of a falsification@s|^    if \[ "\$head_now" != "\$base" \]; then$|    if false; then|'
   # Without the retry, an answer cut on its way to the file is read as a refusal again: the round buys a second
   # worker and the item is blocked and escalated although every scenario in the report passed (issue #224).
-  '31.1@-@tools/loop/run.sh@run#aCutReportIsRetriedInsteadOfRefused@the retry of a report that arrived cut on its way to the file (issue #224)@s|^ *if \[ -z "$reviewer_deadline" \] && \[ -z "$(report_field "$reviewer_report" LOOP-TIMEOUT)" \] &&$|      if false \&\&|'
+  '31.1@-@tools/loop/review-arm.sh@run#aCutReportIsRetriedInsteadOfRefused@the retry of a report that arrived cut on its way to the file (issue #224)@s|^ *if \[ -z "$reviewer_deadline" \] && \[ -z "$(report_field "$reviewer_report" LOOP-TIMEOUT)" \] &&$|      if false \&\&|'
   # 32.1 — a base that moved under the run stops it with a reason; the silent exit is what the case catches.
   '32.1@-@tools/loop/worktree-arm.sh@run#staleBaseStopsTheRunWithItsReason@the stop that records why a stale base ended the run@s|^      \*"base moved"\*) stop_run "|      *"base moved"*) : "|'
   # 33.x — a branch is decided by what it *carries* (issue #232). 33.1 is the credit: without it an archived
@@ -759,7 +759,7 @@ MUTATIONS=(
   # excused is recorded by the result the record 82.1 mutates.
   '68.1@-@tools/loop/core/Budget.java@state#floorIsDerivedFromTheFinishedItemsWallTimes@the floor following the cheapest measured item rather than the most expensive one (issue #674, moved to the core by #908)@s|seconds < cheapestSeconds|seconds > cheapestSeconds|'
   '68.3@-@tools/loop/state.sh@run#treeOfACapEndedChildIsKeptAsAPatch@the patch path the item'"'"'s record carries, so the report can name the work an ended child left (issue #674)@s|leftover:(if \$lo == "" then null else \$lo end)|leftover:null|'
-  '68.4@-@tools/loop/run.sh@run#reviewerEndedAtTheRunsDeadlineIsNotADecision@the reviewer'"'"'s own `LOOP-DEADLINE` read, so the clock the run ended the round with is read as the turn bound run_child wrote beside it, and the reason names the wrong bound (issue #674)@s|^ *reviewer_deadline=.*LOOP-DEADLINE.*$|      reviewer_deadline=""|'
+  '68.4@-@tools/loop/review-arm.sh@run#reviewerEndedAtTheRunsDeadlineIsNotADecision@the reviewer'"'"'s own `LOOP-DEADLINE` read, so the clock the run ended the round with is read as the turn bound run_child wrote beside it, and the reason names the wrong bound (issue #674)@s|^ *reviewer_deadline=.*LOOP-DEADLINE.*$|      reviewer_deadline=""|'
   '68.5@-@tools/loop/run.sh@run#reviewerEndedAtTheRunsDeadlineIsNotADecision@the guard that leaves the queue alone after a deadline cut, so the pass re-excludes the cut item and the report names a decision for it (issue #674)@s|^    \[ "\$deadline_cut" -eq 0 \] && \[ "\$bound_cut" -eq 0 \]; then$|    [ 0 -eq 0 ]; then|'
 
   # 69.x — the pre-screen asks the item's text where its fix lands, and the answer is the author's own claim: a
@@ -1426,7 +1426,7 @@ MUTATIONS=(
   # restart%ss own report name — is asserted by the case and left out of the set: with the name reverted to the cut
   # report%ss, the round still answers and every assertion the case makes still holds, so a record there would be one
   # the case cannot notice, which this harness reports as a failure of the harness rather than a pass.
-  '918.1@-@tools/loop/run.sh@run#aBoundCutRoundIsRestartedWithItsFindings@the guard that decides whether a round the bound ended is restarted, so the item is handed to the next run again and the reading the bound ended stays the item%ss question (issue #918)@s|&& review_restart_before_deadline; then$|\&\& false; then|'
+  '918.1@-@tools/loop/review-arm.sh@run#aBoundCutRoundIsRestartedWithItsFindings@the guard that decides whether a round the bound ended is restarted, so the item is handed to the next run again and the reading the bound ended stays the item%ss question (issue #918)@s|&& review_restart_before_deadline; then$|\&\& false; then|'
   '918.2@-@tools/loop/evidence.sh@run#aBoundCutRoundIsRestartedWithItsFindings@the findings the cut round wrote, so the restarted round is handed the bound and none of what the ended reading had already decided (issue #918)@s|^  findings=.*$|  findings=""|'
   '918.3@-@tools/loop/evidence.sh@run#aBoundCutRoundIsRestartedWithItsFindings@the line the item keeps of a restart, so a round that answered after one reads in the record exactly as a round that answered first time (issue #918)@s|^    review_restart_line="\$line"$|    review_restart_line=""|'
   # 987.x — a round the run cut **twice** keeps both readings, so a person who resumes the item starts from what two
@@ -1443,7 +1443,7 @@ MUTATIONS=(
   # per shape of the bug: a predicate that guesses the replaced reading off the final report's name, and a retry that
   # does not record the reading it replaced.
   '1045.1@-@tools/loop/evidence.sh@run#aRestartQuotesTheRetriedReadingItReplaced@the replaced reading the caller hands in, so the predicate derives it from the restart own name and quotes the attempt before the retry — a reading the restart was never handed — in place of the findings the run paid a session for (issue #1045)@s|^  \[ -n "\$first" \] \|\| return 0$|  first="${report%-restart-retry.md}"; first="${first%-restart.md}.md"|'
-  '1045.2@-@tools/loop/run.sh@run#aRetriedRestartQuotesTheReadingItRetried@the reading a retry of a restart replaced, so the retry records the attempt before the restart and the file quotes a reading the retry was never handed while the restart own report is dropped (issue #1045)@0,/^          review_replaced_report="\$reviewer_report"$/s|^          review_replaced_report="\$reviewer_report"$|          :|'
+  '1045.2@-@tools/loop/review-arm.sh@run#aRetriedRestartQuotesTheReadingItRetried@the reading a retry of a restart replaced, so the retry records the attempt before the restart and the file quotes a reading the retry was never handed while the restart own report is dropped (issue #1045)@0,/^      review_replaced_report="\$reviewer_report"$/s|^      review_replaced_report="\$reviewer_report"$|      :|'
   # 1046.x — the findings quote is cut at the line boundary the part cap falls on (issue #1046): `head -c` keeps a
   # partial line at the cap and `sed '$d'` then dropped the last retained line **whatever it held**, so a cap that
   # landed on a newline lost a whole `BLOCKING:`/`NOTE:` line of the reading while the `[LOOP-CUT: …]` marker under
@@ -1789,6 +1789,8 @@ MUTATIONS=(
   '1287.1@-@tools/loop/run.sh@driver#theEvidenceReadingIsItsOwnersBody@the entry entering the evidence reading, so nothing says what the item cited or what its archived change carried, and the closure reads an empty reading@s|^  evidence_reading "|  : "|'
   '1285.1@-@tools/loop/run.sh@driver#theGateFieldIsItsOwnersBody@the entry composing the gate field, so the record carries an empty gate for every item and the tally the item gate wrote is read nowhere@s|^  gate_field_of "|  : "|'
   '1188.1@-@tools/loop/run.sh@driver#theRedTallyRefusalIsTheGateArmsBody@the entry entering the red-tally refusal, so an item closes on a gate that did not pass and no waiver is ever read@s|^  gate_red_refusal "|  : "|'
+  '1292.1@-@tools/loop/run.sh@driver#theReviewRoundsChildIsItsOwnersBody@the entry entering the round child, so a review round is announced and started nowhere and the item is decided from no reviewer at all@s|^      review_round_child$|      :|'
+  '1292.2@-@tools/loop/review-arm.sh@run#aCutReadingIsRestartedInAFreshSession@the continue a restart takes, so the round is restarted and its fresh session never entered, and the item reads the bound as its own cut@s|^      continue$|      break|'
   '1194.1@-@tools/loop/tests/loop-selftest.sh@driver#aScratchRootACaseMadeReadOnlyIsStillRemoved@the write bit the teardown restores before it removes the scratch root it made, so a tree a case made read-only is left standing and nothing of that root is removed@s#^  chmod -R u+w "\$tmp" 2>/dev/null \|\| true$#  :#'
   '1236.2@-@tools/loop/gate.sh@gate#aBaseThatMovedDuringTheGateIsStillMeasured@the release of the tree the measurement stood in, so every measurement leaves a detached worktree in the run state directory@s#^  \[ -n "\${base_tree_temp:-}" \] \|\| return 0$#  [ -z "${base_tree_temp:-}" ] || return 0#'
   '1230.1@-@tools/loop/child.sh@run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies@the row naming a phase the file no longer defines, so the corrective round the entry calls is a name nothing assigns@s|^corrective_round\(\)|corrective_pass()|'

@@ -72,6 +72,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#theEvidenceReadingIsItsOwnersBody'
   printf '%s\n' 'driver#theGateFieldIsItsOwnersBody'
   printf '%s\n' 'driver#theRedTallyRefusalIsTheGateArmsBody'
+  printf '%s\n' 'driver#theReviewRoundsChildIsItsOwnersBody'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2446,5 +2447,33 @@ case_driver_theRedTallyRefusalIsTheGateArmsBody() {
     "the layout row owns the name"
   assert_eq "gate-arm.sh run.sh" \
     "$(awk -F'\t' '$1 == "gate_red_refusal" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
+}
+case_driver_theReviewRoundsChildIsItsOwnersBody() {
+  # files: tools/loop/run.sh tools/loop/review-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv
+  local arm entry body
+  # The round's child — its prompt, the child, the retry a silent cut buys and the restart a bound-cut reading gets —
+  # was the entry's own `while :; do … done` until #1292. `review-arm.sh` holds it now, and the entry reads the one flag
+  # the rounds loop decides on: a round that answered nothing twice ends the rounds, not the item.
+  arm="$LOOP_ENGINE/review-arm.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^review_round_child\(\)' "$arm")" \
+    "the round's child is a function of the phase's arm file"
+  assert_eq "1" "$(grep -c -x '      review_round_child' "$entry")" "the entry enters it through one call"
+  body=$(sed -n '/^review_round_child()/,/^}/p' "$arm")
+  for part in render_reviewer_prompt run_child review-answer-cut-retry review_restart_note review_restart_scope; do
+    assert_contains "$body" "$part" "the arm performs $part"
+  done
+  # The two edges the body had are the arm's own loop now, and the flag it leaves is the entry's one decision: a
+  # `break` inside the function can only leave the function's loop, which is why the cut-twice exit has to be a value.
+  assert_eq "1" "$(printf '%s\n' "$body" | grep -c -E '^    break$')" "the arm's loop keeps its one cut-twice exit"
+  assert_eq "1" "$(printf '%s\n' "$body" | grep -c -E '^      continue$')" "and the restart's own continue"
+  assert_eq "1" "$(grep -c 'if \[ "\$review_cut_twice" -eq 1 \]; then break; fi' "$entry")" \
+    "the entry maps the flag onto the edge the body stood for"
+  assert_eq "0" "$(grep -c -E '^      while :; do$' "$entry")" \
+    "and no round loop is left in the entry"
+  assert_contains "$(awk -F'\t' '$1 == "review-arm.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "review_round_child" \
+    "the layout row owns the name"
+  assert_eq "review-arm.sh run.sh" \
+    "$(awk -F'\t' '$1 == "review_round_child" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
     "and the declaration names the file that assigns it and the one that reads it"
 }

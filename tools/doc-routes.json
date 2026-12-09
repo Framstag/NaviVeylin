@@ -519,7 +519,10 @@
       "sections": [
         "BacklogTooling.md §9"
       ],
-      "rules": []
+      "rules": [
+        "Backlog.md §5 \"a retirement is derived from the archive and the last tally it carries, and from nothing else.\"",
+        "Backlog.md §5 \"a continue is derived from the record's blocker and its absence in the tree, and from nothing else.\""
+      ]
     },
     {
       "glob": "tools/loop/**",

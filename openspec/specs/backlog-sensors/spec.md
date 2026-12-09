@@ -402,16 +402,24 @@ files, and each payload site carries the row's type rather than leaving the othe
 
 ### Requirement: A row's declared input is published, checked against its producer, and read for the commit under test
 
-Every `input` a row declares SHALL be published at that path by the pipeline that measures it, the
-publisher SHALL refuse a registry whose row declares an input it does not publish, and the checks' run
-SHALL obtain the record published for the commit it is examining — selecting no row, and reporting no
-failed check, while that record does not exist yet.
+Every `input` a row declares SHALL be published at that path by the pipeline that measures it, or be a path
+the repository's own commit tracks; the publisher SHALL refuse a registry whose row declares neither, and the
+checks' run SHALL obtain the record published for the commit it is examining — selecting no row, and reporting
+no failed check, while that record does not exist yet.
 
 #### Scenario: The producer's own manifest is the bound
 
 - **WHEN** the publisher is asked to check the registry
-- **THEN** it compares every declared input against the set of paths it publishes and passes only when each
-  one is in that set
+- **THEN** it compares every declared input against the set of paths it publishes and the paths the commit
+tracks, and passes only when each one is in one of the two
+
+#### Scenario: A committed file is its own producer
+
+- **WHEN** a row declares an input no pipeline writes but the commit tracks — the three package metrics read
+the structure declaration, `architecture/structure.tsv`
+- **THEN** the check passes, while a path the tree merely holds and no commit tracks is still refused with
+  the same sentence, so a row cannot name a build output and pass on a machine that happens to have built it
+- **Case**: `inputs#aTreeFileIsItsOwnProducer`
 
 #### Scenario: An input no pipeline publishes is refused
 

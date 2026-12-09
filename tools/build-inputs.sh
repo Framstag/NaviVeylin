@@ -6,9 +6,11 @@
 # four `error` rows and exited 8. The schedule was therefore off (issue #161).
 #
 # This script is the one place that knows which paths those rows declare. `--write` materialises them inside
-# the build pipeline; `--check` refuses a registry whose row declares an input this script does not publish,
-# which is the bound that keeps a row from naming a file no pipeline produces; `--manifest` prints the set,
-# so the bound and the producer cannot drift apart.
+# the build pipeline; `--check` refuses a registry whose row declares an input this script does not publish and
+# the commit does not track, which is the bound that keeps a row from naming a file no pipeline produces; `--manifest`
+# prints the set, so the bound and the producer cannot drift apart. A committed file is its own producer — the
+# three package rows read `architecture/structure.tsv` — and only the *commit* counts, so a build output that no
+# step wrote is still refused.
 #
 # One declared path is published by a pipeline the build does not own: the scan's record, written by
 # `--scan-result` inside `.github/workflows/sonar.yml` and read by the `broken-scan` row (issue #751).
@@ -44,7 +46,7 @@ while [ $# -gt 0 ]; do
     --check) mode=check; shift ;;
     --registry) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; registry="${2:-}"; shift 2 ;;
     --root) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; root="${2:-}"; shift 2 ;;
-    -h|--help) sed -n '2,28p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,30p' "$0"; exit 0 ;;
     *) printf 'build-inputs: unknown argument %s\n' "$1" >&2; exit 2 ;;
   esac
 done
@@ -140,6 +142,15 @@ local_paths() {
 published_paths() {
   local_paths
   foreign_paths
+}
+
+# A row may also read a file the repository itself holds: the three package rows measure the structure
+# declaration (`architecture/structure.tsv`), which is committed and produced by no pipeline — the commit is its
+# producer, and the sensors job reads it from the checkout it already has. The tree is asked for a *tracked*
+# path, so a row that names a build output no step writes is still refused, and a typo is refused by the same
+# sentence; a root that is not a git repository holds nothing in this sense.
+tree_holds() { # <path> → 0 when the commit at this root tracks it
+  git -C "$root" cat-file -e "HEAD:$1" 2>/dev/null
 }
 
 die() { printf 'build-inputs: %s\n' "$*" >&2; exit 1; }
@@ -307,10 +318,10 @@ case "$mode" in
     refused=0
     while IFS=$'\t' read -r id path; do
       [ -n "$id" ] || continue
-      if ! printf '%s\n' "$manifest" | grep -Fxq -- "$path"; then
-        printf 'build-inputs: refused — row %s declares %s, which no pipeline publishes\n' "$id" "$path" >&2
-        refused=1
-      fi
+      printf '%s\n' "$manifest" | grep -Fxq -- "$path" && continue
+      tree_holds "$path" && continue
+      printf 'build-inputs: refused — row %s declares %s, which no pipeline publishes and the tree does not hold\n' "$id" "$path" >&2
+      refused=1
     done < <(jq -r '.rows[] | select((.input // "") != "") | "\(.id)\t\(.input)"' "$registry")
     [ "$refused" -eq 0 ] || exit 1
     printf 'build-inputs: every declared input has a producer (%s rows checked)\n' \

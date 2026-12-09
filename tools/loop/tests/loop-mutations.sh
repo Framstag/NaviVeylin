@@ -1456,7 +1456,7 @@ MUTATIONS=(
   # 1-restart writes its finding with, so the parser reads the line whatever markdown wraps it. The record removes the
   # guard, so a report that stated a count and named nothing is given a round again and
   # `run#aReviewThatNamedNothingTakesNoSecondRound` is the case that must notice.
-  '1085.1@-@tools/loop/run.sh@run#aReviewThatNamedNothingTakesNoSecondRound@the guard that lets a refusal which named no finding end the rounds, so a report that counted a finding it never wrote spends a second bound on nothing (issue #1085)@s|^      if \[ "\$(blocking_findings "\$reviewer_report")" -eq 0 \]; then$|      if false; then|'
+  '1085.1@-@tools/loop/review-arm.sh@run#aReviewThatNamedNothingTakesNoSecondRound@the guard that lets a refusal which named no finding end the rounds, so a report that counted a finding it never wrote spends a second bound on nothing (issue #1085)@s|^  if \[ "\$(blocking_findings "\$reviewer_report")" -eq 0 \]; then$|  if false; then|'
   # 924.x — the round the reviewer is handed is bounded (issue #924), and the cap is the half a case sees from the
   # outside: with it removed the bounded round hands the whole part again, the item's state records no cut and the
   # report prints the constant for a run nothing was cut from. One record, one invariant.
@@ -1640,7 +1640,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2423\t#run.sh\t2422\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2377\t#run.sh\t2376\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1793,6 +1793,8 @@ MUTATIONS=(
   '1295.1@-@tools/loop/phases.tsv@driver#theReviewPhaseHasARowAndASite@the owner the review row names, so the phase work is the entry own and no arm holds it@s|^review\treview-arm.sh\t|review\trun.sh\t|'
   '1296.1@-@tools/loop/run.sh@driver#theReviewWriteGuardsAreTheArmsBody@the entry entering the write guards, so a round the reviewer wrote through is never discarded and its answer is read as the reviewer answer@s|^      review_write_guards$|      :|'
   '1297.1@-@tools/loop/run.sh@driver#theReviewBoundArmsAndTheGreenCutAreTheArmsBody@the entry entering the bound arms, so a round a bound ended is not read as one and its verdict is decided by the code after the loop@s|^      review_bound_arms$|      :|'
+  '1294.1@-@tools/loop/run.sh@driver#theReviewVerdictIsTheArmsBody@the entry entering the verdict reading, so a round answer is never read and the item goes on to the rework on a report nobody graded@s|^      review_verdict_of$|      :|'
+  '1294.2@-@tools/loop/review-arm.sh@run#aPassingRoundEndsTheReview@the exit a passing round takes, so the rounds go on past a review that already answered and the next one reads the same report@s|^      return 2$|      return 0|'
   '1297.2@-@tools/loop/review-arm.sh@run#aGreenCutIsTheItemsDelivery@the condition the green cut stands on, so a round a bound ended over a tree the gate passed is cut instead of delivered@s|^      if \[ "\$(gate_tally_state "\$gate_field")" = green \] &&|      if false \&\&|'
   '1295.2@-@tools/loop/run.sh@driver#theReviewPhaseHasARowAndASite@the site the review row names, so the table describes a phase the entry never prints@s|^    progress review "|    : "|'
   '1292.2@-@tools/loop/review-arm.sh@run#aCutReadingIsRestartedInAFreshSession@the continue a restart takes, so the round is restarted and its fresh session never entered, and the item reads the bound as its own cut@s|^      continue$|      break|'

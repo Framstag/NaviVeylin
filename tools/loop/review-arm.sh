@@ -198,3 +198,71 @@ review_bound_arms() { # reads the round report, the gate field and the entry fla
     fi
   return 0
 }
+
+
+# ── what a round's answer means (issues #205, #262, #975, #977; #1294) ────────────────────────────────────
+#
+# The word on the verdict is not what decides: the report's blocking count is. A `VERDICT: PASS` with a non-zero
+# count contradicts itself and is read as a refusal, and a refusal with a zero count is a pass whose notes are
+# recorded. A report with no count line keeps the older reading, so an old-shaped review never passes.
+#
+# A round that answered is written on the branch as the answer to the round it announced; a refusal's answer *no*
+# is written beside it, and the refusal the run records on the way out is the same record — not a second one.
+#
+# Three exits leave the rounds loop — a pass, a notes-only answer that is the item's last word, and a refusal that
+# names no finding — so all three hand back 2, which the entry breaks the rounds on (the verdict handling stands
+# inside that loop). The fourth path returns 0 and the entry goes on to the rework the refusal buys (#1190's).
+review_verdict_of() { # reads $reviewer_report, $review_worker_report, $change, $round; sets the verdict, the
+#   blocking count, the notes and the route divergence; returns 2 when the rounds are over.
+  blocking=$(blocking_count "$reviewer_report")
+  if [ "$(report_verdict "$reviewer_report")" = PASS ] &&
+    { [ -z "$blocking" ] || [ "$blocking" -eq 0 ]; }; then
+    review_verdict="PASS"
+  elif [ -n "$blocking" ] && [ "$blocking" -eq 0 ]; then
+    review_verdict="NOTES"
+  fi
+  # The round's answer has arrived, so the two routes it carries can be compared (issue #977): the worker's line and
+  # the reading set the reviewer derived with `check-rule-routes.sh --diff`. They were never compared, so a change
+  # written against one guideline section and graded against another passed with the misroute invisible. The
+  # difference is recorded beside the round and printed by the report, and it decides nothing — no arm below reads
+  # it, exactly as no arm reads `metrics.gateRepeat` or `metrics.repeatReads`.
+  route_divergence=$(loop_route_divergence "$review_worker_report" "$reviewer_report")
+  # A round that answered is written on the branch as the answer to the round it announced (#262), and the
+  # answer *no* is written here beside it (#975). The refusal used to be written after the loop, where only the
+  # last round is known, so a round that refused and was then repaired left its announcement and nothing else —
+  # 62 of the archive's 156 first rounds could not say they had refused. The write the run makes when it ends on
+  # a refusal stays (`record-review-failure` on the way out): it is the same record, and a round already written
+  # here is not written a second time. See `worktree.sh`'s `record-review-failure`.
+  if [ "$review_verdict" = "PASS" ] || [ "$review_verdict" = "NOTES" ]; then
+    if [ -n "$change" ]; then
+      bash "$LOOP_DIR/worktree.sh" record-review-round "$issue" "$change" "$round" passed >&2 ||
+        loop_emit review-answer-unrecorded round="$round" change="$change" --stderr
+    fi
+  elif [ -n "$change" ]; then
+    bash "$LOOP_DIR/worktree.sh" record-review-failure "$issue" "$change" "$round" >&2 ||
+      loop_emit review-refusal-unrecorded round="$round" change="$change" --stderr
+  fi
+  if [ "$review_verdict" = "PASS" ]; then
+      return 2
+  fi
+  if [ "$review_verdict" = "NOTES" ]; then
+    review_notes_text=$(review_notes "$reviewer_report")
+      return 2
+  fi
+  # The round after a refusal is owed by a report that **named** a finding (issue #1085). The count above is the
+  # reviewer's claim about its own grading; the `BLOCKING:` lines are the findings, and a finding is the one thing
+  # a worker pass can act on. Every `VERDICT: FAIL` report in the archive carries one, at line start or wrapped in
+  # the emphasis #1042's round 1-restart and #999's round 2 write theirs with, and the count says nothing about
+  # whether the line is there. Measured over the archive: in the window from 2026-11-24 the reviewer is 12
+  # sessions and 63.7 Mtok and 8 of those sessions end at exactly `LOOP_CHILD_TURNS_MAX_REVIEWER` turns with no
+  # refusal in any of them, so the bound ends the reading and not the item. A refusal that names nothing is
+  # therefore the item's last round: the refusal, the block and the escalation stay as they are, and the round
+  # nobody owed is written on the item rather than paid for — a round that is skipped in silence is a lie about
+  # the run.
+  if [ "$(blocking_findings "$reviewer_report")" -eq 0 ]; then
+    refusal_named_nothing="the round $round refused the change and named no finding — no BLOCKING: line for the count it states — so the run takes no round after it: a person reads the report and decides"
+      return 2
+  fi
+  # The findings this round wrote, and round 1's kept for the comparison an earned round makes (issue #1090).
+return 0
+}

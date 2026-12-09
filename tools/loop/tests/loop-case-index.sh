@@ -331,6 +331,7 @@ loop_run_shell_case() {
     'driver#theReviewRoundsChildIsItsOwnersBody') fn=case_driver_theReviewRoundsChildIsItsOwnersBody ;;
     'driver#theReviewPhaseHasARowAndASite') fn=case_driver_theReviewPhaseHasARowAndASite ;;
     'driver#theReviewWriteGuardsAreTheArmsBody') fn=case_driver_theReviewWriteGuardsAreTheArmsBody ;;
+    'driver#theReviewBoundArmsAndTheGreenCutAreTheArmsBody') fn=case_driver_theReviewBoundArmsAndTheGreenCutAreTheArmsBody ;;
     'gate#anArchivedArtefactOwesNoBuild') fn=case_gate_anArchivedArtefactOwesNoBuild ;;
     'gate#aModuleResourceOwesTheBuild') fn=case_gate_aModuleResourceOwesTheBuild ;;
     'gate#theGateNamesTheProfileItRead') fn=case_gate_theGateNamesTheProfileItRead ;;

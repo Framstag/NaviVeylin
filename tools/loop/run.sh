@@ -1833,83 +1833,20 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       if [ "$review_cut_twice" -eq 1 ]; then break; fi
       after=$( { git -C "$worktree" status --porcelain; git -C "$worktree" diff; } |
         { if command -v sha256sum >/dev/null 2>&1; then sha256sum; else cksum | tr -d ' '; fi; } | cut -c1-16)
-      # The two write guards are `review-arm.sh`'s body (issue #1296): both exits leave the round's loop, and the
-      # entry goes on to read the verdict they wrote.
+      # The two write guards are `review-arm.sh`'s body (issue #1296). Both exits end this round's loop and the entry
+      # breaks the rounds with them — the verdict handling below stands *inside* the loop, so leaving the loop is what
+      # skips it, exactly as the two `break`s this replaced did.
       review_write_guards
+      case "$?" in 2) break ;; esac
       # The two guards above run first, because a round the reviewer wrote through is discarded whatever ended the
       # child. Neither of them refuses the change here: the round was cut by the run's own clock rather than
       # answered (issue #674), so the item waits for the next run as a worker the same clock cut does — the claim
       # names the clock, and no decision label is written for a question the budget asked.
-      if [ -n "$reviewer_deadline" ]; then
-        deadline_claim="$reviewer_deadline"
-        review_verdict="deadline"
-        outcome="cut"
-        # The run's own deadline is a bound it enforces, so the item carries the class a bound leaves on it — and no
-        # key, because a clock is not a value `loop.conf` records (the run's item #898).
-        stop_reason="bound"
-        record_cut_round "$round"
-        blocked_reason="the run's deadline passed while the reviewer of round $round was running — the round was cut, not refused, so the change is left for the next run"
-        # …and, when this reading is the restart of a round the run had already cut, what both readings wrote (issue
-        # #987). The restart was handed the first reading's findings in its prompt and wrote none of them down, so a
-        # person who takes the kept patch has no account of the change at all unless this file exists. The reading this
-        # attempt stands in place of is the one the run had in hand before it named this one — `<round>-restart.md`
-        # when the restart's own answer was cut on its way to the file, the round's first attempt when it was not (issue
-        # #1045) — and not a name derived from this report's.
-        review_findings_file=$(review_findings_for_double_cut "$item_dir" "$reviewer_report" "$review_replaced_report" || true)
-        break
-      fi
-      # The child's own turn bound ends a child the same way (`LOOP_CHILD_TURNS_MAX_<ROLE>`, issues #686 and #784), and
-      # so does the item's context bound (`LOOP_ITEM_CONTEXT_MAX`, issue #760), and a round they ended has no answer to
-      # read: the transcript carries `LOOP-TIMEOUT` and no `VERDICT:` line. Reading that silence as
-      # a refusal named a reviewer that refused nothing and bought a rework worker for it — measured on item #51,
-      # whose round 1 ended at the turn bound (250 turns then) and whose record the report would otherwise count as a refusal
-      # (issue #247, review round 2). The round is cut, as the twice-cut path below records it, so the item waits
-      # for the next run and a rate counts it as undecided. The reason it leaves names the bound and the figure it
-      # reached, quoted from that same transcript line, so the two bounds are not offered in place of the one that
-      # fired (issue #829).
-      reviewer_timeout_line=$(report_field "$reviewer_report" LOOP-TIMEOUT)
-      if [ -n "$reviewer_timeout_line" ]; then
-        review_verdict="cut-short"
-        # A bound that ends the reading of a tree the gate passed, with no finding named, is the item's delivery and
-        # not its loss (issue #1140): three rounds of one afternoon ended exactly this way — #1137 with
-        # `LOOP-GATE: tests=1347 failures=0 errors=0` — and each of the three was landed and closed by hand, for 10
-        # to 15 minutes of a person's attention apiece. The two facts are already here: the tally the round's tree
-        # was measured by, and the `BLOCKING:` lines the report did or did not write (the findings, #1085, of which
-        # `LOOP-BLOCKING:` is only the reviewer's own count). Nothing here raises the bound, lands a red gate or
-        # closes an item whose review named something: a red or unknown tally, or one `BLOCKING:` line, keeps the
-        # cut below exactly as it stands.
-        green_cut_blocking=$(blocking_findings "$reviewer_report" 2>/dev/null || true)
-        # …and the reading a restart replaced, because a restart *replaces* the report this round is read from
-        # (`review_replaced_report`, set where the restart begins): a first reading that named a `BLOCKING:` line and ended
-        # at its bound, followed by a restart that ended at its bound writing none, is not the item's delivery — the
-        # finding was named and nothing answered it. The double-cut path below treats the two reports the same way for the
-        # same reason (issue #1140, review round 1).
-        if [ -n "${review_replaced_report:-}" ]; then
-          green_cut_blocking=$(( ${green_cut_blocking:-0} + $(blocking_findings "$review_replaced_report" 2>/dev/null || echo 0) ))
-        fi
-        if [ "$(gate_tally_state "$gate_field")" = green ] && [ "${green_cut_blocking:-0}" -eq 0 ]; then
-          green_cut_note="the reviewer of round $round ended at one of its spend bounds and named no BLOCKING: finding, so the tree it read is the item's — $reviewer_timeout_line"
-          break
-        fi
-        outcome="cut"
-        # The round the run ended is the item's own cut, with the class the bound leaves on it (the run's item #898): `bound`
-        # reaches the record through the field a child's ending does, and the key is read from the round's fields below
-        # — this write is the class, that one is the figure.
-        stop_reason="bound"
-        record_cut_round "$round"
-        blocked_reason="the run ended the reviewer of round $round at one of its spend bounds — $reviewer_timeout_line — the round was cut, not refused, so the change is left for the next run"
-        # The round's own ending, recorded where a reader can count it (issue #923): beside the class the item now
-        # carries, the bound travels in the round's own field — its number, its key and the figure it reached.
-        # …and what the two readings of a round the run cut twice wrote (issue #987), for the reason the arm above
-        # states: the second bound is the item's cut, and what ended it leaves no answer to read. The reading this
-        # attempt stands in place of is the caller's, for the reason the arm above states as well (issue #1045).
-        review_findings_file=$(review_findings_for_double_cut "$item_dir" "$reviewer_report" "$review_replaced_report" || true)
-        round_bound_round="$round"
-        round_bound_line=$(bound_key_value "$reviewer_timeout_line")
-        round_bound_key="${round_bound_line%% *}"
-        round_bound_value="${round_bound_line##* }"
-        break
-      fi
+      # The three bounds and the green cut are `review-arm.sh`'s body (issue #1297). Each exit ends this round's
+      # loop and the entry breaks the rounds with it, so the verdict handling below — which stands inside the
+      # loop — is skipped exactly as the three `break`s this replaced skipped it.
+      review_bound_arms
+      case "$?" in 2) break ;; esac
       # The word on the verdict is not what decides: the report's blocking count is (#205). `VERDICT: PASS`
       # with a non-zero count contradicts itself and is read as a refusal, and a refusal with a zero count is
       # a pass whose notes are recorded — the findings are wording, pointers and naming, which cost the change

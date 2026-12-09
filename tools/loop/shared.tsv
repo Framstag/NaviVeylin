@@ -15,10 +15,10 @@ blocked	report.sh	prescreen.sh
 block	evidence.sh	gate-arm.sh review-arm.sh run.sh
 blocking_count	evidence.sh	child.sh run.sh
 blocking_finding_lines	evidence.sh	run.sh
-blocking_findings	evidence.sh	run.sh
+blocking_findings	evidence.sh	review-arm.sh run.sh
 body	phase.sh	prescreen.sh
 bound_class_jq	lib.sh	report.sh state.sh
-bound_key_value	evidence.sh	child.sh run.sh
+bound_key_value	evidence.sh	child.sh review-arm.sh run.sh
 bound_review_inputs	evidence.sh	child.sh run.sh
 cases	gate.sh	measure.sh
 change_answered	evidence.sh	child.sh run.sh
@@ -61,7 +61,7 @@ gate_program	lib.sh	state.sh
 gate_red_refusal	gate-arm.sh	run.sh
 gate_step_text	child.sh	run.sh
 gate_tally_read	gate-arm.sh	run.sh
-gate_tally_state	lib.sh	evidence.sh gate-arm.sh run.sh state.sh worktree.sh
+gate_tally_state	lib.sh	evidence.sh gate-arm.sh review-arm.sh run.sh state.sh worktree.sh
 gate_the_kept_work	leftovers.sh	run.sh
 host_free_mib	child.sh	run.sh worktree-arm.sh
 issue	labels.sh	child.sh evidence.sh leftovers.sh phase.sh prescreen.sh report.sh review-arm.sh run.sh worktree-arm.sh
@@ -166,7 +166,7 @@ push_branch	leftovers.sh	run.sh
 read_err	prescreen.sh	worktree-arm.sh
 read_only	run.sh	child.sh review-arm.sh
 reason	labels.sh	prescreen.sh report.sh state.sh
-record_cut_round	child.sh	run.sh
+record_cut_round	child.sh	review-arm.sh
 record_dir	run.sh	leftovers.sh
 recorded_leftovers_of	leftovers.sh	worktree-arm.sh
 record_rework_cut	child.sh	run.sh
@@ -180,8 +180,9 @@ retry_delay_at	child.sh	run.sh
 retry_max	run.sh	child.sh
 retry_spent_child_start	run.sh	child.sh
 retry_start_item	leftovers.sh	worktree-arm.sh
+review_bound_arms	review-arm.sh	run.sh
 review_correction_scope	evidence.sh	run.sh
-review_findings_for_double_cut	evidence.sh	child.sh run.sh
+review_findings_for_double_cut	evidence.sh	child.sh review-arm.sh
 review_input_cut_halved	evidence.sh	child.sh
 review_input_cut_scale	run.sh	child.sh evidence.sh
 review_input_scale_of	evidence.sh	child.sh run.sh

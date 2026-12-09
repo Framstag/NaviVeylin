@@ -823,7 +823,7 @@ MUTATIONS=(
   # run read that silence as a refusal, so the record was `blocked` with `reviewRounds 1` and a rate counted it as
   # a refused round. The branch below records the cut instead, and the case that notices its absence asks what the
   # run own rate says about the item it just cut.
-  '73.1@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the branch recording a round the item turn bound ended as cut, so the silence of a reviewer that never answered is read as a refusal and buys a rework worker (issue #247)@s#^      if \[ -n "\$reviewer_timeout_line" \]; then$#      if false; then#'
+  '73.1@-@tools/loop/review-arm.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the branch recording a round the item turn bound ended as cut, so the silence of a reviewer that never answered is read as a refusal and buys a rework worker (issue #247)@s#^    if \[ -n "\$reviewer_timeout_line" \]; then$#    if false; then#'
   # 73.2 — the reason a bound-ended round leaves names the bound that ended it and the figure it reached, quoted
   # from the child's own `LOOP-TIMEOUT` line (issue #829). The two arms read that line into a variable and quote it;
   # with that reading replaced by the ambiguous phrase the reason offers both bounds in place of the one that
@@ -1265,7 +1265,7 @@ MUTATIONS=(
   # and no figure between them; the two records below are the two arms that carry them — the item's own
   # (`boundKey`/`boundValue`) and the round's (`metrics.roundBound`), which never becomes the item's class.
   '923.1@-@tools/loop/run.sh@run#aBoundEndedItemRecordsItsBound@the key a bound-ended item is cut at, read from the child’s own LOOP-TIMEOUT line, so the item records the class `bound` and no figure for what it spent and the archive can be totalled by the class alone (issue #923)@s|^\( *\)bound_key=.*$|\1bound_key=""|'
-  '923.2@-@tools/loop/run.sh@run#aRoundTheRunEndedRecordsItsBound@the round’s own ending, so a review round the run ended at its bound is `cut-short` with no record of the round, the key or the figure — the state `#898` and `#883` were filed with (issue #923)@s|^\( *\)round_bound_key=.*$|\1round_bound_key=""|'
+  '923.2@-@tools/loop/review-arm.sh@run#aRoundTheRunEndedRecordsItsBound@the round’s own ending, so a review round the run ended at its bound is `cut-short` with no record of the round, the key or the figure — the state `#898` and `#883` were filed with (issue #923)@s|^\( *\)round_bound_key=.*$|\1round_bound_key=""|'
   # …and the archive is totalled by the same derivation (issue #922): 119 of its 179 blocked records name no
   # mechanism, and a reader that takes the field alone counts that absence as a class of its own — the analysis
   # pass printed it as `unclassified 119`, where 21 of the 119 are `bound` and the rest are undecidable.
@@ -1276,7 +1276,7 @@ MUTATIONS=(
   # ended the item from an arm that recorded nothing. The class is written where the round is ended, before and after
   # the gate (`898.1`, `898.2`), and the key the item carries is the round's own (`898.3`), read from the round's
   # `LOOP-TIMEOUT` line by the same reader the item's own child's class uses.
-  '898.1@-@tools/loop/run.sh@run#aReviewRoundBoundIsTheItemsStopClass@the class the bound leaves on an item whose review round it ended, so the state is `cut` with `stopReason: null` however many rounds the bound threw away — the record #898 and #883 were filed with — while the round’s own field still names it (item #898 of the run)@/^      if \[ -n "\$reviewer_timeout_line" \]; then$/,/^      fi$/s|^        stop_reason="bound"$|        stop_reason=""|'
+  '898.1@-@tools/loop/review-arm.sh@run#aReviewRoundBoundIsTheItemsStopClass@the class the bound leaves on an item whose review round it ended, so the state is `cut` with `stopReason: null` however many rounds the bound threw away — the record #898 and #883 were filed with — while the round’s own field still names it (item #898 of the run)@/^    if \[ -n "\$reviewer_timeout_line" \]; then$/,/^    fi$/s|^      stop_reason="bound"$|        stop_reason=""|'
   '898.2@-@tools/loop/run.sh@run#aPreGateReviewEndedAtItsBoundNamesIt@the class the bound leaves on an item whose round before the gate it ended, so the round is named in the reason and recorded `blocked` then flipped to `cut` with no class at all (item #898 of the run)@s|; stop_reason="bound"$||'
   '898.3@-@tools/loop/run.sh@run#aReviewRoundBoundIsTheItemsStopClass@the key the item carries beside that class, read from the round’s own `LOOP-TIMEOUT` line, so an item a review bound ended names the bound but not the figure it spent and the archive cannot be totalled by it (item #898 of the run)@s|^  if \[ "\$outcome" = cut \]|  if false && [ "$outcome" = cut ]|'
   # 272.x — the gate is the call that runs it, not every call that names it (issue #830). The report splits an item
@@ -1640,7 +1640,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2486\t#run.sh\t2485\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2423\t#run.sh\t2422\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1792,6 +1792,8 @@ MUTATIONS=(
   '1292.1@-@tools/loop/run.sh@driver#theReviewRoundsChildIsItsOwnersBody@the entry entering the round child, so a review round is announced and started nowhere and the item is decided from no reviewer at all@s|^      review_round_child$|      :|'
   '1295.1@-@tools/loop/phases.tsv@driver#theReviewPhaseHasARowAndASite@the owner the review row names, so the phase work is the entry own and no arm holds it@s|^review\treview-arm.sh\t|review\trun.sh\t|'
   '1296.1@-@tools/loop/run.sh@driver#theReviewWriteGuardsAreTheArmsBody@the entry entering the write guards, so a round the reviewer wrote through is never discarded and its answer is read as the reviewer answer@s|^      review_write_guards$|      :|'
+  '1297.1@-@tools/loop/run.sh@driver#theReviewBoundArmsAndTheGreenCutAreTheArmsBody@the entry entering the bound arms, so a round a bound ended is not read as one and its verdict is decided by the code after the loop@s|^      review_bound_arms$|      :|'
+  '1297.2@-@tools/loop/review-arm.sh@run#aGreenCutIsTheItemsDelivery@the condition the green cut stands on, so a round a bound ended over a tree the gate passed is cut instead of delivered@s|^      if \[ "\$(gate_tally_state "\$gate_field")" = green \] &&|      if false \&\&|'
   '1295.2@-@tools/loop/run.sh@driver#theReviewPhaseHasARowAndASite@the site the review row names, so the table describes a phase the entry never prints@s|^    progress review "|    : "|'
   '1292.2@-@tools/loop/review-arm.sh@run#aCutReadingIsRestartedInAFreshSession@the continue a restart takes, so the round is restarted and its fresh session never entered, and the item reads the bound as its own cut@s|^      continue$|      break|'
   '1194.1@-@tools/loop/tests/loop-selftest.sh@driver#aScratchRootACaseMadeReadOnlyIsStillRemoved@the write bit the teardown restores before it removes the scratch root it made, so a tree a case made read-only is left standing and nothing of that root is removed@s#^  chmod -R u+w "\$tmp" 2>/dev/null \|\| true$#  :#'

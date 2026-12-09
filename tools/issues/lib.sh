@@ -1381,10 +1381,27 @@ issues_stale_citations_of() { # <text> → the tokens whose class is absent, one
 # not hold. #1209 fills `park`, #1210 `retire` and #1211 `continue`, so a half-landed sibling cannot derive an
 # outcome by existing, and a record a predicate cannot settle is refused with its clause.
 ISSUES_DERIVE_PREDICATES=(
-  'park|the record names a wait the tracker still holds open'
+  'park|the record names a wait the tracker still answers as unresolved'
   'retire|the record names a change the archive holds with a green tally'
   'continue|the record names a blocker the tree no longer holds'
 )
+
+# The verdict a derived answer writes when its predicate holds (issue #1208): the project's word, declared as the
+# profile's `roles.heldVerdict` beside the namespaces it belongs to and read here so every predicate and the caller
+# agree on it. A word an engine spelled itself would be a second copy of the vocabulary — `tools/check-portability.sh`
+# refuses one — and the refusal is what caught this call site printing a literal. The negation is the engine's own
+# (`unheld`), because a project declares what it writes and not every word a refusal is phrased with.
+issues_held_verdict() {
+  [ -n "${ISSUES_PROFILE:-}" ] ||
+    issues_die "issues: the profile is not resolved — call issues_resolve before issues_held_verdict"
+  jq -e '(.roles // {}) | has("heldVerdict")' "$ISSUES_PROFILE" >/dev/null 2>&1 ||
+    issues_die "issues: the profile's roles section declares no heldVerdict — the derived answer writes it, so declare the word even when nothing derives"
+  local word
+  word=$(jq -r '.roles.heldVerdict // ""' "$ISSUES_PROFILE")
+  [ -n "$word" ] ||
+    issues_die "issues: the profile's roles.heldVerdict is empty — an outcome that holds has no word to write"
+  printf '%s\n' "$word"
+}
 
 # The park a record states (issue #1209): the item's last comment carries the wait marker `issues_wait_of` reads, and
 # the item it names is still open in the tracker. Held answers the decision the park records — the wait itself, so the
@@ -1394,12 +1411,13 @@ ISSUES_DERIVE_PREDICATES=(
 # answering, which settles nothing here either — the clause names a condition the tracker *holds*, so a condition it
 # could not be asked about is not one.
 issues_derive_park() { # <issue-json> → held<TAB>decision<TAB>proof, or anything else and it does not hold
-  local issue="${1:-}" waited state
+  local issue="${1:-}" waited state word
   waited=$(issues_wait_of "$(printf '%s' "$issue" | jq -c '(.comments // []) | last // {}')")
   case "$waited" in ''|*[!0-9]*) return 0 ;; esac
   state=$(gh issue view "$waited" --json state --jq .state 2>/dev/null) || return 0
   [ "$state" = "OPEN" ] || return 0
-  printf 'held\twait for #%s, the wait the record states and the tracker still holds open\t\n' "$waited"
+  word=$(issues_held_verdict)
+  printf '%s\twait for #%s, the wait the record states and the tracker answers as unresolved\t\n' "$word" "$waited"
 }
 
 # The archive directory a record's change name points at (issue #1210): the one directory the name resolves to,
@@ -1473,7 +1491,7 @@ issues_tally_verdict() { # <line> → green | red | placeholder
 # does not hold, a name it holds twice, no evidence directory, no tally, a tally it could not read, a red tally, the
 # placeholder. Each of those settles nothing, and a retirement that cannot name its proof settles nothing either.
 issues_derive_retire() { # <issue-json> → held<TAB>decision<TAB>proof<TAB>why, or a non-held first field
-  local issue="${1:-}" name dir proof tally file line verdict
+  local issue="${1:-}" name dir proof tally file line verdict word
   name=$(issues_change_of "$(printf '%s' "$issue" | jq -r '.body // ""')")
   [ -n "$name" ] || { printf 'unheld\t\t\tthe record names no change, so there is nothing to retire\n'; return 0; }
   dir=$(issues_archived_change_dirs "$name")
@@ -1493,8 +1511,9 @@ issues_derive_retire() { # <issue-json> → held<TAB>decision<TAB>proof<TAB>why,
     placeholder) printf 'unheld\t\t\tthe last tally is the placeholder `%s`, which records no measurement\n' "$line"; return 0 ;;
     red) printf 'unheld\t\t\tthe last tally is red: %s\n' "$line"; return 0 ;;
   esac
-  printf 'held\tretired: the change %s is archived and the last gate tally it carries is green\t%s\t\n' \
-    "$name" "${proof#"$ISSUES_ROOT"/}"
+  word=$(issues_held_verdict)
+  printf '%s\tretired: the change %s is archived and the last gate tally it carries is green\t%s\t\n' \
+    "$word" "$name" "${proof#"$ISSUES_ROOT"/}"
 }
 
 # The continue a record settles (issue #1211): the item's body names its blocker (`issues_blocker_of`) and that one
@@ -1514,7 +1533,7 @@ issues_derive_retire() { # <issue-json> → held<TAB>decision<TAB>proof<TAB>why,
 # citation at all; and no marker, a malformed marker, a token the classifier answers nothing for all leave the row
 # unheld and the item untouched.
 issues_derive_continue() { # <issue-json> → held<TAB>decision<TAB>proof<TAB>why, or a non-held first field
-  local issue="${1:-}" token verdict idx root
+  local issue="${1:-}" token verdict idx root word
   token=$(issues_blocker_of "$(printf '%s' "$issue" | jq -r '.body // ""')")
   [ -n "$token" ] || { printf 'unheld\t\t\tthe record names no blocker, so there is nothing whose absence proves the wait over\n'; return 0; }
   if [ -z "${ISSUES_CITATION_INDEX:-}" ] || [ ! -f "$ISSUES_CITATION_INDEX" ]; then
@@ -1527,8 +1546,9 @@ issues_derive_continue() { # <issue-json> → held<TAB>decision<TAB>proof<TAB>wh
     fi
   fi
   verdict=$(issues_citation_class "$token")
+  word=$(issues_held_verdict)
   case "$verdict" in
-    absent) printf 'held\tthe blocker %s the record names is absent from the tree\t\t\n' "$token"; return 0 ;;
+    absent) printf '%s\tthe blocker %s the record names is absent from the tree\t\t\n' "$word" "$token"; return 0 ;;
     exact|suffix|submodule) printf 'unheld\t\t\tthe blocker %s still resolves in the tree (%s), so the wait it states is not over\n' "$token" "$verdict"; return 0 ;;
     generated) printf 'unheld\t\t\tthe blocker %s is generated, so its absence from the tree proves nothing\n' "$token"; return 0 ;;
     not-a-path) printf 'unheld\t\t\tthe blocker %s is not a path, so the class vocabulary cannot say the tree lost it\n' "$token"; return 0 ;;
@@ -1543,7 +1563,12 @@ issues_derive_continue() { # <issue-json> → held<TAB>decision<TAB>proof<TAB>wh
 # 1 and names every row's clause. A predicate answers its own fields as `held<TAB>decision<TAB>proof`, or as
 # `unheld<TAB><TAB><TAB>why`, or says anything else and does not hold, so a predicate that breaks fails closed.
 issues_derive_answer() {
-  local issue="${1:-}" row name clause verdict decision proof why held=0 row_out rest
+  local issue="${1:-}" row name clause verdict decision proof why holds=0 row_out rest word
+  # Resolved in this shell, not inside the substitution that prints it: a profile that declares no `heldVerdict`
+  # must stop the answer loudly instead of writing an empty verdict into a comment.
+  word=$(issues_held_verdict)
+  [ -n "$word" ] ||
+    issues_die "issues: the profile's roles section declares no heldVerdict — the derived answer writes it, so declare the word even when nothing derives"
   for row in "${ISSUES_DERIVE_PREDICATES[@]}"; do
     name=${row%%|*}
     clause=${row#*|}
@@ -1556,7 +1581,7 @@ issues_derive_answer() {
       # The row is split by parameter expansion rather than by `IFS=$'\\t' read`: a tab is IFS whitespace, so `read`
       # collapses a run of them and an empty decision or proof would shift the `why` into its field.
       verdict=${row_out%%$'\t'*}
-      if [ "$verdict" = "held" ]; then
+      if [ "$verdict" = "$word" ]; then
         rest=${row_out#*$'\t'}
         decision=${rest%%$'\t'*}
         rest=${rest#*$'\t'}
@@ -1568,10 +1593,10 @@ issues_derive_answer() {
         [ "$why" != "$row_out" ] || why=""
       fi
     fi
-    if [ "$verdict" = "held" ]; then held=1; why=""; else verdict="unheld"; decision=""; proof=""; fi
+    if [ "$verdict" = "$word" ]; then holds=1; why=""; else verdict="unheld"; decision=""; proof=""; fi
     printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$name" "$verdict" "$clause" "$decision" "$proof" "$why"
   done
-  [ "$held" -eq 1 ]
+  [ "$holds" -eq 1 ]
 }
 
 # --------------------------------------------------------------------------- discovery, for the self-test

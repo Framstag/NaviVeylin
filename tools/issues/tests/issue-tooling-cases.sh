@@ -17,6 +17,7 @@ ISSUES_SHELL_CASES=(
   'lib#noProjectValueInTheEngine'
   'lib#exitCodeConstants'
   'lib#statusPrefixNeedsTheProfile'
+  'lib#heldVerdictIsTheProfileSWord'
   'lib#questionIsReadFromANonEmptyComment'
   'lib#coreIsCompiledNotLaunched'
   'lib#retriesATransientFailure'
@@ -215,6 +216,7 @@ issues_run_shell_case() {
     'lib#noProjectValueInTheEngine') case_lib_noProjectValueInTheEngine ;;
     'lib#exitCodeConstants') case_lib_exitCodeConstants ;;
     'lib#statusPrefixNeedsTheProfile') case_lib_statusPrefixNeedsTheProfile ;;
+    'lib#heldVerdictIsTheProfileSWord') case_lib_heldVerdictIsTheProfileSWord ;;
     'lib#questionIsReadFromANonEmptyComment') case_lib_questionIsReadFromANonEmptyComment ;;
     'lib#coreIsCompiledNotLaunched') case_lib_coreIsCompiledNotLaunched ;;
     'lib#retriesATransientFailure') case_lib_retriesATransientFailure ;;
@@ -698,6 +700,27 @@ case_lib_statusPrefixNeedsTheProfile() {
   case "$out" in
     *"status/"*) fail "an unresolved prefix must not answer with a separator-less namespace: $out" ;;
   esac
+  return 0
+}
+
+# The word a derived answer writes is the project's, declared as the profile's `roles.heldVerdict` (issue #1208):
+# an engine that spelled it would be a second copy of the vocabulary, which `tools/check-portability.sh` refuses.
+# So the accessor answers the profile's word — a profile that declares a different one answers that one — and a
+# profile that declares none stops the caller instead of letting an empty verdict reach an item's comment, because
+# a derived answer that wrote `park=` and nothing else would read as an outcome nobody can name.
+case_lib_heldVerdictIsTheProfileSWord() {
+  local dir profile out status
+  dir=$(scratch)
+  profile="$dir/tooling.json"
+  jq '.roles.heldVerdict = "stays"' "$ISSUES_REPO_ROOT/tools/tooling.json" > "$profile"
+  out=$(bash -c 'source "$1/lib.sh"; ISSUES_PROFILE="$2"; issues_held_verdict' _ "$ISSUES_ENGINE" "$profile" 2>&1); status=$?
+  assert_eq "0" "$status" "the accessor answers: $out"
+  assert_eq "stays" "$out" "and it answers the profile's word, not one the engine spells"
+
+  jq 'del(.roles.heldVerdict)' "$ISSUES_REPO_ROOT/tools/tooling.json" > "$profile"
+  out=$(bash -c 'source "$1/lib.sh"; ISSUES_PROFILE="$2"; issues_held_verdict' _ "$ISSUES_ENGINE" "$profile" 2>&1); status=$?
+  assert_eq "2" "$status" "a profile that declares no heldVerdict refuses instead of answering nothing: $out"
+  assert_contains "$out" "heldVerdict" "and the refusal names the key"
   return 0
 }
 
@@ -2064,7 +2087,7 @@ case_answer_deriveRefusesWhenNoPredicateHolds() {
   out=$(run_tool answer.sh 81 --derive 2>&1); status=$?
   assert_eq "3" "$status" "a record that settles nothing derives no outcome: $out"
   assert_contains "$out" "derives no outcome" "and the refusal says what it could not derive"
-  assert_contains "$out" "park: the record names a wait the tracker still holds open" "naming the park clause"
+  assert_contains "$out" "park: the record names a wait the tracker still answers as unresolved" "naming the park clause"
   assert_contains "$out" "retire: the record names a change the archive holds with a green tally" "the retire clause"
   assert_contains "$out" "continue: the record names a blocker the tree no longer holds" "and the continue clause"
 
@@ -2092,7 +2115,7 @@ case_answer_deriveParksTheRecordedWait() {
   out=$(run_tool answer.sh 82 --derive --json 2>&1); status=$?
   assert_eq "0" "$status" "a record that states an open wait derives a park: $out"
   assert_eq "park" "$(jq -r '.outcome' <<< "$out")" "the outcome is the park the record settles"
-  assert_eq "wait for #83, the wait the record states and the tracker still holds open" \
+  assert_eq "wait for #83, the wait the record states and the tracker answers as unresolved" \
     "$(jq -r '.decision' <<< "$out")" "and the decision is the stated wait, not a sentence a person typed"
 
   comment=$(grep 'issue comment' "$log"); [ -n "$comment" ] || fail "the derived park was not recorded on the item"

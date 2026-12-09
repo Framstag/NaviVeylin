@@ -124,7 +124,7 @@ if [ "$derive" -eq 1 ]; then
   # `name<TAB>held<TAB>clause<TAB>decision<TAB>proof`, so the three fields the answer needs are handed on under their
   # own names: read straight off the row, `decision` would take the verdict and `proof` the clause (issue #1209 is
   # the first held row, so the answer path had never been asked for them).
-  IFS=$'\t' read -r outcome decision proof <<< "$(printf '%s\n' "$derive_rows" | awk -F'\t' '$2 == "held" { print $1 "\t" $4 "\t" $5; exit }')"
+  IFS=$'\t' read -r outcome decision proof <<< "$(printf '%s\n' "$derive_rows" | awk -F'\t' -v held="$(issues_held_verdict)" '$2 == held { print $1 "\t" $4 "\t" $5; exit }')"
   [ -n "$decision" ] ||
     issues_die "answer: --derive reached '$outcome' and the predicate names no decision to record"
   # A closure closes on its proof (#1210), and a derived retirement's proof is the archived evidence its own predicate

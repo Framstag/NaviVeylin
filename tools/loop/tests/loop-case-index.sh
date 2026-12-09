@@ -326,6 +326,7 @@ loop_run_shell_case() {
     'driver#aScratchRootACaseMadeReadOnlyIsStillRemoved') fn=case_driver_aScratchRootACaseMadeReadOnlyIsStillRemoved ;;
     'driver#theDeliveryArmIsItsOwnersBody') fn=case_driver_theDeliveryArmIsItsOwnersBody ;;
     'driver#theEvidenceReadingIsItsOwnersBody') fn=case_driver_theEvidenceReadingIsItsOwnersBody ;;
+    'driver#theGateFieldIsItsOwnersBody') fn=case_driver_theGateFieldIsItsOwnersBody ;;
     'gate#anArchivedArtefactOwesNoBuild') fn=case_gate_anArchivedArtefactOwesNoBuild ;;
     'gate#aModuleResourceOwesTheBuild') fn=case_gate_aModuleResourceOwesTheBuild ;;
     'gate#theGateNamesTheProfileItRead') fn=case_gate_theGateNamesTheProfileItRead ;;

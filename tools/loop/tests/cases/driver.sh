@@ -70,6 +70,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#aScratchRootACaseMadeReadOnlyIsStillRemoved'
   printf '%s\n' 'driver#theDeliveryArmIsItsOwnersBody'
   printf '%s\n' 'driver#theEvidenceReadingIsItsOwnersBody'
+  printf '%s\n' 'driver#theGateFieldIsItsOwnersBody'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2383,5 +2384,37 @@ case_driver_theEvidenceReadingIsItsOwnersBody() {
     "the layout row owns the name"
   assert_eq "evidence.sh run.sh" \
     "$(awk -F'\t' '$1 == "evidence_reading" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
+}
+case_driver_theGateFieldIsItsOwnersBody() {
+  # files: tools/loop/run.sh tools/loop/gate-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/phases.tsv
+  local arm entry read_at field_at site_at owned
+  # The item's gate field — the tally this item's gate wrote and the three shapes the record carries — was the entry's
+  # arithmetic until #1285. It is `gate-arm.sh`'s now, which is the file `phases.tsv` names for the `gate` row's own
+  # work: `gate.sh` is the gate child itself and runs its own body, so its functions are not callable from the run.
+  arm="$LOOP_ENGINE/gate-arm.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^gate_tally_read\(\)' "$arm")" "the tally reading is the arm's function"
+  assert_eq "1" "$(grep -c -E '^gate_field_of\(\)' "$arm")" "and so is the field it composes"
+  read_at=$(grep -n -E '^  gate_tally_read "' "$entry" | cut -d: -f1)
+  site_at=$(grep -n -E '^  progress gate "read — ' "$entry" | cut -d: -f1)
+  field_at=$(grep -n -E '^  gate_field_of "' "$entry" | cut -d: -f1)
+  assert_eq "1" "$(printf '%s\n' "$read_at" | grep -c .)" "the entry enters the reading through one call"
+  assert_eq "1" "$(printf '%s\n' "$site_at" | grep -c .)" "and keeps the `progress gate` site the table is read against"
+  assert_eq "1" "$(printf '%s\n' "$field_at" | grep -c .)" "and composes the field through one call"
+  # The site stands *between* them: the reading produces `$gate_found`, the site prints it, and the field is composed
+  # from it — a body that printed its own phase would have to run after the reading and before the field, which is the
+  # one order the table's row cannot express.
+  [ "$read_at" -lt "$site_at" ] && [ "$site_at" -lt "$field_at" ] ||
+    fail "the site does not stand between the reading and the field: $read_at $site_at $field_at"
+  for fact in gate_tally gate_xmls gate_found gate_field; do
+    assert_eq "0" "$(grep -c -E "^  ${fact}=" "$entry")" "the entry does not compute $fact itself"
+  done
+  owned=$(awk -F'\t' '$1 == "gate-arm.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")
+  assert_contains "$owned" "gate_tally_read" "the layout row owns the reading"
+  assert_contains "$owned" "gate_field_of" "and the field"
+  assert_eq "gate-arm.sh" "$(awk -F'\t' '$1 == "gate" && $6 == 10 { print $2 }' "$LOOP_ENGINE/phases.tsv")" \
+    "the phase row names the arm as the owner of the site's own work"
+  assert_eq "gate-arm.sh run.sh" \
+    "$(awk -F'\t' '$1 == "gate_field_of" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
     "and the declaration names the file that assigns it and the one that reads it"
 }

@@ -1136,8 +1136,8 @@ MUTATIONS=(
   # nothing, because the tracked evidence an archived change carries answers the arm that asks whether this item's gate
   # ran. The second record restores the `0 xml` an ungated item carried instead of no gate result at all, which is what
   # kept `tools/loop/report.sh` from naming the item on its "re-run the gate for #N" line.
-  '849.1@-@tools/loop/run.sh@run#theGateColumnNamesThisItemsGateResult@the gate evidence read from one directory, not from every test-results path in the tree (issue #849)@s|^    gate_xmls=.*head -20)$|    gate_xmls=$(find "$worktree" -path "*test-results*" -name "*.xml" 2>/dev/null \| head -20)|;;s|^  if \[ -n "\$gate_tally_dir" \] && \[ -d "\$gate_tally_dir" \]; then$|  if true; then|'
-  '849.2@-@tools/loop/run.sh@run#theGateColumnNamesThisItemsGateResult@the empty field an item that claimed no gate and left no tally carries, so the report names the gate a caller is owed (issue #849)@s|^    gate_field=""$|    gate_field="$gate_found xml"|'
+  '849.1@-@tools/loop/gate-arm.sh@run#theGateColumnNamesThisItemsGateResult@the gate evidence read from one directory, not from every test-results path in the tree (issue #849)@s|^    gate_xmls=$(find "$gate_tally_dir" -maxdepth 1|    gate_xmls=$(find "$worktree" -path "*test-results*" -name "*.xml" 2>/dev/null \| head -20)|;;s|^  if \[ -n "\$gate_tally_dir" \] && \[ -d "\$gate_tally_dir" \]; then$|  if true; then|'
+  '849.2@-@tools/loop/gate-arm.sh@run#theGateColumnNamesThisItemsGateResult@the empty field an item that claimed no gate and left no tally carries, so the report names the gate a caller is owed (issue #849)@s|^  else$|  elif false; then|'
   # 100.1 — the record an unreadable item gets instead of the stop, and the `break` that follows it (issue #808).
   # Restoring the stop is what the base did: the item is left unrecorded and the run ends on one item's socket. The
   # `--note` line that followed the record is left as a second command and fails harmlessly (`|| true`), so the
@@ -1640,7 +1640,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2585\t#run.sh\t2584\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2566\t#run.sh\t2565\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1762,7 +1762,7 @@ MUTATIONS=(
   # One record per case, because a record that moved two of them would leave one of the three revertible.
   '1183.1@-@tools/loop/phases.tsv@driver#everyEngineScriptIsInTheTable@the last row, so the table describes ten of the eleven phase lines and the row count is what refuses it (issue #1183)@s|^commit\tworktree.sh\tworktree base gate\tcommit branch\tcommit\t11$||'
   '1183.2@-@tools/loop/phases.tsv@driver#anOwnedFunctionIsInItsOwnersFile@the worktree row handed to a script that holds no function, so a phase names a file with no body behind it (issue #1183)@s|^worktree\tworktree-arm.sh\t|worktree\tlabels.sh\t|'
-  '1183.3@-@tools/loop/phases.tsv@driver#theSourceOrderIsDeclared@the gate row carrying an order it does not stand at, so position 10 is declared twice and nothing declares the eleventh site (issue #1183)@s|^gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t10$|gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t9|'
+  '1183.3@-@tools/loop/phases.tsv@driver#theSourceOrderIsDeclared@the gate row carrying an order it does not stand at, so position 10 is declared twice and nothing declares the eleventh site (issue #1183)@s|^gate\tgate-arm.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t10$|gate\tgate.sh\tgate-tally gate_xmls\tgate_xmls\tgate\t9|'
   # 1184.x — the pre-screen arm's own verdict, given its falsification. The arm's three exits are one `case`: `0` is
   # the ordinary way on, `3` is "nothing eligible" (a stopped clock, not a failure) and anything else is the refusal
   # that records why. `prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible` enters the run at that arm and reads
@@ -1787,6 +1787,7 @@ MUTATIONS=(
   '1236.1@-@tools/loop/gate.sh@gate#aBaseThatMovedDuringTheGateIsStillMeasured@the detached worktree that stands at a base no tree stands at, so the measurement is skipped and the base red stays with the item@s|^  git -C "\$LOOP_ROOT" worktree add --detach "\$tmp" "\$base" >/dev/null 2>&1 \|\| return 1$|  return 1|'
   '1286.1@-@tools/loop/run.sh@driver#theDeliveryArmIsItsOwnersBody@the entry entering the delivery arm, so the commit a bound-ended child delivery needs is entered nowhere@s|^        delivery_commit "\$issue" "\$slug"$|        :|'
   '1287.1@-@tools/loop/run.sh@driver#theEvidenceReadingIsItsOwnersBody@the entry entering the evidence reading, so nothing says what the item cited or what its archived change carried, and the closure reads an empty reading@s|^  evidence_reading "|  : "|'
+  '1285.1@-@tools/loop/run.sh@driver#theGateFieldIsItsOwnersBody@the entry composing the gate field, so the record carries an empty gate for every item and the tally the item gate wrote is read nowhere@s|^  gate_field_of "|  : "|'
   '1194.1@-@tools/loop/tests/loop-selftest.sh@driver#aScratchRootACaseMadeReadOnlyIsStillRemoved@the write bit the teardown restores before it removes the scratch root it made, so a tree a case made read-only is left standing and nothing of that root is removed@s#^  chmod -R u+w "\$tmp" 2>/dev/null \|\| true$#  :#'
   '1236.2@-@tools/loop/gate.sh@gate#aBaseThatMovedDuringTheGateIsStillMeasured@the release of the tree the measurement stood in, so every measurement leaves a detached worktree in the run state directory@s#^  \[ -n "\${base_tree_temp:-}" \] \|\| return 0$#  [ -z "${base_tree_temp:-}" ] || return 0#'
   '1230.1@-@tools/loop/child.sh@run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies@the row naming a phase the file no longer defines, so the corrective round the entry calls is a name nothing assigns@s|^corrective_round\(\)|corrective_pass()|'

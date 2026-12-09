@@ -1024,3 +1024,4 @@ verdict_line=$(printf 'LOOP-GATE: tests=%s failures=%s errors=%s (%s)%s' "$cases
 log_line "$verdict_line"
 printf '%s\n' "$verdict_line"
 exit 0
+

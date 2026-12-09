@@ -56,8 +56,10 @@ fmt_elapsed	lib.sh	child.sh
 free_mib	run.sh	worktree-arm.sh
 gate_answered	evidence.sh	child.sh
 gate_check_programs	lib.sh	state.sh
+gate_field_of	gate-arm.sh	run.sh
 gate_program	lib.sh	state.sh
 gate_step_text	child.sh	run.sh
+gate_tally_read	gate-arm.sh	run.sh
 gate_tally_state	lib.sh	evidence.sh run.sh state.sh worktree.sh
 gate_the_kept_work	leftovers.sh	run.sh
 host_free_mib	child.sh	run.sh worktree-arm.sh
@@ -83,7 +85,7 @@ LOOP_CHILD_TIMEOUT	lib.sh	child.sh run.sh
 loop_commit_identity	lib.sh	worktree.sh
 loop_compat_profile_value	lib.sh	labels.sh prescreen.sh run.sh
 LOOP_CONF_PATH	lib.sh	child.sh gate.sh measure.sh run.sh state.sh
-loop_conf_value	lib.sh	child.sh evidence.sh gate.sh leftovers.sh loop-clean.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree-arm.sh worktree.sh
+loop_conf_value	lib.sh	child.sh evidence.sh gate-arm.sh gate.sh leftovers.sh loop-clean.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree-arm.sh worktree.sh
 loop_core	lib.sh	child.sh evidence.sh state.sh
 loop_die	lib.sh	child.sh gate.sh labels.sh leftovers.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh
 LOOP_DIR	lib.sh	child.sh evidence.sh leftovers.sh prescreen-arm.sh prescreen.sh report.sh run.sh worktree-arm.sh worktree.sh

@@ -32,5 +32,5 @@ item	child.sh	worker-report item_dir	worker-prompt-retry.md worker-report-retry.
 commit	worktree.sh	worktree	-	commit	7
 commit	worktree.sh	worktree base	commit branch	commit	8
 commit	worktree.sh	worktree base	commit branch	commit	9
-gate	gate.sh	gate-tally gate_xmls	gate_xmls	gate	10
+gate	gate-arm.sh	gate-tally gate_xmls	gate_xmls	gate	10
 commit	worktree.sh	worktree base gate	commit branch	commit	11

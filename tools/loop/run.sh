@@ -45,6 +45,8 @@ source "$here/child.sh"
 source "$here/prescreen-arm.sh"
 # shellcheck source=tools/loop/worktree-arm.sh
 source "$here/worktree-arm.sh"
+# shellcheck source=tools/loop/gate-arm.sh
+source "$here/gate-arm.sh"
 
 items=""
 minutes=""
@@ -1541,32 +1543,11 @@ while true; do
   # this repository tracks 24 such files, and `head -20` made the column the constant 20, so the no-evidence arm below
   # could never fire in it (measured 2026-11-11: `find . -path '*test-results*' -name '*.xml' | wc -l` = 24,
   # `git ls-files` counts 24). A profile that names no directory leaves the run with no tally to read.
-  gate_tally=$(loop_conf_value LOOP_GATE_TALLY_DIR)
-  case "$gate_tally" in
-    /*) gate_tally_dir="$gate_tally" ;;
-    '') gate_tally_dir="" ;;
-    *) gate_tally_dir="$worktree/$gate_tally" ;;
-  esac
-  gate_xmls=""
-  if [ -n "$gate_tally_dir" ] && [ -d "$gate_tally_dir" ]; then
-    gate_xmls=$(find "$gate_tally_dir" -maxdepth 1 -name '*.xml' 2>/dev/null | head -20)
-  fi
-  gate_found=$(printf '%s' "$gate_xmls" | grep -c . || true)
+  # The reading and the field are `gate.sh`'s bodies (issue #1285); the `progress gate` site between them stays
+  # here, because the phase table is one row per line the entry prints.
+  gate_tally_read "$worktree"
   progress gate "read — $gate_found XML in the gate's tally directory ${gate_tally:-<none named>}"
-  # The gate tally the item carries: the child's claim when it made one, what the run found otherwise, and "skipped"
-  # when the project configured no gate at all (a project with no build still runs — D16). An item that claims no gate
-  # and left no tally in that directory carries **no** gate result (issue #849): the empty field is the fact the report
-  # reads as the gate a caller is owed (`tools/loop/report.sh`), while `0 xml` — what the tree-wide count wrote —
-  # recorded an item as one that ran a gate and measured nothing.
-  if [ -z "$LOOP_GATE_CMD" ]; then
-    gate_field="skipped (no gate configured)"
-  elif [ -n "$gate_claim" ]; then
-    gate_field="$gate_claim"
-  elif [ "$gate_found" -gt 0 ]; then
-    gate_field="$gate_found xml"
-  else
-    gate_field=""
-  fi
+  gate_field_of "${gate_claim:-}"
   # The commit the bound withheld above is offered once more here, because this is the first moment its answer can be
   # read (issue #1160): `gate_field` is derived just above. A child the run ended is not committed (issue #271) — its
   # tree is whatever it was doing, measured 2026-10-22 when the worker of #262 was ended with mutation 19.2 applied and

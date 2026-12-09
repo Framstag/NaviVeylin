@@ -131,7 +131,7 @@ MUTATIONS=(
   # completion record (`.status`, issue #227), and a record that quotes the whole line is orphaned by the next
   # edit to any part of it (issue #264).
   '9.9@-@tools/loop/child.sh@state#agentCommandIsTheOnlyIndirection@the single agent-command indirection@s|^  ( cd "$LOOP_ROOT" \&\& $child_cmd "$1"; printf|  ( cd "$LOOP_ROOT" \&\& pi --print "$1"; printf|'
-  '9.10@-@tools/loop/run.sh@run#reviewerWriteInvalidatesTheRound@the reviewer read-only comparison@s|^      if \[ "$read_only" = "on" \] && \[ "$before" != "$after" \]; then|      if false; then|'
+  '9.10@-@tools/loop/review-arm.sh@run#reviewerWriteInvalidatesTheRound@the reviewer read-only comparison@s|^    if \[ "$read_only" = "on" \] && \[ "$before" != "$after" \]; then|    if false; then|'
   '9.11@-@tools/loop/prompts/worker.md@state#projectKeysAreReadFromLoopConf@the project facts living in loop.conf@s|{{WORKER_SKILLS}}|openspec-propose openspec-apply-change build-app run-tests revert-check|'
   # 9.12 is issue #787's invariant: the cap's refusal written as the run's own stop reason. The record removes the
   # `stop_run` call and leaves the arm's console text in place, so the case fails on the reason it reads out of
@@ -1640,7 +1640,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2501\t#run.sh\t2500\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2486\t#run.sh\t2485\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1791,6 +1791,7 @@ MUTATIONS=(
   '1188.1@-@tools/loop/run.sh@driver#theRedTallyRefusalIsTheGateArmsBody@the entry entering the red-tally refusal, so an item closes on a gate that did not pass and no waiver is ever read@s|^  gate_red_refusal "|  : "|'
   '1292.1@-@tools/loop/run.sh@driver#theReviewRoundsChildIsItsOwnersBody@the entry entering the round child, so a review round is announced and started nowhere and the item is decided from no reviewer at all@s|^      review_round_child$|      :|'
   '1295.1@-@tools/loop/phases.tsv@driver#theReviewPhaseHasARowAndASite@the owner the review row names, so the phase work is the entry own and no arm holds it@s|^review\treview-arm.sh\t|review\trun.sh\t|'
+  '1296.1@-@tools/loop/run.sh@driver#theReviewWriteGuardsAreTheArmsBody@the entry entering the write guards, so a round the reviewer wrote through is never discarded and its answer is read as the reviewer answer@s|^      review_write_guards$|      :|'
   '1295.2@-@tools/loop/run.sh@driver#theReviewPhaseHasARowAndASite@the site the review row names, so the table describes a phase the entry never prints@s|^    progress review "|    : "|'
   '1292.2@-@tools/loop/review-arm.sh@run#aCutReadingIsRestartedInAFreshSession@the continue a restart takes, so the round is restarted and its fresh session never entered, and the item reads the bound as its own cut@s|^      continue$|      break|'
   '1194.1@-@tools/loop/tests/loop-selftest.sh@driver#aScratchRootACaseMadeReadOnlyIsStillRemoved@the write bit the teardown restores before it removes the scratch root it made, so a tree a case made read-only is left standing and nothing of that root is removed@s#^  chmod -R u+w "\$tmp" 2>/dev/null \|\| true$#  :#'

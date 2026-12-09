@@ -74,6 +74,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#theRedTallyRefusalIsTheGateArmsBody'
   printf '%s\n' 'driver#theReviewRoundsChildIsItsOwnersBody'
   printf '%s\n' 'driver#theReviewPhaseHasARowAndASite'
+  printf '%s\n' 'driver#theReviewWriteGuardsAreTheArmsBody'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2502,4 +2503,30 @@ case_driver_theReviewPhaseHasARowAndASite() {
   assert_eq "$(printf '%s\n' "$row" | cut -f6)" "$pos" "and the row's order is that site's position"
   assert_contains "$(awk -F'\t' '$1 == "run.sh" { print $6 }' "$LOOP_ENGINE/layout.tsv")" "review" \
     "the entry's row owns the kind it now prints"
+}
+case_driver_theReviewWriteGuardsAreTheArmsBody() {
+  # files: tools/loop/run.sh tools/loop/review-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv
+  local arm entry body
+  # The two guards that discard a round the reviewer wrote through were the entry's own text until #1296. Both exits
+  # mean the same thing — leave the round's loop and let the entry read the verdict just written — which is why they
+  # are one unit and the bound arms (#1297) are not: one of those skips a write.
+  arm="$LOOP_ENGINE/review-arm.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^review_write_guards\(\)' "$arm")" \
+    "the write guards are a function of the phase's arm file"
+  assert_eq "1" "$(grep -c -x '      review_write_guards' "$entry")" "the entry enters it through one call"
+  body=$(sed -n '/^review_write_guards()/,/^}/p' "$arm")
+  assert_contains "$body" 'read_only' "the arm reads the read-only guard"
+  assert_contains "$body" 'outside_write_decides' "and the project's own tree"
+  assert_contains "$body" 'block reviewer-wrote' "and blocks a round the reviewer wrote through"
+  assert_contains "$body" 'block outside-write' "in both shapes it can take"
+  # `return 0` in every path: leaving the function leaves the round's loop, so the entry continues to the verdict.
+  assert_eq "0" "$(printf '%s\n' "$body" | grep -c -E '^ *break$')" "no loop edge is left inside the arm"
+  assert_eq "3" "$(printf '%s\n' "$body" | grep -c -E '^ *return 0$')" "all three paths return to the entry"
+  assert_eq "0" "$(grep -c -E '^      if \[ "\$read_only" = "on" \]' "$entry")" \
+    "and the entry no longer holds the guard itself"
+  assert_contains "$(awk -F'\t' '$1 == "review-arm.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" \
+    "review_write_guards" "the layout row owns the name"
+  assert_eq "review-arm.sh run.sh" \
+    "$(awk -F'\t' '$1 == "review_write_guards" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
 }

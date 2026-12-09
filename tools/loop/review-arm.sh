@@ -77,3 +77,38 @@ review_round_child() { # reads $round, $correction_scope, $review_inputs, $revie
   done
   return 0
 }
+
+
+# ── the two write guards (issues #274, #276, #285, #286; lifted by #1296) ──────────────────────────────────
+#
+# The reviewer wrote in the tree it reads, so it cannot have been the reviewer: `read_only` compares the digest
+# before and after the round. The project's own tree is read as well by the child's own run (the in-time
+# reading), and it is not the reviewer's either — but it is not only the reviewer's to change either: a write the
+# run can tie to this reviewer's own tree, or any difference at all in a run that declared the tree exclusive
+# (`--strict-outside-write yes`), discards the round; anything else is recorded and the round stands.
+#
+# Both exits mean the same thing, and that is why the guards are one unit: leave the round's loop and let the
+# entry read the verdict just written. A `return` from this function leaves that loop, so the two `break`s are
+# `return 0` — the shape the bound arms (#1297) cannot share, because one of their exits skips a write.
+review_write_guards() { # reads $read_only, $before, $after, $outside_write_note; sets the verdict and the block
+  #   and returns 0 in every case: leaving the function is leaving the round's loop.
+    if [ "$read_only" = "on" ] && [ "$before" != "$after" ]; then
+      # The reviewer wrote in the tree it reads, so it cannot have been the reviewer: the round is discarded (D3).
+      review_verdict="reviewer-wrote"
+      block reviewer-wrote "the review round was discarded: the working tree changed while the reviewer ran"
+        return 0
+    fi
+    # The project's own tree is read as well, by the child's own run (the in-time reading), and it is not the
+    # reviewer's either — but it is not only the reviewer's to change either (#274, #276, #285, #286): a write
+    # the run can tie to the reviewer's own tree, or any difference in a run that declared the tree exclusive,
+    # discards the round; anything else is recorded and the round stands.
+    if outside_write_decides; then
+      review_verdict="reviewer-wrote"
+      block outside-write "the review round was discarded: the project's own tree changed while the reviewer ran — $outside_write_note${outside_write_attributed:+ (attributed to this round: $outside_write_attributed)}"
+        return 0
+    elif [ -n "$outside_write_note" ]; then
+      loop_state step A --name outside-write-review-$round --status ok --note "$outside_write_note" >/dev/null 2>&1 || true
+      progress note "$outside_write_note"
+    fi
+  return 0
+}

@@ -1833,24 +1833,9 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       if [ "$review_cut_twice" -eq 1 ]; then break; fi
       after=$( { git -C "$worktree" status --porcelain; git -C "$worktree" diff; } |
         { if command -v sha256sum >/dev/null 2>&1; then sha256sum; else cksum | tr -d ' '; fi; } | cut -c1-16)
-      if [ "$read_only" = "on" ] && [ "$before" != "$after" ]; then
-        # The reviewer wrote in the tree it reads, so it cannot have been the reviewer: the round is discarded (D3).
-        review_verdict="reviewer-wrote"
-        block reviewer-wrote "the review round was discarded: the working tree changed while the reviewer ran"
-        break
-      fi
-      # The project's own tree is read as well, by the child's own run (the in-time reading), and it is not the
-      # reviewer's either — but it is not only the reviewer's to change either (#274, #276, #285, #286): a write
-      # the run can tie to the reviewer's own tree, or any difference in a run that declared the tree exclusive,
-      # discards the round; anything else is recorded and the round stands.
-      if outside_write_decides; then
-        review_verdict="reviewer-wrote"
-        block outside-write "the review round was discarded: the project's own tree changed while the reviewer ran — $outside_write_note${outside_write_attributed:+ (attributed to this round: $outside_write_attributed)}"
-        break
-      elif [ -n "$outside_write_note" ]; then
-        loop_state step A --name outside-write-review-$round --status ok --note "$outside_write_note" >/dev/null 2>&1 || true
-        progress note "$outside_write_note"
-      fi
+      # The two write guards are `review-arm.sh`'s body (issue #1296): both exits leave the round's loop, and the
+      # entry goes on to read the verdict they wrote.
+      review_write_guards
       # The two guards above run first, because a round the reviewer wrote through is discarded whatever ended the
       # child. Neither of them refuses the change here: the round was cut by the run's own clock rather than
       # answered (issue #674), so the item waits for the next run as a worker the same clock cut does — the claim

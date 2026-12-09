@@ -2141,6 +2141,9 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
     if [ "$head_now" != "$base" ]; then
       block contradicted "the falsification claimed an unchanged tree, but the tree moved during its review — a change exists, so the item is not mis-diagnosed"
     fi
+    # The phase the table names (issue #1295): what the rounds found, in one line, after the last of them. The
+    # entry prints it and the arm performs the work — the rule every other row of `phases.tsv` follows.
+    progress review "read — ${review_rounds} round(s), verdict ${review_verdict:-none}"
   fi
 
   # A finished item is not closed until the fix is in the tree: the branch the run committed on is merged onto

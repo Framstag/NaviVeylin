@@ -73,6 +73,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#theGateFieldIsItsOwnersBody'
   printf '%s\n' 'driver#theRedTallyRefusalIsTheGateArmsBody'
   printf '%s\n' 'driver#theReviewRoundsChildIsItsOwnersBody'
+  printf '%s\n' 'driver#theReviewPhaseHasARowAndASite'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2476,4 +2477,29 @@ case_driver_theReviewRoundsChildIsItsOwnersBody() {
   assert_eq "review-arm.sh run.sh" \
     "$(awk -F'\t' '$1 == "review_round_child" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
     "and the declaration names the file that assigns it and the one that reads it"
+}
+case_driver_theReviewPhaseHasARowAndASite() {
+  # files: tools/loop/run.sh tools/loop/phases.tsv tools/loop/layout.tsv tools/loop/gate-arm.sh
+  local row owner site_at order phase_lines pos
+  # Every other arm a phase owns has a row and a site: the item phase's are its three `item` rows, the gate phase's is
+  # the `gate` row. The review phase had neither until #1295 — the entry printed no `progress review` line, so the arm
+  # #1292 lifted belonged to no declared phase and the table could not be read against the entry in either direction.
+  row=$(awk -F'\t' '$1 == "review" { print $0 }' "$LOOP_ENGINE/phases.tsv")
+  [ -n "$row" ] || fail "phases.tsv carries no review row: $(grep -vc '^#' "$LOOP_ENGINE/phases.tsv") row(s)"
+  owner=$(printf '%s\n' "$row" | cut -f2)
+  assert_eq "review-arm.sh" "$owner" "the row names the arm that performs the phase"
+  assert_eq "review" "$(printf '%s\n' "$row" | cut -f5)" "and the status the site records is the phase's own word"
+  order=$(printf '%s\n' "$row" | cut -f6)
+  site_at=$(grep -n -E '^    progress review "' "$LOOP_ENGINE/run.sh" | cut -d: -f1)
+  assert_eq "1" "$(printf '%s\n' "$site_at" | grep -c .)" "the entry prints the site the row names"
+  # The order is the site's position among the entry's `progress` lines, counted from one with `note` excluded: the
+  # review site stands last, after the gate and the delivery arm's commit.
+  phase_lines=$(grep -E '^ *progress [a-z]' "$LOOP_ENGINE/run.sh" | grep -vc 'progress note')
+  assert_eq "$phase_lines" \
+    "$(awk -F'\t' '$0 !~ /^#/ && $1 != "" { if ($6 > n) n = $6 } END { print n }' "$LOOP_ENGINE/phases.tsv")" \
+    "the last row's order is the number of phase lines the entry prints"
+  pos=$(grep -E '^ *progress [a-z]' "$LOOP_ENGINE/run.sh" | grep -v 'progress note' | grep -n 'progress review' | cut -d: -f1)
+  assert_eq "$(printf '%s\n' "$row" | cut -f6)" "$pos" "and the row's order is that site's position"
+  assert_contains "$(awk -F'\t' '$1 == "run.sh" { print $6 }' "$LOOP_ENGINE/layout.tsv")" "review" \
+    "the entry's row owns the kind it now prints"
 }

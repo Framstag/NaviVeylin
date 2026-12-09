@@ -2028,47 +2028,8 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   closure="no"
   case "$outcome" in
     closed)
-      evidence_paths="$item_dir, $worktree/openspec/changes/archive/$change, ${gate_xmls:-no gate evidence}"
-      [ -z "$merged_branch" ] || evidence_paths="$evidence_paths, merged $merged_branch (commits $merged_commits) onto the base"
-      close_reason="${root_cause:-closed by the run}"
-      note_field=""
-      # …and the round the run's own bound ended is named in the closure it closed over (issue #1140): the reviewer's
-      # bound is a fact about the reading, not a finding about the change, and a closure that keeps it out of its own
-      # account is the record a person reads to learn the review never finished.
-      if [ -n "$green_cut_note" ]; then
-        note_field="$green_cut_note"
-        close_reason="$close_reason
-
-**The round's bound:** $green_cut_note"
-      fi
-      if [ -n "$review_notes_text" ]; then
-        # A refusal that blocked nothing carries its notes into the tracker, in the closure comment and in the
-        # state: the round would otherwise have cost the item a decision and lost what the reviewer found (#205).
-        note_field="round $review_rounds, 0 blocking finding:\n$review_notes_text"
-        close_reason="$close_reason
-
-**Review notes** (recorded, not blocking):
-$review_notes_text"
-      fi
-      close_args=("$issue" --reason "$close_reason" --evidence "$evidence_paths")
-      # The commit the landing made, for the same reason (#715): `merged_sha` is the base re-read after the merge.
-      [ -z "$merged_sha" ] || close_args+=(--landed "$merged_sha")
-      if [ "$may_close" = "no" ]; then close_args+=(--no-close); fi
-      if loop_labels close "${close_args[@]}"; then closure="$(if [ "$may_close" = yes ]; then printf yes; else printf skipped; fi)"; fi
-      # The waiver travels only when the child recorded one: `--gate-waived` is refused beside a gate that passed,
-      # so an arm that always passed it would refuse every green close (issue #811).
-      waived_args=()
-      [ -z "$gate_waived" ] || waived_args+=(--gate-waived "$gate_waived")
-      [ -z "$gate_waived_suite" ] || waived_args+=(--gate-waived-suite "$gate_waived_suite")
-      loop_state done "$issue" --result done --verdict closed --change "$change" \
-        --wall "$wall" --pi-exit "$worker_exit" --rounds "$review_rounds" --gate "$gate_field" \
-        ${waived_args[@]+"${waived_args[@]}"} ${attribution_args[@]+"${attribution_args[@]}"} \
-        --closed "$closure" --root-cause "$root_cause" --red-test "$red_test" \
-        --merged-branch "$merged_branch" --merged-commits "$merged_commits" --merged-sha "$merged_sha" \
-        --events "$events_file" --note "$note_field" --review-verdict "$review_verdict" \
-        --route-divergence "$route_divergence" \
-        --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
-      score_landings
+      # The closure's prose, its label projection and the state write are `close-arm.sh`'s body (issue #1300).
+      close_write_closure
       ;;
     falsified)
       # The run holds the evidence that settles the item: what it blames was measured and does not hold. That is a

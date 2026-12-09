@@ -79,6 +79,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#theReviewVerdictIsTheArmsBody'
   printf '%s\n' 'driver#theRoundsARefusalEarnsAreTheArmsBody'
   printf '%s\n' 'driver#theCloseMergeIsTheArmsBody'
+  printf '%s\n' 'driver#theClosureIsTheArmsBody'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2643,5 +2644,31 @@ case_driver_theCloseMergeIsTheArmsBody() {
     "the layout row owns the name"
   assert_eq "close-arm.sh run.sh" \
     "$(awk -F'\t' '$1 == "close_merge" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
+}
+
+case_driver_theClosureIsTheArmsBody() {
+  # files: tools/loop/run.sh tools/loop/close-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv
+  local arm entry body
+  # The closure a closed item leaves — the evidence it names, the reason it gives, the note the tracker carries, the
+  # label projection and the state write — was the entry's own `case` arm until #1300.
+  arm="$LOOP_ENGINE/close-arm.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^close_write_closure\(\)' "$arm")" "the closure is a function of the close arm"
+  assert_eq "1" "$(grep -c -x '      close_write_closure' "$entry")" "the entry enters it through one call"
+  body=$(sed -n '/^close_write_closure()/,/^}/p' "$arm")
+  for part in evidence_paths close_reason close_args loop_labels loop_state score_landings; do
+    assert_contains "$body" "$part" "the arm performs $part"
+  done
+  # The prose the closure carries is the arm's now, and so are the two clauses it can add — a bound-ended round
+  # (#1140) and a refusal that blocked nothing (#1085).
+  assert_contains "$body" 'green_cut_note' "the bound-ended round is named in the closure"
+  assert_contains "$body" 'review_notes_text' "and the notes a non-blocking refusal wrote"
+  assert_eq "0" "$(grep -c -E '^      evidence_paths=' "$entry")" "the entry no longer composes the evidence list"
+  assert_eq "0" "$(grep -c -E '^      loop_state done "\$issue" --result done' "$entry")" \
+    "nor writes the closed state itself"
+  assert_contains "$(awk -F'\t' '$1 == "close-arm.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" \
+    "close_write_closure" "the layout row owns the name"
+  assert_eq "close-arm.sh run.sh" \
+    "$(awk -F'\t' '$1 == "close_write_closure" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
     "and the declaration names the file that assigns it and the one that reads it"
 }

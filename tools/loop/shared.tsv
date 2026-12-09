@@ -32,6 +32,7 @@ child_max	run.sh	child.sh
 child_refusal	child.sh	run.sh
 child_turn_bound	child.sh	run.sh
 close_merge	close-arm.sh	run.sh
+close_write_closure	close-arm.sh	run.sh
 continuation_listing	run.sh	child.sh
 continuation_phase	child.sh	run.sh
 continuation_prep	child.sh	run.sh
@@ -65,7 +66,7 @@ gate_tally_read	gate-arm.sh	run.sh
 gate_tally_state	lib.sh	evidence.sh gate-arm.sh review-arm.sh run.sh state.sh worktree.sh
 gate_the_kept_work	leftovers.sh	run.sh
 host_free_mib	child.sh	run.sh worktree-arm.sh
-issue	labels.sh	child.sh evidence.sh leftovers.sh phase.sh prescreen.sh report.sh review-arm.sh run.sh worktree-arm.sh
+issue	labels.sh	child.sh close-arm.sh evidence.sh leftovers.sh phase.sh prescreen.sh report.sh review-arm.sh run.sh worktree-arm.sh
 item_context_max	run.sh	child.sh
 item_context_warn	run.sh	child.sh
 item	measure.sh	report.sh
@@ -103,7 +104,7 @@ loop_indent	lib.sh	leftovers.sh run.sh
 loop_is_project_residue	lib.sh	run.sh
 loop_issue_json	lib.sh	prescreen.sh worktree-arm.sh
 loop_issue_tool	lib.sh	labels.sh prescreen.sh run.sh
-loop_labels	lib.sh	leftovers.sh prescreen.sh run.sh worktree-arm.sh
+loop_labels	lib.sh	close-arm.sh leftovers.sh prescreen.sh run.sh worktree-arm.sh
 loop_landed_on_base	lib.sh	labels.sh
 loop_leftover_patch_of	lib.sh	leftovers.sh worktree-arm.sh worktree.sh
 loop_main_worktree	lib.sh	gate.sh
@@ -132,7 +133,7 @@ loop_scratch_paths	lib.sh	loop-clean.sh worktree.sh
 loop_scratch_remove	lib.sh	evidence.sh loop-clean.sh worktree.sh
 LOOP_SELFTEST_PREFIX	lib.sh	loop-clean.sh
 loop_shaping_verdicts	lib.sh	labels.sh
-loop_state	lib.sh	child.sh gate.sh leftovers.sh prescreen-arm.sh prescreen.sh review-arm.sh run.sh worktree-arm.sh
+loop_state	lib.sh	child.sh close-arm.sh gate.sh leftovers.sh prescreen-arm.sh prescreen.sh review-arm.sh run.sh worktree-arm.sh
 LOOP_STOP	lib.sh	prescreen.sh run.sh state.sh
 loop_tmp_dir_for	lib.sh	loop-clean.sh
 LOOP_TMP_DIR	lib.sh	loop-clean.sh
@@ -187,11 +188,11 @@ review_correction_scope	evidence.sh	review-arm.sh
 review_extra_rounds	review-arm.sh	run.sh
 review_findings_for_double_cut	evidence.sh	child.sh review-arm.sh
 review_input_cut_halved	evidence.sh	child.sh
-review_input_cut_scale	run.sh	child.sh evidence.sh
+review_input_cut_scale	run.sh	child.sh close-arm.sh evidence.sh
 review_input_scale_of	evidence.sh	child.sh run.sh
 review_notes	evidence.sh	review-arm.sh
 review_restart_before_deadline	evidence.sh	child.sh review-arm.sh
-review_restart_line	run.sh	evidence.sh
+review_restart_line	run.sh	close-arm.sh evidence.sh
 review_restart_max	run.sh	child.sh review-arm.sh
 review_restart_note	evidence.sh	child.sh review-arm.sh
 review_restart_scope	evidence.sh	child.sh review-arm.sh
@@ -200,7 +201,7 @@ review_verdict_of	review-arm.sh	run.sh
 review_write_guards	review-arm.sh	run.sh
 round_findings_not_in	evidence.sh	review-arm.sh
 run_child	child.sh	review-arm.sh run.sh
-score_landings	leftovers.sh	run.sh
+score_landings	leftovers.sh	close-arm.sh
 size	phase.sh	loop-clean.sh
 slugify	evidence.sh	worktree-arm.sh
 stage_dir	run.sh	worktree-arm.sh

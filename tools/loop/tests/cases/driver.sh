@@ -71,6 +71,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#theDeliveryArmIsItsOwnersBody'
   printf '%s\n' 'driver#theEvidenceReadingIsItsOwnersBody'
   printf '%s\n' 'driver#theGateFieldIsItsOwnersBody'
+  printf '%s\n' 'driver#theRedTallyRefusalIsTheGateArmsBody'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2416,5 +2417,34 @@ case_driver_theGateFieldIsItsOwnersBody() {
     "the phase row names the arm as the owner of the site's own work"
   assert_eq "gate-arm.sh run.sh" \
     "$(awk -F'\t' '$1 == "gate_field_of" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
+    "and the declaration names the file that assigns it and the one that reads it"
+}
+case_driver_theRedTallyRefusalIsTheGateArmsBody() {
+  # files: tools/loop/run.sh tools/loop/gate-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv
+  local arm entry body
+  # The silence over a red tally — the attribution of which tree failed the case, the refusal that blocks the item when
+  # the close records no waiver, and the reverse side that drops a clause beside a green tally — was the entry's text
+  # until #1188. `gate-arm.sh` owns the `gate` row of `phases.tsv`, so the decision is its function and the entry calls
+  # it once.
+  arm="$LOOP_ENGINE/gate-arm.sh"; entry="$LOOP_ENGINE/run.sh"
+  assert_eq "1" "$(grep -c -E '^gate_red_refusal\(\)' "$arm")" \
+    "the refusal is a function of the file the gate row names"
+  assert_eq "1" "$(grep -c -E '^  gate_red_refusal "' "$entry")" "the entry enters it through one call"
+  body=$(sed -n '/^gate_red_refusal()/,/^}/p' "$arm")
+  assert_contains "$body" 'attribute_red_gate' "the arm takes the attribution before the refusal"
+  assert_contains "$body" 'block refused' "and blocks the item a red tally with no clause leaves"
+  for value in gate_attribution attribution_args gate_waived gate_waived_suite; do
+    assert_contains "$body" "$value" "the arm hands back $value"
+  done
+  # …and the two the entry used to *decide* are the arm's now: a waiver is read from the child's own report before the
+  # call and travels in, which is why only the attribution and its arguments are asserted absent from the entry.
+  for value in gate_attribution attribution_args; do
+    assert_eq "0" "$(grep -c -E "^  ${value}=" "$entry")" "and the entry does not decide $value again"
+  done
+  assert_eq "0" "$(grep -c 'records no waiver' "$entry")" "the refusal's own sentence is not the entry's text"
+  assert_contains "$(awk -F'\t' '$1 == "gate-arm.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "gate_red_refusal" \
+    "the layout row owns the name"
+  assert_eq "gate-arm.sh run.sh" \
+    "$(awk -F'\t' '$1 == "gate_red_refusal" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
     "and the declaration names the file that assigns it and the one that reads it"
 }

@@ -1740,28 +1740,8 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   # issue #861 it is taken **before** the waiver refusal below: `flaked` is the one answer that stands in the waiver's
   # place, so the refusal is the line that has to read it. For `delta`, `base` and `unattributable` it changes no
   # outcome — the answer is what makes the block readable, not a verdict on a gate that did not pass (§4d).
-  gate_attribution=""
-  [ "$(gate_tally_state "$gate_field")" = red ] &&
-    gate_attribution=$(attribute_red_gate "$gate_field" "$gate_tally_dir" "$worktree" "$base")
-  attribution_args=()
-  [ -z "$gate_attribution" ] || attribution_args+=(--gate-attribution "$gate_attribution")
-  # …and the refusal itself reads that answer (issue #861): a case that passes when it is run once more in the item's
-  # own worktree is not the delta's red, so it is not the item's block either — the record keeps the tally and the
-  # `flaked` answer that stands where a waiver clause would, and the item closes with no clause to name.
-  if [ "$outcome" = "closed" ] && [ "$(gate_tally_state "$gate_field")" = red ] && [ -z "$gate_waived" ] \
-    && [ "$gate_attribution" != "flaked" ]; then
-    block refused "the gate did not pass ($gate_field) and the close records no waiver — LOOP-GATE-WAIVED is the one clause the item closed over, and a close without it is a judgement nobody can read"
-  fi
-  # The same refusal has a reverse side, and it landed in the same place (issue #811): `state.sh done` refuses a
-  # clause written beside a tally that *passed*, and a suite written with no clause to name, and both of those fields
-  # come from the child's own report. Left to travel they would fail the closed arm's state write — after the tracker
-  # was closed — so they are dropped here, where the outcome is still the run's to decide: a clause for a gate that
-  # passed waives nothing, and a suite with no clause names nothing.
-  if [ -n "$gate_waived" ] && [ "$(gate_tally_state "$gate_field")" = green ]; then
-    gate_waived=""
-    gate_waived_suite=""
-  fi
-  if [ -n "$gate_waived_suite" ] && [ -z "$gate_waived" ]; then gate_waived_suite=""; fi
+  gate_red_refusal "$gate_field" "$gate_tally_dir" "$worktree" "$base" "$outcome" \
+    "${gate_waived:-}" "${gate_waived_suite:-}"
   # The attribution the waiver refusal reads is taken above, before that refusal (issue #861).
 
   review_rounds=0

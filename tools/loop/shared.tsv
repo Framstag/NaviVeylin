@@ -10,9 +10,9 @@ adopt_finished_attempt	leftovers.sh	worktree-arm.sh
 adopt_finished_exclusions	leftovers.sh	prescreen-arm.sh
 adoption_refusal	run.sh	leftovers.sh
 answer_complete	evidence.sh	child.sh run.sh
-attribute_red_gate	evidence.sh	run.sh
+attribute_red_gate	evidence.sh	gate-arm.sh
 blocked	report.sh	prescreen.sh
-block	evidence.sh	run.sh
+block	evidence.sh	gate-arm.sh run.sh
 blocking_count	evidence.sh	child.sh run.sh
 blocking_finding_lines	evidence.sh	run.sh
 blocking_findings	evidence.sh	run.sh
@@ -58,9 +58,10 @@ gate_answered	evidence.sh	child.sh
 gate_check_programs	lib.sh	state.sh
 gate_field_of	gate-arm.sh	run.sh
 gate_program	lib.sh	state.sh
+gate_red_refusal	gate-arm.sh	run.sh
 gate_step_text	child.sh	run.sh
 gate_tally_read	gate-arm.sh	run.sh
-gate_tally_state	lib.sh	evidence.sh run.sh state.sh worktree.sh
+gate_tally_state	lib.sh	evidence.sh gate-arm.sh run.sh state.sh worktree.sh
 gate_the_kept_work	leftovers.sh	run.sh
 host_free_mib	child.sh	run.sh worktree-arm.sh
 issue	labels.sh	child.sh evidence.sh leftovers.sh phase.sh prescreen.sh report.sh run.sh worktree-arm.sh

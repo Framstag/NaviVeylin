@@ -220,3 +220,4 @@ worker_prompt_bound_check	child.sh	run.sh
 worktree_is_dirty	leftovers.sh	run.sh
 worktree_phase	worktree-arm.sh	run.sh
 write_review_diff	evidence.sh	child.sh run.sh
+recommend_marker_of	evidence.sh	run.sh

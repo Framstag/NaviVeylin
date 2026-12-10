@@ -269,6 +269,7 @@ gate, the archive — that you did not finish.
 LOOP-VERDICT: skipped|blocked
 LOOP-SKIP-VERDICT: <one of the gate's verdicts, when LOOP-VERDICT is skipped>
 LOOP-DECISION: <the question in one sentence, then the options in order, then the one you recommend and why>
+LOOP-RECOMMENDS: <continue|device|park|retire>
 LOOP-FALSIFIED: <the mechanism the item blames, quoted — only with LOOP-SKIP-VERDICT: falsified>
 LOOP-MEASURED: <the number you measured instead, and how you took it: case name, command, or probe>
 ```
@@ -277,6 +278,10 @@ LOOP-MEASURED: <the number you measured instead, and how you took it: case name,
 `needs-diagnosis` or `stale`, or a blocked item. It is what the item's escalation carries onto the tracker, and it is the
 only thing a later reader will see: name what must be chosen between, what each option costs, and which one you
 recommend. An escalation that carries a verdict and no question is a state nobody can answer.
+
+`LOOP-RECOMMENDS` names the outcome your recommendation implies — `continue`, `device`, `park` or `retire` — and is
+written whenever `LOOP-DECISION` is. The run writes it beside the question as `<!-- recommend: <outcome> -->`, which the
+answer transcribes into the shadow line (issue #1240); anything else writes no marker.
 
 **The one skip that is not a question.** When your verification shows the item's *premise* does not hold — the
 mechanism it blames is not what the measurement shows, or the cause it names is not in the tree — answer

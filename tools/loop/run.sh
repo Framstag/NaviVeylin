@@ -1287,9 +1287,10 @@ while true; do
   change_claim=$(report_field "$final_report" LOOP-CHANGE)
   root_cause=$(report_field "$final_report" LOOP-ROOT-CAUSE)
   worker_decision=$(report_field "$final_report" LOOP-DECISION 2>/dev/null || true)
+  worker_recommends=$(recommend_marker_of "$final_report")
   red_test=$(report_field "$final_report" LOOP-RED-TEST)
   gate_claim=$(report_field "$final_report" LOOP-GATE)
-  # A close over a red gate is a judgement the closing child records, not prose its transcript keeps (issue #811):
+
   # the clause it was waived with, and the suite the clause names where it names one, travel to the record beside
   # the tally so a report can count them.
   gate_waived=$(report_field "$final_report" LOOP-GATE-WAIVED)
@@ -1343,6 +1344,7 @@ while true; do
       change_claim=$(report_field "$final_report" LOOP-CHANGE)
       root_cause=$(report_field "$final_report" LOOP-ROOT-CAUSE)
       worker_decision=$(report_field "$final_report" LOOP-DECISION 2>/dev/null || true)
+      worker_recommends=$(recommend_marker_of "$final_report")
       red_test=$(report_field "$final_report" LOOP-RED-TEST)
       gate_claim=$(report_field "$final_report" LOOP-GATE)
       gate_waived=$(report_field "$final_report" LOOP-GATE-WAIVED)
@@ -2070,7 +2072,16 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
           escalate_reason="$escalate_reason
 
 **The decision:** retire the item as stale, or re-diagnose it — ${root_cause:-the claim no longer holds in the tree}. Retiring it costs nothing, because the tree does not hold the claim any more; re-diagnosing costs another item's attempt and may find the defect the claim states wrongly."
+          # The stale skip's two-way choice is the run's own sentence, so the outcome it recommends is stated here rather
+          # than in a child's report: retiring is what a stale claim is worth, and the fork records it (issue #1240).
+          worker_recommends='<!-- recommend: retire -->'
         fi
+        # The outcome the fork's own recommendation names rides in the same comment (issue #1240), on the marker line the
+        # answer path reads it back from: the fork is the only place that recommendation exists, so the run records it
+        # where the fork is written rather than leaving a person to retype a verdict when they answer it.
+        [ -z "$worker_recommends" ] || escalate_reason="$escalate_reason
+
+$worker_recommends"
         if loop_labels escalate "$issue" --reason "$escalate_reason" \
           --evidence "$item_dir, branch fix/issue-$issue-$slug, red test: ${red_test:-not reached}" >&2; then
           escalated_label="$decision_label"   # the skip's own escalation
@@ -2194,12 +2205,13 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       # #786, #790), so a block nobody asked about was the one thing this arm could still produce.
       escalation_reason="${blocked_reason:-the item was blocked}"
       decision_field=$(report_field "${reviewer_report:-/dev/null}" LOOP-DECISION 2>/dev/null || true)
+      decision_recommend=$(recommend_marker_of "${reviewer_report:-/dev/null}")
       # A block that ended before any review round has no reviewer to quote, and the fork is not therefore absent: the
       # worker writes it in `LOOP-DECISION` for exactly this verdict (`prompts/worker.md`, "…or a blocked item"), and
       # it is read here beside the reviewer's. Measured on #894 (2026-11-17): three options and a recommendation sat in
       # the child's report while the item asked "retry the item, or abandon it" — and the fork was readable only by
       # opening an evidence directory a person does not have. The run's own sentence is the last resort, not the rule.
-      [ -n "$decision_field" ] || decision_field="$worker_decision"
+      [ -n "$decision_field" ] || { decision_field="$worker_decision"; decision_recommend="$worker_recommends"; }
       if [ -n "$decision_field" ]; then
         escalation_reason="$escalation_reason
 
@@ -2214,7 +2226,16 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
 
 **The decision:** retry the item, or abandon it — $blocked_reason. The reason above is the run's finding, not a
 question the item asked; a retry costs another attempt, and an abandonment removes it from the loop."
+        # The run's own two-way choice, like the stale skip's, records the outcome it leads to: a retry is what an
+        # attempt the run ended without a question is worth (issue #1240).
+        decision_recommend='<!-- recommend: continue -->'
       fi
+      # The outcome the decision's own recommendation names rides in the same comment (issue #1240): the escalation
+      # states the fork and the outcome it leads to, so the answer that closes the fork transcribes both into the
+      # shadow line the disagreement rate is read off, without the answerer retyping a verdict the fork already made.
+      [ -z "$decision_recommend" ] || escalation_reason="$escalation_reason
+
+$decision_recommend"
       if loop_labels escalate "$issue" --reason "$escalation_reason" \
         --evidence "$item_dir, branch fix/issue-$issue-$slug" >&2; then
         escalated_label="$decision_label"   # the block's own escalation

@@ -37,6 +37,20 @@ report_field() { # report_field <file> <FIELD>
   report_lines "$1" | sed -n "s/^${2}: //p" | tail -1
 }
 
+# The outcome a fork's own recommendation names, as the marker line an escalation carries beside its question (issue
+# #1240). A child that asks a person to choose states the outcome its recommendation implies in `LOOP-RECOMMENDS`, and
+# the escalation writes it as `<!-- recommend: <outcome> -->`, so the answer that closes the fork transcribes the
+# recommendation from the comment that posed it and nobody retypes a verdict the fork already made. Only the four
+# outcomes an answer performs are values: a report naming anything else writes no marker, because it is not a
+# recommendation the answer path can compare (`tools/issues/lib.sh`, `ISSUES_RECOMMEND_MARKER`).
+recommend_marker_of() { # recommend_marker_of <report> → the marker line, or nothing
+  local outcome
+  outcome=$(report_field "${1:-/dev/null}" LOOP-RECOMMENDS 2>/dev/null || true)
+  case "$outcome" in
+    continue|device|park|retire) printf '<!-- recommend: %s -->' "$outcome" ;;
+  esac
+}
+
 # The bound a child's own `LOOP-TIMEOUT` line names, as an item's record carries it: the key the bound is recorded in
 # and the figure that key holds (issue #923). `bound` alone says the run ended the item and not which of the three
 # spend bounds it enforces it hit, so the archive could be totalled by the class and never by the key — the report

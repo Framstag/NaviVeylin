@@ -321,8 +321,8 @@ MUTATIONS=(
   # and a closure takes the label that asked for a decision off the item it ends.
   '29.1@-@tools/loop/run.sh@run#blockedItemAsksItsOwnQuestion@the question a block asks when the reviewer wrote none (issue #225)@s|^\*\*The decision:\*\* retry the item, or abandon it.*$|:|'
   '29.2@-@../issues/close.sh@labels#closeRemovesTheDecisionLabel@the closure taking the decision label off the item it ends (issue #225)@s|^    remove_args=(--remove-label "\$decision_label_closed")$|    remove_args=()|'
-  '29.3@-@tools/loop/run.sh@run#aBlockedItemCarriesTheWorkersDecision@the worker decision read beside the reviewer one (issue #960)@s#^      \[ -n "$decision_field" \] || decision_field="$worker_decision"$#      :#'
-  '29.6@-@tools/loop/run.sh@run#aReviewersDecisionOutranksTheWorkers@the reviewer decision kept ahead of the worker one (issue #960)@s#^      \[ -n "$decision_field" \] || decision_field="$worker_decision"$#      decision_field="$worker_decision"#'
+  '29.3@-@tools/loop/run.sh@run#aBlockedItemCarriesTheWorkersDecision@the worker decision read beside the reviewer one (issue #960)@s#^      \[ -n "$decision_field" \] || { decision_field=.*$#      :#'
+  '29.6@-@tools/loop/run.sh@run#aReviewersDecisionOutranksTheWorkers@the reviewer decision kept ahead of the worker one (issue #960)@s#^      \[ -n "$decision_field" \] || { decision_field=.*$#      decision_field="$worker_decision"#'
   # 29.7–29.9 — a path no child of the run could have written is not a write (issues #958, #962): the filter is read
   # at the source of each reading, so removing it where the readings differ decides the phase on an editor's swap file.
   '29.7@-@tools/loop/child.sh@run#anEditorSwapFileIsNotAChildsWrite@the filter applied where the two project-tree readings differ (issue #958)@s#^  if project_state_differs "$before" "$after"; then$#  if [ "$before" != "$after" ]; then#'
@@ -1640,7 +1640,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2295\t#run.sh\t2294\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2316\t#run.sh\t2315\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1798,6 +1798,8 @@ MUTATIONS=(
   '1299.1@-@tools/loop/run.sh@driver#theCloseMergeIsTheArmsBody@the entry entering the merge, so a closed item is closed on a branch nobody merged into the base@s|^    close_merge "|    : "|'
   '1300.1@-@tools/loop/run.sh@driver#theClosureIsTheArmsBody@the entry entering the closure, so a closed item leaves no evidence list, no reason and no state write behind it@s|^      close_write_closure$|      :|'
   '1192.1@-@tools/loop/run.sh@driver#theRunsReportIsTheArmsBody@the entry entering the run own record, so a run that ends prints no report and leaves its worktree and branches behind@s|^  run_report_arm$|  :|'
+  '1240.1@-@tools/loop/run.sh@run#aForkCarriesTheRecommendationItsChildMade@the line that carries the fork recommendation onto the tracker, so an answered fork has nothing to compare with@s,^        \[ -z "\$worker_recommends" \].*$,        :,'
+  '1240.2@-@tools/loop/evidence.sh@run#aReportNamingNoOutcomeWritesNoMarker@the guard that makes a fifth value write no marker, so any word a child writes becomes a recommendation@s,^    continue|device|park|retire) printf,    *) printf,'
   '1290.1@-@tools/loop/gate.sh@gate#aBaseRedMeasurementIsNotPaidTwice@the note a gate reads before it measures, so a step this run already paid for is measured a second time and the whole suite is paid twice@s|^  if \[ "\$(loop_state get run.baseRedTried|  if false \&\& [ "$(loop_state get run.baseRedTried|'
   '1290.2@-@tools/loop/gate.sh@gate#aBaseRedMeasurementIsNotPaidTwice@the note written before the child starts, so a measurement that overruns leaves nothing behind and the next round pays it again@s|^  loop_state base-red-attempt --step "\$cmd" --base "\$base" >/dev/null 2>&1 \|\| true$|  :|'
   '1299.2@-@tools/loop/close-arm.sh@run#aMergedBranchIsRemoved@the release of the branch the merge consumed, so the branch the run merged is still standing when its report is printed and only the end sweep answers for it@s#^  bash "\$LOOP_DIR/worktree.sh" release-branch "\$branch" >&2 \|\| true$#  :#'

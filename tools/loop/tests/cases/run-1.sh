@@ -18,6 +18,8 @@ loop_shell_cases() {
   printf '%s\n' 'run#aDirtyProjectTreeIsRefusedBeforeThePreScreen'
   printf '%s\n' 'run#blockedItemAsksItsOwnQuestion'
   printf '%s\n' 'run#aBlockedItemCarriesTheWorkersDecision'
+  printf '%s\n' 'run#aForkCarriesTheRecommendationItsChildMade'
+  printf '%s\n' 'run#aReportNamingNoOutcomeWritesNoMarker'
   printf '%s\n' 'run#aReviewersDecisionOutranksTheWorkers'
   printf '%s\n' 'run#anEditorSwapFileIsNotAChildsWrite'
   printf '%s\n' 'run#falsifiedSkipClosesWithItsMeasurement'
@@ -305,6 +307,47 @@ LOOP-DECISION: land the writer alone and file the conversion, or chain a child p
     "the escalation carries the question the worker wrote"
   assert_not_contains "$body" 'retry the item, or abandon it' \
     "and not the run's own sentence, which is the fallback for a block that holds no question"
+}
+case_run_aForkCarriesTheRecommendationItsChildMade() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out body
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_write "$d" 'LOOP-VERDICT: blocked
+LOOP-ROOT-CAUSE: the conversion is 170 sites and one child cannot finish them
+LOOP-DECISION: land the writer alone and file the conversion, or chain a child per phase | recommended: land the writer
+LOOP-RECOMMENDS: park' \
+    'VERDICT: PASS'
+  printf '#!/usr/bin/env bash\n: # this child leaves the tree exactly as it found it\n' > "$d/worker-action.sh"
+  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1) || fail "the run failed: $out"
+  body=$(grep 'issue comment' "$GH_STUB_RECORD" 2>/dev/null || true)
+  assert_contains "$body" '<!-- recommend: park -->' \
+    "the escalation carries the outcome the child's own recommendation names, on the marker the answer reads it back from"
+  # The marker is a line of its own: an answer reads the last `<!-- recommend: ` line of the comment that posed the fork,
+  # so it has to sit after the question it belongs to and not inside it (tools/issues/lib.sh).
+  case "$body" in
+    *'land the writer alone'*'<!-- recommend: park -->'*) ;;
+    *) fail "the marker must follow the question it belongs to, and the comment reads: $body" ;;
+  esac
+}
+case_run_aReportNamingNoOutcomeWritesNoMarker() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out body
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  # `ship it` is not one of the four outcomes an answer performs, so it is not a recommendation the record can compare
+  # and it must write no marker at all — a fifth value in the marker would make every answered fork disagree.
+  stub_write "$d" 'LOOP-VERDICT: blocked
+LOOP-ROOT-CAUSE: the conversion is 170 sites and one child cannot finish them
+LOOP-DECISION: land the writer alone, or chain a child per phase | recommended: land the writer
+LOOP-RECOMMENDS: ship it' \
+    'VERDICT: PASS'
+  printf '#!/usr/bin/env bash\n: # this child leaves the tree exactly as it found it\n' > "$d/worker-action.sh"
+  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1) || fail "the run failed: $out"
+  body=$(grep 'issue comment' "$GH_STUB_RECORD" 2>/dev/null || true)
+  assert_not_contains "$body" '<!-- recommend: ' \
+    "a report whose recommendation is not one of the four outcomes writes no marker"
+  assert_contains "$body" 'land the writer alone' "and the fork itself is written as before"
 }
 case_run_aReviewersDecisionOutranksTheWorkers() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json

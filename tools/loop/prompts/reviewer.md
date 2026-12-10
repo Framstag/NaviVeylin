@@ -174,6 +174,7 @@ person reads and decides how many rounds one item gets:
 ```
 LOOP-CORRECTIONS-ONLY: yes|no
 LOOP-DECISION: <the question in one sentence, then the options in order, then the one you recommend and why>
+LOOP-RECOMMENDS: <continue|device|park|retire>
 ```
 
 `LOOP-CORRECTIONS-ONLY: yes` states that every finding is subtractive — a deletion, a corrected pointer, a
@@ -184,3 +185,7 @@ blocking findings does not refuse, and therefore has no round for this line to b
 stands, apply the corrections, re-run the change, abandon it) and say which you recommend. An escalation that
 says only "a decision is needed" leaves the owner to reconstruct the question from your report, which is the
 defect this line exists to prevent.
+
+`LOOP-RECOMMENDS` names the outcome your recommendation implies — `continue`, `device`, `park` or `retire` — and the
+run writes it beside the question as a `<!-- recommend: <outcome> -->` marker, so the answer that closes the fork
+records what the rule would have answered beside what the person did (issue #1240).

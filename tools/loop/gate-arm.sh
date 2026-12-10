@@ -69,7 +69,7 @@ gate_red_refusal() { # <gate field> <tally dir> <worktree> <base> <outcome> <wai
   #   a red tally carries no clause and no `flaked` answer to stand in its place.
   # `outcome` is not `local`: `block` assigns it (and `blocked_reason`), and a local here would take that assignment
   # into the function's own scope so the entry's outcome stayed `closed` — measured on this very lift, where the item
-t  # closed over a red tally instead of being blocked.
+   # closed over a red tally instead of being blocked.
   local gate_field="${1:-}" gate_tally_dir="${2:-}" worktree="${3:-}" base="${4:-}"
   local want_outcome="${5:-}"
   gate_waived="${6:-}"

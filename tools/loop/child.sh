@@ -967,6 +967,26 @@ empty_answer_prep() { # empty_answer_prep → empty_answer_ask 1 when the silenc
     worker_tree_work=1
   fi
   empty_answer_ask=0
+  # ── the post-mortem a silent child leaves (issue #1309) ─────────────────────────────────────────────────────────
+  #
+  # A child that exits **0** having written nothing leaves no artefact at all: the run's own `LOOP-TIMEOUT`,
+  # `LOOP-DEADLINE` and `LOOP-LEFTOVERS` lines are written when the *run* ends a child, and this one ended itself. The
+  # archive says how many: of the 383 finished items, 34 cuts carry no bound key, and 12 of those recorded
+  # `metrics.piExit: 0` with an empty log — #1281 was held on two of exactly that shape (38 min, `log 0 B`). Without an
+  # artefact the class cannot be sized, and a reader cannot tell a provider that stalled from a phase that never started.
+  #
+  # The three facts are the ones such a reader asks for, and the run holds all of them here: how long the process ran,
+  # how many bytes it left on its log, and the last event the stream carried (or `none when the stream never opened`).
+  # Nothing about the decision changes — the arms below still decide the item; this line only makes the decision legible.
+  if [ "$worker_exit" -eq 0 ] && [ ! -s "${worker_report:-/dev/null}" ]; then
+    child_last_event="none — the stream never opened"
+    if [ -n "${LOOP_RUN_EVENTS:-}" ] && [ -s "$LOOP_RUN_EVENTS" ]; then
+      child_last_event=$(tail -1 "$LOOP_RUN_EVENTS" 2>/dev/null | cut -c1-160)
+    fi
+    child_post_mortem="exit 0 after ${child_wall:-?} s, $(wc -c < "${worker_report:-/dev/null}" 2>/dev/null || printf 0) B on its log, last event: $child_last_event"
+    loop_state step A --name empty-child --status fail --note "$child_post_mortem" >/dev/null 2>&1 || true
+    progress note "#${issue} the change child left no answer — $child_post_mortem"
+  fi
   if [ "$worker_exit" -eq 0 ] && [ "$worker_write_decides" -eq 0 ] && [ "$retry_max" -gt 0 ] && [ "$retry_spent_child_start" -lt "$retry_max" ] && [ -n "$worker_tree_work" ] && ! change_answered "$worker_report"; then
     answer_bytes=$(wc -c < "$worker_report" 2>/dev/null || printf 0)
     retry_spent_child_start=$((retry_spent_child_start + 1))
@@ -1223,7 +1243,10 @@ pre_gate_round() { # no arguments: the round before the gate, and it sets $pre_g
         pre_gate_refusal_verdict="reviewer-wrote"
         pre_gate_refusal="the pre-gate review round was discarded: the project's own tree changed while the reviewer ran — $outside_write_note${outside_write_attributed:+ (attributed to this round: $outside_write_attributed)}"
       else
-        if [ -n "$outside_write_note" ]; then
+        # How long this child ran, for the post-mortem a silent exit leaves (issue #1309): the fact a reader asks for first
+    # and the one nothing recorded — `metrics.piExit` says how it ended and not how long it took to end that way.
+    child_wall=$(( $(date +%s) - started ))
+    if [ -n "$outside_write_note" ]; then
           loop_state step A --name outside-write-pre-gate --status ok --note "$outside_write_note" >/dev/null 2>&1 || true
           progress note "$outside_write_note"
         fi

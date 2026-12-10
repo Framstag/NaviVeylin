@@ -396,6 +396,15 @@ ACT
   assert_contains "$out" "the change child's answer is not an answer" "the run says what it did not do"
   assert_eq "fail" "$(jq -r '[.steps[] | select(.name == "worker-answer") | .status] | join(",")' "$f")" \
     "the item's steps carry the reading as a failed phase"
+  # …and the silence leaves a post-mortem (issue #1309): the run's own timeout, deadline and leftover lines are written
+  # when it *ends* a child, and a child that ends itself in silence left nothing at all — 12 of the archive's 34
+  # unattributed cuts are that shape, and #1281 was held on two of them.
+  assert_eq "fail" "$(jq -r '[.steps[] | select(.name == "empty-child") | .status] | join(",")' "$f")" \
+    "the silent child's post-mortem is recorded as its own step"
+  note=$(jq -r '[.steps[] | select(.name == "empty-child") | .note] | join(" ")' "$f")
+  assert_contains "$note" "exit 0 after" "naming how the process ended and how long it ran"
+  assert_contains "$note" "0 B on its log" "the bytes it left behind, which is the fact the archive had to infer"
+  assert_contains "$note" "last event:" "and the last event the stream carried"
   # The item is the phase's, and the reason a person reads names that phase instead of the item's diff.
   assert_eq "blocked" "$(jq -r '.items[0].result' "$f")" "the item is recorded blocked"
   note=$(jq -r '.items[0].note' "$f")

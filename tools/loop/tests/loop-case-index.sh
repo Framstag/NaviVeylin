@@ -505,6 +505,7 @@ loop_run_shell_case() {
     'run#aReviewDiffNamesTheTreeItWasWrittenFrom') fn=case_run_aReviewDiffNamesTheTreeItWasWrittenFrom ;;
     'run#engineNamesNoProjectFact') fn=case_run_engineNamesNoProjectFact ;;
     'adapter#modeFlagIsItsOwnArgument') fn=case_adapter_modeFlagIsItsOwnArgument ;;
+    'adapter#theChildIsHandedItsPromptText') fn=case_adapter_theChildIsHandedItsPromptText ;;
     'adapter#theChildIsStartedWithoutContextFiles') fn=case_adapter_theChildIsStartedWithoutContextFiles ;;
     'adapter#theChildIsStartedWithTheResultBound') fn=case_adapter_theChildIsStartedWithTheResultBound ;;
     'adapter#theResultBoundExemptsGateEvidence') fn=case_adapter_theResultBoundExemptsGateEvidence ;;

@@ -644,8 +644,11 @@ case_run_oneItemOrderIsFixed() {
   # a project names in `LOOP_AGENT_CMD` legitimately adds its own flags (the output mode it selects), so the
   # assertion is on where the prompt sits and on what must be absent — not on a word count a wrapper changes.
   first_argv=$(sed -n 's/^argv://p' "$PI_STUB_LOG" | head -1)
-  assert_eq "$p/.pi/issue-loop/items/21/worker-prompt.md" "$(printf '%s' "$first_argv" | awk '{print $NF}')" \
-    "the prompt file is the child's last argument, and nothing follows it"
+  # …and it sits there as an `@file`, the form the agent CLI reads as "include this file's text in the first prompt"
+  # (issue #1224): a bare path is a message the child must open itself, and the read it spends is the one the
+  # tool-result bound truncates.
+  assert_eq "@$p/.pi/issue-loop/items/21/worker-prompt.md" "$(printf '%s' "$first_argv" | awk '{print $NF}')" \
+    "the prompt file is the child's last argument, handed as an @file, and nothing follows it"
   assert_not_contains "$first_argv" "GH_TOKEN" "no tracker credential reaches the child"
   assert_not_contains "$first_argv" "label" "no label-writing argument reaches the child"
 }

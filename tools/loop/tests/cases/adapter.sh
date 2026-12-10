@@ -8,6 +8,7 @@
 # (issue #1122), so a row here is a row of the suite and never a second declaration of it.
 loop_shell_cases() {
   printf '%s\n' 'adapter#modeFlagIsItsOwnArgument'
+  printf '%s\n' 'adapter#theChildIsHandedItsPromptText'
   printf '%s\n' 'adapter#theChildIsStartedWithoutContextFiles'
   printf '%s\n' 'adapter#theChildIsStartedWithTheResultBound'
   printf '%s\n' 'adapter#theResultBoundExemptsGateEvidence'
@@ -23,6 +24,27 @@ loop_shell_cases() {
   printf '%s\n' 'adapter#theChildIsStartedWithTheShellPolicy'
 }
 
+case_adapter_theChildIsHandedItsPromptText() {
+  # files: tools/loop/tests/loop-cases.sh tools/pi-child-events.sh tools/pi-trim-result.mjs tools/pi-shell-refusal.mjs
+  # Issue #1224: the child used to be handed its prompt's **path**, so its first act was to read it through the
+  # tool-result bound — 16 386 B arriving as 2 000 characters, and on 2026-12-10 a tail child that could see neither
+  # its rules nor its archive clause and answered 1 020 B having done nothing. The agent's CLI includes a file's text
+  # when the argument is `@path`, so the read does not exist.
+  local d prompt got
+  d=$(scratch)
+  prompt="$d/worker-prompt.md"
+  printf 'You are the worker for #21.\n\nLOOP-VERDICT: closed\n' > "$prompt"
+  {
+    printf '%s\n' '#!/usr/bin/env bash'
+    printf '%s\n' 'for a in "$@"; do printf "%s\n" "$a"; done > "$RECORD"'
+  } > "$d/recorder.sh"
+  RECORD="$d/argv.txt" bash "$LOOP_PROJECT_ROOT/tools/pi-child-events.sh" \
+    bash "$d/recorder.sh" "$prompt" </dev/null >"$d/out" 2>&1 ||
+    fail "the adapter exited non-zero: $(head -3 "$d/out")"
+  got=$(tail -1 "$d/argv.txt" 2>/dev/null || true)
+  assert_eq "@$prompt" "$got" \
+    "the last argument is the prompt as an @file, so the agent includes its text — a bare path is a message the child must read, and that read is what the bound truncates"
+}
 case_adapter_modeFlagIsItsOwnArgument() {
   # files: tools/pi-child-events.sh tools/pi-shell-refusal.mjs tools/pi-trim-result.mjs
   local d prompt recorder got
@@ -39,7 +61,7 @@ case_adapter_modeFlagIsItsOwnArgument() {
     bash "$recorder" "$prompt" </dev/null >"$d/out" 2>&1 ||
     fail "the adapter exited non-zero: $(head -3 "$d/out")"
   got=$(cat "$d/argv.txt" 2>/dev/null || true)
-  assert_eq "$(printf -- '-e\n%s\n-e\n%s\n--mode\njson\n--no-context-files\n%s' \
+  assert_eq "$(printf -- '-e\n%s\n-e\n%s\n--mode\njson\n--no-context-files\n@%s' \
     "$LOOP_PROJECT_ROOT/tools/pi-trim-result.mjs" "$LOOP_PROJECT_ROOT/tools/pi-shell-refusal.mjs" "$prompt")" "$got" \
     "the child sees the bound's extension, the shell policy's extension, the mode flag as two arguments, then the context switch, then the prompt"
   return 0

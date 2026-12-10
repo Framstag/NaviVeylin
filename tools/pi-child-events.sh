@@ -130,6 +130,15 @@ fi
 prompt="${!#}"        # the last argument
 cmd=("${@:1:$#-1}")   # …and everything before it starts the child
 
+# The child is handed the prompt's **contents**, not its path (issue #1224). The agent's own CLI is what decides this:
+# a bare word is a message, an `@path` is that file's text in the first prompt (`pi [options] [--] [@files...]
+# [messages...]`, docs/cli.md). The loop used to pass the bare path, so every child's first act was to read its own
+# instructions through the tool-result bound — 16 386 B of worker prompt arriving as 2 000 characters, and on
+# 2026-12-10 a tail child that could see neither its rules nor its archive clause and returned 1 020 B having done
+# nothing. Measured on #1154: 5 of 5 children read their own prompt first, and its review round spent all 81 turns
+# before it graded anything. The file itself stays where it is: it is the run's artefact and the session's name.
+prompt_arg="@$prompt"
+
 # Which session a read belongs to is the child this prompt starts (issue #858). A repeat is replaced by one line naming
 # the session that read the path, and "this session" is false for every child of an item but its first — so the name is
 # the run's own artifact, the prompt the run handed this child, which is the same input `run.sh`'s `child_role` reads. A
@@ -341,7 +350,7 @@ if [ -n "$events" ] && [ -f "$events" ]; then
   kept_bytes=$(wc -c < "$events" 2>/dev/null) || kept_bytes=0
   case "$kept_bytes" in ''|*[!0-9]*) kept_bytes=0 ;; esac
 fi
-"${cmd[@]}" "${extension[@]}" "${policy[@]}" "${mode[@]}" "${context[@]}" "$prompt" | while IFS= read -r line || [ -n "$line" ]; do
+"${cmd[@]}" "${extension[@]}" "${policy[@]}" "${mode[@]}" "${context[@]}" "$prompt_arg" | while IFS= read -r line || [ -n "$line" ]; do
   case "$line" in
     '{'*)
       if [ -n "$events" ]; then

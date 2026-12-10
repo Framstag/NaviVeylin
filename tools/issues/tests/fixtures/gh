@@ -175,6 +175,41 @@ group="$1"; shift
 
 case "$group" in
   api)
+    # The transport's method, pulled off before the path is read: `gh api -X PATCH <path> -f body=…` puts the method
+    # where the path would otherwise stand (issue #1306).
+    api_method="GET"
+    if [ "${1:-}" = "-X" ]; then api_method="${2:-}"; shift 2; fi
+    # A comment read and a comment rewrite (issue #1306): `gh api repos/<owner>/<name>/issues/comments/<id>`, and
+    # the same path with `-X PATCH -f body=…`. The read answers from the fixture (`comments.json`, one row per
+    # comment with `id`, `issue` and `body`) so a case can hold an id that belongs to another item; the write is
+    # recorded like every other write, which is what lets a case say the record changed and, in the refusal's
+    # case, that it did not.
+    case "${1:-}" in
+      *'/issues/comments/'*)
+        path="$1"; shift
+        method="$api_method"; body=""
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            -X) method="${2:-}"; shift 2 ;;
+            -f) case "${2:-}" in body=*) body="${2#body=}" ;; *) refuse "api -f ${2:-}" ;; esac; shift 2 ;;
+            --jq) jq_filter="${2:-}"; shift 2 ;;
+            *) refuse "api $method $*" ;;
+          esac
+        done
+        id="${path##*/}"
+        need_file comments.json
+        if [ "$method" = "PATCH" ]; then
+          jq -e --argjson id "$id" 'map(select(.id == $id)) | length == 1' "$(fixture_path comments.json)" >/dev/null 2>&1 ||
+            refuse "api PATCH comments/$id — no comment with that id"
+          record_write api PATCH "comments/$id" -f "body=$body"
+          printf '{}\n'
+          exit 0
+        fi
+        jq --argjson id "$id" 'map(select(.id == $id)) | .[0] | {issue_url: ("https://api.github.com/repos/" + (.repo // "") + "/issues/" + (.issue|tostring)), body: .body}' \
+          "$(fixture_path comments.json)" | { if [ -n "$jq_filter" ]; then jq -r "$jq_filter"; else cat; fi; }
+        exit 0
+        ;;
+    esac
     # The count read: `gh api graphql -f query=… -f label=… [--jq …]`. A count is what lets a caller scope a read by
     # the set the tracker reports rather than by a number it picked, so the fixtures answer it from their own items —
     # all states, as the query's `states: [OPEN, CLOSED]` asks — and refuse a query they do not describe (#805).

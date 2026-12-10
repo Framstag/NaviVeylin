@@ -37,7 +37,13 @@
 #
 # Usage: update.sh <issue-number> [--label <label>]… [--remove-label <label>]… [--status <value>]
 #                  [--displace-settled] [--body <file>] [--comment <text>] [--comment-file <file>] [--json]
-#                  [--profile <path>]
+#                  [--edit-comment <id>] [--profile <path>]
+#
+# `--edit-comment <id>` rewrites that comment's body instead of appending one, which is what a rolling status record
+# needs (issue #1182): six transitions of one item are one comment edited five times and not six comments. It takes
+# `--comment`/`--comment-file` for the body and nothing else — a label, state, body, type or parent write cannot ride
+# with it — and it is refused when the comment does not hang on the issue the call names, because an id is a number a
+# person copies and rewriting another item's record is the one failure this verb must not have (#1306).
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -61,6 +67,7 @@ displace_settled=0
 body_file=""
 comment=""
 comment_file=""
+edit_comment=""
 # The tracker's own classification (`guidelines/Backlog.md` §3, capability `issue-backlog`): the issue type, and the
 # container the item sits under. Retyping an item is a write of its own — it is how an item a person decided to
 # carry as a container becomes one — so it must count as "something to change" below.
@@ -76,6 +83,7 @@ while [ $# -gt 0 ]; do
     --body) need_value "$@"; body_file="${2:-}"; shift 2 ;;
     --comment) need_value "$@"; comment="${2:-}"; shift 2 ;;
     --comment-file) need_value "$@"; comment_file="${2:-}"; shift 2 ;;
+    --edit-comment) need_value "$@"; edit_comment="${2:-}"; shift 2 ;;
     --type) need_value "$@"; type_name="${2:-}"; shift 2 ;;
     --parent) need_value "$@"; parent_number="${2:-}"; shift 2 ;;
     --json) json=1; shift ;;
@@ -157,6 +165,18 @@ fi
 if [ -n "$comment_file" ]; then
   [ -f "$comment_file" ] || issues_die "update: no such comment file: $comment_file"
   comment=$(cat "$comment_file")
+fi
+# `--edit-comment <id>` rewrites one comment instead of appending one. It is its own action, not a mode of
+# `--comment`: a call that both appended and rewrote would have written the record twice, and the caller that
+# wants the rolling comment (#1182) has exactly one of the two in hand at a time.
+if [ -n "$edit_comment" ]; then
+  case "$edit_comment" in
+    ''|*[!0-9]*) issues_die "update: --edit-comment takes a comment id, not '$edit_comment'" ;;
+  esac
+  [ -n "$comment" ] || issues_die "update: --edit-comment needs the body it writes — pass --comment or --comment-file"
+  [ -z "${body_file:-}" ] && [ "${#labels[@]}" -eq 0 ] && [ "${#remove_labels[@]}" -eq 0 ] && \
+    [ -z "${status_value:-}" ] && [ -z "${type_name:-}" ] && [ -z "${parent_number:-}" ] || \
+    issues_die "update: --edit-comment is its own action — a label, state, body, type or parent write cannot ride with it"
 fi
 [ -n "$comment" ] || [ -n "$comment_file" ] || [ "${#labels[@]}" -gt 0 ] || \
   [ "${#remove_labels[@]}" -gt 0 ] || [ -n "$body_file" ] || [ -n "$type_name" ] || [ -n "$parent_number" ] ||
@@ -311,7 +331,13 @@ if [ "$json" -eq 1 ]; then
           body: (if $body == "" then null else $body end),
           commented: ($comment != "")}'
 fi
-if [ -n "$comment" ]; then
+if [ -n "$edit_comment" ]; then
+  # The comment is read before it is rewritten, because the id the caller holds may belong to another item: an
+  # id is a number a person copies, and rewriting somebody else's record is the one failure this verb must not
+  # have. The read names the issue the comment hangs on, and a comment on a different issue is a mistyped id.
+  issues_edit_comment "$number" "$edit_comment" "$comment" || exit $?
+fi
+if [ -n "$comment" ] && [ -z "$edit_comment" ]; then
   gh issue comment "$number" --body "$comment" >/dev/null || issues_die "update: gh could not comment on #$number"
 fi
 exit "$ISSUES_EXIT_OK"

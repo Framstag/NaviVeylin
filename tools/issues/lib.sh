@@ -195,6 +195,35 @@ issues_declared_types() {
   return "$status"
 }
 
+# Rewrite one comment in place (issue #1306): the write a rolling status comment needs — one body edited at the
+# id it was posted under, so six transitions of one item are one record and not six. The comment is read first and
+# the call is refused when it hangs on a different issue, because the id is a number a person copies and rewriting
+# another item's record is the one failure this verb must not have. `issues_refuse` names the refusal the way every
+# other write refusal does, and nothing is written when it fires.
+issues_edit_comment() { # <issue-number> <comment-id> <body> → 0 written, or the refusal's status
+  local number="${1:-}" id="${2:-}" body="${3:-}" repo owner name found status=0
+  repo="${ISSUES_REPO:-}"
+  [ -n "$repo" ] || return 1
+  owner="${repo%%/*}"; name="${repo#*/}"
+  found=$(gh api "repos/$owner/$name/issues/comments/$id" --jq '[(.issue_url // ""), (.body // "")] | @tsv' 2>/dev/null) || status=$?
+  if [ "$status" -ne 0 ]; then
+    issues_refuse comment-unread "the tracker did not answer for comment $id, so nothing was rewritten"
+    return $?
+  fi
+  case "${found%%$'\t'*}" in
+    */issues/"$number") ;;
+    *)
+      issues_refuse comment-elsewhere "comment $id does not hang on #$number — it belongs to ${found%%$'\t'*}, which is another item, and nothing was rewritten"
+      return $?
+      ;;
+  esac
+  gh api -X PATCH "repos/$owner/$name/issues/comments/$id" -f body="$body" >/dev/null 2>&1 || {
+    issues_refuse comment-unwritten "the tracker did not take the rewrite of comment $id"
+    return $?
+  }
+  printf 'edited comment %s on #%s\n' "$id" "$number"
+}
+
 # An issue's node id: the handle every mutation that changes one item takes (they speak `ID!`, never a number).
 # A read that fails prints nothing and returns non-zero, so the caller decides what an unread handle means.
 issues_issue_node_id() { # <number> → the id, or nothing

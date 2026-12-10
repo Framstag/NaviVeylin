@@ -72,6 +72,7 @@ ISSUES_SHELL_CASES=(
   'update#removeLabelRunsThroughTheSameGate'
   'update#refusesABandLabelWithoutItsMarker'
   'update#writesABandLabelWithTheBodysMarker'
+  'update#editsACommentInPlace'
   'create#refusesABandLabelAtFilingTime'
   'update#statusReplacesTheOldStatus'
   'update#statusReplacementIsIdempotent'
@@ -279,6 +280,7 @@ issues_run_shell_case() {
     'update#removeLabelRunsThroughTheSameGate') case_update_removeLabelRunsThroughTheSameGate ;;
     'update#refusesABandLabelWithoutItsMarker') case_update_refusesABandLabelWithoutItsMarker ;;
     'update#writesABandLabelWithTheBodysMarker') case_update_writesABandLabelWithTheBodysMarker ;;
+    'update#editsACommentInPlace') case_update_editsACommentInPlace ;;
     'create#refusesABandLabelAtFilingTime') case_create_refusesABandLabelAtFilingTime ;;
     'update#statusReplacesTheOldStatus') case_update_statusReplacesTheOldStatus ;;
     'update#statusReplacementIsIdempotent') case_update_statusReplacementIsIdempotent ;;
@@ -2673,6 +2675,37 @@ band_tracker() { # <dir> → item 25 (a band label, no marker) and item 26 (the 
       labels: [{name: "class/bug"}, {name: "prio/p1"}]}]' > "$dir/issues.json"
 }
 
+case_update_editsACommentInPlace() {
+  local dir log out status edit
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  band_tracker "$dir"
+  # the two comments the fixture holds: one on #21, one on #22, so a mistyped id is a real case and not a guess
+  cp "$ISSUES_FIXTURES/comments.json" "$dir/comments.json"
+  export GH_STUB_DIR="$dir" GH_STUB_RECORD="$log"
+
+  # The roll #1182 needs: one body rewritten at the id it was posted under, and nothing appended.
+  printf '<!-- loop-state -->\nstate: red — gate\n' > "$dir/state"
+  out=$(run_tool update.sh 21 --edit-comment 9001 --comment-file "$dir/state" 2>&1); status=$?
+  assert_eq "0" "$status" "a comment of the item is rewritten in place: $out"
+  edit=$(grep 'api PATCH' "$log")
+  assert_contains "$edit" "comments/9001" "the write names the comment it replaces"
+  assert_contains "$edit" "state: red" "and carries the body it was given"
+  assert_eq "0" "$(grep -c 'issue comment' "$log")" "no second comment is posted beside it"
+
+  # An id from another item is a mistyped id, and rewriting that item's record is the failure this verb must not
+  # have: the read names the issue the comment hangs on, and the write is refused before it is issued.
+  : > "$log"
+  out=$(run_tool update.sh 21 --edit-comment 9002 --comment "the wrong item" 2>&1); status=$?
+  assert_eq "3" "$status" "a comment hanging on another issue is refused: $out"
+  assert_contains "$out" "comment-elsewhere" "the refusal names why"
+  [ ! -s "$log" ] || fail "a refused rewrite reached the tracker: $(cat "$log")"
+
+  # And it is its own action: a label write riding with it would have been a second record the caller did not ask for.
+  : > "$log"
+  out=$(run_tool update.sh 21 --edit-comment 9001 --comment "x" --label prio/p2 2>&1); status=$?
+  assert_eq "2" "$status" "a rewrite cannot carry a label write: $out"
+  [ ! -s "$log" ] || fail "a refused combination reached the tracker: $(cat "$log")"
+}
 case_update_refusesABandLabelWithoutItsMarker() {
   local dir log out status
   dir=$(scratch); log="$dir/calls.log"; : > "$log"

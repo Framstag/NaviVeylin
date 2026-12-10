@@ -1,0 +1,4 @@
+[
+  {"id": 9001, "repo": "example/repo", "issue": 21, "body": "<!-- loop-state -->\nstate: working"},
+  {"id": 9002, "repo": "example/repo", "issue": 22, "body": "<!-- loop-state -->\nstate: parked"}
+]

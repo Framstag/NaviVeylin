@@ -1,0 +1,14 @@
+{
+  "comment": "The revert-check of #1306: the comment's own issue is read before it is rewritten, so an id copied from another item cannot rewrite that item's record.",
+  "case-cmd": "bash tools/issues/tests/issue-tooling-selftest.sh --case {case}",
+  "mutations": [
+    {
+      "label": "1306.1",
+      "case": "update#editsACommentInPlace",
+      "file": "tools/issues/lib.sh",
+      "search": "  case \"${found%%$'\\t'*}\" in",
+      "replace": "  case \"*/issues/$number\" in",
+      "why": "the comparison that refuses a comment hanging on another issue — with no comparison every id is taken, and a mistyped one rewrites another item's record"
+    }
+  ]
+}

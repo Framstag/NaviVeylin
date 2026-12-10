@@ -2256,4 +2256,15 @@ One consequence from experience, and the reason the escalation carries evidence:
 appear during implementation, not only at triage.** A lane that only sees items before they are started
 loses exactly what the work already established.
 
+**The answer records what the fork's own recommendation would have answered** (issue #1170). The escalation
+comment that poses the fork may carry the outcome its recommendation names on a `<!-- recommend: <outcome> -->`
+line — the recommendation recorded where the fork is made — and `tools/issues/answer.sh` transcribes it into the
+answer comment as three shadow lines: what would have fired, what it would have answered, and what the person
+did. That is how the disagreement rate between the rule and the person is read off the tracker rather than by
+regenerating the sheet of every item that ever awaited a decision, a sheet being a session artifact archived
+nowhere. Nothing reads the lines back — no label, status or queue listing changes because of them — and an
+answer given in the tracker's own UI carries none, so it falls out of the sample. `--recommended <outcome>`
+states the outcome for a fork whose escalation carries no marker, and wins over the marker, because the sheet
+in the answerer's hand is the later reading of the same recommendation.
+
 

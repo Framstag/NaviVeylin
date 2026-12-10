@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/issues/tests/issue-tooling-selftest.sh" tests="206" failures="0" errors="0" time="396" run="1457713">
+  <system-out>PASS create#writesTheDependencyItWasGiven PASS update#writesTheTypeItWasGiven issue-tooling-selftest: all 206 cases passed (JDK 21, offline, no token, HEAD c02bad13, tools a74ddd93b1cd, 2026-12-06T05:53:54Z)</system-out>
+</testsuite>

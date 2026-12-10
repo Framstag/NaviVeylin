@@ -1,0 +1,30 @@
+{
+  "comment": "The revert-checks of the shadow line (issue #1170): an answer comment carries what the fork's own recommendation would have answered beside what the person did, and the recommendation is read off the escalation that poses the fork. M1 mutates the marker read, so a fork's recorded recommendation never reaches the answer comment; M2 the branch that names it, so every answer records `none`; M3 the refusal of a fifth outcome, so the record can hold a value nothing compares against. One mutation per implementation, because the record has one writer (`tools/issues/answer.sh`) and one reader of the marker (`tools/issues/lib.sh`). Run it with `bash tools/mutate.sh --mutations tools/issues/tests/shadow-mutations.json`; `.pi/skills/mutation-runner` owns how and `.pi/skills/revert-check` owns the rule.",
+  "case-cmd": "bash tools/issues/tests/issue-tooling-selftest.sh --case {case}",
+  "mutations": [
+    {
+      "label": "M1",
+      "case": "answer#theForkRecommendationIsReadFromItsEscalation",
+      "file": "tools/issues/answer.sh",
+      "search": "recommended=$(issues_recommendation_of \"$(printf '%s' \"$current\" | jq -c '(.comments // []) | last // {}')\")",
+      "replace": "recommended=\"\"",
+      "why": "the marker read — without it a fork's recorded recommendation never reaches the answer comment"
+    },
+    {
+      "label": "M2",
+      "case": "answer#theStatedRecommendationWinsOverTheMarker",
+      "file": "tools/issues/answer.sh",
+      "search": "if [ -n \"$recommended\" ]; then",
+      "replace": "if false; then",
+      "why": "the branch that names the recommendation — without it every answer records `none` and the disagreement is unreadable"
+    },
+    {
+      "label": "M3",
+      "case": "answer#aShadowOutcomeOutsideTheFourIsRefused",
+      "file": "tools/issues/answer.sh",
+      "search": "  *) issues_die \"answer: --recommended takes continue, device, park or retire",
+      "replace": "  *) : \"answer: --recommended takes continue, device, park or retire",
+      "why": "the refusal of a fifth outcome — without it the record can hold a value nothing compares against"
+    }
+  ]
+}

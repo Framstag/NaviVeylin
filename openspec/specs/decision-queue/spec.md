@@ -347,3 +347,37 @@ stands: the block is how a sheet becomes parseable, never a condition on answeri
 - **WHEN** a sheet written before the block existed, or laid out by a reader that writes none, is checked
 - **THEN** it is not refused, and the reader says the sheet answers as it stands
 - **Case**: `decisions#aSheetWithoutTheBlockStillAnswers`
+
+### Requirement: The answer records what the fork's own recommendation would have answered
+
+An answer SHALL record, beside the outcome the person performed, what the fork's recommendation would have
+answered — both halves even when none was made (`fired: no`, `would-have-answered: none`). The recommendation comes
+from the escalation comment that poses the fork, on a `<!-- recommend: <outcome> -->` line naming one of the four
+outcomes, or from `--recommended`, which SHALL win over the marker. Anything else SHALL be a usage error writing
+nothing, and nothing SHALL read the lines back.
+
+#### Scenario: A fork that recorded its recommendation is answered
+
+- **WHEN** the escalation comment carries `<!-- recommend: device -->` and the person answers `--park`
+- **THEN** the answer comment carries `Shadow-would-have-fired: yes`, `Shadow-would-have-answered: device` and
+  `Shadow-answered: park`, and no state changes because of those lines
+- **Case**: `answer#theForkRecommendationIsReadFromItsEscalation`
+
+#### Scenario: A stated recommendation outranks the marker
+
+- **WHEN** the escalation carries a marker and the answer also states `--recommended <another outcome>`
+- **THEN** the comment names the stated outcome, and the person's own outcome stands beside it
+- **Case**: `answer#theStatedRecommendationWinsOverTheMarker`
+
+#### Scenario: An answer with no recommendation still records the sample
+
+- **WHEN** the person answers a fork whose escalation carries no marker and states none
+- **THEN** the comment carries `Shadow-would-have-fired: no`, `Shadow-would-have-answered: none` and
+  `Shadow-answered: <the outcome performed>`
+- **Case**: `answer#aShadowWithNoStatedOutcomeRecordsNoFiring`
+
+#### Scenario: A recommendation outside the four outcomes is refused
+
+- **WHEN** `--recommended` names anything but continue, device, park or retire
+- **THEN** the verb stops as a usage error, names the four outcomes it takes, and writes nothing
+- **Case**: `answer#aShadowOutcomeOutsideTheFourIsRefused`

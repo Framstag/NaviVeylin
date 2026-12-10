@@ -1,0 +1,42 @@
+[
+  {
+    "number": 71,
+    "state": "OPEN",
+    "title": "§71 An item whose escalation recorded the outcome its recommendation names",
+    "updatedAt": "2026-10-19T17:24:25Z",
+    "body": "<!-- nvid: 71 -->\n\n- **Observed** ✗: two rows disagree.\n- **Anchor** ℹ: `tools/tooling.json` carries the vocabulary.",
+    "author": {
+      "login": "Framstag"
+    },
+    "labels": [
+      {
+        "name": "class/bug"
+      },
+      {
+        "name": "category/car"
+      },
+      {
+        "name": "status/on-hold"
+      },
+      {
+        "name": "source/todo-import"
+      },
+      {
+        "name": "agent/eligible"
+      },
+      {
+        "name": "agent/needs-decision"
+      }
+    ],
+    "comments": [
+      {
+        "body": "the two rows disagree about the same number",
+        "createdAt": "2026-10-18T09:00:00Z"
+      },
+      {
+        "body": "**The decision:** merge the two rows into one, or keep both and mark the newer authoritative?\nMerging loses the older wording; keeping both costs one table row and one reading rule.\n<!-- recommend: device -->",
+        "createdAt": "2026-10-19T17:24:25Z"
+      }
+    ]
+  }
+]

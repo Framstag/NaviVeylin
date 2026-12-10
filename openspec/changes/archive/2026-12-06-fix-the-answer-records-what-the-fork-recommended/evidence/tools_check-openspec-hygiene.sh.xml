@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/check-openspec-hygiene.sh" tests="0" failures="0" errors="0" time="0" run="1457713">
+  <system-out>Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/settings-taxonomy-and-surface=2026-11-14. Every capability spec states its Purpose. OpenSpec artifacts are consistent: 8 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context bloc</system-out>
+</testsuite>

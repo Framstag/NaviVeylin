@@ -323,7 +323,7 @@ cmd_init() {
            ownerPid:$ownerPid,
            startedAt:$startedAt, startedEpoch:$started,
            deadlineAt:$deadlineAt, deadlineEpoch:$deadline, holds:[]},
-      queue:[], excluded:[], current:null, items:[], steps:[]}')"
+      queue:[], excluded:[], current:null, items:[], live:[], steps:[]}')"
   printf 'state: budget %s items / %s min · review %s · may-close %s · max-decisions %s · max-review-rounds %s · base %s\n' \
     "$items" "$minutes" "$review" "$may_close" "$max_decisions" "$max_review_rounds" "${base:0:12}"
   printf 'state: bounds result %s · context warn %s · context max %s · worker prompt %s\n' \
@@ -495,8 +495,16 @@ cmd_start() {
   done
   case "$issue" in ''|*[!0-9]*) loop_die "start: usage: state.sh start <issue> --change <name>" ;; esac
   [ -n "$change" ] || loop_die "start: --change is required"
-  patch_state '.current = {issue:$i, change:$c, phase:"A"} | .steps += [{issue:$i, phase:"A", name:"start", status:"ok", note:"", at:$at}]' \
-    --argjson i "$issue" --arg c "$change" --arg at "$(iso_utc "$(now_epoch)")"
+  # The item gets its own entry, holding its own step, its start and the handle of the process that holds it (issue
+  # #1168). `.current` stays and is written beside it — it is the single-item run's own pointer and every reader today
+  # reads it — but the record no longer *has* one item: an entry is keyed by its issue, so a second item's start adds a
+  # row instead of overwriting the first, and the shape stops forbidding what the scheduler will need.
+  patch_state '. as $root
+    | .current = {issue:$i, change:$c, phase:"A"}
+    | .live = ((.live // []) | map(select(.issue != $i)) + [{issue:$i, change:$c, step:"start", since:$at,
+        lock:{owner:($root.run.startedAt // ""), pid:$pid}}])
+    | .steps += [{issue:$i, phase:"A", name:"start", status:"ok", note:"", at:$at}]' \
+    --argjson i "$issue" --arg c "$change" --arg at "$(iso_utc "$(now_epoch)")" --argjson pid "$PPID"
   printf 'started #%s %s — phase A\n' "$issue" "$change"
 }
 
@@ -822,7 +830,9 @@ cmd_step() {
   case "$phase" in prescreen|A|B|C|D|E|F) ;; *) loop_die "step: phase must be prescreen|A|B|C|D|E|F" ;; esac
   [ -n "$name" ] || loop_die "step: --name is required"
   case "$status" in running|ok|fail|skip) ;; *) loop_die "step: --status must be running|ok|fail|skip" ;; esac
-  patch_state '.current = ((.current // {}) | .phase = $p)
+  patch_state '. as $root
+    | .current = ((.current // {}) | .phase = $p)
+    | .live = ((.live // []) | map(if .issue == ($root.current.issue // 0) then .step = $p | .since = $at else . end))
     | .steps += [{issue:(.current.issue // 0), phase:$p, name:$n, status:$s, note:$note, at:$at}]' \
     --arg p "$phase" --arg n "$name" --arg s "$status" --arg note "$note" --arg at "$(iso_utc "$(now_epoch)")"
   printf 'phase %s/%s: %s\n' "$phase" "$name" "$status"
@@ -1183,6 +1193,7 @@ cmd_done() {
     | .queue = [.queue[] | select(.issue != $i)]
     | (if $mb == "" then . else .excluded = [.excluded[] | select(.issue != $i)] end)
     | (if .current != null and .current.issue == $i then .current = null else . end)
+    | .live = ((.live // []) | map(if .issue == $i then del(.lock) | .ended = $at else . end))
   ' --argjson i "$issue" --arg c "$class" --arg r "$result" --arg v "$verdict" --arg change "$change" \
     --arg p "$parent" \
     --arg note "$note" --arg at "$(iso_utc "$(now_epoch)")" --arg dl "$decision_label" \

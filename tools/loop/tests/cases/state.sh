@@ -16,6 +16,7 @@ loop_shell_cases() {
   printf '%s\n' 'state#secondRunRefusesWithExit5'
   printf '%s\n' 'state#aRefusedRunLeavesTheLiveStateAlone'
   printf '%s\n' 'state#aDeadOwnersLockIsTakenOver'
+  printf '%s\n' 'state#twoItemsKeepTheirOwnStepAndLock'
   printf '%s\n' 'state#initKeepsTheStateItReplaces'
   printf '%s\n' 'state#initAnnouncesARunWithoutAStop'
   printf '%s\n' 'state#recordsTheBaseBranchNotTheCheckout'
@@ -478,6 +479,41 @@ case_state_aRefusedRunLeavesTheLiveStateAlone() {
   printf '\n' > "$block"
   wait "$first"
   unset PI_STUB_WAIT
+}
+case_state_twoItemsKeepTheirOwnStepAndLock() {
+  # files: tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # Issue #1168: the record held one item — `.current` — and a second item's start overwrote the first. The run still
+  # works one item, but the shape must not forbid the scheduler that works two, so the entry an item gets is keyed by
+  # its issue and carries its own step, its own start and the handle of the process that holds it.
+  local p first_step
+  p=$(new_project)
+  init_state "$p" 2 90
+  run_state "$p" start 21 --change fix-demo-one >/dev/null || fail "the first item did not start"
+  run_state "$p" step A --name started --status ok >/dev/null || fail "the first item's step was not written"
+  first_step=$(run_state "$p" get '.live[] | select(.issue == 21) | .step')
+  assert_eq "A" "$first_step" "the first item's own entry carries the step it reached"
+
+  # The second item starts while the first is still in hand: its row is added, and the first item's row is untouched —
+  # which is the failure this case exists for, since `.current` alone could only hold one of the two.
+  run_state "$p" start 22 --change fix-demo-two >/dev/null || fail "the second item did not start"
+  run_state "$p" step B --name started --status ok >/dev/null || fail "the second item's step was not written"
+  assert_eq "2" "$(run_state "$p" get '.live | length')" "both items hold an entry of their own"
+  assert_eq "A" "$(run_state "$p" get '.live[] | select(.issue == 21) | .step')" \
+    "the first item's step is not overwritten by the second item's"
+  assert_eq "B" "$(run_state "$p" get '.live[] | select(.issue == 22) | .step')" \
+    "and the second item's step is its own"
+  # Each entry names the process that holds it, which is what a per-item lock is read from.
+  assert_eq "2" "$(run_state "$p" get '.live | map(select(.lock.pid != null)) | length')" \
+    "each entry carries the pid of the process that holds it"
+  # The item that ends hands its handle back and keeps its step: a run that ended must not leave a lock a later run
+  # would have to guess about (`state#aDeadOwnersLockIsTakenOver` is the ancestor of that rule).
+  run_state "$p" done 21 --result blocked --verdict blocked >/dev/null || fail "the first item did not end"
+  assert_eq "0" "$(run_state "$p" get '.live | map(select(.issue == 21 and .lock != null)) | length')" \
+    "the ended item's entry carries no lock any more"
+  assert_eq "A" "$(run_state "$p" get '.live[] | select(.issue == 21) | .step')" \
+    "and keeps the step it reached, which is what the record is read for"
+  assert_eq "B" "$(run_state "$p" get '.live[] | select(.issue == 22) | .step')" \
+    "the other item's entry is unchanged by its neighbour's closure"
 }
 case_state_aDeadOwnersLockIsTakenOver() {
   # files: tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json

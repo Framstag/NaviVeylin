@@ -104,6 +104,12 @@ ISSUES_SHELL_CASES=(
   'decisions#theScoreBlockIsParsed'
   'decisions#aNumberOutsideItsBracketEscalates'
   'decisions#aSheetWithoutTheBlockStillAnswers'
+  'decisions#theRuleAnswersTheSheetThatClearsIt'
+  'decisions#theRuleNamesTheMarginItFellShortOf'
+  'decisions#theRuleHoldsBackAnOutcomeTheProfileDoesNotEnable'
+  'decisions#theRuleDoesNotReadATransitionOffAnotherRowsWin'
+  'decisions#theRuleCountsNoContenderBelowItsFloor'
+  'decisions#aProfileWithoutTheSectionAnswersNothing'
   'decisions#theSheetLeadsWithTheVerdict'
   'decisions#theSheetIsTheFirstThingAfterTheReads'
   'decisions#theListingIsTheAnswerToWhichAreWaiting'
@@ -312,6 +318,12 @@ issues_run_shell_case() {
     'decisions#theScoreBlockIsParsed') case_decisions_theScoreBlockIsParsed ;;
     'decisions#aNumberOutsideItsBracketEscalates') case_decisions_aNumberOutsideItsBracketEscalates ;;
     'decisions#aSheetWithoutTheBlockStillAnswers') case_decisions_aSheetWithoutTheBlockStillAnswers ;;
+    'decisions#theRuleAnswersTheSheetThatClearsIt') case_decisions_theRuleAnswersTheSheetThatClearsIt ;;
+    'decisions#theRuleNamesTheMarginItFellShortOf') case_decisions_theRuleNamesTheMarginItFellShortOf ;;
+    'decisions#theRuleHoldsBackAnOutcomeTheProfileDoesNotEnable') case_decisions_theRuleHoldsBackAnOutcomeTheProfileDoesNotEnable ;;
+    'decisions#theRuleDoesNotReadATransitionOffAnotherRowsWin') case_decisions_theRuleDoesNotReadATransitionOffAnotherRowsWin ;;
+    'decisions#theRuleCountsNoContenderBelowItsFloor') case_decisions_theRuleCountsNoContenderBelowItsFloor ;;
+    'decisions#aProfileWithoutTheSectionAnswersNothing') case_decisions_aProfileWithoutTheSectionAnswersNothing ;;
     'decisions#theSheetLeadsWithTheVerdict') case_decisions_theSheetLeadsWithTheVerdict ;;
     'decisions#theSheetIsTheFirstThingAfterTheReads') case_decisions_theSheetIsTheFirstThingAfterTheReads ;;
     'decisions#theListingIsTheAnswerToWhichAreWaiting') case_decisions_theListingIsTheAnswerToWhichAreWaiting ;;
@@ -1548,6 +1560,138 @@ case_decisions_aSheetWithoutTheBlockStillAnswers() {
   assert_eq "0" "$status" "a sheet without the block is not refused: $out"
   assert_contains "$out" "answers as it stands" \
     "and the check says the sheet is answered exactly as it is"
+}
+
+# The rule (issue #1180): the arithmetic the block already carries is applied by the reader rather than by eye, and a
+# sheet whose winner clears it is answered without a person. The numbers are the profile's own, so every case here
+# passes one: a sheet is measured against the key the skills cite, never against an integer restated in a case.
+rule_profile() { # the one home's section, as a case's own file
+  cat > "$1" <<'PROFILE'
+{ "decisionScores": { "autoAnswer": { "winner": 8, "delta": 2, "runnerUpFloor": 4, "outcomes": ["park", "retire"] } } }
+PROFILE
+}
+
+case_decisions_theRuleAnswersTheSheetThatClearsIt() {
+  local dir sheet profile out status
+  dir=$(scratch); sheet="$dir/sheet.md"; profile="$dir/profile.json"
+  rule_profile "$profile"
+  cat > "$sheet" <<'SHEET'
+# #1180 A sheet whose winner clears the rule
+<!-- recommend: park -->
+**Recommendation: A** — the cheaper half.
+<!-- decision-scores -->
+| option | points | outcome | anchor |
+|---|---|---|---|
+| A | 9 | full | the bracket table |
+| B | 5 | partial | the bracket table |
+SHEET
+  out=$(run_tool decision-sheet-check.sh --profile "$profile" "$sheet" 2>&1); status=$?
+  assert_eq "0" "$status" "reading a sheet is not refusing it: $out"
+  assert_contains "$out" "auto-answer: fires" "a winner clearing the threshold, the floor and the margin is answered by the rule"
+  assert_contains "$out" "A outcome=park" "the transition is the one the sheet recommends, read off the row it recommends"
+  assert_contains "$out" "points=9" "and the row's points ride with it, so the answer is reproducible from the record"
+  assert_contains "$out" "delta=4" "as does the margin the rule read"
+}
+
+case_decisions_theRuleNamesTheMarginItFellShortOf() {
+  local dir sheet profile out status
+  dir=$(scratch); sheet="$dir/sheet.md"; profile="$dir/profile.json"
+  rule_profile "$profile"
+  cat > "$sheet" <<'SHEET'
+# #1180 A sheet whose options are a hair apart
+<!-- recommend: retire -->
+**Recommendation: A** — the smaller loss.
+<!-- decision-scores -->
+| option | points | outcome | anchor |
+|---|---|---|---|
+| A | 8 | full | the bracket table |
+| B | 7 | recounts | the bracket table |
+SHEET
+  out=$(run_tool decision-sheet-check.sh --profile "$profile" "$sheet" 2>&1); status=$?
+  assert_eq "0" "$status" "a sheet too close to answer is still a valid sheet: $out"
+  assert_contains "$out" "auto-answer: none" "a margin short of the profile's delta is left to the person"
+  assert_contains "$out" "holds 1 over the runner-up" "and the clause names the margin it read"
+  assert_contains "$out" "below the margin 2" "against the delta the profile states"
+}
+
+case_decisions_theRuleHoldsBackAnOutcomeTheProfileDoesNotEnable() {
+  local dir sheet profile out status
+  dir=$(scratch); sheet="$dir/sheet.md"; profile="$dir/profile.json"
+  rule_profile "$profile"
+  cat > "$sheet" <<'SHEET'
+# #1180 A decisive sheet for a transition nobody has earned yet
+<!-- recommend: continue -->
+**Recommendation: A** — the only row with a cause.
+<!-- decision-scores -->
+| option | points | outcome | anchor |
+|---|---|---|---|
+| A | 10 | full | the bracket table |
+| B | 4 | partial | the bracket table |
+SHEET
+  out=$(run_tool decision-sheet-check.sh --profile "$profile" "$sheet" 2>&1); status=$?
+  assert_eq "0" "$status" "a decisive sheet is not refused for an outcome the profile holds back: $out"
+  assert_contains "$out" "auto-answer: none" "a transition the profile does not enable is still the owner's"
+  assert_contains "$out" "recommends continue" "and the clause names the outcome it withheld"
+  assert_contains "$out" "performs park retire" "against the outcomes the profile does enable"
+}
+
+case_decisions_theRuleDoesNotReadATransitionOffAnotherRowsWin() {
+  local dir sheet profile out status
+  dir=$(scratch); sheet="$dir/sheet.md"; profile="$dir/profile.json"
+  rule_profile "$profile"
+  cat > "$sheet" <<'SHEET'
+# #1180 A sheet that recommends the row it did not score highest
+<!-- recommend: park -->
+**Recommendation: B** — the row its own views favour.
+<!-- decision-scores -->
+| option | points | outcome | anchor |
+|---|---|---|---|
+| A | 9 | full | the bracket table |
+| B | 5 | partial | the bracket table |
+SHEET
+  out=$(run_tool decision-sheet-check.sh --profile "$profile" "$sheet" 2>&1); status=$?
+  assert_eq "0" "$status" "the sheet is readable, and the contradiction is named: $out"
+  assert_contains "$out" "auto-answer: none" "a transition read off one row while the sheet names another is nobody's reading"
+  assert_contains "$out" "recommends B and its winner is A" "naming both rows, so the person sees which half moved"
+}
+
+case_decisions_theRuleCountsNoContenderBelowItsFloor() {
+  local dir sheet profile out status
+  dir=$(scratch); sheet="$dir/sheet.md"; profile="$dir/profile.json"
+  rule_profile "$profile"
+  cat > "$sheet" <<'SHEET'
+# #1180 A sheet whose only rival is a padded row
+<!-- recommend: park -->
+**Recommendation: A** — the only row with a cause.
+<!-- decision-scores -->
+| option | points | outcome | anchor |
+|---|---|---|---|
+| A | 9 | full | the bracket table |
+| B | 3 | no | the bracket table |
+SHEET
+  out=$(run_tool decision-sheet-check.sh --profile "$profile" "$sheet" 2>&1); status=$?
+  assert_eq "0" "$status" "the sheet is valid; its second row is simply no contender: $out"
+  assert_contains "$out" "auto-answer: none" "a row below the partial floor buys no margin for another row"
+  assert_contains "$out" "below the contender floor 4" "and the clause names the floor the profile states"
+}
+
+case_decisions_aProfileWithoutTheSectionAnswersNothing() {
+  local dir sheet profile out status
+  dir=$(scratch); sheet="$dir/sheet.md"; profile="$dir/profile.json"
+  printf '{ "profile": 1 }\n' > "$profile"
+  cat > "$sheet" <<'SHEET'
+# #1180 A project that has not earned the threshold
+<!-- recommend: park -->
+**Recommendation: A** — the cheaper half.
+<!-- decision-scores -->
+| option | points | outcome | anchor |
+|---|---|---|---|
+| A | 10 | full | the bracket table |
+| B | 4 | partial | the bracket table |
+SHEET
+  out=$(run_tool decision-sheet-check.sh --profile "$profile" "$sheet" 2>&1); status=$?
+  assert_eq "0" "$status" "a profile silent on the rule is not a refusal: $out"
+  assert_contains "$out" "declares no decisionScores.autoAnswer" "and the line names the missing section rather than reporting a close sheet"
 }
 
 case_decisions_theSheetLeadsWithTheVerdict() {

@@ -275,6 +275,34 @@ losers and not of the winner has been sold something:
 > **Recommendation: <option>** — <one sentence>. Risk <level>: <the clause>. Rejected: <option> because <one
 > clause>; <option> because <one clause>. First sign it is going wrong: <the observable that would tell you>.
 
+## Before the question — the rule the profile enables
+
+The score block is the sheet's own arithmetic, so `tools/issues/decision-sheet-check.sh` applies it instead of leaving
+two rows to be compared by eye (issue #1180). Run it on the sheet as it will be posted — the block, its
+`**Recommendation: <option>**` line and its `<!-- recommend: <outcome> -->` line included — and read its **last**
+line:
+
+```bash
+tools/issues/decision-sheet-check.sh tools/scratch/sheet.md   # or `-` for the sheet on stdin
+```
+
+- `auto-answer: fires — <option> outcome=<outcome> points=<n> runner-up=<n> delta=<n> (…)` — the recommended row clears
+the threshold, the contender floor and the margin, and the transition it performs is the one the sheet recommends.
+  Where the profile enables that outcome, **do not present the sheet and do not call `ask_user`**: answer it through
+  `tools/issues/answer.sh` as §11 says, with the sheet's verb, `--recommended <outcome>`, and a `--decision` whose text
+  carries the checker's `row:` lines and its verdict line, so a person re-derives the arithmetic from the record
+  rather than trusting it.
+- `auto-answer: none — <clause>` — the clause says what stopped it: no block, no recommendation line, a recommendation
+  that is not the winning row, an outcome the profile holds back, a winner below the threshold, a runner-up below the
+  floor, or a margin short of the delta. Present the sheet as §10 says, and quote that clause in its own lines: the
+  owner is judging a sheet whose arithmetic is already read.
+- exit `3` — the block contradicts itself; its `escalates:` lines name the row and the bracket it broke. Present the
+  sheet and name the contradiction; a person answers a sheet the tree can read.
+
+The numbers are not yours to reason about and not this skill's to restate: they live in the project profile under
+`decisionScores.autoAnswer` (`tools/tooling.json`) — `winner`, `delta`, `runnerUpFloor` and the `outcomes` it enables.
+A threshold written here as well is a second home and drifts, so cite the key and never the integer.
+
 ## 10. Stop — one question, and it carries the verdict
 
 Present the sheet from `references/answer-shape.md`, in the skeleton's own order — header, the six contents lines,

@@ -99,6 +99,15 @@
       }
     }
   },
+  "decisionScores": {
+    "comment": "THE SHEET'S ARITHMETIC — the one home of the numbers that let a decision sheet be answered without a person (issue #1180). `tools/issues/decision-sheet-check.sh` reads them and both decision skills cite this key rather than restating an integer, because a number written in two places drifts. A row fires only where the sheet carries the block, the block agrees with itself, the winner clears `winner`, the runner-up reaches `runnerUpFloor` (the rubric's own `partial` floor, which is what stops a padded weak row from buying a margin) and the margin is at least `delta`; the transition performed is the sheet's own `<!-- recommend: <outcome> -->`, and only where `outcomes` names it. A section absent — or a value empty — declares that no sheet is answered by rule, so a project that has not earned the threshold keeps answering as it did. `park` and `retire` are enabled first because they move the fewest things; `continue` follows once the shadow record (`Shadow-would-have-answered:`, `tools/issues/lib.sh`) shows no disagreement in that class, `device` never, since it needs hardware.",
+    "autoAnswer": {
+      "winner": 8,
+      "delta": 2,
+      "runnerUpFloor": 4,
+      "outcomes": ["park", "retire"]
+    }
+  },
   "sourceRenames": {
     "category": {
       "rendering": "map-rendering",

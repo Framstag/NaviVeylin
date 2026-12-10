@@ -73,6 +73,7 @@ the mechanism and is entered by a named heading only. A code token in the owner'
 
 **Recommendation: <option>** — <one sentence>. Risk <level>: <the clause>. Rejected: <option> because <one
 clause>; <option> because <one clause>. First sign it is going wrong: <the observable>.
+<!-- recommend: <continue|device|park|retire> -->
 
 ## The score (0–10, the last block)
 
@@ -92,6 +93,13 @@ The four outcomes are the rubric's own brackets — *full* 8–10, *recounts* 6�
 whose number leaves its bracket is this sheet contradicting itself. `tools/issues/decision-sheet-check.sh <sheet>` is
 that check: it prints one `row:` line per option or `escalates:` naming the row and the bracket it broke, and an item
 whose sheet it refuses is escalated rather than answered. A sheet with no block answers as it stands.
+
+Its **last** line is the rule's verdict (issue #1180): `auto-answer: fires — <option> outcome=<outcome> points=<n>
+runner-up=<n> delta=<n>` where the recommended row clears the threshold, the contender floor and the margin the
+profile states under `decisionScores.autoAnswer` (`tools/tooling.json`), and `auto-answer: none — <clause>` otherwise,
+the clause naming what it read. The `<!-- recommend: -->` line above the block is what that verdict performs: the sheet
+names the transition its recommendation implies, so a sheet whose winner clears the rule can be answered without a
+person, and a sheet that names no transition is answered as it stands.
 
 ## Before you send it — eight checks
 

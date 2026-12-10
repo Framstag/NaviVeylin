@@ -120,7 +120,10 @@ A rejected row that outscores it means the proposal changed its mind halfway, so
 
 `tools/issues/decision-sheet-check.sh <the sheet>` reads the block before the owner sees it, and escalates a row
 outside its own bracket: a sheet the checker refuses is not presented. The sheet is a scratch file in the session's
-scratch directory — never a tracker write — and the block is the last thing it carries.
+scratch directory — never a tracker write — and the block is the last thing it carries. The check's last line is the rank
+rule's verdict (issue #1180), and it belongs to the answer sheet, whose recommendation names a transition; a reshape
+sheet ends in a filing, so it earns the bracket check alone. The numbers are not stated here: they live in the project
+profile under `decisionScores.autoAnswer` (`tools/tooling.json`), and a threshold written in a second place drifts.
 
 ## 5. Say how each child would be filed
 

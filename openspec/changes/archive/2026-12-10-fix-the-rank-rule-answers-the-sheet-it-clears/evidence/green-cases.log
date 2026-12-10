@@ -1,0 +1,23 @@
+# GREEN in this tree: the rule's line, read off the shipped profile (tools/tooling.json)
+
+$ bash tools/issues/decision-sheet-check.sh --profile tools/tooling.json openspec/changes/fix-the-rank-rule-answers-the-sheet-it-clears/evidence/decisive-sheet.md
+row: A points=9 outcome=full
+row: B points=5 outcome=partial
+scores: valid rows=2
+auto-answer: fires — A outcome=park points=9 runner-up=5 delta=4 (winner>=8 delta>=2 runner-up>=4)
+exit=0
+
+$ bash tools/issues/decision-sheet-check.sh --profile tools/tooling.json openspec/changes/fix-the-rank-rule-answers-the-sheet-it-clears/evidence/near-tie-sheet.md
+row: A points=8 outcome=full
+row: B points=7 outcome=recounts
+scores: valid rows=2
+auto-answer: none — the winner holds 1 over the runner-up, below the margin 2
+exit=0
+
+$ bash tools/issues/tests/issue-tooling-selftest.sh --case decisions#<each of the six new cases>
+PASS decisions#theRuleAnswersTheSheetThatClearsIt
+PASS decisions#theRuleNamesTheMarginItFellShortOf
+PASS decisions#theRuleHoldsBackAnOutcomeTheProfileDoesNotEnable
+PASS decisions#theRuleDoesNotReadATransitionOffAnotherRowsWin
+PASS decisions#theRuleCountsNoContenderBelowItsFloor
+PASS decisions#aProfileWithoutTheSectionAnswersNothing

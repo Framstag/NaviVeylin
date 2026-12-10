@@ -1,0 +1,13 @@
+# RED on HEAD at 0cac8b03: the base checker reads the block and stops there — no verdict line, so nothing answers the sheet it clears
+
+$ bash <HEAD:tools/issues/decision-sheet-check.sh> openspec/changes/fix-the-rank-rule-answers-the-sheet-it-clears/evidence/decisive-sheet.md
+row: A points=9 outcome=full
+row: B points=5 outcome=partial
+scores: valid rows=2
+auto-answer lines: 0
+
+$ bash <HEAD:tools/issues/decision-sheet-check.sh> openspec/changes/fix-the-rank-rule-answers-the-sheet-it-clears/evidence/near-tie-sheet.md
+row: A points=8 outcome=full
+row: B points=7 outcome=recounts
+scores: valid rows=2
+auto-answer lines: 0

@@ -525,6 +525,18 @@ jobs:
           bash tools/check-case-names.sh
           bash tools/tests/check-case-names-selftest.sh
 
+      # ── the merge, not only the gate ───────────────────────────
+      # `:architecture:test` reddens the gate and nothing requires the gate: epic #838's task 5.2 found that a
+      # deliberately red branch can be merged by anyone who ignores the red, and measured on 2026-12-10 that
+      # `main` carries no branch protection at all — so this step reports that gap today rather than failing for
+      # a setting nobody can commit. Once the setting exists, a protected branch that omits the check is refused
+      # (issue #1279). The step needs no admin right of its own: the read is the same one a person makes.
+      - name: Check branch protection
+        continue-on-error: true
+        run: |
+          bash tools/tests/check-branch-protection-selftest.sh
+          bash tools/check-branch-protection.sh || true
+
       # ── capability classification ──────────────────────────────
       # TODO.md §157 / issue #101: nothing forced a change to classify the capability spec it
       # archives, so the mistake surfaced at the next generation instead. Three instances are on

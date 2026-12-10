@@ -120,6 +120,14 @@
       "why": "a suite that declares its cases in its header and its `case_*` functions, with no array and no `--list`, so the header is the declaration this row reads."
     },
     {
+      "id": "branch-protection",
+      "kind": "file",
+      "path": "tools/tests/check-branch-protection-selftest.sh",
+      "pattern": "(branch-protection)#[A-Za-z0-9_]+",
+      "groups": ["branch-protection"],
+      "why": "the check's own falsification: an unprotected branch is reported, a protected one that omits the structure check is refused, and the status context is read off the workflow rather than spelled here (issue #1279)"
+    },
+    {
       "id": "doc-routes",
       "kind": "file",
       "path": "tools/tests/check-doc-routes-selftest.sh",

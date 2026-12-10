@@ -74,7 +74,13 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   `architecture/build/test-results/test/*.xml`, and the CI suite report counts them. A run can still name the
   skip itself — `-x :architecture:test` or `--exclude-task` — and a local invocation can never be forced past
   that; the hole is closed by the required status check on `main`, an owner's repository setting (the parent
-  change's task 5.2), not by this rule.
+  change's task 5.2), not by this rule. **The setting is now visible**: `bash tools/check-branch-protection.sh`
+  reads the branch's protection and the required set, derives the status context from the workflow's own job
+  name (never a literal here), and exits 1 when a protected branch omits it. A branch that carries **no**
+  protection is reported rather than refused — that is an owner's setting, not a defect in this tree, and a
+  check that reddens for it would be red for everyone until somebody with admin rights acts. Measured
+  2026-12-10: `Framstag/NaviVeylin`'s `main` carries no protection at all, so the merge half of task 5.2 is
+  still open (issue #1279) and the CI step reports it.
 - **Rule: report tallies, not vibes** — quote `tests/failures/errors` per module from the XML
   (`app/build/test-results/testMobileDebugUnitTest/*.xml` etc.). A bare `BUILD SUCCESSFUL` says nothing about
   what ran.

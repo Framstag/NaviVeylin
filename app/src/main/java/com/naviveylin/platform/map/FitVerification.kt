@@ -1,5 +1,6 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.core.geometry.ProjectedViewport
 import com.naviveylin.core.geometry.ProjectionUtils
 
 /**
@@ -54,10 +55,27 @@ internal fun fitsVisibleArea(
     val bandBottom = bandTop + (height - coveredPx)
 
     val vp = ProjectionUtils.viewport(cameraLat, cameraLon, mag, width, height, dpi, angleRad)
+    return cornersInsideBand(bbox, vp, width, bandTop, bandBottom, marginPx)
+}
+
+/**
+ * Whether all four corners of [bbox] land inside the visible band, clear of its edges by [marginPx].
+ *
+ * @param vp the viewport the corners are projected against
+ * @param bandTop the band's top edge in pixels
+ * @param bandBottom the band's bottom edge in pixels
+ */
+private fun cornersInsideBand(
+    bbox: DoubleArray,
+    vp: ProjectedViewport,
+    width: Int,
+    bandTop: Double,
+    bandBottom: Double,
+    marginPx: Int
+): Boolean {
     for (latIndex in 0..1) {
-        val lat = bbox[latIndex]
         for (lonIndex in 2..3) {
-            val (x, y) = vp.geoToScreenRotated(lat, bbox[lonIndex])
+            val (x, y) = vp.geoToScreenRotated(bbox[latIndex], bbox[lonIndex])
             if (x < marginPx.toDouble() || x > width.toDouble() - marginPx) return false
             if (y < bandTop + marginPx || y > bandBottom - marginPx) return false
         }

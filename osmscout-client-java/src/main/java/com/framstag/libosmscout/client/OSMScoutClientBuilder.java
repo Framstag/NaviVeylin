@@ -46,6 +46,8 @@ public class OSMScoutClientBuilder {
 
     /** Constructor. */
     public OSMScoutClientBuilder() {
+        // Nothing to initialise: every field above carries its own default, and a caller builds a client by
+        // chaining the `with…` setters onto this instance (java:S1186, issue #1198).
     }
 
     /**

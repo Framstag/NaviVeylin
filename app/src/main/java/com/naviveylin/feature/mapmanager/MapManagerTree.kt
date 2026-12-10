@@ -35,28 +35,43 @@ internal fun buildTreeItems(
     entries: List<AvailableMapEntry>,
     expandedDirs: Set<String> = emptySet(),
     regionLabels: Map<String, String> = emptyMap()
-): List<TreeItemData> {
-    val result = mutableListOf<TreeItemData>()
+): List<TreeItemData> = MapTreeBuilder(entries, expandedDirs, regionLabels).items()
+
+/**
+ * One [buildTreeItems] derivation: the entries grouped by path, the directory prefixes they imply, and the
+ * node walk that flattens the two into display order.
+ *
+ * A class rather than a nested function of [buildTreeItems], because the walk keeps three derived maps
+ * beside its recursion and those are what a reader needs in one place.
+ */
+private class MapTreeBuilder(
+    entries: List<AvailableMapEntry>,
+    private val expandedDirs: Set<String>,
+    private val regionLabels: Map<String, String>
+) {
+    private val result = mutableListOf<TreeItemData>()
 
     // Group entries by their path
-    val byPath = mutableMapOf<String, MutableList<AvailableMapEntry>>()
-    for (e in entries) {
-        val key = e.path.joinToString("/")
-        byPath.getOrPut(key) { mutableListOf() }.add(e)
-    }
+    private val byPath: Map<String, List<AvailableMapEntry>> =
+        entries.groupBy { it.path.joinToString("/") }
 
-    // Collect all unique path prefixes (potential directories)
-    val allDirKeys = mutableSetOf<String>()
-    for (e in entries) {
-        var cum = ""
-        for (seg in e.path) {
-            cum = if (cum.isEmpty()) seg else "$cum/$seg"
-            allDirKeys.add(cum)
+    // Every unique path prefix, i.e. every path that can be a directory
+    private val allDirKeys: Set<String> = entries
+        .flatMap { entry ->
+            entry.path.runningFold("") { cumulative, segment ->
+                if (cumulative.isEmpty()) segment else "$cumulative/$segment"
+            }.drop(1)
         }
+        .toSet()
+
+    /** The flattened tree, root first. */
+    fun items(): List<TreeItemData> {
+        addNodes("", 0)
+        return result
     }
 
-    // Recursively add nodes starting from a given path key
-    fun addNodes(parentKey: String, depth: Int) {
+    /** Add the nodes under [parentKey], and everything below a directory the user expanded. */
+    private fun addNodes(parentKey: String, depth: Int) {
         // Add subdirectories (path segments that are direct children of parentKey)
         val prefix = if (parentKey.isEmpty()) "" else "$parentKey/"
         val childDirKeys = allDirKeys.filter { it.startsWith(prefix) && it != parentKey }
@@ -96,8 +111,4 @@ internal fun buildTreeItems(
             ))
         }
     }
-
-    // Start from root
-    addNodes("", 0)
-    return result
 }

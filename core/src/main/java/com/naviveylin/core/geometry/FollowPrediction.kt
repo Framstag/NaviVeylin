@@ -130,19 +130,7 @@ class FollowPrediction {
      */
     fun update(lat: Double, lon: Double, speedMs: Double, headingDeg: Double, timeMs: Long) {
         if (hasValidFix && !fixLat.isNaN() && !lat.isNaN() && !lon.isNaN()) {
-            val dtSec = (timeMs - fixTimeMs) / 1000.0
-            if (dtSec > 0.1) {
-                val distM = haversineMeters(fixLat, fixLon, lat, lon)
-                avgSpeedMs = distM / dtSec
-                if (distM > STOP_MOVE_METERS) lastMoveTimeMs = timeMs
-                // EMA of the position-diff speed (tau=1s): removes the jitter
-                // inflation from the deceleration cap value.
-                if (smoothAvgMs <= 0.0) {
-                    smoothAvgMs = avgSpeedMs
-                } else {
-                    smoothAvgMs += (avgSpeedMs - smoothAvgMs) * (1.0 - exp(-dtSec / SMOOTH_AVG_TAU_SEC))
-                }
-            }
+            updatePositionSpeed(lat, lon, timeMs)
         }
         // Deceleration detection on the smooth receiver speed (5% hysteresis).
         // The receiver speed is filtered, so a single-fix drop of >5% reliably
@@ -161,6 +149,27 @@ class FollowPrediction {
         hasValidFix = !lat.isNaN() && !lon.isNaN()
         if (hasValidFix && lastMoveTimeMs == 0L) lastMoveTimeMs = timeMs
         lastFixUpdateMs = timeMs
+    }
+
+    /**
+     * Track the speed the last two fixes imply, and the last time the vehicle moved.
+     *
+     * The average is smoothed by an EMA of the position-diff speed (tau=1s), which removes the jitter
+     * inflation from the deceleration cap value. A gap too short to measure (a repeated fix) changes
+     * nothing.
+     */
+    private fun updatePositionSpeed(lat: Double, lon: Double, timeMs: Long) {
+        val dtSec = (timeMs - fixTimeMs) / 1000.0
+        if (dtSec <= 0.1) return
+        val distM = haversineMeters(fixLat, fixLon, lat, lon)
+        avgSpeedMs = distM / dtSec
+        if (distM > STOP_MOVE_METERS) lastMoveTimeMs = timeMs
+        smoothAvgMs =
+            if (smoothAvgMs <= 0.0) {
+                avgSpeedMs
+            } else {
+                smoothAvgMs + (avgSpeedMs - smoothAvgMs) * (1.0 - exp(-dtSec / SMOOTH_AVG_TAU_SEC))
+            }
     }
 
     /**

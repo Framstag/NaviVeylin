@@ -308,14 +308,9 @@ class BasemapManagerTest {
         java.nio.file.Path tempTar = java.nio.file.Files.createTempFile("test", ".tar.gz");
         java.nio.file.Path tempDir = java.nio.file.Files.createTempDirectory("extract-test");
         try {
-            // Create a tar file in memory: one file "hello.txt" with content "Hello World"
-            byte[] tarData = createSimpleTar("hello.txt", "Hello World!".getBytes());
-            // GZip it
-            java.io.ByteArrayOutputStream gzOut = new java.io.ByteArrayOutputStream();
-            try (java.util.zip.GZIPOutputStream gz = new java.util.zip.GZIPOutputStream(gzOut)) {
-                gz.write(tarData);
-            }
-            java.nio.file.Files.write(tempTar, gzOut.toByteArray());
+            // Create a tar file in memory: one file "hello.txt" with content "Hello World", then gzip it
+            java.nio.file.Files.write(tempTar,
+                gzip(createSimpleTar("hello.txt", "Hello World!".getBytes())));
 
             // Extract
             TarGz.extractTarGz(tempTar, tempDir);
@@ -337,12 +332,8 @@ class BasemapManagerTest {
         java.nio.file.Path tempDir = java.nio.file.Files.createTempDirectory("extract-test");
         try {
             // Create tar with a directory entry and a file inside
-            byte[] tarData = createSimpleTarWithDir("subdir/", "subdir/file.txt", "Nested content".getBytes());
-            java.io.ByteArrayOutputStream gzOut = new java.io.ByteArrayOutputStream();
-            try (java.util.zip.GZIPOutputStream gz = new java.util.zip.GZIPOutputStream(gzOut)) {
-                gz.write(tarData);
-            }
-            java.nio.file.Files.write(tempTar, gzOut.toByteArray());
+            java.nio.file.Files.write(tempTar,
+                gzip(createSimpleTarWithDir("subdir/", "subdir/file.txt", "Nested content".getBytes())));
 
             TarGz.extractTarGz(tempTar, tempDir);
 
@@ -567,6 +558,20 @@ class BasemapManagerTest {
         padTo512(out, content.length);
         // Two zero blocks for end-of-archive
         out.write(new byte[1024]);
+        return out.toByteArray();
+    }
+
+    /**
+     * Gzip {@code data} into a byte array.
+     * <p>
+     * The one place in this file that opens a stream, so it is also the one place that closes it: the stream is
+     * declared by the try that owns it, and the callers above only write the bytes out (java:S2093, issue #1201).
+     */
+    private static byte[] gzip(byte[] data) throws java.io.IOException {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        try (java.util.zip.GZIPOutputStream gz = new java.util.zip.GZIPOutputStream(out)) {
+            gz.write(data);
+        }
         return out.toByteArray();
     }
 

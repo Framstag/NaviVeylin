@@ -31,6 +31,15 @@ public class MapDownloadManager {
      */
     public static final int DATABASE_FORMAT_VERSION = 27;
 
+    /**
+     * The message a cancelled download reports to its listener.
+     * <p>
+     * One constant for the three places a worker reports a cancellation — the cancel branch of the map loop,
+     * the cancel branch of a single file's transfer, and the interrupt that stops the transfer itself. A caller
+     * matches on this text, so it is spelled once (java:S1192, issue #1199).
+     */
+    static final String DOWNLOAD_CANCELLED = "Download cancelled";
+
     /** Reference to the OSMScoutClient that owns this manager. */
     private final OSMScoutClient client;
     /** List of currently active downloads. */
@@ -118,7 +127,7 @@ public class MapDownloadManager {
                 downloadMapInJava(ad, entry, targetDir, listener);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                listener.onError(entry.getName(), "Download cancelled");
+                listener.onError(entry.getName(), DOWNLOAD_CANCELLED);
             } catch (Throwable e) {
                 // Catch Throwable, not Exception: this is the worker's top-level boundary, and the failures
                 // it must report are Errors too — a real map download's first fallible step is a native
@@ -176,7 +185,7 @@ public class MapDownloadManager {
         for (String fileName : fileNames) {
             if (ad.isCancelled()) {
                 cleanupDirectory(targetDir);
-                listener.onError(mapName, "Download cancelled");
+                listener.onError(mapName, DOWNLOAD_CANCELLED);
                 return;
             }
 
@@ -188,7 +197,7 @@ public class MapDownloadManager {
                                             downloadedBytes, totalBytes);
             if (!ok) {
                 cleanupDirectory(targetDir);
-                listener.onError(mapName, ad.isCancelled() ? "Download cancelled" : "Failed to download " + fileName);
+                listener.onError(mapName, ad.isCancelled() ? DOWNLOAD_CANCELLED : "Failed to download " + fileName);
                 return;
             }
 
@@ -243,7 +252,7 @@ public class MapDownloadManager {
                 int read;
                 while ((read = in.read(buffer)) >= 0) {
                     if (ad.isCancelled()) {
-                        throw new InterruptedException("Download cancelled");
+                        throw new InterruptedException(DOWNLOAD_CANCELLED);
                     }
                     out.write(buffer, 0, read);
                     fileSize += read;

@@ -819,45 +819,37 @@ class MapManagerViewModel @Inject constructor(
             it.copy(leafMetadata = it.leafMetadata + (key to LeafMetadataState.Probing))
         }
         viewModelScope.launch(ioDispatcher) {
-            val state = when (
-                val result = sourceRegistry.repositoryLister(source)
-                    .metadataOf(idPath, sourceRegistry.databaseFormatVersion)
-            ) {
-                is DatabaseMetadataResult.Loaded -> LeafMetadataState.Loaded(result.metadata)
-                is DatabaseMetadataResult.Unusable -> when (result.failure) {
-                    RepositoryFailure.DatabaseNotPublished ->
-                        LeafMetadataState.NotPublished(sourceRegistry.databaseFormatVersion)
-                    else -> LeafMetadataState.Failed(result.failure)
-                }
-            }
+            val state = readLeafMetadata(source, idPath)
             _uiState.update {
                 it.copy(
                     leafMetadata = it.leafMetadata + (key to state),
-                    repositoryLeaves = it.repositoryLeaves.map { entry ->
-                        if (entry.serverDirectory == key && state is LeafMetadataState.Loaded) {
-                            AvailableMapEntry(
-                                entry.name, entry.path, entry.description, entry.provider,
-                                state.metadata.totalSizeBytes, entry.serverDirectory,
-                                entry.creationTimestamp, state.metadata.typeConfigVersion
-                            )
-                        } else {
-                            entry
-                        }
-                    },
-                    availableEntries = it.availableEntries.map { entry ->
-                        if (entry.serverDirectory == key && state is LeafMetadataState.Loaded) {
-                            AvailableMapEntry(
-                                entry.name, entry.path, entry.description, entry.provider,
-                                state.metadata.totalSizeBytes, entry.serverDirectory,
-                                entry.creationTimestamp, state.metadata.typeConfigVersion
-                            )
-                        } else {
-                            entry
-                        }
-                    }
+                    repositoryLeaves = it.repositoryLeaves.map { entry -> withMetadata(entry, key, state) },
+                    availableEntries = it.availableEntries.map { entry -> withMetadata(entry, key, state) }
                 )
             }
         }
+    }
+
+    /** Read one leaf's metadata from its own version slot, as the state its row reports. */
+    private suspend fun readLeafMetadata(source: MapSource, idPath: List<String>): LeafMetadataState =
+        when (val result = sourceRegistry.repositoryLister(source)
+            .metadataOf(idPath, sourceRegistry.databaseFormatVersion)) {
+            is DatabaseMetadataResult.Loaded -> LeafMetadataState.Loaded(result.metadata)
+            is DatabaseMetadataResult.Unusable -> when (result.failure) {
+                RepositoryFailure.DatabaseNotPublished ->
+                    LeafMetadataState.NotPublished(sourceRegistry.databaseFormatVersion)
+                else -> LeafMetadataState.Failed(result.failure)
+            }
+        }
+
+    /** A row carrying the metadata just read, when the metadata is this row's leaf. */
+    private fun withMetadata(entry: AvailableMapEntry, key: String, state: LeafMetadataState): AvailableMapEntry {
+        if (entry.serverDirectory != key || state !is LeafMetadataState.Loaded) return entry
+        return AvailableMapEntry(
+            entry.name, entry.path, entry.description, entry.provider,
+            state.metadata.totalSizeBytes, entry.serverDirectory,
+            entry.creationTimestamp, state.metadata.typeConfigVersion
+        )
     }
 
     /** Probe every leaf below an expanded directory that has no metadata yet. */

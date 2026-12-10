@@ -463,92 +463,100 @@ internal fun MapCanvasViewModel.wirePersistedSettings() {
         // A user change that landed while this read was in flight wins: the read is a suspension
         // point, so the persisted value it returns may already be the one the user replaced
         // (spec: `dark-mode` — A user change outranks an in-flight settings read).
-        if (!darkModePreferenceSetByUser) {
-            darkModeController.restorePreference(settings.darkMode)
-        }
-        if (!ambientSensitivitySetByUser) {
-            darkModeController.restoreSensorSensitivity(settings.ambientLightSensitivity)
-        }
-        val darkModePreference = if (darkModePreferenceSetByUser) {
-            _uiState.value.darkModePreference
-        } else {
-            settings.darkMode
-        }
-        val ambientLightSensitivity = if (ambientSensitivitySetByUser) {
-            _uiState.value.ambientLightSensitivity
-        } else {
-            settings.ambientLightSensitivity
-        }
-        val preferSymbolPoiIcons = if (preferSymbolSetByUser) {
-            _uiState.value.preferSymbolPoiIcons
-        } else {
-            settings.preferSymbolPoiIcons
-        }
-        // The orientations are a suspension-point read like the dark-mode fields above: a compass long
-        // press or a location-options change that landed while this read was in flight wins, and a field
-        // the user did not change is still restored from disk
-        // (spec: `compass-settings` — A user orientation choice outranks an in-flight settings read).
-        val navNorthUp = if (navNorthUpSetByUser) {
-            _uiState.value.navNorthUp
-        } else {
-            settings.navNorthUp
-        }
-        val freeFormNorthUp = if (freeFormNorthUpSetByUser) {
-            _uiState.value.freeFormNorthUp
-        } else {
-            settings.freeFormNorthUp
-        }
-        _uiState.value = _uiState.value.copy(
-            // followMode is deliberately NOT restored: the app always starts
-            // in BROWSE (spec: map-modes — always browse on start); free
-            // drive is per-session intent entered via the mode toggle.
-            autoZoomEnabled = settings.autoZoomEnabled,
-            freeFormNorthUp = freeFormNorthUp,
-            navNorthUp = navNorthUp,
-            keepScreenOn = settings.keepScreenOn,
-            darkModePreference = darkModePreference,
-            ambientLightSensitivity = ambientLightSensitivity,
-            laneHintsEnabled = settings.laneHintsEnabled,
-            voiceGuidanceEnabled = settings.voiceGuidanceEnabled,
-            announceGpsState = settings.announceGpsState,
-            renderMode = settings.renderMode,
-            overspeedWarningDeltaKmh = settings.overspeedWarningDeltaKmh,
-            longPressTimeoutMs = settings.effectiveLongPressTimeoutMs,
-            carMaxSpeedKmh = settings.carMaxSpeedKmh,
-            bicycleMaxSpeedKmh = settings.bicycleMaxSpeedKmh,
-            footMaxSpeedKmh = settings.footMaxSpeedKmh,
-            avoidTolls = settings.avoidTolls,
-            avoidFerries = settings.avoidFerries,
-            avoidUnpaved = settings.avoidUnpaved,
-            styleSheet = settings.styleSheet,
-            preferSymbolPoiIcons = preferSymbolPoiIcons
-        )
-        routingAnchor = VehicleAnchorPosition.fromId(settings.routingAnchorId)
-        freeDrivingAnchor = VehicleAnchorPosition.fromId(settings.freeDrivingAnchorId)
-        _uiState.value = _uiState.value.copy(
-            routingAnchor = routingAnchor,
-            freeDrivingAnchor = freeDrivingAnchor,
-            activeFollowAnchor = if (isNavigatingNow()) routingAnchor else freeDrivingAnchor
-        )
-        // Resolve the persisted preset into the visible map area.
-        publishResolvedAnchor()
-        // If initMap already ran before this load finished (fast user flow),
-        // re-apply the persisted style — initMap may have used the default.
-        if (mapRenderer != null) {
-            ensureMapStyle(
-                settings.styleSheet,
-                resolvedDaylight(),
-                MapStyleApplyReason.RE_OBSERVED
-            )
-        }
-        // The preference needs no stylesheet reload — the render path reads it per frame — so it
-        // only has to reach the client before the frame that follows. If the first frame already
-        // ran with the default, invalidate so it re-renders with the persisted value.
-        if (!preferSymbolSetByUser) {
-            applyPreferSymbolIcons(preferSymbolPoiIcons,
-                                   invalidate = mapRenderer != null)
-        }
+        restoreDarkPresentation(settings)
+        applyPersistedSettings(settings)
         settingsReadDone = true
+    }
+}
+
+/**
+ * Restore the two dark-presentation preferences the map never writes itself — unless the user set them while the
+ * read was in flight.
+ */
+private fun MapCanvasViewModel.restoreDarkPresentation(settings: AppSettings) {
+    if (!darkModePreferenceSetByUser) {
+        darkModeController.restorePreference(settings.darkMode)
+    }
+    if (!ambientSensitivitySetByUser) {
+        darkModeController.restoreSensorSensitivity(settings.ambientLightSensitivity)
+    }
+}
+
+/**
+ * The value the map keeps when the user set it during the read, and the persisted one otherwise.
+ *
+ * The orientations are a suspension-point read like the dark-mode fields: a compass long press or a
+ * location-options change that landed while the read was in flight wins, and a field the user did not change is
+ * still restored from disk (spec: `compass-settings` — A user orientation choice outranks an in-flight settings
+ * read).
+ */
+private fun <T> userChoice(setByUser: Boolean, current: T, persisted: T): T =
+    if (setByUser) current else persisted
+
+/** Publish the settings document a start-up read returned, field by field, over the user's own choices. */
+private suspend fun MapCanvasViewModel.applyPersistedSettings(settings: AppSettings) {
+    val darkModePreference =
+        userChoice(darkModePreferenceSetByUser, _uiState.value.darkModePreference, settings.darkMode)
+    val ambientLightSensitivity =
+        userChoice(ambientSensitivitySetByUser, _uiState.value.ambientLightSensitivity, settings.ambientLightSensitivity)
+    val preferSymbolPoiIcons =
+        userChoice(preferSymbolSetByUser, _uiState.value.preferSymbolPoiIcons, settings.preferSymbolPoiIcons)
+    val navNorthUp = userChoice(navNorthUpSetByUser, _uiState.value.navNorthUp, settings.navNorthUp)
+    val freeFormNorthUp =
+        userChoice(freeFormNorthUpSetByUser, _uiState.value.freeFormNorthUp, settings.freeFormNorthUp)
+    _uiState.value = _uiState.value.copy(
+        // followMode is deliberately NOT restored: the app always starts
+        // in BROWSE (spec: map-modes — always browse on start); free
+        // drive is per-session intent entered via the mode toggle.
+        autoZoomEnabled = settings.autoZoomEnabled,
+        freeFormNorthUp = freeFormNorthUp,
+        navNorthUp = navNorthUp,
+        keepScreenOn = settings.keepScreenOn,
+        darkModePreference = darkModePreference,
+        ambientLightSensitivity = ambientLightSensitivity,
+        laneHintsEnabled = settings.laneHintsEnabled,
+        voiceGuidanceEnabled = settings.voiceGuidanceEnabled,
+        announceGpsState = settings.announceGpsState,
+        renderMode = settings.renderMode,
+        overspeedWarningDeltaKmh = settings.overspeedWarningDeltaKmh,
+        longPressTimeoutMs = settings.effectiveLongPressTimeoutMs,
+        carMaxSpeedKmh = settings.carMaxSpeedKmh,
+        bicycleMaxSpeedKmh = settings.bicycleMaxSpeedKmh,
+        footMaxSpeedKmh = settings.footMaxSpeedKmh,
+        avoidTolls = settings.avoidTolls,
+        avoidFerries = settings.avoidFerries,
+        avoidUnpaved = settings.avoidUnpaved,
+        styleSheet = settings.styleSheet,
+        preferSymbolPoiIcons = preferSymbolPoiIcons
+    )
+    routingAnchor = VehicleAnchorPosition.fromId(settings.routingAnchorId)
+    freeDrivingAnchor = VehicleAnchorPosition.fromId(settings.freeDrivingAnchorId)
+    _uiState.value = _uiState.value.copy(
+        routingAnchor = routingAnchor,
+        freeDrivingAnchor = freeDrivingAnchor,
+        activeFollowAnchor = if (isNavigatingNow()) routingAnchor else freeDrivingAnchor
+    )
+    // Resolve the persisted preset into the visible map area.
+    publishResolvedAnchor()
+    reapplyPersistedStyle(settings, preferSymbolPoiIcons)
+}
+
+/** Re-apply the persisted stylesheet and symbol preference to a map that may already have run a frame. */
+private suspend fun MapCanvasViewModel.reapplyPersistedStyle(settings: AppSettings, preferSymbolPoiIcons: Boolean) {
+    // If initMap already ran before this load finished (fast user flow),
+    // re-apply the persisted style — initMap may have used the default.
+    if (mapRenderer != null) {
+        ensureMapStyle(
+            settings.styleSheet,
+            resolvedDaylight(),
+            MapStyleApplyReason.RE_OBSERVED
+        )
+    }
+    // The preference needs no stylesheet reload — the render path reads it per frame — so it
+    // only has to reach the client before the frame that follows. If the first frame already
+    // ran with the default, invalidate so it re-renders with the persisted value.
+    if (!preferSymbolSetByUser) {
+        applyPreferSymbolIcons(preferSymbolPoiIcons, invalidate = mapRenderer != null)
     }
 }
 

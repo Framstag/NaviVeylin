@@ -7,6 +7,7 @@ import com.naviveylin.R
 import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.data.ViewportState
 import com.naviveylin.ui.route.RoutePanelViewModel
+import com.naviveylin.ui.route.RouteResult
 import com.naviveylin.ui.route.RouteSessionState
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -98,49 +99,67 @@ fun MapCanvasViewModel.setNavigationViewModel(vm: com.naviveylin.navigation.Navi
 /** Set the RoutePanelViewModel (injected via Hilt from the screen). */
 fun MapCanvasViewModel.setRoutePanelViewModel(vm: RoutePanelViewModel) {
     _routePanelViewModel = vm
+    observeRouteResults(vm)
+    observeSessionCameraLease(vm)
+    observeAnalysedAnchor(vm)
+    observeClearRouteSignal(vm)
+    // The route overview fit is applied by the session, once per result, with no
+    // cross-surface measurement and no settle delay (spec: route-map-overview — the
+    // session owns the camera).
+}
 
-    // Collect route results for map rendering. The route is drawn only
-    // while routeVisible is true: stopping navigation hides the route
-    // without resetting the panel state (spec: stop-navigation-hides-route),
-    // and restarting navigation (showRouteOnMap) re-emits via combine.
+/**
+ * Collect route results for map rendering. The route is drawn only
+ * while routeVisible is true: stopping navigation hides the route
+ * without resetting the panel state (spec: stop-navigation-hides-route),
+ * and restarting navigation (showRouteOnMap) re-emits via combine.
+ */
+private fun MapCanvasViewModel.observeRouteResults(vm: RoutePanelViewModel) {
     viewModelScope.launch {
         combine(vm.routeResultFlow, vm.routeVisible) { result, visible -> result to visible }
             .collect { (result, visible) ->
                 if (result != null && visible) {
-                    mapRenderer?.setRoute(
-                        result.routeLats, result.routeLons,
-                        result.startLat, result.startLon,
-                        result.destLat, result.destLon
-                    )
-                    // Store route geometry for curve detection, and the fit's
-                    // endpoints so a card-state change can re-fit the same route.
-                    routeLats = result.routeLats
-                    routeLons = result.routeLons
-                    routeFitEndpoints = doubleArrayOf(
-                        result.startLat, result.startLon, result.destLat, result.destLon
-                    )
-                    renderMap()
-                    // Route-overview fit (spec: route-map-overview): fit once
-                    // per result and never while navigating or following — the
-                    // driver's viewport must not be yanked to an overview
-                    // (reroute mid-drive, restart, free-drive).
-                    if (result != lastFittedResult && canFitRouteOverview()) {
-                        // Mark at arrival: re-emissions of the same result must
-                        // never reschedule a fit (stale-result guard).
-                        lastFittedResult = result
-                        applyRouteOverviewFit(
-                            result.routeLats, result.routeLons,
-                            result.startLat, result.startLon,
-                            result.destLat, result.destLon
-                        )
-                    }
+                    showRouteResult(result)
                 }
             }
     }
+}
 
-    // Session camera lease (spec: `route-planning-session` — Session holds the
-    // camera while active): opening a session suspends the drive preset, and the
-    // lease also refuses a follow re-engage while it runs.
+/** Draw one published route result, and fit the overview for it when the camera is free to move. */
+private fun MapCanvasViewModel.showRouteResult(result: RouteResult) {
+    mapRenderer?.setRoute(
+        result.routeLats, result.routeLons,
+        result.startLat, result.startLon,
+        result.destLat, result.destLon
+    )
+    // Store route geometry for curve detection, and the fit's
+    // endpoints so a card-state change can re-fit the same route.
+    routeLats = result.routeLats
+    routeLons = result.routeLons
+    routeFitEndpoints = doubleArrayOf(
+        result.startLat, result.startLon, result.destLat, result.destLon
+    )
+    renderMap()
+    // Route-overview fit (spec: route-map-overview): fit once
+    // per result and never while navigating or following — the
+    // driver's viewport must not be yanked to an overview
+    // (reroute mid-drive, restart, free-drive).
+    if (result == lastFittedResult || !canFitRouteOverview()) return
+    // Mark at arrival: re-emissions of the same result must
+    // never reschedule a fit (stale-result guard).
+    lastFittedResult = result
+    applyRouteOverviewFit(
+        result.routeLats, result.routeLons,
+        result.startLat, result.startLon,
+        result.destLat, result.destLon
+    )
+}
+
+/**
+ * Session camera lease (spec: `route-planning-session` — Session holds the camera while active): opening a session
+ * suspends the drive preset, and the lease also refuses a follow re-engage while it runs.
+ */
+private fun MapCanvasViewModel.observeSessionCameraLease(vm: RoutePanelViewModel) {
     viewModelScope.launch {
         vm.sessionState.collect { sessionState ->
             if (sessionState != RouteSessionState.INACTIVE && _uiState.value.followMode) {
@@ -148,11 +167,14 @@ fun MapCanvasViewModel.setRoutePanelViewModel(vm: RoutePanelViewModel) {
             }
         }
     }
+}
 
-    // Analysed-step camera move (spec: `route-analysis` — "Selecting a step SHALL
-    // move the map camera to that manoeuvre"). Only a newly analysed step moves
-    // the camera; clearing the selection leaves the viewport where the user left
-    // it.
+/**
+ * Analysed-step camera move (spec: `route-analysis` — "Selecting a step SHALL move the map camera to that
+ * manoeuvre"). Only a newly analysed step moves the camera; clearing the selection leaves the viewport where
+ * the user left it.
+ */
+private fun MapCanvasViewModel.observeAnalysedAnchor(vm: RoutePanelViewModel) {
     viewModelScope.launch {
         vm.analysedAnchor.collect { anchor ->
             if (anchor != null) {
@@ -167,11 +189,14 @@ fun MapCanvasViewModel.setRoutePanelViewModel(vm: RoutePanelViewModel) {
             }
         }
     }
+}
 
-    // Collect clear route signals. drop(1): the StateFlow's initial no-signal
-    // value must not race the combine collector on re-subscription (screen
-    // re-entry) — resetting lastFittedResult there would re-fit a stale
-    // emission and move a user-moved viewport (spec: route-map-overview).
+/**
+ * Collect clear route signals. drop(1): the StateFlow's initial no-signal value must not race the combine
+ * collector on re-subscription (screen re-entry) — resetting lastFittedResult there would re-fit a stale emission
+ * and move a user-moved viewport (spec: route-map-overview).
+ */
+private fun MapCanvasViewModel.observeClearRouteSignal(vm: RoutePanelViewModel) {
     viewModelScope.launch {
         vm.clearRouteSignal.drop(1).collect {
             mapRenderer?.clearRoute()
@@ -187,10 +212,6 @@ fun MapCanvasViewModel.setRoutePanelViewModel(vm: RoutePanelViewModel) {
             renderMap()
         }
     }
-
-    // The route overview fit is applied by the session, once per result, with no
-    // cross-surface measurement and no settle delay (spec: route-map-overview — the
-    // session owns the camera).
 }
 
 /**
@@ -440,6 +461,25 @@ internal fun MapCanvasViewModel.focusCameraOnSegment(lat: Double, lon: Double, r
 internal fun MapCanvasViewModel.logSegmentFit(range: IntRange?, bbox: DoubleArray, coveredPx: Int, marginPx: Int) {
     if (screenWidth <= 0 || screenHeight <= 0) return
     val vp = _uiState.value.viewport
+    val box = segmentScreenBox(bbox) ?: return
+    val bandBottom = screenHeight - coveredPx
+    val inside = box[0] >= marginPx && box[1] <= screenWidth - marginPx &&
+        box[2] >= marginPx && box[3] <= bandBottom - marginPx
+    Log.d(
+        MapCanvasViewModel.TAG,
+        "segment focus: range=$range mag=${vp.magnification} covered=$coveredPx " +
+            "band=[0,$bandBottom] margin=$marginPx " +
+            "bboxPx=[${box[0].toInt()},${box[1].toInt()},${box[2].toInt()},${box[3].toInt()}] inside=$inside"
+    )
+}
+
+/**
+ * The pixel box `[x0, x1, y0, y1]` the four corners of [bbox] project to at the current viewport, or null when
+ * the canvas has no size.
+ */
+private fun MapCanvasViewModel.segmentScreenBox(bbox: DoubleArray): DoubleArray? {
+    if (screenWidth <= 0 || screenHeight <= 0) return null
+    val vp = _uiState.value.viewport
     val projected = ProjectionUtils.viewport(
         vp.centerLat, vp.centerLon, vp.magnification, screenWidth, screenHeight,
         projectionDpi, vp.angle
@@ -457,15 +497,7 @@ internal fun MapCanvasViewModel.logSegmentFit(range: IntRange?, bbox: DoubleArra
             if (y > y1) y1 = y
         }
     }
-    val bandBottom = screenHeight - coveredPx
-    val inside = x0 >= marginPx && x1 <= screenWidth - marginPx &&
-        y0 >= marginPx && y1 <= bandBottom - marginPx
-    Log.d(
-        MapCanvasViewModel.TAG,
-        "segment focus: range=$range mag=${vp.magnification} covered=$coveredPx " +
-            "band=[0,$bandBottom] margin=$marginPx " +
-            "bboxPx=[${x0.toInt()},${x1.toInt()},${y0.toInt()},${y1.toInt()}] inside=$inside"
-    )
+    return doubleArrayOf(x0, x1, y0, y1)
 }
 
 /**
@@ -521,11 +553,18 @@ internal fun MapCanvasViewModel.segmentBBox(range: IntRange?): DoubleArray? {
     if (lats.size != lons.size || lats.isEmpty()) return null
     val first = range.first.coerceIn(0, lats.size - 1)
     val last = range.last.coerceIn(first, lats.size - 1)
+    return latLonBBox(lats, lons, first..last)
+}
+
+/**
+ * The box `[minLat, maxLat, minLon, maxLon]` over [indices], or null when none of them is a usable point.
+ */
+private fun latLonBBox(lats: DoubleArray, lons: DoubleArray, indices: IntRange): DoubleArray? {
     var minLat = Double.POSITIVE_INFINITY
     var maxLat = Double.NEGATIVE_INFINITY
     var minLon = Double.POSITIVE_INFINITY
     var maxLon = Double.NEGATIVE_INFINITY
-    for (i in first..last) {
+    for (i in indices) {
         val la = lats[i]
         val lo = lons[i]
         if (la.isNaN() || lo.isNaN()) continue
@@ -536,6 +575,29 @@ internal fun MapCanvasViewModel.segmentBBox(range: IntRange?): DoubleArray? {
     }
     if (minLat.isInfinite() || minLon.isInfinite()) return null
     return doubleArrayOf(minLat, maxLat, minLon, maxLon)
+}
+
+/** A latitude/longitude box grown point by point, for the route fits. */
+private class RouteBBox {
+    private var minLat = Double.POSITIVE_INFINITY
+    private var maxLat = Double.NEGATIVE_INFINITY
+    private var minLon = Double.POSITIVE_INFINITY
+    private var maxLon = Double.NEGATIVE_INFINITY
+
+    /** Grow the box to hold ([lat], [lon]); an unknown or non-finite coordinate grows nothing. */
+    fun include(lat: Double, lon: Double) {
+        if (lat.isNaN() || lon.isNaN() || lat.isInfinite() || lon.isInfinite()) return
+        if (lat < minLat) minLat = lat
+        if (lat > maxLat) maxLat = lat
+        if (lon < minLon) minLon = lon
+        if (lon > maxLon) maxLon = lon
+    }
+
+    /** The box as `[minLat, maxLat, minLon, maxLon]`, or null when no usable point was included. */
+    fun bbox(): DoubleArray? {
+        if (minLat.isInfinite() || minLon.isInfinite()) return null
+        return doubleArrayOf(minLat, maxLat, minLon, maxLon)
+    }
 }
 
 /**
@@ -612,23 +674,13 @@ fun MapCanvasViewModel.fitViewportToRoute(
     if (screenWidth <= 0 || screenHeight <= 0) return
     if (routeLats == null || routeLons == null || routeLats.size != routeLons.size) return
 
-    var minLat = Double.POSITIVE_INFINITY
-    var maxLat = Double.NEGATIVE_INFINITY
-    var minLon = Double.POSITIVE_INFINITY
-    var maxLon = Double.NEGATIVE_INFINITY
-    fun include(lat: Double, lon: Double) {
-        if (lat.isNaN() || lon.isNaN() || lat.isInfinite() || lon.isInfinite()) return
-        if (lat < minLat) minLat = lat
-        if (lat > maxLat) maxLat = lat
-        if (lon < minLon) minLon = lon
-        if (lon > maxLon) maxLon = lon
-    }
-    for (i in routeLats.indices) include(routeLats[i], routeLons[i])
-    include(startLat, startLon)
-    include(destLat, destLon)
+    val box = RouteBBox()
+    for (i in routeLats.indices) box.include(routeLats[i], routeLons[i])
+    box.include(startLat, startLon)
+    box.include(destLat, destLon)
 
     // Nothing usable (empty polyline and invalid endpoints).
-    if (minLat.isInfinite() || minLon.isInfinite()) return
+    val bbox = box.bbox() ?: return
 
     // Free map area: the session's overlay reports the height it occupies for the
     // state it is in, so the fit moves the camera for exactly those free-map pixels
@@ -645,9 +697,8 @@ fun MapCanvasViewModel.fitViewportToRoute(
 
     // Degenerate span (point/vertical/horizontal) degrades to NODE_ZOOM
     // inside computeAreaZoom — center still moves to the endpoints' midpoint.
-    val bbox = doubleArrayOf(minLat, maxLat, minLon, maxLon)
-    val midLat = (minLat + maxLat) / 2.0
-    val midLon = (minLon + maxLon) / 2.0
+    val midLat = (bbox[0] + bbox[1]) / 2.0
+    val midLon = (bbox[2] + bbox[3]) / 2.0
     val angle = _uiState.value.viewport.angle
     // The overview must never clip the route. The shared fit seam
     // (`FitVerification.kt`) verifies the projected bbox around the camera it

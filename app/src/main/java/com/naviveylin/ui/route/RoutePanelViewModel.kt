@@ -399,24 +399,7 @@ class RoutePanelViewModel @Inject constructor(
         // requires precise location): with only the approximate grant no route
         // request reaches the routing engine, because the start point could be a
         // kilometre off. The map, free driving, search and favourites are unaffected.
-        if (!LocationGrant.hasPrecise(context)) {
-            // A reason of its own, worded by the surface from the shared resource (spec:
-            // `routing-failure-reporting` — Each reason is worded by the surface): the panel shows it
-            // and the upgrade dialog offers the fix.
-            val failure = NavigationFailure(
-                reason = FailureReason.PRECISE_LOCATION_REQUIRED,
-                origin = SurfaceOrigin.ENGINE
-            )
-            Log.w(TAG, "calculateRoute: refused, precise location not granted")
-            _uiState.value = s.copy(
-                routeState = RouteState.Error(failure),
-                error = failureText(failure),
-                routeFailure = failure,
-                preciseLocationRequired = true
-            )
-            _routeErrorEvent.tryEmit(failure)
-            return
-        }
+        if (refuseWithoutPreciseLocation(s)) return
 
         _uiState.value = s.copy(
             routeState = RouteState.Calculating(),
@@ -435,126 +418,175 @@ class RoutePanelViewModel @Inject constructor(
                 val profile = settingsStorage.loadOnCallerDispatcher().routingProfileFor(s.vehicle)
                 client.calculateRouteWithProfile(
                     start.lat, start.lon, dest.lat, dest.lon, profile,
-                    object : RouteCallback {
-                        override fun onProgress(percent: Int) {
-                            // Called from the routing thread (rate-limited in native, see
-                            // JavaRoutingProgress): the state write is marshalled into the view
-                            // model's scope, and only a changed percentage is published — the
-                            // panel recomposes for it and nothing else would change
-                            // (spec: `route-panel-ui` — Progress percentage during calculation).
-                            viewModelScope.launch {
-                                val current = _uiState.value.routeState
-                                if (current !is RouteState.Calculating) return@launch
-                                val capped = percent.coerceIn(0, 99)
-                                if (current.percent == capped) return@launch
-                                _uiState.value = _uiState.value.copy(
-                                    routeState = RouteState.Calculating(capped)
-                                )
-                            }
-                        }
-
-                        override fun onSuccess(route: RouteEntry) {
-                            viewModelScope.launch {
-                                val rows = buildRows(route)
-                                val steps = rows.map { row -> row.toDisplay() }
-                                val anchors = rowAnchors(rows)
-                                logStepValues(route, rows, steps)
-
-                                _uiState.value = _uiState.value.copy(
-                                    routeState = RouteState.Done,
-                                    routeEntry = route,
-                                    routeSteps = steps,
-                                    stepAnchors = anchors,
-                                    // A finished calculation starts at the route's current step
-                                    // (owner finding, 2026-10-03): the min overlay then shows
-                                    // a real entry and its position from the start, while the
-                                    // camera keeps the overview fit — only an explicit step
-                                    // selection moves it.
-                                    analysedStepIndex = currentStepOf(steps),
-                                    analysedSegment = segmentOf(
-                                        _uiState.value.copy(
-                                            routeEntry = route,
-                                            routeSteps = steps,
-                                            stepAnchors = anchors
-                                        ),
-                                        currentStepOf(steps) ?: 0
-                                    ),
-                                    error = null,
-                                    routeFailure = null,
-                                    preciseLocationRequired = false
-                                )
-                                _analysedAnchor.value = null
-                                _analysedSegmentRange.value = _uiState.value.analysedSegment
-                                if (_sessionState.value != RouteSessionState.INACTIVE) {
-                                    _sessionState.value = RouteSessionState.REVIEWING
-                                    // A finished calculation is a result, and the result is the
-                                    // route's step list: the card lands in its max state
-                                    // (owner directive, 2026-10-03 — the list belongs at the
-                                    // bottom), so a fresh calculation never leaves the user in
-                                    // the min overlay without it.
-                                    setOverlayAnchor(RouteOverlayAnchor.EXPANDED)
-                                }
-                                _routeVisible.value = true
-                                // The result is always published: absent or too few polyline
-                                // coordinates become an empty polyline, and the requested endpoints
-                                // carry the camera fallback (spec: `route-map-overview` — Empty
-                                // polyline falls back to endpoints; Degenerate route geometry
-                                // degrades safely).
-                                _routeResultFlow.value = calculatedRouteGeometry(
-                                    route,
-                                    startLat = start.lat, startLon = start.lon,
-                                    destLat = dest.lat, destLon = dest.lon
-                                )
-                                _routeCalculatedEvent.tryEmit(Unit)
-                            }
-                        }
-
-                        /**
-                         * The routing layer named the cause (spec: `routing-failure-reporting` — A
-                         * failed route calculation reports a reason): the kind becomes the failure the
-                         * panel words and acts on.
-                         */
-                        override fun onErrorDetail(
-                            kind: Int,
-                            detail: String,
-                            nearestRoadDistanceMeters: Double
-                        ) {
-                            viewModelScope.launch {
-                                val failure = navigationFailureOf(
-                                    kind = kind,
-                                    detail = detail,
-                                    nearestRoadDistanceMeters = nearestRoadDistanceMeters
-                                )
-                                Log.e(TAG, "Route calculation failed: reason=${failure.reason} detail=$detail")
-                                _uiState.value = _uiState.value.copy(
-                                    routeState = RouteState.Error(failure),
-                                    error = failureText(failure),
-                                    routeFailure = failure
-                                )
-                                _routeErrorEvent.tryEmit(failure)
-                            }
-                        }
-
-                        /**
-                         * The fallback of the callback interface: reached only by a native library
-                         * that calls the plain failure callback (see
-                         * `RouteCallback.onErrorDetail`). The cause is then unknown, which is what
-                         * the failure says.
-                         */
-                        override fun onError(message: String) {
-                            onErrorDetail(RouteCallback.KIND_UNKNOWN, message, Double.NaN)
-                        }
-
-                        override fun onCancel() {
-                            viewModelScope.launch {
-                                _uiState.value = _uiState.value.copy(
-                                    routeState = RouteState.Idle, error = null, routeFailure = null
-                                )
-                            }
-                        }
-                    }
+                    routeCallback(start.lat, start.lon, dest.lat, dest.lon)
                 )
             }
+        }
+    }
+
+    /**
+     * The navigation gate's refusal: with only the approximate location grant, no route request reaches the
+     * routing engine (spec: `location-permissions` — Starting navigation requires precise location).
+     *
+     * @return true when the request was refused, i.e. the caller must not calculate
+     */
+    private fun refuseWithoutPreciseLocation(s: RoutePanelUiState): Boolean {
+        if (LocationGrant.hasPrecise(context)) return false
+        // A reason of its own, worded by the surface from the shared resource (spec:
+        // `routing-failure-reporting` — Each reason is worded by the surface): the panel shows it
+        // and the upgrade dialog offers the fix.
+        val failure = NavigationFailure(
+            reason = FailureReason.PRECISE_LOCATION_REQUIRED,
+            origin = SurfaceOrigin.ENGINE
+        )
+        Log.w(TAG, "calculateRoute: refused, precise location not granted")
+        _uiState.value = s.copy(
+            routeState = RouteState.Error(failure),
+            error = failureText(failure),
+            routeFailure = failure,
+            preciseLocationRequired = true
+        )
+        _routeErrorEvent.tryEmit(failure)
+        return true
+    }
+
+    /**
+     * The callback one calculation reports through; each answer is handled by its own method below, because
+     * they arrive on the routing thread and each writes the state it owns.
+     */
+    private fun routeCallback(
+        startLat: Double,
+        startLon: Double,
+        destLat: Double,
+        destLon: Double
+    ): RouteCallback = object : RouteCallback {
+        override fun onProgress(percent: Int) = onRouteProgress(percent)
+
+        override fun onSuccess(route: RouteEntry) =
+            onRouteSuccess(route, startLat, startLon, destLat, destLon)
+
+        override fun onErrorDetail(kind: Int, detail: String, nearestRoadDistanceMeters: Double) =
+            onRouteErrorDetail(kind, detail, nearestRoadDistanceMeters)
+
+        /**
+         * The fallback of the callback interface: reached only by a native library that calls the plain
+         * failure callback (see `RouteCallback.onErrorDetail`). The cause is then unknown, which is what
+         * the failure says.
+         */
+        override fun onError(message: String) =
+            onRouteErrorDetail(RouteCallback.KIND_UNKNOWN, message, Double.NaN)
+
+        override fun onCancel() = onRouteCancelled()
+    }
+
+    /**
+     * Called from the routing thread (rate-limited in native, see JavaRoutingProgress): the state write is
+     * marshalled into the view model's scope, and only a changed percentage is published — the panel
+     * recomposes for it and nothing else would change (spec: `route-panel-ui` — Progress percentage during
+     * calculation).
+     */
+    private fun onRouteProgress(percent: Int) {
+        viewModelScope.launch {
+            val current = _uiState.value.routeState
+            if (current !is RouteState.Calculating) return@launch
+            val capped = percent.coerceIn(0, 99)
+            if (current.percent == capped) return@launch
+            _uiState.value = _uiState.value.copy(
+                routeState = RouteState.Calculating(capped)
+            )
+        }
+    }
+
+    /** A finished calculation: publish the route, its step list and its geometry. */
+    private fun onRouteSuccess(
+        route: RouteEntry,
+        startLat: Double,
+        startLon: Double,
+        destLat: Double,
+        destLon: Double
+    ) {
+        viewModelScope.launch {
+            val rows = buildRows(route)
+            val steps = rows.map { row -> row.toDisplay() }
+            val anchors = rowAnchors(rows)
+            logStepValues(route, rows, steps)
+
+            _uiState.value = _uiState.value.copy(
+                routeState = RouteState.Done,
+                routeEntry = route,
+                routeSteps = steps,
+                stepAnchors = anchors,
+                // A finished calculation starts at the route's current step
+                // (owner finding, 2026-10-03): the min overlay then shows
+                // a real entry and its position from the start, while the
+                // camera keeps the overview fit — only an explicit step
+                // selection moves it.
+                analysedStepIndex = currentStepOf(steps),
+                analysedSegment = segmentOf(
+                    _uiState.value.copy(
+                        routeEntry = route,
+                        routeSteps = steps,
+                        stepAnchors = anchors
+                    ),
+                    currentStepOf(steps) ?: 0
+                ),
+                error = null,
+                routeFailure = null,
+                preciseLocationRequired = false
+            )
+            _analysedAnchor.value = null
+            _analysedSegmentRange.value = _uiState.value.analysedSegment
+            if (_sessionState.value != RouteSessionState.INACTIVE) {
+                _sessionState.value = RouteSessionState.REVIEWING
+                // A finished calculation is a result, and the result is the
+                // route's step list: the card lands in its max state
+                // (owner directive, 2026-10-03 — the list belongs at the
+                // bottom), so a fresh calculation never leaves the user in
+                // the min overlay without it.
+                setOverlayAnchor(RouteOverlayAnchor.EXPANDED)
+            }
+            _routeVisible.value = true
+            // The result is always published: absent or too few polyline
+            // coordinates become an empty polyline, and the requested endpoints
+            // carry the camera fallback (spec: `route-map-overview` — Empty
+            // polyline falls back to endpoints; Degenerate route geometry
+            // degrades safely).
+            _routeResultFlow.value = calculatedRouteGeometry(
+                route,
+                startLat = startLat, startLon = startLon,
+                destLat = destLat, destLon = destLon
+            )
+            _routeCalculatedEvent.tryEmit(Unit)
+        }
+    }
+
+    /**
+     * The routing layer named the cause (spec: `routing-failure-reporting` — A failed route calculation
+     * reports a reason): the kind becomes the failure the panel words and acts on.
+     */
+    private fun onRouteErrorDetail(kind: Int, detail: String, nearestRoadDistanceMeters: Double) {
+        viewModelScope.launch {
+            val failure = navigationFailureOf(
+                kind = kind,
+                detail = detail,
+                nearestRoadDistanceMeters = nearestRoadDistanceMeters
+            )
+            Log.e(TAG, "Route calculation failed: reason=${failure.reason} detail=$detail")
+            _uiState.value = _uiState.value.copy(
+                routeState = RouteState.Error(failure),
+                error = failureText(failure),
+                routeFailure = failure
+            )
+            _routeErrorEvent.tryEmit(failure)
+        }
+    }
+
+    /** The caller cancelled the calculation: the panel returns to its idle state. */
+    private fun onRouteCancelled() {
+        viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(
+                routeState = RouteState.Idle, error = null, routeFailure = null
+            )
         }
     }
 

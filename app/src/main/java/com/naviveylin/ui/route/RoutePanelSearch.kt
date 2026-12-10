@@ -51,6 +51,7 @@ import com.naviveylin.platform.map.RowAddressCache
 import com.naviveylin.platform.map.rememberRowTypeIcon
 import com.naviveylin.platform.map.resolveRowAddress
 import com.naviveylin.core.search.ResultMarking
+import com.naviveylin.core.search.SearchQueryCriteria
 import com.naviveylin.core.search.SearchQueryParser
 import com.naviveylin.core.search.SearchReference
 import com.naviveylin.core.search.SearchResultRanker
@@ -157,49 +158,11 @@ internal fun RouteSearchResults(
         // only while the query is empty. Typing a query lists search results
         // only; clearing the field restores both entries immediately.
         if (query.isEmpty()) {
-            // First entry: Current Location (if GPS available)
-            if (gpsAvailable) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onSelectCurrentLocation)
-                        .padding(vertical = 10.dp, horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.MyLocation,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(end = 12.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.current_location),
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                }
-                HorizontalDivider()
-            }
-
-            // Second entry: Select Favorite
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onSelectFavorite)
-                    .padding(vertical = 10.dp, horizontal = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Favorite,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(end = 12.dp)
-                )
-                Text(
-                    text = stringResource(R.string.select_favorite),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
-            HorizontalDivider()
+            RouteSearchConvenienceEntries(
+                gpsAvailable = gpsAvailable,
+                onSelectCurrentLocation = onSelectCurrentLocation,
+                onSelectFavorite = onSelectFavorite
+            )
         }
 
         // Search results
@@ -227,75 +190,148 @@ internal fun RouteSearchResults(
                     modifier = Modifier.heightIn(max = 160.dp)
                 ) {
                     items(results) { entry ->
-                        // Distance from the ranking reference, right-aligned in a
-                        // smaller font (spec: location-search — Result distance
-                        // display); the same point the order was computed from.
-                        val meters = SearchResultRanker.distanceMeters(entry, reference)
-                        val distanceText = if (meters != null) {
-                            stringResource(R.string.distance_unit_km, formatDistanceKm(meters))
-                        } else {
-                            null
-                        }
-                        val isPerfect = SearchResultRanker.isPerfectMatch(entry, criteria)
-                        if (needsResolvedAddress(entry) && !addresses.contains(entry.lat, entry.lon)) {
-                            LaunchedEffect(entry.lat, entry.lon) {
-                                addresses.put(entry.lat, entry.lon, resolveRowAddress(client, entry))
-                            }
-                        }
-                        val marking = if (isPerfect) ResultMarking.PERFECT else ResultMarking.NONE
-                        val typeIcon = rememberRowTypeIcon(client, entry.objectTypeName)
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(onClick = { onSelectResult(entry) })
-                                .padding(vertical = 10.dp, horizontal = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (marking != ResultMarking.NONE || typeIcon != null) {
-                                Image(
-                                    bitmap = ResultMarkings.bitmapFor(marking, typeIcon).asImageBitmap(),
-                                    contentDescription = if (isPerfect) {
-                                        stringResource(R.string.search_result_exact_match)
-                                    } else {
-                                        null
-                                    },
-                                    colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
-                                    modifier = Modifier.padding(end = 12.dp)
-                                )
-                            }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = rowTitle(entry),
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                                val detailText = rowDetail(
-                                    entry = entry,
-                                    isDuplicate = entry.label in duplicateLabels,
-                                    resolvedAddress = addresses.get(entry.lat, entry.lon)
-                                )
-                                if (detailText != null) {
-                                    Text(
-                                        text = detailText,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            if (distanceText != null) {
-                                Text(
-                                    text = distanceText,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.padding(start = 8.dp)
-                                )
-                            }
-                        }
-                        HorizontalDivider()
+                        RouteSearchResultRow(
+                            entry = entry,
+                            criteria = criteria,
+                            reference = reference,
+                            client = client,
+                            duplicateLabels = duplicateLabels,
+                            addresses = addresses,
+                            onSelectResult = onSelectResult
+                        )
                     }
                 }
             }
         }
     }
+}
+
+/** The two entries an empty query offers: the current location (when a fix exists) and a favourite. */
+@Composable
+private fun RouteSearchConvenienceEntries(
+    gpsAvailable: Boolean,
+    onSelectCurrentLocation: () -> Unit,
+    onSelectFavorite: () -> Unit
+) {
+    // First entry: Current Location (if GPS available)
+    if (gpsAvailable) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onSelectCurrentLocation)
+                .padding(vertical = 10.dp, horizontal = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Default.MyLocation,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(end = 12.dp)
+            )
+            Text(
+                text = stringResource(R.string.current_location),
+                style = MaterialTheme.typography.bodyLarge
+            )
+        }
+        HorizontalDivider()
+    }
+
+    // Second entry: Select Favorite
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onSelectFavorite)
+            .padding(vertical = 10.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Default.Favorite,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(end = 12.dp)
+        )
+        Text(
+            text = stringResource(R.string.select_favorite),
+            style = MaterialTheme.typography.bodyLarge
+        )
+    }
+    HorizontalDivider()
+}
+
+/** One search result: its marking, its name, what tells it apart and its distance from the reference. */
+@Composable
+private fun RouteSearchResultRow(
+    entry: LocationEntry,
+    criteria: SearchQueryCriteria,
+    reference: SearchReference?,
+    client: OSMScoutClient?,
+    duplicateLabels: Set<String>,
+    addresses: RowAddressCache,
+    onSelectResult: (LocationEntry) -> Unit
+) {
+    // Distance from the ranking reference, right-aligned in a smaller font (spec: location-search —
+    // Result distance display); the same point the order was computed from.
+    val meters = SearchResultRanker.distanceMeters(entry, reference)
+    val distanceText = if (meters != null) {
+        stringResource(R.string.distance_unit_km, formatDistanceKm(meters))
+    } else {
+        null
+    }
+    val isPerfect = SearchResultRanker.isPerfectMatch(entry, criteria)
+    if (needsResolvedAddress(entry) && !addresses.contains(entry.lat, entry.lon)) {
+        LaunchedEffect(entry.lat, entry.lon) {
+            addresses.put(entry.lat, entry.lon, resolveRowAddress(client, entry))
+        }
+    }
+    val marking = if (isPerfect) ResultMarking.PERFECT else ResultMarking.NONE
+    val typeIcon = rememberRowTypeIcon(client, entry.objectTypeName)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = { onSelectResult(entry) })
+            .padding(vertical = 10.dp, horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (marking != ResultMarking.NONE || typeIcon != null) {
+            Image(
+                bitmap = ResultMarkings.bitmapFor(marking, typeIcon).asImageBitmap(),
+                contentDescription = if (isPerfect) {
+                    stringResource(R.string.search_result_exact_match)
+                } else {
+                    null
+                },
+                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
+                modifier = Modifier.padding(end = 12.dp)
+            )
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = rowTitle(entry),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            val detailText = rowDetail(
+                entry = entry,
+                isDuplicate = entry.label in duplicateLabels,
+                resolvedAddress = addresses.get(entry.lat, entry.lon)
+            )
+            if (detailText != null) {
+                Text(
+                    text = detailText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        if (distanceText != null) {
+            Text(
+                text = distanceText,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 8.dp)
+            )
+        }
+    }
+    HorizontalDivider()
 }
 
 @Composable

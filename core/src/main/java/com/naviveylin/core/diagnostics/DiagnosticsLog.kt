@@ -476,62 +476,72 @@ object DiagnosticsLog {
             pruneIfDue()
             var drained: List<String>? = null
             try {
-                bufferLock.withLock {
-                    if (pending.isEmpty()) {
-                        // Publish "parked" under the lock a waiting caller holds, so it can await the
-                        // worker being idle instead of inferring it from an empty ring (spec
-                        // `unit-test-suite-runtime` — "A case awaits the state it needs, not a proxy of
-                        // it"). The signal reaches a waiting awaitParked, never this worker: it is sent
-                        // before the await below.
-                        workerWaiting = true
-                        bufferChanged.signalAll()
-                        try {
-                            bufferChanged.await(flushIntervalMs, TimeUnit.MILLISECONDS)
-                        } finally {
-                            workerWaiting = false
-                        }
-                    }
-                    if (pending.isNotEmpty()) {
-                        val buffered = ArrayList(pending)
-                        pending.clear()
-                        pendingChars = 0
-                        batchTarget = currentFile()
-                        drained = if (droppedSinceFlush) {
-                            // The gap sits before the oldest buffered entry.
-                            droppedSinceFlush = false
-                            ArrayList<String>(buffered.size + 1).apply {
-                                add(timestamped("$TAG $DROP_MARKER"))
-                                addAll(buffered)
-                            }
-                        } else {
-                            buffered
-                        }
-                        flushing = true
-                    }
-                }
+                drained = bufferLock.withLock { drainPendingLocked() }
             } catch (_: InterruptedException) {
                 // reset() retired this worker: exit without leaving the flag set.
                 return
             }
             val batch = drained ?: continue
-            var wrote = false
+            writeBatch(batch)
+        }
+    }
+
+    /**
+     * Wait for a buffered entry — or the flush interval — and take the batch it belongs to. Called under
+     * [bufferLock]; null means nothing was buffered.
+     */
+    private fun drainPendingLocked(): List<String>? {
+        if (pending.isEmpty()) {
+            // Publish "parked" under the lock a waiting caller holds, so it can await the
+            // worker being idle instead of inferring it from an empty ring (spec
+            // `unit-test-suite-runtime` — "A case awaits the state it needs, not a proxy of
+            // it"). The signal reaches a waiting awaitParked, never this worker: it is sent
+            // before the await below.
+            workerWaiting = true
+            bufferChanged.signalAll()
             try {
-                fileLock.withLock {
-                    // A batch belongs to the target it was drained for: if the target
-                    // was repointed meanwhile (init/reset), the batch is dropped
-                    // instead of being written into another file.
-                    val target = batchTarget
-                    if (target != null && target === currentFile()) {
-                        batch.forEach { line -> appendLineLocked(target, line) }
-                        wrote = true
-                    }
-                }
+                bufferChanged.await(flushIntervalMs, TimeUnit.MILLISECONDS)
             } finally {
-                bufferLock.withLock {
-                    flushing = false
-                    if (wrote) flushedBatches++
-                    bufferChanged.signalAll()
+                workerWaiting = false
+            }
+        }
+        if (pending.isEmpty()) return null
+        val buffered = ArrayList(pending)
+        pending.clear()
+        pendingChars = 0
+        batchTarget = currentFile()
+        flushing = true
+        return if (droppedSinceFlush) {
+            // The gap sits before the oldest buffered entry.
+            droppedSinceFlush = false
+            ArrayList<String>(buffered.size + 1).apply {
+                add(timestamped("$TAG $DROP_MARKER"))
+                addAll(buffered)
+            }
+        } else {
+            buffered
+        }
+    }
+
+    /** Write one drained batch, then publish that the worker is no longer flushing. */
+    private fun writeBatch(batch: List<String>) {
+        var wrote = false
+        try {
+            fileLock.withLock {
+                // A batch belongs to the target it was drained for: if the target
+                // was repointed meanwhile (init/reset), the batch is dropped
+                // instead of being written into another file.
+                val target = batchTarget
+                if (target != null && target === currentFile()) {
+                    batch.forEach { line -> appendLineLocked(target, line) }
+                    wrote = true
                 }
+            }
+        } finally {
+            bufferLock.withLock {
+                flushing = false
+                if (wrote) flushedBatches++
+                bufferChanged.signalAll()
             }
         }
     }
@@ -597,32 +607,12 @@ object DiagnosticsLog {
         val targets = listOf(file, File(file.parentFile, ROTATED_FILE))
         targets.forEach { target ->
             if (!target.exists()) return@forEach
-            val kept = ArrayList<String>()
-            var droppedHere = 0
-            try {
-                target.forEachLine { line ->
-                    val stamped = parseTimestamp(line)
-                    when {
-                        LogLineCoordinates.carriesPosition(line) -> {
-                            droppedHere++
-                            coordinates++
-                        }
-                        stamped != null && stamped >= cutoff -> {
-                            kept.add(line)
-                            if (oldestKept == null || stamped < oldestKept!!) oldestKept = stamped
-                        }
-                        else -> {
-                            droppedHere++
-                            aged++
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                logcat(TAG, "retention read failed", e)
-                return@forEach
-            }
-            if (droppedHere > 0) {
-                rewriteLocked(target, kept)
+            val pass = pruneTarget(target, cutoff)
+            aged += pass.aged
+            coordinates += pass.coordinates
+            oldestKept = earlierOf(oldestKept, pass.oldestKept)
+            if (pass.kept != null && pass.dropped > 0) {
+                rewriteLocked(target, pass.kept)
             }
         }
 
@@ -630,6 +620,65 @@ object DiagnosticsLog {
             val oldest = oldestKept?.let { synchronized(formatLock) { timestampFormat.format(Date(it)) } }
             appendLineLocked(file, timestamped(retentionReport(aged, coordinates, oldest)))
         }
+    }
+
+    /**
+     * What one file's retention pass read, kept and dropped.
+     *
+     * [kept] is null when the file could not be read: the counts gathered before the failure still stand, but
+     * the file is left alone rather than rewritten from a partial read.
+     */
+    private class RetentionPass(
+        val kept: List<String>?,
+        val dropped: Int,
+        val aged: Int,
+        val coordinates: Int,
+        val oldestKept: Long?
+    )
+
+    /**
+     * Age one file's lines: keep the entries inside the window, and drop a position-carrying line whatever
+     * its age.
+     *
+     * @param target the file being read
+     * @param cutoff the oldest timestamp the window still holds, in ms since epoch
+     */
+    private fun pruneTarget(target: File, cutoff: Long): RetentionPass {
+        val kept = ArrayList<String>()
+        var dropped = 0
+        var aged = 0
+        var coordinates = 0
+        var oldestKept: Long? = null
+        try {
+            target.forEachLine { line ->
+                val stamped = parseTimestamp(line)
+                when {
+                    LogLineCoordinates.carriesPosition(line) -> {
+                        dropped++
+                        coordinates++
+                    }
+                    stamped != null && stamped >= cutoff -> {
+                        kept.add(line)
+                        if (oldestKept == null || stamped < oldestKept!!) oldestKept = stamped
+                    }
+                    else -> {
+                        dropped++
+                        aged++
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            logcat(TAG, "retention read failed", e)
+            return RetentionPass(null, dropped, aged, coordinates, oldestKept)
+        }
+        return RetentionPass(kept, dropped, aged, coordinates, oldestKept)
+    }
+
+    /** The earlier of two timestamps, either of which may be unknown. */
+    private fun earlierOf(a: Long?, b: Long?): Long? = when {
+        a == null -> b
+        b == null -> a
+        else -> minOf(a, b)
     }
 
     /**

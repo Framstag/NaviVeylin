@@ -161,6 +161,36 @@ internal fun BoxScope.MapCanvasMapBandContent(
 
             // Map canvas with gesture handling
             // Single pointerInput block handles all gestures to avoid conflicts
+            val gestureStates = MapGestureStates(
+                attributionInteractionTick = attributionInteractionTickState,
+                canvasSize = canvasSizeState,
+                crossfadePivot = crossfadePivotState,
+                gestureActive = gestureActiveState,
+                gestureBaseScale = gestureBaseScaleState,
+                gestureCentroid = gestureCentroidState,
+                gesturePan = gesturePanState,
+                gesturePivot = gesturePivotState,
+                gestureRotation = gestureRotationState,
+                gestureSmoothFactor = gestureSmoothFactorState,
+                gestureZoom = gestureZoomState,
+                lastPanRenderRequestMs = lastPanRenderRequestMsState,
+                panDisplayLat = panDisplayLatState,
+                panDisplayLon = panDisplayLonState,
+                panGestureActive = panGestureActiveState,
+                panOffsetX = panOffsetXState,
+                panOffsetY = panOffsetYState,
+                rotationHoldActive = rotationHoldActiveState,
+                zoomAnchor = zoomAnchorState,
+                zoomAnimScale = zoomAnimScaleState
+            )
+            val gestureActions = MapGestureActions(
+                animateDiscreteZoom = animateDiscreteZoom,
+                animateDiscreteZoomToCenter = animateDiscreteZoomToCenter,
+                freezeZoomAnimationForGesture = freezeZoomAnimationForGesture,
+                commitPanCenter = commitPanCenter,
+                requestPanRecenter = requestPanRecenter,
+                panWindowOffset = panWindowOffset
+            )
             Canvas(
                 modifier = Modifier
                     .fillMaxSize()
@@ -235,296 +265,7 @@ internal fun BoxScope.MapCanvasMapBandContent(
                         // (spec: map-long-press-timeout — The long-press timeout is a
                         // configuration, not a literal).
                         longPressTimeoutMs = state.longPressTimeoutMs.toLong(),
-                        callbacks = object : MapGestureCallbacks {
-                            override fun onPan(dx: Float, dy: Float) {
-                                // Gesture-start side effects run once per gesture
-                                // (spec: render-performance — Pan hot path stays
-                                // off the frame budget): follow-mode disengagement
-                                // and the attribution interaction tick must not
-                                // repeat on every touch event.
-                                if (!panGestureActiveState.value) {
-                                    panGestureActiveState.value = true
-                                    attributionInteractionTickState.value++
-                                    // Leave follow mode on the framing the user sees
-                                    // (spec: smooth-follow — anchor restored), then
-                                    // pan from the displayed frame center.
-                                    viewModel.disengageFollowMode()
-                                    val start = viewModel.uiState.value
-                                    panDisplayLatState.value = start.viewport.centerLat
-                                    panDisplayLonState.value = start.viewport.centerLon
-                                }
-                                val s = viewModel.uiState.value
-                                val dpi = context.resources.displayMetrics.densityDpi.toDouble()
-                                // Chain the delta from the DISPLAYED center (not from
-                                // the committed viewport): the committed center only
-                                // follows at gesture end, so chaining off it would
-                                // make every event recompute from a stale base and
-                                // the content would lag the finger.
-                                val (newLat, newLon) = ProjectionUtils.dragDeltaToNewCenterRotated(
-                                    dx.toDouble(), dy.toDouble(),
-                                    s.viewport.angle,
-                                    s.viewport.magnification,
-                                    canvasSizeState.value.width.toDouble(), canvasSizeState.value.height.toDouble(),
-                                    panDisplayLatState.value, panDisplayLonState.value, dpi
-                                )
-                                if (newLat.isNaN() || newLon.isNaN()) return
-                                // Same clamp the ViewModel applies on commit, so the
-                                // displayed and the committed center can never differ.
-                                panDisplayLatState.value = newLat.coerceIn(-85.0, 85.0)
-                                panDisplayLonState.value = newLon.coerceIn(-180.0, 180.0)
-                                // No render while the frame in hand still covers the
-                                // pan window (spec: canvas-overrun — Small pan uses
-                                // sub-region blit).
-                                requestPanRecenter(false)
-                            }
-
-                            override fun onCentroidPan(dx: Float, dy: Float) {
-                                attributionInteractionTickState.value++
-                                // Update the center state (no render); the visual
-                                // translation is applied to the current bitmap and
-                                // committed on gesture end.
-                                viewModel.disengageFollowMode()
-                                val s = viewModel.uiState.value
-                                val dpi = context.resources.displayMetrics.densityDpi.toDouble()
-                                val (newLat, newLon) = ProjectionUtils.dragDeltaToNewCenterRotated(
-                                    dx.toDouble(), dy.toDouble(),
-                                    s.viewport.angle,
-                                    s.viewport.magnification,
-                                    canvasSizeState.value.width.toDouble(), canvasSizeState.value.height.toDouble(),
-                                    s.viewport.centerLat, s.viewport.centerLon, dpi
-                                )
-                                Log.d(TAG, "gesture centroidPan dx=" + dx + " dy=" + dy +
-                                    " canvas=" + canvasSizeState.value.width + "x" + canvasSizeState.value.height +
-                                    " angle=" + s.viewport.angle + " mag=" + s.viewport.magnification)
-                                viewModel.updateCenter(newLat, newLon)
-                                gesturePanState.value += Offset(dx, dy)
-                            }
-
-                            override fun onRotate(angleDeltaRadians: Double) {
-                                attributionInteractionTickState.value++
-                                // A new gesture supersedes any held rotation from
-                                // the previous one (design D1 fallback).
-                                rotationHoldActiveState.value = false
-                                // Disengage follow mode + clear north-up immediately;
-                                // the angle is applied visually to the current bitmap
-                                // and committed on gesture end.
-                                viewModel.onManualRotationStart()
-                                gestureRotationState.value += angleDeltaRadians.toFloat()
-                            }
-
-                            override fun onGestureCentroid(centroid: Offset) {
-                                // A single-finger pan that grew a second finger: the
-                                // multi-touch commit math builds on the viewport
-                                // center, so commit the displayed (panned) center
-                                // here and let the frame catch up. The pan window is
-                                // KEPT until the re-centered frame lands (clearing it
-                                // would snap the content back by the offset); the
-                                // frame loop releases it on that frame.
-                                if (panGestureActiveState.value) {
-                                    panGestureActiveState.value = false
-                                    commitPanCenter()
-                                    requestPanRecenter(true)
-                                }
-                                // A new gesture supersedes any held rotation from the
-                                // previous one (design D1 fallback).
-                                rotationHoldActiveState.value = false
-                                // smooth-zoom: a pinch gesture takes over the
-                                // zoom display (design D3) — park any running
-                                // discrete-zoom animation at its current scale.
-                                freezeZoomAnimationForGesture()
-                                // Clamp the pivot to the canvas: corrupted pointer
-                                // positions from multi-touch emulation would otherwise
-                                // produce a garbage zoom/rotation pivot (map swings away).
-                                val cw = canvasSizeState.value.width.toFloat()
-                                val ch = canvasSizeState.value.height.toFloat()
-                                gestureCentroidState.value = if (cw > 0f && ch > 0f &&
-                                    centroid.x.isFinite() && centroid.y.isFinite()) {
-                                    Offset(centroid.x.coerceIn(0f, cw), centroid.y.coerceIn(0f, ch))
-                                } else {
-                                    Offset(cw / 2f, ch / 2f)
-                                }
-                                // Rotation/zoom pivot = the finger midpoint
-                                // (design D1), FROZEN at the FIRST midpoint of
-                                // the gesture: a live pivot re-anchors the
-                                // accumulated rotation/zoom each frame and jumps
-                                // the map by (I − s·R(θ))·ΔC (archived
-                                // 2026-08-15-bugfix-rotation defect). The
-                                // centroid drift is carried by the pan
-                                // compensation (gestureTransformTranslation).
-                                if (!gestureActiveState.value) {
-                                    gesturePivotState.value = gestureCentroidState.value
-                                    gestureActiveState.value = true
-                                }
-                            }
-
-                            override fun onZoom(centroid: Offset, zoomFactor: Float) {
-                                attributionInteractionTickState.value++
-                                // smooth-zoom: gesture takes over the zoom display.
-                                freezeZoomAnimationForGesture()
-                                // Continuous zoom factor vs gesture start; applied
-                                // visually and committed on gesture end. Clamped to
-                                // the range the commit can actually deliver: the
-                                // committed magnification is clamped to
-                                // [GESTURE_MIN_MAG, MAX_MAG], so at the limits the
-                                // visual preview must not exceed the headroom —
-                                // otherwise the map zooms in visually and then
-                                // snaps back on gesture end.
-                                // Damped visual factor: track the raw cumulative
-                                // factor with a short exponential average so noisy
-                                // input cannot teleport the zoom level mid-gesture.
-                                // The commit keeps visual == commit parity.
-                                val rawFactor = clampGestureVisualZoom(
-                                    zoomFactor, viewModel.uiState.value.viewport.magnification
-                                )
-                                gestureSmoothFactorState.value = if (gestureSmoothFactorState.value == 1f) {
-                                    rawFactor
-                                } else {
-                                    gestureSmoothFactorState.value +
-                                        (rawFactor - gestureSmoothFactorState.value) * 0.4f
-                                }
-                                gestureZoomState.value = gestureBaseScaleState.value * gestureSmoothFactorState.value
-                            }
-
-                            override fun onLongPress(position: Offset) {
-                                fireLongPress(viewModel, context, position, canvasSizeState.value)
-                            }
-
-                            override fun onDoubleTap(position: Offset) {
-                                attributionInteractionTickState.value++
-                                // spec: smooth-zoom — A double tap steps one level at its own
-                                // point. The step is committed at once (the viewport records
-                                // the target level) and the display eases toward it around the
-                                // tap point, through the same animation the zoom buttons and
-                                // the scroll wheel use.
-                                fireDoubleTap(
-                                    viewModel, context, position, canvasSizeState.value
-                                ) { anchor -> animateDiscreteZoom(anchor) }
-                            }
-
-                            override fun onRenderRequested() {
-                                attributionInteractionTickState.value++
-                                // Gesture end: commit the accumulated multi-touch
-                                // changes to the viewport and render once with the
-                                // final angle/mag/center (correct label direction).
-                                val hasMultiTouchChanges = gestureRotationState.value != 0f ||
-                                    gestureZoomState.value != 1f || gesturePanState.value != Offset.Zero
-                                if (hasMultiTouchChanges) {
-                                    val s = viewModel.uiState.value
-                                    Log.d(TAG, "gesture end rot=" + gestureRotationState.value + " zoom=" + gestureZoomState.value +
-                                        " pan=" + gesturePanState.value + " centroid=" + gestureCentroidState.value +
-                                        " mag=" + s.viewport.magnification + " angle=" + s.viewport.angle)
-                                    val newAngle = normalizeRadians(s.viewport.angle + gestureRotationState.value.toDouble())
-                                    viewModel.updateAngle(newAngle)
-                                    // continuous-pinch-zoom: commit the unrounded
-                                    // fractional magnification — the visual preview
-                                    // factor already equals the committed factor within
-                                    // the headroom clamp, so no snap at gesture end.
-                                    // Commit uses the detector's cumulative factor only —
-                                    // the folded base scale is already committed in
-                                    // viewport.magnification (visual continuity: display
-                                    // = front buffer × gestureBaseScaleState.value × factor).
-                                    val detectorFactor = gestureZoomState.value / gestureBaseScaleState.value
-                                    val newMag = gestureEndMagnification(s.viewport.magnification, detectorFactor)
-                                    val rotationChanged = gestureRotationState.value != 0f
-                                    val zoomChanged = abs(newMag - s.viewport.magnification) > 1e-6
-                                    if (rotationChanged || zoomChanged) {
-                                            val dpi = context.resources.displayMetrics.densityDpi.toDouble()
-                                            // Generalized focal-point commit (design D2, spec:
-                                            // Rotation anchored at the finger midpoint): the
-                                            // viewport center is adjusted so the geo point under
-                                            // the finger midpoint stays under it after the
-                                            // combined rotate+zoom. Reduces to zoomAtCursor for
-                                            // a pure zoom (Δ=0); a pure rotation now also moves
-                                            // the center.
-                                            val (clat, clon) = ProjectionUtils.rotateZoomAtFocalPoint(
-                                                gestureCentroidState.value.x.toDouble(), gestureCentroidState.value.y.toDouble(),
-                                                s.viewport.magnification, newMag,
-                                                gestureRotationState.value.toDouble(),
-                                                canvasSizeState.value.width.toDouble(), canvasSizeState.value.height.toDouble(),
-                                                s.viewport.centerLat, s.viewport.centerLon,
-                                                s.viewport.angle, dpi
-                                            )
-                                            Log.d(TAG, "gesture commit angle=" + newAngle +
-                                                " zoomFactor=" + detectorFactor +
-                                                " mag=" + s.viewport.magnification + "->" + newMag +
-                                                " focal=" + gestureCentroidState.value +
-                                                " canvas=" + canvasSizeState.value.width + "x" + canvasSizeState.value.height +
-                                                " -> " + clat + "," + clon)
-                                            viewModel.updateCenter(clat, clon)
-                                            if (zoomChanged) viewModel.updateMagnification(newMag)
-                                    }
-                                    // Full native render only when the angle or mag
-                                    // changed (correct label direction); a pure pan
-                                    // uses the fast tile path.
-                                    // Fold the composed gesture scale into the
-                                    // display layer: the screen keeps showing
-                                    // frontBuffer × gestureZoomState.value (the exact gesture
-                                    // preview) while the debounced render at the
-                                    // fractional commit runs — the render-land handoff
-                                    // resets the display scale when the buffer matches
-                                    // (smooth-zoom D3/D4, no zoom-level snap between
-                                    // gesture end and render completion).
-                                    zoomAnchorState.value = gestureCentroidState.value
-                                    zoomAnimScaleState.value = gestureZoomState.value
-                                    val needsFullRender = gestureRotationState.value != 0f || gestureZoomState.value != 1f
-                                    // Rotation display-layer hold (design D1): arm the
-                                    // derived rotation gap (committed − front-buffer
-                                    // angle) until the re-render at the committed angle
-                                    // lands — the frame loop disarms it when the front
-                                    // buffer matches (mirror of the zoomAnimScaleState.value
-                                    // handoff).
-                                    rotationHoldActiveState.value = gestureRotationState.value != 0f
-                                    // Gesture-end midpoint: the hold and the
-                                    // render-land crossfade pivot around this
-                                    // point (the commit's focal point, D2).
-                                    crossfadePivotState.value = gestureCentroidState.value
-                                    gestureRotationState.value = 0f
-                                    gestureZoomState.value = 1f
-                                    gestureBaseScaleState.value = 1f
-                                    gestureSmoothFactorState.value = 1f
-                                    gesturePanState.value = Offset.Zero
-                                    gestureCentroidState.value = Offset.Zero
-                                    gestureActiveState.value = false
-                                    viewModel.renderMap(forceFullRender = needsFullRender)
-                                }
-                                if (panGestureActiveState.value) {
-                                    // Single-finger pan end (spec: map-pan-zoom —
-                                    // Touch-based pan): commit the displayed center
-                                    // and persist it. A pan that stayed inside the
-                                    // overrun margin needs NO render — the frame in
-                                    // hand keeps serving the shifted window; only a
-                                    // saturated (or missing) frame is re-centered.
-                                    panGestureActiveState.value = false
-                                    val window = panWindowOffset()
-                                    commitPanCenter()
-                                    viewModel.saveViewport()
-                                    if (PAN_DIAGNOSTICS_ENABLED) {
-                                        // One line per gesture: whether the window was
-                                        // served, the applied offset and the
-                                        // magnification — the two stuck states of a
-                                        // dead pan (renderer dropped the request /
-                                        // display applied a zero offset while the
-                                        // displayed center moved) are distinguishable
-                                        // from logcat alone, with no coordinates and no
-                                        // per-event output (spec: map-pan-zoom —
-                                        // diagnosable without per-event output).
-                                        val state = window?.let {
-                                            if (it.clamped) "clamped" else "served"
-                                        } ?: "unavailable"
-                                        Log.d(
-                                            TAG,
-                                            "pan end: window=" + state +
-                                                " offsetPx=" + panOffsetXState.value + "," + panOffsetYState.value +
-                                                " mag=" + viewModel.uiState.value.viewport.magnification
-                                        )
-                                    }
-                                    if (window == null || window.clamped) {
-                                        lastPanRenderRequestMsState.value = System.currentTimeMillis()
-                                        viewModel.renderMap()
-                                    }
-                                }
-                            }
-                        }
+                        callbacks = MapGestureTarget(viewModel, context, gestureStates, gestureActions)
                     )
                     // Scroll-wheel zoom (emulator/testing)
                     .pointerInput(Unit) {
@@ -669,5 +410,374 @@ internal fun BoxScope.MapCanvasMapBandContent(
                 )
             }
         }
+    }
+}
+
+/**
+ * The diagnostic word for one finished pan: whether the overrun window served it, was clamped, or was
+ * unavailable (spec: map-pan-zoom — diagnosable without per-event output).
+ */
+private fun panWindowVerdict(window: OverrunWindow.DisplayOffset?): String = when {
+    window == null -> "unavailable"
+    window.clamped -> "clamped"
+    else -> "served"
+}
+
+/** @return whether the overrun window serves the pan, so no re-centered render is needed */
+private fun panWindowServed(window: OverrunWindow.DisplayOffset?): Boolean =
+    window != null && !window.clamped
+
+/** The gesture state holders one map canvas keeps, handed to [MapGestureTarget] as one value. */
+private class MapGestureStates(
+    val attributionInteractionTick: MutableState<Int>,
+    val canvasSize: MutableState<IntSize>,
+    val crossfadePivot: MutableState<Offset>,
+    val gestureActive: MutableState<Boolean>,
+    val gestureBaseScale: MutableState<Float>,
+    val gestureCentroid: MutableState<Offset>,
+    val gesturePan: MutableState<Offset>,
+    val gesturePivot: MutableState<Offset>,
+    val gestureRotation: MutableState<Float>,
+    val gestureSmoothFactor: MutableState<Float>,
+    val gestureZoom: MutableState<Float>,
+    val lastPanRenderRequestMs: MutableState<Long>,
+    val panDisplayLat: MutableState<Double>,
+    val panDisplayLon: MutableState<Double>,
+    val panGestureActive: MutableState<Boolean>,
+    val panOffsetX: MutableState<Float>,
+    val panOffsetY: MutableState<Float>,
+    val rotationHoldActive: MutableState<Boolean>,
+    val zoomAnchor: MutableState<Offset>,
+    val zoomAnimScale: MutableState<Float>
+)
+
+/**
+ * The map screen's own actions a gesture needs: the two discrete-zoom animations, the pan commit and its
+ * re-center request, the zoom-animation park, and the overrun window's offset.
+ */
+private class MapGestureActions(
+    val animateDiscreteZoom: (Offset) -> Unit,
+    val animateDiscreteZoomToCenter: () -> Unit,
+    val freezeZoomAnimationForGesture: () -> Unit,
+    val commitPanCenter: () -> Unit,
+    val requestPanRecenter: (Boolean) -> Unit,
+    val panWindowOffset: () -> OverrunWindow.DisplayOffset?
+)
+
+/**
+ * The map canvas's gesture callbacks: the single-finger pan, the two-finger pan/rotate/zoom, the long press, the
+ * double tap and the gesture end, each as one method over the state holders the canvas keeps.
+ *
+ * A class rather than an anonymous object inside the composable: the eight gestures are separate rules, and each
+ * one's body counts against its own function instead of against the band's composable.
+ */
+private class MapGestureTarget(
+    private val viewModel: MapCanvasViewModel,
+    private val context: Context,
+    private val states: MapGestureStates,
+    private val actions: MapGestureActions
+) : MapGestureCallbacks {
+
+    override fun onPan(dx: Float, dy: Float) {
+        // Gesture-start side effects run once per gesture
+        // (spec: render-performance — Pan hot path stays
+        // off the frame budget): follow-mode disengagement
+        // and the attribution interaction tick must not
+        // repeat on every touch event.
+        if (!states.panGestureActive.value) {
+            states.panGestureActive.value = true
+            states.attributionInteractionTick.value++
+            // Leave follow mode on the framing the user sees
+            // (spec: smooth-follow — anchor restored), then
+            // pan from the displayed frame center.
+            viewModel.disengageFollowMode()
+            val start = viewModel.uiState.value
+            states.panDisplayLat.value = start.viewport.centerLat
+            states.panDisplayLon.value = start.viewport.centerLon
+        }
+        val s = viewModel.uiState.value
+        val dpi = context.resources.displayMetrics.densityDpi.toDouble()
+        // Chain the delta from the DISPLAYED center (not from
+        // the committed viewport): the committed center only
+        // follows at gesture end, so chaining off it would
+        // make every event recompute from a stale base and
+        // the content would lag the finger.
+        val (newLat, newLon) = ProjectionUtils.dragDeltaToNewCenterRotated(
+            dx.toDouble(), dy.toDouble(),
+            s.viewport.angle,
+            s.viewport.magnification,
+            states.canvasSize.value.width.toDouble(), states.canvasSize.value.height.toDouble(),
+            states.panDisplayLat.value, states.panDisplayLon.value, dpi
+        )
+        if (newLat.isNaN() || newLon.isNaN()) return
+        // Same clamp the ViewModel applies on commit, so the
+        // displayed and the committed center can never differ.
+        states.panDisplayLat.value = newLat.coerceIn(-85.0, 85.0)
+        states.panDisplayLon.value = newLon.coerceIn(-180.0, 180.0)
+        // No render while the frame in hand still covers the
+        // pan window (spec: canvas-overrun — Small pan uses
+        // sub-region blit).
+        actions.requestPanRecenter(false)
+    }
+
+    override fun onCentroidPan(dx: Float, dy: Float) {
+        states.attributionInteractionTick.value++
+        // Update the center state (no render); the visual
+        // translation is applied to the current bitmap and
+        // committed on gesture end.
+        viewModel.disengageFollowMode()
+        val s = viewModel.uiState.value
+        val dpi = context.resources.displayMetrics.densityDpi.toDouble()
+        val (newLat, newLon) = ProjectionUtils.dragDeltaToNewCenterRotated(
+            dx.toDouble(), dy.toDouble(),
+            s.viewport.angle,
+            s.viewport.magnification,
+            states.canvasSize.value.width.toDouble(), states.canvasSize.value.height.toDouble(),
+            s.viewport.centerLat, s.viewport.centerLon, dpi
+        )
+        Log.d(TAG, "gesture centroidPan dx=" + dx + " dy=" + dy +
+            " canvas=" + states.canvasSize.value.width + "x" + states.canvasSize.value.height +
+            " angle=" + s.viewport.angle + " mag=" + s.viewport.magnification)
+        viewModel.updateCenter(newLat, newLon)
+        states.gesturePan.value += Offset(dx, dy)
+    }
+
+    override fun onRotate(angleDeltaRadians: Double) {
+        states.attributionInteractionTick.value++
+        // A new gesture supersedes any held rotation from
+        // the previous one (design D1 fallback).
+        states.rotationHoldActive.value = false
+        // Disengage follow mode + clear north-up immediately;
+        // the angle is applied visually to the current bitmap
+        // and committed on gesture end.
+        viewModel.onManualRotationStart()
+        states.gestureRotation.value += angleDeltaRadians.toFloat()
+    }
+
+    override fun onGestureCentroid(centroid: Offset) {
+        // A single-finger pan that grew a second finger: the
+        // multi-touch commit math builds on the viewport
+        // center, so commit the displayed (panned) center
+        // here and let the frame catch up. The pan window is
+        // KEPT until the re-centered frame lands (clearing it
+        // would snap the content back by the offset); the
+        // frame loop releases it on that frame.
+        if (states.panGestureActive.value) {
+            states.panGestureActive.value = false
+            actions.commitPanCenter()
+            actions.requestPanRecenter(true)
+        }
+        // A new gesture supersedes any held rotation from the
+        // previous one (design D1 fallback).
+        states.rotationHoldActive.value = false
+        // smooth-zoom: a pinch gesture takes over the
+        // zoom display (design D3) — park any running
+        // discrete-zoom animation at its current scale.
+        actions.freezeZoomAnimationForGesture()
+        // Clamp the pivot to the canvas: corrupted pointer
+        // positions from multi-touch emulation would otherwise
+        // produce a garbage zoom/rotation pivot (map swings away).
+        val cw = states.canvasSize.value.width.toFloat()
+        val ch = states.canvasSize.value.height.toFloat()
+        states.gestureCentroid.value = if (cw > 0f && ch > 0f &&
+            centroid.x.isFinite() && centroid.y.isFinite()) {
+            Offset(centroid.x.coerceIn(0f, cw), centroid.y.coerceIn(0f, ch))
+        } else {
+            Offset(cw / 2f, ch / 2f)
+        }
+        // Rotation/zoom pivot = the finger midpoint
+        // (design D1), FROZEN at the FIRST midpoint of
+        // the gesture: a live pivot re-anchors the
+        // accumulated rotation/zoom each frame and jumps
+        // the map by (I − s·R(θ))·ΔC (archived
+        // 2026-08-15-bugfix-rotation defect). The
+        // centroid drift is carried by the pan
+        // compensation (gestureTransformTranslation).
+        if (!states.gestureActive.value) {
+            states.gesturePivot.value = states.gestureCentroid.value
+            states.gestureActive.value = true
+        }
+    }
+
+    override fun onZoom(centroid: Offset, zoomFactor: Float) {
+        states.attributionInteractionTick.value++
+        // smooth-zoom: gesture takes over the zoom display.
+        actions.freezeZoomAnimationForGesture()
+        // Continuous zoom factor vs gesture start; applied
+        // visually and committed on gesture end. Clamped to
+        // the range the commit can actually deliver: the
+        // committed magnification is clamped to
+        // [GESTURE_MIN_MAG, MAX_MAG], so at the limits the
+        // visual preview must not exceed the headroom —
+        // otherwise the map zooms in visually and then
+        // snaps back on gesture end.
+        // Damped visual factor: track the raw cumulative
+        // factor with a short exponential average so noisy
+        // input cannot teleport the zoom level mid-gesture.
+        // The commit keeps visual == commit parity.
+        val rawFactor = clampGestureVisualZoom(
+            zoomFactor, viewModel.uiState.value.viewport.magnification
+        )
+        states.gestureSmoothFactor.value = if (states.gestureSmoothFactor.value == 1f) {
+            rawFactor
+        } else {
+            states.gestureSmoothFactor.value +
+                (rawFactor - states.gestureSmoothFactor.value) * 0.4f
+        }
+        states.gestureZoom.value = states.gestureBaseScale.value * states.gestureSmoothFactor.value
+    }
+
+    override fun onLongPress(position: Offset) {
+        fireLongPress(viewModel, context, position, states.canvasSize.value)
+    }
+
+    override fun onDoubleTap(position: Offset) {
+        states.attributionInteractionTick.value++
+        // spec: smooth-zoom — A double tap steps one level at its own
+        // point. The step is committed at once (the viewport records
+        // the target level) and the display eases toward it around the
+        // tap point, through the same animation the zoom buttons and
+        // the scroll wheel use.
+        fireDoubleTap(
+            viewModel, context, position, states.canvasSize.value
+        ) { anchor -> actions.animateDiscreteZoom(anchor) }
+    }
+
+    override fun onRenderRequested() {
+        states.attributionInteractionTick.value++
+        // Gesture end: commit the accumulated multi-touch
+        // changes to the viewport and render once with the
+        // final angle/mag/center (correct label direction).
+        val hasMultiTouchChanges = states.gestureRotation.value != 0f ||
+            states.gestureZoom.value != 1f || states.gesturePan.value != Offset.Zero
+        if (hasMultiTouchChanges) {
+            commitMultiTouchGesture()
+        }
+        if (states.panGestureActive.value) {
+            commitPanGesture()
+        }
+    }
+
+    /** The multi-touch half of a gesture end: one focal-point rotation/zoom commit, then one render. */
+    private fun commitMultiTouchGesture() {
+        val s = viewModel.uiState.value
+        Log.d(TAG, "gesture end rot=" + states.gestureRotation.value + " zoom=" + states.gestureZoom.value +
+            " pan=" + states.gesturePan.value + " centroid=" + states.gestureCentroid.value +
+            " mag=" + s.viewport.magnification + " angle=" + s.viewport.angle)
+        val newAngle = normalizeRadians(s.viewport.angle + states.gestureRotation.value.toDouble())
+        viewModel.updateAngle(newAngle)
+        // continuous-pinch-zoom: commit the unrounded
+        // fractional magnification — the visual preview
+        // factor already equals the committed factor within
+        // the headroom clamp, so no snap at gesture end.
+        // Commit uses the detector's cumulative factor only —
+        // the folded base scale is already committed in
+        // viewport.magnification (visual continuity: display
+        // = front buffer × gestureBaseScaleState.value × factor).
+        val detectorFactor = states.gestureZoom.value / states.gestureBaseScale.value
+        val newMag = gestureEndMagnification(s.viewport.magnification, detectorFactor)
+        val rotationChanged = states.gestureRotation.value != 0f
+        val zoomChanged = abs(newMag - s.viewport.magnification) > 1e-6
+        if (rotationChanged || zoomChanged) {
+            commitRotateZoom(s, newAngle, newMag, detectorFactor, zoomChanged)
+        }
+        // Full native render only when the angle or mag
+        // changed (correct label direction); a pure pan
+        // uses the fast tile path.
+        // Fold the composed gesture scale into the
+        // display layer: the screen keeps showing
+        // frontBuffer × gestureZoomState.value (the exact gesture
+        // preview) while the debounced render at the
+        // fractional commit runs — the render-land handoff
+        // resets the display scale when the buffer matches
+        // (smooth-zoom D3/D4, no zoom-level snap between
+        // gesture end and render completion).
+        states.zoomAnchor.value = states.gestureCentroid.value
+        states.zoomAnimScale.value = states.gestureZoom.value
+        val needsFullRender = states.gestureRotation.value != 0f || states.gestureZoom.value != 1f
+        // Rotation display-layer hold (design D1): arm the
+        // derived rotation gap (committed − front-buffer
+        // angle) until the re-render at the committed angle
+        // lands — the frame loop disarms it when the front
+        // buffer matches (mirror of the zoomAnimScaleState.value
+        // handoff).
+        states.rotationHoldActive.value = states.gestureRotation.value != 0f
+        // Gesture-end midpoint: the hold and the
+        // render-land crossfade pivot around this
+        // point (the commit's focal point, D2).
+        states.crossfadePivot.value = states.gestureCentroid.value
+        states.gestureRotation.value = 0f
+        states.gestureZoom.value = 1f
+        states.gestureBaseScale.value = 1f
+        states.gestureSmoothFactor.value = 1f
+        states.gesturePan.value = Offset.Zero
+        states.gestureCentroid.value = Offset.Zero
+        states.gestureActive.value = false
+        viewModel.renderMap(forceFullRender = needsFullRender)
+    }
+
+    /**
+     * The focal-point commit (design D2, spec: Rotation anchored at the finger midpoint): the viewport center is
+     * adjusted so the geo point under the finger midpoint stays under it after the combined rotate+zoom. Reduces
+     * to zoomAtCursor for a pure zoom (Δ=0); a pure rotation also moves the center.
+     */
+    private fun commitRotateZoom(
+        s: MapCanvasUiState,
+        newAngle: Double,
+        newMag: Double,
+        detectorFactor: Float,
+        zoomChanged: Boolean
+    ) {
+        val dpi = context.resources.displayMetrics.densityDpi.toDouble()
+        val (clat, clon) = ProjectionUtils.rotateZoomAtFocalPoint(
+            states.gestureCentroid.value.x.toDouble(), states.gestureCentroid.value.y.toDouble(),
+            s.viewport.magnification, newMag,
+            states.gestureRotation.value.toDouble(),
+            states.canvasSize.value.width.toDouble(), states.canvasSize.value.height.toDouble(),
+            s.viewport.centerLat, s.viewport.centerLon,
+            s.viewport.angle, dpi
+        )
+        Log.d(TAG, "gesture commit angle=" + newAngle +
+            " zoomFactor=" + detectorFactor +
+            " mag=" + s.viewport.magnification + "->" + newMag +
+            " focal=" + states.gestureCentroid.value +
+            " canvas=" + states.canvasSize.value.width + "x" + states.canvasSize.value.height +
+            " -> " + clat + "," + clon)
+        viewModel.updateCenter(clat, clon)
+        if (zoomChanged) viewModel.updateMagnification(newMag)
+    }
+
+    /**
+     * The pan half of a gesture end (spec: map-pan-zoom — Touch-based pan): commit the displayed center and
+     * persist it. A pan that stayed inside the overrun margin needs NO render — the frame in hand keeps serving
+     * the shifted window; only a saturated (or missing) frame is re-centered.
+     */
+    private fun commitPanGesture() {
+        states.panGestureActive.value = false
+        val window = actions.panWindowOffset()
+        actions.commitPanCenter()
+        viewModel.saveViewport()
+        if (PAN_DIAGNOSTICS_ENABLED) {
+            logPanEnd(window)
+        }
+        if (!panWindowServed(window)) {
+            states.lastPanRenderRequestMs.value = System.currentTimeMillis()
+            viewModel.renderMap()
+        }
+    }
+
+    /**
+     * One line per gesture: whether the window was served, the applied offset and the magnification — the two
+     * stuck states of a dead pan (renderer dropped the request / display applied a zero offset while the displayed
+     * center moved) are distinguishable from logcat alone, with no coordinates and no per-event output (spec:
+     * map-pan-zoom — diagnosable without per-event output).
+     */
+    private fun logPanEnd(window: OverrunWindow.DisplayOffset?) {
+        Log.d(
+            TAG,
+            "pan end: window=" + panWindowVerdict(window) +
+                " offsetPx=" + states.panOffsetX.value + "," + states.panOffsetY.value +
+                " mag=" + viewModel.uiState.value.viewport.magnification
+        )
     }
 }

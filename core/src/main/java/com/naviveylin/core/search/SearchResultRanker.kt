@@ -62,6 +62,21 @@ object SearchResultRanker {
         if (entry.matchedComponent == COMPONENT_FREE_TEXT) return false
 
         // (1) every criterion the query named must be present and match exactly.
+        if (!namedCriteriaMatch(entry, criteria)) return false
+
+        // (2) an entry filling a criterion-class attribute the query did not
+        // name is not the exact answer (a house number, or a name).
+        if (!criteria.namesHouseNumber && entry.hasHouseNumber) return false
+        if (!criteria.namesName && entryHasName(entry)) return false
+
+        return true
+    }
+
+    /**
+     * True when [entry] matches every criterion [criteria] names — the per-attribute half of
+     * [isPerfectMatch], kept apart so that each criterion's own guard reads on its own.
+     */
+    private fun namedCriteriaMatch(entry: LocationEntry, criteria: SearchQueryCriteria): Boolean {
         criteria.postalCode?.let { postal ->
             if (qualityOf(entry.postalAreaMatchQuality) != QUALITY_MATCH) return false
             // Guard against a postal area that matched a different code.
@@ -71,16 +86,7 @@ object SearchResultRanker {
             if (!entry.hasHouseNumber) return false
             if (qualityOf(entry.addressMatchQuality) != QUALITY_MATCH) return false
         }
-        if (criteria.namesName && !nameCriterionMatched(entry, criteria.nameTokens)) {
-            return false
-        }
-
-        // (2) an entry filling a criterion-class attribute the query did not
-        // name is not the exact answer (a house number, or a name).
-        if (!criteria.namesHouseNumber && entry.hasHouseNumber) return false
-        if (!criteria.namesName && entryHasName(entry)) return false
-
-        return true
+        return !(criteria.namesName && !nameCriterionMatched(entry, criteria.nameTokens))
     }
 
     /**

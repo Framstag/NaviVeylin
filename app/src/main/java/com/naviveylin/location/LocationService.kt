@@ -172,37 +172,51 @@ internal class BearingFilter(private val source: BearingSource) {
     /** Append a new position to the course-over-ground history. */
     private fun addCoursePoint(lat: Double, lon: Double) {
         val newestIdx = (courseIndex - 1 + COURSE_HISTORY_SIZE) % COURSE_HISTORY_SIZE
-        if (!courseLats[newestIdx].isNaN()) {
-            val dist = distanceMeters(lat, lon, courseLats[newestIdx], courseLons[newestIdx])
-            if (dist > TELEPORT_JUMP_M) {
-                // Teleport: clear stale history so the course bearing starts fresh.
-                resetCourseHistory()
-            } else {
-                if (dist >= 2.0) {
-                    lastSegmentBearing = bearingFromCourse(courseLats[newestIdx], courseLons[newestIdx], lat, lon)
-                }
-                if (dist >= MIN_SEGMENT_FOR_TURN_M && !lastSmoothedBearing.isNaN()) {
-                    // If the latest segment turns sharply, the old history is from
-                    // before the turn and must not influence the new course.
-                    val diff = kotlin.math.abs(normalizeAngleDeg(lastSegmentBearing - lastSmoothedBearing))
-                    if (diff > COURSE_TURN_RESET_DEG) {
-                        // The segment that triggered the reset IS the new direction —
-                        // keep it as the freshest marker bearing so the marker points
-                        // the new way immediately instead of falling back to the old
-                        // direction for a fix.
-                        val freshSegment = lastSegmentBearing
-                        resetCourseHistory()
-                        lastSegmentBearing = freshSegment
-                    }
-                }
-            }
-        } else {
+        if (courseLats[newestIdx].isNaN()) {
             // First point of a fresh history: no segment yet.
             lastSegmentBearing = Double.NaN
+        } else {
+            extendCourseHistory(lat, lon, newestIdx)
         }
         courseLats[courseIndex] = lat
         courseLons[courseIndex] = lon
         courseIndex = (courseIndex + 1) % COURSE_HISTORY_SIZE
+    }
+
+    /**
+     * Append [lat]/[lon] to a history that already has a newest point, starting a fresh one after a jump or a
+     * turn.
+     *
+     * @param newestIdx the index of the freshest point the history holds
+     */
+    private fun extendCourseHistory(lat: Double, lon: Double, newestIdx: Int) {
+        val dist = distanceMeters(lat, lon, courseLats[newestIdx], courseLons[newestIdx])
+        if (dist > TELEPORT_JUMP_M) {
+            // Teleport: clear stale history so the course bearing starts fresh.
+            resetCourseHistory()
+            return
+        }
+        if (dist >= 2.0) {
+            lastSegmentBearing = bearingFromCourse(courseLats[newestIdx], courseLons[newestIdx], lat, lon)
+        }
+        if (dist >= MIN_SEGMENT_FOR_TURN_M && !lastSmoothedBearing.isNaN()) {
+            resetOnSharpTurn()
+        }
+    }
+
+    /**
+     * Start a fresh history when the latest segment turns sharply: the old history is from before the turn
+     * and must not influence the new course.
+     */
+    private fun resetOnSharpTurn() {
+        val diff = kotlin.math.abs(normalizeAngleDeg(lastSegmentBearing - lastSmoothedBearing))
+        if (diff <= COURSE_TURN_RESET_DEG) return
+        // The segment that triggered the reset IS the new direction — keep it as the freshest marker
+        // bearing so the marker points the new way immediately instead of falling back to the old
+        // direction for a fix.
+        val freshSegment = lastSegmentBearing
+        resetCourseHistory()
+        lastSegmentBearing = freshSegment
     }
 
     private fun resetCourseHistory() {

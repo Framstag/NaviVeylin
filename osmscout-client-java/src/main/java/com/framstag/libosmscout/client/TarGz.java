@@ -34,14 +34,9 @@ final class TarGz {
             while (true) {
                 int read = readFully(gzis, header, 0, 512);
                 if (read < 512) break; // End of archive
-                if (read == 0) break;
 
                 // Check if we've hit the end-of-archive marker (two zero blocks)
-                boolean allZero = true;
-                for (int i = 0; i < 512; i++) {
-                    if (header[i] != 0) { allZero = false; break; }
-                }
-                if (allZero) {
+                if (isZeroBlock(header)) {
                     // Skip the second zero block
                     readFully(gzis, header, 0, 512);
                     break;
@@ -53,42 +48,86 @@ final class TarGz {
                 // typeflag: byte 156
                 String name = parseTarName(header);
                 long size = parseTarSize(header);
-                int typeFlag = header[156] & 0xFF;
-
-                // Sanitize path (prevent directory traversal)
-                Path entryPath = targetDir.resolve(name).normalize();
-                if (!entryPath.startsWith(targetDir)) {
-                    throw new IOException("Invalid tar entry path: " + name);
-                }
-
-                if (typeFlag == '5' || name.endsWith("/")) {
-                    // Directory
-                    Files.createDirectories(entryPath);
-                } else {
-                    // File
-                    Files.createDirectories(entryPath.getParent());
-                    try (OutputStream out = Files.newOutputStream(entryPath)) {
-                        long remaining = size;
-                        byte[] dataBuf = new byte[8192];
-                        while (remaining > 0) {
-                            int toRead = (int) Math.min(dataBuf.length, remaining);
-                            int dataRead = readFully(gzis, dataBuf, 0, toRead);
-                            if (dataRead <= 0) break;
-                            out.write(dataBuf, 0, dataRead);
-                            remaining -= dataRead;
-                        }
-                    }
-                }
+                extractEntry(targetDir, gzis, name, size, header[156] & 0xFF);
 
                 // Skip padding to 512-byte boundary
-                long padding = (512 - (size % 512)) % 512;
-                while (padding > 0) {
-                    long skipped = gzis.skip(padding);
-                    if (skipped <= 0) break;
-                    padding -= skipped;
-                }
+                skipPadding(gzis, size);
             }
         }
+    }
+
+    /**
+     * Extract one archive entry: a directory, or a file whose bytes follow its header.
+     *
+     * @param targetDir directory the archive is extracted into
+     * @param in        the archived byte stream, positioned at the entry's first byte
+     * @param name      the entry's name, as its header states it
+     * @param size      the entry's size in bytes, as its header states it
+     * @param typeFlag  the entry's type flag, as its header states it
+     * @throws IOException on I/O error, or on an entry path outside {@code targetDir}
+     */
+    private static void extractEntry(Path targetDir, InputStream in, String name, long size, int typeFlag)
+        throws IOException {
+        // Sanitize path (prevent directory traversal)
+        Path entryPath = targetDir.resolve(name).normalize();
+        if (!entryPath.startsWith(targetDir)) {
+            throw new IOException("Invalid tar entry path: " + name);
+        }
+
+        if (typeFlag == '5' || name.endsWith("/")) {
+            Files.createDirectories(entryPath);
+            return;
+        }
+        Files.createDirectories(entryPath.getParent());
+        try (OutputStream out = Files.newOutputStream(entryPath)) {
+            writeEntryBytes(in, out, size);
+        }
+    }
+
+    /**
+     * Copy one entry's bytes from the archive into its file.
+     *
+     * @param in   the archived byte stream
+     * @param out  the file the entry's bytes are written to
+     * @param size the entry's size in bytes, as its header states it
+     * @throws IOException on I/O error
+     */
+    private static void writeEntryBytes(InputStream in, OutputStream out, long size) throws IOException {
+        long remaining = size;
+        byte[] dataBuf = new byte[8192];
+        while (remaining > 0) {
+            int toRead = (int) Math.min(dataBuf.length, remaining);
+            int dataRead = readFully(in, dataBuf, 0, toRead);
+            if (dataRead <= 0) break;
+            out.write(dataBuf, 0, dataRead);
+            remaining -= dataRead;
+        }
+    }
+
+    /**
+     * Step over the zero bytes that pad an entry to the 512-byte block boundary.
+     *
+     * @param in   the archived byte stream
+     * @param size the entry's size in bytes, as its header states it
+     * @throws IOException on I/O error
+     */
+    private static void skipPadding(InputStream in, long size) throws IOException {
+        long padding = (512 - (size % 512)) % 512;
+        while (padding > 0) {
+            long skipped = in.skip(padding);
+            if (skipped <= 0) break;
+            padding -= skipped;
+        }
+    }
+
+    /** @param block one 512-byte header block; @return whether the block is all zero, i.e. an end-of-archive marker */
+    private static boolean isZeroBlock(byte[] block) {
+        for (byte b : block) {
+            if (b != 0) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

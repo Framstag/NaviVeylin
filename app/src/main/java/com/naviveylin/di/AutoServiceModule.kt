@@ -140,90 +140,102 @@ object AutoServiceModule {
                     // Resolved on this (background) dispatcher, not when the provider was
                     // built (spec: auto-map-renderer — Renderer initialization off the
                     // car-app main thread).
-                    val client = client.get()
-                    val mapsDir = File(filesDir, "maps")
-                    if (!mapsDir.isDirectory) {
-                        Log.w(TAG, "openMapDatabases: $mapsDir is not a directory")
-                        DiagnosticsLog.log(DiagnosticsLog.WARMUP_TAG, "No maps dir at $mapsDir")
-                        return@withContext
-                    }
-                    // Shared with the phone app (MapCanvasViewModel.initMap):
-                    // every database directory under maps/ (any depth), except
-                    // the basemap overlay which the client loads via its
-                    // basemap lookup directory — and except the staging
-                    // directories an interrupted update left behind, which are
-                    // reported instead of opened (spec: map-updates).
-                    val databases = MapTreeDiscovery.under(
-                        mapsDir.toPath(),
-                        mapsDir.toPath().resolve("basemap")
-                    ).installed.map { it.toString() }
-                    DiagnosticsLog.log(
-                        DiagnosticsLog.WARMUP_TAG,
-                        "Installed map databases: ${databases.size} under $mapsDir"
-                    )
-                    // One batch call for the whole discovered set: each
-                    // openDatabase() call closes and reopens every open database
-                    // on the database thread, so a per-directory loop costs one
-                    // database-set change per directory for a single logical set
-                    // (spec: native-database-open — A whole database set is
-                    // registered in one coordinated change).
-                    // Nothing installed: no call at all — an empty batch would
-                    // still close and reopen every open database for no change.
-                    if (databases.isNotEmpty()) {
-                        // Configure the car surface's own tile data cache capacity
-                        // before the databases open (spec: native-tile-data-cache —
-                        // Car-only process does not run on the library default).
-                        // Without this the car ran on the library default (25) in a
-                        // car-only process. The value is client-global and the highest
-                        // requested value wins (spec: native-tile-data-cache): a car
-                        // request below a capacity the phone already configured is a
-                        // no-op, and a phone request after this one raises the capacity.
-                        when (NativeTileDataCache.apply(client, NativeTileDataCache.CAR_TILES)) {
-                            TileCacheConfig.APPLIED ->
-                                DiagnosticsLog.log(
-                                    DiagnosticsLog.WARMUP_TAG,
-                                    "Tile data cache configured: ${NativeTileDataCache.CAR_TILES} tiles"
-                                )
-                            TileCacheConfig.UNCHANGED -> Unit
-                            TileCacheConfig.REJECTED ->
-                                DiagnosticsLog.log(
-                                    DiagnosticsLog.WARMUP_TAG,
-                                    "Tile data cache kept at the higher value already configured " +
-                                            "(car requested ${NativeTileDataCache.CAR_TILES})"
-                                )
-                            TileCacheConfig.FAILED ->
-                                DiagnosticsLog.log(
-                                    DiagnosticsLog.WARMUP_TAG,
-                                    "Tile data cache configuration failed"
-                                )
-                        }
-                        try {
-                            val registered = client.openDatabases(databases.toTypedArray())
-                            val registeredCount = registered.count { it }
-                            Log.i(TAG, "openDatabases -> $registeredCount/${databases.size} registered")
-                            DiagnosticsLog.log(
-                                DiagnosticsLog.WARMUP_TAG,
-                                "openDatabases -> $registeredCount/${databases.size} registered"
-                            )
-                            databases.forEachIndexed { index, dir ->
-                                val success = registered.getOrElse(index) { false }
-                                if (!success) {
-                                    Log.w(TAG, "openDatabase($dir) -> not registered")
-                                }
-                                DiagnosticsLog.log(
-                                    DiagnosticsLog.WARMUP_TAG,
-                                    "openDatabase(${File(dir).name}) -> $success"
-                                )
-                            }
-                        } catch (e: Exception) {
-                            Log.w(TAG, "openDatabases failed", e)
-                            DiagnosticsLog.log(
-                                DiagnosticsLog.WARMUP_TAG,
-                                "openDatabases failed: ${e.message}"
-                            )
-                        }
-                    }                }
+                    openInstalledDatabases(client.get(), File(filesDir, "maps"))
+                }
             }
+        }
+    }
+
+    /**
+     * Open every installed map database in one batch, on a background dispatcher.
+     *
+     * Shared with the phone app (MapCanvasViewModel.initMap): every database directory under maps/ (any
+     * depth), except the basemap overlay which the client loads via its basemap lookup directory — and
+     * except the staging directories an interrupted update left behind, which are reported instead of
+     * opened (spec: map-updates).
+     */
+    private fun openInstalledDatabases(client: OSMScoutClient, mapsDir: File) {
+        if (!mapsDir.isDirectory) {
+            Log.w(TAG, "openMapDatabases: $mapsDir is not a directory")
+            DiagnosticsLog.log(DiagnosticsLog.WARMUP_TAG, "No maps dir at $mapsDir")
+            return
+        }
+        val databases = MapTreeDiscovery.under(
+            mapsDir.toPath(),
+            mapsDir.toPath().resolve("basemap")
+        ).installed.map { it.toString() }
+        DiagnosticsLog.log(
+            DiagnosticsLog.WARMUP_TAG,
+            "Installed map databases: ${databases.size} under $mapsDir"
+        )
+        // Nothing installed: no call at all — an empty batch would still close and reopen
+        // every open database for no change.
+        if (databases.isEmpty()) return
+        configureCarTileCache(client)
+        openDatabaseBatch(client, databases)
+    }
+
+    /**
+     * Configure the car surface's own tile data cache capacity before the databases open
+     * (spec: native-tile-data-cache — Car-only process does not run on the library default).
+     *
+     * Without this the car ran on the library default (25) in a car-only process. The value is
+     * client-global and the highest requested value wins: a car request below a capacity the phone
+     * already configured is a no-op, and a phone request after this one raises the capacity.
+     */
+    private fun configureCarTileCache(client: OSMScoutClient) {
+        when (NativeTileDataCache.apply(client, NativeTileDataCache.CAR_TILES)) {
+            TileCacheConfig.APPLIED ->
+                DiagnosticsLog.log(
+                    DiagnosticsLog.WARMUP_TAG,
+                    "Tile data cache configured: ${NativeTileDataCache.CAR_TILES} tiles"
+                )
+            TileCacheConfig.UNCHANGED -> Unit
+            TileCacheConfig.REJECTED ->
+                DiagnosticsLog.log(
+                    DiagnosticsLog.WARMUP_TAG,
+                    "Tile data cache kept at the higher value already configured " +
+                            "(car requested ${NativeTileDataCache.CAR_TILES})"
+                )
+            TileCacheConfig.FAILED ->
+                DiagnosticsLog.log(
+                    DiagnosticsLog.WARMUP_TAG,
+                    "Tile data cache configuration failed"
+                )
+        }
+    }
+
+    /**
+     * Register the discovered set in one batch call: each openDatabase() call closes and reopens every open
+     * database on the database thread, so a per-directory loop costs one database-set change per directory
+     * for a single logical set (spec: native-database-open — A whole database set is registered in one
+     * coordinated change).
+     */
+    private fun openDatabaseBatch(client: OSMScoutClient, databases: List<String>) {
+        try {
+            val registered = client.openDatabases(databases.toTypedArray())
+            val registeredCount = registered.count { it }
+            Log.i(TAG, "openDatabases -> $registeredCount/${databases.size} registered")
+            DiagnosticsLog.log(
+                DiagnosticsLog.WARMUP_TAG,
+                "openDatabases -> $registeredCount/${databases.size} registered"
+            )
+            databases.forEachIndexed { index, dir ->
+                val success = registered.getOrElse(index) { false }
+                if (!success) {
+                    Log.w(TAG, "openDatabase($dir) -> not registered")
+                }
+                DiagnosticsLog.log(
+                    DiagnosticsLog.WARMUP_TAG,
+                    "openDatabase(${File(dir).name}) -> $success"
+                )
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "openDatabases failed", e)
+            DiagnosticsLog.log(
+                DiagnosticsLog.WARMUP_TAG,
+                "openDatabases failed: ${e.message}"
+            )
         }
     }
 

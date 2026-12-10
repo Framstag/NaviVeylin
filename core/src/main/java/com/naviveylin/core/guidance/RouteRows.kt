@@ -88,127 +88,62 @@ const val ROW_MERGE_WINDOW_METERS = 200.0
  * the remaining steps, so the two lists cannot drift apart.
  */
 fun routeRows(steps: List<RouteStep>): List<RouteRow> {
-    val rows = mutableListOf<RouteRow>()
-    // Legs of steps that precede the first row (a route whose first step is not its start).
-    var leadDistance = 0.0
-    var leadTime = 0.0
-    // A readable street-name change waiting for the manoeuvre that follows it.
-    var pending: Manoeuvre? = null
-    var pendingDistance = 0.0
-    var pendingTime = 0.0
-    // Legs accumulated between that name change and the next manoeuvre, for the window test.
-    var gapSincePending = 0.0
-    // Whether the row on top was built across a street name, so a straight-on run cannot extend it.
-    var nameBoundaryOnTop = false
-    var previousName: String? = null
-
-    fun append(row: RouteRow, spansNameChange: Boolean = false) {
-        rows += RouteRow(
-            manoeuvre = row.manoeuvre,
-            distanceMeters = row.distanceMeters + leadDistance,
-            durationSeconds = row.durationSeconds + leadTime,
-            absorbedSteps = row.absorbedSteps
-        )
-        leadDistance = 0.0
-        leadTime = 0.0
-        nameBoundaryOnTop = spansNameChange
-    }
-
-    /** Fold a leg into the row above — the previous row's values, as the informative rule states. */
-    fun foldIntoRowAbove(distance: Double, time: Double) {
-        val last = rows.lastOrNull()
-        if (last == null) {
-            leadDistance += distance
-            leadTime += time
-        } else {
-            rows[rows.lastIndex] = last.copy(
-                distanceMeters = last.distanceMeters + distance,
-                durationSeconds = last.durationSeconds + time,
-                absorbedSteps = last.absorbedSteps + 1
-            )
-        }
-    }
-
+    val builder = RouteRowBuilder()
     for (step in steps) {
-        val manoeuvre = manoeuvreFromStep(step)
+        builder.step(manoeuvreFromStep(step))
+    }
+    return builder.finish()
+}
+
+/**
+ * The state one [routeRows] derivation carries from step to step, and the five moves it makes on a step.
+ *
+ * Kept as a class rather than as local functions of [routeRows]: a derivation that keeps its state in
+ * closures reads as one long function, and the row rules are exactly the part that needs to be read one
+ * rule at a time.
+ */
+private class RouteRowBuilder {
+    private val rows = mutableListOf<RouteRow>()
+
+    // Legs of steps that precede the first row (a route whose first step is not its start).
+    private var leadDistance = 0.0
+    private var leadTime = 0.0
+
+    // A readable street-name change waiting for the manoeuvre that follows it.
+    private var pending: Manoeuvre? = null
+    private var pendingDistance = 0.0
+    private var pendingTime = 0.0
+
+    // Legs accumulated between that name change and the next manoeuvre, for the window test.
+    private var gapSincePending = 0.0
+
+    // Whether the row on top was built across a street name, so a straight-on run cannot extend it.
+    private var nameBoundaryOnTop = false
+    private var previousName: String? = null
+
+    /** Apply the rules to one step, in the order [routeRows] states them. */
+    fun step(manoeuvre: Manoeuvre) {
         val nameBefore = manoeuvre.displayName ?: previousName
 
         when {
-            manoeuvre.kind == RouteStep.Kind.NAME_CHANGE -> {
-                if (!readableNameChange(manoeuvre, previousName)) {
+            manoeuvre.kind == RouteStep.Kind.NAME_CHANGE ->
+                if (readableNameChange(manoeuvre, previousName)) {
+                    startPending(manoeuvre)
+                } else {
                     // An empty or repeated name change carries no decision: its leg joins the row above.
                     foldIntoRowAbove(manoeuvre.legDistanceMeters, manoeuvre.legTimeSeconds)
-                } else {
-                    // A second readable change before any manoeuvre intervened: the first earns its row.
-                    pending?.let { waiting ->
-                        append(
-                            RouteRow(
-                                manoeuvre = waiting,
-                                distanceMeters = pendingDistance,
-                                durationSeconds = pendingTime
-                            )
-                        )
-                    }
-                    pending = manoeuvre
-                    pendingDistance = manoeuvre.legDistanceMeters
-                    pendingTime = manoeuvre.legTimeSeconds
-                    gapSincePending = 0.0
                 }
-            }
 
             isDataOnly(manoeuvre) && !informativeEarnsRow() -> {
                 if (pending != null) gapSincePending += manoeuvre.legDistanceMeters
                 foldIntoRowAbove(manoeuvre.legDistanceMeters, manoeuvre.legTimeSeconds)
             }
 
-            pending != null -> {
-                val waiting = pending!!
-                pending = null
-                val close =
-                    gapSincePending + manoeuvre.legDistanceMeters < ROW_MERGE_WINDOW_METERS
-                gapSincePending = 0.0
-                if (close && namesMatch(waiting, manoeuvre)) {
-                    // Restated by the manoeuvre that follows: its leg joins that manoeuvre's row.
-                    append(
-                        RouteRow(
-                            manoeuvre = manoeuvre,
-                            distanceMeters = pendingDistance + manoeuvre.legDistanceMeters,
-                            durationSeconds = pendingTime + manoeuvre.legTimeSeconds,
-                            absorbedSteps = 1
-                        ),
-                        spansNameChange = true
-                    )
-                } else {
-                    append(
-                        RouteRow(
-                            manoeuvre = waiting,
-                            distanceMeters = pendingDistance,
-                            durationSeconds = pendingTime
-                        ),
-                        spansNameChange = true
-                    )
-                    append(
-                        RouteRow(
-                            manoeuvre = manoeuvre,
-                            distanceMeters = manoeuvre.legDistanceMeters,
-                            durationSeconds = manoeuvre.legTimeSeconds
-                        )
-                    )
-                }
-            }
+            pending != null -> mergePendingInto(manoeuvre)
 
             manoeuvre.isStraightOn &&
                 rows.lastOrNull()?.manoeuvre?.isStraightOn == true &&
-                !nameBoundaryOnTop -> {
-                // A run of straight-on turns is one decision: collapse it into the row already there.
-                val last = rows[rows.lastIndex]
-                rows[rows.lastIndex] = last.copy(
-                    manoeuvre = manoeuvre,
-                    distanceMeters = last.distanceMeters + manoeuvre.legDistanceMeters,
-                    durationSeconds = last.durationSeconds + manoeuvre.legTimeSeconds,
-                    absorbedSteps = last.absorbedSteps + 1
-                )
-            }
+                !nameBoundaryOnTop -> extendStraightOnRun(manoeuvre)
 
             else -> append(
                 RouteRow(
@@ -222,8 +157,42 @@ fun routeRows(steps: List<RouteStep>): List<RouteRow> {
         previousName = nameBefore
     }
 
-    // A name change at the very end of the route has no manoeuvre to merge into: it earns its row.
-    pending?.let { waiting ->
+    /** The rows derived so far, with a name change at the very end of the route still earning its row. */
+    fun finish(): List<RouteRow> {
+        // A name change at the very end of the route has no manoeuvre to merge into: it earns its row.
+        pending?.let(::commitPendingChange)
+        return rows
+    }
+
+    private fun append(row: RouteRow, spansNameChange: Boolean = false) {
+        rows += RouteRow(
+            manoeuvre = row.manoeuvre,
+            distanceMeters = row.distanceMeters + leadDistance,
+            durationSeconds = row.durationSeconds + leadTime,
+            absorbedSteps = row.absorbedSteps
+        )
+        leadDistance = 0.0
+        leadTime = 0.0
+        nameBoundaryOnTop = spansNameChange
+    }
+
+    /** Fold a leg into the row above — the previous row's values, as the informative rule states. */
+    private fun foldIntoRowAbove(distance: Double, time: Double) {
+        val last = rows.lastOrNull()
+        if (last == null) {
+            leadDistance += distance
+            leadTime += time
+            return
+        }
+        rows[rows.lastIndex] = last.copy(
+            distanceMeters = last.distanceMeters + distance,
+            durationSeconds = last.durationSeconds + time,
+            absorbedSteps = last.absorbedSteps + 1
+        )
+    }
+
+    /** Give the waiting name change the row it earned. */
+    private fun commitPendingChange(waiting: Manoeuvre) {
         append(
             RouteRow(
                 manoeuvre = waiting,
@@ -233,7 +202,67 @@ fun routeRows(steps: List<RouteStep>): List<RouteRow> {
         )
     }
 
-    return rows
+    /**
+     * Start waiting on a readable name change. A second one before any manoeuvre intervened is not a
+     * merge candidate: the first earns its row here.
+     */
+    private fun startPending(manoeuvre: Manoeuvre) {
+        pending?.let(::commitPendingChange)
+        pending = manoeuvre
+        pendingDistance = manoeuvre.legDistanceMeters
+        pendingTime = manoeuvre.legTimeSeconds
+        gapSincePending = 0.0
+    }
+
+    /**
+     * Resolve the waiting name change against the manoeuvre that followed it: restated within the
+     * merge window the two are one row, otherwise each earns its own.
+     */
+    private fun mergePendingInto(manoeuvre: Manoeuvre) {
+        val waiting = pending!!
+        pending = null
+        val close = gapSincePending + manoeuvre.legDistanceMeters < ROW_MERGE_WINDOW_METERS
+        gapSincePending = 0.0
+        if (close && namesMatch(waiting, manoeuvre)) {
+            // Restated by the manoeuvre that follows: its leg joins that manoeuvre's row.
+            append(
+                RouteRow(
+                    manoeuvre = manoeuvre,
+                    distanceMeters = pendingDistance + manoeuvre.legDistanceMeters,
+                    durationSeconds = pendingTime + manoeuvre.legTimeSeconds,
+                    absorbedSteps = 1
+                ),
+                spansNameChange = true
+            )
+            return
+        }
+        append(
+            RouteRow(
+                manoeuvre = waiting,
+                distanceMeters = pendingDistance,
+                durationSeconds = pendingTime
+            ),
+            spansNameChange = true
+        )
+        append(
+            RouteRow(
+                manoeuvre = manoeuvre,
+                distanceMeters = manoeuvre.legDistanceMeters,
+                durationSeconds = manoeuvre.legTimeSeconds
+            )
+        )
+    }
+
+    /** Extend the row on top across one more straight-on turn — a run of them is one decision. */
+    private fun extendStraightOnRun(manoeuvre: Manoeuvre) {
+        val last = rows[rows.lastIndex]
+        rows[rows.lastIndex] = last.copy(
+            manoeuvre = manoeuvre,
+            distanceMeters = last.distanceMeters + manoeuvre.legDistanceMeters,
+            durationSeconds = last.durationSeconds + manoeuvre.legTimeSeconds,
+            absorbedSteps = last.absorbedSteps + 1
+        )
+    }
 }
 
 /**

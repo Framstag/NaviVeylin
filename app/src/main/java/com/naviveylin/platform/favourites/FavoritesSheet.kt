@@ -167,37 +167,7 @@ fun FavoritesSheet(
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { padding ->
         if (state.groups.isEmpty()) {
-            // Empty state
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .padding(32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Default.Favorite,
-                    contentDescription = null,
-                    modifier = Modifier.padding(bottom = 16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.no_favorites_yet),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = stringResource(R.string.favorites_empty_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                TextButton(onClick = { showAddMapLocDialog = true }) {
-                    Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-                    Text(stringResource(R.string.add_current_location))
-                }
-            }
+            FavoritesEmptyState(padding = padding, onAddMapLocation = { showAddMapLocDialog = true })
         } else if (isDetailView) {
             // Group detail view
             val groupName = state.selectedGroup ?: return@Scaffold
@@ -233,117 +203,20 @@ fun FavoritesSheet(
                 onMoveToGroup = { moveFavDialog = groupName to it.name }
             )
         } else {
-            // Group grid view with search
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-            ) {
-                // Starred chip bar
-                if (state.starredFavorites.isNotEmpty()) {
-                    StarredChipBar(
-                        starredFavorites = state.starredFavorites,
-                        onChipClick = { groupName, fav ->
-                            onDismiss()
-                            onChipRouteTo(fav)
-                        },
-                        onReorder = { groupName, favName, newIndex ->
-                            viewModel.moveStarred(groupName, favName, newIndex)
-                        }
-                    )
-                }
-
-                // Search bar
-                OutlinedTextField(
-                    value = state.searchQuery,
-                    onValueChange = { viewModel.onSearchQueryChange(it) },
-                    placeholder = { Text(stringResource(R.string.search_favorites)) },
-                    leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = null)
-                    },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-
-                // Quick action: add current map location
-                TextButton(
-                    onClick = { showAddMapLocDialog = true },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp)
-                ) {
-                    Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-                    Text(stringResource(R.string.add_current_location))
-                }
-
-                if (state.searchQuery.isNotEmpty()) {
-                    // Search results view. Groups are listed in the stored order, like
-                    // the grid (spec group-ordering).
-                    val searchResults = orderedGroupNames(state.groupOrder, state.groups.keys)
-                        .mapNotNull { groupName ->
-                            val matches = state.groups[groupName]
-                                .orEmpty()
-                                .filter { it.name.contains(state.searchQuery, ignoreCase = true) }
-                            if (matches.isEmpty()) null else groupName to matches
-                        }
-
-                    if (searchResults.isEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(32.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = stringResource(R.string.no_favorites_match),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    } else {
-                        LazyColumn(modifier = Modifier.fillMaxSize()) {
-                            searchResults.forEach { (groupName, favs) ->
-                                item(key = "search_header_$groupName") {
-                                    Text(
-                                        text = groupName,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                                    )
-                                }
-                                items(favs, key = { "search_fav_${groupName}_${it.name}" }) { fav ->
-                                    FavoriteItem(
-                                        favorite = fav,
-                                        isStarred = fav.attributes["starred"] == "true",
-                                        onClick = { onFavoriteClick(fav) },
-                                        onDelete = { showDeleteFavDialog = groupName to fav.name },
-                                        onRename = { showRenameFavDialog = groupName to fav.name },
-                                        onToggleStar = { viewModel.toggleStar(groupName, fav.name) }
-                                    )
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    // Group grid (spec group-ordering — the stored order; spec
-                    // group-grid-display — drag-and-drop reordering)
-                    GroupGrid(
-                        groupOrder = state.groupOrder,
-                        groups = state.groups,
-                        groupColors = state.groupColors,
-                        onOpenGroup = { groupName -> viewModel.selectGroup(groupName) },
-                        onRename = { showRenameGroupDialog = it },
-                        onDelete = { showDeleteGroupDialog = it },
-                        onSetColor = { showColorPickerGroup = it },
-                        onReorder = { groupName, newIndex ->
-                            viewModel.moveGroup(groupName, newIndex)
-                        },
-                        modifier = Modifier.fillMaxSize()
-                    )
-                }
-            }
+            FavoritesGridView(
+                state = state,
+                viewModel = viewModel,
+                padding = padding,
+                onDismiss = onDismiss,
+                onChipRouteTo = onChipRouteTo,
+                onFavoriteClick = onFavoriteClick,
+                onAddMapLocation = { showAddMapLocDialog = true },
+                onDeleteFavorite = { group, fav -> showDeleteFavDialog = group to fav },
+                onRenameFavorite = { group, fav -> showRenameFavDialog = group to fav },
+                onRenameGroup = { showRenameGroupDialog = it },
+                onDeleteGroup = { showDeleteGroupDialog = it },
+                onSetGroupColor = { showColorPickerGroup = it }
+            )
         }
     }
 
@@ -486,6 +359,194 @@ fun FavoritesSheet(
             },
             onDismiss = { showAddMapLocDialog = false }
         )
+    }
+}
+
+/**
+ * What an account with no favourites shows: how to add the first one, and the button that does it from the map's
+ * own centre.
+ */
+@Composable
+private fun FavoritesEmptyState(padding: PaddingValues, onAddMapLocation: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = Icons.Default.Favorite,
+            contentDescription = null,
+            modifier = Modifier.padding(bottom = 16.dp),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = stringResource(R.string.no_favorites_yet),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Text(
+            text = stringResource(R.string.favorites_empty_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+        TextButton(onClick = onAddMapLocation) {
+            Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+            Text(stringResource(R.string.add_current_location))
+        }
+    }
+}
+
+/**
+ * The favourites overview: the starred chip bar, the search field, and then either the matching favourites or the
+ * group grid.
+ */
+@Composable
+private fun FavoritesGridView(
+    state: FavoritesUiState,
+    viewModel: FavoritesViewModel,
+    padding: PaddingValues,
+    onDismiss: () -> Unit,
+    onChipRouteTo: (FavoriteLocation) -> Unit,
+    onFavoriteClick: (FavoriteLocation) -> Unit,
+    onAddMapLocation: () -> Unit,
+    onDeleteFavorite: (String, String) -> Unit,
+    onRenameFavorite: (String, String) -> Unit,
+    onRenameGroup: (String) -> Unit,
+    onDeleteGroup: (String) -> Unit,
+    onSetGroupColor: (String) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(padding)
+    ) {
+        // Starred chip bar
+        if (state.starredFavorites.isNotEmpty()) {
+            StarredChipBar(
+                starredFavorites = state.starredFavorites,
+                onChipClick = { groupName, fav ->
+                    onDismiss()
+                    onChipRouteTo(fav)
+                },
+                onReorder = { groupName, favName, newIndex ->
+                    viewModel.moveStarred(groupName, favName, newIndex)
+                }
+            )
+        }
+
+        // Search bar
+        OutlinedTextField(
+            value = state.searchQuery,
+            onValueChange = { viewModel.onSearchQueryChange(it) },
+            placeholder = { Text(stringResource(R.string.search_favorites)) },
+            leadingIcon = {
+                Icon(Icons.Default.Search, contentDescription = null)
+            },
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        )
+
+        // Quick action: add current map location
+        TextButton(
+            onClick = onAddMapLocation,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 4.dp)
+        ) {
+            Icon(Icons.Default.MyLocation, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+            Text(stringResource(R.string.add_current_location))
+        }
+
+        if (state.searchQuery.isNotEmpty()) {
+            FavoriteSearchResults(
+                state = state,
+                viewModel = viewModel,
+                onFavoriteClick = onFavoriteClick,
+                onDeleteFavorite = onDeleteFavorite,
+                onRenameFavorite = onRenameFavorite
+            )
+        } else {
+            // Group grid (spec group-ordering — the stored order; spec
+            // group-grid-display — drag-and-drop reordering)
+            GroupGrid(
+                groupOrder = state.groupOrder,
+                groups = state.groups,
+                groupColors = state.groupColors,
+                onOpenGroup = { groupName -> viewModel.selectGroup(groupName) },
+                onRename = onRenameGroup,
+                onDelete = onDeleteGroup,
+                onSetColor = onSetGroupColor,
+                onReorder = { groupName, newIndex ->
+                    viewModel.moveGroup(groupName, newIndex)
+                },
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
+}
+
+/**
+ * The favourites a search query matches, grouped in the stored order (spec group-ordering), or the notice that
+ * nothing matches.
+ */
+@Composable
+private fun FavoriteSearchResults(
+    state: FavoritesUiState,
+    viewModel: FavoritesViewModel,
+    onFavoriteClick: (FavoriteLocation) -> Unit,
+    onDeleteFavorite: (String, String) -> Unit,
+    onRenameFavorite: (String, String) -> Unit
+) {
+    val searchResults = orderedGroupNames(state.groupOrder, state.groups.keys)
+        .mapNotNull { groupName ->
+            val matches = state.groups[groupName]
+                .orEmpty()
+                .filter { it.name.contains(state.searchQuery, ignoreCase = true) }
+            if (matches.isEmpty()) null else groupName to matches
+        }
+
+    if (searchResults.isEmpty()) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(32.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(R.string.no_favorites_match),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        return
+    }
+    LazyColumn(modifier = Modifier.fillMaxSize()) {
+        searchResults.forEach { (groupName, favs) ->
+            item(key = "search_header_$groupName") {
+                Text(
+                    text = groupName,
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
+            items(favs, key = { "search_fav_${groupName}_${it.name}" }) { fav ->
+                FavoriteItem(
+                    favorite = fav,
+                    isStarred = fav.attributes["starred"] == "true",
+                    onClick = { onFavoriteClick(fav) },
+                    onDelete = { onDeleteFavorite(groupName, fav.name) },
+                    onRename = { onRenameFavorite(groupName, fav.name) },
+                    onToggleStar = { viewModel.toggleStar(groupName, fav.name) }
+                )
+            }
+        }
     }
 }
 

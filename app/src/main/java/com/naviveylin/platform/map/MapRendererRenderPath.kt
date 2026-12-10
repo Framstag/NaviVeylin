@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.RectF
 import android.util.Log
+import com.naviveylin.core.geometry.ProjectedViewport
 import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.platform.map.MapRenderer.MarkerSnapshot
 import com.naviveylin.platform.map.MapRenderer.RenderJob
@@ -39,19 +40,7 @@ internal suspend fun MapRenderer.renderFromTiles(job: RenderJob, result: Bitmap)
     val rotated = job.angle != 0.0
     // Visible geo bounds. With rotation the top-left/bottom-right diagonal
     // alone misses the other two corners, so use all four screen corners.
-    val corners = if (rotated) {
-        listOf(
-            vp.screenToGeoRotated(0.0, 0.0),
-            vp.screenToGeoRotated(W.toDouble(), 0.0),
-            vp.screenToGeoRotated(0.0, H.toDouble()),
-            vp.screenToGeoRotated(W.toDouble(), H.toDouble())
-        )
-    } else {
-        listOf(
-            vp.screenToGeo(0.0, 0.0),
-            vp.screenToGeo(W.toDouble(), H.toDouble())
-        )
-    }
+    val corners = viewportCorners(vp, W, H, rotated)
     val minLat = corners.minOf { it.first }
     val maxLat = corners.maxOf { it.first }
     val minLon = corners.minOf { it.second }
@@ -103,33 +92,48 @@ internal suspend fun MapRenderer.renderFromTiles(job: RenderJob, result: Bitmap)
                 // θ = rotation), which breaks overlay alignment: the Compose marker
                 // overlay projects about the center, so the map and the marker would
                 // disagree by that same error.
-                val (nux, nuy) = vp.geoToScreen(tLat, tLon)
-                val dst = RectF(
-                    nux.toFloat(), nuy.toFloat(),
-                    nux.toFloat() + tileDisplayPx, nuy.toFloat() + tileDisplayPx
-                )
                 canvas.save()
                 canvas.rotate(rotationDegrees, W / 2f, H / 2f)
-                canvas.drawBitmap(tile, null, dst, null)
-                canvas.restore()
-                Log.d(MapRenderer.TAG, "tile copied z=" + job.mag + " x=" + x + " y=" + y +
-                        " at (" + nux.toInt() + "," + nuy.toInt() + ") size=" + tileDisplayPx.toInt() +
-                        " rot=" + rotationDegrees.toInt())
-            } else {
-                val (px, py) = vp.geoToScreen(tLat, tLon)
-                val dst = RectF(
-                    px.toFloat(), py.toFloat(),
-                    px.toFloat() + tileDisplayPx, py.toFloat() + tileDisplayPx
-                )
-                canvas.drawBitmap(tile, null, dst, null)
-                Log.d(MapRenderer.TAG, "tile copied z=" + job.mag + " x=" + x + " y=" + y +
-                        " at (" + px.toInt() + "," + py.toInt() + ") size=" + tileDisplayPx.toInt())
             }
+            val (px, py) = vp.geoToScreen(tLat, tLon)
+            val dst = RectF(
+                px.toFloat(), py.toFloat(),
+                px.toFloat() + tileDisplayPx, py.toFloat() + tileDisplayPx
+            )
+            canvas.drawBitmap(tile, null, dst, null)
+            if (rotated) canvas.restore()
+            Log.d(MapRenderer.TAG, "tile copied z=" + job.mag + " x=" + x + " y=" + y +
+                    " at (" + px.toInt() + "," + py.toInt() + ") size=" + tileDisplayPx.toInt() +
+                    (if (rotated) " rot=" + rotationDegrees.toInt() else ""))
             renderedAny = true
         }
     }
     return renderedAny
 }
+
+/**
+ * The viewport's visible geographic corners, as (lat, lon) pairs: all four when the view is rotated (the
+ * top-left/bottom-right diagonal alone misses the other two), and the diagonal otherwise.
+ */
+private fun viewportCorners(
+    vp: ProjectedViewport,
+    width: Int,
+    height: Int,
+    rotated: Boolean
+): List<Pair<Double, Double>> =
+    if (rotated) {
+        listOf(
+            vp.screenToGeoRotated(0.0, 0.0),
+            vp.screenToGeoRotated(width.toDouble(), 0.0),
+            vp.screenToGeoRotated(0.0, height.toDouble()),
+            vp.screenToGeoRotated(width.toDouble(), height.toDouble())
+        )
+    } else {
+        listOf(
+            vp.screenToGeo(0.0, 0.0),
+            vp.screenToGeo(width.toDouble(), height.toDouble())
+        )
+    }
 
 /**
  * Render one geographic tile via the native renderer. A tile is just a
@@ -171,67 +175,10 @@ internal suspend fun MapRenderer.executeRender(job: RenderJob) {
     val tilePath = renderMode == RenderMode.TILES && (job.angle == 0.0 || !job.forceFullRender)
     var bitmap: Bitmap? = null
     if (tilePath && job.width > 0 && job.height > 0) {
-        // The tile composition target comes from the pool (spec: render-performance —
-        // Reusable render target for map frames) and is released again when the tile
-        // path cannot serve this viewport.
-        val tileTarget = RenderBitmapPool.acquire(job.width, job.height)
-        val served = try {
-            renderFromTiles(job, tileTarget)
-        } catch (t: Throwable) {
-            RenderBitmapPool.release(tileTarget)
-            throw t
-        }
-        if (served) {
-            bitmap = tileTarget
-            Log.d(MapRenderer.TAG, "executeRender: tile path served mag=" + job.mag)
-        } else {
-            RenderBitmapPool.release(tileTarget)
-        }
+        bitmap = acquireTileFrame(job)
     }
     if (bitmap == null) {
-        for (attempt in 0 until 2) {
-            val target = RenderBitmapPool.acquire(job.width, job.height)
-            val rendered = try {
-                MapRenderUtil.renderInto(
-                    client = client,
-                    target = target,
-                    lat = job.lat,
-                    lon = job.lon,
-                    angle = job.angle,
-                    magnification = 2.0.pow(job.mag),
-                    dpi = dpi,
-                    routeLats = job.routeLats,
-                    routeLons = job.routeLons,
-                    favoriteLats = job.favoriteLats,
-                    favoriteLons = job.favoriteLons,
-                    searchSelLat = job.searchSelectedLat,
-                    searchSelLon = job.searchSelectedLon
-                )
-            } catch (e: Exception) {
-                RenderBitmapPool.release(target)
-                if (attempt == 0) {
-                    Log.w(MapRenderer.TAG, "JNI render failed (retrying): ${e.message}")
-                    delay(100)
-                    continue
-                }
-                Log.e(MapRenderer.TAG, "JNI render failed: ${e.message}")
-                return
-            } catch (t: Throwable) {
-                // Includes cancellation: never strand a pooled target.
-                RenderBitmapPool.release(target)
-                throw t
-            }
-            if (rendered == null) {
-                RenderBitmapPool.release(target)
-                break
-            }
-            bitmap = rendered
-            break
-        }
-    }
-    if (bitmap == null) {
-        Log.e(MapRenderer.TAG, "executeRender: JNI render returned null at mag=" + job.mag + " — front buffer NOT updated")
-        return
+        bitmap = renderNativeFrame(job) ?: return
     }
     if (job.jobEpoch != epoch.get()) {
         Log.d(MapRenderer.TAG, "executeRender: stale epoch " + job.jobEpoch + " != " + epoch.get() + " — discarding mag=" + job.mag)
@@ -248,74 +195,156 @@ internal suspend fun MapRenderer.executeRender(job: RenderJob) {
                 "angle=${Math.toDegrees(job.angle)}")
     }
 
-    val completionEpoch = epoch.get()
     if (tilePath) {
-        // Tile path: bitmap is overrun-sized (rendered at job.width/height).
-        // Copy it so the emitted front buffer and the stored front buffer do
-        // not share backing storage with the tile-composition result that may
-        // be recycled later.
+        commitTileFrame(job, bitmap, elapsed)
+    } else {
+        commitFullFrame(job, bitmap, elapsed)
+    }
+
+    for (l in listeners) l.onViewChanged(job.lat, job.lon, job.mag, job.angle)
+}
+
+/**
+ * Compose the frame from cached tiles, or answer null when the tile path cannot serve this viewport.
+ *
+ * The tile composition target comes from the pool (spec: render-performance — Reusable render target for map
+ * frames) and is released again when the tile path cannot serve this viewport.
+ */
+private suspend fun MapRenderer.acquireTileFrame(job: RenderJob): Bitmap? {
+    val tileTarget = RenderBitmapPool.acquire(job.width, job.height)
+    val served = try {
+        renderFromTiles(job, tileTarget)
+    } catch (t: Throwable) {
+        RenderBitmapPool.release(tileTarget)
+        throw t
+    }
+    if (!served) {
+        RenderBitmapPool.release(tileTarget)
+        return null
+    }
+    Log.d(MapRenderer.TAG, "executeRender: tile path served mag=" + job.mag)
+    return tileTarget
+}
+
+/**
+ * One full native render, retried once: a JNI failure is the one failure worth a second attempt.
+ *
+ * @return the rendered frame, or null when the native render failed (it is logged)
+ */
+private suspend fun MapRenderer.renderNativeFrame(job: RenderJob): Bitmap? {
+    for (attempt in 0 until 2) {
+        val target = RenderBitmapPool.acquire(job.width, job.height)
+        val rendered = try {
+            MapRenderUtil.renderInto(
+                client = client,
+                target = target,
+                lat = job.lat,
+                lon = job.lon,
+                angle = job.angle,
+                magnification = 2.0.pow(job.mag),
+                dpi = dpi,
+                routeLats = job.routeLats,
+                routeLons = job.routeLons,
+                favoriteLats = job.favoriteLats,
+                favoriteLons = job.favoriteLons,
+                searchSelLat = job.searchSelectedLat,
+                searchSelLon = job.searchSelectedLon
+            )
+        } catch (e: Exception) {
+            RenderBitmapPool.release(target)
+            if (attempt == 0) {
+                Log.w(MapRenderer.TAG, "JNI render failed (retrying): ${e.message}")
+                delay(100)
+                continue
+            }
+            Log.e(MapRenderer.TAG, "JNI render failed: ${e.message}")
+            return null
+        } catch (t: Throwable) {
+            // Includes cancellation: never strand a pooled target.
+            RenderBitmapPool.release(target)
+            throw t
+        }
+        if (rendered == null) {
+            RenderBitmapPool.release(target)
+            return null
+        }
+        return rendered
+    }
+    Log.e(MapRenderer.TAG, "executeRender: JNI render returned null at mag=" + job.mag + " — front buffer NOT updated")
+    return null
+}
+
+/**
+ * Commit a tile-path frame: the emitted front buffer is a copy, so it does not share backing storage with the
+ * composition result that may be recycled later.
+ */
+private suspend fun MapRenderer.commitTileFrame(job: RenderJob, bitmap: Bitmap, elapsed: Long) {
+    bufferLock.withLock {
+        if (job.jobEpoch != epoch.get()) return@withLock
+        frontBuffer?.recycle()
+        frontBuffer = bitmap.copy(Bitmap.Config.ARGB_8888, true)
+        frontBufferSeq++
+        frontBufferEpoch = job.jobEpoch
+        frontBufferLat = job.lat; frontBufferLon = job.lon
+        frontBufferMag = job.mag; frontBufferAngle = normalizeAngle(job.angle)
+        renderedLat = job.lat; renderedLon = job.lon; renderedMag = job.mag
+        emitFrame(
+            RenderViewport(frontBufferLat, frontBufferLon, frontBufferMag, frontBufferAngle),
+            MarkerSnapshot(job.gpsMarkerLat, job.gpsMarkerLon, job.gpsMarkerBearing, job.gpsMarkerAccuracy)
+        )
+    }
+    // The composition target is returned to the pool whether or not this frame
+    // was committed (spec: render-performance — Reusable render target).
+    RenderBitmapPool.release(bitmap)
+    Log.d(MapRenderer.TAG, "executeRender: front buffer emitted (tiles) mag=" + job.mag + " (" + elapsed + "ms)")
+}
+
+/**
+ * Commit a full render: swap it into the double buffer, then emit the finished frame whenever the epoch and
+ * magnification still match.
+ */
+private suspend fun MapRenderer.commitFullFrame(job: RenderJob, bitmap: Bitmap, elapsed: Long) {
+    val completionEpoch = epoch.get()
+    // Rotated/full render path: swap into the double buffer, then extract
+    // the screen-sized center region for display. Emit the finished frame
+    // whenever epoch and magnification still match; angle drift during a
+    // slow render is expected and the next job catches up.
+    bufferLock.withLock {
+        if (job.jobEpoch != epoch.get()) return@withLock
+
+        if (backBuffer == null || backBuffer!!.width != job.width || backBuffer!!.height != job.height) {
+            backBuffer?.recycle()
+            backBuffer = Bitmap.createBitmap(job.width, job.height, Bitmap.Config.ARGB_8888)
+        }
+        // Blit rendered bitmap into backBuffer (GPU-accelerated copy, no
+        // full-buffer IntArray round-trip). drawBitmap copies pixels into
+        // backBuffer's own storage, so the pooled target can be released afterwards.
+        Canvas(backBuffer!!).drawBitmap(bitmap, 0f, 0f, null)
+
+        val tmp = frontBuffer
+        frontBuffer = backBuffer
+        backBuffer = tmp
+        frontBufferSeq++
+        frontBufferEpoch = job.jobEpoch
+        frontBufferLat = job.lat; frontBufferLon = job.lon
+        frontBufferMag = job.mag; frontBufferAngle = normalizeAngle(job.angle)
+        renderedLat = job.lat; renderedLon = job.lon; renderedMag = job.mag
+    }
+    // Released whether the frame was committed or the epoch went stale: the pixels
+    // live in backBuffer/the emitted copy from here on (spec: render-performance —
+    // Reusable render target for map frames).
+    RenderBitmapPool.release(bitmap)
+
+    if (completionEpoch == epoch.get() && job.mag == frontBufferMag) {
         bufferLock.withLock {
-            if (job.jobEpoch != epoch.get()) return@withLock
-            frontBuffer?.recycle()
-            frontBuffer = bitmap.copy(Bitmap.Config.ARGB_8888, true)
-            frontBufferSeq++
-            frontBufferEpoch = job.jobEpoch
-            frontBufferLat = job.lat; frontBufferLon = job.lon
-            frontBufferMag = job.mag; frontBufferAngle = normalizeAngle(job.angle)
-            renderedLat = job.lat; renderedLon = job.lon; renderedMag = job.mag
             emitFrame(
                 RenderViewport(frontBufferLat, frontBufferLon, frontBufferMag, frontBufferAngle),
                 MarkerSnapshot(job.gpsMarkerLat, job.gpsMarkerLon, job.gpsMarkerBearing, job.gpsMarkerAccuracy)
             )
         }
-        // The composition target is returned to the pool whether or not this frame
-        // was committed (spec: render-performance — Reusable render target).
-        RenderBitmapPool.release(bitmap)
-        Log.d(MapRenderer.TAG, "executeRender: front buffer emitted (tiles) mag=" + job.mag + " (" + elapsed + "ms)")
-    } else {
-        // Rotated/full render path: swap into the double buffer, then extract
-        // the screen-sized center region for display. Emit the finished frame
-        // whenever epoch and magnification still match; angle drift during a
-        // slow render is expected and the next job catches up.
-        bufferLock.withLock {
-            if (job.jobEpoch != epoch.get()) return@withLock
-
-            if (backBuffer == null || backBuffer!!.width != job.width || backBuffer!!.height != job.height) {
-                backBuffer?.recycle()
-                backBuffer = Bitmap.createBitmap(job.width, job.height, Bitmap.Config.ARGB_8888)
-            }
-            // Blit rendered bitmap into backBuffer (GPU-accelerated copy, no
-            // full-buffer IntArray round-trip). drawBitmap copies pixels into
-            // backBuffer's own storage, so the pooled target can be released afterwards.
-            Canvas(backBuffer!!).drawBitmap(bitmap!!, 0f, 0f, null)
-
-            val tmp = frontBuffer
-            frontBuffer = backBuffer
-            backBuffer = tmp
-            frontBufferSeq++
-            frontBufferEpoch = job.jobEpoch
-            frontBufferLat = job.lat; frontBufferLon = job.lon
-            frontBufferMag = job.mag; frontBufferAngle = normalizeAngle(job.angle)
-            renderedLat = job.lat; renderedLon = job.lon; renderedMag = job.mag
-        }
-        // Released whether the frame was committed or the epoch went stale: the pixels
-        // live in backBuffer/the emitted copy from here on (spec: render-performance —
-        // Reusable render target for map frames).
-        RenderBitmapPool.release(bitmap)
-
-        if (completionEpoch == epoch.get() && job.mag == frontBufferMag) {
-            bufferLock.withLock {
-                emitFrame(
-                    RenderViewport(frontBufferLat, frontBufferLon, frontBufferMag, frontBufferAngle),
-                    MarkerSnapshot(job.gpsMarkerLat, job.gpsMarkerLon, job.gpsMarkerBearing, job.gpsMarkerAccuracy)
-                )
-            }
-            Log.d(MapRenderer.TAG, "executeRender: front buffer emitted mag=" + job.mag + " (" + elapsed + "ms)")
-        } else {
-            Log.d(MapRenderer.TAG, "executeRender: front buffer NOT emitted — completionEpoch=" + completionEpoch + " cur=" + epoch.get() +
-                    " frontMag=" + frontBufferMag + " jobMag=" + job.mag + " jobAngle=" + job.angle)
-        }
+        Log.d(MapRenderer.TAG, "executeRender: front buffer emitted mag=" + job.mag + " (" + elapsed + "ms)")
+        return
     }
-
-    for (l in listeners) l.onViewChanged(job.lat, job.lon, job.mag, job.angle)
+    Log.d(MapRenderer.TAG, "executeRender: front buffer NOT emitted — completionEpoch=" + completionEpoch + " cur=" + epoch.get() +
+            " frontMag=" + frontBufferMag + " jobMag=" + job.mag + " jobAngle=" + job.angle)
 }

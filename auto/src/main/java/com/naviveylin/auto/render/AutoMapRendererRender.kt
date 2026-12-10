@@ -56,62 +56,7 @@ internal fun AutoMapRenderer.renderFrame() {
     // a concurrent full render recycles the overrun bitmap). The full
     // render itself runs OUTSIDE the lock so the extrapolation loop can
     // keep blitting the old frame while the native render is in flight.
-    val blit = synchronized(surfaceLock) {
-        val ob = overrunBitmap
-        if (blitEligible && ob != null &&
-            viewportZoomFraction == overrunMag && viewportAngle == overrunAngle
-        ) {
-            // Single resolved anchor (spec: auto-smooth-follow — Single resolved
-            // anchor in the AA follow blit): the SAME fraction anchorCenterFor
-            // commits the frame on. The raw preset differs from it for pane-band
-            // presets (clampAnchorOutOfPane against the host's 40% leading band) and
-            // a mismatch keeps the offset permanently outside the overrun margin —
-            // every tick becomes a full native render instead of a sub-region blit.
-            val (blitLat, blitLon) = if (followMode) markerPosition() else viewportLat to viewportLon
-            // The offset is measured on the DISPLAYED vehicle position, not on the
-            // frame center (change `overlay-projects-against-displayed-frame`,
-            // spec: auto-map-renderer — Map re-renders on viewport change;
-            // auto-smooth-follow — Sub-region blit on viewport change):
-            // shiftPx measures a displayed point against the frame the
-            // bitmap was rendered with, and the frame is rendered
-            // anchor-centered, so this yields the vehicle's drift from its anchor.
-            // A frame center is not a point of the rendered bitmap: passing it
-            // charges the offset with the anchor displacement ((fy-0.5)*h, up to
-            // 0.4x the surface height), which exceeds the overrun margin for every
-            // preset away from the center — and then every follow viewport change
-            // falls back to a full native render instead of a blit.
-            //
-            // One derivation, read here and by the marker's own draw offset (issue
-            // #1043): the resolved fraction is not resolved again per site.
-            val displayed = displayedViewport(
-                blitLat, blitLon,
-                overrunLat, overrunLon, overrunMag, overrunAngle,
-                ob.width, ob.height, w, h,
-                centerAnchored = !followMode
-            )
-            val offset = displayed.offset
-            if (!offset.clamped) {
-                // Viewport change within the overrun region → blit, no
-                // native render (spec: auto-map-renderer, design D2).
-                blitEligible = false
-                if (!followMode) {
-                    displayLat = viewportLat
-                    displayLon = viewportLon
-                }
-                blitToSurface(
-                    surf, ob, offset.clampedX, offset.clampedY, w, h,
-                    displayed.anchorFraction.fx, displayed.anchorFraction.fy
-                )
-                true
-            } else {
-                blitEligible = false
-                false
-            }
-        } else {
-            blitEligible = false
-            false
-        }
-    }
+    val blit = synchronized(surfaceLock) { blitOrMark(surf, w, h) }
     if (!blit) {
         // Mark the render in flight for the extrapolation loop and measure it, so
         // the next request can wait for the duration the render actually takes
@@ -125,6 +70,63 @@ internal fun AutoMapRenderer.renderFrame() {
             renderInFlight = false
         }
     }
+}
+
+/**
+ * Serve the viewport change from the overrun buffer when it lies inside it, and answer whether the frame was
+ * drawn; false hands the frame to a full native render.
+ *
+ * Called under [surfaceLock]. Either way [blitEligible] is cleared: it marks one frame's worth of eligibility.
+ */
+private fun AutoMapRenderer.blitOrMark(surf: Surface, w: Int, h: Int): Boolean {
+    val ob = overrunBitmap
+    if (!blitEligible || ob == null ||
+        viewportZoomFraction != overrunMag || viewportAngle != overrunAngle
+    ) {
+        blitEligible = false
+        return false
+    }
+    // Single resolved anchor (spec: auto-smooth-follow — Single resolved
+    // anchor in the AA follow blit): the SAME fraction anchorCenterFor
+    // commits the frame on. The raw preset differs from it for pane-band
+    // presets (clampAnchorOutOfPane against the host's 40% leading band) and
+    // a mismatch keeps the offset permanently outside the overrun margin —
+    // every tick becomes a full native render instead of a sub-region blit.
+    val (blitLat, blitLon) = if (followMode) markerPosition() else viewportLat to viewportLon
+    // The offset is measured on the DISPLAYED vehicle position, not on the
+    // frame center (change `overlay-projects-against-displayed-frame`,
+    // spec: auto-map-renderer — Map re-renders on viewport change;
+    // auto-smooth-follow — Sub-region blit on viewport change):
+    // shiftPx measures a displayed point against the frame the
+    // bitmap was rendered with, and the frame is rendered
+    // anchor-centered, so this yields the vehicle's drift from its anchor.
+    // A frame center is not a point of the rendered bitmap: passing it
+    // charges the offset with the anchor displacement ((fy-0.5)*h, up to
+    // 0.4x the surface height), which exceeds the overrun margin for every
+    // preset away from the center — and then every follow viewport change
+    // falls back to a full native render instead of a blit.
+    //
+    // One derivation, read here and by the marker's own draw offset (issue
+    // #1043): the resolved fraction is not resolved again per site.
+    val displayed = displayedViewport(
+        blitLat, blitLon,
+        overrunLat, overrunLon, overrunMag, overrunAngle,
+        ob.width, ob.height, w, h,
+        centerAnchored = !followMode
+    )
+    val offset = displayed.offset
+    blitEligible = false
+    if (offset.clamped) return false
+    // Viewport change within the overrun region → blit, no native render (spec: auto-map-renderer, design D2).
+    if (!followMode) {
+        displayLat = viewportLat
+        displayLon = viewportLon
+    }
+    blitToSurface(
+        surf, ob, offset.clampedX, offset.clampedY, w, h,
+        displayed.anchorFraction.fx, displayed.anchorFraction.fy
+    )
+    return true
 }
 
 /**
@@ -149,15 +151,7 @@ internal fun AutoMapRenderer.fullRender(surf: Surface, w: Int, h: Int) {
     // stands still. A render centred on the display's own anchor center is
     // continuous with the blit by construction (the blit had already put the
     // display at the anchor).
-    if (followMode) {
-        val (dLat, dLon) = markerPosition()
-        if (!dLat.isNaN() && !dLon.isNaN()) {
-            val (aLat, aLon) = anchorCenterFor(dLat, dLon)
-            viewportLat = aLat
-            viewportLon = aLon
-            emitViewportState()
-        }
-    }
+    reanchorFollowToDisplay()
 
     // Snapshot the frame parameters ONCE (change
     // `overlay-projects-against-displayed-frame`, design D1). The native
@@ -205,102 +199,156 @@ internal fun AutoMapRenderer.fullRender(surf: Surface, w: Int, h: Int) {
         throw t
     }
 
-    val now = System.currentTimeMillis()
-    if (now - lastRenderLogMs > RENDER_LOG_INTERVAL_MS) {
-        lastRenderLogMs = now
-        // Identity only, never the centre (spec: auto-diagnostics — A car map-render
-        // diagnostic identifies the frame without a position; TODO.md §98). The
-        // position-free frame-vs-pending evidence lives in the `follow` entry above
-        // (frameMag/pendingMag/dMag/dAng, the clamped pixel offset, the counters), so
-        // the frame centre is not needed for an on-device follow or surface diagnosis.
-        com.naviveylin.core.diagnostics.DiagnosticsLog.log(
-            "MAP",
-            renderLogMessage(
-                frameMag = frameMag,
-                bitmapWidth = bitmap?.width,
-                bitmapHeight = bitmap?.height,
-                surfaceDpi = projectionDpi
-            )
-        )
-    }
+    logFrameIfDue(bitmap, frameMag)
 
-    if (bitmap != null) {
-        synchronized(surfaceLock) {
-            // The replaced frame goes back to the pool instead of being recycled: the
-            // pool owns render targets (spec: render-performance — Reusable render
-            // target for map frames).
-            overrunBitmap?.let { RenderBitmapPool.release(it) }
-            overrunBitmap = bitmap
-            // The SNAPSHOT, not the (possibly newer) pending target: this is
-            // what the pixels show.
-            overrunLat = frameLat
-            overrunLon = frameLon
-            overrunMag = frameMag
-            overrunAngle = frameAngle
-            // P3: the displayed-magnification state starts at the frame's own value; later
-            // commits leave it easing (a committed step then reaches the eye across
-            // frames instead of in one).
-            if (displayMag <= 0.0) displayMag = frameMag
-            if (!followMode) {
-                // In follow mode the extrapolation loop owns the display
-                // (the eased predicted position); a render triggered by a
-                // transient follow-off (heading-up setViewport) must not
-                // yank the display back to the render target — that
-                // shows up as the vehicle "pumping" between the target
-                // and the fix every fix.
-                displayLat = frameLat
-                displayLon = frameLon
-            }
-        }
-        fullRenderCount++
-        // The last committed viewport change was served by a full native
-        // render (diagnostic, task 4.1).
-        lastCommitWasBlit = false
-        // A freshly rendered frame is drawn with the SAME placement rule as a blit:
-        // the offset that puts the current DISPLAYED position on the resolved anchor
-        // (spec: smooth-follow — Anchor-centered follow framing; change
-        // `aa-follow-framing-and-zoom-parity`). Drawing it unshifted is only correct
-        // when the display still sits exactly on the frame's own anchor position —
-        // but the native render takes 25-300 ms, during which the display advances,
-        // so an unshifted draw leaves the whole scene (map AND marker, which rides the
-        // same offset) that advance away from where the previous frame had it: a ~5 px
-        // jump up at every commit that the next blit tick moves back — measured on
-        // device as an unexplained `dy -55 -> -60` step for an unchanged frame center.
-        val (drawOx, drawOy) = if (followMode) {
-            val (mLat, mLon) = markerPosition()
-            if (mLat.isNaN() || mLon.isNaN()) {
-                // No displayed position yet (before the first fix/tick): nothing to
-                // place, so draw centered.
-                0.0 to 0.0
-            } else {
-                // The same derived displayed viewport the blit reads (issue #1043):
-                // the marker's own draw offset is not a third reading of the anchor.
-                val displayed = displayedViewport(
-                    mLat, mLon,
-                    frameLat, frameLon, frameMag, frameAngle,
-                    bitmap.width, bitmap.height, w, h
-                )
-                displayed.offset.clampedX to displayed.offset.clampedY
-            }
-        } else {
-            0.0 to 0.0
-        }
-        val stillCurrent = synchronized(surfaceLock) { isCurrentSurface(surf) }
-        if (stillCurrent) {
-            drawToSurface(surf, bitmap, w, h, drawOx, drawOy)
-        } else {
-            // The native render ran outside the lock and outlived its surface
-            // (destroyed or replaced meanwhile): the frame belongs to a surface
-            // the session already released, so it is dropped instead of drawn
-            // (spec: car-host-fault-isolation — "After release the system SHALL
-            // NOT lock or draw the released surface").
-            android.util.Log.d(TAG, "renderer#$rendererId dropping frame: surface changed during the render")
-        }
-    } else {
+    if (bitmap == null) {
         // A failed render leaves the previous frame displayed; the unused target goes
         // straight back to the pool.
         RenderBitmapPool.release(target)
+        return
     }
+    commitFrame(bitmap, frameLat, frameLon, frameMag, frameAngle)
+    drawRenderedFrame(surf, bitmap, w, h, frameLat, frameLon, frameMag, frameAngle)
+}
+
+/**
+ * Render at the DISPLAYED position in follow mode, not at the fix-time target the last fix wrote.
+ *
+ * The render runs 100 ms+ after the fix that set the target, and the display keeps advancing in between, so a
+ * frame centred on the fix-time target is not continuous with the blit that preceded it; one centred on the
+ * display's own anchor centre is.
+ */
+private fun AutoMapRenderer.reanchorFollowToDisplay() {
+    if (!followMode) return
+    val (dLat, dLon) = markerPosition()
+    if (dLat.isNaN() || dLon.isNaN()) return
+    val (aLat, aLon) = anchorCenterFor(dLat, dLon)
+    viewportLat = aLat
+    viewportLon = aLon
+    emitViewportState()
+}
+
+/** Write the frame diagnostic when its interval has elapsed — identity only, never the centre. */
+private fun AutoMapRenderer.logFrameIfDue(bitmap: Bitmap?, frameMag: Double) {
+    val now = System.currentTimeMillis()
+    if (now - lastRenderLogMs <= RENDER_LOG_INTERVAL_MS) return
+    lastRenderLogMs = now
+    // Identity only, never the centre (spec: auto-diagnostics — A car map-render
+    // diagnostic identifies the frame without a position; TODO.md §98). The
+    // position-free frame-vs-pending evidence lives in the `follow` entry above
+    // (frameMag/pendingMag/dMag/dAng, the clamped pixel offset, the counters), so
+    // the frame centre is not needed for an on-device follow or surface diagnosis.
+    com.naviveylin.core.diagnostics.DiagnosticsLog.log(
+        "MAP",
+        renderLogMessage(
+            frameMag = frameMag,
+            bitmapWidth = bitmap?.width,
+            bitmapHeight = bitmap?.height,
+            surfaceDpi = projectionDpi
+        )
+    )
+}
+
+/**
+ * Install a freshly rendered frame as the overrun buffer.
+ *
+ * The SNAPSHOT is committed, not the (possibly newer) pending target: this is what the pixels show.
+ */
+private fun AutoMapRenderer.commitFrame(
+    bitmap: Bitmap,
+    frameLat: Double,
+    frameLon: Double,
+    frameMag: Double,
+    frameAngle: Double
+) {
+    synchronized(surfaceLock) {
+        // The replaced frame goes back to the pool instead of being recycled: the
+        // pool owns render targets (spec: render-performance — Reusable render
+        // target for map frames).
+        overrunBitmap?.let { RenderBitmapPool.release(it) }
+        overrunBitmap = bitmap
+        overrunLat = frameLat
+        overrunLon = frameLon
+        overrunMag = frameMag
+        overrunAngle = frameAngle
+        // P3: the displayed-magnification state starts at the frame's own value; later
+        // commits leave it easing (a committed step then reaches the eye across
+        // frames instead of in one).
+        if (displayMag <= 0.0) displayMag = frameMag
+        if (!followMode) {
+            // In follow mode the extrapolation loop owns the display
+            // (the eased predicted position); a render triggered by a
+            // transient follow-off (heading-up setViewport) must not
+            // yank the display back to the render target — that
+            // shows up as the vehicle "pumping" between the target
+            // and the fix every fix.
+            displayLat = frameLat
+            displayLon = frameLon
+        }
+    }
+    fullRenderCount++
+    // The last committed viewport change was served by a full native
+    // render (diagnostic, task 4.1).
+    lastCommitWasBlit = false
+}
+
+/**
+ * Draw a committed frame, or drop it when its surface went away during the render.
+ *
+ * A freshly rendered frame is drawn with the SAME placement rule as a blit: the offset that puts the current
+ * DISPLAYED position on the resolved anchor (spec: smooth-follow — Anchor-centered follow framing). Drawing it
+ * unshifted is only correct when the display still sits exactly on the frame's own anchor position — but the
+ * native render takes 25-300 ms, during which the display advances.
+ */
+private fun AutoMapRenderer.drawRenderedFrame(
+    surf: Surface,
+    bitmap: Bitmap,
+    w: Int,
+    h: Int,
+    frameLat: Double,
+    frameLon: Double,
+    frameMag: Double,
+    frameAngle: Double
+) {
+    val (drawOx, drawOy) = frameDrawOffset(bitmap, frameLat, frameLon, frameMag, frameAngle, w, h)
+    val stillCurrent = synchronized(surfaceLock) { isCurrentSurface(surf) }
+    if (stillCurrent) {
+        drawToSurface(surf, bitmap, w, h, drawOx, drawOy)
+        return
+    }
+    // The native render ran outside the lock and outlived its surface
+    // (destroyed or replaced meanwhile): the frame belongs to a surface
+    // the session already released, so it is dropped instead of drawn
+    // (spec: car-host-fault-isolation — "After release the system SHALL
+    // NOT lock or draw the released surface").
+    android.util.Log.d(TAG, "renderer#$rendererId dropping frame: surface changed during the render")
+}
+
+/**
+ * The offset that puts the displayed position on the resolved anchor of the frame just rendered (0 for browse
+ * mode, where the frame center IS the displayed position).
+ */
+private fun AutoMapRenderer.frameDrawOffset(
+    bitmap: Bitmap,
+    frameLat: Double,
+    frameLon: Double,
+    frameMag: Double,
+    frameAngle: Double,
+    w: Int,
+    h: Int
+): Pair<Double, Double> {
+    if (!followMode) return 0.0 to 0.0
+    val (mLat, mLon) = markerPosition()
+    // No displayed position yet (before the first fix/tick): nothing to place, so draw centered.
+    if (mLat.isNaN() || mLon.isNaN()) return 0.0 to 0.0
+    // The same derived displayed viewport the blit reads (issue #1043): the marker's own draw offset is not a
+    // third reading of the anchor.
+    val displayed = displayedViewport(
+        mLat, mLon,
+        frameLat, frameLon, frameMag, frameAngle,
+        bitmap.width, bitmap.height, w, h
+    )
+    return displayed.offset.clampedX to displayed.offset.clampedY
 }
 
 /**
@@ -323,64 +371,78 @@ internal fun AutoMapRenderer.drawToSurface(surf: Surface, bitmap: Bitmap, w: Int
     synchronized(surfaceLock) {
         blitOffsetX = ox
         blitOffsetY = oy
-        var canvas: Canvas? = null
-        try {
-            // Surface.isValid() false = the host destroyed the underlying
-            // buffer queue; lockCanvas would throw IAE. Skip the frame
-            // (throttled diagnostics) instead of failing every render.
-            if (!surf.isValid) {
-                reportFailureIfCurrent(surf, null, "surface invalid (isValid=false)")
-                return
-            }
-            canvas = surf.lockCanvas(null)
-            if (canvas == null) {
-                // Same condition as a failed lock (already-locked or
-                // invalid surface); treat it as a dead surface.
-                reportFailureIfCurrent(surf, null, "lockCanvas returned null")
-                return
-            }
-            android.util.Log.d(TAG, "renderer#$rendererId lock OK surface=${System.identityHashCode(surf)}")
-            // roundToInt, not toInt: truncation toward zero leaves the CONTENT up to
-            // 1 px off the exact placement while the overlays use the exact fractional
-            // offset (measured bias +0.9 px in the drawn-frame continuity check).
-            val dx = ((w - bitmap.width) / 2f).roundToInt() - roundOffset(ox)
-            val dy = ((h - bitmap.height) / 2f).roundToInt() - roundOffset(oy)
-            // P3 (see blitToSurface): the scale that eases the displayed magnification
-            // toward the committed target, about the follow anchor.
-            val scale = displayedScale()
-            val anchorX = if (followMode) resolvedFollowAnchor().fx else 0.5
-            val anchorY = if (followMode) resolvedFollowAnchor().fy else 0.5
-            canvas.save()
-            if (scale != 1f) {
-                val ax = (anchorX * w).toFloat()
-                val ay = (anchorY * h).toFloat()
-                canvas.translate(ax, ay)
-                canvas.scale(scale, scale)
-                canvas.translate(-ax, -ay)
-            }
-            canvas.drawBitmap(bitmap, dx.toFloat(), dy.toFloat(), null)
-            canvas.restore()
-            drawGpsMarker(canvas, w, h)
-            drawDestinationMarker(canvas, w, h)
-            overlayDrawer?.invoke(canvas, w, h)
-        } catch (e: Exception) {
-            // Surface may be invalid (e.g., during lifecycle transitions)
-            // or locked by the host. Log the full stack trace — the
-            // message alone is often null.
-            reportFailureIfCurrent(surf, e, "lockCanvas failed")
-        } finally {
-            // ALWAYS unlock: skipping unlock on an exception leaves the
-            // surface permanently locked, so every later lockCanvas returns
-            // null and the map freezes ("Failed to draw to surface: null").
-            if (canvas != null) {
-                try {
-                    surf.unlockCanvasAndPost(canvas)
-                } catch (e: Exception) {
-                    android.util.Log.w(TAG, "renderer#$rendererId failed to unlock surface", e)
-                }
+        paintFrame(surf, bitmap, w, h, ox, oy)
+    }
+}
+
+/**
+ * Lock the surface, draw the frame and its overlays, and always unlock.
+ *
+ * Called under [surfaceLock].
+ */
+private fun AutoMapRenderer.paintFrame(surf: Surface, bitmap: Bitmap, w: Int, h: Int, ox: Double, oy: Double) {
+    var canvas: Canvas? = null
+    try {
+        // Surface.isValid() false = the host destroyed the underlying
+        // buffer queue; lockCanvas would throw IAE. Skip the frame
+        // (throttled diagnostics) instead of failing every render.
+        if (!surf.isValid) {
+            reportFailureIfCurrent(surf, null, "surface invalid (isValid=false)")
+            return
+        }
+        canvas = surf.lockCanvas(null)
+        if (canvas == null) {
+            // Same condition as a failed lock (already-locked or
+            // invalid surface); treat it as a dead surface.
+            reportFailureIfCurrent(surf, null, "lockCanvas returned null")
+            return
+        }
+        android.util.Log.d(TAG, "renderer#$rendererId lock OK surface=${System.identityHashCode(surf)}")
+        drawFrameContent(canvas, bitmap, w, h, ox, oy)
+    } catch (e: Exception) {
+        // Surface may be invalid (e.g., during lifecycle transitions)
+        // or locked by the host. Log the full stack trace — the
+        // message alone is often null.
+        reportFailureIfCurrent(surf, e, "lockCanvas failed")
+    } finally {
+        // ALWAYS unlock: skipping unlock on an exception leaves the
+        // surface permanently locked, so every later lockCanvas returns
+        // null and the map freezes ("Failed to draw to surface: null").
+        if (canvas != null) {
+            try {
+                surf.unlockCanvasAndPost(canvas)
+            } catch (e: Exception) {
+                android.util.Log.w(TAG, "renderer#$rendererId failed to unlock surface", e)
             }
         }
     }
+}
+
+/** Draw the frame at its offset and, shifted by the same offset, the map-content overlays. */
+private fun AutoMapRenderer.drawFrameContent(canvas: Canvas, bitmap: Bitmap, w: Int, h: Int, ox: Double, oy: Double) {
+    // roundToInt, not toInt: truncation toward zero leaves the CONTENT up to
+    // 1 px off the exact placement while the overlays use the exact fractional
+    // offset (measured bias +0.9 px in the drawn-frame continuity check).
+    val dx = ((w - bitmap.width) / 2f).roundToInt() - roundOffset(ox)
+    val dy = ((h - bitmap.height) / 2f).roundToInt() - roundOffset(oy)
+    // P3 (see blitToSurface): the scale that eases the displayed magnification
+    // toward the committed target, about the follow anchor.
+    val scale = displayedScale()
+    val anchorX = if (followMode) resolvedFollowAnchor().fx else 0.5
+    val anchorY = if (followMode) resolvedFollowAnchor().fy else 0.5
+    canvas.save()
+    if (scale != 1f) {
+        val ax = (anchorX * w).toFloat()
+        val ay = (anchorY * h).toFloat()
+        canvas.translate(ax, ay)
+        canvas.scale(scale, scale)
+        canvas.translate(-ax, -ay)
+    }
+    canvas.drawBitmap(bitmap, dx.toFloat(), dy.toFloat(), null)
+    canvas.restore()
+    drawGpsMarker(canvas, w, h)
+    drawDestinationMarker(canvas, w, h)
+    overlayDrawer?.invoke(canvas, w, h)
 }
 
 /**

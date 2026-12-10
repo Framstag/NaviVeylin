@@ -238,45 +238,69 @@ object AddressRanker {
         houseNumberParts: List<String>,
         postalCode: String
     ): List<LocationEntry> {
-        val postal = postalCode.trim().lowercase()
-        return results.sortedByDescending { entry ->
-            val label = AddressParser.normalizedLower(entry.label ?: "")
-            val labelTokens = AddressParser.tokenize(entry.label ?: "")
-            val regionText = buildString {
-                entry.region?.forEach { append(' '); append(AddressParser.normalizedLower(it)) }
-                entry.adminRegionHierarchy?.let { append(' '); append(AddressParser.normalizedLower(it)) }
-                entry.postalArea?.let { append(' '); append(it.lowercase()) }
-            }
-            var score = 0
-            when (entry.objectType) {
-                "address" -> score += 100
-                "place" -> score += 30
-                "poi" -> score += 5
-                // Admin regions must beat free-text POIs for city-only queries.
-                "boundary_administrative" -> score += 20
-            }
-            if (matchedExactly(entry)) score += 25
-            if (houseNumberParts.isNotEmpty() && houseNumberParts.any { labelTokens.contains(it) }) {
-                score += 10
-            }
-            score += streetTokens.count { label.contains(it) } * 4
-            val cityMatched = cityTokens.isNotEmpty() &&
-                (cityTokens.any { regionText.contains(it) } || cityTokens.any { label.contains(it) })
-            if (cityMatched) {
-                score += 8
-            } else if (cityTokens.isNotEmpty()) {
-                score -= 15
-            }
-            if (postal.isNotEmpty() &&
-                (regionText.contains(postal) || label.contains(postal))
-            ) {
-                score += 10
-            }
-            if (streetTokens.isNotEmpty() && streetTokens.none { label.contains(it) }) {
-                score -= 30
-            }
-            score
-        }
+        val query = RankQuery(streetTokens, cityTokens, houseNumberParts, postalCode.trim().lowercase())
+        return results.sortedByDescending { entry -> scoreOf(entry, query) }
+    }
+
+    /** The ranking inputs, normalised once per query. */
+    private class RankQuery(
+        val streetTokens: List<String>,
+        val cityTokens: List<String>,
+        val houseNumberParts: List<String>,
+        val postal: String
+    )
+
+    /** One entry's score: what kind of object it is, then the evidence the query named. */
+    private fun scoreOf(entry: LocationEntry, query: RankQuery): Int {
+        val label = AddressParser.normalizedLower(entry.label ?: "")
+        val labelTokens = AddressParser.tokenize(entry.label ?: "")
+        val regionText = regionTextOf(entry)
+        var score = typeScore(entry.objectType)
+        if (matchedExactly(entry)) score += 25
+        score += houseScore(labelTokens, query.houseNumberParts)
+        score += query.streetTokens.count { label.contains(it) } * 4
+        score += cityScore(regionText, label, query.cityTokens)
+        score += postalScore(regionText, label, query.postal)
+        score += streetPenalty(label, query.streetTokens)
+        return score
+    }
+
+    /** What an entry's object type is worth on its own, before the query's evidence is read. */
+    private fun typeScore(objectType: String?): Int = when (objectType) {
+        "address" -> 100
+        "place" -> 30
+        "poi" -> 5
+        // Admin regions must beat free-text POIs for city-only queries.
+        "boundary_administrative" -> 20
+        else -> 0
+    }
+
+    /** The house-number evidence: the label states one of the parts the query named. */
+    private fun houseScore(labelTokens: List<String>, houseNumberParts: List<String>): Int =
+        if (houseNumberParts.isNotEmpty() && houseNumberParts.any { labelTokens.contains(it) }) 10 else 0
+
+    /** The city evidence: a named city token is in the region text or the label, or its absence costs. */
+    private fun cityScore(regionText: String, label: String, cityTokens: List<String>): Int {
+        if (cityTokens.isEmpty()) return 0
+        val matched = cityTokens.any { regionText.contains(it) } || cityTokens.any { label.contains(it) }
+        return if (matched) 8 else -15
+    }
+
+    /** The postal-code evidence: a named code is in the region text or the label. */
+    private fun postalScore(regionText: String, label: String, postal: String): Int {
+        if (postal.isEmpty()) return 0
+        return if (regionText.contains(postal) || label.contains(postal)) 10 else 0
+    }
+
+    /** A result that states no street token the query named falls behind the ones that do. */
+    private fun streetPenalty(label: String, streetTokens: List<String>): Int =
+        if (streetTokens.isNotEmpty() && streetTokens.none { label.contains(it) }) -30 else 0
+
+    /** Every region attribute of an entry, folded into one searchable text. */
+    private fun regionTextOf(entry: LocationEntry): String = buildString {
+        entry.region?.forEach { append(' '); append(AddressParser.normalizedLower(it)) }
+        entry.adminRegionHierarchy?.let { append(' '); append(AddressParser.normalizedLower(it)) }
+        entry.postalArea?.let { append(' '); append(it.lowercase()) }
     }
 
     /** True when the entry's label contains any street token (structured street/address evidence). */

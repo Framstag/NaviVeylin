@@ -145,72 +145,85 @@ fun NavigationDetailsOverlay(
                 modifier = Modifier.fillMaxSize()
             ) {
                 itemsIndexed(steps) { index, step ->
-                    val isActive = index == currentStepIndex
-                    val bg = if (isActive) {
-                        Modifier.background(
-                            MaterialTheme.colorScheme.primaryContainer,
-                            RoundedCornerShape(8.dp)
-                        )
-                    } else Modifier
-
-                    Column(
-                        modifier = bg
-                            .fillMaxWidth()
-                            .padding(vertical = 10.dp, horizontal = 12.dp)
-                    ) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                            NavigationArrow(
-                                symbol = navSymbolForStep(step),
-                                size = 28.dp,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Column(
-                                modifier = Modifier.width(80.dp),
-                                horizontalAlignment = Alignment.End
-                            ) {
-                                // Both values are the step's own segment (spec: navigation-status-details
-                                // — Route description list): the leg leading to its manoeuvre, from the
-                                // bridge's per-instruction leg distance and leg time. `distanceTo` is not
-                                // shown here - in this list it is the distance from the route start, and a
-                                // route-start distance next to a leg time is not a pair.
-                                if (step.legDistance > 0.0) {
-                                    Text(
-                                        stringResource(
-                                            if (distanceUsesKilometers(step.legDistance)) R.string.distance_unit_km
-                                            else R.string.distance_unit_m,
-                                            formatDistanceNumber(step.legDistance)
-                                        ),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                                val segmentTime = formatStepDurationText(step.legTime)
-                                if (segmentTime.isNotEmpty()) {
-                                    Text(
-                                        segmentTime,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            }
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                ManoeuvreLabels.description(resolver, manoeuvreFromStep(step)),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag(if (isActive) "activeStep" else "step")
-                            )
-                        }
-                    }
-                    HorizontalDivider(
-                        Modifier.padding(horizontal = 12.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
+                    NavigationDetailRow(
+                        step = step,
+                        isActive = index == currentStepIndex,
+                        resolver = resolver
                     )
                 }
             }
         }
     }
+}
+
+/** One row of the route description list: its arrow, its own segment's values and its wording. */
+@Composable
+private fun NavigationDetailRow(
+    step: RouteStep,
+    isActive: Boolean,
+    resolver: com.naviveylin.core.guidance.StringResolver
+) {
+    val bg = if (isActive) {
+        Modifier.background(
+            MaterialTheme.colorScheme.primaryContainer,
+            RoundedCornerShape(8.dp)
+        )
+    } else Modifier
+
+    Column(
+        modifier = bg
+            .fillMaxWidth()
+            .padding(vertical = 10.dp, horizontal = 12.dp)
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            NavigationArrow(
+                symbol = navSymbolForStep(step),
+                size = 28.dp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Column(
+                modifier = Modifier.width(80.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                // Both values are the step's own segment (spec: navigation-status-details — Route
+                // description list): the leg leading to its manoeuvre, from the bridge's
+                // per-instruction leg distance and leg time. `distanceTo` is not shown here - in this
+                // list it is the distance from the route start, and a route-start distance next to a
+                // leg time is not a pair.
+                if (step.legDistance > 0.0) {
+                    Text(
+                        stringResource(
+                            if (distanceUsesKilometers(step.legDistance)) R.string.distance_unit_km
+                            else R.string.distance_unit_m,
+                            formatDistanceNumber(step.legDistance)
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                val segmentTime = formatStepDurationText(step.legTime)
+                if (segmentTime.isNotEmpty()) {
+                    Text(
+                        segmentTime,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Spacer(Modifier.width(8.dp))
+            Text(
+                ManoeuvreLabels.description(resolver, manoeuvreFromStep(step)),
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag(if (isActive) "activeStep" else "step")
+            )
+        }
+    }
+    HorizontalDivider(
+        Modifier.padding(horizontal = 12.dp),
+        color = MaterialTheme.colorScheme.outlineVariant
+    )
 }

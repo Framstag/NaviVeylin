@@ -274,27 +274,7 @@ fun MapCanvasViewModel.onHistoryEntrySelected(text: String) {
 fun MapCanvasViewModel.onFavoriteSelected(fav: com.framstag.libosmscout.client.FavoriteLocation) {
     Log.d(MapCanvasViewModel.TAG, "onFavoriteSelected: name='${fav.name}' source=favourites")
     viewModelScope.launch {
-        // Deactivate follow mode so the picked destination stays visible and a
-        // deliberate route calculation always produces the overview (spec:
-        // route-map-overview — favorite while free-driving). Mirrors the
-        // search / POI / contacts selection paths.
-        if (_uiState.value.followMode) {
-            _uiState.value = _uiState.value.copy(followMode = false)
-        }
-        val entry = LocationEntry().apply {
-            label = fav.name
-            lat = fav.lat
-            lon = fav.lon
-            matchQuality = "favorite"
-        }
-        _uiState.value = _uiState.value.copy(
-            selectedLocation = entry,
-            isLongPress = false,
-            showFavoritesSheet = false,
-            showDetailsSheet = true,
-            isLoading = true
-        )
-        updateCenter(fav.lat, fav.lon)
+        beginFavoriteSelection(fav)
 
         // Fetch object description and bounding box in parallel
         val descDeferred = async {
@@ -321,43 +301,83 @@ fun MapCanvasViewModel.onFavoriteSelected(fav: com.framstag.libosmscout.client.F
         val desc = descDeferred.await()
         val bbox = bboxDeferred.await()
 
-        // Determine target zoom: area bounding box → compute, else fixed node zoom.
-        // The camera is the favorite coordinate (see updateCenter above), which is
-        // generally not the object bbox midpoint, so the fit is verified against
-        // that camera and keeps the documented area-favorites floor
-        // (spec: fav-auto-zoom — Bounding box zoom calculation; FitVerification.kt).
-        val targetMag = if (bbox != null && bbox.size == 4) {
-            verifiedAreaFit(
-                bbox, fav.lat, fav.lon, screenWidth, screenHeight, projectionDpi,
-                minZoom = MapCanvasViewModel.MIN_AREA_ZOOM, angleRad = _uiState.value.viewport.angle
-            )
-        } else {
-            MapCanvasViewModel.NODE_ZOOM
-        }
-        _uiState.value = _uiState.value.copy(
-            viewport = _uiState.value.viewport.copy(magnification = targetMag)
-        )
-
-        if (desc != null && desc.entries.isNotEmpty()) {
-            val objLat = if (!desc.objectLat.isNaN()) desc.objectLat else fav.lat
-            val objLon = if (!desc.objectLon.isNaN()) desc.objectLon else fav.lon
-            val objEntry = LocationEntry().apply {
-                this.label = fav.name
-                this.lat = objLat
-                this.lon = objLon
-                this.matchQuality = "favorite"
-            }
-            _uiState.value = _uiState.value.copy(
-                selectedLocation = objEntry,
-                objectDescription = desc,
-                isLoading = false
-            )
-            updateCenter(objLat, objLon)
-        } else {
-            _uiState.value = _uiState.value.copy(isLoading = false)
-        }
+        fitFavoriteBoundingBox(bbox, fav.lat, fav.lon)
+        applyFavoriteDescription(fav, desc)
         renderMap()
     }
+}
+
+/**
+ * Open the details sheet for a picked favourite: follow mode off, the favourite selected, the camera on it.
+ *
+ * Deactivating follow mode keeps the picked destination visible and a deliberate route calculation produces the
+ * overview (spec: route-map-overview — favorite while free-driving). Mirrors the search / POI / contacts
+ * selection paths.
+ */
+private fun MapCanvasViewModel.beginFavoriteSelection(fav: com.framstag.libosmscout.client.FavoriteLocation) {
+    if (_uiState.value.followMode) {
+        _uiState.value = _uiState.value.copy(followMode = false)
+    }
+    val entry = LocationEntry().apply {
+        label = fav.name
+        lat = fav.lat
+        lon = fav.lon
+        matchQuality = "favorite"
+    }
+    _uiState.value = _uiState.value.copy(
+        selectedLocation = entry,
+        isLongPress = false,
+        showFavoritesSheet = false,
+        showDetailsSheet = true,
+        isLoading = true
+    )
+    updateCenter(fav.lat, fav.lon)
+}
+
+/**
+ * The magnification a picked favourite zooms to: the area bounding box's fit, else the fixed node zoom.
+ *
+ * The camera is the favorite coordinate, which is generally not the object bbox midpoint, so the fit is verified
+ * against that camera and keeps the documented area-favorites floor (spec: fav-auto-zoom — Bounding box zoom
+ * calculation; FitVerification.kt).
+ */
+private fun MapCanvasViewModel.fitFavoriteBoundingBox(bbox: DoubleArray?, lat: Double, lon: Double) {
+    val targetMag = if (bbox != null && bbox.size == 4) {
+        verifiedAreaFit(
+            bbox, lat, lon, screenWidth, screenHeight, projectionDpi,
+            minZoom = MapCanvasViewModel.MIN_AREA_ZOOM, angleRad = _uiState.value.viewport.angle
+        )
+    } else {
+        MapCanvasViewModel.NODE_ZOOM
+    }
+    _uiState.value = _uiState.value.copy(
+        viewport = _uiState.value.viewport.copy(magnification = targetMag)
+    )
+}
+
+/** Show the object's description and move the camera onto the object when the client resolved one. */
+private fun MapCanvasViewModel.applyFavoriteDescription(
+    fav: com.framstag.libosmscout.client.FavoriteLocation,
+    desc: ObjectDescription?
+) {
+    if (desc == null || desc.entries.isEmpty()) {
+        _uiState.value = _uiState.value.copy(isLoading = false)
+        return
+    }
+    val objLat = if (!desc.objectLat.isNaN()) desc.objectLat else fav.lat
+    val objLon = if (!desc.objectLon.isNaN()) desc.objectLon else fav.lon
+    val objEntry = LocationEntry().apply {
+        this.label = fav.name
+        this.lat = objLat
+        this.lon = objLon
+        this.matchQuality = "favorite"
+    }
+    _uiState.value = _uiState.value.copy(
+        selectedLocation = objEntry,
+        objectDescription = desc,
+        isLoading = false
+    )
+    updateCenter(objLat, objLon)
 }
 
 /** Called when user selects a search result. */
@@ -368,30 +388,7 @@ fun MapCanvasViewModel.onSearchResultSelected(entry: LocationEntry) {
     // like "Current Location" are selected from an empty query.
     val query = _uiState.value.searchQuery
     viewModelScope.launch {
-        if (query.isNotBlank()) {
-            searchHistoryRepository.record(query)
-        }
-        // Deactivate follow mode so the selected result stays visible and
-        // subsequent GPS updates do not re-center the viewport.
-        if (_uiState.value.followMode) {
-            _uiState.value = _uiState.value.copy(followMode = false)
-        }
-        _uiState.value = _uiState.value.copy(
-            selectedLocation = entry,
-            objectDescription = null,
-            isLongPress = false,
-            searchQuery = "",
-            searchResults = emptyList(),
-            showDetailsSheet = true,
-            detailsFromPoiSearch = false,
-            isLoading = true
-        )
-        // The displayed query is empty again, so the request follows it: no committed
-        // search text may be left behind for a later replay to collide with
-        // (spec: `location-search` — A repeated query text still runs the search).
-        searchGate.abandon()
-        updateCenter(entry.lat, entry.lon)
-        renderMap()
+        beginSearchResultSelection(entry, query)
 
         // Fetch full object description at search result location
         val desc = withContext(defaultDispatcher) {
@@ -402,29 +399,65 @@ fun MapCanvasViewModel.onSearchResultSelected(entry: LocationEntry) {
                 null
             }
         }
-        if (desc != null && desc.entries.isNotEmpty()) {
-            val objLat = if (!desc.objectLat.isNaN()) desc.objectLat else entry.lat
-            val objLon = if (!desc.objectLon.isNaN()) desc.objectLon else entry.lon
-            val objEntry = LocationEntry().apply {
-                this.label = entry.label
-                this.lat = objLat
-                this.lon = objLon
-                this.matchQuality = entry.matchQuality
-                this.adminRegionHierarchy = entry.adminRegionHierarchy
-                this.name = entry.name
-                this.objectType = entry.objectType
-            }
-            _uiState.value = _uiState.value.copy(
-                selectedLocation = objEntry,
-                objectDescription = desc,
-                isLoading = false
-            )
-            updateCenter(objLat, objLon)
-            renderMap()
-        } else {
-            _uiState.value = _uiState.value.copy(isLoading = false)
-        }
+        applySearchResultDescription(entry, desc)
     }
+}
+
+/**
+ * Select a search result on the map: record the query it answered, leave follow mode, open the details sheet and
+ * centre the camera on it.
+ */
+private suspend fun MapCanvasViewModel.beginSearchResultSelection(entry: LocationEntry, query: String) {
+    if (query.isNotBlank()) {
+        searchHistoryRepository.record(query)
+    }
+    // Deactivate follow mode so the selected result stays visible and
+    // subsequent GPS updates do not re-center the viewport.
+    if (_uiState.value.followMode) {
+        _uiState.value = _uiState.value.copy(followMode = false)
+    }
+    _uiState.value = _uiState.value.copy(
+        selectedLocation = entry,
+        objectDescription = null,
+        isLongPress = false,
+        searchQuery = "",
+        searchResults = emptyList(),
+        showDetailsSheet = true,
+        detailsFromPoiSearch = false,
+        isLoading = true
+    )
+    // The displayed query is empty again, so the request follows it: no committed
+    // search text may be left behind for a later replay to collide with
+    // (spec: `location-search` — A repeated query text still runs the search).
+    searchGate.abandon()
+    updateCenter(entry.lat, entry.lon)
+    renderMap()
+}
+
+/** Show the object's description and move the camera onto the object when the client resolved one. */
+private fun MapCanvasViewModel.applySearchResultDescription(entry: LocationEntry, desc: ObjectDescription?) {
+    if (desc == null || desc.entries.isEmpty()) {
+        _uiState.value = _uiState.value.copy(isLoading = false)
+        return
+    }
+    val objLat = if (!desc.objectLat.isNaN()) desc.objectLat else entry.lat
+    val objLon = if (!desc.objectLon.isNaN()) desc.objectLon else entry.lon
+    val objEntry = LocationEntry().apply {
+        this.label = entry.label
+        this.lat = objLat
+        this.lon = objLon
+        this.matchQuality = entry.matchQuality
+        this.adminRegionHierarchy = entry.adminRegionHierarchy
+        this.name = entry.name
+        this.objectType = entry.objectType
+    }
+    _uiState.value = _uiState.value.copy(
+        selectedLocation = objEntry,
+        objectDescription = desc,
+        isLoading = false
+    )
+    updateCenter(objLat, objLon)
+    renderMap()
 }
 
 /**

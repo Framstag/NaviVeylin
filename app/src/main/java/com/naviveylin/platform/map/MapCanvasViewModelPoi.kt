@@ -169,39 +169,7 @@ internal fun MapCanvasViewModel.onPoiSearchStateChanged(state: SearchGateState<L
 fun MapCanvasViewModel.onPoiEntryClick(entry: PoiEntry) {
     Log.d(MapCanvasViewModel.TAG, "onPoiEntryClick: label='${entry.label}' source=poi")
     viewModelScope.launch {
-        // Disengage follow mode so a GPS fix does not yank the map away
-        // while the user is looking at the details sheet.
-        if (_uiState.value.followMode) {
-            _uiState.value = _uiState.value.copy(followMode = false)
-        }
-        val locEntry = LocationEntry().apply {
-            this.label = entry.label.ifEmpty { "(unnamed)" }
-            this.lat = entry.lat
-            this.lon = entry.lon
-            this.matchQuality = "poi"
-        }
-        _uiState.value = _uiState.value.copy(
-            selectedLocation = locEntry,
-            objectDescription = null,
-            isLongPress = false,
-            searchOpen = false,
-            searchMode = SearchMode.POIS,
-            poiSelectedLat = entry.lat,
-            poiSelectedLon = entry.lon,
-            detailsFromPoiSearch = true,
-            showDetailsSheet = true,
-            isLoading = true
-        )
-
-        // Mark the POI, center the map on it, and fit current location + POI
-        mapRenderer?.setSearchSelected(entry.lat, entry.lon)
-        updateCenter(entry.lat, entry.lon)
-        val fitMag = poiEntryFitMagnification(entry)
-        if (fitMag != _uiState.value.viewport.magnification) {
-            // A camera fit lands directly - no walked zoom animation.
-            updateMagnification(fitMag, walk = false)
-        }
-        renderMap()
+        selectPoiOnMap(entry)
 
         val desc = withContext(defaultDispatcher) {
             try {
@@ -215,11 +183,11 @@ fun MapCanvasViewModel.onPoiEntryClick(entry: PoiEntry) {
             val objLat = if (!desc.objectLat.isNaN()) desc.objectLat else entry.lat
             val objLon = if (!desc.objectLon.isNaN()) desc.objectLon else entry.lon
             val objEntry = LocationEntry().apply {
-                this.label = locEntry.label
+                this.label = entry.label.ifEmpty { "(unnamed)" }
                 this.lat = objLat
                 this.lon = objLon
                 this.matchQuality = "object"
-                this.name = locEntry.label
+                this.name = entry.label.ifEmpty { "(unnamed)" }
                 this.adminRegionHierarchy = resolveRegionName(objLat, objLon)
             }
             _uiState.value = _uiState.value.copy(
@@ -231,6 +199,46 @@ fun MapCanvasViewModel.onPoiEntryClick(entry: PoiEntry) {
             _uiState.value = _uiState.value.copy(isLoading = false)
         }
     }
+}
+
+/**
+ * Put the clicked POI on the map: close the POI sheet, open the details sheet, mark the POI and fit it with the
+ * current location.
+ */
+private fun MapCanvasViewModel.selectPoiOnMap(entry: PoiEntry) {
+    // Disengage follow mode so a GPS fix does not yank the map away
+    // while the user is looking at the details sheet.
+    if (_uiState.value.followMode) {
+        _uiState.value = _uiState.value.copy(followMode = false)
+    }
+    val locEntry = LocationEntry().apply {
+        this.label = entry.label.ifEmpty { "(unnamed)" }
+        this.lat = entry.lat
+        this.lon = entry.lon
+        this.matchQuality = "poi"
+    }
+    _uiState.value = _uiState.value.copy(
+        selectedLocation = locEntry,
+        objectDescription = null,
+        isLongPress = false,
+        searchOpen = false,
+        searchMode = SearchMode.POIS,
+        poiSelectedLat = entry.lat,
+        poiSelectedLon = entry.lon,
+        detailsFromPoiSearch = true,
+        showDetailsSheet = true,
+        isLoading = true
+    )
+
+    // Mark the POI, center the map on it, and fit current location + POI
+    mapRenderer?.setSearchSelected(entry.lat, entry.lon)
+    updateCenter(entry.lat, entry.lon)
+    val fitMag = poiEntryFitMagnification(entry)
+    if (fitMag != _uiState.value.viewport.magnification) {
+        // A camera fit lands directly - no walked zoom animation.
+        updateMagnification(fitMag, walk = false)
+    }
+    renderMap()
 }
 
 /**

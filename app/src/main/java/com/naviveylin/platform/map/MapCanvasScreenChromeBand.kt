@@ -350,146 +350,208 @@ internal fun BoxScope.MapCanvasChromeBandContent(
         )
     }
     if (navState.isNavigating) {
-        Column(
+        MapChromeNavigating(
+            state = state,
+            viewModel = viewModel,
+            navState = navState,
+            speedInput = speedInput,
+            isLandscape = isLandscape,
+            distanceProgressPercent = distanceProgressPercent,
+            timeProgressPercent = timeProgressPercent,
+            reCenterAction = reCenterAction,
+            animateDiscreteZoomToCenter = animateDiscreteZoomToCenter,
+            attributionInteractionTickState = attributionInteractionTickState,
+            stopNavigation = stopNavigation,
+            onShowNavDetails = onShowNavDetails,
+            onTopInset = onTopInset,
+            onBottomInset = onBottomInset
+        )
+    }
+    }
+}
+
+/**
+ * The navigation branch of the chrome band: the turn hints at the top, the right-side widget column, the
+ * re-center button and the routing status at the bottom.
+ */
+@Composable
+private fun BoxScope.MapChromeNavigating(
+    state: MapCanvasUiState,
+    viewModel: MapCanvasViewModel,
+    navState: NavigationState,
+    speedInput: SpeedWidgetInput?,
+    isLandscape: Boolean,
+    distanceProgressPercent: Int?,
+    timeProgressPercent: Int?,
+    reCenterAction: () -> Unit,
+    animateDiscreteZoomToCenter: () -> Unit,
+    attributionInteractionTickState: MutableState<Int>,
+    stopNavigation: () -> Unit,
+    onShowNavDetails: () -> Unit,
+    onTopInset: (Int) -> Unit,
+    onBottomInset: (Int) -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .statusBarsPadding()
+    ) {
+        // Top: full-width turn hints
+        NextTurnOverlay(
+            step = navState.nextStep,
+            laneOneway = navState.laneOneway,
+            laneCount = navState.laneCount,
+            laneSuggested = navState.laneSuggested,
+            laneSuggestedFrom = navState.laneSuggestedFrom,
+            laneSuggestedTo = navState.laneSuggestedTo,
+            laneTurns = navState.laneTurns,
+            laneHintsEnabled = state.laneHintsEnabled,
             modifier = Modifier
-                .fillMaxSize()
-                .statusBarsPadding()
+                .fillMaxWidth()
+                .onSizeChanged { onTopInset(it.height) }
+        )
+        // Middle: right-side widget column (compass directly above the
+        // speed widget, zoom at the bottom below all other controls),
+        // bottom-anchored above the routing status.
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
         ) {
-            // Top: full-width turn hints
-            NextTurnOverlay(
-                step = navState.nextStep,
-                laneOneway = navState.laneOneway,
-                laneCount = navState.laneCount,
-                laneSuggested = navState.laneSuggested,
-                laneSuggestedFrom = navState.laneSuggestedFrom,
-                laneSuggestedTo = navState.laneSuggestedTo,
-                laneTurns = navState.laneTurns,
-                laneHintsEnabled = state.laneHintsEnabled,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .onSizeChanged { onTopInset(it.height) }
+            NavigationWidgetColumn(
+                state = state,
+                viewModel = viewModel,
+                speedInput = speedInput,
+                isLandscape = isLandscape,
+                animateDiscreteZoomToCenter = animateDiscreteZoomToCenter,
+                attributionInteractionTickState = attributionInteractionTickState
             )
-            // Middle: right-side widget column (compass directly above the
-            // speed widget, zoom at the bottom below all other controls),
-            // bottom-anchored above the routing status.
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            ) {
-                Column(
+            // Bottom-left, directly above the routing status bar: the
+            // screen-bottom placement is covered by NavigationStateOverlay
+            // during navigation, so anchor the re-center button here.
+            if (MapCanvasViewModel.shouldShowReCenterButton(
+                    viewModel.mode, state.driveSuspended, state.browseReCenterVisible
+                ) && state.gpsFixQuality != GpsFixQuality.NONE) {
+                MapReCenterButton(
+                    onReCenter = reCenterAction,
                     modifier = Modifier
-                        .fillMaxHeight()
-                        .align(Alignment.TopEnd)
-                        .padding(end = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Spacer(modifier = Modifier.weight(1f))
-                    MapRightWidgetColumn(
-                        isLandscape = isLandscape,
-                        bottomInset = with(LocalDensity.current) {
-                            state.overlayCoveredPx.toDp()
-                        },
-                        mapAngleRadians = state.viewport.angle,
-                        gpsFixQuality = state.gpsFixQuality,
-                        isDarkPresentation = state.isDarkPresentation,
-                        onCenterClick = {
-                            val loc = viewModel.getCurrentLocation()
-                            if (loc != null) {
-                                viewModel.onToggleFollowMode(true)
-                                viewModel.updateCenter(loc.lat, loc.lon)
-                            } else {
-                                viewModel.showSnackbar("No GPS location available")
-                            }
-                        },
-                        onToggleOrientation = {
-                            viewModel.onSetNavOrientation(!state.navNorthUp)
-                        },
-                        speedInput = speedInput,
-                        overspeedWarningDeltaKmh = state.overspeedWarningDeltaKmh,
-                        reserveSpeedSlot = true,
-                        locationOptions = {
-                                LocationOptionsOverlay(
-                                    state = QuickSheetState(
-                                        mode = viewModel.mode,
-                                        freeFormNorthUp = state.freeFormNorthUp,
-                                        onSetFreeFormOrientation = { northUp ->
-                                            viewModel.onSetFreeFormOrientation(northUp)
-                                        },
-                                        navNorthUp = state.navNorthUp,
-                                        onSetNavOrientation = { northUp ->
-                                            viewModel.onSetNavOrientation(northUp)
-                                        },
-                                        autoZoomEnabled = state.autoZoomEnabled,
-                                        onToggleAutoZoom = { enabled ->
-                                            viewModel.onToggleAutoZoom(enabled)
-                                        }
-                                    ),
-                                    // The sheet's last row closes it and opens the surface, which is
-                                    // the map screen's own host (spec: `settings-surface` — "Three
-                                    // entry points, one surface at a time").
-                                    onOpenSettings = {
-                                        viewModel.settingsController.openRoot()
-                                    }
-                                )
-                        },
-                        canZoomIn = state.viewport.magnification < MapCanvasViewModel.MAX_MAG,
-                        canZoomOut = state.viewport.magnification > MapCanvasViewModel.MIN_MAG,
-                        currentMag = state.viewport.magnification,
-                        onZoomIn = {
-                            android.util.Log.d(TAG, ZOOM_IN_PRESSED_LOG)
-                            attributionInteractionTickState.value++
-                            viewModel.zoomIn()
-                            viewModel.renderMap()
-                            animateDiscreteZoomToCenter()
-                        },
-                        onZoomOut = {
-                            android.util.Log.d(TAG, ZOOM_OUT_PRESSED_LOG)
-                            attributionInteractionTickState.value++
-                            viewModel.zoomOut()
-                            viewModel.renderMap()
-                            animateDiscreteZoomToCenter()
-                        }
-                    )
-                }
-                // Bottom-left, directly above the routing status bar: the
-                // screen-bottom placement is covered by NavigationStateOverlay
-                // during navigation, so anchor the re-center button here.
-                if (MapCanvasViewModel.shouldShowReCenterButton(
-                        viewModel.mode, state.driveSuspended, state.browseReCenterVisible
-                    ) && state.gpsFixQuality != GpsFixQuality.NONE) {
-                    MapReCenterButton(
-                        onReCenter = reCenterAction,
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(start = 8.dp, bottom = 8.dp)
-                    )
-                }
-            }
-            // Bottom: routing status, full width — but not while the route-planning session's own
-            // card is shown. Both sit on the same bottom edge and the session card is composed in
-            // the modal band, so the band would already keep the status card off it; composing the
-            // status card over the review left it with no visible or tappable pixel at all before
-            // the bands existed (measured 2026-10-06, task 5.1 run (b): the card's layout bounds
-            // `top=2059 h=341` lay inside the status card's band, and not one pixel of the card's
-            // own content was drawn). One band, one owner (guidelines/Design.md §12): the session
-            // offers the route review with its own Stop, and the status card returns when the
-            // session's surface closes. The guard stays as the band's owner statement.
-            if (!state.showRoutePanel) {
-                NavigationStateOverlay(
-                    remainingDistance = navState.remainingDistance,
-                    etaMillis = navState.etaMillis,
-                    currentRoadInfo = navState.currentRoadInfo,
-                    distanceProgressPercent = distanceProgressPercent,
-                    timeProgressPercent = timeProgressPercent,
-                    isRerouting = navState.isRerouting,
-                    isOffRoute = navState.isOffRoute,
-                    onStopNavigation = stopNavigation,
-                    onClick = { onShowNavDetails() },
-                    modifier = Modifier.onSizeChanged { onBottomInset(it.height) }
+                        .align(Alignment.BottomStart)
+                        .padding(start = 8.dp, bottom = 8.dp)
                 )
             }
         }
+        // Bottom: routing status, full width — but not while the route-planning session's own
+        // card is shown. Both sit on the same bottom edge and the session card is composed in
+        // the modal band, so the band would already keep the status card off it; composing the
+        // status card over the review left it with no visible or tappable pixel at all before
+        // the bands existed (measured 2026-10-06, task 5.1 run (b): the card's layout bounds
+        // `top=2059 h=341` lay inside the status card's band, and not one pixel of the card's
+        // own content was drawn). One band, one owner (guidelines/Design.md §12): the session
+        // offers the route review with its own Stop, and the status card returns when the
+        // session's surface closes. The guard stays as the band's owner statement.
+        if (!state.showRoutePanel) {
+            NavigationStateOverlay(
+                remainingDistance = navState.remainingDistance,
+                etaMillis = navState.etaMillis,
+                currentRoadInfo = navState.currentRoadInfo,
+                distanceProgressPercent = distanceProgressPercent,
+                timeProgressPercent = timeProgressPercent,
+                isRerouting = navState.isRerouting,
+                isOffRoute = navState.isOffRoute,
+                onStopNavigation = stopNavigation,
+                onClick = { onShowNavDetails() },
+                modifier = Modifier.onSizeChanged { onBottomInset(it.height) }
+            )
+        }
     }
+}
+
+/**
+ * The right-side widget column of the navigation branch: compass, speed widget, location options and the zoom
+ * controls, bottom-anchored.
+ */
+@Composable
+private fun BoxScope.NavigationWidgetColumn(
+    state: MapCanvasUiState,
+    viewModel: MapCanvasViewModel,
+    speedInput: SpeedWidgetInput?,
+    isLandscape: Boolean,
+    animateDiscreteZoomToCenter: () -> Unit,
+    attributionInteractionTickState: MutableState<Int>
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxHeight()
+            .align(Alignment.TopEnd)
+            .padding(end = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Spacer(modifier = Modifier.weight(1f))
+        MapRightWidgetColumn(
+            isLandscape = isLandscape,
+            bottomInset = with(LocalDensity.current) {
+                state.overlayCoveredPx.toDp()
+            },
+            mapAngleRadians = state.viewport.angle,
+            gpsFixQuality = state.gpsFixQuality,
+            isDarkPresentation = state.isDarkPresentation,
+            onCenterClick = {
+                val loc = viewModel.getCurrentLocation()
+                if (loc != null) {
+                    viewModel.onToggleFollowMode(true)
+                    viewModel.updateCenter(loc.lat, loc.lon)
+                } else {
+                    viewModel.showSnackbar("No GPS location available")
+                }
+            },
+            onToggleOrientation = {
+                viewModel.onSetNavOrientation(!state.navNorthUp)
+            },
+            speedInput = speedInput,
+            overspeedWarningDeltaKmh = state.overspeedWarningDeltaKmh,
+            reserveSpeedSlot = true,
+            locationOptions = {
+                    LocationOptionsOverlay(
+                        state = QuickSheetState(
+                            mode = viewModel.mode,
+                            freeFormNorthUp = state.freeFormNorthUp,
+                            onSetFreeFormOrientation = { northUp ->
+                                viewModel.onSetFreeFormOrientation(northUp)
+                            },
+                            navNorthUp = state.navNorthUp,
+                            onSetNavOrientation = { northUp ->
+                                viewModel.onSetNavOrientation(northUp)
+                            },
+                            autoZoomEnabled = state.autoZoomEnabled,
+                            onToggleAutoZoom = { enabled ->
+                                viewModel.onToggleAutoZoom(enabled)
+                            }
+                        ),
+                        // The sheet's last row closes it and opens the surface, which is
+                        // the map screen's own host (spec: `settings-surface` — "Three
+                        // entry points, one surface at a time").
+                        onOpenSettings = {
+                            viewModel.settingsController.openRoot()
+                        }
+                    )
+            },
+            canZoomIn = state.viewport.magnification < MapCanvasViewModel.MAX_MAG,
+            canZoomOut = state.viewport.magnification > MapCanvasViewModel.MIN_MAG,
+            currentMag = state.viewport.magnification,
+            onZoomIn = {
+                android.util.Log.d(TAG, ZOOM_IN_PRESSED_LOG)
+                attributionInteractionTickState.value++
+                viewModel.zoomIn()
+                viewModel.renderMap()
+                animateDiscreteZoomToCenter()
+            },
+            onZoomOut = {
+                android.util.Log.d(TAG, ZOOM_OUT_PRESSED_LOG)
+                attributionInteractionTickState.value++
+                viewModel.zoomOut()
+                viewModel.renderMap()
+                animateDiscreteZoomToCenter()
+            }
+        )
     }
 }

@@ -132,79 +132,95 @@ fun RouteSummary(
             )
         }
         steps.forEachIndexed { index, step ->
-            val isActive = activeStepIndex == index
-            val isAnalysed = analysedStepIndex == index
-            val shape = RoundedCornerShape(8.dp)
-            val background = if (isActive) {
-                Modifier.background(MaterialTheme.colorScheme.primaryContainer, shape)
-            } else Modifier
-            // The analysed step's cue is the outline (a shape, not a colour) plus the
-            // `selected` state, so it stays distinguishable from the navigation fill.
-            val outline = if (isAnalysed) {
-                Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape)
-            } else Modifier
-            val click = if (onStepSelected != null) {
-                Modifier.clickable { onStepSelected(index) }
-            } else Modifier
-            val selectionState = Modifier.semantics { selected = isAnalysed }
+            RouteStepRow(
+                step = step,
+                index = index,
+                isActive = activeStepIndex == index,
+                isAnalysed = analysedStepIndex == index,
+                onStepSelected = onStepSelected
+            )
+        }
+    }
+}
 
+/** One row of the list: its marking, its arrow, its own run's distance and duration, and its wording. */
+@Composable
+private fun RouteStepRow(
+    step: RouteStepDisplay,
+    index: Int,
+    isActive: Boolean,
+    isAnalysed: Boolean,
+    onStepSelected: ((Int) -> Unit)?
+) {
+    val shape = RoundedCornerShape(8.dp)
+    val background = if (isActive) {
+        Modifier.background(MaterialTheme.colorScheme.primaryContainer, shape)
+    } else Modifier
+    // The analysed step's cue is the outline (a shape, not a colour) plus the
+    // `selected` state, so it stays distinguishable from the navigation fill.
+    val outline = if (isAnalysed) {
+        Modifier.border(2.dp, MaterialTheme.colorScheme.primary, shape)
+    } else Modifier
+    val click = if (onStepSelected != null) {
+        Modifier.clickable { onStepSelected(index) }
+    } else Modifier
+    val selectionState = Modifier.semantics { selected = isAnalysed }
+
+    Column(
+        modifier = background
+            .then(outline)
+            .then(click)
+            .then(selectionState)
+            .fillMaxWidth()
+            .padding(vertical = 10.dp, horizontal = 4.dp)
+            .testTag("routeStep$index")
+    ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+            NavigationArrow(
+                // The glyph comes from the manoeuvre's kind and move, never from the row's
+                // text (spec: `turn-instruction-localization` — The row icon follows the
+                // manoeuvre, not the text). A roundabout leave therefore carries its exit
+                // ordinal, which the structured step publishes and the old description line
+                // never did.
+                symbol = navSymbolFor(step.turnType, step.roundaboutExit ?: 0),
+                size = 28.dp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             Column(
-                modifier = background
-                    .then(outline)
-                    .then(click)
-                    .then(selectionState)
-                    .fillMaxWidth()
-                    .padding(vertical = 10.dp, horizontal = 4.dp)
-                    .testTag("routeStep$index")
+                modifier = Modifier.width(80.dp),
+                horizontalAlignment = Alignment.End
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-                    NavigationArrow(
-                        // The glyph comes from the manoeuvre's kind and move, never from the row's
-                        // text (spec: `turn-instruction-localization` — The row icon follows the
-                        // manoeuvre, not the text). A roundabout leave therefore carries its exit
-                        // ordinal, which the structured step publishes and the old description line
-                        // never did.
-                        symbol = navSymbolFor(step.turnType, step.roundaboutExit ?: 0),
-                        size = 28.dp,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Column(
-                        modifier = Modifier.width(80.dp),
-                        horizontalAlignment = Alignment.End
-                    ) {
-                        if (step.distanceMeters > 0.0) {
-                            Text(
-                                stringResource(
-                                    if (distanceUsesKilometers(step.distanceMeters)) R.string.distance_unit_km
-                                    else R.string.distance_unit_m,
-                                    formatDistanceNumber(step.distanceMeters)
-                                ),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.primary
-                            )
-                        }
-                        val stepTime = formatStepDurationText(step.durationSeconds)
-                        if (stepTime.isNotEmpty()) {
-                            Text(
-                                stepTime,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    }
-                    Spacer(Modifier.width(8.dp))
+                if (step.distanceMeters > 0.0) {
                     Text(
-                        step.instruction,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                        modifier = Modifier
-                            .weight(1f)
-                            .testTag(if (isActive) "activeStep" else "step")
+                        stringResource(
+                            if (distanceUsesKilometers(step.distanceMeters)) R.string.distance_unit_km
+                            else R.string.distance_unit_m,
+                            formatDistanceNumber(step.distanceMeters)
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                val stepTime = formatStepDurationText(step.durationSeconds)
+                if (stepTime.isNotEmpty()) {
+                    Text(
+                        stepTime,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
-            HorizontalDivider(Modifier.padding(horizontal = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            Spacer(Modifier.width(8.dp))
+            Text(
+                step.instruction,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag(if (isActive) "activeStep" else "step")
+            )
         }
     }
+    HorizontalDivider(Modifier.padding(horizontal = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
 }

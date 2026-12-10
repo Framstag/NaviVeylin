@@ -61,6 +61,7 @@ import com.naviveylin.core.details.DetailsInput
 import com.naviveylin.core.details.DetailsResolver
 import com.naviveylin.core.guidance.formatCoordinatePair
 import com.naviveylin.ui.launchContactLink
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -271,131 +272,13 @@ fun LocationDetailsDialog(
                     // Structured description sections (native DescriptionService
                     // entries), filtered by the shared resolver (blank skip +
                     // street/address dedup — the Address row above covers them).
-                    val displayEntries = data.displayEntries
-                    if (displayEntries.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        HorizontalDivider()
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // Group entries by sectionKey, preserving order
-                        val sections = mutableListOf<Pair<String, List<DescriptionEntry>>>()
-                        val sectionOrder = mutableListOf<String>()
-                        val sectionMap = linkedMapOf<String, MutableList<DescriptionEntry>>()
-                        for (entry in displayEntries) {
-                            val section = sectionMap.getOrPut(entry.sectionKey) { mutableListOf() }
-                            if (section.isEmpty()) {
-                                sectionOrder.add(entry.sectionKey)
-                            }
-                            section.add(entry)
-                        }
-                        for (key in sectionOrder) {
-                            sections.add(key to (sectionMap[key] ?: emptyList()))
-                        }
-
-                        for ((sectionKey, sectionEntries) in sections) {
-                            // Section header
-                            Text(
-                                text = descriptionLabel(sectionKey),
-                                style = MaterialTheme.typography.titleSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
-                            )
-
-                            var currentSubsection: String? = null
-                            var subsectionIndex = -1
-
-                            for (descEntry in sectionEntries) {
-                                // Subsection header (if different from current)
-                                if (descEntry.subsectionKey.isNotEmpty() &&
-                                    descEntry.subsectionKey != currentSubsection
-                                ) {
-                                    currentSubsection = descEntry.subsectionKey
-                                    subsectionIndex = if (descEntry.hasIndex) descEntry.index else -1
-                                    // The word and its ordinal index are one translatable string, read
-                                    // through positional arguments so a translator can reorder them
-                                    // (`UI.md` §10, "positional format args are used so translators can
-                                    // reorder"); the ordinal itself stays data, taken from the entry.
-                                    val subsectionLabel = if (subsectionIndex >= 0) {
-                                        stringResource(
-                                            R.string.description_subsection_index,
-                                            descriptionLabel(descEntry.subsectionKey),
-                                            subsectionIndex
-                                        )
-                                    } else {
-                                        descriptionLabel(descEntry.subsectionKey)
-                                    }
-                                    Text(
-                                        text = subsectionLabel,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 2.dp)
-                                    )
-                                }
-
-                                // Label/value row
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .then(
-                                            if (currentSubsection != null) Modifier.padding(start = 16.dp)
-                                            else Modifier
-                                        )
-                                        .padding(vertical = 1.dp)
-                                ) {
-                                    Text(
-                                        text = descriptionLabel(descEntry.labelKey) + ":",
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.width(120.dp)
-                                    )
-                                    // The two `Contact` label keys resolve to targets and render
-                                    // as links; every other entry, and every part of a contact
-                                    // value the allow-list refuses, keeps its plain text row
-                                    // (spec: enhanced-details-sheet — Contact values are
-                                    // actionable). One node per ';'-separated part, so a tap
-                                    // names one target.
-                                    val contactLinks = remember(descEntry) { ContactLinks.resolve(descEntry) }
-                                    if (contactLinks.isEmpty()) {
-                                        Text(
-                                            text = descEntry.value,
-                                            style = MaterialTheme.typography.bodyMedium
-                                        )
-                                    } else {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            for (part in ContactLinks.parts(descEntry.value)) {
-                                                val link = contactLinks.firstOrNull { it.display == part }
-                                                if (link == null) {
-                                                    Text(
-                                                        text = part,
-                                                        style = MaterialTheme.typography.bodyMedium
-                                                    )
-                                                } else {
-                                                    Text(
-                                                        text = link.display,
-                                                        style = MaterialTheme.typography.bodyMedium,
-                                                        color = MaterialTheme.colorScheme.primary,
-                                                        textDecoration = TextDecoration.Underline,
-                                                        modifier = Modifier
-                                                            .heightIn(min = 48.dp)
-                                                            .clickable {
-                                                                if (!launchLink(link)) {
-                                                                    scope.launch {
-                                                                        snackbarHostState.showSnackbar(
-                                                                            unhandledLinkHint
-                                                                        )
-                                                                    }
-                                                                }
-                                                            }
-                                                            .padding(vertical = 12.dp)
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    LocationDescriptionSections(
+                        displayEntries = data.displayEntries,
+                        launchLink = launchLink,
+                        scope = scope,
+                        snackbarHostState = snackbarHostState,
+                        unhandledLinkHint = unhandledLinkHint
+                    )
 
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -474,93 +357,22 @@ fun LocationDetailsDialog(
                     }
 
                     if (showGroupPicker && !isFavorite) {
-                        // Favorite name
-                        OutlinedTextField(
-                            value = favName,
-                            onValueChange = { favName = it },
-                            label = { Text(stringResource(R.string.favorite_name)) },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth()
+                        LocationFavoriteGroupPicker(
+                            groupNames = groupNames,
+                            favName = favName,
+                            onFavNameChange = { favName = it },
+                            selectedGroup = selectedGroup,
+                            onSelectedGroupChange = { selectedGroup = it },
+                            newGroupName = newGroupName,
+                            onNewGroupNameChange = { newGroupName = it },
+                            dropdownExpanded = dropdownExpanded,
+                            onDropdownExpandedChange = { dropdownExpanded = it },
+                            onCancel = { showGroupPicker = false },
+                            onSave = { group, isNewGroup ->
+                                onAddToFavorites(group, favName, isNewGroup)
+                                showGroupPicker = false
+                            }
                         )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // Group picker dropdown
-                        ExposedDropdownMenuBox(
-                            expanded = dropdownExpanded,
-                            onExpandedChange = { dropdownExpanded = it }
-                        ) {
-                            OutlinedTextField(
-                                value = if (newGroupName.isNotEmpty()) stringResource(R.string.new_group_prefix, newGroupName) else selectedGroup,
-                                onValueChange = {},
-                                readOnly = true,
-                                label = { Text(stringResource(R.string.group)) },
-                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = dropdownExpanded) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
-                            )
-                            ExposedDropdownMenu(
-                                expanded = dropdownExpanded,
-                                onDismissRequest = { dropdownExpanded = false }
-                            ) {
-                                groupNames.forEach { name ->
-                                    DropdownMenuItem(
-                                        text = { Text(name) },
-                                        onClick = {
-                                            selectedGroup = name
-                                            newGroupName = ""
-                                            dropdownExpanded = false
-                                        }
-                                    )
-                                }
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.new_group)) },
-                                    onClick = {
-                                        selectedGroup = ""
-                                        newGroupName = ""
-                                        dropdownExpanded = false
-                                    }
-                                )
-                            }
-                        }
-
-                        // New group name input (shown when "+ New group..." selected)
-                        if (selectedGroup.isEmpty()) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            OutlinedTextField(
-                                value = newGroupName,
-                                onValueChange = { newGroupName = it },
-                                label = { Text(stringResource(R.string.new_group_name)) },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(12.dp))
-
-                        Row(modifier = Modifier.fillMaxWidth()) {
-                            OutlinedButton(
-                                onClick = { showGroupPicker = false },
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.cancel))
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Button(
-                                onClick = {
-                                    val group = if (newGroupName.isNotEmpty()) newGroupName else selectedGroup
-                                    if (group.length >= 2 && favName.isNotEmpty()) {
-                                        onAddToFavorites(group, favName, selectedGroup.isEmpty())
-                                        showGroupPicker = false
-                                    }
-                                },
-                                enabled = favName.isNotEmpty() && (selectedGroup.isNotEmpty() || newGroupName.length >= 2),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.save))
-                            }
-                        }
                     }
 
                     Spacer(modifier = Modifier.height(16.dp))
@@ -573,6 +385,303 @@ fun LocationDetailsDialog(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .navigationBarsPadding()
+            )
+        }
+    }
+}
+
+/**
+ * The description sheet's structured sections: the native description entries grouped by section, with a
+ * subsection header where the entry names one, and a contact value rendered as the links it resolves to (spec:
+ * enhanced-details-sheet — Contact values are actionable).
+ */
+@Composable
+private fun LocationDescriptionSections(
+    displayEntries: List<DescriptionEntry>,
+    launchLink: (ContactLink) -> Boolean,
+    scope: CoroutineScope,
+    snackbarHostState: SnackbarHostState,
+    unhandledLinkHint: String
+) {
+    if (displayEntries.isNotEmpty()) {
+        Spacer(modifier = Modifier.height(12.dp))
+        HorizontalDivider()
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Group entries by sectionKey, preserving order
+        val sections = mutableListOf<Pair<String, List<DescriptionEntry>>>()
+        val sectionOrder = mutableListOf<String>()
+        val sectionMap = linkedMapOf<String, MutableList<DescriptionEntry>>()
+        for (entry in displayEntries) {
+            val section = sectionMap.getOrPut(entry.sectionKey) { mutableListOf() }
+            if (section.isEmpty()) {
+                sectionOrder.add(entry.sectionKey)
+            }
+            section.add(entry)
+        }
+        for (key in sectionOrder) {
+            sections.add(key to (sectionMap[key] ?: emptyList()))
+        }
+
+        for ((sectionKey, sectionEntries) in sections) {
+            // Section header
+            Text(
+                text = descriptionLabel(sectionKey),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+            )
+            DescriptionSectionRows(
+                entries = sectionEntries,
+                launchLink = launchLink,
+                scope = scope,
+                snackbarHostState = snackbarHostState,
+                unhandledLinkHint = unhandledLinkHint
+            )
+        }
+    }
+}
+
+/** One section's rows, with a subsection header wherever the entry names one. */
+@Composable
+private fun DescriptionSectionRows(
+    entries: List<DescriptionEntry>,
+    launchLink: (ContactLink) -> Boolean,
+    scope: CoroutineScope,
+    snackbarHostState: SnackbarHostState,
+    unhandledLinkHint: String
+) {
+    var currentSubsection: String? = null
+    var subsectionIndex = -1
+
+    for (descEntry in entries) {
+        // Subsection header (if different from current)
+        if (descEntry.subsectionKey.isNotEmpty() && descEntry.subsectionKey != currentSubsection) {
+            currentSubsection = descEntry.subsectionKey
+            subsectionIndex = if (descEntry.hasIndex) descEntry.index else -1
+            // The word and its ordinal index are one translatable string, read through positional arguments so
+            // a translator can reorder them (`UI.md` §10, "positional format args are used so translators can
+            // reorder"); the ordinal itself stays data, taken from the entry.
+            val subsectionLabel = if (subsectionIndex >= 0) {
+                stringResource(
+                    R.string.description_subsection_index,
+                    descriptionLabel(descEntry.subsectionKey),
+                    subsectionIndex
+                )
+            } else {
+                descriptionLabel(descEntry.subsectionKey)
+            }
+            Text(
+                text = subsectionLabel,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 8.dp, top = 4.dp, bottom = 2.dp)
+            )
+        }
+
+        // Label/value row
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (currentSubsection != null) Modifier.padding(start = 16.dp)
+                    else Modifier
+                )
+                .padding(vertical = 1.dp)
+        ) {
+            Text(
+                text = descriptionLabel(descEntry.labelKey) + ":",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.width(120.dp)
+            )
+            // The two `Contact` label keys resolve to targets and render as links; every other entry, and every
+            // part of a contact value the allow-list refuses, keeps its plain text row (spec:
+            // enhanced-details-sheet — Contact values are actionable). One node per ';'-separated part, so a tap
+            // names one target.
+            val contactLinks = remember(descEntry) { ContactLinks.resolve(descEntry) }
+            if (contactLinks.isEmpty()) {
+                Text(
+                    text = descEntry.value,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+            } else {
+                Column(modifier = Modifier.weight(1f)) {
+                    for (part in ContactLinks.parts(descEntry.value)) {
+                        DescriptionValuePart(
+                            part = part,
+                            link = contactLinks.firstOrNull { it.display == part },
+                            launchLink = launchLink,
+                            scope = scope,
+                            snackbarHostState = snackbarHostState,
+                            unhandledLinkHint = unhandledLinkHint
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** One part of a description value: a link when the allow-list resolved it, plain text otherwise. */
+@Composable
+private fun DescriptionValuePart(
+    part: String,
+    link: ContactLink?,
+    launchLink: (ContactLink) -> Boolean,
+    scope: CoroutineScope,
+    snackbarHostState: SnackbarHostState,
+    unhandledLinkHint: String
+) {
+    if (link == null) {
+        Text(
+            text = part,
+            style = MaterialTheme.typography.bodyMedium
+        )
+    } else {
+        Text(
+            text = link.display,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary,
+            textDecoration = TextDecoration.Underline,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .clickable {
+                    if (!launchLink(link)) {
+                        scope.launch {
+                            snackbarHostState.showSnackbar(unhandledLinkHint)
+                        }
+                    }
+                }
+                .padding(vertical = 12.dp)
+        )
+    }
+}
+
+/** The favourite name and group picker a new favourite is saved with. */
+@Composable
+private fun LocationFavoriteGroupPicker(
+    groupNames: List<String>,
+    favName: String,
+    onFavNameChange: (String) -> Unit,
+    selectedGroup: String,
+    onSelectedGroupChange: (String) -> Unit,
+    newGroupName: String,
+    onNewGroupNameChange: (String) -> Unit,
+    dropdownExpanded: Boolean,
+    onDropdownExpandedChange: (Boolean) -> Unit,
+    onCancel: () -> Unit,
+    onSave: (group: String, isNewGroup: Boolean) -> Unit
+) {
+    // Favorite name
+    OutlinedTextField(
+        value = favName,
+        onValueChange = onFavNameChange,
+        label = { Text(stringResource(R.string.favorite_name)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth()
+    )
+
+    Spacer(modifier = Modifier.height(8.dp))
+
+    FavoriteGroupDropdown(
+        groupNames = groupNames,
+        selectedGroup = selectedGroup,
+        onSelectedGroupChange = onSelectedGroupChange,
+        newGroupName = newGroupName,
+        onNewGroupNameChange = onNewGroupNameChange,
+        dropdownExpanded = dropdownExpanded,
+        onDropdownExpandedChange = onDropdownExpandedChange
+    )
+
+    // New group name input (shown when "+ New group..." selected)
+    if (selectedGroup.isEmpty()) {
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedTextField(
+            value = newGroupName,
+            onValueChange = onNewGroupNameChange,
+            label = { Text(stringResource(R.string.new_group_name)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    Row(modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(
+            onClick = onCancel,
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(stringResource(R.string.cancel))
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Button(
+            onClick = {
+                val group = if (newGroupName.isNotEmpty()) newGroupName else selectedGroup
+                if (group.length >= 2 && favName.isNotEmpty()) {
+                    onSave(group, selectedGroup.isEmpty())
+                }
+            },
+            enabled = favName.isNotEmpty() && (selectedGroup.isNotEmpty() || newGroupName.length >= 2),
+            modifier = Modifier.weight(1f)
+        ) {
+            Text(stringResource(R.string.save))
+        }
+    }
+}
+
+/** The group picker's dropdown: the known groups, then the entry that starts a new one. */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun FavoriteGroupDropdown(
+    groupNames: List<String>,
+    selectedGroup: String,
+    onSelectedGroupChange: (String) -> Unit,
+    newGroupName: String,
+    onNewGroupNameChange: (String) -> Unit,
+    dropdownExpanded: Boolean,
+    onDropdownExpandedChange: (Boolean) -> Unit
+) {
+    ExposedDropdownMenuBox(
+        expanded = dropdownExpanded,
+        onExpandedChange = onDropdownExpandedChange
+    ) {
+        OutlinedTextField(
+            value = if (newGroupName.isNotEmpty()) {
+                stringResource(R.string.new_group_prefix, newGroupName)
+            } else {
+                selectedGroup
+            },
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringResource(R.string.group)) },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = dropdownExpanded) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = true)
+        )
+        ExposedDropdownMenu(
+            expanded = dropdownExpanded,
+            onDismissRequest = { onDropdownExpandedChange(false) }
+        ) {
+            groupNames.forEach { name ->
+                DropdownMenuItem(
+                    text = { Text(name) },
+                    onClick = {
+                        onSelectedGroupChange(name)
+                        onNewGroupNameChange("")
+                        onDropdownExpandedChange(false)
+                    }
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.new_group)) },
+                onClick = {
+                    onSelectedGroupChange("")
+                    onNewGroupNameChange("")
+                    onDropdownExpandedChange(false)
+                }
             )
         }
     }

@@ -57,79 +57,7 @@ internal fun NavigationEngine.calculateAndStart(
             val profile = settingsStorage.loadOnCallerDispatcher().routingProfileFor(vehicle)
             client.get().calculateRouteWithProfile(
                 startLat, startLon, destLat, destLon, profile,
-                object : RouteCallback {
-                    override fun onProgress(percent: Int) {
-                        // Called from the routing thread (rate-limited in native,
-                        // see JavaRoutingProgress): the state write is marshalled to
-                        // the dispatcher that owns navigation-state publication
-                        // (guidelines/Design.md §4).
-                        scope.launch(Dispatchers.Main) {
-                            calculationTracker.publishCalculationProgress(token, percent)
-                        }
-                    }
-
-                    override fun onSuccess(route: RouteEntry) {
-                        scope.launch(Dispatchers.Main) {
-                            // A superseded calculation must not start navigation: its
-                            // route handle is already invalid (native: a handle is valid
-                            // only until the next calculation) and the driver asked for
-                            // the newer destination last (spec: `route-calculation-feedback`
-                            // — A superseded calculation never clears the live
-                            // calculation's state).
-                            if (!calculationTracker.endCalculation(token, CalculationOutcome.OK)) {
-                                Log.d(NavigationEngine.TAG, "acquire: superseded route result ignored")
-                                return@launch
-                            }
-                            Log.d(NavigationEngine.TAG, "acquire: route calculated, starting navigation")
-                            _state.update { it.withFailure(null) }
-                            _acquiredRoute.value = route
-                            startInternal(route, vehicle, keepRerouteCooldown = fromReroute)
-                        }
-                    }
-
-                    /**
-                     * The routing layer named the cause (spec: `routing-failure-reporting` — A
-                     * failed route calculation reports a reason): the kind, the failing end and the
-                     * distance to the nearest road the router could use reach the surfaces as one
-                     * typed failure.
-                     */
-                    override fun onErrorDetail(
-                        kind: Int,
-                        detail: String,
-                        nearestRoadDistanceMeters: Double
-                    ) {
-                        scope.launch(Dispatchers.Main) {
-                            val failure = navigationFailureOf(
-                                kind = kind,
-                                detail = detail,
-                                nearestRoadDistanceMeters = nearestRoadDistanceMeters
-                            )
-                            Log.e(NavigationEngine.TAG, "acquire: route calculation failed: reason=${failure.reason} detail=$detail")
-                            if (!calculationTracker.endCalculation(token, CalculationOutcome.ERROR, failure)) {
-                                return@launch
-                            }
-                            if (ownsLease) releaseNavLease()
-                            _state.update { it.withoutRerouteAttemptFlag().withFailure(failure) }
-                        }
-                    }
-
-                    /**
-                     * The callback interface's fallback: reached only by a native library that calls
-                     * the plain failure callback, so the cause is unknown.
-                     */
-                    override fun onError(message: String) {
-                        onErrorDetail(RouteCallback.KIND_UNKNOWN, message, Double.NaN)
-                    }
-
-                    override fun onCancel() {
-                        scope.launch(Dispatchers.Main) {
-                            // A cancel this engine asked for has already cleared the
-                            // state; this path covers a cancellation by a newer native
-                            // request. Either way only the live token clears state.
-                            calculationTracker.endCalculation(token, CalculationOutcome.CANCELLED)
-                        }
-                    }
-                }
+                acquisitionCallback(token, vehicle, fromReroute, ownsLease)
             )
         } catch (e: Throwable) {
             // Confines a native throwable that is not an Exception as well (spec:
@@ -151,6 +79,109 @@ internal fun NavigationEngine.calculateAndStart(
         }
     }
 }
+
+/**
+ * The callback one acquisition reports through; each answer is handled by its own method below.
+ *
+ * @param token the calculation this acquisition registered
+ * @param vehicle the vehicle the attempt calculates for
+ * @param fromReroute whether the attempt reroutes a running session
+ * @param ownsLease whether this attempt took the navigation lease
+ */
+private fun NavigationEngine.acquisitionCallback(
+    token: Long,
+    vehicle: Vehicle,
+    fromReroute: Boolean,
+    ownsLease: Boolean
+): RouteCallback = object : RouteCallback {
+    override fun onProgress(percent: Int) = onAcquisitionProgress(token, percent)
+
+    override fun onSuccess(route: RouteEntry) =
+        onAcquisitionSuccess(route, token, vehicle, fromReroute)
+
+    override fun onErrorDetail(kind: Int, detail: String, nearestRoadDistanceMeters: Double) =
+        onAcquisitionError(token, ownsLease, kind, detail, nearestRoadDistanceMeters)
+
+    /**
+     * The callback interface's fallback: reached only by a native library that calls the plain failure callback,
+     * so the cause is unknown.
+     */
+    override fun onError(message: String) =
+        onAcquisitionError(token, ownsLease, RouteCallback.KIND_UNKNOWN, message, Double.NaN)
+
+    override fun onCancel() = onAcquisitionCancelled(token)
+}
+
+/**
+ * Called from the routing thread (rate-limited in native, see JavaRoutingProgress): the state write is
+ * marshalled to the dispatcher that owns navigation-state publication (guidelines/Design.md §4).
+ */
+private fun NavigationEngine.onAcquisitionProgress(token: Long, percent: Int) {
+    scope.launch(Dispatchers.Main) {
+        calculationTracker.publishCalculationProgress(token, percent)
+    }
+}
+
+/** A calculated route starts navigation — unless a newer calculation superseded it. */
+private fun NavigationEngine.onAcquisitionSuccess(
+    route: RouteEntry,
+    token: Long,
+    vehicle: Vehicle,
+    fromReroute: Boolean
+) {
+    scope.launch(Dispatchers.Main) {
+        // A superseded calculation must not start navigation: its route handle is already invalid
+        // (native: a handle is valid only until the next calculation) and the driver asked for the
+        // newer destination last (spec: `route-calculation-feedback` — A superseded calculation never
+        // clears the live calculation's state).
+        if (!calculationTracker.endCalculation(token, CalculationOutcome.OK)) {
+            Log.d(NavigationEngine.TAG, "acquire: superseded route result ignored")
+            return@launch
+        }
+        Log.d(NavigationEngine.TAG, "acquire: route calculated, starting navigation")
+        _state.update { it.withFailure(null) }
+        _acquiredRoute.value = route
+        startInternal(route, vehicle, keepRerouteCooldown = fromReroute)
+    }
+}
+
+/**
+ * The routing layer named the cause (spec: `routing-failure-reporting` — A failed route calculation reports a
+ * reason): the kind, the failing end and the distance to the nearest road the router could use reach the surfaces
+ * as one typed failure.
+ */
+private fun NavigationEngine.onAcquisitionError(
+    token: Long,
+    ownsLease: Boolean,
+    kind: Int,
+    detail: String,
+    nearestRoadDistanceMeters: Double
+) {
+    scope.launch(Dispatchers.Main) {
+        val failure = navigationFailureOf(
+            kind = kind,
+            detail = detail,
+            nearestRoadDistanceMeters = nearestRoadDistanceMeters
+        )
+        Log.e(NavigationEngine.TAG, "acquire: route calculation failed: reason=${failure.reason} detail=$detail")
+        if (!calculationTracker.endCalculation(token, CalculationOutcome.ERROR, failure)) {
+            return@launch
+        }
+        if (ownsLease) releaseNavLease()
+        _state.update { it.withoutRerouteAttemptFlag().withFailure(failure) }
+    }
+}
+
+/**
+ * A cancel this engine asked for has already cleared the state; this path covers a cancellation by a newer
+ * native request. Either way only the live token clears state.
+ */
+private fun NavigationEngine.onAcquisitionCancelled(token: Long) {
+    scope.launch(Dispatchers.Main) {
+        calculationTracker.endCalculation(token, CalculationOutcome.CANCELLED)
+    }
+}
+
 /**
  * One coordinate-free line per roundabout manoeuvre, not one per position update: the engine is
  * fed on every fix, and the fields only change when the manoeuvre does (task 7.2). Main-thread only,

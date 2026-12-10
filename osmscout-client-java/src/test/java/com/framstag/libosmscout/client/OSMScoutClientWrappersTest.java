@@ -121,20 +121,26 @@ class OSMScoutClientWrappersTest {
         FakeOSMScoutClient client = new FakeOSMScoutClient();
         RoutingProfile profile = new RoutingProfile();
         RouteCallback callback = new RouteCallback() {
+            // The four overrides below record nothing on purpose: this case asserts the arguments the call
+            // hands on, not what the callback reports back (java:S1186, issue #1198).
             @Override
             public void onProgress(int percent) {
+                // No progress to record — the calculation here never runs on the native side.
             }
 
             @Override
             public void onSuccess(RouteEntry route) {
+                // No route is built: the fake hands the call on and answers nothing.
             }
 
             @Override
             public void onError(String message) {
+                // No failure is expected, so there is no message to record.
             }
 
             @Override
             public void onCancel() {
+                // The case never cancels the calculation.
             }
         };
 

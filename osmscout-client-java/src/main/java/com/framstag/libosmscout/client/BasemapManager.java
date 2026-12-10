@@ -246,65 +246,8 @@ public class BasemapManager {
      * @return parsed archive entries
      */
     static List<BasemapArchive> parseDirectoryListing(String html) {
-        List<BasemapArchive> archives = new ArrayList<>();
-
-        // Try table-based format first (Apache 2.x)
-        // Find all <tr> elements and extract href, date, size from <td> children
-        Matcher rowMatcher = Pattern.compile(
-            "<tr[^>]*>(.*?)</tr>",
-            Pattern.DOTALL | Pattern.CASE_INSENSITIVE
-        ).matcher(html);
-
-        while (rowMatcher.find()) {
-            String row = rowMatcher.group(1);
-
-            // Find href with .tar.gz
-            Matcher hrefMatcher = Pattern.compile(
-                "<a\\s+href=\"([^\"]+\\.tar\\.gz)\"",
-                Pattern.CASE_INSENSITIVE
-            ).matcher(row);
-            if (!hrefMatcher.find()) continue;
-
-            String fileName = hrefMatcher.group(1);
-
-            // Extract all <td> content
-            List<String> cells = new ArrayList<>();
-            Matcher tdMatcher = Pattern.compile(
-                "<td[^>]*>(.*?)</td>",
-                Pattern.DOTALL | Pattern.CASE_INSENSITIVE
-            ).matcher(row);
-            while (tdMatcher.find()) {
-                cells.add(tdMatcher.group(1).trim());
-            }
-
-            // cells: [0]=icon, [1]=name+link, [2]=date, [3]=size, [4]=description
-            LocalDateTime lastModified = null;
-            long sizeBytes = 0;
-
-            if (cells.size() >= 3) {
-                String dateStr = cells.get(2).replaceAll("\\s+", " ").trim();
-                Matcher dateMatcher = Pattern.compile(
-                    "(\\d{4}-\\d{2}-\\d{2})\\s+(\\d{2}:\\d{2})"
-                ).matcher(dateStr);
-                if (dateMatcher.find()) {
-                    try {
-                        lastModified = LocalDateTime.parse(
-                            dateMatcher.group(1) + " " + dateMatcher.group(2),
-                            APACHE_DATE_FORMAT);
-                    } catch (DateTimeParseException e) {
-                        // ignore
-                    }
-                }
-            }
-
-            if (cells.size() >= 4) {
-                sizeBytes = parseSizeBytes(cells.get(3).trim());
-            }
-
-            archives.add(new BasemapArchive(fileName, sizeBytes, lastModified));
-        }
-
-        // If table-based parsing found nothing, try pre-formatted format
+        // Try table-based format first (Apache 2.x); the pre-formatted listing only when the table names nothing
+        List<BasemapArchive> archives = parseTableListing(html);
         if (archives.isEmpty()) {
             archives.addAll(parsePreformattedListing(html));
         }
@@ -321,6 +264,105 @@ public class BasemapManager {
     }
 
     /**
+     * Read the table-based listing: one {@code <tr>} per entry, its name in an {@code href} and its date and size
+     * in the third and fourth {@code <td>}.
+     *
+     * @param html the HTML directory listing
+     * @return the entries the table rows name, in the order the listing states them
+     */
+    private static List<BasemapArchive> parseTableListing(String html) {
+        List<BasemapArchive> archives = new ArrayList<>();
+        // Find all <tr> elements and extract href, date, size from <td> children
+        Matcher rowMatcher = Pattern.compile(
+            "<tr[^>]*>(.*?)</tr>",
+            Pattern.DOTALL | Pattern.CASE_INSENSITIVE
+        ).matcher(html);
+
+        while (rowMatcher.find()) {
+            BasemapArchive archive = parseTableRow(rowMatcher.group(1));
+            if (archive != null) {
+                archives.add(archive);
+            }
+        }
+        return archives;
+    }
+
+    /**
+     * Read one table row into an archive entry.
+     * <p>
+     * Table row example:
+     * {@code <tr><td>...<a href="BaseMap-2026-02-23.tar.gz">name</a></td><td align="right">2026-02-24 00:16</td><td align="right">39M</td></tr>}
+     *
+     * @param row the HTML of one row
+     * @return the entry the row names, or {@code null} when the row links to no tar.gz archive
+     */
+    private static BasemapArchive parseTableRow(String row) {
+        Matcher hrefMatcher = Pattern.compile(
+            "<a\\s+href=\"([^\"]+\\.tar\\.gz)\"",
+            Pattern.CASE_INSENSITIVE
+        ).matcher(row);
+        if (!hrefMatcher.find()) {
+            return null;
+        }
+
+        // cells: [0]=icon, [1]=name+link, [2]=date, [3]=size, [4]=description
+        List<String> cells = tableCells(row);
+        LocalDateTime lastModified = cells.size() >= 3 ? parseTableDate(cells.get(2)) : null;
+        long sizeBytes = cells.size() >= 4 ? parseSizeBytes(cells.get(3).trim()) : 0;
+        return new BasemapArchive(hrefMatcher.group(1), sizeBytes, lastModified);
+    }
+
+    /**
+     * Read a row's {@code <td>} children, each trimmed.
+     *
+     * @param row the HTML of one row
+     * @return the cells' text, in document order
+     */
+    private static List<String> tableCells(String row) {
+        List<String> cells = new ArrayList<>();
+        Matcher tdMatcher = Pattern.compile(
+            "<td[^>]*>(.*?)</td>",
+            Pattern.DOTALL | Pattern.CASE_INSENSITIVE
+        ).matcher(row);
+        while (tdMatcher.find()) {
+            cells.add(tdMatcher.group(1).trim());
+        }
+        return cells;
+    }
+
+    /**
+     * Read a table's date cell — the one cell whose date and time the listing states.
+     *
+     * @param cell the date cell's text
+     * @return the parsed date and time, or {@code null} when the cell states none the format reads
+     */
+    private static LocalDateTime parseTableDate(String cell) {
+        String dateStr = cell.replaceAll("\\s+", " ").trim();
+        Matcher dateMatcher = Pattern.compile(
+            "(\\d{4}-\\d{2}-\\d{2})\\s+(\\d{2}:\\d{2})"
+        ).matcher(dateStr);
+        if (!dateMatcher.find()) {
+            return null;
+        }
+        return parseApacheDate(dateMatcher.group(1) + " " + dateMatcher.group(2));
+    }
+
+    /**
+     * Parse a listing's date and time in the Apache form.
+     *
+     * @param dateText the date and time as the listing states them
+     * @return the parsed value, or {@code null} when the text is not that form
+     */
+    private static LocalDateTime parseApacheDate(String dateText) {
+        try {
+            return LocalDateTime.parse(dateText, APACHE_DATE_FORMAT);
+        } catch (DateTimeParseException e) {
+            // A cell that states no readable date is an entry without one, not a failed listing
+            return null;
+        }
+    }
+
+    /**
      * Parse pre-formatted Apache directory listing (older format).
      *
      * @param html the HTML directory listing
@@ -330,40 +372,63 @@ public class BasemapManager {
         List<BasemapArchive> archives = new ArrayList<>();
         String[] lines = html.split("\n");
         for (String line : lines) {
-            line = line.trim();
-            if (line.isEmpty()) continue;
-
-            int hrefStart = line.toLowerCase().indexOf("<a href=\"");
-            if (hrefStart < 0) continue;
-
-            int quoteStart = line.indexOf('"', hrefStart + 9);
-            if (quoteStart < 0) continue;
-            int quoteEnd = line.indexOf('"', quoteStart + 1);
-            if (quoteEnd < 0) continue;
-
-            String href = line.substring(quoteStart + 1, quoteEnd);
-            if (!href.endsWith(".tar.gz")) continue;
-
-            String fileName = href;
-            String rest = line.substring(quoteEnd + 1);
-
-            LocalDateTime lastModified = null;
-            Matcher dateMatcher = Pattern.compile(
-                "(\\d{4}-\\d{2}-\\d{2}\\s+\\d{2}:\\d{2})"
-            ).matcher(rest);
-            if (dateMatcher.find()) {
-                try {
-                    lastModified = LocalDateTime.parse(dateMatcher.group(1), APACHE_DATE_FORMAT);
-                } catch (DateTimeParseException e) {
-                    // ignore
-                }
+            BasemapArchive archive = parsePreformattedLine(line.trim());
+            if (archive != null) {
+                archives.add(archive);
             }
-
-            long sizeBytes = parseSizeBytes(rest);
-
-            archives.add(new BasemapArchive(fileName, sizeBytes, lastModified));
         }
         return archives;
+    }
+
+    /**
+     * Read one line of the pre-formatted listing: an {@code <a href>} for the archive, and the date and size that
+     * follow it.
+     *
+     * @param line one trimmed line of the listing
+     * @return the entry the line names, or {@code null} when the line links to no tar.gz archive
+     */
+    private static BasemapArchive parsePreformattedLine(String line) {
+        if (line.isEmpty()) {
+            return null;
+        }
+
+        int hrefStart = line.toLowerCase().indexOf("<a href=\"");
+        if (hrefStart < 0) {
+            return null;
+        }
+
+        int quoteStart = line.indexOf('"', hrefStart + 9);
+        if (quoteStart < 0) {
+            return null;
+        }
+        int quoteEnd = line.indexOf('"', quoteStart + 1);
+        if (quoteEnd < 0) {
+            return null;
+        }
+
+        String href = line.substring(quoteStart + 1, quoteEnd);
+        if (!href.endsWith(".tar.gz")) {
+            return null;
+        }
+
+        String rest = line.substring(quoteEnd + 1);
+        return new BasemapArchive(href, parseSizeBytes(rest), parsePreformattedDate(rest));
+    }
+
+    /**
+     * Read the date and time a pre-formatted line states after its link.
+     *
+     * @param rest the line's text after the closing quote of the link
+     * @return the parsed date and time, or {@code null} when the text states none the format reads
+     */
+    private static LocalDateTime parsePreformattedDate(String rest) {
+        Matcher dateMatcher = Pattern.compile(
+            "(\\d{4}-\\d{2}-\\d{2}\\s+\\d{2}:\\d{2})"
+        ).matcher(rest);
+        if (!dateMatcher.find()) {
+            return null;
+        }
+        return parseApacheDate(dateMatcher.group(1));
     }
 
     /**
@@ -394,28 +459,45 @@ public class BasemapManager {
                 index++;
             }
 
-            int unitAt = index;
-            while (unitAt < length && isAsciiWhitespace(text.charAt(unitAt))) {
-                unitAt++;
-            }
-            long scale;
+            int unitAt = skipAsciiWhitespace(text, index);
             if (unitAt >= length) {
                 return 0;
             }
-            switch (text.charAt(unitAt)) {
-                case 'K': scale = 1024L; break;
-                case 'M': scale = 1024L * 1024; break;
-                case 'G': scale = 1024L * 1024 * 1024; break;
-                default: continue;
+            long scale = sizeUnitScale(text.charAt(unitAt));
+            if (scale == 0) {
+                continue;
             }
-
-            try {
-                return (long) (Double.parseDouble(text.substring(runStart, index)) * scale);
-            } catch (NumberFormatException e) {
-                return 0;
-            }
+            return scaledSize(text.substring(runStart, index), scale);
         }
         return 0;
+    }
+
+    /** @param text the text being read; @param from the index the whitespace run starts at; @return the first index that is not whitespace */
+    private static int skipAsciiWhitespace(String text, int from) {
+        int at = from;
+        while (at < text.length() && isAsciiWhitespace(text.charAt(at))) {
+            at++;
+        }
+        return at;
+    }
+
+    /** @param unit the character naming a size unit; @return the scale it names in bytes, or {@code 0} for none */
+    private static long sizeUnitScale(char unit) {
+        switch (unit) {
+            case 'K': return 1024L;
+            case 'M': return 1024L * 1024;
+            case 'G': return 1024L * 1024 * 1024;
+            default: return 0;
+        }
+    }
+
+    /** @param number the digits and dots a listing states; @param scale the unit's scale in bytes; @return the size in bytes, or {@code 0} when the number does not parse */
+    private static long scaledSize(String number, long scale) {
+        try {
+            return (long) (Double.parseDouble(number) * scale);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     /** @param c one character of the text being read; @return whether {@code \d} reads it as a digit */
@@ -596,12 +678,12 @@ public class BasemapManager {
                 downloadAndExtract(ad, archive, listener);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
-                listener.onError(mapName, "Download cancelled");
+                listener.onError(mapName, MapDownloadManager.DOWNLOAD_CANCELLED);
             } catch (Exception e) {
                 if (ad.isCancelled()) {
                     // cancel() may abort a blocked read by closing the stream,
                     // surfacing as an IOException — report the cancel intent.
-                    listener.onError(mapName, "Download cancelled");
+                    listener.onError(mapName, MapDownloadManager.DOWNLOAD_CANCELLED);
                 } else {
                     listener.onError(mapName, e.getMessage());
                 }
@@ -639,92 +721,14 @@ public class BasemapManager {
         try {
             // Download
             listener.onProgress(mapName, 0, archive.getSizeBytes());
-
-            HttpURLConnection conn = null;
-            try {
-                conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
-                conn.setRequestMethod("GET");
-                conn.setConnectTimeout(15000);
-                conn.setReadTimeout(30000);
-
-                int status = conn.getResponseCode();
-                if (status / 100 != 2) {
-                    String msg = "Server returned HTTP " + status + " for " + url;
-                    System.err.println("[BasemapManager] " + msg);
-                    throw new IOException(msg);
-                }
-
-                long downloaded = 0;
-                byte[] buffer = new byte[8192];
-                try (InputStream in = conn.getInputStream();
-                     OutputStream out = Files.newOutputStream(tempFile)) {
-                    ad.setCurrentStream(in);
-                    int read;
-                    while ((read = in.read(buffer)) >= 0) {
-                        if (ad.isCancelled()) {
-                            System.err.println("[BasemapManager] Download cancelled");
-                            throw new InterruptedException("Download cancelled");
-                        }
-                        out.write(buffer, 0, read);
-                        downloaded += read;
-                        listener.onProgress(mapName, downloaded, archive.getSizeBytes());
-                    }
-                } finally {
-                    ad.setCurrentStream(null);
-                }
-
-                if (ad.isCancelled()) {
-                    // Cancel landed after the last chunk but before install:
-                    // the download must not be installed.
-                    System.err.println("[BasemapManager] Download cancelled");
-                    throw new InterruptedException("Download cancelled");
-                }
-
-                System.err.println("[BasemapManager] Download complete: " + downloaded + " bytes");
-                listener.onProgress(mapName, archive.getSizeBytes(), archive.getSizeBytes());
-            } finally {
-                if (conn != null) {
-                    conn.disconnect();
-                }
-            }
+            downloadToFile(ad, archive, url, tempFile, listener);
 
             // Extract
             System.err.println("[BasemapManager] Extracting to: " + tempDir);
             TarGz.extractTarGz(tempFile, tempDir);
             System.err.println("[BasemapManager] Extraction complete");
 
-            // Flatten single-subdirectory archives (e.g., BaseMap-2026-02-23/)
-            flattenSingleSubdir(tempDir);
-
-            // Atomic swap: keep old basemap as backup until the new one is in place
-            Path backupDir = null;
-            if (Files.exists(finalDir)) {
-                backupDir = finalDir.resolveSibling(BASEMAP_DIR_NAME + ".backup");
-                deleteDirectory(backupDir);
-                Files.move(finalDir, backupDir, StandardCopyOption.REPLACE_EXISTING);
-            }
-            try {
-                Files.createDirectories(finalDir.getParent());
-                try {
-                    Files.move(tempDir, finalDir, StandardCopyOption.ATOMIC_MOVE);
-                } catch (java.nio.file.AtomicMoveNotSupportedException e) {
-                    // Fall back to recursive copy (cross-filesystem)
-                    System.err.println("[BasemapManager] Atomic move not supported, using recursive copy: " + e.getMessage());
-                    copyDirectory(tempDir, finalDir);
-                    deleteDirectory(tempDir);
-                }
-            } catch (Exception e) {
-                // Rollback: restore the previous basemap
-                if (backupDir != null && Files.exists(backupDir)) {
-                    deleteDirectory(finalDir);
-                    Files.move(backupDir, finalDir, StandardCopyOption.REPLACE_EXISTING);
-                }
-                throw e;
-            }
-            // Success: drop the backup
-            if (backupDir != null) {
-                deleteDirectory(backupDir);
-            }
+            installBasemap(tempDir, finalDir);
 
             listener.onComplete(mapName, finalDir.toAbsolutePath().toString());
             System.err.println("[BasemapManager] Basemap installed at: " + finalDir);
@@ -737,6 +741,142 @@ public class BasemapManager {
             throw e;
         } finally {
             try { Files.deleteIfExists(tempFile); } catch (Exception ignored) {}
+        }
+    }
+
+    /**
+     * Stream {@code url} into {@code tempFile}, reporting progress to {@code listener} and stopping at the first
+     * chunk boundary the caller cancelled at.
+     *
+     * @param ad       active download record (cancellation + progress)
+     * @param archive  the basemap archive being fetched
+     * @param url      the archive's URL
+     * @param tempFile the file the bytes are written to
+     * @param listener progress and completion callback
+     * @throws Exception on any error during the transfer, and on a cancellation
+     */
+    private void downloadToFile(ActiveDownload ad, BasemapArchive archive, String url, Path tempFile,
+                                MapDownloadListener listener) throws Exception {
+        String mapName = ad.mapName;
+        HttpURLConnection conn = null;
+        try {
+            conn = (HttpURLConnection) URI.create(url).toURL().openConnection();
+            conn.setRequestMethod("GET");
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(30000);
+
+            int status = conn.getResponseCode();
+            if (status / 100 != 2) {
+                String msg = "Server returned HTTP " + status + " for " + url;
+                System.err.println("[BasemapManager] " + msg);
+                throw new IOException(msg);
+            }
+
+            long downloaded = 0;
+            byte[] buffer = new byte[8192];
+            try (InputStream in = conn.getInputStream();
+                 OutputStream out = Files.newOutputStream(tempFile)) {
+                ad.setCurrentStream(in);
+                int read;
+                while ((read = in.read(buffer)) >= 0) {
+                    throwIfCancelled(ad);
+                    out.write(buffer, 0, read);
+                    downloaded += read;
+                    listener.onProgress(mapName, downloaded, archive.getSizeBytes());
+                }
+            } finally {
+                ad.setCurrentStream(null);
+            }
+
+            // Cancel landed after the last chunk but before install: the download must not be installed.
+            throwIfCancelled(ad);
+
+            System.err.println("[BasemapManager] Download complete: " + downloaded + " bytes");
+            listener.onProgress(mapName, archive.getSizeBytes(), archive.getSizeBytes());
+        } finally {
+            if (conn != null) {
+                conn.disconnect();
+            }
+        }
+    }
+
+    /**
+     * Abort the transfer when the caller cancelled it — the same report whether the cancel landed between chunks
+     * or after the last one.
+     *
+     * @param ad active download record
+     * @throws InterruptedException the cancellation, which also lets a blocked read be closed
+     */
+    private static void throwIfCancelled(ActiveDownload ad) throws InterruptedException {
+        if (ad.isCancelled()) {
+            System.err.println("[BasemapManager] " + MapDownloadManager.DOWNLOAD_CANCELLED);
+            throw new InterruptedException(MapDownloadManager.DOWNLOAD_CANCELLED);
+        }
+    }
+
+    /**
+     * Flatten the extracted tree and swap it into {@code finalDir}, keeping the installed basemap as a backup until
+     * the new one is in place.
+     *
+     * @param tempDir  the directory the archive was extracted into
+     * @param finalDir the basemap directory the tree is installed as
+     * @throws IOException when the swap fails; the previous basemap is restored first
+     */
+    private void installBasemap(Path tempDir, Path finalDir) throws IOException {
+        // Flatten single-subdirectory archives (e.g., BaseMap-2026-02-23/)
+        flattenSingleSubdir(tempDir);
+
+        // Atomic swap: keep old basemap as backup until the new one is in place
+        Path backupDir = null;
+        if (Files.exists(finalDir)) {
+            backupDir = finalDir.resolveSibling(BASEMAP_DIR_NAME + ".backup");
+            deleteDirectory(backupDir);
+            Files.move(finalDir, backupDir, StandardCopyOption.REPLACE_EXISTING);
+        }
+        try {
+            moveIntoPlace(tempDir, finalDir);
+        } catch (IOException e) {
+            // Rollback: restore the previous basemap
+            restoreBackup(backupDir, finalDir);
+            throw e;
+        }
+        // Success: drop the backup
+        if (backupDir != null) {
+            deleteDirectory(backupDir);
+        }
+    }
+
+    /**
+     * Move the extracted tree onto {@code finalDir}, falling back to a recursive copy when the filesystem cannot
+     * move it atomically.
+     *
+     * @param tempDir  the extracted tree
+     * @param finalDir the basemap directory it is installed as
+     * @throws IOException when neither the move nor the copy succeeds
+     */
+    private static void moveIntoPlace(Path tempDir, Path finalDir) throws IOException {
+        Files.createDirectories(finalDir.getParent());
+        try {
+            Files.move(tempDir, finalDir, StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+            // Fall back to recursive copy (cross-filesystem)
+            System.err.println("[BasemapManager] Atomic move not supported, using recursive copy: " + e.getMessage());
+            copyDirectory(tempDir, finalDir);
+            deleteDirectory(tempDir);
+        }
+    }
+
+    /**
+     * Put the previous basemap back after a failed swap, when there was one.
+     *
+     * @param backupDir the directory the previous basemap was moved aside into, or {@code null}
+     * @param finalDir  the basemap directory to restore it to
+     * @throws IOException when the restore fails
+     */
+    private static void restoreBackup(Path backupDir, Path finalDir) throws IOException {
+        if (backupDir != null && Files.exists(backupDir)) {
+            deleteDirectory(finalDir);
+            Files.move(backupDir, finalDir, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 

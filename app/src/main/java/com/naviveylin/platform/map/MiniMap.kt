@@ -1,5 +1,6 @@
 package com.naviveylin.platform.map
 
+import android.graphics.Bitmap
 import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -27,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.asImageBitmap
@@ -197,103 +199,21 @@ fun MiniMap(
                 }
         ) {
             drawRect(color = surfaceColor)
-
-            frame.bitmap?.let { bitmap ->
-                // Scale to fill (same as the main map) so the bitmap covers
-                // the canvas exactly.
-                val scale = (size.width / bitmap.width.toFloat())
-                    .coerceAtLeast(size.height / bitmap.height.toFloat())
-                val w = (bitmap.width * scale).toInt()
-                val h = (bitmap.height * scale).toInt()
-                val dx = ((size.width - w) / 2f).toInt()
-                val dy = ((size.height - h) / 2f).toInt()
-                drawImage(
-                    image = bitmap.asImageBitmap(),
-                    dstOffset = IntOffset(dx, dy),
-                    dstSize = IntSize(w, h)
-                )
-            }
-
-            // Shared pin drawing: colored head with a pointing tip and a white
-            // inner dot, anchored to the marker's geographic position.
-            val drawPin: DrawScope.(Double, Double, Float, Color) -> Unit = { px, py, radius, color ->
-                drawCircle(
-                    color = color,
-                    radius = radius,
-                    center = Offset(px.toFloat(), (py - radius).toFloat())
-                )
-                val tip = Path().apply {
-                    moveTo((px - radius).toFloat(), (py - radius).toFloat())
-                    lineTo((px + radius).toFloat(), (py - radius).toFloat())
-                    lineTo(px.toFloat(), (py + radius).toFloat())
-                    close()
-                }
-                drawPath(path = tip, color = color)
-                drawCircle(
-                    color = Color.White,
-                    radius = radius * 0.45f,
-                    center = Offset(px.toFloat(), (py - radius).toFloat())
-                )
-                drawCircle(
-                    color = color,
-                    radius = radius * 0.15f,
-                    center = Offset(px.toFloat(), (py - radius).toFloat())
-                )
-            }
-
-            val inView: (Double, Double) -> Boolean = { px, py ->
-                px >= 0.0 && px <= size.width && py >= 0.0 && py <= size.height
-            }
-
-            // Primary object marker: anchored to the object's geographic
-            // position, hidden when panned/zoomed out of the visible area.
-            val (sx, sy) = ProjectionUtils.geoToScreen(
-                lat, lon,
-                size.width.toInt(), size.height.toInt(),
-                viewport.mag, viewport.lat, viewport.lon,
-                densityDpi
+            drawFrameBitmap(frame.bitmap)
+            drawMiniMapMarkers(
+                lat = lat,
+                lon = lon,
+                additionalMarkers = additionalMarkers,
+                selectedMarker = selectedMarker,
+                currentPosition = currentPosition,
+                viewport = viewport,
+                densityDpi = densityDpi,
+                markerRadiusPx = markerRadiusPx,
+                appliedDark = appliedDark,
+                markerColor = markerColor,
+                additionalMarkerColor = additionalMarkerColor,
+                selectedMarkerColor = selectedMarkerColor
             )
-            if (inView(sx, sy)) {
-                drawPin(sx, sy, markerRadiusPx, markerColor)
-            }
-
-            // Additional object markers (e.g. all POI search results), drawn
-            // slightly smaller; the selected one uses a distinct color.
-            additionalMarkers.forEach { (markerLat, markerLon) ->
-                val (mx, my) = ProjectionUtils.geoToScreen(
-                    markerLat, markerLon,
-                    size.width.toInt(), size.height.toInt(),
-                    viewport.mag, viewport.lat, viewport.lon,
-                    densityDpi
-                )
-                if (inView(mx, my)) {
-                    val selected = selectedMarker != null &&
-                        selectedMarker.first == markerLat && selectedMarker.second == markerLon
-                    if (selected) {
-                        drawPin(mx, my, markerRadiusPx, selectedMarkerColor)
-                    } else {
-                        drawPin(mx, my, markerRadiusPx * 0.8f, additionalMarkerColor)
-                    }
-                }
-            }
-
-            // Current-position marker: blue dot with a soft accuracy halo.
-            val markerColors = miniMapMarkerColors(appliedDark)
-            currentPosition?.let { (clat, clon) ->
-                val (gx, gy) = ProjectionUtils.geoToScreen(
-                    clat, clon,
-                    size.width.toInt(), size.height.toInt(),
-                    viewport.mag, viewport.lat, viewport.lon,
-                    densityDpi
-                )
-                if (inView(gx, gy)) {
-                    drawCurrentPositionMarker(
-                        center = Offset(gx.toFloat(), gy.toFloat()),
-                        markerRadiusPx = markerRadiusPx,
-                        colors = markerColors
-                    )
-                }
-            }
         }
 
         // Small zoom controls, bottom-right of the widget.
@@ -340,6 +260,124 @@ fun MiniMap(
             }
         }
     }
+}
+
+/**
+ * Draw the frame, scaled to fill the canvas exactly (the same rule the main map uses).
+ *
+ * @param bitmap the frame to draw, or null when the widget has none yet
+ */
+private fun DrawScope.drawFrameBitmap(bitmap: Bitmap?) {
+    if (bitmap == null) return
+    val scale = (size.width / bitmap.width.toFloat())
+        .coerceAtLeast(size.height / bitmap.height.toFloat())
+    val w = (bitmap.width * scale).toInt()
+    val h = (bitmap.height * scale).toInt()
+    drawImage(
+        image = bitmap.asImageBitmap(),
+        dstOffset = IntOffset(((size.width - w) / 2f).toInt(), ((size.height - h) / 2f).toInt()),
+        dstSize = IntSize(w, h)
+    )
+}
+
+/**
+ * Draw the widget's three marker kinds — the object, the other results and the current position — each hidden
+ * when it is panned or zoomed out of the visible area.
+ */
+private fun DrawScope.drawMiniMapMarkers(
+    lat: Double,
+    lon: Double,
+    additionalMarkers: List<Pair<Double, Double>>,
+    selectedMarker: Pair<Double, Double>?,
+    currentPosition: Pair<Double, Double>?,
+    viewport: MapRenderer.RenderViewport,
+    densityDpi: Double,
+    markerRadiusPx: Float,
+    appliedDark: Boolean,
+    markerColor: Color,
+    additionalMarkerColor: Color,
+    selectedMarkerColor: Color
+) {
+    // Primary object marker: anchored to the object's geographic position, hidden when panned/zoomed out of
+    // the visible area.
+    val (sx, sy) = miniMapScreenPosition(lat, lon, viewport, densityDpi)
+    if (miniMapInView(sx, sy, size)) {
+        drawMarkerPin(sx, sy, markerRadiusPx, markerColor)
+    }
+
+    // Additional object markers (e.g. all POI search results), drawn slightly smaller; the selected one uses
+    // a distinct color.
+    additionalMarkers.forEach { (markerLat, markerLon) ->
+        val (mx, my) = miniMapScreenPosition(markerLat, markerLon, viewport, densityDpi)
+        if (!miniMapInView(mx, my, size)) return@forEach
+        if (isSelectedMarker(selectedMarker, markerLat, markerLon)) {
+            drawMarkerPin(mx, my, markerRadiusPx, selectedMarkerColor)
+        } else {
+            drawMarkerPin(mx, my, markerRadiusPx * 0.8f, additionalMarkerColor)
+        }
+    }
+
+    // Current-position marker: blue dot with a soft accuracy halo.
+    currentPosition?.let { (clat, clon) ->
+        val (gx, gy) = miniMapScreenPosition(clat, clon, viewport, densityDpi)
+        if (miniMapInView(gx, gy, size)) {
+            drawCurrentPositionMarker(
+                center = Offset(gx.toFloat(), gy.toFloat()),
+                markerRadiusPx = markerRadiusPx,
+                colors = miniMapMarkerColors(appliedDark)
+            )
+        }
+    }
+}
+
+/** @return the canvas pixel position of a geographic point at the widget's viewport */
+private fun DrawScope.miniMapScreenPosition(
+    lat: Double,
+    lon: Double,
+    viewport: MapRenderer.RenderViewport,
+    densityDpi: Double
+): Pair<Double, Double> = ProjectionUtils.geoToScreen(
+    lat, lon,
+    size.width.toInt(), size.height.toInt(),
+    viewport.mag, viewport.lat, viewport.lon,
+    densityDpi
+)
+
+/** @return whether a canvas pixel position is inside the widget's drawn area */
+private fun miniMapInView(px: Double, py: Double, size: Size): Boolean =
+    px >= 0.0 && px <= size.width && py >= 0.0 && py <= size.height
+
+/** @return whether this additional marker is the selected one */
+private fun isSelectedMarker(selectedMarker: Pair<Double, Double>?, lat: Double, lon: Double): Boolean =
+    selectedMarker != null && selectedMarker.first == lat && selectedMarker.second == lon
+
+/**
+ * The shared pin: colored head with a pointing tip and a white inner dot, anchored to the marker's geographic
+ * position.
+ */
+private fun DrawScope.drawMarkerPin(px: Double, py: Double, radius: Float, color: Color) {
+    drawCircle(
+        color = color,
+        radius = radius,
+        center = Offset(px.toFloat(), (py - radius).toFloat())
+    )
+    val tip = Path().apply {
+        moveTo((px - radius).toFloat(), (py - radius).toFloat())
+        lineTo((px + radius).toFloat(), (py - radius).toFloat())
+        lineTo(px.toFloat(), (py + radius).toFloat())
+        close()
+    }
+    drawPath(path = tip, color = color)
+    drawCircle(
+        color = Color.White,
+        radius = radius * 0.45f,
+        center = Offset(px.toFloat(), (py - radius).toFloat())
+    )
+    drawCircle(
+        color = color,
+        radius = radius * 0.15f,
+        center = Offset(px.toFloat(), (py - radius).toFloat())
+    )
 }
 
 /**

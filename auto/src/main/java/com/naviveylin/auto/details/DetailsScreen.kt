@@ -492,14 +492,14 @@ class DetailsScreen(
         }
 
         // Static preview: host areas are not tracked — the preview centers through paneOffsetCenter (applyViewport).
-        override fun onCarVisibleAreaChanged(visible: Rect) {}
-        override fun onCarStableAreaChanged(stable: Rect) {}
+        override fun onCarVisibleAreaChanged(visible: Rect) = Unit
+        override fun onCarStableAreaChanged(stable: Rect) = Unit
 
         // Static preview: no gesture handling (design decision 2).
         override fun onCarScroll(distanceX: Float, distanceY: Float) = Unit
         override fun onCarScale(focusX: Float, focusY: Float, scaleFactor: Float) = Unit
         override fun onCarClick(x: Float, y: Float) = Unit
-        override fun onCarFling(velocityX: Float, velocityY: Float) {}
+        override fun onCarFling(velocityX: Float, velocityY: Float) = Unit
     }
 
     /**

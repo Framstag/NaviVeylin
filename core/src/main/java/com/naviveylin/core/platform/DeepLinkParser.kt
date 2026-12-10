@@ -388,39 +388,49 @@ object DeepLinkParser {
         if (dms != null) return dms
 
         // Strip parenthesized label: "48.8566,2.3522(Label)"
-        var candidate = text.trim()
-        var label: String? = null
-        val parenIdx = candidate.indexOf('(')
-        if (parenIdx > 0 && candidate.endsWith(")")) {
-            label = candidate.substring(parenIdx + 1, candidate.length - 1).trim()
-            candidate = candidate.substring(0, parenIdx).trim()
-        }
-
-        val coords = parseCoordinates(candidate)
+        val (unlabelled, bracketLabel) = splitBracketedLabel(text)
+        val coords = parseCoordinates(unlabelled)
         if (coords != null) {
             // Trailing label without parens: "48.8566, 2.3522 Eiffel Tower"
-            if (label == null) {
-                val spaceIdx = candidate.indexOf(' ')
-                if (spaceIdx > 0) {
-                    val tail = candidate.substring(spaceIdx + 1).trim()
-                    if (tail.isNotEmpty()) label = tail
-                }
-            }
-            return Triple(coords.first, coords.second, label)
+            return Triple(coords.first, coords.second, bracketLabel ?: trailingLabel(unlabelled))
         }
 
         // "48.8566, 2.3522 Label" — coords separated by comma, label after
+        return parseCommaSeparatedCoords(text, bracketLabel) ?: Triple(null, null, null)
+    }
+
+    /**
+     * Split a label written in parentheses off the text it labels: "48.8566,2.3522(Label)" answers
+     * "48.8566,2.3522" and "Label"; a text without such a label answers itself and null.
+     */
+    private fun splitBracketedLabel(text: String): Pair<String, String?> {
+        val candidate = text.trim()
+        val parenIdx = candidate.indexOf('(')
+        if (parenIdx <= 0 || !candidate.endsWith(")")) return candidate to null
+        val label = candidate.substring(parenIdx + 1, candidate.length - 1).trim()
+        return candidate.substring(0, parenIdx).trim() to label
+    }
+
+    /** The label a bare coordinate pair is followed by: "48.8566, 2.3522 Eiffel Tower". */
+    private fun trailingLabel(candidate: String): String? {
+        val spaceIdx = candidate.indexOf(' ')
+        if (spaceIdx <= 0) return null
+        return candidate.substring(spaceIdx + 1).trim().takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * Read "48.8566, 2.3522 Label" — the pair separated by a comma, the label after the second number —
+     * or null when the text states no pair whose values are in range.
+     */
+    private fun parseCommaSeparatedCoords(text: String, label: String?): Triple<Double?, Double?, String?>? {
         val parts = text.trim().split(",").map { it.trim() }
-        if (parts.size >= 2) {
-            val lat = parts[0].toDoubleOrNull()
-            val second = parts[1].split(Regex("\\s+"), limit = 2)
-            val lon = second[0].toDoubleOrNull()
-            if (lat != null && lon != null && lat in -90.0..90.0 && lon in -180.0..180.0) {
-                val tail = second.getOrNull(1)?.takeIf { it.isNotBlank() }
-                return Triple(lat, lon, tail ?: label)
-            }
-        }
-        return Triple(null, null, null)
+        if (parts.size < 2) return null
+        val lat = parts[0].toDoubleOrNull()
+        val second = parts[1].split(Regex("\\s+"), limit = 2)
+        val lon = second[0].toDoubleOrNull()
+        if (lat == null || lon == null || lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+        val tail = second.getOrNull(1)?.takeIf { it.isNotBlank() }
+        return Triple(lat, lon, tail ?: label)
     }
 
     /**

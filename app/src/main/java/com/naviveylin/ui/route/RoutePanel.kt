@@ -171,271 +171,15 @@ fun RoutePanel(
     // selectable step list and the vehicle selector stay out of the phone card, whose map
     // area they would eat (design D10 — the phone has no list surface).
     val body: @Composable (Boolean) -> Unit = { docked ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(4.dp))
-
-            // ---- Title with the anchored-overlay controls ----
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        // The header already carries the destination while a route is on screen: the
-                        // card's height belongs to the list, so the title row is the one place that
-                        // is always visible (owner request, 2026-10-03).
-                        text = state.destLocation?.label?.takeIf { it.isNotEmpty() }
-                            ?.let { stringResource(R.string.route_with_destination, it) }
-                            ?: stringResource(R.string.route),
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.testTag("routeHeaderTitle")
-                    )
-                    // …and the two statistics on their own line, smaller (owner request,
-                    // 2026-10-03: the single dense line was hard to read). They used to be the
-                    // list's headline block, which cost ~90 dp of the card's height.
-                    state.routeEntry?.let { route ->
-                        // One length for one route: the sum of the steps below, not the bridge's
-                        // separately accumulated figure (`routeLengthMeters`, spec: `osmscout-jni` —
-                        // One route length for a calculated route).
-                        val routeLength = routeLengthMeters(route)
-                        Text(
-                            text = stringResource(
-                                if (com.naviveylin.core.guidance.distanceUsesKilometers(routeLength)) {
-                                    R.string.distance_unit_km
-                                } else {
-                                    R.string.distance_unit_m
-                                },
-                                com.naviveylin.core.guidance.formatDistanceNumber(routeLength)
-                            ) + " · " + com.naviveylin.core.guidance.formatDurationText(route.duration),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            modifier = Modifier.testTag("routeHeaderStats")
-                        )
-                    }
-                }
-                // The `^`/`v` toggle is the phone card's control: it sets the anchor, and the
-                // anchor only decides the card's height share (`phoneCardHeightDp`), which the
-                // docked frame never reads — its surface is a fixed width and the full screen
-                // height. Offered there it looked live and changed nothing (spec:
-                // `route-planning-session` — Overlay docks when width allows; TODO.md §136).
-                if (!docked) {
-                    if (compact) {
-                        IconButton(
-                            onClick = { viewModel.setOverlayAnchor(RouteOverlayAnchor.EXPANDED) },
-                            modifier = Modifier.testTag("routeOverlayExpand")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowUp,
-                                contentDescription = stringResource(R.string.route_overlay_expand)
-                            )
-                        }
-                    } else {
-                        IconButton(
-                            onClick = { viewModel.setOverlayAnchor(RouteOverlayAnchor.COMPACT) },
-                            modifier = Modifier.testTag("routeOverlayCollapse")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = stringResource(R.string.route_overlay_collapse)
-                            )
-                        }
-                    }
-                }
-                // The close control ends the session in both frames — phone card and docked
-                // panel — with its own content description (owner finding, 2026-10-05 — the glyph
-                // was read as the exit while it minimised, and the minimised state then had no
-                // exit). Collapsing is the phone card's toggle above; the two affordances are
-                // distinct, and ending the session is the one control the wide layout shares.
-                IconButton(
-                    onClick = onEndSession,
-                    modifier = Modifier.testTag("routeEndSessionHeader")
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = stringResource(R.string.route_end_session)
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // Reading a calculated route: the two editable field rows collapse into one line,
-            // because the card's fixed height belongs to the route list (owner directive,
-            // 2026-10-03 — the list has to start on screen; the device run showed its header
-            // at the very fold). Tapping the line opens the fields for editing. While a field
-            // is being edited, or before a route exists, the fields render as usual.
-            val showRouteBar = !docked && state.routeEntry != null &&
-                state.activeField == ActiveField.NONE
-            if (showRouteBar) {
-                Text(
-                    text = "${state.startLocation?.label.orEmpty()}  →  " +
-                        state.destLocation?.label.orEmpty(),
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { viewModel.setActiveField(ActiveField.DEST) }
-                        .padding(vertical = 6.dp)
-                        .testTag("routeBar")
-                )
-            } else {
-            // ---- Fields with the swap button to the right, vertically
-            // centered between start and destination ----
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    // ---- Start field ----
-                    val startFieldValue = if (state.activeField == ActiveField.START) {
-                        state.searchQuery
-                    } else {
-                        state.startLocation?.label ?: ""
-                    }
-                    RouteSearchField(
-                        value = startFieldValue,
-                        placeholder = stringResource(R.string.start_location),
-                        isActive = state.activeField == ActiveField.START,
-                        requestFocus = state.activeField == ActiveField.START,
-                        // Reviewing an active navigation is read-only (spec:
-                        // route-planning-session — Reviewing a route during navigation).
-                        enabled = !navigationActive,
-                        onFocus = { viewModel.setActiveField(ActiveField.START) },
-                        onBlur = {
-                            if (viewModel.uiState.value.activeField == ActiveField.START) {
-                                viewModel.setActiveField(ActiveField.NONE)
-                            }
-                        },
-                        onQueryChanged = { viewModel.onSearchQueryChanged(it) },
-                        onClear = {
-                            viewModel.setStartLocation(
-                                LocationEntry().apply { label = "" }
-                            )
-                            viewModel.setActiveField(ActiveField.START)
-                        }
-                    )
-
-                    // Start search results
-                    if (state.activeField == ActiveField.START) {
-                        RouteSearchResults(
-                            query = state.searchQuery,
-                            results = state.searchResults,
-                            client = viewModel.osmscoutClient,
-                            isSearching = state.isSearching,
-                            gpsAvailable = state.gpsAvailable,
-                            reference = state.searchReference,
-                            onSelectCurrentLocation = { viewModel.selectCurrentLocation() },
-                            onSelectFavorite = { onOpenFavoritePicker(ActiveField.START) },
-                            onSelectResult = { viewModel.selectSearchResult(it) }
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(4.dp))
-
-                    // ---- Destination field ----
-                    val destFieldValue = if (state.activeField == ActiveField.DEST) {
-                        state.searchQuery
-                    } else {
-                        state.destLocation?.label ?: ""
-                    }
-                    RouteSearchField(
-                        value = destFieldValue,
-                        placeholder = stringResource(R.string.destination),
-                        isActive = state.activeField == ActiveField.DEST,
-                        requestFocus = state.activeField == ActiveField.DEST,
-                        enabled = !navigationActive,
-                        onFocus = { viewModel.setActiveField(ActiveField.DEST) },
-                        onBlur = {
-                            if (viewModel.uiState.value.activeField == ActiveField.DEST) {
-                                viewModel.setActiveField(ActiveField.NONE)
-                            }
-                        },
-                        onQueryChanged = { viewModel.onSearchQueryChanged(it) },
-                        onClear = {
-                            viewModel.setDestLocation(
-                                LocationEntry().apply { label = "" }
-                            )
-                            viewModel.setActiveField(ActiveField.DEST)
-                        }
-                    )
-
-                    // Dest search results
-                    if (state.activeField == ActiveField.DEST) {
-                        RouteSearchResults(
-                            query = state.searchQuery,
-                            results = state.searchResults,
-                            client = viewModel.osmscoutClient,
-                            isSearching = state.isSearching,
-                            gpsAvailable = state.gpsAvailable,
-                            reference = state.searchReference,
-                            onSelectCurrentLocation = { viewModel.selectCurrentLocation() },
-                            onSelectFavorite = { onOpenFavoritePicker(ActiveField.DEST) },
-                            onSelectResult = { viewModel.selectSearchResult(it) }
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                // ---- Swap button ----
-                FilledTonalIconButton(
-                    onClick = { viewModel.swapStartDest() },
-                    enabled = state.startLocation != null && state.destLocation != null
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.SwapVert,
-                        contentDescription = stringResource(R.string.swap_start_dest)
-                    )
-                }
-            }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // The vehicle selector is a pre-calculation control: once a route exists it makes
-            // room for the route list (owner directive: MAX shows the list, and the list has to
-            // start on screen), so it stays visible while editing and in the docked layout,
-            // which has the height for both.
-            if (docked || state.routeEntry == null) {
-                // ---- Vehicle selector ----
-                Text(
-                    text = stringResource(R.string.vehicle),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    VehicleButton(
-                        label = stringResource(R.string.vehicle_car),
-                        selected = state.vehicle == Vehicle.CAR,
-                        onClick = { viewModel.setVehicle(Vehicle.CAR) }
-                    )
-                    VehicleButton(
-                        label = stringResource(R.string.vehicle_bicycle),
-                        selected = state.vehicle == Vehicle.BICYCLE,
-                        onClick = { viewModel.setVehicle(Vehicle.BICYCLE) }
-                    )
-                    VehicleButton(
-                        label = stringResource(R.string.vehicle_pedestrian),
-                        selected = state.vehicle == Vehicle.PEDESTRIAN,
-                        onClick = { viewModel.setVehicle(Vehicle.PEDESTRIAN) }
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-            }
-
-        }
+        RoutePanelBody(
+            state = state,
+            viewModel = viewModel,
+            docked = docked,
+            compact = compact,
+            navigationActive = navigationActive,
+            onOpenFavoritePicker = onOpenFavoritePicker,
+            onEndSession = onEndSession
+        )
     }
 
     // The phone's step list is the MAX card's content (owner directive 2026-10-03): the rows
@@ -471,220 +215,16 @@ fun RoutePanel(
     // was unreachable without scrolling the card. The docked layout keeps them in flow (its
     // whole column scrolls) and its step list follows them.
     val bodyActions: @Composable (Boolean) -> Unit = { docked ->
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-                .padding(bottom = 24.dp)
-        ) {
-            // ---- Action buttons ----
-            when (state.routeState) {
-                is RouteState.Idle -> {
-                    // Read-only review during navigation: no calculate, no clear
-                    // (spec: route-planning-session).
-                    if (!navigationActive) {
-                        // The two actions share one row: the card is a fixed-height share of
-                        // the screen, and stacked full-width buttons pushed the statistics
-                        // (and the primary action itself) out of the card on the device
-                        // (2026-10-03).
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Button(
-                                onClick = { viewModel.calculateRoute() },
-                                enabled = state.startLocation != null && state.destLocation != null &&
-                                        state.startLocation!!.label.isNotEmpty() &&
-                                        state.destLocation!!.label.isNotEmpty(),
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.calculate))
-                            }
-
-                            if (state.routeEntry != null) {
-                                OutlinedButton(
-                                    onClick = { viewModel.clearRoute() },
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text(stringResource(R.string.clear_route))
-                                }
-                            }
-                        }
-                    }
-                }
-
-                is RouteState.Calculating -> {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(24.dp)
-                        )
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = (state.routeState as RouteState.Calculating).percent?.let {
-                                stringResource(R.string.calculating_route_percent, it)
-                            } ?: stringResource(R.string.calculating_route),
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    OutlinedButton(
-                        onClick = { viewModel.cancelRoute() },
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                }
-
-                is RouteState.Done -> {
-                    // With a route on screen the endpoints are what a max view can change:
-                    // "Berechnen" only recalculated the same route (owner finding, 2026-10-03),
-                    // so the secondary action opens the start/target fields instead. The
-                    // primary action starts navigation; both share one row.
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        if (!navigationActive) {
-                            // Reviewing: the endpoints are what can change, so the secondary
-                            // action opens the fields. While a field is being edited the same
-                            // slot is the calculation again (otherwise a changed destination
-                            // could not be recalculated at all).
-                            if (state.activeField == ActiveField.NONE) {
-                                OutlinedButton(
-                                    onClick = { viewModel.setActiveField(ActiveField.DEST) },
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text(stringResource(R.string.route_edit_endpoints))
-                                }
-                            } else {
-                                Button(
-                                    onClick = { viewModel.calculateRoute() },
-                                    enabled = state.startLocation != null &&
-                                            state.destLocation != null &&
-                                            state.startLocation!!.label.isNotEmpty() &&
-                                            state.destLocation!!.label.isNotEmpty(),
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Text(stringResource(R.string.calculate))
-                                }
-                            }
-                        }
-                        if (!navigationActive) {
-                            Button(
-                                onClick = onStartNavigation,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                Text(stringResource(R.string.start_navigation))
-                            }
-                        }
-                    }
-                    // The way *out* of the session without starting navigation (owner finding,
-                    // 2026-10-03: "I do not see how I can leave the stateful route analysis
-                    // without starting the navigation"). The header's close only minimises
-                    // (the route stays, the pill brings it back) and "Start/Ziel ändern" keeps
-                    // the session too, so the session's own exit needs its own labelled control
-                    // (spec: route-planning-session — the exits are Start Navigation and
-                    // Cancel/End). It is a text button on its own line: three buttons in one row
-                    // would clip their labels at phone width.
-                    if (!navigationActive) {
-                        TextButton(
-                            onClick = onEndSession,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("routeEndSession")
-                        ) {
-                            Text(stringResource(R.string.route_end_session))
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    // The selectable step list is the wide layout's selector; the phone's
-                    // selector is the pinned navigator below the card, so the phone never
-                    // renders a list that would have to be scrolled inside the card
-                    // (spec: `route-analysis` — Step selection; design D10).
-                    if (docked && state.routeEntry != null) {
-                        RouteSummary(
-                            routeEntry = state.routeEntry!!,
-                            steps = state.routeSteps,
-                            activeStepIndex = if (navigationActive) state.activeStepIndex else null,
-                            // The docked panel's column scrolls as a whole (same reason as the
-                            // phone card: a nested vertical scrollable is measured infinite).
-                            scrollable = false,
-                            // Tapping the analysed step again clears the analysis; any other
-                            // step becomes the analysed one (spec: `route-analysis`).
-                            analysedStepIndex = state.analysedStepIndex,
-                            onStepSelected = { index -> viewModel.toggleAnalysedStep(index) }
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                    // The clear action keeps its own row only in the docked layout: on the
-                    // phone the two-button row above is what the fixed card's height can
-                    // afford without pushing the statistics out, and the session's cancel
-                    // exit (system back) already clears the route (spec:
-                    // route-planning-session — the session's exits).
-                    if (docked && !navigationActive) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        OutlinedButton(
-                            onClick = { viewModel.clearRoute() },
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.clear_route))
-                        }
-                    }
-                }
-
-                is RouteState.Error -> {
-                    val context = LocalContext.current
-                    val failure = state.routeFailure
-                    Text(
-                        text = failure?.let {
-                            navigationFailureText(
-                                context = context,
-                                failure = it,
-                                unitMetersRes = R.string.distance_unit_m,
-                                unitKilometersRes = R.string.distance_unit_km
-                            )
-                        } ?: stringResource(R.string.route_calculation_failed),
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    // The action comes first: a cause the map manager can fix is the failure the user
-                    // can do something about without re-running the same calculation.
-                    if (failure != null && failure.hasMapManagerAction()) {
-                        OutlinedButton(
-                            onClick = onOpenMapManager,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Text(stringResource(R.string.route_failure_open_map_manager))
-                        }
-                        Spacer(modifier = Modifier.height(8.dp))
-                    }
-                    Button(
-                        onClick = { viewModel.calculateRoute() },
-                        enabled = state.startLocation != null && state.destLocation != null,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Text(stringResource(R.string.retry))
-                    }
-                }
-            }
-
-            // While navigation is active the review always offers its Stop action, whatever the
-            // panel's own route state is: the route belongs to navigation, so a session opened
-            // during navigation can end it even before it has adopted the route, and the review
-            // is never a panel with no way out (spec: `route-planning-session` — Reviewing a route
-            // during navigation is read-only: the review offers the Stop Navigation action).
-            if (navigationActive) {
-                ReviewStopAction(onStopNavigation = onStopNavigation)
-            }
-
-            // ---- Turn-by-turn instructions live in the summary above (and in the
-            // docked panel's step list); the phone has no second surface (D10) ----
-        }
+        RoutePanelActions(
+            state = state,
+            viewModel = viewModel,
+            docked = docked,
+            navigationActive = navigationActive,
+            onStartNavigation = onStartNavigation,
+            onStopNavigation = onStopNavigation,
+            onOpenMapManager = onOpenMapManager,
+            onEndSession = onEndSession
+        )
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -829,5 +369,573 @@ fun RoutePanel(
                 }
             }
         }
+    }
+}
+
+/**
+ * The session surface's content: the header with its controls, the endpoint fields (or the one-line route bar while
+ * a calculated route is being read), and the vehicle selector.
+ */
+@Composable
+private fun RoutePanelBody(
+    state: RoutePanelUiState,
+    viewModel: RoutePanelViewModel,
+    docked: Boolean,
+    compact: Boolean,
+    navigationActive: Boolean,
+    onOpenFavoritePicker: (ActiveField) -> Unit,
+    onEndSession: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+    ) {
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // ---- Title with the anchored-overlay controls ----
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    // The header already carries the destination while a route is on screen: the
+                    // card's height belongs to the list, so the title row is the one place that
+                    // is always visible (owner request, 2026-10-03).
+                    text = state.destLocation?.label?.takeIf { it.isNotEmpty() }
+                        ?.let { stringResource(R.string.route_with_destination, it) }
+                        ?: stringResource(R.string.route),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.testTag("routeHeaderTitle")
+                )
+                // …and the two statistics on their own line, smaller (owner request,
+                // 2026-10-03: the single dense line was hard to read). They used to be the
+                // list's headline block, which cost ~90 dp of the card's height.
+                state.routeEntry?.let { route ->
+                    // One length for one route: the sum of the steps below, not the bridge's
+                    // separately accumulated figure (`routeLengthMeters`, spec: `osmscout-jni` —
+                    // One route length for a calculated route).
+                    val routeLength = routeLengthMeters(route)
+                    Text(
+                        text = stringResource(
+                            if (com.naviveylin.core.guidance.distanceUsesKilometers(routeLength)) {
+                                R.string.distance_unit_km
+                            } else {
+                                R.string.distance_unit_m
+                            },
+                            com.naviveylin.core.guidance.formatDistanceNumber(routeLength)
+                        ) + " · " + com.naviveylin.core.guidance.formatDurationText(route.duration),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        modifier = Modifier.testTag("routeHeaderStats")
+                    )
+                }
+            }
+            // The `^`/`v` toggle is the phone card's control: it sets the anchor, and the anchor
+            // only decides the card's height share (`phoneCardHeightDp`), which the docked frame
+            // never reads — its surface is a fixed width and the full screen height. Offered
+            // there it looked live and changed nothing (spec: `route-planning-session` — Overlay
+            // docks when width allows; TODO.md §136).
+            if (!docked) {
+                RoutePanelAnchorToggle(compact = compact, viewModel = viewModel)
+            }
+            // The close control ends the session in both frames — phone card and docked panel —
+            // with its own content description (owner finding, 2026-10-05 — the glyph was read as
+            // the exit while it minimised, and the minimised state then had no exit). Collapsing
+            // is the phone card's toggle above; the two affordances are distinct, and ending the
+            // session is the one control the wide layout shares.
+            IconButton(
+                onClick = onEndSession,
+                modifier = Modifier.testTag("routeEndSessionHeader")
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = stringResource(R.string.route_end_session)
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Reading a calculated route: the two editable field rows collapse into one line,
+        // because the card's fixed height belongs to the route list (owner directive,
+        // 2026-10-03 — the list has to start on screen; the device run showed its header
+        // at the very fold). Tapping the line opens the fields for editing. While a field
+        // is being edited, or before a route exists, the fields render as usual.
+        val showRouteBar = !docked && state.routeEntry != null &&
+            state.activeField == ActiveField.NONE
+        if (showRouteBar) {
+            Text(
+                text = "${state.startLocation?.label.orEmpty()}  →  " +
+                    state.destLocation?.label.orEmpty(),
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { viewModel.setActiveField(ActiveField.DEST) }
+                    .padding(vertical = 6.dp)
+                    .testTag("routeBar")
+            )
+        } else {
+            RouteEndpointFields(
+                state = state,
+                viewModel = viewModel,
+                navigationActive = navigationActive,
+                onOpenFavoritePicker = onOpenFavoritePicker
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // The vehicle selector is a pre-calculation control: once a route exists it makes room
+        // for the route list (owner directive: MAX shows the list, and the list has to start on
+        // screen), so it stays visible while editing and in the docked layout, which has the
+        // height for both.
+        if (docked || state.routeEntry == null) {
+            RouteVehicleSelector(state = state, viewModel = viewModel)
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+/** The `^`/`v` control that sets the phone card's anchor. */
+@Composable
+private fun RoutePanelAnchorToggle(compact: Boolean, viewModel: RoutePanelViewModel) {
+    if (compact) {
+        IconButton(
+            onClick = { viewModel.setOverlayAnchor(RouteOverlayAnchor.EXPANDED) },
+            modifier = Modifier.testTag("routeOverlayExpand")
+        ) {
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowUp,
+                contentDescription = stringResource(R.string.route_overlay_expand)
+            )
+        }
+    } else {
+        IconButton(
+            onClick = { viewModel.setOverlayAnchor(RouteOverlayAnchor.COMPACT) },
+            modifier = Modifier.testTag("routeOverlayCollapse")
+        ) {
+            Icon(
+                imageVector = Icons.Default.KeyboardArrowDown,
+                contentDescription = stringResource(R.string.route_overlay_collapse)
+            )
+        }
+    }
+}
+
+/** The start and destination fields, with the swap button between them and the results beneath the active one. */
+@Composable
+private fun RouteEndpointFields(
+    state: RoutePanelUiState,
+    viewModel: RoutePanelViewModel,
+    navigationActive: Boolean,
+    onOpenFavoritePicker: (ActiveField) -> Unit
+) {
+    // ---- Fields with the swap button to the right, vertically
+    // centered between start and destination ----
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            // ---- Start field ----
+            val startFieldValue = if (state.activeField == ActiveField.START) {
+                state.searchQuery
+            } else {
+                state.startLocation?.label ?: ""
+            }
+            RouteSearchField(
+                value = startFieldValue,
+                placeholder = stringResource(R.string.start_location),
+                isActive = state.activeField == ActiveField.START,
+                requestFocus = state.activeField == ActiveField.START,
+                // Reviewing an active navigation is read-only (spec: route-planning-session —
+                // Reviewing a route during navigation).
+                enabled = !navigationActive,
+                onFocus = { viewModel.setActiveField(ActiveField.START) },
+                onBlur = {
+                    if (viewModel.uiState.value.activeField == ActiveField.START) {
+                        viewModel.setActiveField(ActiveField.NONE)
+                    }
+                },
+                onQueryChanged = { viewModel.onSearchQueryChanged(it) },
+                onClear = {
+                    viewModel.setStartLocation(
+                        LocationEntry().apply { label = "" }
+                    )
+                    viewModel.setActiveField(ActiveField.START)
+                }
+            )
+
+            // Start search results
+            if (state.activeField == ActiveField.START) {
+                RouteSearchResults(
+                    query = state.searchQuery,
+                    results = state.searchResults,
+                    client = viewModel.osmscoutClient,
+                    isSearching = state.isSearching,
+                    gpsAvailable = state.gpsAvailable,
+                    reference = state.searchReference,
+                    onSelectCurrentLocation = { viewModel.selectCurrentLocation() },
+                    onSelectFavorite = { onOpenFavoritePicker(ActiveField.START) },
+                    onSelectResult = { viewModel.selectSearchResult(it) }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // ---- Destination field ----
+            val destFieldValue = if (state.activeField == ActiveField.DEST) {
+                state.searchQuery
+            } else {
+                state.destLocation?.label ?: ""
+            }
+            RouteSearchField(
+                value = destFieldValue,
+                placeholder = stringResource(R.string.destination),
+                isActive = state.activeField == ActiveField.DEST,
+                requestFocus = state.activeField == ActiveField.DEST,
+                enabled = !navigationActive,
+                onFocus = { viewModel.setActiveField(ActiveField.DEST) },
+                onBlur = {
+                    if (viewModel.uiState.value.activeField == ActiveField.DEST) {
+                        viewModel.setActiveField(ActiveField.NONE)
+                    }
+                },
+                onQueryChanged = { viewModel.onSearchQueryChanged(it) },
+                onClear = {
+                    viewModel.setDestLocation(
+                        LocationEntry().apply { label = "" }
+                    )
+                    viewModel.setActiveField(ActiveField.DEST)
+                }
+            )
+
+            // Dest search results
+            if (state.activeField == ActiveField.DEST) {
+                RouteSearchResults(
+                    query = state.searchQuery,
+                    results = state.searchResults,
+                    client = viewModel.osmscoutClient,
+                    isSearching = state.isSearching,
+                    gpsAvailable = state.gpsAvailable,
+                    reference = state.searchReference,
+                    onSelectCurrentLocation = { viewModel.selectCurrentLocation() },
+                    onSelectFavorite = { onOpenFavoritePicker(ActiveField.DEST) },
+                    onSelectResult = { viewModel.selectSearchResult(it) }
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.width(8.dp))
+
+        // ---- Swap button ----
+        FilledTonalIconButton(
+            onClick = { viewModel.swapStartDest() },
+            enabled = state.startLocation != null && state.destLocation != null
+        ) {
+            Icon(
+                imageVector = Icons.Default.SwapVert,
+                contentDescription = stringResource(R.string.swap_start_dest)
+            )
+        }
+    }
+}
+
+/** The pre-calculation vehicle selector. */
+@Composable
+private fun RouteVehicleSelector(state: RoutePanelUiState, viewModel: RoutePanelViewModel) {    // ---- Vehicle selector ----
+    Text(
+        text = stringResource(R.string.vehicle),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+    Spacer(modifier = Modifier.height(4.dp))
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        VehicleButton(
+            label = stringResource(R.string.vehicle_car),
+            selected = state.vehicle == Vehicle.CAR,
+            onClick = { viewModel.setVehicle(Vehicle.CAR) }
+        )
+        VehicleButton(
+            label = stringResource(R.string.vehicle_bicycle),
+            selected = state.vehicle == Vehicle.BICYCLE,
+            onClick = { viewModel.setVehicle(Vehicle.BICYCLE) }
+        )
+        VehicleButton(
+            label = stringResource(R.string.vehicle_pedestrian),
+            selected = state.vehicle == Vehicle.PEDESTRIAN,
+            onClick = { viewModel.setVehicle(Vehicle.PEDESTRIAN) }
+        )
+    }
+}
+
+/**
+ * The session surface's actions: one row (or column) per route state, and the review's Stop while navigation is
+ * active.
+ */
+@Composable
+private fun RoutePanelActions(
+    state: RoutePanelUiState,
+    viewModel: RoutePanelViewModel,
+    docked: Boolean,
+    navigationActive: Boolean,
+    onStartNavigation: () -> Unit,
+    onStopNavigation: () -> Unit,
+    onOpenMapManager: () -> Unit,
+    onEndSession: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp)
+            .padding(bottom = 24.dp)
+    ) {
+        // ---- Action buttons ----
+        when (state.routeState) {
+            is RouteState.Idle -> RouteIdleActions(state, viewModel, navigationActive)
+
+            is RouteState.Calculating -> RouteCalculatingActions(state, viewModel)
+
+            is RouteState.Done -> RouteDoneActions(
+                state = state,
+                viewModel = viewModel,
+                docked = docked,
+                navigationActive = navigationActive,
+                onStartNavigation = onStartNavigation,
+                onEndSession = onEndSession
+            )
+
+            is RouteState.Error -> RouteErrorActions(state, viewModel, onOpenMapManager)
+        }
+
+        // While navigation is active the review always offers its Stop action, whatever the
+        // panel's own route state is: the route belongs to navigation, so a session opened
+        // during navigation can end it even before it has adopted the route, and the review
+        // is never a panel with no way out (spec: `route-planning-session` — Reviewing a route
+        // during navigation is read-only: the review offers the Stop Navigation action).
+        if (navigationActive) {
+            ReviewStopAction(onStopNavigation = onStopNavigation)
+        }
+
+        // ---- Turn-by-turn instructions live in the summary above (and in the
+        // docked panel's step list); the phone has no second surface (D10) ----
+    }
+}
+
+/** The idle state's two actions: calculate, and clear once a route is on screen. */
+@Composable
+private fun RouteIdleActions(
+    state: RoutePanelUiState,
+    viewModel: RoutePanelViewModel,
+    navigationActive: Boolean
+) {
+    // Read-only review during navigation: no calculate, no clear (spec: route-planning-session).
+    if (!navigationActive) {
+        // The two actions share one row: the card is a fixed-height share of the screen, and stacked
+        // full-width buttons pushed the statistics (and the primary action itself) out of the card on
+        // the device (2026-10-03).
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Button(
+                onClick = { viewModel.calculateRoute() },
+                enabled = state.startLocation != null && state.destLocation != null &&
+                    state.startLocation!!.label.isNotEmpty() &&
+                    state.destLocation!!.label.isNotEmpty(),
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.calculate))
+            }
+
+            if (state.routeEntry != null) {
+                OutlinedButton(
+                    onClick = { viewModel.clearRoute() },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(stringResource(R.string.clear_route))
+                }
+            }
+        }
+    }
+}
+
+/** The calculation in flight: its progress, and the action that cancels it. */
+@Composable
+private fun RouteCalculatingActions(state: RoutePanelUiState, viewModel: RoutePanelViewModel) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(24.dp)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = (state.routeState as RouteState.Calculating).percent?.let {
+                stringResource(R.string.calculating_route_percent, it)
+            } ?: stringResource(R.string.calculating_route),
+            style = MaterialTheme.typography.bodyMedium
+        )
+    }
+    Spacer(modifier = Modifier.height(8.dp))
+    OutlinedButton(
+        onClick = { viewModel.cancelRoute() },
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(stringResource(R.string.cancel))
+    }
+}
+
+/** The calculated route's actions: start navigation, edit the endpoints, end the session, and the wide-only list. */
+@Composable
+private fun RouteDoneActions(
+    state: RoutePanelUiState,
+    viewModel: RoutePanelViewModel,
+    docked: Boolean,
+    navigationActive: Boolean,
+    onStartNavigation: () -> Unit,
+    onEndSession: () -> Unit
+) {
+    // With a route on screen the endpoints are what a max view can change: "Berechnen" only
+    // recalculated the same route (owner finding, 2026-10-03), so the secondary action opens the
+    // start/target fields instead. The primary action starts navigation; both share one row.
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        if (!navigationActive && state.activeField == ActiveField.NONE) {
+            // Reviewing: the endpoints are what can change, so the secondary action opens the
+            // fields.
+            OutlinedButton(
+                onClick = { viewModel.setActiveField(ActiveField.DEST) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.route_edit_endpoints))
+            }
+        }
+        if (!navigationActive && state.activeField != ActiveField.NONE) {
+            // While a field is being edited the same slot is the calculation again (otherwise a
+            // changed destination could not be recalculated at all).
+            Button(
+                onClick = { viewModel.calculateRoute() },
+                enabled = state.startLocation != null &&
+                    state.destLocation != null &&
+                    state.startLocation!!.label.isNotEmpty() &&
+                    state.destLocation!!.label.isNotEmpty(),
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.calculate))
+            }
+        }
+        if (!navigationActive) {
+            Button(
+                onClick = onStartNavigation,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.start_navigation))
+            }
+        }
+    }
+    // The way *out* of the session without starting navigation (owner finding, 2026-10-03: "I do
+    // not see how I can leave the stateful route analysis without starting the navigation").
+    // The header's close only minimises (the route stays, the pill brings it back) and
+    // "Start/Ziel ändern" keeps the session too, so the session's own exit needs its own labelled
+    // control (spec: route-planning-session — the exits are Start Navigation and Cancel/End). It
+    // is a text button on its own line: three buttons in one row would clip their labels at
+    // phone width.
+    if (!navigationActive) {
+        TextButton(
+            onClick = onEndSession,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("routeEndSession")
+        ) {
+            Text(stringResource(R.string.route_end_session))
+        }
+    }
+    Spacer(modifier = Modifier.height(8.dp))
+    // The selectable step list is the wide layout's selector; the phone's selector is the pinned
+    // navigator below the card, so the phone never renders a list that would have to be scrolled
+    // inside the card (spec: `route-analysis` — Step selection; design D10).
+    if (docked && state.routeEntry != null) {
+        RouteSummary(
+            routeEntry = state.routeEntry!!,
+            steps = state.routeSteps,
+            activeStepIndex = if (navigationActive) state.activeStepIndex else null,
+            // The docked panel's column scrolls as a whole (same reason as the phone card: a
+            // nested vertical scrollable is measured infinite).
+            scrollable = false,
+            // Tapping the analysed step again clears the analysis; any other step becomes the
+            // analysed one (spec: `route-analysis`).
+            analysedStepIndex = state.analysedStepIndex,
+            onStepSelected = { index -> viewModel.toggleAnalysedStep(index) }
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+    // The clear action keeps its own row only in the docked layout: on the phone the two-button
+    // row above is what the fixed card's height can afford without pushing the statistics out,
+    // and the session's cancel exit (system back) already clears the route (spec:
+    // route-planning-session — the session's exits).
+    if (docked && !navigationActive) {
+        Spacer(modifier = Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = { viewModel.clearRoute() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.clear_route))
+        }
+    }
+}
+
+/** The failure state: the wording of its cause, the map-manager action where it helps, and a retry. */
+@Composable
+private fun RouteErrorActions(
+    state: RoutePanelUiState,
+    viewModel: RoutePanelViewModel,
+    onOpenMapManager: () -> Unit
+) {
+    val context = LocalContext.current
+    val failure = state.routeFailure
+    Text(
+        text = failure?.let {
+            navigationFailureText(
+                context = context,
+                failure = it,
+                unitMetersRes = R.string.distance_unit_m,
+                unitKilometersRes = R.string.distance_unit_km
+            )
+        } ?: stringResource(R.string.route_calculation_failed),
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium
+    )
+    Spacer(modifier = Modifier.height(8.dp))
+    // The action comes first: a cause the map manager can fix is the failure the user can do
+    // something about without re-running the same calculation.
+    if (failure != null && failure.hasMapManagerAction()) {
+        OutlinedButton(
+            onClick = onOpenMapManager,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.route_failure_open_map_manager))
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+    }
+    Button(
+        onClick = { viewModel.calculateRoute() },
+        enabled = state.startLocation != null && state.destLocation != null,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Text(stringResource(R.string.retry))
     }
 }

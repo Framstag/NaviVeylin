@@ -14,6 +14,7 @@ import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.platform.DeepLinkParser
 import com.naviveylin.core.platform.DeepLinkResult
 import com.naviveylin.core.diagnostics.DiagnosticsLog
+import com.naviveylin.core.guidance.NavigationFailure
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.runtime.ShortLinkResolver
@@ -449,107 +450,121 @@ class NavigationSession : Session() {
         warmupJob = scope.launch(CoroutineName("warmup")) {
             SessionLog.warmupStarted()
             val result = runCatching {
-                withTimeoutOrNull(WARMUP_TIMEOUT_MS) {
-                    val start = System.currentTimeMillis()
-                    var lastStepAt = start
-                    withContext(Dispatchers.Default) {
-                        lastWarmupStep = "Resolving Hilt entry point"
-                        SessionLog.warmupStep(lastWarmupStep, 0)
-                        entryPoint
-                        lastStepAt = step("Entry point resolved", lastStepAt)
-                        lastWarmupStep = "Building native client"
-                        SessionLog.warmupStep(lastWarmupStep, System.currentTimeMillis() - lastStepAt)
-                        lastStepAt = System.currentTimeMillis()
-                        entryPoint.autoClientProvider().client()
-                        lastWarmupStep = "Native client ready"
-                        SessionLog.warmupStep(lastWarmupStep, System.currentTimeMillis() - lastStepAt)
-
-                        // Init the favorites repository as soon as the client is
-                        // built: favorites depend only on the client (JNI + JSON
-                        // file), not on map databases, so they become available
-                        // before the (slower) map database open. Best effort —
-                        // failures are logged, not fatal.
-                        lastStepAt = System.currentTimeMillis()
-                        lastWarmupStep = "Initializing favorites"
-                        SessionLog.warmupStep(lastWarmupStep, 0)
-                        try {
-                            val favoritesFile = File(
-                                carContext.applicationContext.filesDir,
-                                // One declaration of the store's file name, shared with the favourites
-                                // screen's observation, which establishes the store when no warmup
-                                // produced its readiness (issue #995).
-                                FAVORITES_FILE
-                            ).absolutePath
-                            entryPoint.autoFavoritesProvider().init(favoritesFile)
-                        } catch (e: Exception) {
-                            Log.w(TAG, "favorites init failed", e)
-                        }
-                        lastWarmupStep = "Favorites ready"
-                        SessionLog.warmupStep(lastWarmupStep, System.currentTimeMillis() - lastStepAt)
-
-                        // Resolve the process-scoped navigation engine: a car-only
-                        // process must instantiate it, so "Navigate here" and
-                        // turn-by-turn work without the phone UI (spec:
-                        // `auto-cross-device-sync` — Car-only navigation start).
-                        lastStepAt = System.currentTimeMillis()
-                        lastWarmupStep = "Activating navigation engine"
-                        SessionLog.warmupStep(lastWarmupStep, 0)
-                        try {
-                            entryPoint.navigationViewModel()
-                        } catch (e: Exception) {
-                            Log.w(TAG, "navigation engine init failed", e)
-                        }
-                        lastWarmupStep = "Navigation engine ready"
-                        SessionLog.warmupStep(lastWarmupStep, System.currentTimeMillis() - lastStepAt)
-
-                        // Mirror the phone app's initMap(): open every installed
-                        // map database so the map renders and search/geocoding
-                        // find results. Best effort — failures are logged, not
-                        // fatal.
-                        lastStepAt = System.currentTimeMillis()
-                        lastWarmupStep = "Opening installed map databases"
-                        SessionLog.warmupStep(lastWarmupStep, 0)
-                        try {
-                            val filesDir = carContext.applicationContext.filesDir.absolutePath
-                            entryPoint.autoClientProvider().openMapDatabases(filesDir)
-                        } catch (e: Exception) {
-                            Log.w(TAG, "openMapDatabases failed", e)
-                        }
-                        lastWarmupStep = "Opening map databases done"
-                        SessionLog.warmupStep(lastWarmupStep, System.currentTimeMillis() - lastStepAt)
-                    }
-                    val total = System.currentTimeMillis() - start
-                    SessionLog.warmupBlockDone(total)
-                    SessionLog.warmupDuration(total)
-                    true
-                }
+                withTimeoutOrNull(WARMUP_TIMEOUT_MS) { warmupClient() }
             }
             if (sessionDestroyed) return@launch
-
-            val exception = result.exceptionOrNull()
-            if (exception != null) {
-                if (exception is CancellationException) return@launch
-                SessionLog.failed("startWarmup", exception)
-                showStartupFailure(
-                    "Startup failed: ${exception.message ?: exception.javaClass.simpleName}"
-                )
-            } else {
-                if (result.getOrNull() == true) {
-                    warmupCompleted = true
-                    SessionLog.warmupComplete()
-                    onWarmupComplete()
-                } else {
-                    DiagnosticsLog.log(
-                        SessionLog.SESSION_TAG,
-                        "Warmup timed out after ${WARMUP_TIMEOUT_MS}ms (last step: $lastWarmupStep)"
-                    )
-                    showStartupFailure(
-                        "Map data initialization timed out after ${WARMUP_TIMEOUT_MS / 1000}s " +
-                            "(last step: $lastWarmupStep). Retry or restart the app."
-                    )
-                }
-            }
+            reportWarmupOutcome(result)
         }
+    }
+
+    /**
+     * The warmup's own work, off the main thread: touch the native client singleton, the favourites store, the
+     * navigation engine and the installed map databases, each step logged with the time it took.
+     *
+     * @return true when every step ran; the timeout wrapper answers null instead of calling this at all
+     */
+    private suspend fun warmupClient(): Boolean = withContext(Dispatchers.Default) {
+        val start = System.currentTimeMillis()
+        var lastStepAt = start
+        lastWarmupStep = "Resolving Hilt entry point"
+        SessionLog.warmupStep(lastWarmupStep, 0)
+        entryPoint
+        lastStepAt = step("Entry point resolved", lastStepAt)
+        lastWarmupStep = "Building native client"
+        SessionLog.warmupStep(lastWarmupStep, System.currentTimeMillis() - lastStepAt)
+        lastStepAt = System.currentTimeMillis()
+        entryPoint.autoClientProvider().client()
+        lastWarmupStep = "Native client ready"
+        SessionLog.warmupStep(lastWarmupStep, System.currentTimeMillis() - lastStepAt)
+
+        // Init the favorites repository as soon as the client is
+        // built: favorites depend only on the client (JNI + JSON
+        // file), not on map databases, so they become available
+        // before the (slower) map database open. Best effort —
+        // failures are logged, not fatal.
+        lastStepAt = System.currentTimeMillis()
+        lastWarmupStep = "Initializing favorites"
+        SessionLog.warmupStep(lastWarmupStep, 0)
+        try {
+            val favoritesFile = File(
+                carContext.applicationContext.filesDir,
+                // One declaration of the store's file name, shared with the favourites
+                // screen's observation, which establishes the store when no warmup
+                // produced its readiness (issue #995).
+                FAVORITES_FILE
+            ).absolutePath
+            entryPoint.autoFavoritesProvider().init(favoritesFile)
+        } catch (e: Exception) {
+            Log.w(TAG, "favorites init failed", e)
+        }
+        lastWarmupStep = "Favorites ready"
+        SessionLog.warmupStep(lastWarmupStep, System.currentTimeMillis() - lastStepAt)
+
+        // Resolve the process-scoped navigation engine: a car-only
+        // process must instantiate it, so "Navigate here" and
+        // turn-by-turn work without the phone UI (spec:
+        // `auto-cross-device-sync` — Car-only navigation start).
+        lastStepAt = System.currentTimeMillis()
+        lastWarmupStep = "Activating navigation engine"
+        SessionLog.warmupStep(lastWarmupStep, 0)
+        try {
+            entryPoint.navigationViewModel()
+        } catch (e: Exception) {
+            Log.w(TAG, "navigation engine init failed", e)
+        }
+        lastWarmupStep = "Navigation engine ready"
+        SessionLog.warmupStep(lastWarmupStep, System.currentTimeMillis() - lastStepAt)
+
+        // Mirror the phone app's initMap(): open every installed
+        // map database so the map renders and search/geocoding
+        // find results. Best effort — failures are logged, not
+        // fatal.
+        lastStepAt = System.currentTimeMillis()
+        lastWarmupStep = "Opening installed map databases"
+        SessionLog.warmupStep(lastWarmupStep, 0)
+        try {
+            val filesDir = carContext.applicationContext.filesDir.absolutePath
+            entryPoint.autoClientProvider().openMapDatabases(filesDir)
+        } catch (e: Exception) {
+            Log.w(TAG, "openMapDatabases failed", e)
+        }
+        lastWarmupStep = "Opening map databases done"
+        SessionLog.warmupStep(lastWarmupStep, System.currentTimeMillis() - lastStepAt)
+
+        val total = System.currentTimeMillis() - start
+        SessionLog.warmupBlockDone(total)
+        SessionLog.warmupDuration(total)
+        true
+    }
+
+    /**
+     * Report what warmup answered: the client is ready, a step failed (surfaced as [ErrorScreen]), or the
+     * timeout stopped waiting and only the last completed step is known.
+     */
+    private fun reportWarmupOutcome(result: Result<Boolean?>) {
+        val exception = result.exceptionOrNull()
+        if (exception != null) {
+            if (exception is CancellationException) return
+            SessionLog.failed("startWarmup", exception)
+            showStartupFailure(
+                "Startup failed: ${exception.message ?: exception.javaClass.simpleName}"
+            )
+            return
+        }
+        if (result.getOrNull() == true) {
+            warmupCompleted = true
+            SessionLog.warmupComplete()
+            onWarmupComplete()
+            return
+        }
+        DiagnosticsLog.log(
+            SessionLog.SESSION_TAG,
+            "Warmup timed out after ${WARMUP_TIMEOUT_MS}ms (last step: $lastWarmupStep)"
+        )
+        showStartupFailure(
+            "Map data initialization timed out after ${WARMUP_TIMEOUT_MS / 1000}s " +
+                "(last step: $lastWarmupStep). Retry or restart the app."
+        )
     }
 
     /** Log a warmup step with elapsed time since [sinceMs]; returns the new timestamp. */
@@ -716,23 +731,7 @@ class NavigationSession : Session() {
             navigationViewModel.state
                 .map { it.isNavigating }
                 .distinctUntilChanged()
-                .collect { isNavigating ->
-                    // Host navigation state and the screen stack are both host
-                    // mutations: while the session is not started they are deferred and
-                    // re-applied once on the next start (spec: car-host-fault-isolation —
-                    // Bounded host-facing traffic while not visible).
-                    if (!hostGate.allowHostMutation()) {
-                        Log.d(TAG, "session not started — navigation view sync deferred")
-                        return@collect
-                    }
-                    if (isNavigating) {
-                        navigationManagerController().onNavigationStarted()
-                        showNavigationScreen()
-                    } else {
-                        navigationManagerController()?.onNavigationEnded()
-                        showRootScreen()
-                    }
-                }
+                .collect { isNavigating -> applyNavigating(isNavigating) }
         }
         // Trip metadata for the cluster / heads-up display (spec:
         // auto-navigation-hints — "Trip metadata for cluster and heads-up
@@ -743,13 +742,7 @@ class NavigationSession : Session() {
         // session that was created (or restored) mid-navigation.
         tripJob = scope.launch(CoroutineName("trip")) {
             navigationViewModel.state.collect { navState ->
-                // A stopped session does not withdraw this send (spec: car-host-fault-isolation —
-                // Trip metadata publishing is bounded by the navigation period): the cluster and
-                // the heads-up display keep showing guidance while another car app is in front.
-                if (!tripSendAllowed(navState.isNavigating, hostGate.started)) return@collect
-                navigationManagerController().publishTrip(navState) { state ->
-                    carTripFor(state, carContext.stringResolver())
-                }
+                if (tripSendAllowed(navState.isNavigating, hostGate.started)) publishTripMetadata(navState)
             }
         }
         // Observe failures. Only the ones that concern the car are shown: the engine's own failures
@@ -764,19 +757,7 @@ class NavigationSession : Session() {
                     navState.failure?.takeIf { it.appliesTo(SurfaceOrigin.CAR) }
                 }
                 .distinctUntilChanged()
-                .collect { failure ->
-                    if (failure != null) {
-                        val navState = navigationViewModel.state.value
-                        if (calculationFailureShownOnSurface(navState.isNavigating, failure.reason)) {
-                            // A failed reroute is reported on the map surface, never in a pane over
-                            // the navigation view (spec: `route-calculation-feedback` — A failed
-                            // route calculation during navigation is reported on the map surface).
-                            scheduleSurfaceFailureReport(failure)
-                        } else {
-                            showError(failureNoticeText(failure))
-                        }
-                    }
-                }
+                .collect { failure -> showCarFailure(failure) }
         }
         // Observe the route calculation in flight and raise the wait notice once it has
         // outlasted the delay (spec: `route-calculation-feedback` — Car wait notice while a
@@ -788,6 +769,54 @@ class NavigationSession : Session() {
                 .map { navState -> navState.calculation }
                 .distinctUntilChanged()
                 .collect { calculation -> onCalculationChanged(calculation) }
+        }
+    }
+
+    /**
+     * Apply one navigation-state edge to the host screens, deferred while the session is not started.
+     *
+     * Host navigation state and the screen stack are both host mutations: while the session is not
+     * started they are deferred and re-applied once on the next start (spec: car-host-fault-isolation
+     * — Bounded host-facing traffic while not visible).
+     */
+    private fun applyNavigating(isNavigating: Boolean) {
+        if (!hostGate.allowHostMutation()) {
+            Log.d(TAG, "session not started — navigation view sync deferred")
+            return
+        }
+        if (isNavigating) {
+            navigationManagerController().onNavigationStarted()
+            showNavigationScreen()
+        } else {
+            navigationManagerController()?.onNavigationEnded()
+            showRootScreen()
+        }
+    }
+
+    /**
+     * Publish one state emission's trip metadata.
+     *
+     * A stopped session does not withdraw this send (spec: car-host-fault-isolation — Trip metadata
+     * publishing is bounded by the navigation period): the cluster and the heads-up display keep
+     * showing guidance while another car app is in front.
+     */
+    private fun publishTripMetadata(navState: NavigationState) {
+        navigationManagerController().publishTrip(navState) { state ->
+            carTripFor(state, carContext.stringResolver())
+        }
+    }
+
+    /** Show the one failure a state emission raised, or hand it to the map surface it belongs on. */
+    private fun showCarFailure(failure: NavigationFailure?) {
+        if (failure == null) return
+        val navState = navigationViewModel.state.value
+        if (calculationFailureShownOnSurface(navState.isNavigating, failure.reason)) {
+            // A failed reroute is reported on the map surface, never in a pane over
+            // the navigation view (spec: `route-calculation-feedback` — A failed
+            // route calculation during navigation is reported on the map surface).
+            scheduleSurfaceFailureReport(failure)
+        } else {
+            showError(failureNoticeText(failure))
         }
     }
 

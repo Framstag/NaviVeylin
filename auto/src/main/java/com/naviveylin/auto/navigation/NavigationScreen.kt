@@ -787,8 +787,8 @@ class NavigationScreen(
             }
 
             // No viewport step on a fling, and nothing selectable: panning follows onCarScroll.
-            override fun onCarFling(velocityX: Float, velocityY: Float) {}
-            override fun onCarClick(x: Float, y: Float) {}
+            override fun onCarFling(velocityX: Float, velocityY: Float) = Unit
+            override fun onCarClick(x: Float, y: Float) = Unit
     }
 
     /**

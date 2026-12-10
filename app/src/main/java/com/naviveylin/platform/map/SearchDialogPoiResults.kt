@@ -201,23 +201,45 @@ internal fun poiFitMagnification(
     mapH: Int,
     dpi: Double
 ): Double {
-    fun radiusBbox(): DoubleArray {
-        val latRad = Math.toRadians(centerLat)
-        val dLat = radiusMeters / 111320.0
-        val dLon = radiusMeters / (111320.0 * Math.cos(latRad))
-        return doubleArrayOf(
-            centerLat - dLat, centerLat + dLat,
-            centerLon - dLon, centerLon + dLon
-        )
-    }
-
     if (mapW <= 0 || mapH <= 0) return MapCanvasViewModel.MIN_MAG
     if (centerLat.isNaN() || centerLon.isNaN()) return MapCanvasViewModel.MIN_MAG
 
-    var minLat = Double.MAX_VALUE
-    var maxLat = -Double.MAX_VALUE
-    var minLon = Double.MAX_VALUE
-    var maxLon = -Double.MAX_VALUE
+    val bbox = resultBbox(results, centerLat, centerLon, currentPosition, radiusMeters)
+    return verifiedAreaFit(
+        bbox, centerLat, centerLon, mapW, mapH, dpi,
+        minZoom = MapCanvasViewModel.MIN_MAG
+    )
+}
+
+/**
+ * The box the fit is solved for: the search center, the current position and every result, each grown by
+ * the 30 % margin — or a radius-derived box when everything sits at one point.
+ */
+private fun resultBbox(
+    results: List<PoiEntry>,
+    centerLat: Double,
+    centerLon: Double,
+    currentPosition: Pair<Double, Double>?,
+    radiusMeters: Double
+): DoubleArray {
+    val bounds = MutableBbox()
+    bounds.extend(centerLat, centerLon)
+    currentPosition?.let { bounds.extend(it.first, it.second) }
+    results.forEach { bounds.extend(it.lat, it.lon) }
+    return bounds.padded(RESULT_BBOX_MARGIN_FRACTION) ?: radiusBbox(centerLat, centerLon, radiusMeters)
+}
+
+/** The margin every side of a result box carries, as a fraction of the box's own extent. */
+private const val RESULT_BBOX_MARGIN_FRACTION = 0.3
+
+/** A latitude/longitude box grown point by point. */
+private class MutableBbox {
+    private var minLat = Double.MAX_VALUE
+    private var maxLat = -Double.MAX_VALUE
+    private var minLon = Double.MAX_VALUE
+    private var maxLon = -Double.MAX_VALUE
+
+    /** Grow the box to hold ([lat], [lon]); a coordinate the fix does not have grows nothing. */
     fun extend(lat: Double, lon: Double) {
         if (lat.isNaN() || lon.isNaN()) return
         if (lat < minLat) minLat = lat
@@ -226,29 +248,31 @@ internal fun poiFitMagnification(
         if (lon > maxLon) maxLon = lon
     }
 
-    extend(centerLat, centerLon)
-    currentPosition?.let { extend(it.first, it.second) }
-    results.forEach { extend(it.lat, it.lon) }
-
-    val dLat = maxLat - minLat
-    val dLon = maxLon - minLon
-    if (dLat <= 1e-9 && dLon <= 1e-9) {
-        // Everything sits at one point (or only the center is known):
-        // fall back to fitting the search radius.
-        return verifiedAreaFit(
-            radiusBbox(), centerLat, centerLon, mapW, mapH, dpi,
-            minZoom = MapCanvasViewModel.MIN_MAG
+    /**
+     * The box as `[minLat, maxLat, minLon, maxLon]`, each side grown by [fraction] of the box's extent, or
+     * null when the box holds no extent to grow.
+     */
+    fun padded(fraction: Double): DoubleArray? {
+        val dLat = maxLat - minLat
+        val dLon = maxLon - minLon
+        if (dLat <= 1e-9 && dLon <= 1e-9) return null
+        val marginLat = dLat * fraction
+        val marginLon = dLon * fraction
+        return doubleArrayOf(
+            minLat - marginLat, maxLat + marginLat,
+            minLon - marginLon, maxLon + marginLon
         )
     }
-    val marginLat = dLat * 0.3
-    val marginLon = dLon * 0.3
-    val bbox = doubleArrayOf(
-        minLat - marginLat, maxLat + marginLat,
-        minLon - marginLon, maxLon + marginLon
-    )
-    return verifiedAreaFit(
-        bbox, centerLat, centerLon, mapW, mapH, dpi,
-        minZoom = MapCanvasViewModel.MIN_MAG
+}
+
+/** The box a search radius spans around one point. */
+private fun radiusBbox(centerLat: Double, centerLon: Double, radiusMeters: Double): DoubleArray {
+    val latRad = Math.toRadians(centerLat)
+    val dLat = radiusMeters / 111320.0
+    val dLon = radiusMeters / (111320.0 * Math.cos(latRad))
+    return doubleArrayOf(
+        centerLat - dLat, centerLat + dLat,
+        centerLon - dLon, centerLon + dLon
     )
 }
 

@@ -89,32 +89,49 @@ class HttpUrlFetcher @Inject constructor() : RepositoryFetcher {
                 return@withContext failureFor(url, error)
             }
             try {
-                val status = connection.responseCode
-                if (status / 100 != 2) {
-                    report(url, "HTTP $status")
-                    return@withContext RepositoryFailure.HttpStatus(status)
-                }
-                connection.inputStream.use { input ->
-                    val buffer = ByteArray(BUFFER_BYTES)
-                    while (true) {
-                        val read = input.read(buffer)
-                        if (read < 0) {
-                            break
-                        }
-                        // Throws RepositoryTransferCancelled when the caller cancels: it must pass
-                        // through as a cancellation, not as a transfer failure.
-                        onBytes(buffer, read)
-                    }
-                }
-                null
-            } catch (cancelled: RepositoryTransferCancelled) {
-                throw cancelled
-            } catch (error: Exception) {
-                failureFor(url, error)
+                streamBody(connection, url, onBytes)
             } finally {
                 connection.disconnect()
             }
         }
+
+    /**
+     * Read the response into [onBytes] and answer the failure the transfer ended at, or null when it completed.
+     *
+     * @param connection the open GET connection
+     * @param url the URL, for the failure report
+     * @param onBytes receives each chunk and its length
+     */
+    private fun streamBody(
+        connection: HttpURLConnection,
+        url: String,
+        onBytes: (ByteArray, Int) -> Unit
+    ): RepositoryFailure? {
+        try {
+            val status = connection.responseCode
+            if (status / 100 != 2) {
+                report(url, "HTTP $status")
+                return RepositoryFailure.HttpStatus(status)
+            }
+            connection.inputStream.use { input ->
+                val buffer = ByteArray(BUFFER_BYTES)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read < 0) {
+                        break
+                    }
+                    // Throws RepositoryTransferCancelled when the caller cancels: it must pass
+                    // through as a cancellation, not as a transfer failure.
+                    onBytes(buffer, read)
+                }
+            }
+            return null
+        } catch (cancelled: RepositoryTransferCancelled) {
+            throw cancelled
+        } catch (error: Exception) {
+            return failureFor(url, error)
+        }
+    }
 
     /**
      * Open a GET connection with the timeouts the download path uses.

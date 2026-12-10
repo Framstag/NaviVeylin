@@ -101,39 +101,52 @@ class NavigationViewModel @Inject constructor(
                 if (navState.isNavigating) {
                     if (!wasNavigating) {
                         wasNavigating = true
-                        // The surface records its own mode first: navigation forces follow on below,
-                        // and the snapshot must never observe that forced-on value
-                        // (spec: `map-modes` — navigation end restores prior mode).
-                        onPreNavigationSnapshot?.invoke()
-                        // Restarting navigation redraws the route on the map (it may
-                        // have been hidden by a previous stop — spec:
-                        // stop-navigation-hides-route).
-                        vm.showRouteOnMap()
-                        vm.setNavigating(true)
-                        if (phoneInitiatedSession) onFollowModeChanged?.invoke(true)
+                        beginNavigationOnPanel(vm)
                     }
-                    engine.acquiredRoute.value?.let { route ->
-                        if (route.latitudes !== adoptedRouteLats) {
-                            adoptedRouteLats = route.latitudes
-                            vm.adoptRoute(route, navState.vehicle ?: Vehicle.CAR)
-                        }
-                    }
+                    adoptAcquiredRoute(vm, navState)
                     // Keep the route panel summary's active step in sync
                     // (spec: routing-summary — active step highlighting).
                     vm.setActiveStepIndex(navState.currentStepIndex)
                 } else if (wasNavigating) {
                     wasNavigating = false
-                    adoptedRouteLats = null
-                    if (phoneInitiatedSession) onFollowModeChanged?.invoke(false)
-                    phoneInitiatedSession = false
-                    // An open session takes the route over for its stopped state and its grace
-                    // window; with no session the stop clears the route from the map
-                    // (spec: `route-planning-session` — Grace period after navigation is
-                    // stopped; spec: `map-modes` — navigation end).
-                    if (!vm.onNavigationStopped()) vm.clearRouteFromMap()
+                    endNavigationOnPanel(vm)
                 }
             }
         }
+    }
+
+    /** The panel's half of a navigation start: record the surface mode, redraw the route, force follow on. */
+    private fun beginNavigationOnPanel(vm: RoutePanelViewModel) {
+        // The surface records its own mode first: navigation forces follow on below,
+        // and the snapshot must never observe that forced-on value
+        // (spec: `map-modes` — navigation end restores prior mode).
+        onPreNavigationSnapshot?.invoke()
+        // Restarting navigation redraws the route on the map (it may
+        // have been hidden by a previous stop — spec:
+        // stop-navigation-hides-route).
+        vm.showRouteOnMap()
+        vm.setNavigating(true)
+        if (phoneInitiatedSession) onFollowModeChanged?.invoke(true)
+    }
+
+    /** A route the engine acquired for itself (a reroute) replaces the one the panel adopted. */
+    private fun adoptAcquiredRoute(vm: RoutePanelViewModel, navState: NavigationState) {
+        val route = engine.acquiredRoute.value ?: return
+        if (route.latitudes === adoptedRouteLats) return
+        adoptedRouteLats = route.latitudes
+        vm.adoptRoute(route, navState.vehicle ?: Vehicle.CAR)
+    }
+
+    /** The panel's half of a navigation end: follow off, and the session decides the route's fate. */
+    private fun endNavigationOnPanel(vm: RoutePanelViewModel) {
+        adoptedRouteLats = null
+        if (phoneInitiatedSession) onFollowModeChanged?.invoke(false)
+        phoneInitiatedSession = false
+        // An open session takes the route over for its stopped state and its grace
+        // window; with no session the stop clears the route from the map
+        // (spec: `route-planning-session` — Grace period after navigation is
+        // stopped; spec: `map-modes` — navigation end).
+        if (!vm.onNavigationStopped()) vm.clearRouteFromMap()
     }
 
     /** Start navigation on a route the phone route panel acquired. */

@@ -48,6 +48,7 @@
 #                         # measurement is merged into `run.baseRed` and `run.baseRedBase` names the commit it was
 #                         # taken on, so a record taken after the run started is dated like the one the start took
 #   state.sh base-red-attempt --step <command> --base <sha>
+#   state.sh roll-comment <issue> [--id <comment-id>]   # the id of the item's one rolling state comment
 #                         # the attempt a gate notes **before** it measures (issue #1290): an answer is
 #                         # written only when the measurement returns one, so an overrun or a round ended
 #                         # with its gate left no note and the same run paid the suite a second time
@@ -678,6 +679,34 @@ cmd_base_red() { # the red the run's base already carried, from the measurement'
 # *answer*, and a measurement that overruns its bound or is ended with the round gives none — so the run paid the
 # suite and held no note of it, and the next round of the same run paid the same 25-40 minutes again. This is the
 # note: the step and the base, written before the child starts, read by the gate that would measure it next.
+cmd_roll_comment() { # <issue> [--id <comment-id>] → the comment id, or nothing when the item has none
+  # The id of the one comment an item's rolling state is kept in (issue #1182). One comment per item, edited at every
+  # transition, so six transitions are one record and not six: the run writes the id here the first time it posts that
+  # comment and reads it back here on every later transition. A run that has not posted one for this item yet prints
+  # nothing, which is the same answer as an item with no comment and is what the writer turns into a first post.
+  require_state
+  local issue="${1:-}" id=""
+  case "$issue" in
+    ''|*[!0-9]*) loop_die "roll-comment: usage: state.sh roll-comment <issue> [--id <comment-id>]" ;;
+  esac
+  shift
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --id) need_value "$@"; id="${2:-}"; shift 2 ;;
+      *) loop_die "roll-comment: unknown argument $1" ;;
+    esac
+  done
+  if [ -n "$id" ]; then
+    case "$id" in
+      *[!0-9]*) loop_die "roll-comment: --id takes a comment id, not '$id'" ;;
+    esac
+    patch_state '.run.rollComment = ((.run.rollComment // {}) + {($issue): ($id | tonumber)})' \
+      --arg issue "$issue" --arg id "$id" >/dev/null
+    return 0
+  fi
+  jq -r --arg issue "$issue" '(.run.rollComment // {})[$issue] // empty' "$STATE_FILE" 2>/dev/null
+}
+
 cmd_base_red_attempt() { # --step <command> --base <sha>
   require_state
   local base="" step=""
@@ -1610,6 +1639,7 @@ case "$cmd" in
   base-red) cmd_base_red "$@" ;;
   base-red-step) cmd_base_red_step "$@" ;;
   base-red-attempt) cmd_base_red_attempt "$@" ;;
+  roll-comment) cmd_roll_comment "$@" ;;
   base-red-used) cmd_base_red_used "$@" ;;
   stop) cmd_stop "$@" ;;
   hold) cmd_hold "$@" ;;

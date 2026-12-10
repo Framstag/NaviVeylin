@@ -338,6 +338,10 @@ if [ -n "$edit_comment" ]; then
   issues_edit_comment "$number" "$edit_comment" "$comment" || exit $?
 fi
 if [ -n "$comment" ] && [ -z "$edit_comment" ]; then
-  gh issue comment "$number" --body "$comment" >/dev/null || issues_die "update: gh could not comment on #$number"
+  # The tracker answers a comment with its URL, and the URL carries the id: a caller that keeps a comment and edits it
+  # later (#1182's roll) has no other way to learn it, because a read-back can lag the write. Printed, not swallowed.
+  comment_url=$(gh issue comment "$number" --body "$comment" 2>/dev/null) \
+    || issues_die "update: gh could not comment on #$number"
+  printf '%s\n' "$comment_url"
 fi
 exit "$ISSUES_EXIT_OK"

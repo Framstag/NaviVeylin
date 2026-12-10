@@ -88,6 +88,52 @@ fmt_elapsed() { # <seconds> -> `37s`, `4m12s`
 progress() { # progress <phase> <what> — one line wherever the run crosses a boundary it can observe itself
   local phase="$1"; shift
   loop_emit progress phase="$phase" elapsed="$(fmt_elapsed $(( $(date +%s) - LOOP_PROGRESS_STARTED )))" what="$*"
+  # The one writing site of the item's rolling state comment (issue #1182): every transition the run can observe itself
+  # passes through here, so a second site would be a second record and a reader that had to join two comments. It runs
+  # after the line, never before, and it cannot fail the phase: a tracker that will not take the write is the run's
+  # report's news, not a reason to end an item that is otherwise fine.
+  loop_roll_state "$phase" "$*" || true
+}
+
+# The rolling state of the item the run is on, as one comment edited where it stands (issue #1182): the phase it is in,
+# when that phase started, and the line the phase printed — the same three a person would ask for, kept in the comment
+# the first transition posted and rewritten by each later one. One comment per item and not one per transition: six
+# transitions times N items is comment spam, and the answer record is the audit trail, not decoration (the item's own
+# ruling). The marker is what makes the comment findable again, since the id is kept in the state and a state the run
+# lost must not cost a second comment.
+#
+# `LOOP_ROLL_COMMENT` is off unless a project turns it on: the writes are the tracker's, and a project that runs the loop
+# against a stub or a mirror says so here rather than in this function.
+loop_roll_state() { # loop_roll_state <phase> <what>
+  local phase="$1" what="$2" item_no id body file answer
+  [ "${LOOP_ROLL_COMMENT:-no}" = yes ] || return 0
+  [ -n "${LOOP_STATE_FILE:-}" ] || return 0
+  item_no=$(bash "$LOOP_DIR/state.sh" get '.current.issue' 2>/dev/null | tr -d '"' || true)
+  case "$item_no" in ''|*[!0-9]*) return 0 ;; esac
+  id=$(bash "$LOOP_DIR/state.sh" roll-comment "$item_no" 2>/dev/null || true)
+  file=$(mktemp "${TMPDIR:-/tmp}/loop-roll.XXXXXX") || return 0
+  {
+    printf '<!-- loop-state -->\n'
+    printf 'item: #%s\n' "$item_no"
+    printf 'step: %s\n' "$phase"
+    printf 'since: %s\n\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+    printf '%s\n' "$what"
+  } > "$file"
+  if [ -n "$id" ]; then
+    bash "$LOOP_DIR/../issues/update.sh" "$item_no" --edit-comment "$id" --comment-file "$file" >/dev/null 2>&1 \
+      || rm -f "$file"
+    rm -f "$file"
+    return 0
+  fi
+  # The first transition posts it and keeps the id the tracker answered with, read off the comment the write left as the
+  # item's last one: a write the run cannot read back would post a second comment at the next transition.
+  answer=$(bash "$LOOP_DIR/../issues/update.sh" "$item_no" --comment-file "$file" 2>/dev/null) || { rm -f "$file"; return 0; }
+  rm -f "$file"
+  id=$(printf '%s' "$answer" | sed -n 's/.*#issuecomment-\([0-9][0-9]*\).*/\1/p' | tail -1)
+  [ -n "$id" ] || id=$(gh issue view "$item_no" --json comments --jq '.comments[-1].id' 2>/dev/null || true)
+  case "$id" in ''|*[!0-9]*) return 0 ;; esac
+  bash "$LOOP_DIR/state.sh" roll-comment "$item_no" --id "$id" >/dev/null 2>&1 || printf 'DEBUG-ROLL state write failed\n' >&2
+  return 0
 }
 
 loop_die() {

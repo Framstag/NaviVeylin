@@ -603,6 +603,10 @@ export LOOP_PROJECT_ROOT="$root"
 export LOOP_ENGINE="${LOOP_ENGINE:-$root/tools/loop}"
 export LOOP_ISSUES_ENGINE="$root/tools/issues"
 export LOOP_FIXTURES="$root/tools/loop/tests/fixtures"
+# The rolling state comment (issue #1182) is a tracker write at every transition, and a case that counts the writes it
+# asked for must not be handed one it did not. Off here, on: a case that reads the roll sets `LOOP_ROLL_COMMENT=yes` in
+# its own scope, and the engine's default (its profile) is what the loop itself runs with.
+export LOOP_ROLL_COMMENT=no
 export LOOP_ISSUE_FIXTURES="$root/tools/issues/tests/fixtures"
 export LOOP_TMP="$tmp"
 export GH_STUB_DIR="$LOOP_ISSUE_FIXTURES"

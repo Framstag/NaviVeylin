@@ -18,6 +18,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aDirtyProjectTreeIsRefusedBeforeThePreScreen'
   printf '%s\n' 'run#blockedItemAsksItsOwnQuestion'
   printf '%s\n' 'run#aBlockedItemCarriesTheWorkersDecision'
+  printf '%s\n' 'run#theItemsStateIsOneCommentEditedInPlace'
   printf '%s\n' 'run#aForkCarriesTheRecommendationItsChildMade'
   printf '%s\n' 'run#aReportNamingNoOutcomeWritesNoMarker'
   printf '%s\n' 'run#aReviewersDecisionOutranksTheWorkers'
@@ -290,6 +291,37 @@ case_run_blockedItemAsksItsOwnQuestion() {
   assert_contains "$body" 'The decision:' "the escalation carries a decision field, not only a reason"
   assert_contains "$body" 'retry' "the question names the first option"
   assert_contains "$body" 'abandon' "and the second"
+}
+case_run_theItemsStateIsOneCommentEditedInPlace() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/lib.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out rolls patches body
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  export LOOP_ROLL_COMMENT=yes
+  stub_write "$d" 'LOOP-VERDICT: closed
+LOOP-CHANGE: fix-demo
+LOOP-ROOT-CAUSE: the fixture has exactly one cause
+LOOP-RED-TEST: Demo#case fails on HEAD — XML tests=1 failures=1 (2026-01-01T00:00:00Z)
+LOOP-GATE: tests=1 failures=0 (fixture)' \
+    'VERDICT: PASS'
+  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1) || fail "the run failed: $out"
+  # One comment carrying the marker, however many transitions the item had: the roll is the item's record of where the
+  # run is, and a comment per transition is the spam the item ruled out. The item's *other* comments — the escalation,
+  # the closure — are its history and are not this record.
+  rolls=$(grep -c "^gh issue comment .*loop-state" "$GH_STUB_RECORD" 2>/dev/null || true)
+  assert_eq "1" "$rolls" "the item's state is one comment, not one per transition — recorded: $(cat "$GH_STUB_RECORD" 2>/dev/null)"
+  # …and every transition after it rewrites that comment at the id the first answer carried, which is what the PATCH
+  # names: a writer that lost the id would have posted a second comment and this count would be zero.
+  patches=$(grep -c 'api PATCH comments/' "$GH_STUB_RECORD" 2>/dev/null || true)
+  [ "$patches" -ge 1 ] || fail "no transition edited the comment in place: $(cat "$GH_STUB_RECORD" 2>/dev/null | head -3) — state: $(jq -c '.run.rollComment // {}' "$p/.pi/issue-loop/run.json" 2>/dev/null)"
+  assert_contains "$(jq -c '.run.rollComment // {}' "$p/.pi/issue-loop/run.json" 2>/dev/null)" '"21":' \
+    "the id the tracker answered with is recorded against the item"
+  # The body carries the three facts a person asks for: the marker that makes the comment findable again, the step the
+  # run is in, and when that step started.
+  body=$(cat "$GH_STUB_RECORD" 2>/dev/null | head -20)
+  assert_contains "$body" 'step: ' "the comment names the step the run is in"
+  assert_contains "$body" 'since: ' "and when it started"
+  unset LOOP_ROLL_COMMENT
 }
 case_run_aBlockedItemCarriesTheWorkersDecision() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json

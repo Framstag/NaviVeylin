@@ -67,7 +67,6 @@ gate_tally_read	gate-arm.sh	run.sh
 gate_tally_state	lib.sh	evidence.sh gate-arm.sh review-arm.sh run.sh state.sh worktree.sh
 gate_the_kept_work	leftovers.sh	run.sh
 host_free_mib	child.sh	run.sh worktree-arm.sh
-issue	labels.sh	child.sh close-arm.sh evidence.sh leftovers.sh phase.sh prescreen.sh report.sh review-arm.sh run.sh worktree-arm.sh
 item_context_max	run.sh	child.sh
 item_context_warn	run.sh	child.sh
 item	measure.sh	report.sh
@@ -221,3 +220,5 @@ worktree_is_dirty	leftovers.sh	run.sh
 worktree_phase	worktree-arm.sh	run.sh
 write_review_diff	evidence.sh	child.sh run.sh
 recommend_marker_of	evidence.sh	run.sh
+
+issue	labels.sh	child.sh close-arm.sh evidence.sh leftovers.sh phase.sh prescreen.sh report.sh review-arm.sh run.sh worktree-arm.sh

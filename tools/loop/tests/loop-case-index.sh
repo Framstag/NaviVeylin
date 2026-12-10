@@ -272,6 +272,7 @@ loop_run_shell_case() {
     'run#aDirtyProjectTreeIsRefusedBeforeThePreScreen') fn=case_run_aDirtyProjectTreeIsRefusedBeforeThePreScreen ;;
     'run#blockedItemAsksItsOwnQuestion') fn=case_run_blockedItemAsksItsOwnQuestion ;;
     'run#aBlockedItemCarriesTheWorkersDecision') fn=case_run_aBlockedItemCarriesTheWorkersDecision ;;
+    'run#theItemsStateIsOneCommentEditedInPlace') fn=case_run_theItemsStateIsOneCommentEditedInPlace ;;
     'run#aForkCarriesTheRecommendationItsChildMade') fn=case_run_aForkCarriesTheRecommendationItsChildMade ;;
     'run#aReportNamingNoOutcomeWritesNoMarker') fn=case_run_aReportNamingNoOutcomeWritesNoMarker ;;
     'run#aReviewersDecisionOutranksTheWorkers') fn=case_run_aReviewersDecisionOutranksTheWorkers ;;

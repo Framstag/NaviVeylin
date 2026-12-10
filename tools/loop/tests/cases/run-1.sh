@@ -1023,6 +1023,10 @@ case_run_childOutlastingTheWallClockIsCut() {
   # #781, #744, #740), and five of six runs stopped on that pair.
   assert_eq "bound" "$(jq -r '.items[0].stopReason // ""' "$(state_file "$p")")" \
     "an item its own child's wall-clock cap ended records the bound as its mechanism"
+  # …and the bound it names is the clock (issue #1308): its line had no arm in `bound_key_value`, so 22 of the archive's
+  # 34 unattributed cuts were this one.
+  assert_eq "LOOP_CHILD_MAX_SECONDS" "$(jq -r '.items[0].boundKey // ""' "$(state_file "$p")")" "the clock's key"
+  assert_eq "2" "$(jq -r '.items[0].boundValue // ""' "$(state_file "$p")")" "and the seconds it was given"
   assert_contains "$(jq -r '.items[0].note' "$(state_file "$p")")" \
     "left for the next run rather than asked about" \
     "and says the attempt is the next run's to resume"

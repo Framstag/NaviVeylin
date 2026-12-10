@@ -72,6 +72,20 @@ bound_key_value() { # bound_key_value <timeout line> → "<KEY> <value>", or not
     value=$(printf '%s' "$line" | sed -n 's/.*recorded check bound of \([0-9][0-9]*\) checks.*/\1/p')
     key=$(printf '%s' "$line" | sed -n 's/.*check bound of [0-9][0-9]* checks (\([A-Z][A-Z0-9_]*\)).*/\1/p')
   fi
+  if [ -z "$key" ]; then
+    # The wall clock the run gave the child (issue #1308): `LOOP-TIMEOUT: the child exceeded N s — the run ended it and
+    # everything it started`. It was the fourth bound and had no arm, so 22 of the 34 cuts that carried no key in the
+    # archive were this one — `metrics.piExit: 124`, `timeout(1)`'s own status — and the report could not separate them
+    # from an item that died on its own. The run's **deadline** writes a line of nearly the same shape and is not this
+    # key: it names the budget of the whole run, not a per-child bound, and its `stop_reason` is `deadline`.
+    case "$line" in
+      *deadline*) ;;
+      *)
+        value=$(printf '%s' "$line" | sed -n 's/.*child exceeded \([0-9][0-9]*\) s.*/\1/p')
+        [ -z "$value" ] || key=LOOP_CHILD_MAX_SECONDS
+        ;;
+    esac
+  fi
   [ -n "$key" ] && [ -n "$value" ] || return 0
   printf '%s %s\n' "$key" "$value"
 }

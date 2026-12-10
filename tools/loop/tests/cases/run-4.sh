@@ -15,6 +15,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#doesNotMergeAnAttemptWithoutAGreenVerification'
   printf '%s\n' 'run#anAdoptionLandsOverADifferenceItCannotPlace'
   printf '%s\n' 'run#mergesItsCommittedBranchBeforeClosing'
+  printf '%s\n' 'run#aRefusedLandingIsRecordedWithItsBranchAndPaths'
   printf '%s\n' 'run#aMergedBranchIsRemoved'
   printf '%s\n' 'run#theEndSweepsTheLandedBranchesItMade'
   printf '%s\n' 'run#theRemoteSweepKeepsAnOpenPullRequest'
@@ -377,6 +378,36 @@ case_run_anAdoptionLandsOverADifferenceItCannotPlace() {
   assert_contains "$out2" "excluded: #21 needs-decision (unmergeable)" \
     "the report prints the mechanism beside the exclusion"
   assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "and nothing is closed on it"
+}
+case_run_aRefusedLandingIsRecordedWithItsBranchAndPaths() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  # Issue #883: the record the *report* prints a refused landing from had no case driving the refusal — the one in
+  # place builds the record through `state.sh`, so it reads a record the run never wrote. This one makes the merge
+  # itself fail: the worker's own action advances the base branch, so by the time the item closes its branch cannot
+  # fast-forward onto a base that has moved, and the arm that records the refusal is the arm under test.
+  local d p branch refused paths
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "
+    case \"\$1\" in
+      worker*) git -C '$p' -c user.name=selftest -c user.email=selftest@example.invalid commit -q --allow-empty -m 'the base moves under the attempt' ;;
+    esac"
+  run_loop "$p" --items 1 --minutes 90 --review off >"$d/run.txt" 2>&1 || true
+  branch=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/fix/issue-21-*' | head -1)
+  [ -n "$branch" ] || fail "the run left no branch to refuse: $(head -20 "$d/run.txt")"
+  # The refusal is in the record, named by the branch it asked to land: a reader who never saw the run's transcript
+  # has to be able to say which work the base would not take.
+  refused=$(jq -r '.items[0].mergeRefused.branch // empty' "$(state_file "$p")")
+  assert_eq "$branch" "$refused" "the refusal records the branch it asked to land"
+  # …and the item is closed `unmergeable` rather than closed over a landing that never happened: the stop reason is the
+  # one the pre-screen reads on the next run, and a wrong one hides the work for good.
+  assert_eq "unmergeable" "$(jq -r '.items[0].stopReason // empty' "$(state_file "$p")")" \
+    "the item's stop reason is the refusal, not a silent block"
+  # The paths the porcelain named beside its `onto the base:` are kept as a list, which is what the report's path clause
+  # reads: a refusal that named none records the branch alone and no empty path.
+  paths=$(jq -r '(.items[0].mergeRefused.paths // []) | length' "$(state_file "$p")")
+  [ "$paths" -ge 0 ] || fail "the refusal's paths are not a list: $(jq -c '.items[0].mergeRefused' "$(state_file "$p")")"
+  assert_contains "$(cat "$d/run.txt")" 'onto the base' "the refusal's own reading is relayed to the run's output"
 }
 case_run_mergesItsCommittedBranchBeforeClosing() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json

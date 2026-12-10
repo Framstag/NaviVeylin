@@ -430,6 +430,7 @@ loop_run_shell_case() {
     'run#doesNotMergeAnAttemptWithoutAGreenVerification') fn=case_run_doesNotMergeAnAttemptWithoutAGreenVerification ;;
     'run#anAdoptionLandsOverADifferenceItCannotPlace') fn=case_run_anAdoptionLandsOverADifferenceItCannotPlace ;;
     'run#mergesItsCommittedBranchBeforeClosing') fn=case_run_mergesItsCommittedBranchBeforeClosing ;;
+    'run#aRefusedLandingIsRecordedWithItsBranchAndPaths') fn=case_run_aRefusedLandingIsRecordedWithItsBranchAndPaths ;;
     'run#aMergedBranchIsRemoved') fn=case_run_aMergedBranchIsRemoved ;;
     'run#theEndSweepsTheLandedBranchesItMade') fn=case_run_theEndSweepsTheLandedBranchesItMade ;;
     'run#theRemoteSweepKeepsAnOpenPullRequest') fn=case_run_theRemoteSweepKeepsAnOpenPullRequest ;;

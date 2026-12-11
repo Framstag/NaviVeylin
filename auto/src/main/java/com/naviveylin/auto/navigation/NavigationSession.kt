@@ -602,7 +602,6 @@ class NavigationSession : Session() {
         }
     }
 
-    /** Surface an actionable error (with Retry) on top of the root screen. */
     private fun initialScreen(): Screen {
         // The session root is ALWAYS the browse map (design D1, spec:
         // auto/navigation-view — "Leave navigation at any time"): the car-app

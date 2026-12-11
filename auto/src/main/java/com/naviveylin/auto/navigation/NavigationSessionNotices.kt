@@ -383,6 +383,7 @@ internal fun NavigationSession.scheduleErrorNoticeDismissal(notice: ErrorOverlay
     }
 }
 
+    /** Surface an actionable error (with Retry) on top of the root screen. */
 internal fun NavigationSession.showStartupFailure(message: String) {
         if (sessionDestroyed) return
         if (!hostGate.allowHostMutation()) {

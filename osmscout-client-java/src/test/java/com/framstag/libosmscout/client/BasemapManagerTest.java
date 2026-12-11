@@ -27,14 +27,14 @@ class BasemapManagerTest {
 
     @Test
     void testParseDirectoryListingReturnsTarGzOnly() {
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(SAMPLE_LISTING);
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing(SAMPLE_LISTING);
         // Should only include .tar.gz files, not .osm.pbf
         assertEquals(4, archives.size());
     }
 
     @Test
     void testParseDirectoryListingNames() {
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(SAMPLE_LISTING);
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing(SAMPLE_LISTING);
         // Sorted by date desc: BaseMap-2026-02-23 (2026-02-24), BaseMap-minimal-2026-02-23 (2026-02-24), BaseMap-2026-02-15 (2026-02-15), basemap.tar.gz (2026-01-29)
         assertEquals("BaseMap-2026-02-23.tar.gz", archives.get(0).getFileName());
         assertEquals("BaseMap-minimal-2026-02-23.tar.gz", archives.get(1).getFileName());
@@ -44,7 +44,7 @@ class BasemapManagerTest {
 
     @Test
     void testParseDirectoryListingSizes() {
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(SAMPLE_LISTING);
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing(SAMPLE_LISTING);
         // Sorted by date desc: 39M, 2.4M, 769K, 28M
         assertEquals(39L * 1024 * 1024, archives.get(0).getSizeBytes());
         assertEquals(2_516_582L, archives.get(1).getSizeBytes(), 1024); // 2.4M ≈ 2,516,582
@@ -54,7 +54,7 @@ class BasemapManagerTest {
 
     @Test
     void testParseDirectoryListingDates() {
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(SAMPLE_LISTING);
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing(SAMPLE_LISTING);
         assertNotNull(archives.get(0).getLastModified());
         assertEquals(2026, archives.get(0).getLastModified().getYear());
         assertEquals(2, archives.get(0).getLastModified().getMonthValue());
@@ -63,20 +63,20 @@ class BasemapManagerTest {
 
     @Test
     void testParseEmptyListing() {
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing("<html></html>");
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing("<html></html>");
         assertTrue(archives.isEmpty());
     }
 
     @Test
     void testParseListingWithNoTarGz() {
         String listing = "<a href=\"readme.txt\">readme.txt</a> 2026-01-01 12:00 1K";
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(listing);
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing(listing);
         assertTrue(archives.isEmpty());
     }
 
     @Test
     void testArchiveIsMinimal() {
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(SAMPLE_LISTING);
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing(SAMPLE_LISTING);
         assertFalse(archives.get(0).isMinimal()); // BaseMap-2026-02-23
         assertTrue(archives.get(1).isMinimal());  // BaseMap-minimal-2026-02-23
         assertFalse(archives.get(2).isMinimal()); // BaseMap-2026-02-15
@@ -85,20 +85,20 @@ class BasemapManagerTest {
 
     @Test
     void testArchiveLabel() {
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(SAMPLE_LISTING);
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing(SAMPLE_LISTING);
         assertTrue(archives.get(0).getLabel().startsWith("Full"));
         assertTrue(archives.get(1).getLabel().startsWith("Minimal"));
     }
 
     @Test
     void testArchiveSizeHuman() {
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(SAMPLE_LISTING);
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing(SAMPLE_LISTING);
         assertEquals("39.0 MB", archives.get(0).getSizeHuman());
     }
 
     @Test
     void testSortOrderNewestFirst() {
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(SAMPLE_LISTING);
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing(SAMPLE_LISTING);
         // Newest first: 2026-02-24, 2026-02-15, 2026-02-24 (minimal), 2026-01-29
         assertTrue(archives.get(0).getLastModified().isAfter(archives.get(1).getLastModified()) ||
                    archives.get(0).getLastModified().isEqual(archives.get(1).getLastModified()));
@@ -511,7 +511,7 @@ class BasemapManagerTest {
         String html = new String(
             BasemapManagerTest.class.getResourceAsStream("/basemap-listing-live.html").readAllBytes(),
             "UTF-8");
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(html);
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing(html);
 
         // New naming pattern basemap-YYMMDD-dist.tar.gz must be found
         BasemapManager.BasemapArchive newest = archives.get(0);
@@ -631,7 +631,7 @@ class BasemapManagerTest {
     /** Parses the listing, asserts the one archive it names carries no size, and returns the elapsed ms. */
     private static long parseAndTime(String html) {
         long started = System.nanoTime();
-        List<BasemapManager.BasemapArchive> archives = BasemapManager.parseDirectoryListing(html);
+        List<BasemapManager.BasemapArchive> archives = BasemapListingParser.parseDirectoryListing(html);
         long millis = (System.nanoTime() - started) / 1_000_000;
 
         assertEquals(1, archives.size(), "the listing names one archive");

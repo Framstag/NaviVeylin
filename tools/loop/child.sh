@@ -1311,6 +1311,14 @@ pre_gate_round() { # no arguments: the round before the gate, and it sets $pre_g
       else
         # The note's own words first, and the step second: a value handed to `--note` is data, and the run's lines
         # are the record's (`events.tsv`), so this branch composes no line of its own.
+        # What the round read of a cut input (issue #1310): the prompt asks for `LOOP-READ:` only when the input was
+        # bounded, and the note carries it beside the verdict, so a round that paged the whole change and one that graded
+        # the head alone stop leaving the same record — which is the fact the reviewer's turn bound cannot be sized
+        # without.
+        pre_gate_read=$(report_field "$pre_gate_report" LOOP-READ 2>/dev/null || true)
+        if [ -n "$pre_gate_read" ]; then
+          pre_gate_read="; the round read $pre_gate_read"
+        fi
         if [ "$pre_gate_verdict" = unanswered ]; then
           pre_gate_note='the round before the gate answered nothing, so it records `unanswered` and the gate child decides the item'
         elif [ -n "$pre_gate_findings" ]; then
@@ -1319,7 +1327,7 @@ pre_gate_round() { # no arguments: the round before the gate, and it sets $pre_g
           pre_gate_note='no blocking finding'
         fi
         loop_state step A --name pre-gate-review --status ok \
-          --note "the diff was read before the gate: $pre_gate_note" >/dev/null
+          --note "the diff was read before the gate: $pre_gate_note$pre_gate_read" >/dev/null
       fi
       if [ "$pre_gate_verdict" = unanswered ]; then
         progress note "#${issue} the round before the gate answered nothing twice — the round is recorded unanswered and the gate child decides the item"

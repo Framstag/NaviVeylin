@@ -151,10 +151,17 @@ order:
 ```
 LOOP-BLOCKING: <n>
 VERDICT: PASS|FAIL
+LOOP-READ: <the parts of your bounded input you read, when this round's input was cut>
 ```
 
 Write those two lines last, plain or as inline code (`` `VERDICT: FAIL` ``): the run reads the line where it
 stands, fence or no fence, and the last line of the answer is what tells it the answer arrived whole.
+
+`LOOP-READ` is written **only** when the round's input was cut — the section above says so and names the file
+that lists what was left out. Say which parts you read (`2 of 2 — diff, change files`) or that you graded the head
+alone (`1 of 2 — diff only`). It is the one fact that separates a round whose bound was too small for its work from
+a round that spent its turns paging a change it never saw, and without it the two leave the same record (issue
+#1310). A round whose input was not cut writes no line.
 
 `<n>` is a decimal count of the `BLOCKING:` lines above. `VERDICT: PASS` **only** when `<n>` is 0; `VERDICT: FAIL`
 only when it is not. The run reads the count first, so a verdict that disagrees with it is read by its count —

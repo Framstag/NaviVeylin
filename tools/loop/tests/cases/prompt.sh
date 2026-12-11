@@ -17,6 +17,7 @@ loop_shell_cases() {
   printf '%s\n' 'prompt#reviewerCarriesTheEightItems'
   printf '%s\n' 'prompt#reviewerIsBoundedToReading'
   printf '%s\n' 'prompt#reviewerInputsAreBoundedAndTheCutIsNamed'
+  printf '%s\n' 'prompt#aCutInputSaysWhichPartsTheRoundRead'
   printf '%s\n' 'prompt#iterationProtocolHandsTheReviewerTheSameSkeleton'
   printf '%s\n' 'prompt#workerNamesTheChangeSurfaceBeforeThePlan'
   printf '%s\n' 'prompt#iterationProtocolNamesTheChangeSurface'
@@ -177,6 +178,19 @@ case_prompt_reviewerIsBoundedToReading() {
   # the bound is the number the run itself enforces, so the two cannot drift
   cap=8100
   assert_contains "$text" "$cap" "the wall-clock bound named in the task is the run's own ($cap s)"
+}
+case_prompt_aCutInputSaysWhichPartsTheRoundRead() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/prompts/reviewer.md tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # Issue #1310: a round whose input is cut **below half** still runs (the halved case is skipped, #969), and nothing
+  # records whether it read the parts the cap left out. So a `cut` at the reviewer's turn bound and a `cut` on a
+  # round that graded the head alone look the same in the record, and the bound cannot be sized from the archive.
+  local d p text
+  d=$(scratch); p=$(new_project)
+  run_one_item "$p" "$d" >/dev/null || fail 'the run failed'
+  text=$(cat "$p/.pi/issue-loop/items/21/reviewer-prompt-1.md" 2>/dev/null) ||
+    fail 'the reviewer prompt was not rendered'
+  assert_contains "$text" 'LOOP-READ:' \
+    'the round is told to say, in its report, which parts of a cut input it read — otherwise a round that graded the head alone and a round that read the whole change leave the same record'
 }
 case_prompt_reviewerInputsAreBoundedAndTheCutIsNamed() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/loop.conf tools/loop/state.sh tools/loop/report.sh tools/loop/prompts/reviewer.md tools/pi-child-events.sh tools/tooling.json

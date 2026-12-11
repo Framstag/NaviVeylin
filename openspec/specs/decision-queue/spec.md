@@ -386,11 +386,8 @@ nothing, and nothing SHALL read the lines back.
 
 `tools/issues/decision-sheet-check.sh` SHALL print, as its **last** line, one rank verdict about the sheet:
 `auto-answer: fires — <option> outcome=<outcome> points=<n> runner-up=<n> delta=<n>` or `auto-answer: none — <clause>`.
-The thresholds SHALL come from the project profile's `decisionScores.autoAnswer`: the points a winner must carry, the
-margin it must hold over the runner-up, the floor a row must reach before it counts as a contender, and the outcomes
-the rule may perform. No skill SHALL restate those numbers — each SHALL cite the key. A profile carrying no such
-section, or a value left empty, SHALL be named in the verdict as answering nothing, and the line SHALL NOT change the
-reader's exit code.
+Its thresholds SHALL come from the profile's `decisionScores.autoAnswer`; no skill SHALL restate them, only cite the key.
+A profile naming no such section SHALL be named in the verdict as answering nothing, and change no exit code.
 
 #### Scenario: A project that has not earned the threshold answers as it does today
 
@@ -409,9 +406,9 @@ reader's exit code.
 ### Requirement: The rule fires only on a sheet that agrees with itself and names the row it recommends
 
 The verdict SHALL be `fires` only where the score block agrees with itself, the winner clears `winner`, the runner-up
-reaches `runnerUpFloor`, the margin reaches `delta`, the outcome the sheet's `<!-- recommend: <outcome> -->` line names
-is one the profile's `outcomes` enables, and the row read as the winner is the row the sheet's own
-`**Recommendation: <option>**` line names. Every other reading SHALL be `none` with a clause naming what was read —
+reaches `runnerUpFloor`, the margin reaches `delta`, the sheet's `<!-- recommend: <outcome> -->` names an enabled outcome,
+and the winning row is the one its `**Recommendation: <option>**` line names. Every other reading SHALL be `none` with a
+clause naming what was read —
 including a recommendation that names another row, and a sheet that states no recommendation line at all.
 
 #### Scenario: A decisive sheet is answered by the rule
@@ -452,11 +449,10 @@ including a recommendation that names another row, and a sheet that states no re
 
 ### Requirement: A fired verdict is answered without a question, and records the arithmetic it rests on
 
-Where the verdict is `fires` for an outcome the profile enables, the sheet SHALL be answered through
-`tools/issues/answer.sh` without being presented for a choice, and the answer's decision text SHALL carry the reader's
-`row:` lines and its verdict line, so a person reproduces the decision from the comment. Where the verdict is `none`,
-and for every sheet the reader refuses for contradicting itself, the sheet SHALL be presented with that clause as
-today. The checker SHALL remain a reader: it SHALL write no answer, no comment and no label.
+Where the verdict is `fires` for an enabled outcome, the sheet SHALL be answered through `tools/issues/answer.sh`
+without being presented for a choice, and the decision text SHALL carry the reader's `row:` lines and its verdict line, so
+a person reproduces the decision from the comment. Where the verdict is `none`, or the sheet is refused for contradicting
+itself, it SHALL be presented with that clause. The checker SHALL write no answer, comment or label.
 
 #### Scenario: The answer carries the rows that made it fire
 

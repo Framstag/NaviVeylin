@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.render.AutoMapRendererSurfaceOwnershipTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-11T06:53:47.871Z" hostname="dingens" time="0.173">
+  <properties/>
+  <testcase name="detachSurfaceStopsDrawingWithoutReleasing" classname="com.naviveylin.auto.render.AutoMapRendererSurfaceOwnershipTest" time="0.024"/>
+  <testcase name="aReplacedSurfaceIsNoLongerDrawable" classname="com.naviveylin.auto.render.AutoMapRendererSurfaceOwnershipTest" time="0.022"/>
+  <testcase name="detachingClearsASurfaceFailure" classname="com.naviveylin.auto.render.AutoMapRendererSurfaceOwnershipTest" time="0.028"/>
+  <testcase name="replacingASurfaceDoesNotReleaseThePreviousOne" classname="com.naviveylin.auto.render.AutoMapRendererSurfaceOwnershipTest" time="0.023"/>
+  <testcase name="aDetachedRendererLocksNoSurface" classname="com.naviveylin.auto.render.AutoMapRendererSurfaceOwnershipTest" time="0.03"/>
+  <testcase name="rendererNeverReleasesASurfaceItDrawsOn" classname="com.naviveylin.auto.render.AutoMapRendererSurfaceOwnershipTest" time="0.023"/>
+  <testcase name="aStoppedRendererIsNotDrawableThroughItsOldSurface" classname="com.naviveylin.auto.render.AutoMapRendererSurfaceOwnershipTest" time="0.023"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.render.AutoMapRendererDisplayedViewportTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-11T06:53:45.874Z" hostname="dingens" time="0.052">
+  <properties/>
+  <testcase name="theCarOverlayOffsetIsTheFramesShift" classname="com.naviveylin.auto.render.AutoMapRendererDisplayedViewportTest" time="0.052"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

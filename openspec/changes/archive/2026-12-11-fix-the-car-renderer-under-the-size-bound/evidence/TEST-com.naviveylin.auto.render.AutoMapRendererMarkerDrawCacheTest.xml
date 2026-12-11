@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.render.AutoMapRendererMarkerDrawCacheTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-11T06:53:47.083Z" hostname="dingens" time="0.436">
+  <properties/>
+  <testcase name="aDarkPresentationChangeRebuildsThePalette" classname="com.naviveylin.auto.render.AutoMapRendererMarkerDrawCacheTest" time="0.1"/>
+  <testcase name="theRingPaintsTakeTheSharedPaletteValues" classname="com.naviveylin.auto.render.AutoMapRendererMarkerDrawCacheTest" time="0.067"/>
+  <testcase name="aSurfaceBoundsChangeRebuildsTheDrawObjects" classname="com.naviveylin.auto.render.AutoMapRendererMarkerDrawCacheTest" time="0.076"/>
+  <testcase name="aDensityChangeRebuildsTheGeometryAtTheNewDensity" classname="com.naviveylin.auto.render.AutoMapRendererMarkerDrawCacheTest" time="0.064"/>
+  <testcase name="consecutiveFramesReuseTheSameDrawObjects" classname="com.naviveylin.auto.render.AutoMapRendererMarkerDrawCacheTest" time="0.072"/>
+  <testcase name="theAccuracyRingBranchesOnTheDarkPresentation" classname="com.naviveylin.auto.render.AutoMapRendererMarkerDrawCacheTest" time="0.055"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

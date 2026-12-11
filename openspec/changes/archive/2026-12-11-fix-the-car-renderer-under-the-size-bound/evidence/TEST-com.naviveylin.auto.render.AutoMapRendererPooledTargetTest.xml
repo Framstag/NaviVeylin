@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.render.AutoMapRendererPooledTargetTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-11T06:53:47.523Z" hostname="dingens" time="0.217">
+  <properties/>
+  <testcase name="thePairOfTargetsIsAllocatedOnceAndReusedAfterwards" classname="com.naviveylin.auto.render.AutoMapRendererPooledTargetTest" time="0.095"/>
+  <testcase name="aStoppedRendererHoldsNoTarget" classname="com.naviveylin.auto.render.AutoMapRendererPooledTargetTest" time="0.041"/>
+  <testcase name="aRenderInFlightNeverSharesTheDisplayedFrameTarget" classname="com.naviveylin.auto.render.AutoMapRendererPooledTargetTest" time="0.046"/>
+  <testcase name="aSurfaceSizeChangeReturnsTheStaleFrameToThePool" classname="com.naviveylin.auto.render.AutoMapRendererPooledTargetTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

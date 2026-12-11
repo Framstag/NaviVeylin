@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.render.RendererGateTest" tests="22" skipped="0" failures="0" errors="0" timestamp="2026-12-11T06:52:58.532Z" hostname="dingens" time="16.013">
+  <properties/>
+  <testcase name="daylightRequestsArePublishedForTheBackgroundCollector" classname="com.naviveylin.auto.render.RendererGateTest" time="5.404"/>
+  <testcase name="aStartAfterAStopReacquiresTheSurfaceAndRendersAFullFrame" classname="com.naviveylin.auto.render.RendererGateTest" time="8.021"/>
+  <testcase name="aSecondPublishReplaysTheStateSlotsAndNotTheOneShotIntents" classname="com.naviveylin.auto.render.RendererGateTest" time="1.014"/>
+  <testcase name="destroyShutsDownPublishedRenderer" classname="com.naviveylin.auto.render.RendererGateTest" time="0.085"/>
+  <testcase name="viewportCommitWithoutTheWalkFlagStaysDirect" classname="com.naviveylin.auto.render.RendererGateTest" time="0.135"/>
+  <testcase name="settersApplyImmediatelyOncePublished" classname="com.naviveylin.auto.render.RendererGateTest" time="0.137"/>
+  <testcase name="destroyDropsPendingAndShutsDownLatePublish" classname="com.naviveylin.auto.render.RendererGateTest" time="0.062"/>
+  <testcase name="aDeliveredSurfaceDpiIsTheDpiOfTheCarFrames" classname="com.naviveylin.auto.render.RendererGateTest" time="0.057"/>
+  <testcase name="aStopClearsASurfaceFailureSoTheNextStartIsNotReportedAsFailed" classname="com.naviveylin.auto.render.RendererGateTest" time="0.075"/>
+  <testcase name="walkZoomFlagSurvivesTheBufferedViewportPath" classname="com.naviveylin.auto.render.RendererGateTest" time="0.117"/>
+  <testcase name="aRecoveryReplacesTheRendererAndReattachesOnce" classname="com.naviveylin.auto.render.RendererGateTest" time="0.073"/>
+  <testcase name="theFaultLadderRecoversTwiceThenDegradesAndStaysThere" classname="com.naviveylin.auto.render.RendererGateTest" time="0.078"/>
+  <testcase name="publishAppliesObservableState" classname="com.naviveylin.auto.render.RendererGateTest" time="0.092"/>
+  <testcase name="bufferedSlotsReplayOnPublishInDefinedOrder" classname="com.naviveylin.auto.render.RendererGateTest" time="0.197"/>
+  <testcase name="theStopPathDetachesTheRendererAndReleasesItsFrameBuffer" classname="com.naviveylin.auto.render.RendererGateTest" time="0.104"/>
+  <testcase name="anIdenticalDaylightRequestStaysRetryable" classname="com.naviveylin.auto.render.RendererGateTest" time="0.05"/>
+  <testcase name="noopLifecycleCallsAreSafeBeforeReady" classname="com.naviveylin.auto.render.RendererGateTest" time="0.062"/>
+  <testcase name="lastValueWinsDuringBuffering" classname="com.naviveylin.auto.render.RendererGateTest" time="0.069"/>
+  <testcase name="aFreshPeriodReArmsTheRecoveryBudgetAndClearsTheDegradedState" classname="com.naviveylin.auto.render.RendererGateTest" time="0.047"/>
+  <testcase name="aProjectionDpiChangeReRendersAtTheNewDpi" classname="com.naviveylin.auto.render.RendererGateTest" time="0.046"/>
+  <testcase name="surfaceDpiIsPublishedForTheGateConsumers" classname="com.naviveylin.auto.render.RendererGateTest" time="0.035"/>
+  <testcase name="destroyDropsAPendingDaylightRequest" classname="com.naviveylin.auto.render.RendererGateTest" time="0.036"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[WARNING: A Java agent has been loaded dynamically (/home/tim/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.14.6/46e2545d7a97b6ccb195621650c5957279eb4812/byte-buddy-agent-1.14.6.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

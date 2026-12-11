@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-11T06:53:48.456Z" hostname="dingens" time="1.067">
+  <properties/>
+  <testcase name="noRenderRequestAfterSurfaceLoss" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.084"/>
+  <testcase name="walkIsRenderSynchronous" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.031"/>
+  <testcase name="followLoopKeepsTickingWhileTheWalkPlays" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.031"/>
+  <testcase name="speedUnknownTargetWalksFromTheDisplayedMagnification" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.129"/>
+  <testcase name="walkEndsOnAnExactTargetRender" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.11"/>
+  <testcase name="shutdownClearsTheWalk" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.043"/>
+  <testcase name="nearZoomRequestSupersedesTheWalk" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.032"/>
+  <testcase name="walkStepsStayInsideTheBlitWindow" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.103"/>
+  <testcase name="walkWithNoDisplayedFrameLandsDirectlyInsteadOfStepping" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.039"/>
+  <testcase name="smallZoomDeltaNeedsNoExtraRender" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.064"/>
+  <testcase name="farZoomCommitStartsAWalk" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.05"/>
+  <testcase name="identicalRecommitKeepsTheWalk" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.028"/>
+  <testcase name="walkKeepsTheVehicleOnTheAnchor" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.051"/>
+  <testcase name="walkRetargetsWithoutPassingTheRequestedMagnification" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.132"/>
+  <testcase name="walkCompletesWhileParked" classname="com.naviveylin.auto.render.AutoMapRendererZoomWalkTest" time="0.137"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

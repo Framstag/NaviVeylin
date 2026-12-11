@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.render.RenderLoopSupervisorTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-11T06:53:51.205Z" hostname="dingens" time="0.361">
+  <properties/>
+  <testcase name="aFaultSkipsTheIterationAndTheLoopKeepsRunning" classname="com.naviveylin.auto.render.RenderLoopSupervisorTest" time="0.048"/>
+  <testcase name="aSuccessfulIterationResetsTheStreak" classname="com.naviveylin.auto.render.RenderLoopSupervisorTest" time="0.033"/>
+  <testcase name="cancellationIsRethrownAndCountedAsNoFault" classname="com.naviveylin.auto.render.RenderLoopSupervisorTest" time="0.034"/>
+  <testcase name="aCleanIterationReturnsTheBlocksValue" classname="com.naviveylin.auto.render.RenderLoopSupervisorTest" time="0.028"/>
+  <testcase name="reCreationAndDegradedTransitionsAreRecordedWithTheirAttempts" classname="com.naviveylin.auto.render.RenderLoopSupervisorTest" time="0.031"/>
+  <testcase name="theThresholdRequestsExactlyOneRecreationPerStreak" classname="com.naviveylin.auto.render.RenderLoopSupervisorTest" time="0.033"/>
+  <testcase name="aNewPeriodReArmsTheRecoveryBudget" classname="com.naviveylin.auto.render.RenderLoopSupervisorTest" time="0.03"/>
+  <testcase name="theFaultRecordCarriesIdentityOnlyAndIsThrottled" classname="com.naviveylin.auto.render.RenderLoopSupervisorTest" time="0.03"/>
+  <testcase name="aSuspendedSupervisorAsksForNothing" classname="com.naviveylin.auto.render.RenderLoopSupervisorTest" time="0.034"/>
+  <testcase name="aFaultOutsideTheWindowStartsANewStreak" classname="com.naviveylin.auto.render.RenderLoopSupervisorTest" time="0.032"/>
+  <testcase name="theCapStopsRecoveryAndReportstheDegradedStateOnce" classname="com.naviveylin.auto.render.RenderLoopSupervisorTest" time="0.026"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

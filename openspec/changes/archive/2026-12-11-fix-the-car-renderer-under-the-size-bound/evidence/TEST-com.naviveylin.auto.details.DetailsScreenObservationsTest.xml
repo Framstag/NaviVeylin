@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.details.DetailsScreenObservationsTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-11T06:53:19.535Z" hostname="dingens" time="0.606">
+  <properties/>
+  <testcase name="aNullFixIsNotApplied" classname="com.naviveylin.auto.details.DetailsScreenObservationsTest" time="0.083"/>
+  <testcase name="tenStartStopCyclesLeaveOneInstancePerSource" classname="com.naviveylin.auto.details.DetailsScreenObservationsTest" time="0.097"/>
+  <testcase name="everyObservedSourceReachesItsEffect" classname="com.naviveylin.auto.details.DetailsScreenObservationsTest" time="0.053"/>
+  <testcase name="theInitialBasemapRevisionIsNotApplied" classname="com.naviveylin.auto.details.DetailsScreenObservationsTest" time="0.047"/>
+  <testcase name="theFavoritesProviderResolvesOffTheHostThread" classname="com.naviveylin.auto.details.DetailsScreenObservationsTest" time="0.062"/>
+  <testcase name="aStoppedScreenObservesNothing" classname="com.naviveylin.auto.details.DetailsScreenObservationsTest" time="0.074"/>
+  <testcase name="aChangeWhileStoppedIsAppliedOnceOnStart" classname="com.naviveylin.auto.details.DetailsScreenObservationsTest" time="0.051"/>
+  <testcase name="aThrowingEffectIsConfinedAndSiblingsKeepRunning" classname="com.naviveylin.auto.details.DetailsScreenObservationsTest" time="0.139"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

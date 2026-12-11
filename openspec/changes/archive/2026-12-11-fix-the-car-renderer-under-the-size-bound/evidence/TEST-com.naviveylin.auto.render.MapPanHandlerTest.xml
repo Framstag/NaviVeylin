@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.render.MapPanHandlerTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-11T06:53:50.461Z" hostname="dingens" time="0.725">
+  <properties/>
+  <testcase name="subDeadbandHeadingChangeDoesNotCommitRotation" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.091"/>
+  <testcase name="jitterIgnored" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.057"/>
+  <testcase name="pinchZoomsAroundFocus" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.052"/>
+  <testcase name="panModeExitReengagesFollow" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.053"/>
+  <testcase name="scrollMovesViewportCenter" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.061"/>
+  <testcase name="scrollIgnoredWhenNotPanning" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.049"/>
+  <testcase name="scaleIgnoredWhenNotPanning" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.048"/>
+  <testcase name="headingRampLagStaysInsideTheDeadband" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.054"/>
+  <testcase name="notPanningCommitsOnHeadingOrZoomChange" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.045"/>
+  <testcase name="subDeadbandFixIsServedByABlitInsteadOfAFullRender" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.043"/>
+  <testcase name="panModeEnterDisengagesFollowAndSuspendsAutoZoom" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.054"/>
+  <testcase name="panningSuppressesViewportCommit" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.065"/>
+  <testcase name="headingChangeBeyondTheDeadbandCommitsRotation" classname="com.naviveylin.auto.render.MapPanHandlerTest" time="0.05"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

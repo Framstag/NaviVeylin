@@ -768,6 +768,7 @@ loop_run_shell_case() {
     'driver#aCaseThatCouldNotWriteIsTheHostsFailure') fn=case_driver_aCaseThatCouldNotWriteIsTheHostsFailure ;;
     'core#theAgentCommandChainIsOneAnswer') fn=case_core_theAgentCommandChainIsOneAnswer ;;
     'step#theInputRecordCarriesWhatTheArmsRead') fn=case_step_theInputRecordCarriesWhatTheArmsRead ;;
+    'block#outsideWriteIsOneFunctionOfTheRecord') fn=case_block_outsideWriteIsOneFunctionOfTheRecord ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

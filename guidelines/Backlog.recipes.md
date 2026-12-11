@@ -2053,7 +2053,12 @@ the run of 2026-11-11T20:36:10Z left #859's whole item payable only by a person 
 (#863). An item is one line: the two arms are a partition by the result the record states, because the patch is the
 consequence of a cut and not its cause, and the guard that read the patch printed #847 and #839 twice in one
 run's action list — 2 of its 12 lines — the second time as work the run's clock ended with 7 h 51 m of its budget
-left (#850). The item path a line names is the loop root's and not the state file's directory: the state in place
+left (#850). The class of a block is one function of the step's record: `class_<name>` in `tools/loop/evidence.sh`
+takes the record (`step_input_read`'s fields, read through `step_input_field`) and returns the class and the reason
+string its site writes, and writes no global — so a class is read and proved one at a time, the arms keeping their own
+writes until `#1169-c` re-homes them (issue #1169; #1315 named the record, this class is its first, #1316).
+
+The item path a line names is the loop root's and not the state file's directory: the state in place
 sits in the loop root, and the state a finished run is reported on is the copy `state.sh init` kept one directory
 below it under `runs/`, so `items/` is read beside the state when it is there and one level above it when it is
 not — the report of an archived run names `.pi/issue-loop/items/<n>`, a directory the tree holds, and never

@@ -1819,6 +1819,10 @@ MUTATIONS=(
   '1194.1@-@tools/loop/tests/loop-selftest.sh@driver#aScratchRootACaseMadeReadOnlyIsStillRemoved@the write bit the teardown restores before it removes the scratch root it made, so a tree a case made read-only is left standing and nothing of that root is removed@s#^  chmod -R u+w "\$tmp" 2>/dev/null \|\| true$#  :#'
   '1236.2@-@tools/loop/gate.sh@gate#aBaseThatMovedDuringTheGateIsStillMeasured@the release of the tree the measurement stood in, so every measurement leaves a detached worktree in the run state directory@s#^  \[ -n "\${base_tree_temp:-}" \] \|\| return 0$#  [ -z "${base_tree_temp:-}" ] || return 0#'
   '1230.1@-@tools/loop/child.sh@run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies@the row naming a phase the file no longer defines, so the corrective round the entry calls is a name nothing assigns@s|^corrective_round\(\)|corrective_pass()|'
+  # 1316.1 — each block class is one function of the step's record (issue #1316, #1169's second child). Without the
+  # wording that tells the round-2 tail worker's reason from the round-2 worker's, two sites return one reason and the
+  # class no longer says which of them stopped the item.
+  '1316.1@-@tools/loop/evidence.sh@block#outsideWriteIsOneFunctionOfTheRecord@the wording that separates the tail worker reason from the round-2 worker one, so two sites return one reason@s|the round-2 tail worker wrote outside the worktree|the round-2 worker wrote outside the worktree|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

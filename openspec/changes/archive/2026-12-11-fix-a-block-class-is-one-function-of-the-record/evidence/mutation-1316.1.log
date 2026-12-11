@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 546 records (labels: 1316.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.ivnUvv
+RED    1316.1  block#outsideWriteIsOneFunctionOfTheRecord   (the wording that separates the tail worker reason from the round-2 worker one, so two sites return one reason) [1037 ms]
+       2026-12-11T22:03:45Z — case log line 10: and the round-2 tail worker's reason carries its own: 'site=round-2-tail code=0 class=outside-write reason=the round-2 tail worker wrote outside the worktree — the project's own tree changed while it ran:  M tools/loop/evidence.sh (attribut
+restore 1316.1 block#outsideWriteIsOneFunctionOfTheRecord green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 1.0 s, green 1.0 s, total 2.2 s

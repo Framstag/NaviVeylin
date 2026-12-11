@@ -1,0 +1,6 @@
+loop-selftest: set priced: 3 case(s) at 6 worker(s) — projection 8.90 s, ceiling 3000 s
+PASS mutation#theFileSetLegScopesByTheCheapestFile
+PASS mutation#aStaleRecordIsNamed
+PASS mutation#everyDeclaredRecordApplies
+loop-selftest: mutation 3 cases 9.55 s
+loop-selftest: all 3 cases passed (JDK 21, offline, no token, no sandbox) — 9.41 s, selection: --group mutation

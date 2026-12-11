@@ -1,0 +1,4 @@
+loop-selftest: set unpriced: 1 of 1 case(s) carry no figure — running 0.00 s of measured cases, ceiling 3000 s
+PASS check#aRouteSectionResolvesAgainstItsDocument
+loop-selftest: check 1 cases 0.62 s
+loop-selftest: all 1 cases passed (JDK 21, offline, no token, no sandbox) — 0.88 s, selection: --group check

@@ -1,0 +1,29 @@
+block#outsideWriteIsOneFunctionOfTheRecord|   the review round's reason is the one its site writes: 'site=review-round code=0 class=outside-write reason=the review round was discarded: the project's own tree changed while the reviewer ran —  M tools/loop/evidence.sh (attributed to this round: the worker pid)' not found in: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.oYnGNF/cases/0/tree/case.xlQWMA/block-outside-write.sh: Zeile 8: class_outside_write: Kommando nicht gefunden
+block#outsideWriteIsOneFunctionOfTheRecord| site=review-round code=127 class= reason=
+block#outsideWriteIsOneFunctionOfTheRecord| wrote site=review-round outcome= stop= reason= verdict=
+block#outsideWriteIsOneFunctionOfTheRecord| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.oYnGNF/cases/0/tree/case.xlQWMA/block-outside-write.sh: Zeile 8: class_outside_write: Kommando nicht gefunden
+block#outsideWriteIsOneFunctionOfTheRecord| site=child code=127 class= reason=
+block#outsideWriteIsOneFunctionOfTheRecord| wrote site=child outcome= stop= reason= verdict=
+block#outsideWriteIsOneFunctionOfTheRecord| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.oYnGNF/cases/0/tree/case.xlQWMA/block-outside-write.sh: Zeile 8: class_outside_write: Kommando nicht gefunden
+block#outsideWriteIsOneFunctionOfTheRecord| site=round-2-worker code=127 class= reason=
+block#outsideWriteIsOneFunctionOfTheRecord| wrote site=round-2-worker outcome= stop= reason= verdict=
+block#outsideWriteIsOneFunctionOfTheRecord| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.oYnGNF/cases/0/tree/case.xlQWMA/block-outside-write.sh: Zeile 8: class_outside_write: Kommando nicht gefunden
+block#outsideWriteIsOneFunctionOfTheRecord| site=round-2-tail code=127 class= reason=
+block#outsideWriteIsOneFunctionOfTheRecord| wrote site=round-2-tail outcome= stop= reason= verdict=
+block#outsideWriteIsOneFunctionOfTheRecord| unknown code=127
+--- block#outsideWriteIsOneFunctionOfTheRecord[0] (exit 1)
+  the review round's reason is the one its site writes: 'site=review-round code=0 class=outside-write reason=the review round was discarded: the project's own tree changed while the reviewer ran —  M tools/loop/evidence.sh (attributed to this round: the worker pid)' not found in: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.oYnGNF/cases/0/tree/case.xlQWMA/block-outside-write.sh: Zeile 8: class_outside_write: Kommando nicht gefunden
+site=review-round code=127 class= reason=
+wrote site=review-round outcome= stop= reason= verdict=
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.oYnGNF/cases/0/tree/case.xlQWMA/block-outside-write.sh: Zeile 8: class_outside_write: Kommando nicht gefunden
+site=child code=127 class= reason=
+wrote site=child outcome= stop= reason= verdict=
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.oYnGNF/cases/0/tree/case.xlQWMA/block-outside-write.sh: Zeile 8: class_outside_write: Kommando nicht gefunden
+site=round-2-worker code=127 class= reason=
+wrote site=round-2-worker outcome= stop= reason= verdict=
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.oYnGNF/cases/0/tree/case.xlQWMA/block-outside-write.sh: Zeile 8: class_outside_write: Kommando nicht gefunden
+site=round-2-tail code=127 class= reason=
+wrote site=round-2-tail outcome= stop= reason= verdict=
+unknown code=127
+FAIL block#outsideWriteIsOneFunctionOfTheRecord
+loop-selftest: 1 of 1 cases failed

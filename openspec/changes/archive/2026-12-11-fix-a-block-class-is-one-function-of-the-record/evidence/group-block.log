@@ -1,0 +1,4 @@
+loop-selftest: set unpriced: 1 of 1 case(s) carry no figure — running 0.00 s of measured cases, ceiling 3000 s
+PASS block#outsideWriteIsOneFunctionOfTheRecord
+loop-selftest: block 1 cases 0.12 s
+loop-selftest: all 1 cases passed (JDK 21, offline, no token, no sandbox) — 0.29 s, selection: --group block

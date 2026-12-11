@@ -1,0 +1,4 @@
+loop-selftest: set priced: 1 case(s) at 6 worker(s) — projection 0.13 s, ceiling 3000 s
+PASS step#theInputRecordCarriesWhatTheArmsRead
+loop-selftest: step 1 cases 0.12 s
+loop-selftest: all 1 cases passed (JDK 21, offline, no token, no sandbox) — 0.30 s, selection: --group step

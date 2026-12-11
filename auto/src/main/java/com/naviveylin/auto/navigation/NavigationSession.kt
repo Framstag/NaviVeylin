@@ -95,7 +95,7 @@ class NavigationSession : Session() {
     private var noticeJob: Job? = null
     private var warmupJob: Job? = null
     internal var errorDismissalJob: Job? = null
-    private var navigationScreen: NavigationScreen? = null
+    internal var navigationScreen: NavigationScreen? = null
 
     /**
      * Screen-stack bookkeeping (spec: car-host-fault-isolation — Host screen-stack
@@ -446,7 +446,7 @@ class NavigationSession : Session() {
      *   stuck thread leaks but the session stays usable and Retryable after the
      *   host restarts the process.
      */
-    private fun startWarmup() {
+    internal fun startWarmup() {
         warmupJob = scope.launch(CoroutineName("warmup")) {
             SessionLog.warmupStarted()
             val result = runCatching {
@@ -603,40 +603,6 @@ class NavigationSession : Session() {
     }
 
     /** Surface an actionable error (with Retry) on top of the root screen. */
-    private fun showStartupFailure(message: String) {
-        if (sessionDestroyed) return
-        if (!hostGate.allowHostMutation()) {
-            // Backgrounded: no visible screen to show it on. The failure is recorded in
-            // the diagnostics log; the retry affordance is not needed off-screen.
-            DiagnosticsLog.log(SessionLog.SESSION_TAG, "Startup failure while backgrounded: $message")
-            return
-        }
-        DiagnosticsLog.log(SessionLog.SESSION_TAG, "Showing ErrorScreen: $message")
-        guardedHostCall("push ErrorScreen (startup failure)") {
-            carContext.getCarService(ScreenManager::class.java)
-                .push(ErrorScreen(carContext, message, onRetry = { retryStartup() }))
-        }
-    }
-
-    /** Retry after [ErrorScreen]: reset state and re-attempt warmup. */
-    private fun retryStartup() {
-        if (sessionDestroyed) return
-        SessionLog.retry()
-        val landed = guardedHostCall("popToRoot (startup retry)") {
-            carContext.getCarService(ScreenManager::class.java).popToRoot()
-        }
-        if (landed) {
-            screenStack.onRootPopped()
-            navigationScreen = null
-            // The stack is back at the root: a still-active free-driving mode may be
-            // restored again (spec: auto/free-driving — Free-driving restore is idempotent).
-            // Only when the pop landed — otherwise the previous free-driving view is still
-            // on the stack and a second push would stack two of them.
-            freeDrivingRestore.reset()
-        }
-        startWarmup()
-    }
-
     private fun initialScreen(): Screen {
         // The session root is ALWAYS the browse map (design D1, spec:
         // auto/navigation-view — "Leave navigation at any time"): the car-app
@@ -803,20 +769,6 @@ class NavigationSession : Session() {
     private fun publishTripMetadata(navState: NavigationState) {
         navigationManagerController().publishTrip(navState) { state ->
             carTripFor(state, carContext.stringResolver())
-        }
-    }
-
-    /** Show the one failure a state emission raised, or hand it to the map surface it belongs on. */
-    private fun showCarFailure(failure: NavigationFailure?) {
-        if (failure == null) return
-        val navState = navigationViewModel.state.value
-        if (calculationFailureShownOnSurface(navState.isNavigating, failure.reason)) {
-            // A failed reroute is reported on the map surface, never in a pane over
-            // the navigation view (spec: `route-calculation-feedback` — A failed
-            // route calculation during navigation is reported on the map surface).
-            scheduleSurfaceFailureReport(failure)
-        } else {
-            showError(failureNoticeText(failure))
         }
     }
 

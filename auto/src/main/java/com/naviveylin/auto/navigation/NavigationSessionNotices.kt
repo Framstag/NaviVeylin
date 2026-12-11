@@ -15,6 +15,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.naviveylin.auto.host.ErrorScreen
 import com.naviveylin.auto.host.SessionLog
 import com.naviveylin.auto.host.guardedHostCall
 import com.naviveylin.auto.host.CAR_HOST_DIAG_TAG
@@ -381,3 +382,53 @@ internal fun NavigationSession.scheduleErrorNoticeDismissal(notice: ErrorOverlay
         )
     }
 }
+
+internal fun NavigationSession.showStartupFailure(message: String) {
+        if (sessionDestroyed) return
+        if (!hostGate.allowHostMutation()) {
+            // Backgrounded: no visible screen to show it on. The failure is recorded in
+            // the diagnostics log; the retry affordance is not needed off-screen.
+            DiagnosticsLog.log(SessionLog.SESSION_TAG, "Startup failure while backgrounded: $message")
+            return
+        }
+        DiagnosticsLog.log(SessionLog.SESSION_TAG, "Showing ErrorScreen: $message")
+        guardedHostCall("push ErrorScreen (startup failure)") {
+            carContext.getCarService(ScreenManager::class.java)
+                .push(ErrorScreen(carContext, message, onRetry = { retryStartup() }))
+        }
+    }
+
+    /** Retry after [ErrorScreen]: reset state and re-attempt warmup. */
+internal fun NavigationSession.retryStartup() {
+        if (sessionDestroyed) return
+        SessionLog.retry()
+        val landed = guardedHostCall("popToRoot (startup retry)") {
+            carContext.getCarService(ScreenManager::class.java).popToRoot()
+        }
+        if (landed) {
+            screenStack.onRootPopped()
+            navigationScreen = null
+            // The stack is back at the root: a still-active free-driving mode may be
+            // restored again (spec: auto/free-driving — Free-driving restore is idempotent).
+            // Only when the pop landed — otherwise the previous free-driving view is still
+            // on the stack and a second push would stack two of them.
+            freeDrivingRestore.reset()
+        }
+        startWarmup()
+    }
+
+
+    /** Show the one failure a state emission raised, or hand it to the map surface it belongs on. */
+internal fun NavigationSession.showCarFailure(failure: NavigationFailure?) {
+        if (failure == null) return
+        val navState = navigationViewModel.state.value
+        if (calculationFailureShownOnSurface(navState.isNavigating, failure.reason)) {
+            // A failed reroute is reported on the map surface, never in a pane over
+            // the navigation view (spec: `route-calculation-feedback` — A failed
+            // route calculation during navigation is reported on the map surface).
+            scheduleSurfaceFailureReport(failure)
+        } else {
+            showError(failureNoticeText(failure))
+        }
+    }
+

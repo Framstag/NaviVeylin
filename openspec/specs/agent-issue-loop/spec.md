@@ -7877,3 +7877,22 @@ misdirects and the read a change owes is the whole entry.
 - **WHEN** the entry's call to the first arm is replaced by `:`, or the second arm's name is changed in `child.sh` and
   not in its row
 - **THEN** that case fails under mutation `1229.1` or `1230.1` respectively, and the tree is restored green
+
+### Requirement: The step's input is one named record
+
+The facts a block arm decides on SHALL be held in one named record before any arm reads them: `step_input_read` fills
+it, `step_input_field` is its only reader, and it holds the report, the tally directory, the tree reading and the retry
+counters. A field its source carries nothing for SHALL be `null`, never an empty string — an empty string cannot be told
+from a source that answered nothing. The record SHALL read the entry's values, not derive them, and adding it SHALL move no
+arm.
+
+#### Scenario: The record carries what the arms read
+
+- **WHEN** the entry holds the child's report, the gate's tally directory, a tree reading and the two retry counters,
+  and `step_input_read` is handed those four sources
+- **THEN** `step_input_field` answers each field with the value the entry holds — `report`, `tally`, `tree`,
+  `retries_child_start` and `retries_answer_empty` — so the record is a reading of that input and not a second
+  derivation of it
+- **AND** a source that carries nothing makes its field `null`, and a field the record does not carry is `null` too,
+  never an empty string
+- **Case**: `step#theInputRecordCarriesWhatTheArmsRead`

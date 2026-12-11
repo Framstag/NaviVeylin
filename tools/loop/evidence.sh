@@ -923,3 +923,32 @@ evidence_reading() { # <red test> <gate claim> <change> <worktree> → sets $cit
   if [ -d "$change_evidence" ] && [ -n "$(ls -A "$change_evidence" 2>/dev/null)" ]; then carried=1; fi
   return 0
 }
+
+# The step's input is one record, named before any block arm moves (issue #1169, #1315). The facts a block arm decides
+# on are the entry's own locals, reached by whatever function happens to be on the stack — the child's report
+# (`run.sh:1274`), the gate's tally directory (`run.sh:1734`), the tree reading (`evidence.sh:278`) and the two retry
+# counters (`run.sh:952`, `run.sh:961`) — so the only record of which value an arm stopped on is the global `block()`
+# wrote, and the step process `#1169` splits out would inherit that implicit state. `step_input_read` fills the record
+# from those four sources once; `step_input_field` is the one reader. A source that carries nothing is `null` and never
+# an empty string: an empty string is a value no arm can tell from a source that answered nothing. No arm moves here —
+# the arms keep their own reads until `#1169-c` returns them through the record.
+step_input_read() { # <report> <tally> <tree> <retries child start> <retries answer empty> → sets $step_input_*
+  local report="${1:-}" tally="${2:-}" tree="${3:-}" child_start="${4:-}" answer_empty="${5:-}"
+  step_input_report=$report; [ -n "$report" ] || step_input_report=null
+  step_input_tally=$tally; [ -n "$tally" ] || step_input_tally=null
+  step_input_tree=$tree; [ -n "$tree" ] || step_input_tree=null
+  step_input_retries_child_start=$child_start; [ -n "$child_start" ] || step_input_retries_child_start=null
+  step_input_retries_answer_empty=$answer_empty; [ -n "$answer_empty" ] || step_input_retries_answer_empty=null
+  return 0
+}
+
+step_input_field() { # <field> → the record's value for that field, or `null` when the record carries no such field
+  case "${1:-}" in
+    report) printf '%s\n' "${step_input_report-null}" ;;
+    tally) printf '%s\n' "${step_input_tally-null}" ;;
+    tree) printf '%s\n' "${step_input_tree-null}" ;;
+    retries_child_start) printf '%s\n' "${step_input_retries_child_start-null}" ;;
+    retries_answer_empty) printf '%s\n' "${step_input_retries_answer_empty-null}" ;;
+    *) printf 'null\n' ;;
+  esac
+}

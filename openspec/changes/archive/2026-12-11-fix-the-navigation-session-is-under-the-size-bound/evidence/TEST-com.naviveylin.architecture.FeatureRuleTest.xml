@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.architecture.FeatureRuleTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:16:47.043Z" hostname="dingens" time="0.043">
+  <properties/>
+  <testcase name="nestedRowOwnsTheImportItPrefixes" classname="com.naviveylin.architecture.FeatureRuleTest" time="0.004"/>
+  <testcase name="featureImportingPortPasses" classname="com.naviveylin.architecture.FeatureRuleTest" time="0.004"/>
+  <testcase name="featureImportingShellFails" classname="com.naviveylin.architecture.FeatureRuleTest" time="0.013"/>
+  <testcase name="featurePurityViolationNamesTheImport" classname="com.naviveylin.architecture.FeatureRuleTest" time="0.008"/>
+  <testcase name="featureDisjunctionViolationNamesTheImport" classname="com.naviveylin.architecture.FeatureRuleTest" time="0.005"/>
+  <testcase name="violationNamesFileImportAndRule" classname="com.naviveylin.architecture.FeatureRuleTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

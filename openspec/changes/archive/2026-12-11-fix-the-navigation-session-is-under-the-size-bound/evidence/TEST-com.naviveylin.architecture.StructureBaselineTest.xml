@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.architecture.StructureBaselineTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:16:52.472Z" hostname="dingens" time="0.028">
+  <properties/>
+  <testcase name="suppressionAnnotationDoesNotExempt" classname="com.naviveylin.architecture.StructureBaselineTest" time="0.016"/>
+  <testcase name="baselinedFileIsCountedNotReported" classname="com.naviveylin.architecture.StructureBaselineTest" time="0.005"/>
+  <testcase name="staleRowExemptionFails" classname="com.naviveylin.architecture.StructureBaselineTest" time="0.002"/>
+  <testcase name="staleExemptionFails" classname="com.naviveylin.architecture.StructureBaselineTest" time="0.001"/>
+  <testcase name="exemptionWithoutChangeFails" classname="com.naviveylin.architecture.StructureBaselineTest" time="0.001"/>
+  <testcase name="aRowSubjectEntryGoesStaleWhenItsSplitLands" classname="com.naviveylin.architecture.StructureBaselineTest" time="0.003"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

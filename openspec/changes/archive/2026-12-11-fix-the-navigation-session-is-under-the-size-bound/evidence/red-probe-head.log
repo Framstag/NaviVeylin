@@ -1,0 +1,16 @@
+# The red number, on base 321c86f6c05751e9eb28e1983b17a5f87c57bb44, tree clean for that path
+# 2026-12-11 — taken before the change was made.
+
+$ ./tools/sensors/run.sh --only source-size
+source-size: lines=1005 path=auto/src/main/java/com/naviveylin/auto/navigation/NavigationSession.kt
+source-size: lines=987 path=app/src/main/java/com/naviveylin/platform/favourites/FavoritesSheet.kt
+source-size: lines=983 path=app/src/main/java/com/naviveylin/ui/route/RoutePanelViewModel.kt
+source-size: lines=983 path=auto/src/main/java/com/naviveylin/auto/render/AutoMapRenderer.kt
+source-size: lines=982 path=app/src/main/java/com/naviveylin/platform/map/MapCanvasViewModelSearch.kt
+dry-run: would record the measurement on #1305 (1005)
+source-size: fingerprint=0c526ede1542d26c8c191539cee4da8a1e60d752ea4d40cf6df70109b4cce311 verdict=violation measurement=1005 issue=1305 action=annotated (still open)
+
+# The same unit (the row's own: awk's record number per tracked path), re-derivable from the base commit:
+
+$ git show 321c86f6c05751e9eb28e1983b17a5f87c57bb44:auto/src/main/java/com/naviveylin/auto/navigation/NavigationSession.kt | awk 'END{print NR}'
+1005

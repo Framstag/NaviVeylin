@@ -1,0 +1,8 @@
+HEAD tail lines=172, new body lines=172
+differing lines=2
+HEAD:930 new:15
+  old: private class MapDisplayStates(
+  new: internal class MapDisplayStates(
+HEAD:951 new:36
+  old: private class MapDisplayActions(
+  new: internal class MapDisplayActions(

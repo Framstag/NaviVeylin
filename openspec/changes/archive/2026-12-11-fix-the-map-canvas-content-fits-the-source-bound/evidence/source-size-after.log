@@ -1,0 +1,11 @@
+source-size: lines=1057 path=osmscout-client-java/src/main/java/com/framstag/libosmscout/client/BasemapManager.java
+source-size: lines=1005 path=auto/src/main/java/com/naviveylin/auto/navigation/NavigationSession.kt
+source-size: lines=987 path=app/src/main/java/com/naviveylin/platform/favourites/FavoritesSheet.kt
+source-size: lines=983 path=app/src/main/java/com/naviveylin/ui/route/RoutePanelViewModel.kt
+source-size: lines=983 path=auto/src/main/java/com/naviveylin/auto/render/AutoMapRenderer.kt
+dry-run: would record the measurement on #1304 (1057)
+source-size: fingerprint=4262e642e513d4e960510b32295470336cad9f698e27e9d4f6ee46478ee6a20f verdict=violation measurement=1057 issue=1304 action=annotated (still open)
+dry-run: would record the measurement on #1305 (1005)
+source-size: fingerprint=0c526ede1542d26c8c191539cee4da8a1e60d752ea4d40cf6df70109b4cce311 verdict=violation measurement=1005 issue=1305 action=annotated (still open)
+dry-run: would record the measurement on #1303 (927)
+source-size: fingerprint=438e43a8b2aa71928b417c848367495bf652c3fbde562c774daf7b2b7db7e208 verdict=clear measurement=927 issue=1303 action=commented (hysteresis)

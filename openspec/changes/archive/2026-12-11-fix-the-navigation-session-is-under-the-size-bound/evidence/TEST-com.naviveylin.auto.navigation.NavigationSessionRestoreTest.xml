@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:17:43.329Z" hostname="dingens" time="0.229">
+<testsuite name="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:56:54.230Z" hostname="dingens" time="0.427">
   <properties/>
-  <testcase name="aSessionWithoutPushRestoresFreeDriving" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.021"/>
-  <testcase name="theSecondSessionPathDoesNotPushAnotherFreeDrivingView" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.019"/>
-  <testcase name="aRefusedPushIsNotConsumedAndIsRetried" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.027"/>
-  <testcase name="freeDrivingNotRestoredWhileNavigating" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.019"/>
-  <testcase name="startupRetryAllowsOneMoreRestore" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.022"/>
-  <testcase name="aRejectedPushDoesNotConsumeTheOneShotRestore" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.024"/>
-  <testcase name="nothingRestoredWhenNoActiveMode" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.021"/>
-  <testcase name="noRestoreIsConsumedWhileNavigatingOrWithoutAnActiveMode" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.023"/>
-  <testcase name="aLandedPushConsumesTheOneShotRestore" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.022"/>
-  <testcase name="freeDrivingRestoredWhenActiveAndNotNavigating" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.029"/>
+  <testcase name="aSessionWithoutPushRestoresFreeDriving" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.046"/>
+  <testcase name="theSecondSessionPathDoesNotPushAnotherFreeDrivingView" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.039"/>
+  <testcase name="aRefusedPushIsNotConsumedAndIsRetried" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.038"/>
+  <testcase name="freeDrivingNotRestoredWhileNavigating" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.036"/>
+  <testcase name="startupRetryAllowsOneMoreRestore" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.042"/>
+  <testcase name="aRejectedPushDoesNotConsumeTheOneShotRestore" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.042"/>
+  <testcase name="nothingRestoredWhenNoActiveMode" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.042"/>
+  <testcase name="noRestoreIsConsumedWhileNavigatingOrWithoutAnActiveMode" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.041"/>
+  <testcase name="aLandedPushConsumesTheOneShotRestore" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.044"/>
+  <testcase name="freeDrivingRestoredWhenActiveAndNotNavigating" classname="com.naviveylin.auto.navigation.NavigationSessionRestoreTest" time="0.057"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

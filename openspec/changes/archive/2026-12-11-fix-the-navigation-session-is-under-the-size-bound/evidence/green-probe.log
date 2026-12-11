@@ -1,7 +1,14 @@
+# The green number, on the change root with the review-round-1 fix applied.
+# 2026-12-11 — re-taken after `showStartupFailure`'s doc comment moved with the member
+# (review round 1, BLOCKING finding); the file lost that comment line, so it is 956 and not 957.
+#
+# The number is the row's own measurement (the row counts each tracked path's lines), so
+# the sensor output below is the whole unit; no second copy of it is taken.
+
 $ SENSORS_THRESHOLD=1000 SENSORS_CONDITIONS='[{"state":"OPEN","condition":{"path":"auto/src/main/java/com/naviveylin/auto/navigation/NavigationSession.kt"}}]' bash tools/sensors/metrics/source-size.sh
 source-size: lines=987 path=app/src/main/java/com/naviveylin/platform/favourites/FavoritesSheet.kt
 source-size: lines=983 path=app/src/main/java/com/naviveylin/ui/route/RoutePanelViewModel.kt
 source-size: lines=983 path=auto/src/main/java/com/naviveylin/auto/render/AutoMapRenderer.kt
 source-size: lines=982 path=app/src/main/java/com/naviveylin/platform/map/MapCanvasViewModelSearch.kt
 source-size: lines=976 path=osmscout-client-java/src/main/java/com/framstag/libosmscout/client/OSMScoutClient.java
-{"path":"auto/src/main/java/com/naviveylin/auto/navigation/NavigationSession.kt","fingerprint":"0c526ede1542d26c8c191539cee4da8a1e60d752ea4d40cf6df70109b4cce311","measurement":"957","verdict":"clear","baseline":"","title":"the source file is inside the size bound","claim":"auto/src/main/java/com/naviveylin/auto/navigation/NavigationSession.kt is 957 lines, inside the row's bound of 1000"}
+{"path":"auto/src/main/java/com/naviveylin/auto/navigation/NavigationSession.kt","fingerprint":"0c526ede1542d26c8c191539cee4da8a1e60d752ea4d40cf6df70109b4cce311","measurement":"956","verdict":"clear","baseline":"","title":"the source file is inside the size bound","claim":"auto/src/main/java/com/naviveylin/auto/navigation/NavigationSession.kt is 956 lines, inside the row's bound of 1000"}

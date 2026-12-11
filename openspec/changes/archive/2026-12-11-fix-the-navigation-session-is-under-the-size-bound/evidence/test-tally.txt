@@ -1,0 +1,18 @@
+# The whole test run's totals, taken from the JUnit XMLs the gate's Gradle step wrote.
+# 2026-12-11 — review round 2 (the gate re-run over the tree with the doc comment moved).
+
+$ cd /home/tim/projects/NaviVeylin/.pi/worktrees/loop
+$ for f in auto/build/test-results/testDebugUnitTest/*.xml; do grep -o 'tests="[0-9]*"' "$f" | head -1; done | awk -F'"' '{s+=$2} END{print "auto tests: "s" files: "NR}'
+auto tests: 1020 files: 105
+
+$ for f in architecture/build/test-results/test/*.xml; do grep -o 'tests="[0-9]*"' "$f" | head -1; done | awk -F'"' '{s+=$2} END{print "architecture tests: "s" files: "NR}'
+architecture tests: 48 files: 14
+
+# The gate step's own XML (also in this directory):
+#   gradlew_test_-PforceTests_-PjvmTestsOnly_--no-build-cache.xml
+#     <testsuite name="./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache" tests="0" failures="0" errors="0" time="554" run="45399">
+#       <system-out>BUILD SUCCESSFUL in 9m 13s ...</system-out>
+#
+# The focused XMLs this change cites are in this directory as well:
+#   TEST-com.naviveylin.auto.navigation.RoutingFailureNoticeTest.xml   tests="6"  failures="0" errors="0"
+#   TEST-com.naviveylin.auto.navigation.NavigationSessionRestoreTest.xml tests="10" failures="0" errors="0"

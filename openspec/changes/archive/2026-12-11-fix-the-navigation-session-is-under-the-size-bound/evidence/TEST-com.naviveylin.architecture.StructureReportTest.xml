@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.naviveylin.architecture.StructureReportTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:16:54.418Z" hostname="dingens" time="0.254">
+<testsuite name="com.naviveylin.architecture.StructureReportTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:55:24.867Z" hostname="dingens" time="0.495">
   <properties/>
-  <testcase name="greenRunPrintsFigures" classname="com.naviveylin.architecture.StructureReportTest" time="0.251"/>
+  <testcase name="greenRunPrintsFigures" classname="com.naviveylin.architecture.StructureReportTest" time="0.492"/>
   <testcase name="aNestedCopyOfASourceRootIsNotTheTree" classname="com.naviveylin.architecture.StructureReportTest" time="0.002"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>

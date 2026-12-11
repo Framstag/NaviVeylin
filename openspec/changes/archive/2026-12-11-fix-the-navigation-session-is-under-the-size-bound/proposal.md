@@ -12,8 +12,8 @@ per tracked file and files one item per path, and the item closes when that path
 of the car navigation session — its state fields, the lifecycle overrides, the cold-start warmup, the deep-link
 intake, the error notices, the screen stack and the companion — so the file's length is the sum of every topic that
 lands there. The growth that crossed the bound is measured, not guessed: `00160cf6` ("the six sonar maintainability
-rules are cleared") is the commit that last touched the file, and it is a `+163 −134` refactor of it, which left the
-path 39 lines above the 966-line baseline the item records.
+rules are cleared") is the commit that last touched the file, and it is a `+163 −134` refactor of it — a net `+29`
+lines, `976` before it and `1 005` after — so the path stands 39 lines above the 966-line baseline the item records.
 
 **Red case — the number the delta must move, taken with the row's own measurement.** On base
 `321c86f6c05751e9eb28e1983b17a5f87c57bb44`, project tree clean for that path, 2026-12-11
@@ -32,8 +32,8 @@ The unit is re-derivable from the base commit without the run:
 **Green case — the same unit on this change** (`evidence/green-probe.log`, change root, 2026-12-11):
 
 ```
-{"path":"auto/src/main/java/com/naviveylin/auto/navigation/NavigationSession.kt","measurement":"957","verdict":"clear",…,
- "claim":"… is 957 lines, inside the row's bound of 1000"}
+{"path":"auto/src/main/java/com/naviveylin/auto/navigation/NavigationSession.kt","measurement":"956","verdict":"clear",…,
+ "claim":"… is 956 lines, inside the row's bound of 1000"}
 ```
 
 LOOP-ROUTE: guidelines/BacklogTooling.recipes.md §9
@@ -50,7 +50,7 @@ The three members that push the car's error surface — `showStartupFailure`, `r
 leave the class and land in `NavigationSessionNotices.kt`, the file that already owns that topic: it holds
 `NavigationSession.showError`, `NavigationSession.failureNoticeText` and `NavigationSession.scheduleSurfaceFailureReport`,
 which are the three seams those members call. No requirement changes, no call site changes, no new file, no deleted
-file, and the `source-size` measurement of this path drops from 1 005 to 957.
+file, and the `source-size` measurement of this path drops from 1 005 to 956.
 
 The two private members the moved bodies read — `navigationScreen` and `startWarmup` — become `internal`, which is
 the visibility the file's own extension seams already use for every field a sibling file reads

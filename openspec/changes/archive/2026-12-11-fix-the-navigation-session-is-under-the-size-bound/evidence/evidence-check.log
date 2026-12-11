@@ -1,0 +1,14 @@
+# evidence-check.sh, re-run against the archived change directory after the review-round-1 fix.
+# 2026-12-11 — the artefact task 3.4 did not carry; this run is over the final tree
+# (the doc comment moved, the numbers in the change's own markdown updated).
+
+$ bash tools/loop/evidence-check.sh openspec/changes/archive/2026-12-11-fix-the-navigation-session-is-under-the-size-bound --root .
+ok   C1 §references: 0 checked, 0 exempted as archived pointers
+ok   C2 test tallies: 2 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 191 resolved and in range, 0 unresolved or ambiguous
+ok   C6 route: 1 of 1 route line(s) resolved against their documents' own headings
+----
+evidence-check: PASS
+exit=0

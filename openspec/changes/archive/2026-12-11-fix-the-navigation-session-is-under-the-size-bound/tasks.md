@@ -13,14 +13,14 @@ verifies: `backlog-sensors` — "A source file's size is a declared check"
   files one item per path, over the bound, and closes it when the path drops under.
 - [x] 1.2 Count the surface the move touches before fixing the plan:
   `tools/look.sh 'showStartupFailure|retryStartup|showCarFailure' --path auto/src` → 3 definitions, 5 call sites
-  (`NavigationSession.kt:417`, `:549`, `:564`, `:591`, `:726`) and one test comment that names `retryStartup`; no
+  (`NavigationSession.kt:417`, `:549`, `:564`, `:591`, `:725`) and one test comment that names `retryStartup`; no
   case names the file a member lives in. Parent: the same requirement — a per-file row is moved by a per-file
   change, and a move that needs no call-site edit adds no case.
 
 ## 2. The move
 
 - [x] 2.1 `showStartupFailure`, `retryStartup`, `showCarFailure` → `NavigationSessionNotices.kt` as
-  `NavigationSession.` extensions, 48 lines out of the class and 48 into the file that already holds the three
+  `NavigationSession.` extensions, 49 lines out of the class and 49 into the file that already holds the three
   seams they call (`showError`, `failureNoticeText`, `scheduleSurfaceFailureReport`). Verified by 3.2
   (`RoutingFailureNoticeTest`, `NavigationSessionRestoreTest`).
 - [x] 2.2 The two members the moved bodies read go `private` → `internal` — `navigationScreen` and `startWarmup` —
@@ -35,10 +35,20 @@ verifies: `backlog-sensors` — "A source file's size is a declared check"
 - [x] 3.1 `./gradlew :auto:compileDebugKotlin` — the moved bodies compile against the class they extend.
 - [x] 3.2 `./gradlew :auto:testDebugUnitTest :architecture:test` — 1 020 + 48 cases, green; the focused XMLs are in
   `evidence/` (`RoutingFailureNoticeTest` `tests="6" failures="0"`, `NavigationSessionRestoreTest`
-  `tests="10" failures="0"`, and the 15 architecture classes).
+  `tests="10" failures="0"`, and the 14 architecture classes); the whole run's totals, and the commands that take
+  them, are in `evidence/test-tally.txt` (auto 1 020 cases over 105 classes, architecture 48 over 14).
 - [x] 3.3 `SENSORS_THRESHOLD=1000 SENSORS_CONDITIONS='[{"state":"OPEN","condition":{"path":"auto/src/main/java/com/naviveylin/auto/navigation/NavigationSession.kt"}}]' bash tools/sensors/metrics/source-size.sh`
-  → `"measurement":"957","verdict":"clear"` (`evidence/green-probe.log`). Parent: `backlog-sensors` — the row's
+  → `"measurement":"956","verdict":"clear"` (`evidence/green-probe.log`). Parent: `backlog-sensors` — the row's
   clearing pass is what closes the item.
 - [x] 3.4 `bash tools/loop/evidence-check.sh openspec/changes/fix-the-navigation-session-is-under-the-size-bound --root .`
   — green.
 - [x] 3.5 `openspec archive --yes` — the change is archived with no delta to merge (it carries no `specs/`).
+
+## 4. Review round 1 — the one blocking finding
+
+- [x] 4.1 `showStartupFailure`'s doc comment moves with the member it describes. The comment
+  `/** Surface an actionable error (with Retry) on top of the root screen. */` left `NavigationSession.kt`, where the
+  move had left it above `private fun initialScreen(): Screen` — a function that surfaces no error — and sits above
+  `internal fun NavigationSession.showStartupFailure(message: String)` in `NavigationSessionNotices.kt:386-387`,
+  byte-identical to its original, as the two sibling moved members' doc comments are
+  (`NavigationSessionNotices.kt:402-403`, `:422-423`). The file's own line count is 956 (`evidence/green-probe.log`).

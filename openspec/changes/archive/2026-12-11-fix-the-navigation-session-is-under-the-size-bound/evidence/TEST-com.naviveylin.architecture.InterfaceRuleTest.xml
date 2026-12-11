@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.naviveylin.architecture.InterfaceRuleTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:16:52.425Z" hostname="dingens" time="0.011">
+<testsuite name="com.naviveylin.architecture.InterfaceRuleTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-11T09:55:22.744Z" hostname="dingens" time="0.008">
   <properties/>
-  <testcase name="aPortRowDeclaringTheSameInterfacePasses" classname="com.naviveylin.architecture.InterfaceRuleTest" time="0.003"/>
-  <testcase name="aPlatformRowDeclaringACallbackInterfacePasses" classname="com.naviveylin.architecture.InterfaceRuleTest" time="0.001"/>
+  <testcase name="aPortRowDeclaringTheSameInterfacePasses" classname="com.naviveylin.architecture.InterfaceRuleTest" time="0.001"/>
+  <testcase name="aPlatformRowDeclaringACallbackInterfacePasses" classname="com.naviveylin.architecture.InterfaceRuleTest" time="0.0"/>
   <testcase name="aConceptRowDeclaringAnInterfaceFails" classname="com.naviveylin.architecture.InterfaceRuleTest" time="0.002"/>
-  <testcase name="aFeatureRowDeclaringAnInterfaceFails" classname="com.naviveylin.architecture.InterfaceRuleTest" time="0.002"/>
-  <testcase name="aFunInterfaceUnderAConceptRowPasses" classname="com.naviveylin.architecture.InterfaceRuleTest" time="0.001"/>
+  <testcase name="aFeatureRowDeclaringAnInterfaceFails" classname="com.naviveylin.architecture.InterfaceRuleTest" time="0.0"/>
+  <testcase name="aFunInterfaceUnderAConceptRowPasses" classname="com.naviveylin.architecture.InterfaceRuleTest" time="0.002"/>
   <testcase name="oneFindingPerFile" classname="com.naviveylin.architecture.InterfaceRuleTest" time="0.001"/>
   <testcase name="aTestFakeUnderAConceptRowPasses" classname="com.naviveylin.architecture.InterfaceRuleTest" time="0.001"/>
   <system-out><![CDATA[]]></system-out>

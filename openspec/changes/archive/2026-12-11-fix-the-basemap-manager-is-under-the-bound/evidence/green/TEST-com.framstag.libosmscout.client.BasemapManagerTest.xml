@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.framstag.libosmscout.client.BasemapManagerTest" tests="28" skipped="0" failures="0" errors="0" timestamp="2026-12-11T08:43:56.506Z" hostname="dingens" time="0.354">
+  <properties/>
+  <testcase name="testParseDirectoryListingDates()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.019"/>
+  <testcase name="testParseDirectoryListingNames()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.004"/>
+  <testcase name="testParseDirectoryListingSizes()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.005"/>
+  <testcase name="testSortOrderNewestFirst()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.006"/>
+  <testcase name="testFetchAvailableBasemapsYieldsNothingWhenTheServerFails()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.157"/>
+  <testcase name="testDownloadOfAWrappedArchiveFlattensTheSubdirectory()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.027"/>
+  <testcase name="testVersionDateParsing()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.002"/>
+  <testcase name="testDeleteBasemapRemovesDirectory()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.002"/>
+  <testcase name="testLiveServerListingIncludesNewNaming()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.003"/>
+  <testcase name="testArchiveLabel()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.003"/>
+  <testcase name="testFetchAvailableBasemapsReadsTheDirectoryListing()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.012"/>
+  <testcase name="testParseEmptyListing()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.001"/>
+  <testcase name="testDownloadFailureCleansUpAndKeepsExisting()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.013"/>
+  <testcase name="testIsUpdateAvailableNoBasemap()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.001"/>
+  <testcase name="testParseListingWithNoTarGz()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.002"/>
+  <testcase name="testGetBasemapDirectory()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.001"/>
+  <testcase name="testParseDirectoryListingReturnsTarGzOnly()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.003"/>
+  <testcase name="testTableListingSizeCellWithoutUnitIsReadLinearly()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.015"/>
+  <testcase name="testArchiveSizeHuman()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.002"/>
+  <testcase name="testArchiveIsMinimal()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.002"/>
+  <testcase name="testIsBasemapInstalledNoDir()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.001"/>
+  <testcase name="testCancelDownloadCleansUp()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.025"/>
+  <testcase name="testDeleteBasemap()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.002"/>
+  <testcase name="testExtractTarGzWithDirectory()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.003"/>
+  <testcase name="testGetBasemapBaseUrl()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.001"/>
+  <testcase name="testExtractTarGz()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.003"/>
+  <testcase name="testSuccessfulDownloadInstallsTheBasemap()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.011"/>
+  <testcase name="testFetchAvailableBasemapsYieldsNothingWhenTheServerIsUnreachable()" classname="com.framstag.libosmscout.client.BasemapManagerTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[[BasemapManager] Server returned 500 for http://127.0.0.1:33321/basemap/
+[BasemapManager] Server returned 500 for http://127.0.0.1:33321/basemap/
+[BasemapManager] Starting download: http://127.0.0.1:45287/basemap/basemap-260803-dist.tar.gz
+[BasemapManager] Temp file: /tmp/basemap-12822343501924068141.tar.gz
+[BasemapManager] Final dir: /tmp/basemap-wrapped7521198778737025443/basemap
+[BasemapManager] Download complete: 104 bytes
+[BasemapManager] Extracting to: /tmp/basemap-extract-8803687500320930093
+[BasemapManager] Extraction complete
+[BasemapManager] Flattening single subdirectory: BaseMap-2026-02-23
+[BasemapManager] Basemap installed at: /tmp/basemap-wrapped7521198778737025443/basemap
+[BasemapManager] Starting download: http://127.0.0.1:44813/basemap/BaseMap-2026-02-23.tar.gz
+[BasemapManager] Temp file: /tmp/basemap-16803452715534116464.tar.gz
+[BasemapManager] Final dir: /tmp/basemap-maps11575204392336689811/basemap
+[BasemapManager] Server returned HTTP 404 for http://127.0.0.1:44813/basemap/BaseMap-2026-02-23.tar.gz
+[BasemapManager] Download failed: Server returned HTTP 404 for http://127.0.0.1:44813/basemap/BaseMap-2026-02-23.tar.gz
+[BasemapManager] Starting download: http://127.0.0.1:36205/basemap/BaseMap-2026-02-23.tar.gz
+[BasemapManager] Temp file: /tmp/basemap-45939047611453787.tar.gz
+[BasemapManager] Final dir: /tmp/basemap-maps3473634572784685443/basemap
+[BasemapManager] Download cancelled
+[BasemapManager] Download failed: Download cancelled
+[BasemapManager] Starting download: http://127.0.0.1:33451/basemap/BaseMap-2026-02-23.tar.gz
+[BasemapManager] Temp file: /tmp/basemap-16482272852549001190.tar.gz
+[BasemapManager] Final dir: /tmp/basemap-maps9246323407571032796/basemap
+[BasemapManager] Download complete: 65 bytes
+[BasemapManager] Extracting to: /tmp/basemap-extract-2509548215055480178
+[BasemapManager] Extraction complete
+[BasemapManager] Basemap installed at: /tmp/basemap-maps9246323407571032796/basemap
+[BasemapManager] Error probing basemap at http://127.0.0.1:1/basemap/: Verbindungsaufbau abgelehnt (connect failed)
+]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.framstag.libosmscout.client.OSMScoutClientBuilderTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-11T08:43:56.946Z" hostname="dingens" time="0.004">
+  <properties/>
+  <testcase name="everySettingIsChainableAndKeepsItsValue()" classname="com.framstag.libosmscout.client.OSMScoutClientBuilderTest" time="0.003"/>
+  <testcase name="aCustomPoiTypeIsAppendedOnEveryCall()" classname="com.framstag.libosmscout.client.OSMScoutClientBuilderTest" time="0.001"/>
+  <system-out><![CDATA[custom POI types registered on one builder: 2
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.framstag.libosmscout.client.RouteStepFieldsTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-11T08:43:56.994Z" hostname="dingens" time="0.015">
+  <properties/>
+  <testcase name="no exit is distinguishable from exit one" classname="com.framstag.libosmscout.client.RouteStepFieldsTest" time="0.003"/>
+  <testcase name="a plain turn carries no exit ordinal and no roundabout record" classname="com.framstag.libosmscout.client.RouteStepFieldsTest" time="0.002"/>
+  <testcase name="the next-next hint carries its own exit ordinal" classname="com.framstag.libosmscout.client.RouteStepFieldsTest" time="0.002"/>
+  <testcase name="a counter-clockwise roundabout reports its direction" classname="com.framstag.libosmscout.client.RouteStepFieldsTest" time="0.002"/>
+  <testcase name="a published step carries no guidance text" classname="com.framstag.libosmscout.client.RouteStepFieldsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

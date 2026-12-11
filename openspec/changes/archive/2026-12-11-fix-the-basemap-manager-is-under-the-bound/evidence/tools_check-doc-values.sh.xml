@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/check-doc-values.sh" tests="0" failures="0" errors="1" time="0" run="3748636">
+  <system-out>LOOP-CHILD-TURNS-MAX: reviewer prose 81 config 120 — the guideline states a figure the profile does not record, so the bound a run applies is not the one a reader is given</system-out>
+</testsuite>

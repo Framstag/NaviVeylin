@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.framstag.libosmscout.client.OSMScoutClientWrappersTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-11T08:43:56.954Z" hostname="dingens" time="0.02">
+  <properties/>
+  <testcase name="aPoiCategorySearchResolvesItsTypesAndSkipsEmptyQuestions()" classname="com.framstag.libosmscout.client.OSMScoutClientWrappersTest" time="0.004"/>
+  <testcase name="theDownloadManagerIsCreatedOncePerClient()" classname="com.framstag.libosmscout.client.OSMScoutClientWrappersTest" time="0.001"/>
+  <testcase name="aRouteRequestIsHandedOnWithItsProfile()" classname="com.framstag.libosmscout.client.OSMScoutClientWrappersTest" time="0.002"/>
+  <testcase name="aStandaloneSearchBeginsAndEndsItsOwnRequest()" classname="com.framstag.libosmscout.client.OSMScoutClientWrappersTest" time="0.001"/>
+  <testcase name="navigationStartsWithTheCarWhenNoVehicleIsNamed()" classname="com.framstag.libosmscout.client.OSMScoutClientWrappersTest" time="0.001"/>
+  <testcase name="aRouteRenderWithoutMarkersDelegatesWithNoMarkerArguments()" classname="com.framstag.libosmscout.client.OSMScoutClientWrappersTest" time="0.001"/>
+  <testcase name="aSearchRequestIsEndedEvenWhenTheSearchFails()" classname="com.framstag.libosmscout.client.OSMScoutClientWrappersTest" time="0.002"/>
+  <testcase name="theStyleSheetListIsReadFromTheDirectoryTheClientReports()" classname="com.framstag.libosmscout.client.OSMScoutClientWrappersTest" time="0.003"/>
+  <system-out><![CDATA[download manager: MapDownloadManager
+stylesheets read from /tmp/stylesheets-available14493776580812260625
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

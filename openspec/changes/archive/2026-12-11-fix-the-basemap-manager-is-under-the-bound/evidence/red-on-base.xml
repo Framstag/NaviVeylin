@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.framstag.libosmscout.client.BasemapManagerSourceSizeTest" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-12-11T08:41:42.976Z" hostname="dingens" time="0.111">
+  <properties/>
+  <testcase name="basemapManagerFileIsWithinTheSourceSizeRowsBound()" classname="com.framstag.libosmscout.client.BasemapManagerSourceSizeTest" time="0.08">
+    <failure message="org.opentest4j.AssertionFailedError: BasemapManager.java has 1057 lines, over the source-size row's bound of 1000 ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;" type="org.opentest4j.AssertionFailedError">org.opentest4j.AssertionFailedError: BasemapManager.java has 1057 lines, over the source-size row's bound of 1000 ==&gt; expected: &lt;true&gt; but was: &lt;false&gt;
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertTrue.failNotTrue(AssertTrue.java:63)
+	at org.junit.jupiter.api.AssertTrue.assertTrue(AssertTrue.java:36)
+	at org.junit.jupiter.api.Assertions.assertTrue(Assertions.java:214)
+	at com.framstag.libosmscout.client.BasemapManagerSourceSizeTest.basemapManagerFileIsWithinTheSourceSizeRowsBound(BasemapManagerSourceSizeTest.java:36)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

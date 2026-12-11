@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/check-openspec-hygiene.sh" tests="0" failures="0" errors="0" time="1" run="3748636">
+  <system-out>Every capability spec states its Purpose. Shipped spec requirements over the 500-character bound: 289 (baseline 289). OpenSpec artifacts are consistent: 7 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus</system-out>
+</testsuite>

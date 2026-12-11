@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -272,35 +273,17 @@ internal fun BoxScope.MapCanvasMapBandContent(
                         awaitEachGesture {
                             val event = awaitPointerEvent()
                             val change = event.changes.firstOrNull() ?: return@awaitEachGesture
-                            if (change.type == PointerType.Mouse &&
-                                event.type == PointerEventType.Scroll) {
-                                val scrollDelta = change.scrollDelta
-                                val deltaY = scrollDelta.y
-                                if (deltaY != 0f) {
-                                    attributionInteractionTickState.value++
-                                    val s = viewModel.uiState.value
-                                    val mag = s.viewport.magnification
-                                    val dir = if (deltaY < 0) 1 else -1
-                                    val newMag = (mag + dir).coerceIn(
-                                        MapCanvasViewModel.MIN_MAG, MapCanvasViewModel.MAX_MAG
-                                    )
-                                    if (newMag != mag) {
-                                        viewModel.disengageFollowMode()
-                                        val dpi = context.resources.displayMetrics.densityDpi.toDouble()
-                                        val (clat, clon) = ProjectionUtils.zoomAtCursor(
-                                            change.position.x.toDouble(), change.position.y.toDouble(),
-                                            mag, newMag,
-                                            size.width.toDouble(), size.height.toDouble(),
-                                            s.viewport.centerLat, s.viewport.centerLon, dpi
-                                        )
-                                        viewModel.updateCenter(clat, clon)
-                                        viewModel.updateMagnification(newMag)
-                                        // smooth-zoom: animate the discrete zoom
-                                        // anchored at the cursor position.
-                                        animateDiscreteZoom(change.position)
-                                    }
-                                }
-                            }
+                            val isMouseScroll = change.type == PointerType.Mouse &&
+                                event.type == PointerEventType.Scroll
+                            handleScrollZoom(
+                                change = change,
+                                isMouseScroll = isMouseScroll,
+                                viewportSize = size,
+                                viewModel = viewModel,
+                                context = context,
+                                attributionInteractionTickState = attributionInteractionTickState,
+                                animateDiscreteZoom = animateDiscreteZoom,
+                            )
                         }
                     }
                     .onKeyEvent { event ->
@@ -417,6 +400,47 @@ internal fun BoxScope.MapCanvasMapBandContent(
  * The diagnostic word for one finished pan: whether the overrun window served it, was clamped, or was
  * unavailable (spec: map-pan-zoom — diagnosable without per-event output).
  */
+/**
+ * Scroll-wheel zoom (emulator and desktop input): one discrete magnification step per wheel notch, animated from
+ * the point the wheel is over. Split out of the canvas's pointer modifier, whose lambda is already the gesture
+ * seam, so the four decisions above read where the wheel event is taken and not five blocks deep.
+ */
+private fun handleScrollZoom(
+    change: PointerInputChange,
+    isMouseScroll: Boolean,
+    viewportSize: IntSize,
+    viewModel: MapCanvasViewModel,
+    context: Context,
+    attributionInteractionTickState: MutableState<Int>,
+    animateDiscreteZoom: (Offset) -> Unit,
+) {
+    if (!isMouseScroll) return
+    val deltaY = change.scrollDelta.y
+    if (deltaY == 0f) return
+    attributionInteractionTickState.value++
+    val s = viewModel.uiState.value
+    val mag = s.viewport.magnification
+    val dir = if (deltaY < 0) 1 else -1
+    val newMag = (mag + dir).coerceIn(
+        MapCanvasViewModel.MIN_MAG, MapCanvasViewModel.MAX_MAG
+    )
+    if (newMag != mag) {
+        viewModel.disengageFollowMode()
+        val dpi = context.resources.displayMetrics.densityDpi.toDouble()
+        val (clat, clon) = ProjectionUtils.zoomAtCursor(
+            change.position.x.toDouble(), change.position.y.toDouble(),
+            mag, newMag,
+            viewportSize.width.toDouble(), viewportSize.height.toDouble(),
+            s.viewport.centerLat, s.viewport.centerLon, dpi
+        )
+        viewModel.updateCenter(clat, clon)
+        viewModel.updateMagnification(newMag)
+        // smooth-zoom: animate the discrete zoom
+        // anchored at the cursor position.
+        animateDiscreteZoom(change.position)
+    }
+}
+
 private fun panWindowVerdict(window: OverrunWindow.DisplayOffset?): String = when {
     window == null -> "unavailable"
     window.clamped -> "clamped"

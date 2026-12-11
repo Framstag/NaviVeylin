@@ -62,53 +62,80 @@ internal suspend fun MapRenderer.renderFromTiles(job: RenderJob, result: Bitmap)
             // current tile still finishes, but the old loop must not keep
             // rendering stale tiles and stall the new renderer (JNI mutex).
             coroutineContext.ensureActive()
-            val key = TileCache.TileKey(floor(job.mag).toInt(), x.toInt(), y.toInt(), dpi)
-            var tile = tileCache.getLogged(key, curEpoch)
-            if (tile == null) {
-                val t0 = System.currentTimeMillis()
-                val pixels = renderTilePixels(x.toInt(), y.toInt(), floor(job.mag).toInt(), job)
-                if (pixels == null) return false
-                val renderMs = System.currentTimeMillis() - t0
-                tile = Bitmap.createBitmap(pixels, tileSizePx, tileSizePx, Bitmap.Config.ARGB_8888)
-                tileCache.put(key, tile, curEpoch)
-                Log.d(MapRenderer.TAG, "tile rendered z=" + job.mag + " x=" + x + " y=" + y +
-                        " (" + renderMs + "ms, " + tileSizePx + "x" + tileSizePx + ")")
-            }
-            val (tLat, tLon) = tileTopLeft(x, y, n)
-            // continuous-pinch-zoom: tile bitmaps are rendered at their floor
-            // integer level; at a fractional magnification the on-screen tile
-            // size is 2^(z − floor(z))× the natural tile size. Drawing the
-            // tile at its natural size leaves seams and shows shrunken tile
-            // content ("smaller map rectangles").
-            val tileDisplayPx = tileSizePx * Math.pow(
-                2.0, job.mag - floor(job.mag)
-            ).toFloat()
-            if (rotated) {
-                // Tiles are rendered north-up. Compose the rotated view by placing
-                // each tile at its north-up position and rotating the whole canvas
-                // about the VIEWPORT CENTER — this reproduces the projection exactly.
-                // Rotating each tile around its own corner instead shifts content by
-                // up to ~d*θ for tiles far from the center (d = distance from center,
-                // θ = rotation), which breaks overlay alignment: the Compose marker
-                // overlay projects about the center, so the map and the marker would
-                // disagree by that same error.
-                canvas.save()
-                canvas.rotate(rotationDegrees, W / 2f, H / 2f)
-            }
-            val (px, py) = vp.geoToScreen(tLat, tLon)
-            val dst = RectF(
-                px.toFloat(), py.toFloat(),
-                px.toFloat() + tileDisplayPx, py.toFloat() + tileDisplayPx
-            )
-            canvas.drawBitmap(tile, null, dst, null)
-            if (rotated) canvas.restore()
-            Log.d(MapRenderer.TAG, "tile copied z=" + job.mag + " x=" + x + " y=" + y +
-                    " at (" + px.toInt() + "," + py.toInt() + ") size=" + tileDisplayPx.toInt() +
-                    (if (rotated) " rot=" + rotationDegrees.toInt() else ""))
+            val tile = cachedOrRenderedTile(job, x, y, curEpoch) ?: return false
+            drawTile(canvas, vp, tile, job, x, y, n, rotated, rotationDegrees, W, H)
             renderedAny = true
         }
     }
     return renderedAny
+}
+
+/**
+ * The tile at ([x], [y]) for [job] at [curEpoch]: from the cache, or rendered and cached. Null means the pixel
+ * render was refused, which is the signal the whole frame falls back to the native path.
+ */
+private fun MapRenderer.cachedOrRenderedTile(
+    job: RenderJob,
+    x: Long,
+    y: Long,
+    curEpoch: Long,
+): Bitmap? {
+    val key = TileCache.TileKey(floor(job.mag).toInt(), x.toInt(), y.toInt(), dpi)
+    val cached = tileCache.getLogged(key, curEpoch)
+    if (cached != null) return cached
+    val t0 = System.currentTimeMillis()
+    val pixels = renderTilePixels(x.toInt(), y.toInt(), floor(job.mag).toInt(), job)
+    if (pixels == null) return null
+    val renderMs = System.currentTimeMillis() - t0
+    val tile = Bitmap.createBitmap(pixels, tileSizePx, tileSizePx, Bitmap.Config.ARGB_8888)
+    tileCache.put(key, tile, curEpoch)
+    Log.d(MapRenderer.TAG, "tile rendered z=" + job.mag + " x=" + x + " y=" + y +
+            " (" + renderMs + "ms, " + tileSizePx + "x" + tileSizePx + ")")
+    return tile
+}
+
+/**
+ * Draws one tile at its north-up place. A rotated frame rotates the whole canvas about the VIEWPORT CENTER:
+ * rotating each tile around its own corner instead shifts content by up to ~d*θ for tiles far from the center,
+ * which breaks overlay alignment — the Compose marker overlay projects about the center, so the map and the
+ * marker would disagree by that same error.
+ */
+private fun MapRenderer.drawTile(
+    canvas: Canvas,
+    vp: ProjectedViewport,
+    tile: Bitmap,
+    job: RenderJob,
+    x: Long,
+    y: Long,
+    n: Long,
+    rotated: Boolean,
+    rotationDegrees: Float,
+    width: Int,
+    height: Int,
+) {
+    val (tLat, tLon) = tileTopLeft(x, y, n)
+    // continuous-pinch-zoom: tile bitmaps are rendered at their floor
+    // integer level; at a fractional magnification the on-screen tile
+    // size is 2^(z − floor(z))× the natural tile size. Drawing the
+    // tile at its natural size leaves seams and shows shrunken tile
+    // content ("smaller map rectangles").
+    val tileDisplayPx = tileSizePx * Math.pow(
+        2.0, job.mag - floor(job.mag)
+    ).toFloat()
+    if (rotated) {
+        canvas.save()
+        canvas.rotate(rotationDegrees, width / 2f, height / 2f)
+    }
+    val (px, py) = vp.geoToScreen(tLat, tLon)
+    val dst = RectF(
+        px.toFloat(), py.toFloat(),
+        px.toFloat() + tileDisplayPx, py.toFloat() + tileDisplayPx
+    )
+    canvas.drawBitmap(tile, null, dst, null)
+    if (rotated) canvas.restore()
+    Log.d(MapRenderer.TAG, "tile copied z=" + job.mag + " x=" + x + " y=" + y +
+            " at (" + px.toInt() + "," + py.toInt() + ") size=" + tileDisplayPx.toInt() +
+            (if (rotated) " rot=" + rotationDegrees.toInt() else ""))
 }
 
 /**

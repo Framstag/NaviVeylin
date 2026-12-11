@@ -491,10 +491,10 @@ private fun MapCanvasViewModel.segmentScreenBox(bbox: DoubleArray): DoubleArray?
     for (lat in doubleArrayOf(bbox[0], bbox[1])) {
         for (lon in doubleArrayOf(bbox[2], bbox[3])) {
             val (x, y) = projected.geoToScreenRotated(lat, lon)
-            if (x < x0) x0 = x
-            if (x > x1) x1 = x
-            if (y < y0) y0 = y
-            if (y > y1) y1 = y
+            x0 = minOf(x0, x)
+            x1 = maxOf(x1, x)
+            y0 = minOf(y0, y)
+            y1 = maxOf(y1, y)
         }
     }
     return doubleArrayOf(x0, x1, y0, y1)

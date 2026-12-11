@@ -100,13 +100,7 @@ internal fun MapCanvasViewModel.wireFixQuality() {
             // cleared by a state emission, so a fix that becomes unusable right after arming would
             // otherwise let the clock path reveal the button — the case the requirement's
             // "age out" scenario forbids (independent review 2026-10-11, finding P2-1).
-            val armedAtMs = browseReCenterBeyondSinceMs
-            if (armedAtMs != 0L && quality != GpsFixQuality.NONE &&
-                timeSource.nowMillis() - armedAtMs >= MapCanvasViewModel.RECENTER_DWELL_MS
-            ) {
-                recenterDwellTickCount.value = recenterDwellTickCount.value + 1L
-                recenterDwellTicks.value = recenterDwellTicks.value + 1L
-            }
+            completeDwellTickIfDue(quality)
             // Counted after the dwell evaluation of the same iteration, so a case that awaits N
             // heartbeats knows those N dwell evaluations have also happened.
             fixQualityTickCount.value = fixQualityTickCount.value + 1L
@@ -208,18 +202,14 @@ internal fun MapCanvasViewModel.wireFollowMode() {
             resolveRoadContext(fix)
 
             // Use navigation position if available (filtered by engine), else raw GPS
-            val navPos = _navPosition
             val isNavigating = _navigationViewModel?.state?.value?.isNavigating == true
             // Vehicle anchor: routing while route guidance is active, else the
             // free-driving anchor (spec: smooth-follow — Vehicle position
             // anchor in follow mode).
             syncActiveAnchor(isNavigating)
-            val markerLat = if (isNavigating && navPos != null && !navPos.lat.isNaN()) navPos.lat else fix.lat
-            val markerLon = if (isNavigating && navPos != null && !navPos.lon.isNaN()) navPos.lon else fix.lon
+            val (markerLat, markerLon) = markerPosition(fix, isNavigating)
 
-            if (!_uiState.value.followMode ||
-                (mode == MapMode.FREE_DRIVE && _uiState.value.driveSuspended)
-            ) {
+            if (!rendersFollowTick()) {
                 nonFollowTick(markerLat, markerLon, freshestBearing(fix), fix.accuracy)
                 return@collect
             }
@@ -227,6 +217,39 @@ internal fun MapCanvasViewModel.wireFollowMode() {
         }
     }
 }
+
+/**
+ * The BROWSE appear dwell the fix-quality tick completes: armed by a state emission, and cleared as soon as the
+ * button is visible, so a stationary vehicle with a silent provider still gets its deadline on the clock. The
+ * guard reads the tier the tick derived, not the published one, which arrives through a debounce.
+ */
+private fun MapCanvasViewModel.completeDwellTickIfDue(quality: GpsFixQuality) {
+    val armedAtMs = browseReCenterBeyondSinceMs
+    if (armedAtMs != 0L && quality != GpsFixQuality.NONE &&
+        timeSource.nowMillis() - armedAtMs >= MapCanvasViewModel.RECENTER_DWELL_MS
+    ) {
+        recenterDwellTickCount.value = recenterDwellTickCount.value + 1L
+        recenterDwellTicks.value = recenterDwellTicks.value + 1L
+    }
+}
+
+/**
+ * The marker's position: the navigation position while route guidance is active (filtered by the engine), else
+ * the raw fix. A component the engine has not filled reads `NaN` and falls back to the fix's own value.
+ */
+private fun MapCanvasViewModel.markerPosition(fix: GpsFix, isNavigating: Boolean): Pair<Double, Double> {
+    val navPos = _navPosition
+    val lat = if (isNavigating && navPos != null && !navPos.lat.isNaN()) navPos.lat else fix.lat
+    val lon = if (isNavigating && navPos != null && !navPos.lon.isNaN()) navPos.lon else fix.lon
+    return lat to lon
+}
+
+/**
+ * The follow-mode gate: a follow tick renders unless follow mode is off, or the drive is suspended while the
+ * vehicle is in free drive.
+ */
+private fun MapCanvasViewModel.rendersFollowTick(): Boolean =
+    _uiState.value.followMode && !(mode == MapMode.FREE_DRIVE && _uiState.value.driveSuspended)
 
 /** The centre the last follow frame was rendered at, so the next fix measures against the real centre. */
 private class RenderedFollowCenter(val lat: Double, val lon: Double)

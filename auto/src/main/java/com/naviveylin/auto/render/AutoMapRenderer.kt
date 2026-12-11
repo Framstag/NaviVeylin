@@ -363,18 +363,6 @@ class AutoMapRenderer internal constructor(
      */
     internal var onFrameWaitStateChanged: ((exhausted: Boolean) -> Unit)? = null
 
-    /**
-     * Turn the spent-budget state on or off, telling the owner when it changed.
-     *
-     * The change-only edge is what keeps a healthy renderer silent: a frame landing while no budget
-     * was ever spent publishes nothing, and no host call follows it.
-     */
-    internal fun publishFrameWaitExhausted(exhausted: Boolean) {
-        if (frameWaitExhausted == exhausted) return
-        frameWaitExhausted = exhausted
-        onFrameWaitStateChanged?.invoke(exhausted)
-    }
-
     /** The one-shot watchdog of the current frame wait; cancelled by pause, detach and shutdown. */
     @Volatile
     internal var frameWaitJob: Job? = null
@@ -453,44 +441,14 @@ class AutoMapRenderer internal constructor(
     /**
      * Called when the [Surface] is created (from [MapController.SurfaceCallback]).
      */
-    fun onSurfaceCreated(surface: Surface, width: Int, height: Int) {
-        synchronized(surfaceLock) {
-            // The session owns the surface's lifetime (spec: car-host-fault-isolation
-            // — Single-owner car surface): a renderer never releases the surface it
-            // draws on — not on replace, not on stop, not on shutdown. Releasing it
-            // here (as before) disconnected the buffer queue the host — or another
-            // screen — was still using, which is what made the host re-deliver a
-            // surface whose queue it owned.
-            this.surface = surface
-            this.surfaceWidth = width
-            this.surfaceHeight = height
-            surfaceFailed = false
-            // A new surface may have a different size: the overrun buffer from
-            // the old surface is stale — drop it and force a full render.
-            clearOverrunBuffer()
-            blitEligible = false
-            android.util.Log.d(TAG, "renderer#$rendererId surface created: ${System.identityHashCode(surface)}")
-        }
-        requestRender()
-    }
+    fun onSurfaceCreated(surface: Surface, width: Int, height: Int) =
+        applySurfaceCreated(surface, width, height)
 
     /**
      * Called when the [Surface] is destroyed (from [MapController.SurfaceCallback]).
      */
-    fun onSurfaceDestroyed() {
-        synchronized(surfaceLock) {
-            android.util.Log.d(TAG, "renderer#$rendererId surface destroyed: ${surface?.let { System.identityHashCode(it) }}")
-            // Stop drawing only: the session releases the surface (see onSurfaceCreated).
-            surface = null
-            surfaceWidth = 0
-            surfaceHeight = 0
-            surfaceFailed = false
-            clearOverrunBuffer()
-        }
-        // Same rule as detachSurface: a wait that could not draw anything on this surface must not
-        // expire into a retry that has no surface (the delivery arms the next wait).
-        disarmFrameWaitWatchdog()
-    }
+    fun onSurfaceDestroyed() = applySurfaceDestroyed()
+
 
     /**
      * Update the GPS position marker.
@@ -706,88 +664,6 @@ class AutoMapRenderer internal constructor(
         paused = false
         requestRender()
     }
-
-    /**
-     * Re-center on GPS position and re-engage follow mode.
-     *
-     * Snaps the display to the fix (same as the phone's re-center: the map
-     * renders at the fix and the display re-initializes there).
-     */
-    fun reCenter() {
-        followMode = true
-        if (gpsMarkerVisible) {
-            val (aLat, aLon) = anchorCenterFor(gpsMarkerLat, gpsMarkerLon)
-            viewportLat = aLat
-            viewportLon = aLon
-            displayLat = gpsMarkerLat
-            displayLon = gpsMarkerLon
-            emitViewportState()
-            blitEligible = true
-            requestRender()
-        }
-    }
-
-    /**
-     * Re-engage follow mode WITHOUT snapping the display to the fix.
-     *
-     * Used by screens that disengage follow transiently (heading-up rotation
-     * via [setViewport]) and must not snap back per fix — the extrapolation
-     * loop eases the display to the fix instead (same as the phone's
-     * per-frame correction). [reCenter] keeps the snap for the user's
-     * re-center action.
-     *
-     * The viewport is anchored on the anchor center of the DISPLAYED position
-     * (and emitted), so the commit renders at the point the shown frame already had
-     * at the anchor: the commit changes the centre by the display's own advance only,
-     * which the overrun blit serves, and neither the map content nor the marker moves
-     * at the commit. The re-engage requests that frame itself when none is pending —
-     * a pan release (MapPanHandler) or a screen start/resume re-engages without a
-     * preceding commit, so relying on one would leave the stale frame on the surface
-     * (spec: auto-smooth-follow — A follow re-engage requests the frame it re-anchored).
-     * When a commit did already request a frame for the same target, that frame renders
-     * the re-anchored target (the target is read at render time) and no second frame is
-     * scheduled.
-     * Anchoring on the raw fix instead (the previous rule) put the frame
-     * `display - fix` px away from where the scene sat and the next blit pulled it
-     * back — a ~1 Hz excursion of the extrapolation lead (change
-     * `aa-follow-framing-and-zoom-parity`, P1). Before the first display frame the
-     * raw fix is the fallback.
-     * Unlike [reCenter], the display state is left untouched so the loop's
-     * easing continues.
-     */
-    fun reengageFollow() {
-        followMode = true
-        if (gpsMarkerVisible) {
-            // The follow render target is the anchor center of the DISPLAYED (eased
-            // predicted) position — the same point the extrapolation loop advances
-            // and blits to — never the raw fix (spec: auto-smooth-follow — Display
-            // center extrapolation; change `aa-follow-framing-and-zoom-parity`, P1).
-            // Anchoring on the raw fix lands the committed frame (display - fix) px
-            // away from where the displayed frame already sat, so the whole scene
-            // (map AND marker, which rides the display) jumps by that lead at the
-            // commit and the next blit tick pulls it back ~90 ms later: a ~1 Hz
-            // excursion of the extrapolation lead (measured 4.3 px mean / 13.1 px max
-            // at mag 15-16 over 90 fixes). markerPosition() falls back to the raw fix
-            // while no displayed position exists yet.
-            val (targetLat, targetLon) = markerPosition()
-            val (aLat, aLon) = anchorCenterFor(targetLat, targetLon)
-            viewportLat = aLat
-            viewportLon = aLon
-            emitViewportState()
-            // Center-only commit (neither magnification nor rotation changed), so it is
-            // blit-eligible like setViewport's pure-center case; the overrun coverage
-            // check stays the authority on whether a full render is needed.
-            blitEligible = true
-            // Guarded: a frame that is already scheduled renders the target the fields
-            // hold at render time, so requesting again would add a second frame to the
-            // fix path (setViewport requested one microsecond ago). One re-engage, at
-            // most one frame.
-            if (!pendingRender) requestRender()
-        }
-    }
-
-    /** Whether follow mode is currently active. */
-    fun isFollowMode(): Boolean = followMode
 
     // Throttle for file-backed diagnostics (pan events are frequent).
     internal var lastRenderLogMs = 0L

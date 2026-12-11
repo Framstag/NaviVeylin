@@ -17,6 +17,7 @@ import com.naviveylin.auto.render.AutoZoomController
 import com.naviveylin.auto.render.RendererGate
 import com.naviveylin.auto.render.AutoMapRenderer
 import com.naviveylin.auto.render.RendererTestRule
+import com.naviveylin.auto.render.reengageFollow
 import com.naviveylin.auto.surface.StreetNameLabel
 
 /**

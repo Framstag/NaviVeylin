@@ -590,3 +590,49 @@ internal fun AutoMapRenderer.reportSurfaceFailure(surf: Surface, e: Throwable?, 
         onSurfaceFailed?.invoke()
     }
 }
+
+// The surface lifecycle bodies: AutoMapRenderer.onSurfaceCreated and onSurfaceDestroyed stay
+// the recorded member calls the car renderer cases verify in order; the work each does lives
+// here. Moved out of AutoMapRenderer.kt whole (item #1301).
+
+/**
+ * Called when the [Surface] is created (from [MapController.SurfaceCallback]).
+ */
+internal fun AutoMapRenderer.applySurfaceCreated(surface: Surface, width: Int, height: Int) {
+    synchronized(surfaceLock) {
+        // The session owns the surface's lifetime (spec: car-host-fault-isolation
+        // — Single-owner car surface): a renderer never releases the surface it
+        // draws on — not on replace, not on stop, not on shutdown. Releasing it
+        // here (as before) disconnected the buffer queue the host — or another
+        // screen — was still using, which is what made the host re-deliver a
+        // surface whose queue it owned.
+        this.surface = surface
+        this.surfaceWidth = width
+        this.surfaceHeight = height
+        surfaceFailed = false
+        // A new surface may have a different size: the overrun buffer from
+        // the old surface is stale — drop it and force a full render.
+        clearOverrunBuffer()
+        blitEligible = false
+        android.util.Log.d(TAG, "renderer#$rendererId surface created: ${System.identityHashCode(surface)}")
+    }
+    requestRender()
+}
+
+/**
+ * Called when the [Surface] is destroyed (from [MapController.SurfaceCallback]).
+ */
+internal fun AutoMapRenderer.applySurfaceDestroyed() {
+    synchronized(surfaceLock) {
+        android.util.Log.d(TAG, "renderer#$rendererId surface destroyed: ${surface?.let { System.identityHashCode(it) }}")
+        // Stop drawing only: the session releases the surface (see onSurfaceCreated).
+        surface = null
+        surfaceWidth = 0
+        surfaceHeight = 0
+        surfaceFailed = false
+        clearOverrunBuffer()
+    }
+    // Same rule as detachSurface: a wait that could not draw anything on this surface must not
+    // expire into a retry that has no surface (the delivery arms the next wait).
+    disarmFrameWaitWatchdog()
+}

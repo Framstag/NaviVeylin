@@ -266,3 +266,18 @@ internal fun AutoMapRenderer.startZoomWalkLoop() {
         }
     }
 }
+
+// The frame wait's spent-budget edge, told to the owner only when it changes. Moved out of
+// AutoMapRenderer.kt whole (item #1301).
+
+/**
+ * Turn the spent-budget state on or off, telling the owner when it changed.
+ *
+ * The change-only edge is what keeps a healthy renderer silent: a frame landing while no budget
+ * was ever spent publishes nothing, and no host call follows it.
+ */
+internal fun AutoMapRenderer.publishFrameWaitExhausted(exhausted: Boolean) {
+    if (frameWaitExhausted == exhausted) return
+    frameWaitExhausted = exhausted
+    onFrameWaitStateChanged?.invoke(exhausted)
+}

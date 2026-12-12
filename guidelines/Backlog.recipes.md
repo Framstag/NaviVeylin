@@ -2055,8 +2055,14 @@ consequence of a cut and not its cause, and the guard that read the patch printe
 run's action list — 2 of its 12 lines — the second time as work the run's clock ended with 7 h 51 m of its budget
 left (#850). The class of a block is one function of the step's record: `class_<name>` in `tools/loop/evidence.sh`
 takes the record (`step_input_read`'s fields, read through `step_input_field`) and returns the class and the reason
-string its site writes, and writes no global — so a class is read and proved one at a time, the arms keeping their own
-writes until `#1169-c` re-homes them (issue #1169; #1315 named the record, this class is its first, #1316).
+string its site writes, and writes no global — so a class is read and proved one at a time. Those classes have one entry
+point, `step_classify <class> <site> [<field>=<value> …]`: it starts the record `null`, fills the fields the site has,
+asks the class function for its verdict and hands it to `block`, so no arm builds a block reason of its own and a site
+keeps only the facts it records beside the verdict (`review_verdict`, the clock's clause appended to `blocked_reason`, the
+`bound` a cut leaves). `tools/loop/block-classes.tsv` is the table of the sites that have moved — one row per class, its
+sites and the engine file that calls them — and `block#theClassifierAnswersEverySiteThatBlocks` reads it in both
+directions, the way the engine's other tables are read: a site with no row is refused, and a row with no site is refused
+(issue #1169; #1315 named the record, #1316 its first class, #1317 the classifier).
 
 The item path a line names is the loop root's and not the state file's directory: the state in place
 sits in the loop root, and the state a finished run is reported on is the copy `state.sh init` kept one directory

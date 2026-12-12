@@ -1,0 +1,26 @@
+# The engine's block classes: one row per class, the sites that block an item through it, and the file that carries each
+# site (issue #1317, `#1169`'s third and last child). A site that blocks an item calls `step_classify <class> <site>` and
+# `tools/loop/evidence.sh` writes the verdict from the class function that answers it, so this table is not a second
+# declaration of anything: it names the sites that have moved, at the file that calls them.
+#
+# `block#theClassifierAnswersEverySiteThatBlocks` reads it against the engine in both directions, through
+# `block_class_refusals` (`tools/loop/tests/loop-cases.sh`), the way `driver#everyEngineScriptIsInTheTable` reads
+# `layout.tsv` and `driver#theSharedNamesAreDeclared` reads `shared.tsv`: a call of `step_classify` whose class and site
+# no row names is refused, a row whose site no engine file calls is refused, and a row whose `files` cell does not name
+# the file that calls it is refused.
+#
+# class   the class `block` records — the label a person reads on the item, and the name `class_<class>` answers to with
+#         its dashes read as underscores.
+# sites   the sites of that class, space-separated: the second argument of each `step_classify` call.
+# files   the engine scripts that carry those sites, space-separated.
+# class	sites	files
+outside-write	child review-round round-2-tail round-2-worker	run.sh review-arm.sh
+uncommitted	commit-refused no-archived-change tree-at-base	run.sh
+refused	gate-closed last-round pre-gate	run.sh gate-arm.sh
+unverified	cited-evidence gate-claim	run.sh
+child-failed	child-exited phase-failure	run.sh
+unmergeable	close-merge	close-arm.sh
+unanswered	review-cut-twice	review-arm.sh
+reviewer-wrote	review-round	review-arm.sh
+contradicted	falsified-claim	run.sh
+child-blocked	item-blocked	run.sh

@@ -2441,7 +2441,7 @@ case_driver_theRedTallyRefusalIsTheGateArmsBody() {
   assert_eq "1" "$(grep -c -E '^  gate_red_refusal "' "$entry")" "the entry enters it through one call"
   body=$(sed -n '/^gate_red_refusal()/,/^}/p' "$arm")
   assert_contains "$body" 'attribute_red_gate' "the arm takes the attribution before the refusal"
-  assert_contains "$body" 'block refused' "and blocks the item a red tally with no clause leaves"
+  assert_contains "$body" 'step_classify refused' "and blocks the item a red tally with no clause leaves"
   for value in gate_attribution attribution_args gate_waived gate_waived_suite; do
     assert_contains "$body" "$value" "the arm hands back $value"
   done
@@ -2523,8 +2523,8 @@ case_driver_theReviewWriteGuardsAreTheArmsBody() {
   body=$(sed -n '/^review_write_guards()/,/^}/p' "$arm")
   assert_contains "$body" 'read_only' "the arm reads the read-only guard"
   assert_contains "$body" 'outside_write_decides' "and the project's own tree"
-  assert_contains "$body" 'block reviewer-wrote' "and blocks a round the reviewer wrote through"
-  assert_contains "$body" 'block outside-write' "in both shapes it can take"
+  assert_contains "$body" 'step_classify reviewer-wrote' "and blocks a round the reviewer wrote through"
+  assert_contains "$body" 'step_classify outside-write' "in both shapes it can take"
   # Every exit ends the round's loop and hands back `2`: the verdict handling stands *inside* that loop, so leaving
   # it is what skips the handling — a `return 0` would run it and rewrite the verdict the arm just wrote (measured
   # on #1297's own unit, which reads `review-refused` where a bound leaves `cut-short`).
@@ -2637,7 +2637,7 @@ case_driver_theCloseMergeIsTheArmsBody() {
     "the entry enters it through one call"
   body=$(sed -n '/^close_merge()/,/^}/p' "$arm")
   assert_contains "$body" 'merge_committed_branch' "the arm performs the merge"
-  assert_contains "$body" 'block unmergeable' "and blocks an item whose merge it cannot take"
+  assert_contains "$body" 'step_classify unmergeable' "and blocks an item whose merge it cannot take"
   assert_contains "$body" 'release-branch' "and releases the branch the merge consumed"
   assert_eq "0" "$(grep -c -E '^    merge_committed_branch ' "$entry")" "the entry no longer merges by hand"
   assert_eq "0" "$(grep -c -F 'release-branch "fix/issue-' "$entry")" "nor releases the branch itself"

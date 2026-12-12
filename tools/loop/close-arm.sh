@@ -22,7 +22,7 @@ source "$here/leftovers.sh"
 close_merge() { # <issue> <branch> → merges and releases; sets $merged_branch, $merged_commits and $merged_sha
   local issue="$1" branch="$2"
   merge_committed_branch "$issue" "$branch" || {
-    block unmergeable "the branch $branch could not be merged onto the base, so the item is not closed on work that is not in the tree"
+    step_classify unmergeable close-merge branch="$branch"
   }
   [ "$outcome" = "closed" ] || return 0
   bash "$LOOP_DIR/worktree.sh" release-branch "$branch" >&2 || true

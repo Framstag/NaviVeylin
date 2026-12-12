@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The cases of group `step`, the step process's own (issue #1169): the record a later entry takes its input from, and
-# the one reader beside it. No arm of the run reads it yet — the block arms keep their own reads until #1169-c — so
-# what the case below holds is the record's equality with the values the entry holds today.
+# the one reader beside it. The block arms reach it through `step_classify`, which fills it from the fields a site gives
+# (`#1317`), so what the case below holds is the record's equality with the values the entry holds today.
 #
 # The declared set of this file alone: the driver reads `loop_shell_cases` immediately after this source
 # (issue #1122), so a row here is a row of the suite and never a second declaration of it.

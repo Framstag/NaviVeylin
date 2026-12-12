@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # The cases of group `block`, a block arm's verdict (issue #1169, #1316): each class is one function over the step's
-# record, returning the class and the reason the arm writes and writing no global, so a class can be proved and
-# re-homed one at a time.
+# record, returning the class and the reason its site writes and writing no global, so a class can be proved on its own;
+# the sites themselves call `step_classify` and let it write the verdict (issue #1317).
 #
-# The four sites `class_outside_write` answers, and the reason each writes today — `tools/loop/review-arm.sh:107` (the
-# review round), `tools/loop/run.sh:1636` (a child the run started), `tools/loop/run.sh:1915` (the round-2 worker) and
-# `tools/loop/run.sh:1921` (the round-2 tail worker). The arms keep their own writes until #1169-c re-homes them, so
-# what is held here is the class's return against the text those four sites write now.
+# The four sites `class_outside_write` answers, and the reason each wrote when the class landed —
+# `tools/loop/review-arm.sh:107` (the review round), `tools/loop/run.sh` (a child the run started), `run.sh` (the round-2
+# worker) and `run.sh` (the round-2 tail worker). What is held here is the class's return against the text those sites
+# write through the classifier now.
 #
 # The declared set of this file alone: the driver reads `loop_shell_cases` immediately after this source
 # (issue #1122), so a row here is a row of the suite and never a second declaration of it.
@@ -14,6 +14,8 @@ loop_shell_cases() {
   printf '%s\n' 'block#outsideWriteIsOneFunctionOfTheRecord'
   printf '%s\n' 'block#unverifiedAndChildFailedAreFunctionsOfTheRecord'
   printf '%s\n' 'block#theSingleSiteClassesAreFunctionsOfTheRecord'
+  printf '%s\n' 'block#theClassifierAnswersEverySiteThatBlocks'
+  printf '%s\n' 'block#theClassifierWritesTheVerdictItsClassReturns'
 }
 
 case_block_outsideWriteIsOneFunctionOfTheRecord() {
@@ -70,10 +72,9 @@ case_block_unverifiedAndChildFailedAreFunctionsOfTheRecord() {
   # Issue #1319 (#1169's fourth child): the two classes the run's own report arms reach — `unverified`, whose two
   # sites claim a result nothing carried, and `child-failed`, whose two name the child that exited or the phase that
   # answered nothing — in the shape `class_outside_write` set. The four sites are `tools/loop/run.sh:1626` (a child
-  # that exited non-zero), `run.sh:1655` (the phase's own failure line), `run.sh:1668` (a gate claim the tally
-  # directory does not hold) and `run.sh:1670` (a cited test result with no evidence carried). The arms keep their own
-  # writes until #1169-c re-homes them, so what is held here is the class's return against the text those four write
-  # today.
+  # that exited non-zero), `run.sh:1655` (the phase's own failure line), `run.sh:1669` (a gate claim the tally
+  # directory does not hold) and `run.sh:1671` (a cited test result with no evidence carried), and each calls the
+  # classifier now, so what is held here is the class's return against the text those four write.
   local dir probe out code
   dir=$(scratch)
   probe="$dir/block-unverified-child-failed.sh"
@@ -140,7 +141,7 @@ case_block_theSingleSiteClassesAreFunctionsOfTheRecord() {
   # Issue #1320 (#1169's fifth child): the five classes whose arm writes one sentence at one site, in the shape
   # `class_outside_write` set — one function per class, every fact through `step_input_field`, the verdict printed for
   # the caller, no global written. The five reasons are the arms' own, byte for byte (`close-arm.sh:25`,
-  # `review-arm.sh:52`, `review-arm.sh:98`, `run.sh:1649`, `run.sh:1984`), so what is held here is each class's answer
+  # `review-arm.sh:52`, `review-arm.sh:98`, `run.sh:1649`, `run.sh:1986`), so what is held here is each class's answer
   # against the text its site writes now.
   local dir probe out code
   dir=$(scratch)
@@ -206,4 +207,98 @@ PROBE
   # The verdict is returned, not written: the three globals `block` sets are as they were, on both runs.
   assert_contains "$out" 'globals untouched/untouched/untouched' \
     "no class writes a global: the three the arms used to set are exactly as they were before the call"
+}
+
+case_block_theClassifierAnswersEverySiteThatBlocks() {
+  # files: tools/loop/ tools/loop/block-classes.tsv
+  # Issue #1317 (#1169's third and last child): the nineteen sites that block an item call one classifier, and the table
+  # says which of them have moved. It is read in both directions, the way every other table of the engine is read: a call
+  # of `step_classify` that no row names is refused, and a row that no call carries is refused.
+  local out d calls
+  out=$(block_class_refusals "$LOOP_ENGINE")
+  assert_eq "" "$out" "every block site is a row of the table and every row is a site that calls the classifier: $out"
+
+  # The engine really carries nineteen call sites, one per (class, site): a table that agrees with nothing cannot pass.
+  calls=$(grep -hoE 'step_classify [a-z-]+ [a-z0-9-]+' "$LOOP_ENGINE"/*.sh 2>/dev/null \
+    | awk '{print $2" "$3}' | sort -u)
+  assert_eq 19 "$(printf '%s\n' "$calls" | grep -c .)" \
+    "the engine calls the classifier at nineteen sites, one per class and site: $calls"
+
+  # One file and one table, agreeing, then missing on each side in turn.
+  d=$(scratch)
+  printf '  step_classify uncommitted tree-at-base write_clause=""\n' > "$d/run.sh"
+  printf '# class\tsites\tfiles\nuncommitted\ttree-at-base\trun.sh\n' > "$d/block-classes.tsv"
+  out=$(block_class_refusals "$d")
+  assert_eq "" "$out" "one site and one row for it agree: $out"
+
+  printf '  step_classify uncommitted tree-at-base write_clause=""\n  step_classify uncommitted no-archived-change\n' \
+    > "$d/run.sh"
+  out=$(block_class_refusals "$d")
+  assert_contains "$out" \
+    'block-classes.tsv: run.sh calls step_classify uncommitted no-archived-change and the table has no row for that site' \
+    "a site no row names is refused, by file, class and site: $out"
+
+  printf '  step_classify uncommitted tree-at-base write_clause=""\n' > "$d/run.sh"
+  printf '# class\tsites\tfiles\nuncommitted\ttree-at-base no-archived-change\trun.sh\n' > "$d/block-classes.tsv"
+  out=$(block_class_refusals "$d")
+  assert_contains "$out" \
+    'block-classes.tsv: the row for uncommitted declares the site no-archived-change and no engine file calls step_classify uncommitted no-archived-change' \
+    "a row no site carries is refused, by class and site: $out"
+
+  # The row's own files column is read too: a site in a file the row does not name is the same disagreement.
+  printf '  step_classify uncommitted tree-at-base write_clause=""\n' > "$d/run.sh"
+  printf '  step_classify uncommitted tree-at-base write_clause=""\n' > "$d/other.sh"
+  printf '# class\tsites\tfiles\nuncommitted\ttree-at-base\trun.sh\n' > "$d/block-classes.tsv"
+  out=$(block_class_refusals "$d")
+  assert_contains "$out" 'the row for uncommitted declares run.sh, which does not carry the site tree-at-base' \
+    "a site the row's files column does not name is refused: $out"
+  return 0
+}
+
+case_block_theClassifierWritesTheVerdictItsClassReturns() {
+  # files: tools/loop/evidence.sh
+  # The one entry point: it fills the record from the fields the site gives, calls the class function and writes the
+  # three globals `block` writes from the verdict it returned — so no site builds a reason of its own any more.
+  local dir probe out code
+  dir=$(scratch)
+  probe="$dir/classify.sh"
+  cat > "$probe" <<'PROBE'
+#!/usr/bin/env bash
+set -uo pipefail
+here="$LOOP_ENGINE"
+source "$here/evidence.sh"
+outcome="untouched"; stop_reason="untouched"; blocked_reason="untouched"
+step_classify uncommitted commit-refused commit_status="128" commit_words="hooks refused" head="abc123 (base def456)"
+printf 'verdict %s/%s/%s\n' "$outcome" "$stop_reason" "$blocked_reason"
+printf 'ungiven %s\n' "$(step_input_field child)"
+outcome="untouched"; stop_reason="untouched"; blocked_reason="untouched"
+step_classify outside-write round-2-tail outside_write_note="the tree moved outside the worktree" \
+  outside_write_attributed="pid 4242"
+printf 'attributed %s/%s\n' "$stop_reason" "$blocked_reason"
+for bad in 'no-such-class item-blocked' 'uncommitted no-such-site' 'uncommitted tree-at-base no_such_field=1'; do
+  outcome="untouched"; stop_reason="untouched"; blocked_reason="untouched"
+  # shellcheck disable=SC2086
+  step_classify $bad >/dev/null 2>&1; rc=$?
+  printf 'refused %s -> %s %s/%s/%s\n' "$bad" "$rc" "$outcome" "$stop_reason" "$blocked_reason"
+done
+PROBE
+  out=$( bash "$probe" 2>&1 ); code=$?
+  assert_eq 0 "$code" "the classifier answers the sites of a class: $out"
+  assert_contains "$out" \
+    "verdict blocked/uncommitted/end-item's commit was refused (status 128): hooks refused — the tree stands uncommitted at HEAD abc123 (base def456)" \
+    "the three globals are the verdict the class returned, not a sentence the site built"
+  assert_contains "$out" 'ungiven null' \
+    "a field the site does not give is null, never an empty string"
+  assert_contains "$out" \
+    'attributed outside-write/the round-2 tail worker wrote outside the worktree — the project'"'"'s own tree changed while it ran: the tree moved outside the worktree (attributed to this child: pid 4242)' \
+    "a second class is answered with the attribution its record carries"
+  assert_contains "$out" \
+    'refused no-such-class item-blocked -> 2 untouched/untouched/untouched' \
+    "a class no function answers for is refused and writes no global"
+  assert_contains "$out" 'refused uncommitted no-such-site -> 2 untouched/untouched/untouched' \
+    "a site the class does not know is refused and writes no global"
+  assert_contains "$out" \
+    'refused uncommitted tree-at-base no_such_field=1 -> 2 untouched/untouched/untouched' \
+    "a field the record does not carry is refused and writes no global"
+  return 0
 }

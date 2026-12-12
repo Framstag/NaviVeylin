@@ -2601,6 +2601,47 @@ print_site_refusals() { # <engine dir> → one line per line the run's five file
   done
 }
 
+block_class_refusals() { # <engine dir> → one line per site the block table and the engine's calls disagree on
+  local dir=$1 table calls declared cls site file named
+  table="$dir/block-classes.tsv"
+  if [ ! -f "$table" ]; then
+    printf 'block-classes.tsv: the engine carries no such table\n'
+    return 0
+  fi
+  # Every `<class> <site>` an engine script calls, with the file that calls it.
+  calls=""
+  for file in "$dir"/*.sh; do
+    [ -f "$file" ] || continue
+    calls="$calls$(awk -v f="$(basename "$file")" '
+      { line = $0; while (match(line, /step_classify [a-z-]+ [a-z0-9-]+/)) {
+          n = split(substr(line, RSTART, RLENGTH), a, " "); print a[2] "\t" a[3] "\t" f
+          line = substr(line, RSTART + RLENGTH) } }' "$file")"$'\n'
+  done
+  # Every `<class> <site>` the table declares, with the files its row names.
+  declared=$(awk -F'\t' '$0 !~ /^#/ && NF >= 3 && $1 != "" {
+      n = split($2, s, " "); for (i = 1; i <= n; i++) print $1 "\t" s[i] "\t" $3
+    }' "$table")
+  while IFS=$'\t' read -r cls site file; do
+    [ -n "${cls:-}" ] || continue
+    named=$(printf '%s\n' "$declared" | awk -F'\t' -v c="$cls" -v s="$site" '$1 == c && $2 == s { print $3 }')
+    if [ -z "$named" ]; then
+      printf 'block-classes.tsv: %s calls step_classify %s %s and the table has no row for that site\n' \
+        "$file" "$cls" "$site"
+    elif ! printf '%s\n' "$named" | tr ' ' '\n' | grep -qxF -- "$file"; then
+      printf 'block-classes.tsv: the row for %s declares %s, which does not carry the site %s\n' \
+        "$cls" "$named" "$site"
+    fi
+  done <<< "$calls"
+  while IFS=$'\t' read -r cls site file; do
+    [ -n "${cls:-}" ] || continue
+    if ! printf '%s\n' "$calls" | awk -F'\t' -v c="$cls" -v s="$site" '
+        $1 == c && $2 == s { f = 1 } END { exit !f }'; then
+      printf 'block-classes.tsv: the row for %s declares the site %s and no engine file calls step_classify %s %s\n' \
+        "$cls" "$site" "$cls" "$site"
+    fi
+  done <<< "$declared"
+}
+
 print_declared_names() { # <engine dir> → the composer and renderer names events.tsv declares, one per line
   awk -F'\t' '$0 ~ /^# (composers|renderers)\t/ {
     for (i = 2; i <= NF; i++) { n = split($i, a, " "); for (j = 1; j <= n; j++) print a[j] }

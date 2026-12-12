@@ -7955,3 +7955,28 @@ refusal.
 - **AND** a source the record does not carry leaves the arm's sentence without that clause — the branch named `unknown`,
   the root cause and the gate claim dropped out
 - **Case**: `block#theSingleSiteClassesAreFunctionsOfTheRecord`
+
+### Requirement: One classifier answers every block site
+
+The nineteen sites that block an item SHALL call one classifier instead of writing the three globals themselves:
+`step_classify <class> <site> [<field>=<value> …]` fills the record from the fields the site gives it, calls `class_<name>`,
+and writes that verdict through `block()`. An unknown class, an unknown site or a field the record does not carry SHALL each
+be a refusal, never a guessed verdict.
+
+#### Scenario: Every block site calls the classifier and the table names it
+
+- **WHEN** the engine is read for calls of `step_classify` and `tools/loop/block-classes.tsv` is read for the sites it
+  declares, one row per class
+- **THEN** every call site is a row of the table, named by its class and its site in the file the table gives, and every
+  row is a site that calls the classifier — a site with no row is refused, and a row with no site is refused
+- **Case**: `block#theClassifierAnswersEverySiteThatBlocks`
+
+#### Scenario: The classifier writes the verdict its class returns
+
+- **WHEN** `step_classify` is handed a class, a site of that class and the fields the record needs, and the class
+  answers that site with a class and a reason
+- **THEN** the outcome is `blocked`, the stop reason is the class the function returned and the blocked reason is the
+  reason it returned, and every field the site did not give is `null`
+- **AND** a class the record carries no function for, a site its function does not know and a field the record does not
+  carry each exit 2 and write no global
+- **Case**: `block#theClassifierWritesTheVerdictItsClassReturns`

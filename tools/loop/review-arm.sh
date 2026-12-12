@@ -49,7 +49,7 @@ review_round_child() { # reads $round, $correction_scope, $review_inputs, $revie
         # instead of naming a refusal no reviewer made, and it records no failed review on the branch — a
         # later run must not be told the reviewer refused this change.
         review_verdict="cut-short"
-        block unanswered "the reviewer's report was cut short twice — the round $round answer never arrived, so no reviewer refused this change"
+        step_classify unanswered review-cut-twice round="$round"
         review_cut_twice=1
         break
       fi
@@ -95,7 +95,7 @@ review_write_guards() { # reads $read_only, $before, $after, $outside_write_note
     if [ "$read_only" = "on" ] && [ "$before" != "$after" ]; then
       # The reviewer wrote in the tree it reads, so it cannot have been the reviewer: the round is discarded (D3).
       review_verdict="reviewer-wrote"
-      block reviewer-wrote "the review round was discarded: the working tree changed while the reviewer ran"
+      step_classify reviewer-wrote review-round
         return 2
     fi
     # The project's own tree is read as well, by the child's own run (the in-time reading), and it is not the
@@ -104,7 +104,7 @@ review_write_guards() { # reads $read_only, $before, $after, $outside_write_note
     # discards the round; anything else is recorded and the round stands.
     if outside_write_decides; then
       review_verdict="reviewer-wrote"
-      block outside-write "the review round was discarded: the project's own tree changed while the reviewer ran — $outside_write_note${outside_write_attributed:+ (attributed to this round: $outside_write_attributed)}"
+      step_classify outside-write review-round outside_write_note="$outside_write_note" outside_write_attributed="$outside_write_attributed"
         return 2
     elif [ -n "$outside_write_note" ]; then
       loop_state step A --name outside-write-review-$round --status ok --note "$outside_write_note" >/dev/null 2>&1 || true

@@ -609,7 +609,7 @@ MUTATIONS=(
   # stopped; each is noticed by the case that names its mechanism. The last two were rewritten in review round 1:
   # `58.4` mutated the whole interpolation, which produced an invalid jq escape so the report died instead of the
   # column going missing, and nothing mutated the `-` a row with no mechanism prints (issue #280, round 1).
-  '58.1@-@tools/loop/run.sh@run#reviewRoundsCapAtTwo@the refusing last round named as the mechanism that stopped the item (issue #280)@s|^      block refused "${refusal_named_nothing:-the change failed its last review round|      block "" "${refusal_named_nothing:-the change failed its last review round|'
+  '58.1@-@tools/loop/run.sh@run#reviewRoundsCapAtTwo@the class the refusing last round names, so the mechanism that stopped the item is written by nothing (issue #280)@s|^      step_classify refused last-round|      step_classify "" last-round|'
   # 862.1 — the landing is handed the reading the run already took (issue #862): `cmd_merge_item` re-judged the
   # project tree with a stricter rule than `outside_write_decides`, so a difference the run had placed in nothing
   # dropped a finished item. The record removes the reading, so the landing refuses a difference it cannot place
@@ -1629,7 +1629,7 @@ MUTATIONS=(
   # an item whose work stands in the project's own tree with no path named anywhere — the reading item #894 of the run
   # of 2026-11-20T09:58:14Z carried as `LOOP-OUTSIDE-WRITE-FIRST: … M tools/loop/layout.tsv; …` and the caller's tree
   # still holds. `run#anEmptyTreeWithAnOutsideWriteNamesThePaths` is the case that must notice.
-  '983.1@-@tools/loop/run.sh@run#anEmptyTreeWithAnOutsideWriteNamesThePaths@the clause that names the caller'"'"'s tree and the paths the run recorded, so an item whose child wrote the project'"'"'s own tree is reported as one that committed nothing (issue #983)@s|nothing was committed\$(item_outside_write_clause)|nothing was committed|'
+  '983.1@-@tools/loop/evidence.sh@run#anEmptyTreeWithAnOutsideWriteNamesThePaths@the clause that names the caller'"'"'s tree and the paths the run recorded, so an item whose child wrote the project'"'"'s own tree is reported as one that committed nothing (issue #983)@s|nothing was committed\$clause|nothing was committed|'
   # 991.x — the reading a reason that names one child gets (issue #991). The stop at the bottom of the run names
   # `$last_child` and appends the clause, and the clause's default order prefers the change child's reading, taken
   # around a different child than the sentence speaks of. One record per half: the argument that hands the stop that
@@ -1640,7 +1640,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2316\t#run.sh\t2315\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2898\t#run.sh\t2897\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1830,6 +1830,13 @@ MUTATIONS=(
   # wording that tells the round-2 tail worker's reason from the round-2 worker's, two sites return one reason and the
   # class no longer says which of them stopped the item.
   '1316.1@-@tools/loop/evidence.sh@block#outsideWriteIsOneFunctionOfTheRecord@the wording that separates the tail worker reason from the round-2 worker one, so two sites return one reason@s|the round-2 tail worker wrote outside the worktree|the round-2 worker wrote outside the worktree|'
+  # 1317.1 — one classifier answers every block site (issue #1317, #1169's third and last child). Without the write, a
+  # site's verdict is whatever the globals held before the call, so an item blocked through the classifier records
+  # nothing and the reason a person reads is missing.
+  '1317.1@-@tools/loop/evidence.sh@block#theClassifierWritesTheVerdictItsClassReturns@the write of the verdict the class returned, so a site blocks with the globals it was handed@s|^  block "\${verdict|  : "\${verdict|'
+  # 1317.2 — the table is read against the calls, so a site turned back into its own write is a row with no site: the
+  # classifier's promise, that no arm builds a block reason of its own, is the one the table holds.
+  '1317.2@-@tools/loop/run.sh@block#theClassifierAnswersEverySiteThatBlocks@the last site that commits nothing, turned back into its own write, so the table names a site no engine file calls@s|^    step_classify uncommitted no-archived-change$|    block uncommitted x|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

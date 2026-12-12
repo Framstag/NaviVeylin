@@ -1608,7 +1608,7 @@ while true; do
     if [ "$pre_gate_cut" -eq 1 ]; then
       outcome="blocked"; blocked_reason="$pre_gate_refusal"; stop_reason="bound"
     else
-      block refused "$pre_gate_refusal"
+      step_classify refused pre-gate pre_gate_refusal="$pre_gate_refusal"
     fi
   elif [ "$continuation_too_wide" -eq 1 ]; then
     # The continuation the run started was ended at a context ceiling (issue #956), so the
@@ -1623,7 +1623,7 @@ while true; do
     root_cause="the item does not fit one child's context: the continuation was ended at a context ceiling —
 ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phases it listed: $continuation_phases}"
   elif [ "$last_exit" -ne 0 ]; then
-    block child-failed "the $last_child process exited $last_exit"
+    step_classify child-failed child-exited child="$last_child" child_exit="$last_exit"
     # A child the run itself ended says so in the item's own reason. "exited 124" alone leaves the owner unable
     # to tell a run that bounded a hung child from a child that failed by itself (issue #203).
     if [ -n "$timeout_claim" ]; then blocked_reason="$blocked_reason — $timeout_claim"; fi
@@ -1633,7 +1633,7 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
     # own escalation below reads to write no decision label.
     if [ "$last_exit" -eq "$LOOP_CHILD_TIMEOUT" ] || [ -n "$timeout_claim" ]; then stop_reason="bound"; fi
   elif outside_write_decides; then
-    block outside-write "the $last_child wrote outside the worktree — the project's own tree changed while it ran: $outside_write_note${outside_write_attributed:+ (attributed to this child: $outside_write_attributed)}"
+    step_classify outside-write child child="$last_child" outside_write_note="$outside_write_note" outside_write_attributed="$outside_write_attributed"
   elif [ "$verdict_claim" = "skipped" ] && [ "${skip_verdict:-}" = "falsified" ] \
     && [ -n "$falsified_mechanism" ] && [ -n "$falsified_measurement" ] && [ "$head_now" = "$base" ]; then
     # Measured 2026-10-20: three of the first four items of one run (#89, #99, #137) were items whose premise the
@@ -1646,28 +1646,29 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
     # The verdict a tail writes when the gate did not pass (issue #744): it archived nothing, so the archived-change
     # arm below would record the opposite of what it reported — "reported success but no archived change" for a child
     # that said the gate failed — and the gate's own numbers would be dropped from the reason a person reads.
-    block child-blocked "${root_cause:+$root_cause — }the item's verdict is blocked${gate_claim:+ — the gate reported $gate_claim}"
+    step_classify child-blocked item-blocked root_cause="$root_cause" gate_claim="$gate_claim"
   elif [ -n "$phase_failure" ]; then
     # A phase that answered nothing is that phase's failure (issue #810). The arms below read a report the phase never
     # wrote — its empty verdict is neither `skipped` nor `blocked`, and its empty change claim fails beside a commit
     # the change child did make — so the reading taken in the phase decides here, and the reason names the phase a
     # person has to look at instead of the item's tree.
-    block child-failed "$phase_failure"
+    step_classify child-failed phase-failure phase_failure="$phase_failure"
   elif [ "$head_now" = "$base" ]; then
     # A refused commit and a child that wrote nothing are the same tree and not the same fact (issue #1264): the
     # first has work standing in it and a cause outside the item, the second has neither, so the note a person reads
     # names the refusal and the head it left rather than blaming the item for an empty tree.
     if [ "$commit_refused" -eq 1 ]; then
-      block uncommitted "end-item's commit was refused (status $end_item_status)${end_item_words:+: $end_item_words} — the tree stands uncommitted at HEAD ${head_now:0:12} (base ${base:0:12}) and is kept as the child left it$(item_outside_write_clause)"
+      step_classify uncommitted commit-refused commit_status="$end_item_status" commit_words="$end_item_words" \
+        head="${head_now:0:12} (base ${base:0:12}) and is kept as the child left it$(item_outside_write_clause)"
     else
-      block uncommitted "reported success but the tree is still at the base commit — nothing was committed$(item_outside_write_clause)"
+      step_classify uncommitted tree-at-base write_clause="$(item_outside_write_clause)"
     fi
   elif [ -z "$change" ]; then
-    block uncommitted "reported success but no archived change appears in the run's diff"
+    step_classify uncommitted no-archived-change
   elif [ -n "$LOOP_GATE_CMD" ] && [ -n "$gate_claim" ] && [ "$gate_found" -eq 0 ]; then
-    block unverified "the report claims a gate result but the gate's tally directory holds no XML (${gate_tally:-no LOOP_GATE_TALLY_DIR is named})"
+    step_classify unverified gate-claim gate_tally="$gate_tally"
   elif [ "$cited_evidence" -eq 1 ] && [ "$carried" -eq 0 ]; then
-    block unverified "the change cites a test result but carries no evidence in its own evidence/ directory"
+    step_classify unverified cited-evidence
   fi
   # …and a phase the run's own bound ended is not a block at all (issues #785, #790): a review round the run cut
   # leaves an item whose work finished — its change archived, its gate answered and its branch carrying the commits
@@ -1912,13 +1913,13 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       if [ "$round2_write_decides" -eq 1 ] && [ "$round2_tail_started" -eq 0 ]; then
         # The round-2 worker's own reading, which decided the item before its tail could have run.
         review_verdict="outside-write"
-        block outside-write "the round-2 worker wrote outside the worktree — the project's own tree changed while it ran: $round2_write_note"
+        step_classify outside-write round-2-worker outside_write_note="$round2_write_note"
         break
       fi
       if outside_write_decides; then
         # Named for what it is: a write outside the worktree, not a second failed review round.
         review_verdict="outside-write"
-        block outside-write "the round-2 tail worker wrote outside the worktree — the project's own tree changed while it ran: $outside_write_note${outside_write_attributed:+ (attributed to this child: $outside_write_attributed)}"
+        step_classify outside-write round-2-tail outside_write_note="$outside_write_note" outside_write_attributed="$outside_write_attributed"
         break
       elif [ -n "$round2_write_note" ]; then
         # Recorded and not acted on, for the reason the worker's own difference is (#274, #276, #285, #286).
@@ -1961,7 +1962,8 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
     done
     if [ "$review_verdict" = "FAIL" ]; then
       # What ended the rounds is the item's reason: the budget, or the last refusal naming nothing (issue #1085).
-      block refused "${refusal_named_nothing:-the change failed its last review round ($review_rounds of $round_cap) — a decision is needed, not another attempt}"
+      step_classify refused last-round refusal_named_nothing="$refusal_named_nothing" \
+        rounds="$review_rounds" round_cap="$round_cap"
       # The verdict has to outlive this run and travel with the change: the branch is what a later run adopts
       # from, and its archived change plus green XML say nothing about a reviewer that refused it (#185). A
       # falsification has no change to record the verdict against — its tree did not move — so the branch keeps
@@ -1981,7 +1983,7 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   if [ "$outcome" = "falsified" ]; then
     head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
     if [ "$head_now" != "$base" ]; then
-      block contradicted "the falsification claimed an unchanged tree, but the tree moved during its review — a change exists, so the item is not mis-diagnosed"
+      step_classify contradicted falsified-claim
     fi
     # The phase the table names (issue #1295): what the rounds found, in one line, after the last of them. The
     # entry prints it and the arm performs the work — the rule every other row of `phases.tsv` follows.

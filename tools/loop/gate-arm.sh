@@ -81,7 +81,7 @@ gate_red_refusal() { # <gate field> <tally dir> <worktree> <base> <outcome> <wai
   [ -z "$gate_attribution" ] || attribution_args+=(--gate-attribution "$gate_attribution")
   if [ "$want_outcome" = "closed" ] && [ "$(gate_tally_state "$gate_field")" = red ] && [ -z "$gate_waived" ] \
     && [ "$gate_attribution" != "flaked" ]; then
-    block refused "the gate did not pass ($gate_field) and the close records no waiver — LOOP-GATE-WAIVED is the one clause that stands in its place, and a tally the child recorded no waiver for is refused rather than defaulted"
+    step_classify refused gate-closed gate_field="$gate_field"
   fi
   if [ -n "$gate_waived" ] && [ "$(gate_tally_state "$gate_field")" = green ]; then
     gate_waived=""

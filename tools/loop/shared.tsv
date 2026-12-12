@@ -12,7 +12,6 @@ adoption_refusal	run.sh	leftovers.sh
 answer_complete	evidence.sh	child.sh review-arm.sh
 attribute_red_gate	evidence.sh	gate-arm.sh
 blocked	report.sh	prescreen.sh
-block	evidence.sh	close-arm.sh gate-arm.sh review-arm.sh run.sh
 blocking_count	evidence.sh	child.sh review-arm.sh
 blocking_finding_lines	evidence.sh	review-arm.sh run.sh
 blocking_findings	evidence.sh	review-arm.sh run.sh
@@ -208,6 +207,7 @@ size	phase.sh	loop-clean.sh
 slugify	evidence.sh	worktree-arm.sh
 stage_dir	run.sh	report-arm.sh worktree-arm.sh
 stop_reason	report.sh	run.sh
+step_classify	evidence.sh	close-arm.sh gate-arm.sh review-arm.sh run.sh
 stop_run	run.sh	child.sh prescreen-arm.sh worktree-arm.sh
 strict_outside_write	run.sh	evidence.sh leftovers.sh
 submodule_only_dirt	leftovers.sh	run.sh worktree-arm.sh

@@ -932,8 +932,8 @@ evidence_reading() { # <red test> <gate claim> <change> <worktree> → sets $cit
 # record of which value an arm stopped on is the global `block()` wrote, and the step process `#1169` splits out would
 # inherit that implicit state. `step_input_read` fills the record from those sources once; `step_input_field` is the
 # one reader. A source that carries nothing is `null` and never an empty string: an empty string is a value no arm can
-# tell from a source that answered nothing. No arm moves here — the arms keep their own reads until `#1169-c` returns
-# them through the record.
+# tell from a source that answered nothing. The arms do not write it: each site hands `step_classify` the fields it
+# holds, and the classifier fills the record from them (`#1317`).
 step_input_read() { # <report> <tally> <tree> <retries child start> <retries answer empty> [<child> <write note> <write attributed>] … [<branch> <round> <root cause> <gate claim>] → sets $step_input_*
   local report="${1:-}" tally="${2:-}" tree="${3:-}" child_start="${4:-}" answer_empty="${5:-}"
   local child="${6:-}" write_note="${7:-}" write_attributed="${8:-}"
@@ -1007,10 +1007,10 @@ step_input_field() { # <field> → the record's value for that field, or `null` 
 # arm itself — a call to `block` that set `outcome`, `stop_reason` and `blocked_reason` — so the record of which class
 # stopped an item and why was three globals a nineteen-line scatter wrote in place. Each class now returns its verdict
 # instead: the class and the reason string, printed for the caller, with no global written, so a class can be read,
-# proved and re-homed one at a time (`#1169-c` re-homes the sites; until then they keep their own writes).
+# proved and re-homed one at a time (`#1317` re-homed the sites: they call `step_classify`, below).
 # `class_outside_write` answers the four sites that read the same three facts — the review round
-# (`review-arm.sh:107`), a child the run started (`run.sh:1636`), the round-2 worker (`run.sh:1915`) and the round-2
-# tail worker (`run.sh:1921`) — whose wording differs by who the writer was and whose facts do not.
+# (`review-arm.sh:107`), a child the run started (`run.sh:1636`), the round-2 worker (`run.sh:1916`) and the round-2
+# tail worker (`run.sh:1922`) — whose wording differs by who the writer was and whose facts do not.
 class_outside_write() { # <site> → prints the class, then the reason that site writes; writes no global
   local site="${1:-}" child note attributed reason tail=""
   child=$(step_input_field child)
@@ -1080,7 +1080,12 @@ class_refused() { # <site> → prints the class, then the reason that site write
   case "$site" in
     pre-gate) reason="$pre_gate" ;;
     last-round) reason="${named:-the change failed its last review round ($rounds of $cap) — a decision is needed, not another attempt}" ;;
-    gate-closed) reason="$field" ;;
+    gate-closed)
+      # The sentence the site wrote before #1317 re-homed it: `class_refused`'s first version returned the field alone,
+      # and `run#aCloseOverARedGateIsWaivedOrBlocked` is the case that says a class must carry its arm's words, not a
+      # summary of them.
+      reason="the gate did not pass ($field) and the close records no waiver — LOOP-GATE-WAIVED is the one clause that stands in its place, and a tally the child recorded no waiver for is refused rather than defaulted"
+      ;;
     *) return 2 ;;
   esac
   printf 'refused\n%s\n' "$reason"
@@ -1091,8 +1096,8 @@ class_refused() { # <site> → prints the class, then the reason that site write
 # reach, in the shape the two above set — one function per class, every fact through `step_input_field`, the verdict
 # printed for the caller, and no global written. The wording is the arms' own, byte for byte, because a class
 # function that rewords a reason changes what a person reads on the item. The four sites are `run.sh:1626` (a child
-# that exited non-zero), `run.sh:1655` (the phase's own failure line), `run.sh:1668` (a gate claim the tally
-# directory does not hold) and `run.sh:1670` (a cited test result with no evidence carried).
+# that exited non-zero), `run.sh:1655` (the phase's own failure line), `run.sh:1669` (a gate claim the tally
+# directory does not hold) and `run.sh:1671` (a cited test result with no evidence carried).
 class_unverified() { # <site> → prints the class, then the reason that site writes; writes no global
   local site="${1:-}" tally reason=""
   tally=$(step_input_field gate_tally); case "$tally" in null) tally="" ;; esac
@@ -1130,7 +1135,7 @@ class_child_failed() { # <site> → prints the class, then the reason that site 
 # The record gains the four sources they read — the `branch`, the `round`, the `root_cause` and the `gate_claim` —
 # `null` when a source carries nothing, and each class refuses a site it does not know with exit 2, so a typo is a
 # refusal and never a guessed verdict. The wording is the arms' own, byte for byte (`close-arm.sh:25`,
-# `review-arm.sh:52`, `review-arm.sh:98`, `run.sh:1649`, `run.sh:1984`), because a class function that rewords a reason
+# `review-arm.sh:52`, `review-arm.sh:98`, `run.sh:1649`, `run.sh:1986`), because a class function that rewords a reason
 # changes what a person reads on the item.
 class_unmergeable() { # <site> → prints the class, then the reason that site writes; writes no global
   local site="${1:-}" branch reason=""
@@ -1193,5 +1198,46 @@ class_child_blocked() { # <site> → prints the class, then the reason that site
     *) return 2 ;;
   esac
   printf '%s\n%s\n' child-blocked "$reason"
+  return 0
+}
+
+# One classifier answers every block site (issue #1317, `#1169`'s third and last child). The ten class functions above
+# answer for the nineteen sites that block an item, and this is the one entry point those sites call: it starts the step's
+# record `null`, fills it from the fields the site has, asks the class function for its verdict, and writes the three
+# globals `block` writes — the class, the reason and the `blocked` outcome — so no arm builds a block reason of its own.
+# A site keeps the facts it records beside the verdict (`review_verdict`, the clock's clause appended to `blocked_reason`,
+# `stop_reason=bound`): those are the arm's and not the class's.
+#
+# `step_classify <class> <site> [<field>=<value> …]` — the fields are the record's own names, so a site passes the three
+# or four facts its class reads instead of the record's twenty-five positions, and an empty value is `null`, the record's
+# own rule. Three things are refused with exit 2 and no version of the verdict written: a class no `class_<name>` answers
+# for, a site its function does not know, and a name the record does not carry — a typo would otherwise leave its class
+# reading `null` and answering a sentence built on nothing.
+step_classify() { # <class> <site> [<field>=<value> …] → fills the record, then blocks with the class's own verdict
+  local class="${1:-}" site="${2:-}" pair name value verdict fn
+  shift 2 2>/dev/null || true
+  step_input_read
+  for pair in "$@"; do
+    name="${pair%%=*}"
+    value="${pair#*=}"
+    [ -n "$value" ] || value=null
+    printf -v "step_input_$name" '%s' "$value"
+    # A name the record does not carry reads back as `null`: the record answers only the fields its reader names.
+    if [ "$value" != null ] && [ "$(step_input_field "$name")" = null ]; then
+      unset "step_input_$name"
+      printf 'step_classify: %s is not a field the record carries\n' "$name" >&2
+      return 2
+    fi
+  done
+  fn="class_${class//-/_}"
+  if ! declare -F "$fn" >/dev/null 2>&1; then
+    printf 'step_classify: %s names no class of this engine\n' "$class" >&2
+    return 2
+  fi
+  verdict=$( "$fn" "$site" ) || {
+    printf 'step_classify: %s knows no site %s\n' "$class" "$site" >&2
+    return 2
+  }
+  block "${verdict%%$'\n'*}" "${verdict#*$'\n'}"
   return 0
 }

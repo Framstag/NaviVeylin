@@ -7,8 +7,48 @@
 # (issue #1122), so a row here is a row of the suite and never a second declaration of it.
 loop_shell_cases() {
   printf '%s\n' 'step#theInputRecordCarriesWhatTheArmsRead'
+  printf '%s\n' 'step#uncommittedAndRefusedAreFunctionsOfTheRecord'
 }
 
+case_step_uncommittedAndRefusedAreFunctionsOfTheRecord() {
+  # files: tools/loop/evidence.sh
+  # Issue #1318 (#1169's third child): the two classes that carry three sites each, in the shape `class_outside_write`
+  # set — one function per class, every fact through `step_input_field`, the verdict printed, no global written.
+  local dir probe out code
+  dir=$(scratch)
+  probe="$dir/classes.sh"
+  cat > "$probe" <<'PROBE'
+set -uo pipefail
+# `evidence.sh` sources the engine's own library through `$here`, so the probe sets it the way an entry would: the
+# library is the file's own neighbour, and the case hands it the directory `evidence.sh` lives in.
+here="$1/.."
+# shellcheck source=tools/loop/evidence.sh
+. "$1"
+step_input_read "$2" "$3" "$4" 2 1 "$5" "$6" "$7" "$8" "$9" "${10}" "${11}" "${12}" "${13}" "${14}" "${15}" "${16}" "${17}"
+outcome="untouched"; stop_reason="untouched"; blocked_reason="untouched"
+for site in commit-refused tree-at-base no-archived-change; do
+  printf 'uncommitted %s -> %s\n' "$site" "$(class_uncommitted "$site" | paste -sd'|' -)"
+done
+for site in pre-gate last-round gate-closed; do
+  printf 'refused %s -> %s\n' "$site" "$(class_refused "$site" | paste -sd'|' -)"
+done
+printf 'globals %s/%s/%s\n' "$outcome" "$stop_reason" "$blocked_reason"
+PROBE
+  out=$( bash "$probe" "$LOOP_ENGINE/evidence.sh" report.md tally ' M x' worker 'the tree changed' '' \
+    17 'pre-commit said no' 'a1b2c3d4' ' (attributed: the child)' 1 'the gate refused it' 'named nothing' 3 2 refused ) ; code=$?
+  assert_eq 0 "$code" "the two classes answer every site they own: $out"
+  assert_contains "$out" "uncommitted commit-refused -> uncommitted|end-item's commit was refused (status 17): pre-commit said no — the tree stands uncommitted at HEAD a1b2c3d4" \
+    "the refused commit's reason is the arm's own, verbatim"
+  assert_contains "$out" "uncommitted tree-at-base -> uncommitted|reported success but the tree is still at the base commit — nothing was committed (attributed: the child)" \
+    "the base-commit reason carries the outside-write clause the arm appends"
+  assert_contains "$out" "uncommitted no-archived-change -> uncommitted|reported success but no archived change appears in the run's diff" \
+    "and the third has no clause at all, which is the arm's shape too"
+  assert_contains "$out" "refused pre-gate -> refused|the gate refused it" "the pre-gate refusal is the arm's own string"
+  assert_contains "$out" "refused last-round -> refused|named nothing" "a named refusal stands in for the round's sentence"
+  assert_contains "$out" "refused gate-closed -> refused|refused" "and the gate's own field is what the close site reads"
+  assert_contains "$out" "globals untouched/untouched/untouched" \
+    "no class writes a global: the three the arms used to set are exactly as they were before the call"
+}
 case_step_theInputRecordCarriesWhatTheArmsRead() {
   # files: tools/loop/evidence.sh
   local dir probe out code

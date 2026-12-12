@@ -937,6 +937,9 @@ evidence_reading() { # <red test> <gate claim> <change> <worktree> → sets $cit
 step_input_read() { # <report> <tally> <tree> <retries child start> <retries answer empty> [<child> <write note> <write attributed>] → sets $step_input_*
   local report="${1:-}" tally="${2:-}" tree="${3:-}" child_start="${4:-}" answer_empty="${5:-}"
   local child="${6:-}" write_note="${7:-}" write_attributed="${8:-}"
+  local commit_status="${9:-}" commit_words="${10:-}" head="${11:-}" write_clause="${12:-}"
+  local change_seen="${13:-}" pre_gate_refusal="${14:-}" refusal_named_nothing="${15:-}"
+  local rounds="${16:-}" round_cap="${17:-}" gate_field="${18:-}"
   step_input_report=$report; [ -n "$report" ] || step_input_report=null
   step_input_tally=$tally; [ -n "$tally" ] || step_input_tally=null
   step_input_tree=$tree; [ -n "$tree" ] || step_input_tree=null
@@ -946,6 +949,17 @@ step_input_read() { # <report> <tally> <tree> <retries child start> <retries ans
   step_input_outside_write_note=$write_note; [ -n "$write_note" ] || step_input_outside_write_note=null
   step_input_outside_write_attributed=$write_attributed
   [ -n "$write_attributed" ] || step_input_outside_write_attributed=null
+  step_input_commit_status=$commit_status; [ -n "$commit_status" ] || step_input_commit_status=null
+  step_input_commit_words=$commit_words; [ -n "$commit_words" ] || step_input_commit_words=null
+  step_input_head=$head; [ -n "$head" ] || step_input_head=null
+  step_input_write_clause=$write_clause; [ -n "$write_clause" ] || step_input_write_clause=null
+  step_input_change_seen=$change_seen; [ -n "$change_seen" ] || step_input_change_seen=null
+  step_input_pre_gate_refusal=$pre_gate_refusal; [ -n "$pre_gate_refusal" ] || step_input_pre_gate_refusal=null
+  step_input_refusal_named_nothing=$refusal_named_nothing
+  [ -n "$refusal_named_nothing" ] || step_input_refusal_named_nothing=null
+  step_input_rounds=$rounds; [ -n "$rounds" ] || step_input_rounds=null
+  step_input_round_cap=$round_cap; [ -n "$round_cap" ] || step_input_round_cap=null
+  step_input_gate_field=$gate_field; [ -n "$gate_field" ] || step_input_gate_field=null
   return 0
 }
 
@@ -959,6 +973,16 @@ step_input_field() { # <field> → the record's value for that field, or `null` 
     child) printf '%s\n' "${step_input_child-null}" ;;
     outside_write_note) printf '%s\n' "${step_input_outside_write_note-null}" ;;
     outside_write_attributed) printf '%s\n' "${step_input_outside_write_attributed-null}" ;;
+    commit_status) printf '%s\n' "${step_input_commit_status-null}" ;;
+    commit_words) printf '%s\n' "${step_input_commit_words-null}" ;;
+    head) printf '%s\n' "${step_input_head-null}" ;;
+    write_clause) printf '%s\n' "${step_input_write_clause-null}" ;;
+    change_seen) printf '%s\n' "${step_input_change_seen-null}" ;;
+    pre_gate_refusal) printf '%s\n' "${step_input_pre_gate_refusal-null}" ;;
+    refusal_named_nothing) printf '%s\n' "${step_input_refusal_named_nothing-null}" ;;
+    rounds) printf '%s\n' "${step_input_rounds-null}" ;;
+    round_cap) printf '%s\n' "${step_input_round_cap-null}" ;;
+    gate_field) printf '%s\n' "${step_input_gate_field-null}" ;;
     *) printf 'null\n' ;;
   esac
 }
@@ -998,5 +1022,51 @@ class_outside_write() { # <site> → prints the class, then the reason that site
     *) return 2 ;;
   esac
   printf 'outside-write\n%s\n' "$reason$tail"
+  return 0
+}
+
+# `uncommitted` and `refused` (issue #1318, #1169's third child): the two classes that carry three sites each, and the
+# same shape as the one above — one function per class, every fact through `step_input_field`, the verdict printed for the
+# caller, and no global written. The wording is the arms' own, byte for byte, because a class function that rewords a
+# reason changes what a person reads on the item.
+class_uncommitted() { # <site> → prints the class, then the reason that site writes; writes no global
+  local site="${1:-}" status words head clause seen
+  status=$(step_input_field commit_status); case "$status" in null) status="" ;; esac
+  words=$(step_input_field commit_words); case "$words" in null) words="" ;; esac
+  head=$(step_input_field head); case "$head" in null) head="" ;; esac
+  clause=$(step_input_field write_clause); case "$clause" in null) clause="" ;; esac
+  seen=$(step_input_field change_seen); case "$seen" in null) seen="" ;; esac
+  local reason=""
+  case "$site" in
+    commit-refused)
+      reason="end-item's commit was refused (status $status)${words:+: $words} — the tree stands uncommitted at HEAD ${head:-unknown}"
+      ;;
+    tree-at-base)
+      reason="reported success but the tree is still at the base commit — nothing was committed$clause"
+      ;;
+    no-archived-change)
+      reason="reported success but no archived change appears in the run's diff"
+      ;;
+    *) return 2 ;;
+  esac
+  printf 'uncommitted\n%s\n' "$reason"
+  return 0
+}
+
+class_refused() { # <site> → prints the class, then the reason that site writes; writes no global
+  local site="${1:-}" pre_gate named rounds cap field
+  pre_gate=$(step_input_field pre_gate_refusal); case "$pre_gate" in null) pre_gate="" ;; esac
+  named=$(step_input_field refusal_named_nothing); case "$named" in null) named="" ;; esac
+  rounds=$(step_input_field rounds); case "$rounds" in null) rounds="" ;; esac
+  cap=$(step_input_field round_cap); case "$cap" in null) cap="" ;; esac
+  field=$(step_input_field gate_field); case "$field" in null) field="" ;; esac
+  local reason=""
+  case "$site" in
+    pre-gate) reason="$pre_gate" ;;
+    last-round) reason="${named:-the change failed its last review round ($rounds of $cap) — a decision is needed, not another attempt}" ;;
+    gate-closed) reason="$field" ;;
+    *) return 2 ;;
+  esac
+  printf 'refused\n%s\n' "$reason"
   return 0
 }

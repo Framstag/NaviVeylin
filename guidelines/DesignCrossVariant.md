@@ -68,8 +68,12 @@ screen-observation seam, cross-variant parity and distribution.
 
 - **Every car guidance surface reads the step model** (change `route-steps-live-guidance`):
   `NavigationTemplateMapper` builds the host `Maneuver` from the step's manoeuvre kind and move
-  (`maneuverTypeForStep`, with the exit ordinal on the number-bearing type), the cue and road from
-  `ManeuverLabels`, and the trip's step estimate from `remainingMeters` / `remainingSeconds`. The
+  (`maneuverTypeForStep`, with the exit ordinal on the number-bearing type), the cue from
+  `ManeuverLabels.description` and the road from `ManeuverLabels.leadsOnto`, and the trip's step estimate from
+  `remainingMeters` / `remainingSeconds`. The cue carries the **whole** instruction — the manoeuvre and what it
+  leads onto — because the routing card draws the cue while `Step.road` is documented as primarily for vehicle
+  clusters and heads-up displays and may be omitted by the host; the road is still set, for the displays that draw
+  it, and a requirement may therefore never rest on the road alone. The
   roundabout exit number is supplied **both** to the host and as the app's own numbered glyph, because
   which of the two a given host draws is not observable from a test here. `ManeuverGlyphs.forStep` is
   the only icon entry point a car surface needs. The reversal this rule exists for, and why, is recorded in

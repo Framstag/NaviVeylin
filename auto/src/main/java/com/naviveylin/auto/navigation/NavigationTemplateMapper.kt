@@ -123,8 +123,8 @@ object NavigationTemplateMapper {
 
     /**
      * Build a host [Step] for [instruction] (spec: auto/navigation-view). The
-     * step carries the maneuver (type icon), the target street as road and the
-     * localized instruction text as cue (spec: turn-instruction-localization);
+     * step carries the maneuver (type icon), the whole localised instruction as cue and its target
+     * as road (spec: turn-instruction-localization, auto/navigation-view);
      * [lanes] are attached to the step (with the [lanesImage] strip, which the
      * host requires alongside lane data).
      */
@@ -150,11 +150,15 @@ object NavigationTemplateMapper {
         val maneuver = builder.build()
         val stepBuilder = Step.Builder()
             .setManeuver(maneuver)
-            .setCue(ManoeuvreLabels.short(resolver, manoeuvre))
-        // The road is what the manoeuvre leads onto, so a motorway manoeuvre that carries a
-        // signposted destination words it here exactly as the phone overlay does, while the cue
-        // stays the manoeuvre alone (spec: `auto/navigation-view` — The target street carries the
-        // signposted destination).
+            // The cue carries the WHOLE instruction: the manoeuvre and the thing it leads onto, the
+            // two strings the phone overlay draws as its two lines. It has to — the routing card
+            // draws the cue, while the road field below is documented as primarily for vehicle
+            // clusters and heads-up displays, so a host may omit it and the signposted destination
+            // would reach no text the driver reads (spec: `auto/navigation-view` — The instruction
+            // cue carries the whole instruction).
+            .setCue(ManoeuvreLabels.description(resolver, manoeuvre))
+        // Kept for the displays that do draw a road line; it says what the cue's second half says,
+        // which is the price of both surfaces reading one wording function.
         ManoeuvreLabels.leadsOnto(resolver, manoeuvre)?.let { stepBuilder.setRoad(it) }
         lanes.forEach { stepBuilder.addLane(it) }
         if (lanes.isNotEmpty()) {

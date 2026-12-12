@@ -191,7 +191,7 @@ class NavigationManagerControllerTripTest {
         controller.publishTrip(navigatingState(), ::tripFor)
 
         assertEquals(1, trips.size)
-        assertEquals("Turn left", trips.first().steps.first().cue.toString())
+        assertEquals("Turn left into Hauptstrasse", trips.first().steps.first().cue.toString())
         assertEquals("Hauptstrasse", trips.first().steps.first().road.toString())
     }
 }

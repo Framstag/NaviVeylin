@@ -245,7 +245,9 @@ class NavigationTemplateMapperTest {
         )
         assertEquals(Maneuver.TYPE_TURN_NORMAL_LEFT, step.maneuver!!.type)
         assertEquals("Main St", step.road.toString())
-        assertEquals("Turn left", step.cue.toString())
+        // The cue is the two strings the phone draws, joined: the routing card draws no road line
+        // (spec: auto/navigation-view, the instruction cue carries the whole instruction).
+        assertEquals("Turn left into Main St", step.cue.toString())
     }
 
     @Test
@@ -292,32 +294,43 @@ class NavigationTemplateMapperTest {
         }
 
     @Test
-    fun `a motorway leave's road carries the destination`() {
-        // The exit's sign reaches the host's target street through the same `:core` function the
-        // change uses (spec: auto/navigation-view — The target street carries the destination).
+    fun `a motorway leave's cue carries the destination`() {
+        // The exit's sign reaches the driver through the cue, because the routing card draws no road
+        // line; the road keeps it for the clusters that do (spec: auto/navigation-view — The
+        // instruction cue carries the whole instruction).
         val step = NavigationTemplateMapper.stepForStep(
             motorwayLeaveStep(), testIcon, resolver = resolver
         )
 
-        assertEquals("Leave motorway", step.cue.toString())
+        assertEquals("Leave motorway towards Essen-Zentrum", step.cue.toString())
         assertEquals("towards Essen-Zentrum", step.road.toString())
     }
 
     @Test
-    fun `the current motorway step's road carries the destination`() {
-        // The cue stays the manoeuvre alone; the road — the target the host draws under it — carries
-        // the ref and the signposted destination, worded by the same `:core` function the phone
-        // overlay reads (spec: auto/navigation-view — The target street carries the destination).
+    fun `the current motorway step's cue carries the destination`() {
+        // The cue carries the ref and the signposted destination, worded by the same `:core`
+        // function the phone overlay reads (spec: auto/navigation-view — The instruction cue
+        // carries the whole instruction).
         val step = NavigationTemplateMapper.stepForStep(
             motorwayChangeStep(), testIcon, resolver = resolver
         )
 
-        assertEquals("Keep right", step.cue.toString())
+        assertEquals("Keep right onto A8 towards München", step.cue.toString())
         assertEquals("A8 towards München", step.road.toString())
     }
 
     @Test
-    fun `the next motorway step carries its own destination`() {
+    fun `a motorway change's road still names the target`() {
+        // The road is host-optional but not optional to set: a cluster reads it and has no cue.
+        val step = NavigationTemplateMapper.stepForStep(
+            motorwayChangeStep(), testIcon, resolver = resolver
+        )
+
+        assertEquals("A8 towards München", step.road.toString())
+    }
+
+    @Test
+    fun `the next motorway step's cue carries its own destination`() {
         val state = NavigationState(
             isNavigating = true,
             currentStepIndex = 0,
@@ -333,6 +346,8 @@ class NavigationTemplateMapperTest {
 
         assertEquals("A8 towards München", info.currentStep!!.road.toString())
         assertEquals("A9 towards Nürnberg", info.nextStep!!.road.toString())
+        assertEquals("Keep right onto A8 towards München", info.currentStep!!.cue.toString())
+        assertEquals("Keep right onto A9 towards Nürnberg", info.nextStep!!.cue.toString())
     }
 
     @Test
@@ -341,7 +356,7 @@ class NavigationTemplateMapperTest {
             motorwayChangeStep(destination = null), testIcon, resolver = resolver
         )
 
-        assertEquals("Keep right", step.cue.toString())
+        assertEquals("Keep right onto A8", step.cue.toString())
         assertEquals("A8", step.road.toString())
     }
 
@@ -351,7 +366,7 @@ class NavigationTemplateMapperTest {
         val step = NavigationTemplateMapper.stepForStep(
             instr(350.0, TurnType.LEFT, "Hauptstraße"), testIcon, resolver = resolver
         )
-        assertEquals("Links abbiegen", step.cue.toString())
+        assertEquals("Links abbiegen in Hauptstraße", step.cue.toString())
         assertEquals("Hauptstraße", step.road.toString())
     }
 
@@ -460,7 +475,7 @@ class NavigationTemplateMapperTest {
         )
 
         assertEquals(Maneuver.TYPE_ROUNDABOUT_ENTER_AND_EXIT_CW, step.maneuver!!.type)
-        assertEquals("Exit 3", step.cue.toString())
+        assertEquals("Take exit 3 onto Bahnhofstraße", step.cue.toString())
     }
 
     @Test

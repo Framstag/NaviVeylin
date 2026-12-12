@@ -87,7 +87,7 @@ class NavigationTripTest {
 
         assertNotNull(trip)
         assertEquals(1, trip!!.steps.size)
-        assertEquals("Turn left", trip.steps[0].cue.toString())
+        assertEquals("Turn left into Hauptstrasse", trip.steps[0].cue.toString())
         assertEquals("Hauptstrasse", trip.steps[0].road.toString())
 
         val stepEstimate = trip.stepTravelEstimates[0]
@@ -153,7 +153,7 @@ class NavigationTripTest {
             trip?.isLoading == true
         )
         assertEquals(1, trip?.steps?.size)
-        assertEquals("Turn left", trip?.steps?.get(0)?.cue.toString())
+        assertEquals("Turn left into Hauptstrasse", trip?.steps?.get(0)?.cue.toString())
         assertEquals(
             "the running route's step keeps its estimate",
             250.0,
@@ -232,7 +232,7 @@ class NavigationTripTest {
     fun carTripFactoryWiresTemplateIconsAndCarStrings() {
         val trip = carTripFor(navigatingState(), resolver)
 
-        assertEquals("Turn left", trip?.steps?.first()?.cue.toString())
+        assertEquals("Turn left into Hauptstrasse", trip?.steps?.first()?.cue.toString())
         assertEquals(Maneuver.TYPE_TURN_NORMAL_LEFT, trip?.steps?.first()?.maneuver?.type)
         assertNotNull("maneuver artwork comes from the shared glyph renderer", trip?.steps?.first()?.maneuver?.icon)
     }

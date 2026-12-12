@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" tests="78" skipped="0" failures="7" errors="0" timestamp="2026-12-12T15:05:33.040Z" hostname="dingens" time="35.009">
+  <properties/>
+  <testcase name="aCalculationInFlightLeavesThePanelInTheOffRouteState" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="28.114"/>
+  <testcase name="stepForInstruction_cueIsGermanOnGermanLocale" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.258">
+    <failure message="org.junit.ComparisonFailure: expected:&lt;Links abbiegen[ in Hauptstraße]&gt; but was:&lt;Links abbiegen[]&gt;" type="org.junit.ComparisonFailure">org.junit.ComparisonFailure: expected:&lt;Links abbiegen[ in Hauptstraße]&gt; but was:&lt;Links abbiegen[]&gt;
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.naviveylin.auto.navigation.NavigationTemplateMapperTest.stepForInstruction_cueIsGermanOnGermanLocale(NavigationTemplateMapperTest.kt:369)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="laneShape_mergeRight" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.202"/>
+  <testcase name="laneShape_sharpLeft" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.178"/>
+  <testcase name="routingInfoFromState_prefersLiveNextInstructionDistance" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.19"/>
+  <testcase name="the host-numbered roundabout keeps the shared cue text" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.221">
+    <failure message="org.junit.ComparisonFailure: expected:&lt;[Take exit 3 onto Bahnhofstraße]&gt; but was:&lt;[Exit 3]&gt;" type="org.junit.ComparisonFailure">org.junit.ComparisonFailure: expected:&lt;[Take exit 3 onto Bahnhofstraße]&gt; but was:&lt;[Exit 3]&gt;
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.naviveylin.auto.navigation.NavigationTemplateMapperTest.the host-numbered roundabout keeps the shared cue text(NavigationTemplateMapperTest.kt:478)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="routingInfoFromState_attachesLanesWhenEnabled" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.192"/>
+  <testcase name="current and next steps carry different exit numbers" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.158"/>
+  <testcase name="hasStateChanged_detectsLaneCountChange" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.08"/>
+  <testcase name="theOffRouteStateReplacesTheManoeuvreCue" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.114"/>
+  <testcase name="laneShape_right" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.099"/>
+  <testcase name="theNextStepSurvivesTheOffRouteState" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.124"/>
+  <testcase name="laneShape_slightLeft" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.1"/>
+  <testcase name="hasStateChanged_detectsAStepDistanceChangeAcrossTheDisplayedBucket" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.114"/>
+  <testcase name="maneuverType_roundaboutEnter" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.082"/>
+  <testcase name="maneuverType_roundaboutLeave" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.068"/>
+  <testcase name="stepForInstruction_setsManeuverRoadAndCue" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.136">
+    <failure message="org.junit.ComparisonFailure: expected:&lt;Turn left[ into Main St]&gt; but was:&lt;Turn left[]&gt;" type="org.junit.ComparisonFailure">org.junit.ComparisonFailure: expected:&lt;Turn left[ into Main St]&gt; but was:&lt;Turn left[]&gt;
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.naviveylin.auto.navigation.NavigationTemplateMapperTest.stepForInstruction_setsManeuverRoadAndCue(NavigationTemplateMapperTest.kt:250)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="maneuverType_sharpRight" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.098"/>
+  <testcase name="noOffRouteStateWithoutNavigation" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.154"/>
+  <testcase name="maneuverType_straight" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.146"/>
+  <testcase name="roundDistanceMeters_showsActualValueUpTo50" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.07"/>
+  <testcase name="hasStateChanged_detectsRemainingDistanceAcrossTheDisplayedBucket" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.146"/>
+  <testcase name="laneShape_unknownDefaultsToUnknown" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.119"/>
+  <testcase name="theManoeuvreCueReturnsWhenBackOnRoute" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.156"/>
+  <testcase name="a motorway leave's cue carries the destination" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.089">
+    <failure message="org.junit.ComparisonFailure: expected:&lt;Leave motorway[ towards Essen-Zentrum]&gt; but was:&lt;Leave motorway[]&gt;" type="org.junit.ComparisonFailure">org.junit.ComparisonFailure: expected:&lt;Leave motorway[ towards Essen-Zentrum]&gt; but was:&lt;Leave motorway[]&gt;
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.naviveylin.auto.navigation.NavigationTemplateMapperTest.a motorway leave's cue carries the destination(NavigationTemplateMapperTest.kt:305)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="hasStateChanged_ignoresASubBucketChangeOverOneKilometre" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.07"/>
+  <testcase name="laneShape_straight" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.059"/>
+  <testcase name="maneuverType_unknownDefaultsToStraight" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.056"/>
+  <testcase name="hasStateChanged_detectsEtaChangeAcrossSecond" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.07"/>
+  <testcase name="routingInfoFromState_noNextStepWhenLast" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.1"/>
+  <testcase name="maneuverType_depart" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.053"/>
+  <testcase name="the exit ordinal of the following manoeuvre is on the next step" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.076"/>
+  <testcase name="distanceForDisplay_usesMetersBelow1kmAndKmAbove" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.065"/>
+  <testcase name="laneShape_nullDefaultsToUnknown" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.052"/>
+  <testcase name="displayedDistanceBucket_clampsNegativeDistances" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.054"/>
+  <testcase name="hasStateChanged_ignoresAStepDistanceChangeInsideTheDisplayedBucket" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.064"/>
+  <testcase name="routingInfoFromState_rendersArrivalAsDestinationStep" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.082"/>
+  <testcase name="maneuverType_sharpLeft" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.06"/>
+  <testcase name="hasStateChanged_detectsNextInstructionDescriptionChange" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.052"/>
+  <testcase name="a roundabout exit maneuver carries the exit number" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.106"/>
+  <testcase name="hasStateChanged_ignoresASubBucketRemainingDistanceChange" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.076"/>
+  <testcase name="maneuverType_slightLeft" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.058"/>
+  <testcase name="roundDistanceMeters_oneDecimalAbove1km" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.068"/>
+  <testcase name="hasStateChanged_returnsTrueForNullOldState" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.055"/>
+  <testcase name="routeDescriptionRows_fallsBackToShortDescription" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.086"/>
+  <testcase name="a counter-clockwise roundabout uses the counter-clockwise type" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.053"/>
+  <testcase name="routingInfoFromState_setsCurrentAndNextStep" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.064"/>
+  <testcase name="the next step is the following manoeuvre, not the next route node" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.08"/>
+  <testcase name="a roundabout exit asks the host for the number as well as our icon" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.094"/>
+  <testcase name="maneuverType_left" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.059"/>
+  <testcase name="the next motorway step's cue carries its own destination" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.084">
+    <failure message="org.junit.ComparisonFailure: expected:&lt;Keep right[ onto A8 towards München]&gt; but was:&lt;Keep right[]&gt;" type="org.junit.ComparisonFailure">org.junit.ComparisonFailure: expected:&lt;Keep right[ onto A8 towards München]&gt; but was:&lt;Keep right[]&gt;
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.naviveylin.auto.navigation.NavigationTemplateMapperTest.the next motorway step's cue carries its own destination(NavigationTemplateMapperTest.kt:349)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="roundDistanceMeters_multiplesOf50Between50And1km" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.063"/>
+  <testcase name="hasStateChanged_detectsNextInstructionBecomingNull" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.06"/>
+  <testcase name="stepForInstruction_hidesBlankStreet" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.074"/>
+  <testcase name="displayedDistanceBucket_followsTheDisplayedRounding" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.07"/>
+  <testcase name="maneuverType_destination" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.084"/>
+  <testcase name="a motorway step without a destination keeps the bare reference" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.096">
+    <failure message="org.junit.ComparisonFailure: expected:&lt;Keep right[ onto A8]&gt; but was:&lt;Keep right[]&gt;" type="org.junit.ComparisonFailure">org.junit.ComparisonFailure: expected:&lt;Keep right[ onto A8]&gt; but was:&lt;Keep right[]&gt;
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.naviveylin.auto.navigation.NavigationTemplateMapperTest.a motorway step without a destination keeps the bare reference(NavigationTemplateMapperTest.kt:359)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="hasStateChanged_ignoresSameEtaWithinSecond" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.075"/>
+  <testcase name="displayedDistanceBucket_isAbsentWithoutACurrentStep" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.06"/>
+  <testcase name="laneShape_mergeLeft" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.068"/>
+  <testcase name="instructionsFromCurrentStep_dropsStepsBeforeCurrent" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.077"/>
+  <testcase name="a motorway change's road still names the target" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.064"/>
+  <testcase name="routingInfoFromState_nullWhenNotNavigating" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.071"/>
+  <testcase name="laneShape_left" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.072"/>
+  <testcase name="a known exit ordinal selects a number-bearing maneuver type" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.076"/>
+  <testcase name="maneuverType_right" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.099"/>
+  <testcase name="hasStateChanged_detectsNextInstructionAppearing" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.099"/>
+  <testcase name="laneFromTurn_marksRecommended" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.05"/>
+  <testcase name="maneuverType_slightRight" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.054"/>
+  <testcase name="the current motorway step's cue carries the destination" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.078">
+    <failure message="org.junit.ComparisonFailure: expected:&lt;Keep right[ onto A8 towards München]&gt; but was:&lt;Keep right[]&gt;" type="org.junit.ComparisonFailure">org.junit.ComparisonFailure: expected:&lt;Keep right[ onto A8 towards München]&gt; but was:&lt;Keep right[]&gt;
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.naviveylin.auto.navigation.NavigationTemplateMapperTest.the current motorway step's cue carries the destination(NavigationTemplateMapperTest.kt:318)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="hasStateChanged_detectsDistanceChange" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.043"/>
+  <testcase name="laneShape_sharpRight" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.038"/>
+  <testcase name="laneShape_slightRight" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.041"/>
+  <testcase name="routeDescriptionRows_orderTitleAndCurrentMark" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.051"/>
+  <testcase name="an unknown exit ordinal builds a step instead of throwing" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.052"/>
+  <testcase name="hasStateChanged_detectsReroutingChange" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.042"/>
+  <testcase name="hasStateChanged_returnsFalseForIdenticalState" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.047"/>
+  <testcase name="hasStateChanged_detectsNavigatingChange" classname="com.naviveylin.auto.navigation.NavigationTemplateMapperTest" time="0.051"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[WARNING: A Java agent has been loaded dynamically (/home/tim/.gradle/caches/modules-2/files-2.1/net.bytebuddy/byte-buddy-agent/1.14.6/46e2545d7a97b6ccb195621650c5957279eb4812/byte-buddy-agent-1.14.6.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

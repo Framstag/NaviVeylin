@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-12
+# No tracker item is owed: this defect was reported by the owner in session, not filed, and the finding it
+# leaves behind — the phone's car-session surface words the manoeuvre alone — is task 5.3 of this change.
+x-issue: none

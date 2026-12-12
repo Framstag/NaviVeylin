@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.navigation.NavigationTripTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-12T15:08:07.249Z" hostname="dingens" time="1.583">
+  <properties/>
+  <testcase name="noTripTextWithoutAStreetName" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.061"/>
+  <testcase name="tripFallsBackToRouteListInstruction" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.052"/>
+  <testcase name="cadenceIgnoresLaneAndRoadNameUpdates" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.043"/>
+  <testcase name="theTripTextFollowsTheRoadChange" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.042"/>
+  <testcase name="cadencePublishesWhenNoPreviousState" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.047"/>
+  <testcase name="cadencePublishesOnReroutingToggle" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.052"/>
+  <testcase name="theStreetNameStaysInTheCardWithASafeArea" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.046"/>
+  <testcase name="cadencePublishesOnRemainingTimeChange" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.062"/>
+  <testcase name="cadencePublishesOnNavigationEnd" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.058"/>
+  <testcase name="noTripWhenNotNavigating" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.062"/>
+  <testcase name="cadencePublishesOnRoundedDistanceChange" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.051"/>
+  <testcase name="guidanceAfterAFailedRerouteIsNotALoadingTrip" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.066"/>
+  <testcase name="tripCarriesStepEstimateAndDestination" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.054"/>
+  <testcase name="cadenceIgnoresSpeedAndPositionOnlyUpdates" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.059"/>
+  <testcase name="theStreetNameRidesTheTravelEstimateTripText" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.041"/>
+  <testcase name="theRefIsShownWithTheStreetName" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.052"/>
+  <testcase name="stepEstimateUsesUnknownRemainingTimeWithoutSegmentTime" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.064"/>
+  <testcase name="destinationFallsBackToCoordinates" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.097"/>
+  <testcase name="carTripFactoryWiresTemplateIconsAndCarStrings" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.073"/>
+  <testcase name="loadingTripWhileRerouting" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.09"/>
+  <testcase name="destinationEstimateNeverReportsNegativeTime" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.084"/>
+  <testcase name="theStreetNameStaysInTheCardWhenTheAreaIsUnsafe" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.059"/>
+  <testcase name="cadencePublishesOnManeuverChange" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.047"/>
+  <testcase name="destinationOmittedWithoutNameAndCoordinates" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.074"/>
+  <testcase name="carTripFactoryPublishesNothingWithoutNavigation" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.072"/>
+  <testcase name="loadingTripWhenArrivalTimeIsUnknown" classname="com.naviveylin.auto.navigation.NavigationTripTest" time="0.071"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

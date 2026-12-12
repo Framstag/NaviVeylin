@@ -14,16 +14,19 @@ case_step_uncommittedAndRefusedAreFunctionsOfTheRecord() {
   # files: tools/loop/evidence.sh
   # Issue #1318 (#1169's third child): the two classes that carry three sites each, in the shape `class_outside_write`
   # set — one function per class, every fact through `step_input_field`, the verdict printed, no global written.
+  # Since issue #1173 the verdict is the core's (`tools/loop/core/Classify.java`) and the ten functions hand it the
+  # record, so the probe reads the engine's own library through `$here` like every other caller of `evidence.sh`.
   local dir probe out code
+  core_ensure
   dir=$(scratch)
   probe="$dir/classes.sh"
   cat > "$probe" <<'PROBE'
 set -uo pipefail
 # `evidence.sh` sources the engine's own library through `$here`, so the probe sets it the way an entry would: the
-# library is the file's own neighbour, and the case hands it the directory `evidence.sh` lives in.
-here="$1/.."
+# library is the file's own neighbour, and the case reads the engine it runs.
+here="$LOOP_ENGINE"
 # shellcheck source=tools/loop/evidence.sh
-. "$1"
+. "$here/evidence.sh"
 step_input_read "$2" "$3" "$4" 2 1 "$5" "$6" "$7" "$8" "$9" "${10}" "${11}" "${12}" "${13}" "${14}" "${15}" "${16}" "${17}"
 outcome="untouched"; stop_reason="untouched"; blocked_reason="untouched"
 for site in commit-refused tree-at-base no-archived-change; do
@@ -45,7 +48,8 @@ PROBE
     "and the third has no clause at all, which is the arm's shape too"
   assert_contains "$out" "refused pre-gate -> refused|the gate refused it" "the pre-gate refusal is the arm's own string"
   assert_contains "$out" "refused last-round -> refused|named nothing" "a named refusal stands in for the round's sentence"
-  assert_contains "$out" "refused gate-closed -> refused|refused" "and the gate's own field is what the close site reads"
+  assert_contains "$out" "refused gate-closed -> refused|the gate did not pass (refused) and the close records no waiver" \
+    "and the gate's own field is what the close site reads"
   assert_contains "$out" "globals untouched/untouched/untouched" \
     "no class writes a global: the three the arms used to set are exactly as they were before the call"
 }

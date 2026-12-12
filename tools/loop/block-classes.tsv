@@ -1,7 +1,8 @@
 # The engine's block classes: one row per class, the sites that block an item through it, and the file that carries each
-# site (issue #1317, `#1169`'s third and last child). A site that blocks an item calls `step_classify <class> <site>` and
-# `tools/loop/evidence.sh` writes the verdict from the class function that answers it, so this table is not a second
-# declaration of anything: it names the sites that have moved, at the file that calls them.
+# site (issue #1317, `#1169`'s third and last child). A site that blocks an item calls `step_classify <class> <site>`,
+# `tools/loop/evidence.sh` hands the record to the core (`tools/loop/core/Classify.java`, issue #1173) and the core
+# answers the class and the sentence that site writes, so this table is not a second declaration of either: it names the
+# sites that an engine file calls, at the file that calls them.
 #
 # `block#theClassifierAnswersEverySiteThatBlocks` reads it against the engine in both directions, through
 # `block_class_refusals` (`tools/loop/tests/loop-cases.sh`), the way `driver#everyEngineScriptIsInTheTable` reads

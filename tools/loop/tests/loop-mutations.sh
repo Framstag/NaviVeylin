@@ -1629,7 +1629,7 @@ MUTATIONS=(
   # an item whose work stands in the project's own tree with no path named anywhere — the reading item #894 of the run
   # of 2026-11-20T09:58:14Z carried as `LOOP-OUTSIDE-WRITE-FIRST: … M tools/loop/layout.tsv; …` and the caller's tree
   # still holds. `run#anEmptyTreeWithAnOutsideWriteNamesThePaths` is the case that must notice.
-  '983.1@-@tools/loop/evidence.sh@run#anEmptyTreeWithAnOutsideWriteNamesThePaths@the clause that names the caller'"'"'s tree and the paths the run recorded, so an item whose child wrote the project'"'"'s own tree is reported as one that committed nothing (issue #983)@s|nothing was committed\$clause|nothing was committed|'
+  '983.1@-@tools/loop/core/Classify.java@run#anEmptyTreeWithAnOutsideWriteNamesThePaths@the clause that names the caller'"'"'s tree and the paths the run recorded, so an item whose child wrote the project'"'"'s own tree is reported as one that committed nothing (issue #983)@/case "tree-at-base":/,/case "no-archived-change":/ s| + v(f, "write_clause");| |'
   # 991.x — the reading a reason that names one child gets (issue #991). The stop at the bottom of the run names
   # `$last_child` and appends the clause, and the clause's default order prefers the change child's reading, taken
   # around a different child than the sentence speaks of. One record per half: the argument that hands the stop that

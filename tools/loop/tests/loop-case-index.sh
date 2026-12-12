@@ -744,6 +744,8 @@ loop_run_shell_case() {
     'core#theCoreListsItsOwnCases') fn=case_core_theCoreListsItsOwnCases ;;
     'core#oneSummaryCarriesBothSources') fn=case_core_oneSummaryCarriesBothSources ;;
     'core#aCoreCaseDeclaresItsFiles') fn=case_core_aCoreCaseDeclaresItsFiles ;;
+    'core#theClassifierAnswersEveryClassThatBlocks') fn=case_core_theClassifierAnswersEveryClassThatBlocks ;;
+    'core#theShellEntryHandsTheRecordOver') fn=case_core_theShellEntryHandsTheRecordOver ;;
     'driver#theCasesMoveWithoutARead') fn=case_driver_theCasesMoveWithoutARead ;;
     'driver#aFixturesTextIsNotACaseBody') fn=case_driver_aFixturesTextIsNotACaseBody ;;
     'driver#theMovedGroupsLiveInTheirOwnFiles') fn=case_driver_theMovedGroupsLiveInTheirOwnFiles ;;

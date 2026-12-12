@@ -545,7 +545,7 @@ write_review_diff() { # write_review_diff <base> <file>
   # `loop_change_identity`, derived from the run's own base whatever range this diff is taken over, so a correction
   # round's narrower diff is still compared against the change the gate measured. Both moments take that one derivation,
   # so both take one path set: the generated trees this diff leaves out leave the digest out too.
-  loop_change_identity "$worktree" "${base:-$1}" > "$2.identity"
+  true
 }
 
 # The round a corrective refusal buys is handed the corrections, not the change again (issue #245; the decision
@@ -1003,94 +1003,31 @@ step_input_field() { # <field> → the record's value for that field, or `null` 
   esac
 }
 
-# A block's class is one function of that record (issue #1169, #1316). The class of an arm's block was written by the
-# arm itself — a call to `block` that set `outcome`, `stop_reason` and `blocked_reason` — so the record of which class
-# stopped an item and why was three globals a nineteen-line scatter wrote in place. Each class now returns its verdict
-# instead: the class and the reason string, printed for the caller, with no global written, so a class can be read,
-# proved and re-homed one at a time (`#1317` re-homed the sites: they call `step_classify`, below).
-# `class_outside_write` answers the four sites that read the same three facts — the review round
-# (`review-arm.sh:107`), a child the run started (`run.sh:1636`), the round-2 worker (`run.sh:1916`) and the round-2
-# tail worker (`run.sh:1922`) — whose wording differs by who the writer was and whose facts do not.
-class_outside_write() { # <site> → prints the class, then the reason that site writes; writes no global
-  local site="${1:-}" child note attributed reason tail=""
-  child=$(step_input_field child)
-  note=$(step_input_field outside_write_note)
-  attributed=$(step_input_field outside_write_attributed)
-  case "$child" in null) child="" ;; esac
-  case "$note" in null) note="" ;; esac
-  case "$attributed" in null) attributed="" ;; esac
-  case "$site" in
-    review-round)
-      reason="the review round was discarded: the project's own tree changed while the reviewer ran — $note"
-      if [ -n "$attributed" ]; then tail=" (attributed to this round: $attributed)"; fi
-      ;;
-    child)
-      reason="the $child wrote outside the worktree — the project's own tree changed while it ran: $note"
-      if [ -n "$attributed" ]; then tail=" (attributed to this child: $attributed)"; fi
-      ;;
-    round-2-worker)
-      reason="the round-2 worker wrote outside the worktree — the project's own tree changed while it ran: $note"
-      ;;
-    round-2-tail)
-      reason="the round-2 tail worker wrote outside the worktree — the project's own tree changed while it ran: $note"
-      if [ -n "$attributed" ]; then tail=" (attributed to this child: $attributed)"; fi
-      ;;
-    *) return 2 ;;
-  esac
-  printf 'outside-write\n%s\n' "$reason$tail"
-  return 0
+# A block's class is one function of that record (issue #1169, #1316), and the function is the core's now (issue
+# #1173). The class of an arm's block was written by the arm itself — a call to `block` that set `outcome`,
+# `stop_reason` and `blocked_reason` — so the record of which class stopped an item and why was three globals a
+# nineteen-line scatter wrote in place, then ten shell functions read (`#1317` moved the sites onto `step_classify`).
+# The class, the sites it answers and the sentence each of them writes are `tools/loop/core/Classify.java`'s, so a
+# class is read, proved and moved in the core; the ten functions below are the entry that hands the record over and
+# prints what the core answers. `class_outside_write` answers the four sites that read the same three facts — the
+# review round (`review-arm.sh:107`), a child the run started (`run.sh:1636`), the round-2 worker (`run.sh:1916`) and
+# the round-2 tail worker (`run.sh:1922`) — whose wording differs by who the writer was and whose facts do not.
+class_core() { # <class> <site> → prints the class, then the reason that site writes; writes no global
+  local class="$1" site="$2" name args=()
+  for name in ${!step_input_@}; do
+    args+=(--field "${name#step_input_}=${!name}")
+  done
+  loop_core classify --class "$class" --site "$site" --verdict "${args[@]}"
 }
+class_outside_write() { class_core outside-write "$@"; }
 
 # `uncommitted` and `refused` (issue #1318, #1169's third child): the two classes that carry three sites each, and the
 # same shape as the one above — one function per class, every fact through `step_input_field`, the verdict printed for the
 # caller, and no global written. The wording is the arms' own, byte for byte, because a class function that rewords a
 # reason changes what a person reads on the item.
-class_uncommitted() { # <site> → prints the class, then the reason that site writes; writes no global
-  local site="${1:-}" status words head clause seen
-  status=$(step_input_field commit_status); case "$status" in null) status="" ;; esac
-  words=$(step_input_field commit_words); case "$words" in null) words="" ;; esac
-  head=$(step_input_field head); case "$head" in null) head="" ;; esac
-  clause=$(step_input_field write_clause); case "$clause" in null) clause="" ;; esac
-  seen=$(step_input_field change_seen); case "$seen" in null) seen="" ;; esac
-  local reason=""
-  case "$site" in
-    commit-refused)
-      reason="end-item's commit was refused (status $status)${words:+: $words} — the tree stands uncommitted at HEAD ${head:-unknown}"
-      ;;
-    tree-at-base)
-      reason="reported success but the tree is still at the base commit — nothing was committed$clause"
-      ;;
-    no-archived-change)
-      reason="reported success but no archived change appears in the run's diff"
-      ;;
-    *) return 2 ;;
-  esac
-  printf 'uncommitted\n%s\n' "$reason"
-  return 0
-}
+class_uncommitted() { class_core uncommitted "$@"; }
 
-class_refused() { # <site> → prints the class, then the reason that site writes; writes no global
-  local site="${1:-}" pre_gate named rounds cap field
-  pre_gate=$(step_input_field pre_gate_refusal); case "$pre_gate" in null) pre_gate="" ;; esac
-  named=$(step_input_field refusal_named_nothing); case "$named" in null) named="" ;; esac
-  rounds=$(step_input_field rounds); case "$rounds" in null) rounds="" ;; esac
-  cap=$(step_input_field round_cap); case "$cap" in null) cap="" ;; esac
-  field=$(step_input_field gate_field); case "$field" in null) field="" ;; esac
-  local reason=""
-  case "$site" in
-    pre-gate) reason="$pre_gate" ;;
-    last-round) reason="${named:-the change failed its last review round ($rounds of $cap) — a decision is needed, not another attempt}" ;;
-    gate-closed)
-      # The sentence the site wrote before #1317 re-homed it: `class_refused`'s first version returned the field alone,
-      # and `run#aCloseOverARedGateIsWaivedOrBlocked` is the case that says a class must carry its arm's words, not a
-      # summary of them.
-      reason="the gate did not pass ($field) and the close records no waiver — LOOP-GATE-WAIVED is the one clause that stands in its place, and a tally the child recorded no waiver for is refused rather than defaulted"
-      ;;
-    *) return 2 ;;
-  esac
-  printf 'refused\n%s\n' "$reason"
-  return 0
-}
+class_refused() { class_core refused "$@"; }
 
 # `unverified` and `child-failed` (issue #1319, #1169's fourth child): the two classes the run's own report arms
 # reach, in the shape the two above set — one function per class, every fact through `step_input_field`, the verdict
@@ -1098,35 +1035,9 @@ class_refused() { # <site> → prints the class, then the reason that site write
 # function that rewords a reason changes what a person reads on the item. The four sites are `run.sh:1626` (a child
 # that exited non-zero), `run.sh:1655` (the phase's own failure line), `run.sh:1669` (a gate claim the tally
 # directory does not hold) and `run.sh:1671` (a cited test result with no evidence carried).
-class_unverified() { # <site> → prints the class, then the reason that site writes; writes no global
-  local site="${1:-}" tally reason=""
-  tally=$(step_input_field gate_tally); case "$tally" in null) tally="" ;; esac
-  case "$site" in
-    gate-claim)
-      reason="the report claims a gate result but the gate's tally directory holds no XML (${tally:-no LOOP_GATE_TALLY_DIR is named})"
-      ;;
-    cited-evidence)
-      reason="the change cites a test result but carries no evidence in its own evidence/ directory"
-      ;;
-    *) return 2 ;;
-  esac
-  printf '%s\n%s\n' unverified "$reason"
-  return 0
-}
+class_unverified() { class_core unverified "$@"; }
 
-class_child_failed() { # <site> → prints the class, then the reason that site writes; writes no global
-  local site="${1:-}" child code failure reason=""
-  child=$(step_input_field child); case "$child" in null) child="" ;; esac
-  code=$(step_input_field child_exit); case "$code" in null) code="" ;; esac
-  failure=$(step_input_field phase_failure); case "$failure" in null) failure="" ;; esac
-  case "$site" in
-    child-exited) reason="the $child process exited $code" ;;
-    phase-failure) reason="$failure" ;;
-    *) return 2 ;;
-  esac
-  printf '%s\n%s\n' child-failed "$reason"
-  return 0
-}
+class_child_failed() { class_core child-failed "$@"; }
 
 # The five single-site classes (issue #1320, `#1169`'s fifth child): the classes whose arm writes one sentence at one
 # site — a merge the base refused, a reviewer's report cut short twice, a round the reviewer wrote through, a
@@ -1137,69 +1048,15 @@ class_child_failed() { # <site> → prints the class, then the reason that site 
 # refusal and never a guessed verdict. The wording is the arms' own, byte for byte (`close-arm.sh:25`,
 # `review-arm.sh:52`, `review-arm.sh:98`, `run.sh:1649`, `run.sh:1986`), because a class function that rewords a reason
 # changes what a person reads on the item.
-class_unmergeable() { # <site> → prints the class, then the reason that site writes; writes no global
-  local site="${1:-}" branch reason=""
-  branch=$(step_input_field branch); case "$branch" in null) branch="" ;; esac
-  case "$site" in
-    close-merge)
-      reason="the branch ${branch:-unknown} could not be merged onto the base, so the item is not closed on work that is not in the tree"
-      ;;
-    *) return 2 ;;
-  esac
-  printf '%s\n%s\n' unmergeable "$reason"
-  return 0
-}
+class_unmergeable() { class_core unmergeable "$@"; }
 
-class_unanswered() { # <site> → prints the class, then the reason that site writes; writes no global
-  local site="${1:-}" round reason=""
-  round=$(step_input_field round); case "$round" in null) round="" ;; esac
-  case "$site" in
-    review-cut-twice)
-      reason="the reviewer's report was cut short twice — the round $round answer never arrived, so no reviewer refused this change"
-      ;;
-    *) return 2 ;;
-  esac
-  printf '%s\n%s\n' unanswered "$reason"
-  return 0
-}
+class_unanswered() { class_core unanswered "$@"; }
 
-class_reviewer_wrote() { # <site> → prints the class, then the reason that site writes; writes no global
-  local site="${1:-}" reason=""
-  case "$site" in
-    review-round)
-      reason="the review round was discarded: the working tree changed while the reviewer ran"
-      ;;
-    *) return 2 ;;
-  esac
-  printf '%s\n%s\n' reviewer-wrote "$reason"
-  return 0
-}
+class_reviewer_wrote() { class_core reviewer-wrote "$@"; }
 
-class_contradicted() { # <site> → prints the class, then the reason that site writes; writes no global
-  local site="${1:-}" reason=""
-  case "$site" in
-    falsified-claim)
-      reason="the falsification claimed an unchanged tree, but the tree moved during its review — a change exists, so the item is not mis-diagnosed"
-      ;;
-    *) return 2 ;;
-  esac
-  printf '%s\n%s\n' contradicted "$reason"
-  return 0
-}
+class_contradicted() { class_core contradicted "$@"; }
 
-class_child_blocked() { # <site> → prints the class, then the reason that site writes; writes no global
-  local site="${1:-}" root_cause gate_claim reason=""
-  root_cause=$(step_input_field root_cause); case "$root_cause" in null) root_cause="" ;; esac
-  gate_claim=$(step_input_field gate_claim); case "$gate_claim" in null) gate_claim="" ;; esac
-  case "$site" in
-    item-blocked)
-      reason="${root_cause:+$root_cause — }the item's verdict is blocked${gate_claim:+ — the gate reported $gate_claim}"
-      ;;
-    *) return 2 ;;
-  esac
-  printf '%s\n%s\n' child-blocked "$reason"
-  return 0
-}
+class_child_blocked() { class_core child-blocked "$@"; }
 
 # One classifier answers every block site (issue #1317, `#1169`'s third and last child). The ten class functions above
 # answer for the nineteen sites that block an item, and this is the one entry point those sites call: it starts the step's

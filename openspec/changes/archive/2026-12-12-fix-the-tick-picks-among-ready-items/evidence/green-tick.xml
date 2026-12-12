@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#oneItemOrderIsFixed" tests="1" failures="0" errors="0" time="60" run="green">
+  <system-out>PASS run#oneItemOrderIsFixed</system-out>
+</testsuite>

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#oneItemOrderIsFixed (readiness reverted)" tests="1" failures="1" errors="0" time="60" run="red">
+  <system-out>a held item is skipped and the rest of the queue keeps its order: expected 22, got 21 — FAIL run#oneItemOrderIsFixed; loop-selftest: 1 of 1 cases failed</system-out>
+</testsuite>

@@ -1,0 +1,41 @@
+run#oneItemOrderIsFixed| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261212-220927')
+run#oneItemOrderIsFixed| HEAD ist jetzt bei cd56837 init
+run#oneItemOrderIsFixed| state: the open pull-request count 'gh pr list --limit 100 --json number --jq length' could not be read — the bound is not applied
+run#oneItemOrderIsFixed| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+run#oneItemOrderIsFixed| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (03babad)
+run#oneItemOrderIsFixed| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (258af54)
+run#oneItemOrderIsFixed| HEAD ist jetzt bei 258af54 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#oneItemOrderIsFixed| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 258af54).
+run#oneItemOrderIsFixed| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+run#oneItemOrderIsFixed| closed #21 (completed)
+run#oneItemOrderIsFixed|   landing #21 258af541346441eba91381f961f0e6985cacebed: unscored — the pipeline runs of this commit could not be read
+run#oneItemOrderIsFixed| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#oneItemOrderIsFixed|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+run#oneItemOrderIsFixed| state: the open pull-request count 'gh pr list --limit 100 --json number --jq length' could not be read — the bound is not applied
+run#oneItemOrderIsFixed| worktree: no published main could be fetched — the sweep compares against the base the run recorded
+run#oneItemOrderIsFixed|   a held item is skipped and the rest of the queue keeps its order: expected '22', got '21'
+--- run#oneItemOrderIsFixed[0] (exit 1)
+Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261212-220927')
+HEAD ist jetzt bei cd56837 init
+state: the open pull-request count 'gh pr list --limit 100 --json number --jq length' could not be read — the bound is not applied
+state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+stub gh: recorded `gh issue edit`
+recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (03babad)
+recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (258af54)
+HEAD ist jetzt bei 258af54 review: 2026-01-01-fix-demo round 1 passed (#21)
+Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 258af54).
+released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (its work is in the base)
+stub gh: recorded `gh issue edit`
+stub gh: recorded `gh issue edit`
+closed #21 (completed)
+  landing #21 258af541346441eba91381f961f0e6985cacebed: unscored — the pipeline runs of this commit could not be read
+pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+  #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+state: the open pull-request count 'gh pr list --limit 100 --json number --jq length' could not be read — the bound is not applied
+worktree: no published main could be fetched — the sweep compares against the base the run recorded
+  a held item is skipped and the rest of the queue keeps its order: expected '22', got '21'
+FAIL run#oneItemOrderIsFixed
+loop-selftest: 1 of 1 cases failed

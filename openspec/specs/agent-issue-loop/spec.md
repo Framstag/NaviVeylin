@@ -7916,3 +7916,21 @@ arms keep their writes.
 - **AND** the three globals `block` writes and the review's own verdict are untouched by every one of the four, and a
   site the class does not know exits 2 and returns no verdict
 - **Case**: `block#outsideWriteIsOneFunctionOfTheRecord`
+
+### Requirement: The unverified and child-failed classes are functions of the step's record
+
+The classes `unverified` and `child-failed` SHALL each be one function of the step's record — `class_unverified` and
+`class_child_failed` — reading it through `step_input_field` and returning the class and the reason their site writes,
+writing no global, so each is proved without starting its arm. The record SHALL carry the facts these two decide on, and a
+site a class does not know SHALL be a refusal.
+
+#### Scenario: The two classes return the reason their four sites write
+
+- **WHEN** the record carries a child and the code it exited with, a phase's own failure line and a tally directory, and
+  `class_unverified` and `class_child_failed` are asked for each of their two sites
+- **THEN** each answers its class and the reason that site writes today, verbatim: the child's naming the child and the
+  code the record carries, the phase's carrying the failure line the record holds, the gate claim's naming the tally
+  directory, and the cited result's the sentence it writes with no fact at all
+- **AND** a gate claim whose tally the record does not carry falls back to the arm's own words, no global `block` sets is
+  written by any of the four, and a site a class does not know exits 2 and returns no verdict
+- **Case**: `block#unverifiedAndChildFailedAreFunctionsOfTheRecord`

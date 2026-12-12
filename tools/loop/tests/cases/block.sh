@@ -12,6 +12,7 @@
 # (issue #1122), so a row here is a row of the suite and never a second declaration of it.
 loop_shell_cases() {
   printf '%s\n' 'block#outsideWriteIsOneFunctionOfTheRecord'
+  printf '%s\n' 'block#unverifiedAndChildFailedAreFunctionsOfTheRecord'
 }
 
 case_block_outsideWriteIsOneFunctionOfTheRecord() {
@@ -60,5 +61,75 @@ PROBE
 
   # The verdict is returned, not written: the three globals `block` sets and the review's verdict are as they were.
   assert_eq 4 "$(printf '%s\n' "$out" | grep -c '^wrote site=[a-z0-9-]* outcome= stop= reason= verdict=$' || true)" \
+    "the class writes no global, on any of the four sites"
+}
+
+case_block_unverifiedAndChildFailedAreFunctionsOfTheRecord() {
+  # files: tools/loop/evidence.sh
+  # Issue #1319 (#1169's fourth child): the two classes the run's own report arms reach — `unverified`, whose two
+  # sites claim a result nothing carried, and `child-failed`, whose two name the child that exited or the phase that
+  # answered nothing — in the shape `class_outside_write` set. The four sites are `tools/loop/run.sh:1626` (a child
+  # that exited non-zero), `run.sh:1655` (the phase's own failure line), `run.sh:1668` (a gate claim the tally
+  # directory does not hold) and `run.sh:1670` (a cited test result with no evidence carried). The arms keep their own
+  # writes until #1169-c re-homes them, so what is held here is the class's return against the text those four write
+  # today.
+  local dir probe out code
+  dir=$(scratch)
+  probe="$dir/block-unverified-child-failed.sh"
+  # The record the four sites decide on, staged: the child that stopped the item and the code it exited with, the
+  # phase's own failure line, and the tally directory a gate claim names. The probe is a script of its own so the
+  # three globals `block` writes are read in a shell the case did not already dirty, which is how the record's own
+  # case takes it.
+  cat > "$probe" <<'PROBE'
+#!/usr/bin/env bash
+set -uo pipefail
+here="$LOOP_ENGINE"
+source "$here/evidence.sh"
+# <report> <tally> <tree> <retries child start> <retries answer empty> <child> <write note> <write attributed>,
+# then <commit status> <commit words> <head> <write clause> <change seen> <pre-gate refusal> <named nothing>,
+# then <rounds> <round cap> <gate field>, then the three sources this change adds: <child exit> <phase failure>
+# <gate tally>.
+step_input_read "" "" "" "" "" "$1" "" "" "" "" "" "" "" "" "" "" "" "" "$2" "$3" "$4"
+outcome="untouched"; stop_reason="untouched"; blocked_reason="untouched"
+for site in gate-claim cited-evidence; do
+  printf 'unverified %s -> %s\n' "$site" "$(class_unverified "$site" | paste -sd'|' -)"
+done
+for site in child-exited phase-failure; do
+  printf 'child-failed %s -> %s\n' "$site" "$(class_child_failed "$site" | paste -sd'|' -)"
+done
+class_unverified no-such-site >/dev/null 2>&1 || printf 'unknown-unverified %s\n' "$?"
+class_child_failed no-such-site >/dev/null 2>&1 || printf 'unknown-child-failed %s\n' "$?"
+printf 'globals %s/%s/%s\n' "$outcome" "$stop_reason" "$blocked_reason"
+PROBE
+  out=$( bash "$probe" worker 3 'the gate phase wrote nothing' "$dir/tally" 2>&1 ); code=$?
+  assert_eq 0 "$code" "the class answers each site of its own class: $out"
+
+  # The four reasons, verbatim: the facts come from the record, the wording is the arm's.
+  assert_contains "$out" \
+    "child-failed child-exited -> child-failed|the worker process exited 3" \
+    "the child's reason names the child and the code the record carries"
+  assert_contains "$out" \
+    "child-failed phase-failure -> child-failed|the gate phase wrote nothing" \
+    "the phase's reason is the failure line the record carries"
+  assert_contains "$out" \
+    "unverified gate-claim -> unverified|the report claims a gate result but the gate's tally directory holds no XML ($dir/tally)" \
+    "the gate-claim site's reason names the tally directory the record carries"
+  assert_contains "$out" \
+    "unverified cited-evidence -> unverified|the change cites a test result but carries no evidence in its own evidence/ directory" \
+    "the cited-evidence site's reason is the one the arm writes"
+  assert_contains "$out" 'unknown-unverified 2' "a site the class does not know is a refusal, never a guessed reason"
+  assert_contains "$out" 'unknown-child-failed 2' "and the second class refuses its own"
+
+  # A fact the record does not carry is the wording the arm falls back to, not an empty parenthesis.
+  out=$( bash "$probe" worker 3 '' '' 2>&1 ); code=$?
+  assert_eq 0 "$code" "the record carries nothing, and the class still answers: $out"
+  assert_contains "$out" \
+    "unverified gate-claim -> unverified|the report claims a gate result but the gate's tally directory holds no XML (no LOOP_GATE_TALLY_DIR is named)" \
+    "a gate claim whose tally the record does not carry says so in the arm's own words"
+  assert_contains "$out" 'child-failed phase-failure -> child-failed|' \
+    "a phase failure the record does not carry is the empty reason, never a guessed one"
+
+  # The verdict is returned, not written: the three globals `block` sets are as they were, on both runs.
+  assert_contains "$out" 'globals untouched/untouched/untouched' \
     "the class writes no global, on any of the four sites"
 }

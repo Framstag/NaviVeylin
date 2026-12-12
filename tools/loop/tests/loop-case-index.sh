@@ -770,6 +770,7 @@ loop_run_shell_case() {
     'step#theInputRecordCarriesWhatTheArmsRead') fn=case_step_theInputRecordCarriesWhatTheArmsRead ;;
     'step#uncommittedAndRefusedAreFunctionsOfTheRecord') fn=case_step_uncommittedAndRefusedAreFunctionsOfTheRecord ;;
     'block#outsideWriteIsOneFunctionOfTheRecord') fn=case_block_outsideWriteIsOneFunctionOfTheRecord ;;
+    'block#unverifiedAndChildFailedAreFunctionsOfTheRecord') fn=case_block_unverifiedAndChildFailedAreFunctionsOfTheRecord ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

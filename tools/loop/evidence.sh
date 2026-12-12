@@ -940,6 +940,7 @@ step_input_read() { # <report> <tally> <tree> <retries child start> <retries ans
   local commit_status="${9:-}" commit_words="${10:-}" head="${11:-}" write_clause="${12:-}"
   local change_seen="${13:-}" pre_gate_refusal="${14:-}" refusal_named_nothing="${15:-}"
   local rounds="${16:-}" round_cap="${17:-}" gate_field="${18:-}"
+  local child_exit="${19:-}" phase_failure="${20:-}" gate_tally="${21:-}"
   step_input_report=$report; [ -n "$report" ] || step_input_report=null
   step_input_tally=$tally; [ -n "$tally" ] || step_input_tally=null
   step_input_tree=$tree; [ -n "$tree" ] || step_input_tree=null
@@ -960,6 +961,9 @@ step_input_read() { # <report> <tally> <tree> <retries child start> <retries ans
   step_input_rounds=$rounds; [ -n "$rounds" ] || step_input_rounds=null
   step_input_round_cap=$round_cap; [ -n "$round_cap" ] || step_input_round_cap=null
   step_input_gate_field=$gate_field; [ -n "$gate_field" ] || step_input_gate_field=null
+  step_input_child_exit=$child_exit; [ -n "$child_exit" ] || step_input_child_exit=null
+  step_input_phase_failure=$phase_failure; [ -n "$phase_failure" ] || step_input_phase_failure=null
+  step_input_gate_tally=$gate_tally; [ -n "$gate_tally" ] || step_input_gate_tally=null
   return 0
 }
 
@@ -983,6 +987,9 @@ step_input_field() { # <field> → the record's value for that field, or `null` 
     rounds) printf '%s\n' "${step_input_rounds-null}" ;;
     round_cap) printf '%s\n' "${step_input_round_cap-null}" ;;
     gate_field) printf '%s\n' "${step_input_gate_field-null}" ;;
+    child_exit) printf '%s\n' "${step_input_child_exit-null}" ;;
+    phase_failure) printf '%s\n' "${step_input_phase_failure-null}" ;;
+    gate_tally) printf '%s\n' "${step_input_gate_tally-null}" ;;
     *) printf 'null\n' ;;
   esac
 }
@@ -1068,5 +1075,41 @@ class_refused() { # <site> → prints the class, then the reason that site write
     *) return 2 ;;
   esac
   printf 'refused\n%s\n' "$reason"
+  return 0
+}
+
+# `unverified` and `child-failed` (issue #1319, #1169's fourth child): the two classes the run's own report arms
+# reach, in the shape the two above set — one function per class, every fact through `step_input_field`, the verdict
+# printed for the caller, and no global written. The wording is the arms' own, byte for byte, because a class
+# function that rewords a reason changes what a person reads on the item. The four sites are `run.sh:1626` (a child
+# that exited non-zero), `run.sh:1655` (the phase's own failure line), `run.sh:1668` (a gate claim the tally
+# directory does not hold) and `run.sh:1670` (a cited test result with no evidence carried).
+class_unverified() { # <site> → prints the class, then the reason that site writes; writes no global
+  local site="${1:-}" tally reason=""
+  tally=$(step_input_field gate_tally); case "$tally" in null) tally="" ;; esac
+  case "$site" in
+    gate-claim)
+      reason="the report claims a gate result but the gate's tally directory holds no XML (${tally:-no LOOP_GATE_TALLY_DIR is named})"
+      ;;
+    cited-evidence)
+      reason="the change cites a test result but carries no evidence in its own evidence/ directory"
+      ;;
+    *) return 2 ;;
+  esac
+  printf '%s\n%s\n' unverified "$reason"
+  return 0
+}
+
+class_child_failed() { # <site> → prints the class, then the reason that site writes; writes no global
+  local site="${1:-}" child code failure reason=""
+  child=$(step_input_field child); case "$child" in null) child="" ;; esac
+  code=$(step_input_field child_exit); case "$code" in null) code="" ;; esac
+  failure=$(step_input_field phase_failure); case "$failure" in null) failure="" ;; esac
+  case "$site" in
+    child-exited) reason="the $child process exited $code" ;;
+    phase-failure) reason="$failure" ;;
+    *) return 2 ;;
+  esac
+  printf '%s\n%s\n' child-failed "$reason"
   return 0
 }

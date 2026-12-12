@@ -1,0 +1,9 @@
+# The two case rows this change adds to the core case list also owe the dispatcher arm in
+# tools/loop/tests/loop-case-index.sh; without it the suite refuses the declaration
+# (`driver#everyCaseDeclaresTheFilesItCanReach`: "a row of LOOP_SHELL_CASES with no dispatch arm").
+# Re-run after the arms were added:
+2026-12-12T16:27:46Z
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+PASS core#theCoreListsItsOwnCases
+PASS core#theClassifierAnswersEveryClassThatBlocks
+PASS core#theShellEntryHandsTheRecordOver

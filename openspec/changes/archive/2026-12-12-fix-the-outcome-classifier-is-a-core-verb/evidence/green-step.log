@@ -1,0 +1,5 @@
+loop-selftest: set priced: 2 case(s) at 2 worker(s) — projection 2.97 s, ceiling 3000 s
+PASS step#theInputRecordCarriesWhatTheArmsRead
+PASS step#uncommittedAndRefusedAreFunctionsOfTheRecord
+loop-selftest: step 2 cases 8.56 s
+loop-selftest: all 2 cases passed (JDK 21, offline, no token, no sandbox) — 8.95 s, selection: --group step

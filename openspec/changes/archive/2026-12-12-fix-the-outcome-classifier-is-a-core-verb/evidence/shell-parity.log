@@ -1,0 +1,11 @@
+# shell parity — the entry in the base commit (git HEAD tools/loop/evidence.sh) against the entry in this change
+# (tools/loop/evidence.sh, whose class functions hand the record to tools/loop/core/Classify.java)
+
+answers compared: 114 (19 sites x 6 variants of the record)
+head sha256:      1d88c317053e78540616ba93bd3f8aa43cce9290632c03d5552d54f12038868f
+change sha256:    1d88c317053e78540616ba93bd3f8aa43cce9290632c03d5552d54f12038868f
+difference:       none — every answer is the base commit’s, byte for byte
+
+# the variants: none (no field carried), all (every field), round1, childu0 (a child that exited 0),
+# noattrib (no outside-write attribution), rounds0
+2026-12-12T15:47:36Z

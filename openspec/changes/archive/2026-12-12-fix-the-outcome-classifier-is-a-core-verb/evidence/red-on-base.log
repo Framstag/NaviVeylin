@@ -1,0 +1,27 @@
+# The red case core#theClassifierAnswersEveryClassThatBlocks opens with
+#   loop_core classify --class outside-write --site review-round --verdict
+# against the core compiled from the base commit cf8f84f28698c15704e354c9a2564fce05cee3c4:
+loop-core: unknown verb 'classify'
+usage: loop-core <verb> [args…]
+
+  state counts --state <file>                     the six outcome counts, as one JSON document
+  state write  --state <file> [--issue <n>] field=value…
+                                                 write one item's fields, refusing an undeclared one
+  bounds --profile <file> --role <r> --prefix <KEY> [--fallback <n>] [--value|--key]
+                                                 the bound a role's child is read under: {key, value, fired}
+  agent-command --profile <file> --role <r> [--class <c>] --prefix <KEY> [--key|--candidates]
+                                                 the chain a child's command is read from: {candidates, key, fired}
+  budget --state <file> [--streak <n>] [--floor-minutes <n>] [--now <epoch>] [--reason|--item]
+                                                 may the run start another item: {decision, reason, item, resumeAt}
+  spend --events <stream> [--gate <prog>] [--checks <a,b>] [--withheld <json>] [--repeats <n>]
+                                                 the fold of a child's stream: turns, tokens, context, phases
+  report --file <report> [--role <phase>] [--verdict|--last-line|--complete|--gate-answered|--change-answered]
+                                                 the shape of a child's answer: {bytes, complete, verdict, gate, …}
+  --cases                                        list the cases the core owns, one per line
+
+exit: 0 ok, 2 usage, 3 unknown verb, 5 refused (malformed input or an undeclared field)
+rc=3
+# and the case's own run against that core, with the suite's case list intact:
+# (the base core lists no core# case, so the suite refuses the selection before the case runs —
+#  the verb's absence is the failure, and it is the first line the case executes)
+2026-12-12T15:46:00Z

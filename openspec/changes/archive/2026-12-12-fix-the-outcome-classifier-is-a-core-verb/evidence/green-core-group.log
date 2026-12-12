@@ -1,0 +1,25 @@
+loop-selftest: set priced: 22 case(s) at 2 worker(s) — projection 30.81 s, ceiling 3000 s
+PASS core#theDigestReadsASymlinkedCore
+PASS core#theDigestIsTheCompileKey
+PASS core#oneCompilePerDigest
+PASS core#aMissingCompilerIsOneRefusal
+PASS core#theAnswerIsOneJsonDocument
+PASS core#aMalformedInputIsARefusal
+PASS core#noPartialParseOnFailure
+PASS core#theStateAReadCannotParseIsRefused
+PASS core#theStateIsWrittenByTheCore
+PASS core#theCoresCasesDeclareTheCore
+PASS core#theCoreListsItsOwnCases
+PASS core#thePortabilityCheckReadsTheCore
+PASS core#theSpendIsFoldedOnce
+PASS core#aRotatedStreamIsALowerBound
+PASS core#theReportShapeIsOneAnswer
+PASS core#theRoleBoundIsOneAnswer
+PASS core#theBudgetDecisionIsOneObject
+PASS core#theAgentCommandChainIsOneAnswer
+PASS core#oneSummaryCarriesBothSources
+PASS core#aCoreCaseDeclaresItsFiles
+PASS core#theShellEntryHandsTheRecordOver
+PASS core#theClassifierAnswersEveryClassThatBlocks
+loop-selftest: core 22 cases 81.20 s
+loop-selftest: all 22 cases passed (JDK 21, offline, no token, no sandbox) — 50.77 s, selection: --group core

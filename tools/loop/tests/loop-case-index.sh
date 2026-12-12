@@ -742,6 +742,8 @@ loop_run_shell_case() {
     'core#thePortabilityCheckReadsTheCore') fn=case_core_thePortabilityCheckReadsTheCore ;;
     'core#theCoresCasesDeclareTheCore') fn=case_core_theCoresCasesDeclareTheCore ;;
     'core#theCoreListsItsOwnCases') fn=case_core_theCoreListsItsOwnCases ;;
+    'core#theClassifierAnswersEveryClassThatBlocks') fn=case_core_theClassifierAnswersEveryClassThatBlocks ;;
+    'core#theShellEntryHandsTheRecordOver') fn=case_core_theShellEntryHandsTheRecordOver ;;
     'core#oneSummaryCarriesBothSources') fn=case_core_oneSummaryCarriesBothSources ;;
     'core#aCoreCaseDeclaresItsFiles') fn=case_core_aCoreCaseDeclaresItsFiles ;;
     'driver#theCasesMoveWithoutARead') fn=case_driver_theCasesMoveWithoutARead ;;

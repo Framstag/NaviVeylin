@@ -1,0 +1,11 @@
+# mutated: the wrong-size comparison in tools/check-store-assets.sh is now 'if false'
+77:  if false; then
+store-selftest: 19 cases
+store#aFrameOfTheWrongSizeIsRefused
+  ok   refused
+  FAIL names the size: [frame-wrong-size store/phone/01-map.jpg is 1080x2400] not in:   frame-too-tall store/phone/01-map.jpg is 1080x2400, Play holds at most 1:2
+  manifest-digest-mismatch store/phone/01-map.jpg (the bytes changed and the contract was not rebuilt)
+  manifest-size-mismatch store/phone/01-map.jpg says 1080x1920, the bytes are 1080 2400
+STORE-ASSETS: refused frames=1 slots=0 manifest=2 thumbnails=0 brand=0
+store-selftest: 1 of 1 cases failed
+exit=1

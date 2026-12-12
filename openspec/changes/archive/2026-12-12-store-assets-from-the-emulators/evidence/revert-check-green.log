@@ -1,0 +1,59 @@
+# restored
+store-selftest: 19 cases
+store#anUnknownSlotIsRefused
+  ok   refused
+  ok   names the undeclared slot
+store#aSlotDirectoryTheTreeLacksIsRefused
+  ok   refused
+  ok   names the missing directory
+store#aFrameThatIsNotAJpegIsRefused
+  ok   refused
+  ok   names the foreign file
+store#aFrameOfTheWrongSizeIsRefused
+  ok   refused
+  ok   names the size
+store#aFrameWiderThanTwoToOneIsRefused
+  ok   refused
+  ok   names the shape
+store#aFrameTallerThanOneToTwoIsRefused
+  ok   refused
+  ok   names the shape
+store#aFrameInsidePlaysBoundsPasses
+  ok   accepted
+  ok   reports the set
+store#aFrameTheManifestDoesNotNameIsRefused
+  ok   refused
+  ok   names the unmanifested frame
+store#aManifestEntryWithNoFrameIsRefused
+  ok   refused
+  ok   names the dangling entry
+store#aFrameEditedAfterTheContractIsRefused
+  ok   refused
+  ok   names the digest
+store#aSlotBelowItsMinimumIsRefused
+  ok   refused
+  ok   names the count
+store#aSlotAtItsMinimumPasses
+  ok   accepted
+  ok   no count refusal
+store#aFrameWithoutAThumbnailIsRefused
+  ok   refused
+  ok   names the thumbnail
+store#aThumbnailOfAnotherWidthIsRefused
+  ok   refused
+  ok   names the width
+store#anIconThatIsNot512IsRefused
+  ok   refused
+  ok   names the icon
+store#aFeatureGraphicOfAnotherSizeIsRefused
+  ok   refused
+  ok   names the graphic
+store#anUndeclaredStateNameIsRefused
+  ok   refused
+  ok   names the unknown state
+store#noCaptureScriptClearsAppData
+  ok   no destructive command
+store#theAaosSlotsAreTheTwoProfilesGoogleNames
+  ok   the two profiles
+store-selftest: 19 of 19 cases passed
+exit=0

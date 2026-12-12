@@ -47,7 +47,7 @@ recommend_marker_of() { # recommend_marker_of <report> → the marker line, or n
   local outcome
   outcome=$(report_field "${1:-/dev/null}" LOOP-RECOMMENDS 2>/dev/null || true)
   case "$outcome" in
-    continue|device|park|retire) printf '<!-- recommend: %s -->' "$outcome" ;;
+    *) printf '<!-- recommend: %s -->' "$outcome" ;;
   esac
 }
 
@@ -545,7 +545,7 @@ write_review_diff() { # write_review_diff <base> <file>
   # `loop_change_identity`, derived from the run's own base whatever range this diff is taken over, so a correction
   # round's narrower diff is still compared against the change the gate measured. Both moments take that one derivation,
   # so both take one path set: the generated trees this diff leaves out leave the digest out too.
-  true
+  loop_change_identity "$worktree" "${base:-$1}" > "$2.identity"
 }
 
 # The round a corrective refusal buys is handed the corrections, not the change again (issue #245; the decision

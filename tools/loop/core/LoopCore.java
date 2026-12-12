@@ -71,6 +71,10 @@ public final class LoopCore {
                 // Whether the run may start another item and the sentence it says when it may not (issues #908,
                 // #1120): the five conditions `cmd_next` kept in a filter and in shell arithmetic, in one call.
                 return Budget.run(rest);
+            case "tick":
+                // Which queued item the run starts next, over the two readings the tree already records (issue
+                // #1172): `.live[].lock` for readiness and the open pull requests for the bound on work in flight.
+                return Tick.run(rest);
             case "spend":
                 // One fold of a child's event stream, one object (issue #1121): the 249-line `jq` expression that was
                 // the largest single block of the stringly protocol, answering the same figures from one pass.
@@ -108,6 +112,8 @@ public final class LoopCore {
                 "                                                 the chain a child's command is read from: {candidates, key, fired}",
                 "  budget --state <file> [--streak <n>] [--floor-minutes <n>] [--now <epoch>] [--reason|--item]",
                 "                                                 may the run start another item: {decision, reason, item, resumeAt}",
+                "  tick --state <file> [--in-flight-max <n>] [--open-prs <n>]",
+                "                                                 which queued item is next: {decision, reason, item, ready, inFlight}",
                 "  spend --events <stream> [--gate <prog>] [--checks <a,b>] [--withheld <json>] [--repeats <n>]",
                 "                                                 the fold of a child's stream: turns, tokens, context, phases",
                 "  report --file <report> [--role <phase>] [--verdict|--last-line|--complete|--gate-answered|--change-answered]",

@@ -630,8 +630,8 @@ case_run_refusesARepositoryThatIsNotAWorkTree() {
   assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"
 }
 case_run_oneItemOrderIsFixed() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
-  local d p prompts
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local d p prompts st out status
   d=$(scratch); p=$(new_project)
   run_one_item "$p" "$d" >/dev/null || fail "the run failed"
   prompts=$(grep '^prompt:' "$PI_STUB_LOG" | awk '{print $2}')
@@ -651,6 +651,28 @@ case_run_oneItemOrderIsFixed() {
     "the prompt file is the child's last argument, handed as an @file, and nothing follows it"
   assert_not_contains "$first_argv" "GH_TOKEN" "no tracker credential reaches the child"
   assert_not_contains "$first_argv" "label" "no label-writing argument reaches the child"
+
+  # The property the tick changes (issue #1172). "Next" used to be the queue's head, unconditionally; it is now the
+  # first **ready** item in that same order — an item a step of this run already holds in `.live[].lock` is skipped
+  # rather than picked again — and the run starts nothing more once the bound on work in flight is reached.
+  st=$(new_project)
+  init_state "$st" 3 90
+  printf '%s' '[{"issue":21},{"issue":22},{"issue":23}]' | run_state "$st" queue >/dev/null
+  assert_eq "21" "$(run_state "$st" tick --in-flight-max 0 --open-prs 0 2>/dev/null)" \
+    "with nothing held, the head of the queue is next"
+  run_state "$st" start 21 --change fix-demo >/dev/null
+  assert_eq "22" "$(run_state "$st" tick --in-flight-max 0 --open-prs 0 2>/dev/null)" \
+    "a held item is skipped and the rest of the queue keeps its order"
+  run_state "$st" start 22 --change fix-demo-2 >/dev/null
+  run_state "$st" start 23 --change fix-demo-3 >/dev/null
+  status=0
+  out=$(run_state "$st" tick --in-flight-max 0 --open-prs 0 2>&1) || status=$?
+  assert_eq "3" "$status" "every queued item in flight is a stop, not a second pick of the head"
+  assert_contains "$out" "in flight" "and the sentence says what the run is waiting for"
+  status=0
+  out=$(run_state "$st" tick --in-flight-max 2 --open-prs 2 2>&1) || status=$?
+  assert_eq "3" "$status" "the bound on work in flight refuses another item"
+  assert_contains "$out" "LOOP_MAX_IN_FLIGHT" "and names the figure it compared"
 }
 case_run_childClaimWithoutCommitIsBlocked() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json

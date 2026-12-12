@@ -976,7 +976,7 @@ while true; do
     escalate_prescreen_decisions
   fi
   next_status=0
-  next_out=$(loop_state next) || next_status=$?
+  next_out=$(loop_state tick) || next_status=$?
   if [ "$next_status" -eq "$LOOP_HOLD" ]; then
     # `next` exits 6 when the reason is outside the run and a **wait** clears it — the provider's own quota, read
     # through `LOOP_QUOTA_CMD`. The run pauses rather than ends, because ending would spend the budget the run

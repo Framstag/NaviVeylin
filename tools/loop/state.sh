@@ -60,6 +60,10 @@
 #                         # a wait a condition outside the run imposed: the deadline moves with it, so the pause
 #                         # is not spent budget, and the wait is kept in the run's record beside its stop
 #   state.sh next                       # the next candidate; exit 3 when the run may not continue, 6 to wait
+#   state.sh tick [--in-flight-max N] [--open-prs N]
+#                        # the next **ready** candidate: the budget's answer, then `.live[].lock` and the bound on
+#                        # work in flight (LOOP_MAX_IN_FLIGHT); exit 3 and a sentence when nothing is ready or the
+#                        # bound is reached — what `run.sh` asks, and `next` stays as the budget's own reading
 #   state.sh queue                      # read the queue as JSON on stdin (prescreen writes it)
 #   state.sh start <issue> --change <name>
 #   state.sh record-change-copy <issue> --change <name> --source <path> --files N --bytes N
@@ -383,6 +387,65 @@ cmd_show() {
 }
 
 cmd_next() {
+  cmd_next_head "$@"
+}
+
+# The open pull requests the forge holds, as a count (`LOOP_OPEN_PRS_CMD`). A count that cannot be read is **zero** and
+# a note, never a refusal: the bound is a courtesy to the forge, and a reader that is missing on this host must not
+# end a run that could work (the same reading the quota check makes, `cmd_next`).
+loop_open_prs() {
+  local cmd out
+  cmd=$(loop_conf_value LOOP_OPEN_PRS_CMD)
+  [ -n "$cmd" ] || { printf '0\n'; return 0; }
+  out=$($cmd < /dev/null 2>/dev/null) || {
+    loop_note "state: the open pull-request count '$cmd' could not be read — the bound is not applied"
+    printf '0\n'
+    return 0
+  }
+  case "$out" in
+    ''|*[!0-9]*) loop_note "state: the open pull-request count '$cmd' answered '$out' — the bound is not applied"; out=0 ;;
+  esac
+  printf '%s\n' "$out"
+}
+
+# The tick: which item the run starts next (issue #1172). The budget's five conditions answer whether the run may
+# start **another** item at all, and they are asked first and unchanged (`cmd_next_head`) — an item that may not
+# start is stopped for the reason the budget gives, with the tick's two readings never consulted. What this verb adds
+# is the item: `.queue` is an order, and its head is next only when it is ready.
+#
+# The two figures are the caller's where it has them: `--in-flight-max` defaults to the profile's
+# `LOOP_MAX_IN_FLIGHT` and `--open-prs` to what `loop_open_prs` reads, and a case that owns neither passes both.
+cmd_tick() {
+  require_state
+  local in_flight_max="" open_prs="" answer reason head
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --in-flight-max) need_value "$@"; in_flight_max="${2:-}"; shift 2 ;;
+      --open-prs) need_value "$@"; open_prs="${2:-}"; shift 2 ;;
+      *) loop_die "tick: unknown argument $1" ;;
+    esac
+  done
+  case "$in_flight_max" in ''|*[!0-9]*) in_flight_max=$(loop_conf_value LOOP_MAX_IN_FLIGHT) ;; esac
+  case "$open_prs" in ''|*[!0-9]*) open_prs=$(loop_open_prs) ;; esac
+  # The budget first, and its sentence is the run's own: `cmd_next_head` exits 3 (or 6) itself, and that exit is
+  # this verb's, because a run that may not start an item may not start a ready one either. Its sentence is caught
+  # here rather than discarded, so the caller reads the reason `next` would have printed.
+  head=$(cmd_next_head) || {
+    local st=$?
+    [ -z "$head" ] || printf '%s\n' "$head"
+    exit "$st"
+  }
+  answer=$(loop_core tick --state "$STATE_FILE" --in-flight-max "$in_flight_max" --open-prs "$open_prs") \
+    || loop_die "tick: the core could not answer which item is next"
+  reason=$(printf '%s' "$answer" | jq -r '.reason // ""')
+  if [ -n "$reason" ]; then
+    printf '%s\n' "$reason"
+    exit "$LOOP_STOP"
+  fi
+  printf '%s' "$answer" | jq -r '.item'
+}
+
+cmd_next_head() {
   require_state
   local decision reason
   # The five conditions are the core's answer, not this file's arithmetic (issues #908, #1120). They used to live in
@@ -1637,6 +1700,7 @@ case "$cmd" in
   show) cmd_show "$@" ;;
   get) cmd_get "$@" ;;
   next) cmd_next "$@" ;;
+  tick) cmd_tick "$@" ;;
   queue) cmd_queue "$@" ;;
   start) cmd_start "$@" ;;
   record-change-copy) cmd_record_change_copy "$@" ;;

@@ -5,7 +5,6 @@ import com.naviveylin.core.runtime.BundledMapStyles
 import com.naviveylin.data.AmbientLightSensitivity
 import com.naviveylin.data.AppSettings
 import com.naviveylin.data.DarkModePreference
-import com.naviveylin.data.RenderMode
 import com.naviveylin.ui.settings.SettingChoice
 import com.naviveylin.ui.settings.SettingControl
 import com.naviveylin.ui.settings.SettingControlPayload
@@ -58,10 +57,6 @@ private val ambientSensitivityChoices = listOf(
     SettingChoice(key = AmbientLightSensitivity.LOW.name, labelRes = R.string.sensitivity_low)
 )
 
-private val renderModeChoices = listOf(
-    SettingChoice(key = RenderMode.TILES.name, labelRes = R.string.tile_cache),
-    SettingChoice(key = RenderMode.DIRECT.name, labelRes = R.string.direct)
-)
 
 /**
  * The two orientations of the browse map, labelled as the quick sheet labels them
@@ -157,18 +152,6 @@ internal val mapTopicRows: List<SettingSpec> = listOf(
         }
     ),
     SettingSpec(
-        key = "render-mode",
-        topic = SettingsTopic.MAP,
-        section = mapPresentationSection,
-        scope = SettingScope.SHARED,
-        labelRes = R.string.rendering,
-        helpShortRes = R.string.settings_help_render_mode,
-        control = SettingControl.CHOICE,
-        payload = SettingControlPayload.Choice(choices = renderModeChoices),
-        read = { settings -> settings.renderMode.name },
-        write = { settings, value -> settings.copy(renderMode = renderModeOf(value)) }
-    ),
-    SettingSpec(
         key = "orientation-browse",
         topic = SettingsTopic.MAP,
         section = mapInteractionSection,
@@ -260,5 +243,3 @@ private fun darkModeOf(value: String): DarkModePreference =
 private fun sensitivityOf(value: String): AmbientLightSensitivity =
     AmbientLightSensitivity.entries.firstOrNull { it.name == value } ?: AmbientLightSensitivity.OFF
 
-private fun renderModeOf(value: String): RenderMode =
-    RenderMode.entries.firstOrNull { it.name == value } ?: RenderMode.TILES

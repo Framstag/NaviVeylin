@@ -771,6 +771,7 @@ loop_run_shell_case() {
     'step#uncommittedAndRefusedAreFunctionsOfTheRecord') fn=case_step_uncommittedAndRefusedAreFunctionsOfTheRecord ;;
     'block#outsideWriteIsOneFunctionOfTheRecord') fn=case_block_outsideWriteIsOneFunctionOfTheRecord ;;
     'block#unverifiedAndChildFailedAreFunctionsOfTheRecord') fn=case_block_unverifiedAndChildFailedAreFunctionsOfTheRecord ;;
+    'block#theSingleSiteClassesAreFunctionsOfTheRecord') fn=case_block_theSingleSiteClassesAreFunctionsOfTheRecord ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

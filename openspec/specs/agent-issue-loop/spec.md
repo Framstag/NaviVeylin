@@ -7934,3 +7934,24 @@ site a class does not know SHALL be a refusal.
 - **AND** a gate claim whose tally the record does not carry falls back to the arm's own words, no global `block` sets is
   written by any of the four, and a site a class does not know exits 2 and returns no verdict
 - **Case**: `block#unverifiedAndChildFailedAreFunctionsOfTheRecord`
+
+### Requirement: The five single-site block classes are functions of the step's record
+
+The classes `unmergeable`, `unanswered`, `reviewer-wrote`, `contradicted` and `child-blocked` SHALL each be one function of
+the step's record — `class_unmergeable`, `class_unanswered`, `class_reviewer_wrote`, `class_contradicted`,
+`class_child_blocked` — reading it through `step_input_field` and returning the class and the reason their site writes,
+writing no global. The record SHALL carry the facts these five decide on, and a site a class does not know SHALL be a
+refusal.
+
+#### Scenario: The five single-site classes return the reason their site writes
+
+- **WHEN** the record carries a branch, a round, a root cause and a gate claim, and the five classes are each asked for
+  the one site they answer — `close-merge`, `review-cut-twice`, `review-round`, `falsified-claim` and `item-blocked`
+- **THEN** each answers its own class and the reason that site writes today, verbatim: the branch the merge refused in
+  the merge's sentence, the round in the cut-short sentence, the round-discarded and falsification-contradicted
+  sentences as their arms write them, and the blocked item's sentence carrying the root cause and the gate claim
+- **AND** the three globals `block` writes are untouched by every one of the five, and a site a class does not know exits
+  2 and returns no verdict
+- **AND** a source the record does not carry leaves the arm's sentence without that clause — the branch named `unknown`,
+  the root cause and the gate claim dropped out
+- **Case**: `block#theSingleSiteClassesAreFunctionsOfTheRecord`

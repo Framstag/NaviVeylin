@@ -13,6 +13,7 @@
 loop_shell_cases() {
   printf '%s\n' 'block#outsideWriteIsOneFunctionOfTheRecord'
   printf '%s\n' 'block#unverifiedAndChildFailedAreFunctionsOfTheRecord'
+  printf '%s\n' 'block#theSingleSiteClassesAreFunctionsOfTheRecord'
 }
 
 case_block_outsideWriteIsOneFunctionOfTheRecord() {
@@ -132,4 +133,77 @@ PROBE
   # The verdict is returned, not written: the three globals `block` sets are as they were, on both runs.
   assert_contains "$out" 'globals untouched/untouched/untouched' \
     "the class writes no global, on any of the four sites"
+}
+
+case_block_theSingleSiteClassesAreFunctionsOfTheRecord() {
+  # files: tools/loop/evidence.sh
+  # Issue #1320 (#1169's fifth child): the five classes whose arm writes one sentence at one site, in the shape
+  # `class_outside_write` set — one function per class, every fact through `step_input_field`, the verdict printed for
+  # the caller, no global written. The five reasons are the arms' own, byte for byte (`close-arm.sh:25`,
+  # `review-arm.sh:52`, `review-arm.sh:98`, `run.sh:1649`, `run.sh:1984`), so what is held here is each class's answer
+  # against the text its site writes now.
+  local dir probe out code
+  dir=$(scratch)
+  probe="$dir/block-single-site.sh"
+  # The record the five sites decide on: the sources the arms already carry, then the four this change adds — the branch
+  # the merge refused, the round the reviewer's report never arrived for, the item's root cause and the gate claim the
+  # report carried. The probe is a script of its own so the three globals `block` writes are read in a shell the case did
+  # not already dirty.
+  cat > "$probe" <<'PROBE'
+#!/usr/bin/env bash
+set -uo pipefail
+here="$LOOP_ENGINE"
+source "$here/evidence.sh"
+step_input_read "" "" "" 2 1 worker "" "" "" "" "" "" "" "" "" "" "" "" "" "" "" "${1:-}" "${2:-}" "${3:-}" "${4:-}"
+outcome="untouched"; stop_reason="untouched"; blocked_reason="untouched"
+printf 'unmergeable close-merge -> %s\n' "$(class_unmergeable close-merge | paste -sd'|' -)"
+printf 'unanswered review-cut-twice -> %s\n' "$(class_unanswered review-cut-twice | paste -sd'|' -)"
+printf 'reviewer-wrote review-round -> %s\n' "$(class_reviewer_wrote review-round | paste -sd'|' -)"
+printf 'contradicted falsified-claim -> %s\n' "$(class_contradicted falsified-claim | paste -sd'|' -)"
+printf 'child-blocked item-blocked -> %s\n' "$(class_child_blocked item-blocked | paste -sd'|' -)"
+class_unmergeable no-such-site >/dev/null 2>&1 || printf 'unknown-unmergeable %s\n' "$?"
+class_unanswered no-such-site >/dev/null 2>&1 || printf 'unknown-unanswered %s\n' "$?"
+class_reviewer_wrote no-such-site >/dev/null 2>&1 || printf 'unknown-reviewer-wrote %s\n' "$?"
+class_contradicted no-such-site >/dev/null 2>&1 || printf 'unknown-contradicted %s\n' "$?"
+class_child_blocked no-such-site >/dev/null 2>&1 || printf 'unknown-child-blocked %s\n' "$?"
+printf 'globals %s/%s/%s\n' "$outcome" "$stop_reason" "$blocked_reason"
+PROBE
+  out=$( bash "$probe" loop/1320-a round-2 'the delta is too wide' 'tests=1 failures=0' 2>&1 ); code=$?
+  assert_eq 0 "$code" "the five classes answer the site of their own: $out"
+
+  # The five reasons, verbatim: the facts come from the record, the wording is the arm's.
+  assert_contains "$out" \
+    "unmergeable close-merge -> unmergeable|the branch loop/1320-a could not be merged onto the base, so the item is not closed on work that is not in the tree" \
+    "the merge's reason names the branch the record carries"
+  assert_contains "$out" \
+    "unanswered review-cut-twice -> unanswered|the reviewer's report was cut short twice — the round round-2 answer never arrived, so no reviewer refused this change" \
+    "the cut-short reason names the round the record carries"
+  assert_contains "$out" \
+    'reviewer-wrote review-round -> reviewer-wrote|the review round was discarded: the working tree changed while the reviewer ran' \
+    "a round the reviewer wrote through is the reason its site writes"
+  assert_contains "$out" \
+    'contradicted falsified-claim -> contradicted|the falsification claimed an unchanged tree, but the tree moved during its review — a change exists, so the item is not mis-diagnosed' \
+    "and a falsification the moved tree contradicts is its own sentence"
+  assert_contains "$out" \
+    "child-blocked item-blocked -> child-blocked|the delta is too wide — the item's verdict is blocked — the gate reported tests=1 failures=0" \
+    "the blocked item's reason carries the root cause and the gate claim the record carries"
+  assert_contains "$out" 'unknown-unmergeable 2' "a site the class does not know is a refusal, never a guessed reason"
+  assert_contains "$out" 'unknown-unanswered 2' "and the second class refuses its own"
+  assert_contains "$out" 'unknown-reviewer-wrote 2' "and the third"
+  assert_contains "$out" 'unknown-contradicted 2' "and the fourth"
+  assert_contains "$out" 'unknown-child-blocked 2' "and the fifth"
+
+  # A fact the record does not carry is the arm's own sentence without it, not an empty clause: the branch falls back
+  # to `unknown` the way the uncommitted class's HEAD does, and the root cause and the gate claim simply drop out.
+  out=$( bash "$probe" '' '' '' '' 2>&1 ); code=$?
+  assert_eq 0 "$code" "the record carries nothing, and the five classes still answer: $out"
+  assert_contains "$out" \
+    'unmergeable close-merge -> unmergeable|the branch unknown could not be merged onto the base, so the item is not closed on work that is not in the tree' \
+    "a branch the record does not carry is named as unknown, never as an empty word"
+  assert_contains "$out" 'child-blocked item-blocked -> child-blocked|the item'"'"'s verdict is blocked' \
+    "a root cause and a gate claim the record does not carry leave the sentence without either clause"
+
+  # The verdict is returned, not written: the three globals `block` sets are as they were, on both runs.
+  assert_contains "$out" 'globals untouched/untouched/untouched' \
+    "no class writes a global: the three the arms used to set are exactly as they were before the call"
 }

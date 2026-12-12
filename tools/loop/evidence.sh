@@ -934,13 +934,14 @@ evidence_reading() { # <red test> <gate claim> <change> <worktree> → sets $cit
 # one reader. A source that carries nothing is `null` and never an empty string: an empty string is a value no arm can
 # tell from a source that answered nothing. No arm moves here — the arms keep their own reads until `#1169-c` returns
 # them through the record.
-step_input_read() { # <report> <tally> <tree> <retries child start> <retries answer empty> [<child> <write note> <write attributed>] → sets $step_input_*
+step_input_read() { # <report> <tally> <tree> <retries child start> <retries answer empty> [<child> <write note> <write attributed>] … [<branch> <round> <root cause> <gate claim>] → sets $step_input_*
   local report="${1:-}" tally="${2:-}" tree="${3:-}" child_start="${4:-}" answer_empty="${5:-}"
   local child="${6:-}" write_note="${7:-}" write_attributed="${8:-}"
   local commit_status="${9:-}" commit_words="${10:-}" head="${11:-}" write_clause="${12:-}"
   local change_seen="${13:-}" pre_gate_refusal="${14:-}" refusal_named_nothing="${15:-}"
   local rounds="${16:-}" round_cap="${17:-}" gate_field="${18:-}"
   local child_exit="${19:-}" phase_failure="${20:-}" gate_tally="${21:-}"
+  local branch="${22:-}" round="${23:-}" root_cause="${24:-}" gate_claim="${25:-}"
   step_input_report=$report; [ -n "$report" ] || step_input_report=null
   step_input_tally=$tally; [ -n "$tally" ] || step_input_tally=null
   step_input_tree=$tree; [ -n "$tree" ] || step_input_tree=null
@@ -964,6 +965,10 @@ step_input_read() { # <report> <tally> <tree> <retries child start> <retries ans
   step_input_child_exit=$child_exit; [ -n "$child_exit" ] || step_input_child_exit=null
   step_input_phase_failure=$phase_failure; [ -n "$phase_failure" ] || step_input_phase_failure=null
   step_input_gate_tally=$gate_tally; [ -n "$gate_tally" ] || step_input_gate_tally=null
+  step_input_branch=$branch; [ -n "$branch" ] || step_input_branch=null
+  step_input_round=$round; [ -n "$round" ] || step_input_round=null
+  step_input_root_cause=$root_cause; [ -n "$root_cause" ] || step_input_root_cause=null
+  step_input_gate_claim=$gate_claim; [ -n "$gate_claim" ] || step_input_gate_claim=null
   return 0
 }
 
@@ -990,6 +995,10 @@ step_input_field() { # <field> → the record's value for that field, or `null` 
     child_exit) printf '%s\n' "${step_input_child_exit-null}" ;;
     phase_failure) printf '%s\n' "${step_input_phase_failure-null}" ;;
     gate_tally) printf '%s\n' "${step_input_gate_tally-null}" ;;
+    branch) printf '%s\n' "${step_input_branch-null}" ;;
+    round) printf '%s\n' "${step_input_round-null}" ;;
+    root_cause) printf '%s\n' "${step_input_root_cause-null}" ;;
+    gate_claim) printf '%s\n' "${step_input_gate_claim-null}" ;;
     *) printf 'null\n' ;;
   esac
 }
@@ -1111,5 +1120,78 @@ class_child_failed() { # <site> → prints the class, then the reason that site 
     *) return 2 ;;
   esac
   printf '%s\n%s\n' child-failed "$reason"
+  return 0
+}
+
+# The five single-site classes (issue #1320, `#1169`'s fifth child): the classes whose arm writes one sentence at one
+# site — a merge the base refused, a reviewer's report cut short twice, a round the reviewer wrote through, a
+# falsification whose tree moved and an item the run's own verdict blocked — in the shape the three classes above set:
+# one function per class, every fact through `step_input_field`, the verdict printed for the caller, no global written.
+# The record gains the four sources they read — the `branch`, the `round`, the `root_cause` and the `gate_claim` —
+# `null` when a source carries nothing, and each class refuses a site it does not know with exit 2, so a typo is a
+# refusal and never a guessed verdict. The wording is the arms' own, byte for byte (`close-arm.sh:25`,
+# `review-arm.sh:52`, `review-arm.sh:98`, `run.sh:1649`, `run.sh:1984`), because a class function that rewords a reason
+# changes what a person reads on the item.
+class_unmergeable() { # <site> → prints the class, then the reason that site writes; writes no global
+  local site="${1:-}" branch reason=""
+  branch=$(step_input_field branch); case "$branch" in null) branch="" ;; esac
+  case "$site" in
+    close-merge)
+      reason="the branch ${branch:-unknown} could not be merged onto the base, so the item is not closed on work that is not in the tree"
+      ;;
+    *) return 2 ;;
+  esac
+  printf '%s\n%s\n' unmergeable "$reason"
+  return 0
+}
+
+class_unanswered() { # <site> → prints the class, then the reason that site writes; writes no global
+  local site="${1:-}" round reason=""
+  round=$(step_input_field round); case "$round" in null) round="" ;; esac
+  case "$site" in
+    review-cut-twice)
+      reason="the reviewer's report was cut short twice — the round $round answer never arrived, so no reviewer refused this change"
+      ;;
+    *) return 2 ;;
+  esac
+  printf '%s\n%s\n' unanswered "$reason"
+  return 0
+}
+
+class_reviewer_wrote() { # <site> → prints the class, then the reason that site writes; writes no global
+  local site="${1:-}" reason=""
+  case "$site" in
+    review-round)
+      reason="the review round was discarded: the working tree changed while the reviewer ran"
+      ;;
+    *) return 2 ;;
+  esac
+  printf '%s\n%s\n' reviewer-wrote "$reason"
+  return 0
+}
+
+class_contradicted() { # <site> → prints the class, then the reason that site writes; writes no global
+  local site="${1:-}" reason=""
+  case "$site" in
+    falsified-claim)
+      reason="the falsification claimed an unchanged tree, but the tree moved during its review — a change exists, so the item is not mis-diagnosed"
+      ;;
+    *) return 2 ;;
+  esac
+  printf '%s\n%s\n' contradicted "$reason"
+  return 0
+}
+
+class_child_blocked() { # <site> → prints the class, then the reason that site writes; writes no global
+  local site="${1:-}" root_cause gate_claim reason=""
+  root_cause=$(step_input_field root_cause); case "$root_cause" in null) root_cause="" ;; esac
+  gate_claim=$(step_input_field gate_claim); case "$gate_claim" in null) gate_claim="" ;; esac
+  case "$site" in
+    item-blocked)
+      reason="${root_cause:+$root_cause — }the item's verdict is blocked${gate_claim:+ — the gate reported $gate_claim}"
+      ;;
+    *) return 2 ;;
+  esac
+  printf '%s\n%s\n' child-blocked "$reason"
   return 0
 }

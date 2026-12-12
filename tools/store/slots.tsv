@@ -1,0 +1,11 @@
+# The store slots — one row per slot Google Play carries, and the only place a slot's pixel size is written.
+#
+# slot	directory	width	height	min_frames	profile
+# `min_frames` is Play's own floor for the slot, not this project's preference: a slot below it cannot be published.
+# `profile` is the named device profile the frames are captured from (Google's AAOS profiles are 800x1280 portrait
+# and 1024x768 landscape; the phone and tablet rows name the sizes this project's two captures produce).
+phone-portrait	store/phone	1080	1920	2	emulator
+tablet-7	store/tablet-7	1440	2560	2	emulator
+tablet-10	store/tablet-10	1440	2560	2	emulator
+aaos-portrait	store/aaos-portrait	800	1280	2	aaos-profile
+aaos-landscape	store/aaos-landscape	1024	768	2	aaos-profile

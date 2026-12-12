@@ -525,6 +525,17 @@ jobs:
           bash tools/check-case-names.sh
           bash tools/tests/check-case-names-selftest.sh
 
+      # ── the store set ──────────────────────────────────────────
+      # The Play listing's images are committed frames, and until `store-assets` nothing read them: a frame of the
+      # wrong size, an aspect outside Play's 1:2–2:1, a slot below its floor, a manifest that disagrees with the tree
+      # and a thumbnail nobody regenerated all reach an upload that refuses them — or, when a frame is merely too
+      # wide, a set nobody re-measured. The check's own falsification runs beside it, and it is NOT in the loop's
+      # gate: a set-wide invariant must not redden one item's gate for a frame that item never touched.
+      - name: Check the store set
+        run: |
+          bash tools/check-store-assets.sh
+          bash tools/store/tests/store-selftest.sh
+
       # ── the merge, not only the gate ───────────────────────────
       # `:architecture:test` reddens the gate and nothing requires the gate: epic #838's task 5.2 found that a
       # deliberately red branch can be merged by anyone who ignores the red, and measured on 2026-12-10 that

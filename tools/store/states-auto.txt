@@ -1,0 +1,11 @@
+# The car states — one line per state `tools/store/capture-auto.sh` can shoot.
+#
+# The car host draws its templates into a SurfaceView, so a dump returns the harness with empty texts
+# (`guidelines/BuildNative.recipes.md` §10a): each state is reached by OCR of the frame that was just taken, and
+# confirmed from the app's own `Diag/SCREEN` / `Diag/HOST` lines rather than from a dump.
+#
+# All three are shot through the car session the host renders, not through the phone UI: an AAOS screenshot has to show
+# the generic system UI, which is what these frames carry.
+01-root	the session's root screen with its panel over the warmed map
+02-map	the map screen at the fix, the panel collapsed
+03-navigation	navigation running with the host's instruction strip

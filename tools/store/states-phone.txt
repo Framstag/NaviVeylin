@@ -1,0 +1,12 @@
+# The phone states — one line per state `tools/store/capture-phone.sh` can shoot.
+#
+# `NN-name<TAB>what the frame shows`. The number is the frame's filename order in the slot directory, so the store
+# listing's order is this file's order and a re-shot state keeps its slot in the set.
+#
+# Every state starts from the same known point (the map screen at Bochum, app force-stopped and restarted) and drives
+# its own way from there: one state costs one state, never the AVD boot and never the map download.
+01-map	map screen at street zoom, day, labels on — the app's whole surface in one frame
+02-search	search field carrying a query with its result list underneath, keyboard dismissed
+03-route-panel	the route panel before calculation: start, destination, vehicle profiles
+04-route	the calculated route on the map with its distance, duration and step list
+05-navigation	navigation running with the instruction card

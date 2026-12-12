@@ -1515,6 +1515,42 @@
         "Structure.md §6 \"a package boundary is a test, never a compiler error.\"",
         "Structure.md §6 \"only the merge closes the exclude-task escape.\""
       ]
+    },
+    {
+      "glob": "store/**",
+      "sections": [
+        "FeatureList.md §10"
+      ],
+      "rules": [
+        "FeatureList.md §10 \"a frame is a capture of a declared state.\"",
+        "FeatureList.md §10 \"the manifest and the thumbnails are derived.\""
+      ]
+    },
+    {
+      "glob": "docs/store/**",
+      "sections": [
+        "FeatureList.md §10"
+      ]
+    },
+    {
+      "glob": "tools/store/**",
+      "sections": [
+        "FeatureList.md §10"
+      ],
+      "rules": [
+        "FeatureList.md §10 \"the slot table is the only declaration.\"",
+        "FeatureList.md §10 \"the check refuses Play's rules, and the content is a person's judgement.\"",
+        "FeatureList.md §10 \"the two AAOS profiles are Google's, not this AVD's.\""
+      ]
+    },
+    {
+      "glob": "tools/check-store-assets.sh",
+      "sections": [
+        "FeatureList.md §10"
+      ],
+      "rules": [
+        "FeatureList.md §10 \"the check refuses Play's rules, and the content is a person's judgement.\""
+      ]
     }
   ]
 }

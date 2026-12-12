@@ -1,0 +1,173 @@
+{
+  "contract": "store/manifest.json — rebuilt by tools/store/lib.sh store_rebuild; checked by tools/check-store-assets.sh",
+  "frames": [
+    {
+      "slot": "phone-portrait",
+      "file": "store/phone/01-map.jpg",
+      "state": "map",
+      "width": 1080,
+      "height": 1920,
+      "sha256": "6ec2e2983fc5a22172609b0e793b016c3765811ebf7d8ab8b7bb57c14d50978e"
+    },
+    {
+      "slot": "phone-portrait",
+      "file": "store/phone/02-search.jpg",
+      "state": "search",
+      "width": 1080,
+      "height": 1920,
+      "sha256": "15594541265581593ddf683c0ea78dcb9b620f55dfc20132574b92fd4bc62e0f"
+    },
+    {
+      "slot": "phone-portrait",
+      "file": "store/phone/03-route-panel.jpg",
+      "state": "route-panel",
+      "width": 1080,
+      "height": 1920,
+      "sha256": "d3acae8d886f091e12fcccfd004b6aa708c7da4719aa6bd5055fb2e96428d644"
+    },
+    {
+      "slot": "phone-portrait",
+      "file": "store/phone/04-route.jpg",
+      "state": "route",
+      "width": 1080,
+      "height": 1920,
+      "sha256": "00a995c5fda9e32d413255f99b2bd3b81cbcaaccb15d74ebc94619a599ac1b0d"
+    },
+    {
+      "slot": "phone-portrait",
+      "file": "store/phone/05-navigation.jpg",
+      "state": "navigation",
+      "width": 1080,
+      "height": 1920,
+      "sha256": "30c4df07c9378d2a276a49869aac60bcb6a0e834e93abb318742f6d8deeea9f9"
+    },
+    {
+      "slot": "tablet-7",
+      "file": "store/tablet-7/01-map.jpg",
+      "state": "map",
+      "width": 1440,
+      "height": 2560,
+      "sha256": "a0ebb364faea1c7aa6bf731ec6619ef6b00f1b528af6f5025773f910c44e6608"
+    },
+    {
+      "slot": "tablet-7",
+      "file": "store/tablet-7/02-search.jpg",
+      "state": "search",
+      "width": 1440,
+      "height": 2560,
+      "sha256": "5c95908c16c154adcef4091e76d99f2a83579db021fe4cc5c6bf863fdd42d849"
+    },
+    {
+      "slot": "tablet-7",
+      "file": "store/tablet-7/03-route-panel.jpg",
+      "state": "route-panel",
+      "width": 1440,
+      "height": 2560,
+      "sha256": "5eb1eaaed7de805c99f0d1eeb6bd08c5b9551245d889f39e7ef9a6ad9c19974a"
+    },
+    {
+      "slot": "tablet-7",
+      "file": "store/tablet-7/04-route.jpg",
+      "state": "route",
+      "width": 1440,
+      "height": 2560,
+      "sha256": "9147be31c67e94d095619cc86bd6149c17046fc7e0d8d731035a1000fdd813f4"
+    },
+    {
+      "slot": "tablet-7",
+      "file": "store/tablet-7/05-navigation.jpg",
+      "state": "navigation",
+      "width": 1440,
+      "height": 2560,
+      "sha256": "5452ce39dd7f110eddd5dc6e6308f7b31dc9e54d3506ca64c08ecd376167dd10"
+    },
+    {
+      "slot": "tablet-10",
+      "file": "store/tablet-10/01-map.jpg",
+      "state": "map",
+      "width": 1440,
+      "height": 2560,
+      "sha256": "a0ebb364faea1c7aa6bf731ec6619ef6b00f1b528af6f5025773f910c44e6608"
+    },
+    {
+      "slot": "tablet-10",
+      "file": "store/tablet-10/02-search.jpg",
+      "state": "search",
+      "width": 1440,
+      "height": 2560,
+      "sha256": "5c95908c16c154adcef4091e76d99f2a83579db021fe4cc5c6bf863fdd42d849"
+    },
+    {
+      "slot": "tablet-10",
+      "file": "store/tablet-10/03-route-panel.jpg",
+      "state": "route-panel",
+      "width": 1440,
+      "height": 2560,
+      "sha256": "5eb1eaaed7de805c99f0d1eeb6bd08c5b9551245d889f39e7ef9a6ad9c19974a"
+    },
+    {
+      "slot": "tablet-10",
+      "file": "store/tablet-10/04-route.jpg",
+      "state": "route",
+      "width": 1440,
+      "height": 2560,
+      "sha256": "9147be31c67e94d095619cc86bd6149c17046fc7e0d8d731035a1000fdd813f4"
+    },
+    {
+      "slot": "tablet-10",
+      "file": "store/tablet-10/05-navigation.jpg",
+      "state": "navigation",
+      "width": 1440,
+      "height": 2560,
+      "sha256": "5452ce39dd7f110eddd5dc6e6308f7b31dc9e54d3506ca64c08ecd376167dd10"
+    },
+    {
+      "slot": "aaos-portrait",
+      "file": "store/aaos-portrait/01-root.jpg",
+      "state": "root",
+      "width": 800,
+      "height": 1280,
+      "sha256": "351f5f60e56d4b0215ce9c82c05d1e7af3c92dffea3f1477593ef8400eab47fe"
+    },
+    {
+      "slot": "aaos-portrait",
+      "file": "store/aaos-portrait/02-map.jpg",
+      "state": "map",
+      "width": 800,
+      "height": 1280,
+      "sha256": "25133b1d1a02cd7a61134a7a6f301decf2e4a5f1475351e4d42340e00430d457"
+    },
+    {
+      "slot": "aaos-portrait",
+      "file": "store/aaos-portrait/03-navigation.jpg",
+      "state": "navigation",
+      "width": 800,
+      "height": 1280,
+      "sha256": "4ec687316a4766ae2d0d6fbe3cc4bf543896a38f2adb17ab48cd5cacd688e618"
+    },
+    {
+      "slot": "aaos-landscape",
+      "file": "store/aaos-landscape/01-root.jpg",
+      "state": "root",
+      "width": 1024,
+      "height": 768,
+      "sha256": "9fa5a351751bb4153d65a7ffdef3a28e9a66f2b5e0eae650fb5cb46691ac70e6"
+    },
+    {
+      "slot": "aaos-landscape",
+      "file": "store/aaos-landscape/02-map.jpg",
+      "state": "map",
+      "width": 1024,
+      "height": 768,
+      "sha256": "8ac9367bbb8fa805c94b0c053227160d8323fbfd75dd585c94977690f041ed6b"
+    },
+    {
+      "slot": "aaos-landscape",
+      "file": "store/aaos-landscape/03-navigation.jpg",
+      "state": "navigation",
+      "width": 1024,
+      "height": 768,
+      "sha256": "f73b95c11e018d2b10e454510d0085871b0cb7eb0f24e62173ebca6d18c0a13e"
+    }
+  ]
+}

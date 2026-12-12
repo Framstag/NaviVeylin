@@ -4,111 +4,294 @@
     {
       "id": "loop",
       "kind": "command",
-      "command": ["bash", "tools/loop/tests/loop-selftest.sh", "--list"],
-      "groups": ["adapter", "census", "check", "clean", "core", "driver", "evidence", "gate", "labels", "look", "measure", "mutation", "phase", "policy", "prescreen", "prompt", "repeat", "report", "run", "state", "trim", "usage", "worktree"],
+      "command": [
+        "bash",
+        "tools/loop/tests/loop-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "adapter",
+        "census",
+        "check",
+        "clean",
+        "core",
+        "driver",
+        "evidence",
+        "gate",
+        "labels",
+        "look",
+        "measure",
+        "mutation",
+        "phase",
+        "policy",
+        "prescreen",
+        "prompt",
+        "repeat",
+        "report",
+        "run",
+        "state",
+        "trim",
+        "usage",
+        "worktree"
+      ],
       "why": "`tools/loop/**` is the loop's own suite, the largest case set in the tree; `--list` prints its array, so a case added to the suite is declared on the same commit that adds it. `check` and `core` are shared claims, not renames: `check#aRouteSectionResolvesAgainstItsDocument` asserts the loop's own evidence-check route (the `check` group `check-metadata` and `issues-core` also name), and `core#*` asserts `tools/loop/core/` (the `core` group the `gradle` row also names as a module)."
     },
     {
       "id": "sensors",
       "kind": "command",
-      "command": ["bash", "tools/sensors/tests/sensor-selftest.sh", "--list"],
-      "groups": ["Registry", "close", "create", "guard", "hotspot", "layers", "lib", "packageCohesion", "packageExtent", "reopen", "report", "run", "sensors", "update", "workflow"],
+      "command": [
+        "bash",
+        "tools/sensors/tests/sensor-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "Registry",
+        "close",
+        "create",
+        "guard",
+        "hotspot",
+        "layers",
+        "lib",
+        "packageCohesion",
+        "packageExtent",
+        "reopen",
+        "report",
+        "run",
+        "sensors",
+        "update",
+        "workflow"
+      ],
       "why": "the sensor tooling's shell cases; `run` is shared with the loop row on purpose — two lifecycle suites both name a group `run`, and the shared claim is declared here rather than renamed."
     },
     {
       "id": "issues-core",
       "kind": "command",
-      "command": ["bash", "tools/issues/tests/issue-tooling-selftest.sh", "--list"],
-      "groups": ["Bands", "Fingerprint", "Policy", "Profile", "Taxonomy", "TodoSections", "WorkPackage", "adapter", "answer", "basis", "check", "classify", "close", "create", "decision-queue", "decisions", "docs", "duplicates", "import", "labels", "lib", "list", "metadata", "policy", "prioritise", "queue", "shaping", "surface", "update"],
+      "command": [
+        "bash",
+        "tools/issues/tests/issue-tooling-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "Bands",
+        "Fingerprint",
+        "Policy",
+        "Profile",
+        "Taxonomy",
+        "TodoSections",
+        "WorkPackage",
+        "adapter",
+        "answer",
+        "basis",
+        "check",
+        "classify",
+        "close",
+        "create",
+        "decision-queue",
+        "decisions",
+        "docs",
+        "duplicates",
+        "import",
+        "labels",
+        "lib",
+        "list",
+        "metadata",
+        "policy",
+        "prioritise",
+        "queue",
+        "shaping",
+        "surface",
+        "update"
+      ],
       "exclude": "^check#",
       "why": "the issue tooling's Java cases (`tools/issues/core/Cases.java`) plus its shell cases; the `check#*` names are printed here because the shell runner delegates them to `check-metadata`, whose row owns the bodies, so they are excluded from this row and a `hinges` refusal fires if the metadata row ever stops declaring one."
     },
     {
       "id": "check-metadata",
       "kind": "command",
-      "command": ["bash", "tools/issues/tests/check-metadata-selftest.sh", "--list"],
-      "groups": ["check"],
+      "command": [
+        "bash",
+        "tools/issues/tests/check-metadata-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "check"
+      ],
       "why": "the metadata checker's falsification: it owns the `check#*` bodies the issue tooling's runner delegates to."
     },
     {
       "id": "resolve-stale",
       "kind": "command",
-      "command": ["bash", "tools/issues/tests/resolve-stale-selftest.sh", "--list"],
-      "groups": ["classifier", "pipeline", "prescreen", "resolver"],
+      "command": [
+        "bash",
+        "tools/issues/tests/resolve-stale-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "classifier",
+        "pipeline",
+        "prescreen",
+        "resolver"
+      ],
       "why": "the stale-citation repair, whose cases the issue tooling's runner also names; that row excludes them."
     },
     {
       "id": "gradle",
       "kind": "classes",
       "roots": [
-        {"path": "app/src/test", "module": "app"},
-        {"path": "app/src/androidTest", "module": "app", "qualifier": "device"},
-        {"path": "auto/src/test", "module": "auto"},
-        {"path": "core/src/test", "module": "core"},
-        {"path": "buildSrc/src/test", "module": "buildSrc"},
-        {"path": "architecture/src/test", "module": "architecture"},
-        {"path": "osmscout-client-java/src/test", "module": "osmscout-client-java"}
+        {
+          "path": "app/src/test",
+          "module": "app"
+        },
+        {
+          "path": "app/src/androidTest",
+          "module": "app",
+          "qualifier": "device"
+        },
+        {
+          "path": "auto/src/test",
+          "module": "auto"
+        },
+        {
+          "path": "core/src/test",
+          "module": "core"
+        },
+        {
+          "path": "buildSrc/src/test",
+          "module": "buildSrc"
+        },
+        {
+          "path": "architecture/src/test",
+          "module": "architecture"
+        },
+        {
+          "path": "osmscout-client-java/src/test",
+          "module": "osmscout-client-java"
+        }
       ],
-      "groups": ["app", "app(device)", "auto", "core", "buildSrc", "architecture", "osmscout-client-java"],
+      "groups": [
+        "app",
+        "app(device)",
+        "auto",
+        "core",
+        "buildSrc",
+        "architecture",
+        "osmscout-client-java"
+      ],
       "why": "the Gradle test trees: a case is one test method, `Class.method` or `Class#method`, and a test class with no method is itself a case; a bare `Class` form is declared only where no second module of this row holds the same class name, so a bare reference to a class two modules hold is refused instead of guessed."
     },
     {
       "id": "native",
       "kind": "classes",
       "roots": [
-        {"path": "app/src/main/cpp/libosmscout/Tests/src", "module": "libosmscout"}
+        {
+          "path": "app/src/main/cpp/libosmscout/Tests/src",
+          "module": "libosmscout"
+        }
       ],
-      "groups": ["libosmscout"],
+      "groups": [
+        "libosmscout"
+      ],
       "bare": false,
       "why": "the submodule's Catch2 suite: `TEST_CASE` carries a sentence, not an identifier, so a case is its translation unit's class — `libosmscout: RouteStepModelTest` — and no method form is declared because the suite names none."
     },
     {
       "id": "build-inputs",
       "kind": "command",
-      "command": ["bash", "tools/tests/build-inputs-selftest.sh", "--list"],
-      "groups": ["inputs", "workflow"],
+      "command": [
+        "bash",
+        "tools/tests/build-inputs-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "inputs",
+        "workflow"
+      ],
       "why": "the build-input elision cases."
     },
     {
       "id": "change-readiness",
       "kind": "command",
-      "command": ["bash", "tools/tests/check-change-readiness-selftest.sh", "--list"],
-      "groups": ["readiness"],
+      "command": [
+        "bash",
+        "tools/tests/check-change-readiness-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "readiness"
+      ],
       "why": "the readiness checker's refusals, one case per refusal; this change's own cases live here."
     },
     {
       "id": "glossary",
       "kind": "command",
-      "command": ["bash", "tools/tests/check-glossary-selftest.sh", "--list"],
-      "groups": ["glossary"],
+      "command": [
+        "bash",
+        "tools/tests/check-glossary-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "glossary"
+      ],
       "why": "the glossary declaration's cases."
     },
     {
       "id": "portability",
       "kind": "command",
-      "command": ["bash", "tools/tests/check-portability-selftest.sh", "--list"],
-      "groups": ["adapter", "check", "discovery", "foreign", "policy", "portability", "porting", "preconditions"],
+      "command": [
+        "bash",
+        "tools/tests/check-portability-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "adapter",
+        "check",
+        "discovery",
+        "foreign",
+        "policy",
+        "portability",
+        "porting",
+        "preconditions"
+      ],
       "why": "the portability check's cases; its `check` group is the tool's own, not the metadata checker's `check#*`."
     },
     {
       "id": "sonar-workflow",
       "kind": "command",
-      "command": ["bash", "tools/tests/check-sonar-workflow-selftest.sh", "--list"],
-      "groups": ["sonar-workflow"],
+      "command": [
+        "bash",
+        "tools/tests/check-sonar-workflow-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "sonar-workflow"
+      ],
       "why": "the Sonar workflow's declared triggers and exclusions."
     },
     {
       "id": "sonar-findings",
       "kind": "command",
-      "command": ["bash", "tools/tests/sonar-findings-selftest.sh", "--list"],
-      "groups": ["sonar-findings"],
+      "command": [
+        "bash",
+        "tools/tests/sonar-findings-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "sonar-findings"
+      ],
       "why": "the Sonar finding triage cases."
     },
     {
       "id": "gen-glossary",
       "kind": "command",
-      "command": ["bash", "tools/tests/gen-glossary-selftest.sh", "--list"],
-      "groups": ["glossary", "projection"],
+      "command": [
+        "bash",
+        "tools/tests/gen-glossary-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "glossary",
+        "projection"
+      ],
       "why": "the glossary generator's cases; its `glossary` group is shared with the checker's row as declared."
     },
     {
@@ -116,7 +299,10 @@
       "kind": "file",
       "path": "tools/tests/check-action-runtimes-selftest.sh",
       "pattern": "(action-runtimes|runtimes)#[A-Za-z0-9_]+",
-      "groups": ["action-runtimes", "runtimes"],
+      "groups": [
+        "action-runtimes",
+        "runtimes"
+      ],
       "why": "a suite that declares its cases in its header and its `case_*` functions, with no array and no `--list`, so the header is the declaration this row reads."
     },
     {
@@ -124,7 +310,9 @@
       "kind": "file",
       "path": "tools/tests/check-branch-protection-selftest.sh",
       "pattern": "(branch-protection)#[A-Za-z0-9_]+",
-      "groups": ["branch-protection"],
+      "groups": [
+        "branch-protection"
+      ],
       "why": "the check's own falsification: an unprotected branch is reported, a protected one that omits the structure check is refused, and the status context is read off the workflow rather than spelled here (issue #1279)"
     },
     {
@@ -132,7 +320,13 @@
       "kind": "file",
       "path": "tools/tests/check-doc-routes-selftest.sh",
       "pattern": "(layers|read|routes|routed-read|rules)#[A-Za-z0-9_-]+",
-      "groups": ["layers", "read", "routes", "routed-read", "rules"],
+      "groups": [
+        "layers",
+        "read",
+        "routes",
+        "routed-read",
+        "rules"
+      ],
       "why": "same shape: the header declares the ids the `expect` calls use."
     },
     {
@@ -140,7 +334,9 @@
       "kind": "file",
       "path": "tools/tests/check-doc-values-selftest.sh",
       "pattern": "values#[A-Za-z0-9_]+",
-      "groups": ["values"],
+      "groups": [
+        "values"
+      ],
       "why": "same shape."
     },
     {
@@ -148,7 +344,9 @@
       "kind": "file",
       "path": "tools/tests/check-jvm-test-graph-selftest.sh",
       "pattern": "buildGraph#[A-Za-z0-9_]+",
-      "groups": ["buildGraph"],
+      "groups": [
+        "buildGraph"
+      ],
       "why": "same shape."
     },
     {
@@ -156,7 +354,9 @@
       "kind": "file",
       "path": "tools/tests/check-openspec-hygiene-selftest.sh",
       "pattern": "artifact-hygiene#[A-Za-z0-9_]+",
-      "groups": ["artifact-hygiene"],
+      "groups": [
+        "artifact-hygiene"
+      ],
       "why": "same shape."
     },
     {
@@ -164,7 +364,9 @@
       "kind": "file",
       "path": "tools/tests/check-rule-routes-selftest.sh",
       "pattern": "routes#[A-Za-z0-9_]+",
-      "groups": ["routes"],
+      "groups": [
+        "routes"
+      ],
       "why": "same shape."
     },
     {
@@ -172,7 +374,9 @@
       "kind": "file",
       "path": "tools/tests/check-todo-references-selftest.sh",
       "pattern": "refcheck#[A-Za-z0-9_]+",
-      "groups": ["refcheck"],
+      "groups": [
+        "refcheck"
+      ],
       "why": "same shape."
     },
     {
@@ -180,7 +384,9 @@
       "kind": "file",
       "path": "tools/tests/ci-vcpkg-cache-selftest.sh",
       "pattern": "vcpkg-cache#[A-Za-z0-9_]+",
-      "groups": ["vcpkg-cache"],
+      "groups": [
+        "vcpkg-cache"
+      ],
       "why": "same shape."
     },
     {
@@ -188,7 +394,9 @@
       "kind": "file",
       "path": "tools/tests/check-dex-gate-graph-selftest.sh",
       "pattern": "dexGateGraph#[A-Za-z0-9_]+",
-      "groups": ["dexGateGraph"],
+      "groups": [
+        "dexGateGraph"
+      ],
       "why": "same shape."
     },
     {
@@ -197,7 +405,9 @@
       "path": "tools/tests/check-gate-artifacts-selftest.sh",
       "pattern": "#[A-Za-z][A-Za-z0-9_]+",
       "prefix": "gateArtifacts",
-      "groups": ["gateArtifacts"],
+      "groups": [
+        "gateArtifacts"
+      ],
       "why": "its ids are built as `gateArtifacts#$case_x`, so the header's suffix list is the only literal occurrence of each full name; the prefix restores the full form."
     },
     {
@@ -205,7 +415,9 @@
       "kind": "file",
       "path": "tools/tests/check-compose-sandbox-rule-selftest.sh",
       "pattern": "sandbox#[A-Za-z0-9_]+",
-      "groups": ["sandbox"],
+      "groups": [
+        "sandbox"
+      ],
       "why": "same shape."
     },
     {
@@ -213,7 +425,9 @@
       "kind": "file",
       "path": "tools/tests/check-submodule-pin-selftest.sh",
       "pattern": "submodule#[A-Za-z0-9_]+",
-      "groups": ["submodule"],
+      "groups": [
+        "submodule"
+      ],
       "why": "same shape."
     },
     {
@@ -221,14 +435,30 @@
       "kind": "file",
       "path": "tools/tests/gen-feature-list-selftest.sh",
       "pattern": "(alpha|beta|delta|epsilon|zeta|eta|theta)#[A-Za-z0-9_]+",
-      "groups": ["alpha", "beta", "delta", "epsilon", "zeta", "eta", "theta"],
+      "groups": [
+        "alpha",
+        "beta",
+        "delta",
+        "epsilon",
+        "zeta",
+        "eta",
+        "theta"
+      ],
       "why": "same shape."
     },
     {
       "id": "look",
       "kind": "command",
-      "command": ["bash", "tools/tests/look-selftest.sh", "--list"],
-      "groups": ["look", "policy", "adapter"],
+      "command": [
+        "bash",
+        "tools/tests/look-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "look",
+        "policy",
+        "adapter"
+      ],
       "why": "its `--list` prints wildcard forms (`look#*`) — the one row whose names are patterns rather than ids; it resolves no spec reference today and is declared so the row exists before a spec cites it."
     },
     {
@@ -236,7 +466,9 @@
       "kind": "file",
       "path": "tools/tests/project-metrics-report-selftest.sh",
       "pattern": "metrics#[A-Za-z0-9_]+",
-      "groups": ["metrics"],
+      "groups": [
+        "metrics"
+      ],
       "why": "same shape."
     },
     {
@@ -244,7 +476,9 @@
       "kind": "file",
       "path": "tools/tests/declared-cases-selftest.sh",
       "pattern": "declared#[A-Za-z0-9_]+",
-      "groups": ["declared"],
+      "groups": [
+        "declared"
+      ],
       "why": "same shape."
     },
     {
@@ -252,7 +486,9 @@
       "kind": "file",
       "path": "tools/tests/prune-native-configs-selftest.sh",
       "pattern": "prune#[A-Za-z0-9_]+",
-      "groups": ["prune"],
+      "groups": [
+        "prune"
+      ],
       "why": "same shape."
     },
     {
@@ -260,7 +496,9 @@
       "kind": "file",
       "path": "tools/tests/gate-timings-selftest.sh",
       "pattern": "timings#[A-Za-z0-9_]+",
-      "groups": ["timings"],
+      "groups": [
+        "timings"
+      ],
       "why": "same shape."
     },
     {
@@ -268,7 +506,9 @@
       "kind": "file",
       "path": "tools/tests/mutate-selftest.sh",
       "pattern": "toy#[A-Za-z0-9_]+",
-      "groups": ["toy"],
+      "groups": [
+        "toy"
+      ],
       "why": "the mutation runner's toy suite."
     },
     {
@@ -276,7 +516,9 @@
       "kind": "file",
       "path": "tools/tests/measure-highlight-selftest.sh",
       "pattern": "highlight#[A-Za-z0-9_]+",
-      "groups": ["highlight"],
+      "groups": [
+        "highlight"
+      ],
       "why": "same shape."
     },
     {
@@ -284,7 +526,10 @@
       "kind": "file",
       "path": "tools/loop/tests/loop-mutations.sh",
       "pattern": "(loopMutation|mutations)#[A-Za-z0-9_]+",
-      "groups": ["loopMutation", "mutations"],
+      "groups": [
+        "loopMutation",
+        "mutations"
+      ],
       "why": "the loop's mutation records, one per case a mutation must redden."
     },
     {
@@ -292,7 +537,10 @@
       "kind": "file",
       "path": "tools/sensors/tests/sensor-mutations.sh",
       "pattern": "(sensorMutation|mutations)#[A-Za-z0-9_]+",
-      "groups": ["sensorMutation", "mutations"],
+      "groups": [
+        "sensorMutation",
+        "mutations"
+      ],
       "why": "the sensors' mutation records."
     },
     {
@@ -300,7 +548,10 @@
       "kind": "file",
       "path": "tools/tests/build-inputs-mutations.sh",
       "pattern": "(inputMutation|mutations)#[A-Za-z0-9_]+",
-      "groups": ["inputMutation", "mutations"],
+      "groups": [
+        "inputMutation",
+        "mutations"
+      ],
       "why": "the build-input mutation records."
     },
     {
@@ -308,7 +559,9 @@
       "kind": "file",
       "path": "tools/loop/tests/loop-spend-selftest.sh",
       "pattern": "spend#[A-Za-z0-9_-]+",
-      "groups": ["spend"],
+      "groups": [
+        "spend"
+      ],
       "why": "the spend report, split out of the loop's main array: its ids appear in its `--case` and `expect` calls, so its own file is the declaration."
     },
     {
@@ -316,7 +569,9 @@
       "kind": "file",
       "path": "tools/loop/tests/loop-quota-selftest.sh",
       "pattern": "quota#[A-Za-z0-9_-]+",
-      "groups": ["quota"],
+      "groups": [
+        "quota"
+      ],
       "why": "the quota/pacing reader, split out of the loop's main array the same way."
     },
     {
@@ -325,15 +580,36 @@
       "path": "openspec/changes/archive/2026-10-22-fix-openspec-strict-rules-unread/evidence/probe.sh",
       "pattern": "(theEntryDocumentStates[A-Za-z]+|theEntryDocumentNames[A-Za-z]+)",
       "prefix": "probe#",
-      "groups": ["probe"],
+      "groups": [
+        "probe"
+      ],
       "why": "the archived change's probe: it printed the two `probe#*` names the documentation-ownership spec cites, and the file is still in the tree, so the reference resolves to the script that ran it rather than to an invented suite."
     },
     {
       "id": "case-names",
       "kind": "command",
-      "command": ["bash", "tools/tests/check-case-names-selftest.sh", "--list"],
-      "groups": ["traceability"],
+      "command": [
+        "bash",
+        "tools/tests/check-case-names-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "traceability"
+      ],
       "why": "this check's own falsification — the one row that must never be trusted without being run."
+    },
+    {
+      "id": "store",
+      "kind": "command",
+      "command": [
+        "bash",
+        "tools/store/tests/store-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "store"
+      ],
+      "why": "the store set's own falsification: one case per refusal `tools/check-store-assets.sh` can make, plus the two refusals the capture scripts own (an undeclared state name, a destructive package command). The cases build their fixture with the production manifest writer, so an accepted fixture is the set a real capture leaves behind. Not in the loop's per-item gate: a set-wide invariant must not redden one item's gate for a frame that item never touched."
     }
   ]
 }

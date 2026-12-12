@@ -192,6 +192,39 @@ Correlate the two by wall-clock timestamps. A native crash shows in `-b crash` w
 
 Install via APK sideloading or alternative stores (F-Droid, GitHub Releases). For Google Play upload, use `./gradlew release` to produce a signed AAB.
 
+### Store images
+
+The Play listing's images are committed and checked, not collected by hand: `store/` holds the icon, the feature graphic
+and the screenshots of each Play slot, `store/manifest.json` records every frame with its size and digest, and
+`docs/store/` holds one 400 px thumbnail per frame.
+
+| Phone 1080x1920 | Tablet 1440x2560 | AAOS 800x1280 |
+|---|---|---|
+| [![Phone map](docs/store/phone-01-map.png)](store/phone/01-map.jpg) | [![Tablet map](docs/store/tablet-7-01-map.png)](store/tablet-7/01-map.jpg) | [![AAOS root](docs/store/aaos-portrait-01-root.png)](store/aaos-portrait/01-root.jpg) |
+| [![Phone search](docs/store/phone-02-search.png)](store/phone/02-search.jpg) | [![Tablet route](docs/store/tablet-7-04-route.png)](store/tablet-7/04-route.jpg) | [![AAOS navigation](docs/store/aaos-portrait-03-navigation.png)](store/aaos-portrait/03-navigation.jpg) |
+
+What each state shows:
+
+| State | Phone / tablet | Car |
+|---|---|---|
+| `01-map` / `01-root` | the map at street zoom, day, labels on | the session's root screen over the map |
+| `02-search` / `02-map` | the search field with its result list | the map screen at the fix |
+| `03-route-panel` / `03-navigation` | the route panel: start, destination, vehicle | navigation with the host's instruction strip |
+| `04-route` | the calculated route with distance, duration and steps | — |
+| `05-navigation` | navigation with the instruction card | — |
+
+One state, one command — the AVD keeps its maps and the app its state between calls:
+
+```bash
+tools/store/capture-phone.sh 04-route                 # a phone frame in store/phone/
+tools/store/capture-phone.sh --tablet 04-route        # the same state under both tablet slots
+tools/store/capture-auto.sh --serial emulator-5590 02-map   # an AAOS portrait frame
+tools/check-store-assets.sh                           # STORE-ASSETS: ok|refused …
+```
+
+The rules — the slot table is the one declaration, a frame is a capture of a state and never a hand edit, the manifest
+and the thumbnails are derived — are `guidelines/FeatureList.md` §10.
+
 ## License
 
 NaviVeylin is free software: you can redistribute it and/or modify it under

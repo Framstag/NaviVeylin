@@ -1,0 +1,3 @@
+# mutated: phone-portrait 1080 -> 1079 in tools/store/slots.tsv
+bash: tools/store/tests/store-selftest.sh: Datei oder Verzeichnis nicht gefunden
+exit=127

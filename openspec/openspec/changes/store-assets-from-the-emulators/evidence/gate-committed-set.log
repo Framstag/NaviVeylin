@@ -1,0 +1,2 @@
+bash: tools/check-store-assets.sh: Datei oder Verzeichnis nicht gefunden
+exit=127

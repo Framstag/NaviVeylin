@@ -301,3 +301,35 @@ read`, `snapshot: versions order as the release format orders them (-1 < -10 < -
 - A spec leaving the shipped set: nothing. Its highlight is reported as stale and no longer required, and its
   capabilities are not published as changes.
 - Never edit `FEATURES.md`, `RELEASE-NOTES.md` or `STORE-LISTING.md` by hand.
+
+## 10. Store images
+
+The store set — the 512 px icon, the 1024x500 feature graphic and the screenshots of each Play slot — is the one part
+of the listing that is a picture, and it is held to the same rule as the prose: nothing in it is hand-made.
+
+- **Rule: a frame is a capture of a declared state.** `tools/store/capture-phone.sh <state>` and
+  `tools/store/capture-auto.sh <state>` photograph one line of `tools/store/states-phone.txt` / `states-auto.txt`, from a
+  fixed starting point, at the slot's own size. A frame that a script did not write is not part of the set.
+- **Rule: the slot table is the only declaration.** A slot's directory, pixel size and minimum count live in
+  `tools/store/slots.tsv` and nowhere else; the capture scripts and the check read that file, so a slot cannot be
+  photographed at one size and accepted at another.
+- **Rule: the manifest and the thumbnails are derived.** `store/manifest.json` (slot, size, SHA-256 per frame) and the
+  400 px thumbnails under `docs/store/` are rebuilt by the capture after every shot. A hand edit of either is a
+  contract that no longer matches the bytes.
+- **Rule: the check refuses Play's rules, and the content is a person's judgement.** `tools/check-store-assets.sh`
+  refuses a format, a size, an aspect outside 1:2–2:1, a count below the slot's floor, a manifest that disagrees with
+  the tree, a missing or mis-sized thumbnail and a mis-sized brand image. What a frame *shows* is not a machine's
+  verdict: it is stated once in the README's sentence for that state.
+- **Rule: the two AAOS profiles are Google's, not this AVD's.** The AAOS slots are 800x1280 and 1024x768. The car AVD
+  this repository drives is 1080x600, which is neither, so its frames are not AAOS slot frames at all.
+
+Cases: `store#anUnknownSlotIsRefused`, `store#aSlotDirectoryTheTreeLacksIsRefused`,
+`store#aFrameThatIsNotAJpegIsRefused`, `store#aFrameOfTheWrongSizeIsRefused`,
+`store#aFrameWiderThanTwoToOneIsRefused`, `store#aFrameTallerThanOneToTwoIsRefused`,
+`store#aFrameInsidePlaysBoundsPasses`, `store#aFrameTheManifestDoesNotNameIsRefused`,
+`store#aManifestEntryWithNoFrameIsRefused`, `store#aFrameEditedAfterTheContractIsRefused`,
+`store#aSlotBelowItsMinimumIsRefused`, `store#aSlotAtItsMinimumPasses`,
+`store#aFrameWithoutAThumbnailIsRefused`, `store#aThumbnailOfAnotherWidthIsRefused`,
+`store#anIconThatIsNot512IsRefused`, `store#aFeatureGraphicOfAnotherSizeIsRefused`,
+`store#anUndeclaredStateNameIsRefused`, `store#noCaptureScriptClearsAppData`,
+`store#theAaosSlotsAreTheTwoProfilesGoogleNames`.

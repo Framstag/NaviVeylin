@@ -129,20 +129,18 @@ class SettingsRegistryTest {
     }
 
     /**
-     * The root is the six topics, in the order the spec names them, with no seventh level (spec:
-     * `settings-taxonomy` — "The settings root holds six topics and no deeper level").
+     * The root is the four topics, in the order the spec names them, with no fifth level (spec:
+     * `settings-taxonomy` — "The settings root holds four topics and no deeper level").
      */
     @Test
-    fun theRootHoldsSixTopicsInOrder() {
+    fun theRootHoldsFourTopicsInOrder() {
         assertEquals(
-            "the root is Karte, Navigation & Route, Hinweise & Sprache, Karten & Daten, Erweitert, Über NaviVeylin",
+            "the root is Karte, Navigation & Route, Hinweise & Sprache, Erweitert",
             listOf(
                 SettingsTopic.MAP,
                 SettingsTopic.NAVIGATION_AND_ROUTE,
                 SettingsTopic.HINTS_AND_LANGUAGE,
-                SettingsTopic.MAPS_AND_DATA,
-                SettingsTopic.ADVANCED,
-                SettingsTopic.ABOUT
+                SettingsTopic.ADVANCED
             ),
             SettingsRegistry.root.map { it.topic }
         )

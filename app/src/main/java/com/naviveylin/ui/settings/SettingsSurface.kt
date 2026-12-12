@@ -100,8 +100,6 @@ internal const val SETTINGS_CHOICE_OPTION_TAG_PREFIX = "settings-choice-option-"
 @Composable
 fun SettingsSurfaceHost(
     controller: SettingsController,
-    onOpenMapManager: () -> Unit,
-    onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
     root: List<SettingsTopicTable> = SettingsRegistry.root,
     onRowWritten: (AppSettings) -> Unit = {}
@@ -115,16 +113,11 @@ fun SettingsSurfaceHost(
         onOpenTopic = { controller.openTopic(it) },
         onBack = { controller.back() },
         onWrite = { row, value ->
-            val write = row.write
-            if (write != null) {
-                scope.launch {
-                    controller.update { current -> write(current, value) }
-                    onRowWritten(controller.settings.value)
-                }
+            scope.launch {
+                controller.update { current -> row.write(current, value) }
+                onRowWritten(controller.settings.value)
             }
         },
-        onOpenMapManager = onOpenMapManager,
-        onOpenAbout = onOpenAbout,
         modifier = modifier,
         root = root
     )
@@ -145,8 +138,6 @@ fun SettingsSurface(
     onOpenTopic: (SettingsTopic) -> Unit,
     onBack: () -> Unit,
     onWrite: (SettingSpec, String) -> Unit,
-    onOpenMapManager: () -> Unit,
-    onOpenAbout: () -> Unit,
     modifier: Modifier = Modifier,
     root: List<SettingsTopicTable> = SettingsRegistry.root
 ) {
@@ -178,9 +169,7 @@ fun SettingsSurface(
                     settings = settings,
                     onWrite = onWrite,
                     onOpenHelp = { openHelp = it },
-                    onOpenSelect = { openSelect = it },
-                    onOpenMapManager = onOpenMapManager,
-                    onOpenAbout = onOpenAbout
+                    onOpenSelect = { openSelect = it }
                 )
             }
         }
@@ -316,9 +305,7 @@ private fun SettingsTopicPage(
     settings: AppSettings,
     onWrite: (SettingSpec, String) -> Unit,
     onOpenHelp: (Int) -> Unit,
-    onOpenSelect: (SettingSpec) -> Unit,
-    onOpenMapManager: () -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenSelect: (SettingSpec) -> Unit
 ) {
     val visible = rows.filter { it.enabled(settings) }
     Column(
@@ -342,9 +329,7 @@ private fun SettingsTopicPage(
                     settings = settings,
                     onWrite = onWrite,
                     onOpenHelp = onOpenHelp,
-                    onOpenSelect = onOpenSelect,
-                    onOpenMapManager = onOpenMapManager,
-                    onOpenAbout = onOpenAbout
+                    onOpenSelect = onOpenSelect
                 )
             }
         }
@@ -371,14 +356,10 @@ private fun SettingRow(
     settings: AppSettings,
     onWrite: (SettingSpec, String) -> Unit,
     onOpenHelp: (Int) -> Unit,
-    onOpenSelect: (SettingSpec) -> Unit,
-    onOpenMapManager: () -> Unit,
-    onOpenAbout: () -> Unit
+    onOpenSelect: (SettingSpec) -> Unit
 ) {
     val value = row.read(settings)
-    val linkTarget = (row.payload as? SettingControlPayload.Open)?.target
     val rowClick: (() -> Unit)? = when {
-        linkTarget != null -> ({ open(linkTarget, onOpenMapManager, onOpenAbout) })
         row.control == SettingControl.SWITCH -> ({ onWrite(row, if (value == "on") "off" else "on") })
         row.control == SettingControl.SELECT -> ({ onOpenSelect(row) })
         else -> null
@@ -446,11 +427,6 @@ private fun SettingRow(
                         contentDescription = null
                     )
                 }
-
-                SettingControl.LINK -> Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = null
-                )
 
                 SettingControl.CHOICE, SettingControl.SLIDER -> Text(
                     text = valueText(row, value),
@@ -611,16 +587,4 @@ private fun valueText(row: SettingSpec, value: String): String {
     val format = row.valueFormatRes ?: return value
     val number = value.toIntOrNull() ?: return value
     return stringResource(format, number)
-}
-
-/** The destination a link row leaves the surface for, resolved from the row's own payload. */
-private fun open(
-    target: SettingsLinkTarget,
-    onOpenMapManager: () -> Unit,
-    onOpenAbout: () -> Unit
-) {
-    when (target) {
-        SettingsLinkTarget.MAP_MANAGER -> onOpenMapManager()
-        SettingsLinkTarget.ABOUT -> onOpenAbout()
-    }
 }

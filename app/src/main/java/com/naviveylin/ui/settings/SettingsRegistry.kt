@@ -1,10 +1,8 @@
 package com.naviveylin.ui.settings
 
-import com.naviveylin.ui.settings.specs.aboutTopicRows
 import com.naviveylin.ui.settings.specs.advancedTopicRows
 import com.naviveylin.ui.settings.specs.hintsTopicRows
 import com.naviveylin.ui.settings.specs.mapTopicRows
-import com.naviveylin.ui.settings.specs.mapsDataTopicRows
 import com.naviveylin.ui.settings.specs.navigationTopicRows
 
 /** One topic page: the topic, and the rows it shows under its section titles. */
@@ -23,19 +21,17 @@ data class SettingsTopicTable(
  */
 object SettingsRegistry {
     /**
-     * The root page: exactly the six topics, in the order the spec names them.
+     * The root page: exactly the four topics, in the order the spec names them.
      *
      * The list is written out rather than derived from a set, so re-ordering the root is an edit a
-     * reviewer sees (spec: `settings-taxonomy` — "The settings root holds six topics and no deeper
+     * reviewer sees (spec: `settings-taxonomy` — "The settings root holds four topics and no deeper
      * level").
      */
     val root: List<SettingsTopicTable> = listOf(
         SettingsTopicTable(SettingsTopic.MAP, mapTopicRows),
         SettingsTopicTable(SettingsTopic.NAVIGATION_AND_ROUTE, navigationTopicRows),
         SettingsTopicTable(SettingsTopic.HINTS_AND_LANGUAGE, hintsTopicRows),
-        SettingsTopicTable(SettingsTopic.MAPS_AND_DATA, mapsDataTopicRows),
-        SettingsTopicTable(SettingsTopic.ADVANCED, advancedTopicRows),
-        SettingsTopicTable(SettingsTopic.ABOUT, aboutTopicRows)
+        SettingsTopicTable(SettingsTopic.ADVANCED, advancedTopicRows)
     )
 
     /** Every declared row, in root order, so a key's uniqueness is checked over the whole surface. */

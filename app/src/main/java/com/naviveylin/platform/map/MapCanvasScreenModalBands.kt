@@ -417,8 +417,6 @@ internal fun MapCanvasModalBandContent(
     // keeps its size and the renderer, follow state and route session are never touched here.
     SettingsSurfaceHost(
         controller = viewModel.settingsController,
-        onOpenMapManager = onNavigateToMapManager,
-        onOpenAbout = { showAboutDialogState.value = true },
         modifier = Modifier.fillMaxSize(),
         // The Karte topic's orientation and auto-zoom rows edit values this map keeps live, so the
         // document this host has just written is applied to the running map on the spot rather than

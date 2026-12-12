@@ -22,8 +22,7 @@ enum class SettingControl {
     SWITCH,
     SLIDER,
     CHOICE,
-    SELECT,
-    LINK
+    SELECT
 }
 
 /** One value a [SettingControl.CHOICE] or [SettingControl.SELECT] row offers. */
@@ -45,19 +44,8 @@ data class SettingChoice(
     val label: String? = null
 )
 
-/** Where a [SettingControl.LINK] row sends the user (design D1: a link row's target). */
-enum class SettingsLinkTarget {
-    /** The Map Manager screen, which stays the one screen for map source, downloads and updates. */
-    MAP_MANAGER,
-
-    /** The About dialog the app already shows. */
-    ABOUT
-}
-
 /** The payload a control kind needs beside its key; [SettingControl.SWITCH] carries none. */
 sealed interface SettingControlPayload {
-    /** A row that leaves the surface for its target instead of editing a value here. */
-    data class Open(val target: SettingsLinkTarget) : SettingControlPayload
     /** A slider's endpoints and step, in the value's own unit; [endpointFormatRes] names the unit. */
     data class Slider(val min: Int, val max: Int, val step: Int, val endpointFormatRes: Int? = null) : SettingControlPayload
 
@@ -89,8 +77,8 @@ sealed interface SettingControlPayload {
  * @property valueFormatRes the resource that turns a [SettingControl.SLIDER]'s numeric value into
  *   the line shown beside its label, with the value as its `%1$d`; null renders [read] as it stands.
  *   A value's unit is a string resource, never composed in code (guidelines/UI.md §10).
- * @property write the transform a [SettingControl] applies; null for a `LINK` row, which changes no
- *   value.
+ * @property write the transform a [SettingControl] applies; no row carries a null write, because a
+ *   row that edits nothing is not a setting.
  * @property enabled false when the row does not apply to the current document (design D1,
  *   conditional rows); a disabled row is omitted from its section rather than shown greyed.
  */
@@ -108,5 +96,5 @@ data class SettingSpec(
     @param:StringRes val surfaceContentDescriptionRes: Int? = null,
     val enabled: (AppSettings) -> Boolean = { true },
     val read: (AppSettings) -> String,
-    val write: ((AppSettings, String) -> AppSettings)? = null
+    val write: (AppSettings, String) -> AppSettings
 )

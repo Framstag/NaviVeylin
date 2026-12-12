@@ -183,8 +183,6 @@ class SettingsSurfaceRowsTest : SettingsSurfaceTestBase() {
         composeRule.setContent {
             SettingsSurfaceHost(
                 controller = viewModel.settingsController,
-                onOpenMapManager = { mapManagerOpened++ },
-                onOpenAbout = { aboutOpened++ },
                 onRowWritten = { viewModel.applySurfaceWrite(it) }
             )
         }
@@ -224,8 +222,6 @@ class SettingsSurfaceRowsTest : SettingsSurfaceTestBase() {
         composeRule.setContent {
             SettingsSurfaceHost(
                 controller = viewModel.settingsController,
-                onOpenMapManager = { mapManagerOpened++ },
-                onOpenAbout = { aboutOpened++ },
                 onRowWritten = { viewModel.applySurfaceWrite(it) }
             )
         }
@@ -256,8 +252,6 @@ class SettingsSurfaceRowsTest : SettingsSurfaceTestBase() {
         composeRule.setContent {
             SettingsSurfaceHost(
                 controller = viewModel.settingsController,
-                onOpenMapManager = { mapManagerOpened++ },
-                onOpenAbout = { aboutOpened++ }
             )
         }
         composeRule.runOnIdle { viewModel.settingsController.openTopic(SettingsTopic.MAP) }
@@ -311,8 +305,6 @@ class SettingsSurfaceRowsTest : SettingsSurfaceTestBase() {
         composeRule.setContent {
             SettingsSurfaceHost(
                 controller = viewModel.settingsController,
-                onOpenMapManager = { mapManagerOpened++ },
-                onOpenAbout = { aboutOpened++ }
             )
         }
         composeRule.runOnIdle { viewModel.settingsController.openTopic(SettingsTopic.MAP) }
@@ -708,8 +700,6 @@ class SettingsSurfaceRowsTest : SettingsSurfaceTestBase() {
                 )
                 SettingsSurfaceHost(
                     controller = viewModel.settingsController,
-                    onOpenMapManager = { mapManagerOpened++ },
-                    onOpenAbout = { aboutOpened++ },
                     // The map screen's own wiring: the document a row writes is applied on the spot, so
                     // the map keeps the value live rather than waiting for the publish.
                     onRowWritten = { viewModel.applySurfaceWrite(it) }

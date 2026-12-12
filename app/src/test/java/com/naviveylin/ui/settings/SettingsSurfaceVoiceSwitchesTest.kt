@@ -111,8 +111,6 @@ class SettingsSurfaceVoiceSwitchesTest {
         composeRule.setContent {
             SettingsSurfaceHost(
                 controller = controller,
-                onOpenMapManager = {},
-                onOpenAbout = {}
             )
         }
         composeRule.runOnIdle { controller.openTopic(SettingsTopic.HINTS_AND_LANGUAGE) }

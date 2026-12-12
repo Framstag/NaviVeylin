@@ -193,8 +193,6 @@ class SettingsSurfaceCarAnchorTest {
         composeRule.setContent {
             SettingsSurfaceHost(
                 controller = controller,
-                onOpenMapManager = {},
-                onOpenAbout = {}
             )
         }
         composeRule.runOnIdle { controller.openTopic(SettingsTopic.NAVIGATION_AND_ROUTE) }

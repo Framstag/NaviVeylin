@@ -130,14 +130,23 @@ class SettingsSurfaceTest : SettingsSurfaceTestBase() {
      * The root is the six topics and nothing else (spec: `settings-taxonomy` — "Root lists the six
      * topics"; tasks.md 2.1 `theRootShowsSixTopicsAndNoSettingRow`).
      */
+    /**
+     * The root is the four topics, in the spec's order, and nothing else (spec: `settings-taxonomy` —
+     * "The settings root holds four topics and no deeper level").
+     *
+     * The Map Manager and the About dialog are surfaces of their own, reached from the map menu, so
+     * neither is an entry here: a topic exists only while it owns a stored setting (case
+     * `SettingsRegistryTest#everyTopicTheRootOffersHoldsARow`).
+     */
     @Test
-    fun theRootShowsSixTopicsAndNoSettingRow() {
+    fun theRootShowsFourTopicsAndNoSettingRow() {
         launchSurface()
         composeRule.onNodeWithTag(SETTINGS_SURFACE_TAG).assertIsDisplayed()
         composeRule.onNodeWithTag(SETTINGS_ROOT_TAG).assertIsDisplayed()
         for (topic in SettingsTopic.values()) {
             composeRule.onNodeWithText(context.getString(topic.titleRes)).assertIsDisplayed()
         }
+        assertEquals("the root holds four topics", 4, SettingsTopic.values().size)
         // No setting row is on the root: a row would be a control, and the root holds none.
         composeRule.onAllNodes(isToggleable(), useUnmergedTree = true).assertCountEquals(0)
     }
@@ -297,69 +306,6 @@ class SettingsSurfaceTest : SettingsSurfaceTestBase() {
         composeRule.onNodeWithText(label(R.string.settings_scope_car)).assertDoesNotExist()
     }
 
-    /**
-     * A link row leaves the surface instead of editing a value (spec: `settings-taxonomy` — "A link
-     * row leaves the surface"; tasks.md 2.5 `theMapManagerRowOpensTheMapManager`).
-     */
-    @Test
-    fun theMapManagerRowOpensTheMapManager() {
-        launchSurface(
-            root = listOf(
-                SettingsTopicTable(
-                    SettingsTopic.MAPS_AND_DATA,
-                    listOf(
-                        row(
-                            key = "map-manager",
-                            section = SettingsSection(SettingsTopic.MAPS_AND_DATA, android.R.string.ok),
-                            labelRes = android.R.string.copy,
-                            control = SettingControl.LINK,
-                            // A link row carries its destination rather than a write, so the row
-                            // leaves the surface for the screen its payload names.
-                            payload = SettingControlPayload.Open(SettingsLinkTarget.MAP_MANAGER),
-                            write = null
-                        )
-                    )
-                )
-            ),
-            topic = SettingsTopic.MAPS_AND_DATA
-        )
-
-        composeRule.onNodeWithText("Copy").performClick()
-
-        assertEquals("the link row must open the map manager", 1, mapManagerOpened)
-        composeRule.onNodeWithTag(SETTINGS_SURFACE_TAG).assertIsDisplayed()
-    }
-
-    /**
-     * The About row opens the dialog the app already owns (spec: `settings-surface`; tasks.md 2.5
-     * `theAboutRowOpensTheDialog`).
-     */
-    @Test
-    fun theAboutRowOpensTheDialog() {
-        launchSurface(
-            root = listOf(
-                SettingsTopicTable(
-                    SettingsTopic.ABOUT,
-                    listOf(
-                        row(
-                            key = "about",
-                            section = SettingsSection(SettingsTopic.ABOUT, android.R.string.ok),
-                            labelRes = android.R.string.copy,
-                            control = SettingControl.LINK,
-                            payload = SettingControlPayload.Open(SettingsLinkTarget.ABOUT),
-                            write = null
-                        )
-                    )
-                )
-            ),
-            topic = SettingsTopic.ABOUT
-        )
-
-        composeRule.onNodeWithText("Copy").performClick()
-
-        assertEquals("the About row must open the existing dialog", 1, aboutOpened)
-    }
-
     // ---- the three entry points (tasks.md 2.3) ----
 
     /**
@@ -383,8 +329,6 @@ class SettingsSurfaceTest : SettingsSurfaceTestBase() {
                 )
                 SettingsSurfaceHost(
                     controller = controller,
-                    onOpenMapManager = { mapManagerOpened++ },
-                    onOpenAbout = { aboutOpened++ }
                 )
             }
         }
@@ -435,8 +379,6 @@ class SettingsSurfaceTest : SettingsSurfaceTestBase() {
                 )
                 SettingsSurfaceHost(
                     controller = controller,
-                    onOpenMapManager = { mapManagerOpened++ },
-                    onOpenAbout = { aboutOpened++ }
                 )
             }
         }
@@ -478,8 +420,6 @@ class SettingsSurfaceTest : SettingsSurfaceTestBase() {
                 )
                 SettingsSurfaceHost(
                     controller = viewModel.settingsController,
-                    onOpenMapManager = { mapManagerOpened++ },
-                    onOpenAbout = { aboutOpened++ }
                 )
             }
         }
@@ -532,8 +472,6 @@ class SettingsSurfaceTest : SettingsSurfaceTestBase() {
                 Box(Modifier.fillMaxSize().testTag("map-frame"))
                 SettingsSurfaceHost(
                     controller = viewModel.settingsController,
-                    onOpenMapManager = { mapManagerOpened++ },
-                    onOpenAbout = { aboutOpened++ }
                 )
             }
         }

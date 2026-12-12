@@ -67,8 +67,6 @@ abstract class SettingsSurfaceTestBase {
 
     internal lateinit var context: Context
     internal lateinit var controller: SettingsController
-    internal var mapManagerOpened = 0
-    internal var aboutOpened = 0
     internal lateinit var viewModel: MapCanvasViewModel
     internal lateinit var routePanelViewModel: RoutePanelViewModel
 
@@ -80,11 +78,7 @@ abstract class SettingsSurfaceTestBase {
             .grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
         File(context.filesDir, "maps/search_history.json").delete()
         controller = SettingsController(SettingsStorage(context))
-        mapManagerOpened = 0
-        aboutOpened = 0
     }
-
-    // ---- fixtures ----
 
     // ---- fixtures ----
 
@@ -95,8 +89,6 @@ abstract class SettingsSurfaceTestBase {
         composeRule.setContent {
             SettingsSurfaceHost(
                 controller = controller,
-                onOpenMapManager = { mapManagerOpened++ },
-                onOpenAbout = { aboutOpened++ },
                 root = root
             )
         }
@@ -162,7 +154,7 @@ abstract class SettingsSurfaceTestBase {
         surfaceContentDescriptionRes: Int? = null,
         payload: SettingControlPayload? = null,
         enabled: (AppSettings) -> Boolean = { true },
-        write: ((AppSettings, String) -> AppSettings)? =
+        write: (AppSettings, String) -> AppSettings =
             { settings, value -> settings.copy(keepScreenOn = value == "on") }
     ): SettingSpec = SettingSpec(
         key = key,

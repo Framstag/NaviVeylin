@@ -132,8 +132,6 @@ fun MainScreen(
         // its topic page; the same composable the map screen hosts, so the two cannot drift.
         SettingsSurfaceHost(
             controller = settingsViewModel.controller,
-            onOpenMapManager = onNavigateToMapManager,
-            onOpenAbout = { showAboutDialog = true },
             modifier = Modifier.fillMaxSize()
         )
     }

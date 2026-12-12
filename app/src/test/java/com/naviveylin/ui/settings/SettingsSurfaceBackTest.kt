@@ -52,8 +52,6 @@ class SettingsSurfaceBackTest {
                 Box(Modifier.fillMaxSize().testTag("map-frame"))
                 SettingsSurfaceHost(
                     controller = controller,
-                    onOpenMapManager = {},
-                    onOpenAbout = {}
                 )
             }
         }

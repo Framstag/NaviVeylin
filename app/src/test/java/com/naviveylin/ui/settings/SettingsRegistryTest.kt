@@ -152,6 +152,27 @@ class SettingsRegistryTest {
     }
 
     /**
+     * Every topic the root offers opens onto at least one row (spec: `settings-surface` — "Every topic
+     * the root offers opens onto a row"; spec: `settings-taxonomy` — "A topic that would hold no row is
+     * not offered").
+     *
+     * The root is the surface's only navigation, so a topic whose table is empty renders a title bar
+     * over an empty column and the tap that reached it bought no setting. Three tables were
+     * `emptyList()` while no case read this, and neither neighbour can see it: the order case above
+     * reads the topic list rather than a table, and the coverage case below is keyed on a row key,
+     * which a row outside the blank topics keeps green.
+     */
+    @Test
+    fun everyTopicTheRootOffersHoldsARow() {
+        val empty = SettingsRegistry.root.filter { it.rows.isEmpty() }.map { it.topic }
+        assertEquals(
+            "every topic the root offers holds at least one row; these open an empty page: $empty",
+            emptyList<SettingsTopic>(),
+            empty
+        )
+    }
+
+    /**
      * Every persisted setting is either edited by a declared row or named as a value no surface
      * edits, and the eleven the quick sheet drops and the three it keeps live each keep a row that a
      * topic page renders (#1118; spec: `settings-surface` — "Every persisted phone setting is

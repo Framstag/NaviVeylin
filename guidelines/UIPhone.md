@@ -294,16 +294,23 @@ Source: specs `settings-surface`, `settings-taxonomy`; change `settings-taxonomy
 overlay — are `UIPhoneMap.md` §7 and §8.
 
 - **Rule: the phone's settings are one surface, rendered from one registry.** `SettingsSurfaceHost`
-  draws the six topics and each topic page from `SettingsRegistry.root`; a row is a `SettingSpec`,
-  so adding a setting is one table entry and never a composable. The root shows the six topics and
-  no setting row (`SettingsSurfaceTest#theRootShowsSixTopicsAndNoSettingRow`).
+  draws the four topics and each topic page from `SettingsRegistry.root`; a row is a `SettingSpec`,
+  so adding a setting is one table entry and never a composable. The root shows the four topics and
+  no setting row (`SettingsSurfaceTest#theRootShowsFourTopicsAndNoSettingRow`).
+- **Rule: the root offers only topics that own a setting.** A subject that is a screen or a dialog is
+  not a topic: the Map Manager stays its own screen and the About dialog its own surface, both
+  reached from the map menu, and the settings root holds no entry that opens onto a page with nothing
+  to set (spec `settings-taxonomy` — "A topic that would hold no row is not offered"; case
+  `SettingsRegistryTest#everyTopicTheRootOffersHoldsARow`).
 - **Rule: a topic page is one column of sections.** Its rows are grouped under the section titles
-  that own them, a title is not tappable, a row whose setting does not apply is omitted with its
-  empty section, and a link row leaves the surface for the screen its payload names
-  (`SettingControlPayload.Link`: the Map Manager, and the About dialog the app already shows — the
-  tables that declare those two rows land in tasks.md groups 3-6). Cases
-  `SettingsSurfaceTest#aTopicPageShowsSections`, `#anInapplicableSectionIsOmitted`,
-  `#theMapManagerRowOpensTheMapManager`, `#theAboutRowOpensTheDialog`.
+  that own them, a title is not tappable, and a row whose setting does not apply is omitted with its
+  empty section. Cases `SettingsSurfaceTest#aTopicPageShowsSections`,
+  `#anInapplicableSectionIsOmitted`.
+- **Rule: the "Erweitert" topic carries the rendering trade-off.** Render mode — cached tiles or a
+  direct redraw, `guidelines/MapRendering.md` §1b — is the topic's one row, because it decides what a
+  frame costs rather than what the map looks like; the "Karte" page therefore draws no rendering row
+  (cases `SettingsSurfaceRowsTest#theAdvancedPageRendersItsRow`,
+  `#theKartePageRendersEveryRowItDeclares`).
 - **Rule: a row is labelled, may carry one short help line, and marks the surface it belongs to.**
   The label is the row's own `labelRes` and is never truncated by its help text; a phone-only or
   car-only row carries a leading phone/car icon whose content description names that surface, and a

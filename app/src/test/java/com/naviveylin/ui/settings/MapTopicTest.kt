@@ -3,7 +3,6 @@ package com.naviveylin.ui.settings
 import com.naviveylin.data.AmbientLightSensitivity
 import com.naviveylin.data.AppSettings
 import com.naviveylin.data.DarkModePreference
-import com.naviveylin.data.RenderMode
 import com.naviveylin.ui.settings.specs.mapTopicRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -23,7 +22,7 @@ reaches the car, and the long-press row offers the range the setting documents.
 class MapTopicTest {
 
     /**
-     * The topic holds the rows it declares, in the order the page renders them: the five the quick
+     * The topic holds the rows it declares, in the order the page renders them: the six the quick
      * sheet drops, then the three — the two orientations and auto-zoom — that stay live in the sheet.
      * A row that moves out of the sheet with no row here would make its setting unreachable, and so
      * would a value the sheet keeps but the topic forgets (spec: `settings-surface` — "Every
@@ -33,13 +32,12 @@ class MapTopicTest {
     fun theKarteTopicHoldsEveryRowTheQuickSheetDropsOrKeeps() {
         assertEquals(
             "the Karte topic declares the style picker, the symbol preference, the two orientations, " +
-                "auto-zoom and the five rows the sheet drops",
+                "auto-zoom and the six rows the sheet drops",
             listOf(
                 "map-style",
                 "poi-symbols",
                 "dark-mode",
                 "ambient-sensitivity",
-                "render-mode",
                 "orientation-browse",
                 "orientation-navigation",
                 "auto-zoom",
@@ -74,22 +72,12 @@ class MapTopicTest {
             AmbientLightSensitivity.entries.map { it.name },
             choicesOf(rows.getValue("ambient-sensitivity"))
         )
-        assertEquals(
-            "rendering offers the tile cache and the direct mode",
-            listOf(RenderMode.TILES.name, RenderMode.DIRECT.name),
-            choicesOf(rows.getValue("render-mode"))
-        )
 
         // Round trip: a pick writes the option's key and the row reads that key back.
         val dark = rows.getValue("dark-mode")
         val written = dark.write!!.invoke(defaults, DarkModePreference.OFF.name)
         assertEquals(DarkModePreference.OFF, written.darkMode)
         assertEquals(DarkModePreference.OFF.name, dark.read(written))
-
-        val render = rows.getValue("render-mode")
-        val direct = render.write!!.invoke(defaults, RenderMode.DIRECT.name)
-        assertEquals(RenderMode.DIRECT, direct.renderMode)
-        assertEquals(RenderMode.DIRECT.name, render.read(direct))
 
         val ambient = rows.getValue("ambient-sensitivity")
         val low = ambient.write!!.invoke(defaults, AmbientLightSensitivity.LOW.name)
@@ -111,11 +99,7 @@ class MapTopicTest {
         )
         assertEquals(
             AmbientLightSensitivity.OFF,
-            rows.getValue("ambient-sensitivity").write!!.invoke(defaults, "NotAValue").ambientLightSensitivity
-        )
-        assertEquals(
-            RenderMode.TILES,
-            rows.getValue("render-mode").write!!.invoke(defaults, "NotAValue").renderMode
+            rows.getValue("ambient-sensitivity").write(defaults, "NotAValue").ambientLightSensitivity
         )
     }
 
@@ -164,10 +148,14 @@ class MapTopicTest {
     }
 
     /**
-     * The car reads dark mode and rendering from the same stored values, so those two rows are
+     * The car reads dark mode and the two orientations from the same stored values, so those rows are
      * shared; keep-screen-on, the long-press delay and the light-sensor sensitivity describe the
      * phone, so the car is never offered them (spec: `settings-taxonomy` — "A phone-only row is
      * absent from the car").
+     *
+     * The rendering row left this table for the "Erweitert" topic; it is still shared and still
+     * reaches the car — `AdvancedTopicTest#theTopicHoldsOnlyTheRenderingRow` reads the other half of
+     * that projection, so a move between topics cannot quietly drop it.
      */
     @Test
     fun thePhoneRowsNeverReachTheCar() {
@@ -179,13 +167,12 @@ class MapTopicTest {
             car.none { it in phoneOnly }
         )
         assertEquals(
-            "the car is offered the values both surfaces store — the style, dark mode, rendering and " +
-                "the two orientations and auto-zoom, which the car's own screens read from the same " +
-                "document; the symbol preference and the phone-only rows are not among them",
+            "the car is offered the values both surfaces store — the style, dark mode and the two " +
+                "orientations and auto-zoom, which the car's own screens read from the same document; " +
+                "the symbol preference and the phone-only rows are not among them",
             listOf(
                 "map-style",
                 "dark-mode",
-                "render-mode",
                 "orientation-browse",
                 "orientation-navigation",
                 "auto-zoom"

@@ -529,7 +529,6 @@ class SettingsSurfaceRowsTest : SettingsSurfaceTestBase() {
             R.string.prefer_symbol_icons,
             R.string.dark_mode,
             R.string.ambient_light_dark_mode,
-            R.string.rendering,
             R.string.keep_screen_on,
             R.string.long_press_timeout,
             // The three rows the quick sheet also shows live (tasks.md 3.3): the two per-mode
@@ -541,6 +540,9 @@ class SettingsSurfaceRowsTest : SettingsSurfaceTestBase() {
         for (res in labels) {
             composeRule.onNodeWithText(label(res)).performScrollTo().assertIsDisplayed()
         }
+        // The rendering row lives on the "Erweitert" page, so this page carries no second editor of
+        // the one stored value: a row that stayed here after the move fails below.
+        composeRule.onNodeWithText(label(R.string.rendering)).assertDoesNotExist()
 
         // A CHOICE row lists its options instead of cycling them on tap (design D5).
         assertEquals(
@@ -610,6 +612,34 @@ class SettingsSurfaceRowsTest : SettingsSurfaceTestBase() {
         composeRule.onAllNodes(hasContentDescription(label(R.string.settings_scope_phone)), useUnmergedTree = true)
             .assertCountEquals(4)
         composeRule.onAllNodes(hasContentDescription(label(R.string.settings_scope_car)), useUnmergedTree = true)
+            .assertCountEquals(0)
+    }
+
+    /**
+     * The "Erweitert" page draws the rendering row, its two values as options and its short help line,
+     * and no row of another topic (spec: `settings-surface` — "Every persisted phone setting is
+     * editable from the surface" / "Erweitert carries the rendering trade-off").
+     *
+     * The row moved here from "Karte", so the two halves this case holds are both new: the value is
+     * offered where the topic says it is, and the Karte page no longer draws it. A row that moved in
+     * the registry but stayed rendered under "Karte" fails the second half.
+     */
+    @Test
+    fun theAdvancedPageRendersItsRow() {
+        launchSurface(topic = SettingsTopic.ADVANCED)
+
+        composeRule.onNodeWithText(label(R.string.rendering)).performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText(label(R.string.settings_help_render_mode)).assertIsDisplayed()
+        assertEquals(
+            "the rendering row offers its two values as options",
+            2,
+            composeRule.onAllNodes(
+                hasAnyAncestor(hasTestTag(SETTINGS_ROW_TAG_PREFIX + "render-mode")) and isSelectable(),
+                useUnmergedTree = false
+            ).fetchSemanticsNodes().size
+        )
+        composeRule.onNodeWithText(label(R.string.map_style)).assertDoesNotExist()
+        composeRule.onAllNodes(hasContentDescription(label(R.string.settings_scope_phone)), useUnmergedTree = true)
             .assertCountEquals(0)
     }
 

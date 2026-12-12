@@ -45,7 +45,7 @@ Source: spec `map-modes`.
   (`R.string.settings_open_surface`). Every other setting lives on the surface, never in the sheet
   (spec `settings-surface` — "The quick sheet holds only the current mode's live controls").
 - **Rule: the phone has one settings surface, reachable from three hosts.** `SettingsSurfaceHost`
-  renders one scrolling column from the registry (`SettingsRegistry.root`, six topics in their fixed
+  renders one scrolling column from the registry (`SettingsRegistry.root`, four topics in their fixed
   order), with section titles, an optional short help line under a row's label, an info button on a
   row that declares a long help text (it opens that text on a sheet of its own, design D7), a slider
   drawn under its label row with both endpoints named, a leading

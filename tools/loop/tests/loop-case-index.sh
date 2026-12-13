@@ -239,6 +239,8 @@ loop_run_shell_case() {
     'clean#aSecondRunFindsNothing') fn=case_clean_aSecondRunFindsNothing ;;
     'clean#aConsumedSourceIsReadDurably') fn=case_clean_aConsumedSourceIsReadDurably ;;
     'clean#aChangeWorkedInSlicesIsKept') fn=case_clean_aChangeWorkedInSlicesIsKept ;;
+    'poll#aMovedItemIsNamedAndASteadyOneIsNot') fn=case_poll_aMovedItemIsNamedAndASteadyOneIsNot ;;
+    'poll#aReadAtItsLimitIsRefused') fn=case_poll_aReadAtItsLimitIsRefused ;;
     'labels#verdictToLabelMatrix') fn=case_labels_verdictToLabelMatrix ;;
     'labels#holdCarriesItsReason') fn=case_labels_holdCarriesItsReason ;;
     'labels#trapRemovesInProgressOnSignal') fn=case_labels_trapRemovesInProgressOnSignal ;;

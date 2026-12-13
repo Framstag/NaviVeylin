@@ -942,6 +942,7 @@ review_restart_line=""
 # read), so the retry has the same work package the first attempt had. The delay before each retry is read from
 # `LOOP_RETRY_DELAYS` by position, and the run names each attempt and the keys it read in the line it prints and in
 # the stop reason it leaves behind.
+retry_issue=""
 retry_max=$(loop_conf_value LOOP_RETRY_MAX)
 case "$retry_max" in ''|*[!0-9]*) retry_max=3 ;; esac
 retry_delays=$(loop_conf_value LOOP_RETRY_DELAYS)
@@ -976,7 +977,13 @@ while true; do
     escalate_prescreen_decisions
   fi
   next_status=0
-  next_out=$(loop_state tick) || next_status=$?
+  if [ -n "${retry_issue:-}" ]; then
+    next_out="$retry_issue"
+    next_status=0
+    retry_issue=""
+  else
+    next_out=$(loop_state tick) || next_status=$?
+  fi
   if [ "$next_status" -eq "$LOOP_HOLD" ]; then
     # `next` exits 6 when the reason is outside the run and a **wait** clears it — the provider's own quota, read
     # through `LOOP_QUOTA_CMD`. The run pauses rather than ends, because ending would spend the budget the run
@@ -1518,6 +1525,10 @@ while true; do
       loop_emit child-start-retry child="$last_child" retry="$retry_spent_child_start" of="$retry_max" \
         delay="$retry_delay" retry_max="$retry_max" retry_delays="$retry_delays" issue="$issue" --stderr
       [ "$retry_delay" -eq 0 ] 2>/dev/null || sleep "$retry_delay"
+      # The retry is **this** item, not a new pick (issue #1172): the tick answers "every queued item is in flight"
+      # once the item is in `.live[]`, so a retry asked through it could never start a second child — measured
+      # 2026-12-13 on `run#aChildThatNeverStartedIsRetriedBeforeTheRunStops`, which expects two children and read one.
+      retry_issue="$issue"
       continue
     fi
     stop_run "the child could not start — the $last_child exited $last_exit with an answer of $answer_bytes B and no verdict line, leaving the tree at the base${child_words:+: $child_words}${refused_by:+ — refused by $refused_by}$(item_outside_write_clause "${outside_write_note:-}")${retry_log_child_start:+; retried $retry_spent_child_start of $retry_max (LOOP_RETRY_MAX=$retry_max, LOOP_RETRY_DELAYS=$retry_delays) — $retry_log_child_start}"

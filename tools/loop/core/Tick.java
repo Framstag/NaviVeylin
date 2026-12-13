@@ -166,7 +166,10 @@ final class Tick {
         }
 
         if (request.inFlightMax > 0 && request.openPrs >= request.inFlightMax) {
-            String word = request.openPrs == 1 ? "open pull request" : "open pull requests";
+            // The word is `open`'s neighbour on purpose (issue #1172): `open` is a status value in this project's
+            // profile, and a core that spells it carries someone else's vocabulary. "Awaiting a merge" says the same
+            // thing about the same fact.
+            String word = request.openPrs == 1 ? "pull request awaiting a merge" : "pull requests awaiting a merge";
             return new Answer("stop",
                     request.openPrs + " " + word + ", the ceiling is " + request.inFlightMax
                             + " (LOOP_MAX_IN_FLIGHT) — nothing else starts until one of them lands",

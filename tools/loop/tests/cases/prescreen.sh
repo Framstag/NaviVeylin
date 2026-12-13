@@ -9,6 +9,9 @@
 loop_shell_cases() {
   printf '%s\n' 'prescreen#ranksBugsFirstAndKeepsFeatures'
   printf '%s\n' 'prescreen#oneHarnessImprovementPerFourAppItems'
+  printf '%s\n' 'prescreen#anItemOverTheReadsWindowIsRefused'
+  printf '%s\n' 'prescreen#anUnpricedItemIsWorkedAndNamed'
+  printf '%s\n' 'prescreen#theReadsWindowIsTheProfilesOwn'
   printf '%s\n' 'prescreen#aRefusedClassStillStopsTheScreen'
   printf '%s\n' 'prescreen#theRefusedVerdictNamesNoClassValue'
   printf '%s\n' 'prescreen#missingPathIsReportedNotRefused'
@@ -85,6 +88,76 @@ case_prescreen_oneHarnessImprovementPerFourAppItems() {
   assert_eq "5" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 30) | .rank')" \
     "the harness improvement takes rank 5, not rank 1"
 }
+case_prescreen_anItemOverTheReadsWindowIsRefused() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local p out d
+  p=$(new_project); d=$(scratch)
+  init_state "$p" 3 90
+  # The cost clause a filed finding carries (issue #1311, `guidelines/Backlog.md` §4): the reads its whole work takes.
+  # One item inside the window, one past it; the window itself is the profile's.
+  cp -r "$(scenario six)" "$d/fixture" || fail "could not copy the fixture"
+  jq 'map(if .number == 21 then .body += "\n- **Reads**: 40\n"
+          elif .number == 22 then .body += "\n- **Reads**: 140\n"
+          else . end)' "$d/fixture/issues.json" > "$d/fixture/issues.new" \
+    && mv "$d/fixture/issues.new" "$d/fixture/issues.json" || fail "could not price the items"
+  export GH_STUB_DIR; GH_STUB_DIR="$d/fixture"
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "an item inside the window is work"
+  assert_eq "too-wide" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .verdict')" \
+    "an item past it is refused"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .reason')" \
+    "it needs 140 reads against a window of 60" "and the refusal names both numbers"
+  assert_not_contains "$(jq -r '.queue[].issue' "$(state_file "$p")")" "22" \
+    "a refused item is not in the queue the run works from"
+}
+
+case_prescreen_anUnpricedItemIsWorkedAndNamed() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out
+  p=$(new_project)
+  init_state "$p" 3 90
+  # No clause at all — every item filed before this rule — is *worked* and named unpriced (issue #1311): a rule that
+  # refused the absence would refuse the whole backlog it was written for.
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "an item recording no figure is still work"
+  assert_eq "true" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .unpriced')" \
+    "and the record says the figure was not measured"
+}
+
+case_prescreen_theReadsWindowIsTheProfilesOwn() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local p out d shipped
+  p=$(new_project); d=$(scratch)
+  init_state "$p" 3 90
+  cp -r "$(scenario six)" "$d/fixture" || fail "could not copy the fixture"
+  jq 'map(if .number == 21 then .body += "\n- **Reads**: 80\n" else . end)' "$d/fixture/issues.json" \
+    > "$d/fixture/issues.new" && mv "$d/fixture/issues.new" "$d/fixture/issues.json" \
+    || fail "could not price the item"
+  export GH_STUB_DIR; GH_STUB_DIR="$d/fixture"
+  # The number is the profile's and not a constant in the screen (issue #1311): a person slicing by hand and the
+  # screen refusing by rule read the same figure, so it is written once.
+  shipped=$(sed -n 's/^LOOP_ITEM_READS_MAX=//p' "$LOOP_ENGINE/loop.conf")
+  assert_eq "60" "$shipped" "the shipped window is the measured one, 60 reads"
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "too-wide" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "80 reads is past the shipped window of 60"
+  # The configuration is the one override a case may hand a run (`LOOP_CONF`), so the widened window is a real
+  # profile and not a rewrite of the shipped file.
+  sed 's/^LOOP_ITEM_READS_MAX=.*/LOOP_ITEM_READS_MAX=90/' "$LOOP_ENGINE/loop.conf" > "$d/wider.conf" || fail "no conf"
+  out=$(cd "$p" && LOOP_CONF="$d/wider.conf" bash "$LOOP_ENGINE/prescreen.sh" --json 2>&1) \
+    || fail "the pre-screen failed on a widened window: $out"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "the same item is work under a window the profile widened"
+  sed 's/^LOOP_ITEM_READS_MAX=.*/LOOP_ITEM_READS_MAX=0/' "$LOOP_ENGINE/loop.conf" > "$d/off.conf" || fail "no conf"
+  out=$(cd "$p" && LOOP_CONF="$d/off.conf" bash "$LOOP_ENGINE/prescreen.sh" --json 2>&1) \
+    || fail "the pre-screen failed with the rule off: $out"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "and a window of zero switches the rule off rather than refusing everything"
+}
+
 case_prescreen_aRefusedClassStillStopsTheScreen() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
   local p out

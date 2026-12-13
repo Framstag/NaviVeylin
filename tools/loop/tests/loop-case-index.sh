@@ -141,6 +141,9 @@ loop_run_shell_case() {
     'state#inheritedStatePathOutsideTheTreeIsIgnored') fn=case_state_inheritedStatePathOutsideTheTreeIsIgnored ;;
     'prescreen#ranksBugsFirstAndKeepsFeatures') fn=case_prescreen_ranksBugsFirstAndKeepsFeatures ;;
     'prescreen#oneHarnessImprovementPerFourAppItems') fn=case_prescreen_oneHarnessImprovementPerFourAppItems ;;
+    'prescreen#anItemOverTheReadsWindowIsRefused') fn=case_prescreen_anItemOverTheReadsWindowIsRefused ;;
+    'prescreen#anUnpricedItemIsWorkedAndNamed') fn=case_prescreen_anUnpricedItemIsWorkedAndNamed ;;
+    'prescreen#theReadsWindowIsTheProfilesOwn') fn=case_prescreen_theReadsWindowIsTheProfilesOwn ;;
     'prescreen#aRefusedClassStillStopsTheScreen') fn=case_prescreen_aRefusedClassStillStopsTheScreen ;;
     'prescreen#theRefusedVerdictNamesNoClassValue') fn=case_prescreen_theRefusedVerdictNamesNoClassValue ;;
     'prescreen#missingPathIsReportedNotRefused') fn=case_prescreen_missingPathIsReportedNotRefused ;;

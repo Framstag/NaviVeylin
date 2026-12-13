@@ -119,6 +119,17 @@ settled_statuses="$(loop_role settledStatuses)"
 # fires, which is why the key is optional and why a project whose account has no such type behaves as before.
 container_type=$(loop_role containerType)
 container_verdict="container"
+# The reads window an eligible item must fit inside, and the shaping verdict an item past it takes (issue #1311).
+# `0` disables the rule, which is what a project with no measurement behind it wants.
+reads_max=$(loop_conf_value LOOP_ITEM_READS_MAX)
+case "$reads_max" in ''|*[!0-9]*) reads_max=0 ;; esac
+# The verdict is the profile's own shaping word for a too-wide item, read as a literal the profile actually names —
+# a role the profile does not carry falls back to the word `labels.sh` files under, and never invents a new one.
+too_wide_verdict=""
+while IFS= read -r named; do
+  [ "$named" = "too-wide" ] && too_wide_verdict="$named" && break
+done < <(loop_role shapingVerdicts)
+[ -n "$too_wide_verdict" ] || too_wide_verdict="too-wide"
 is_refused_class() { [ -n "$refused_classes" ] && printf '%s\n' "$refused_classes" | grep -qxF "$1"; }
 is_settled_status() { [ -n "$settled_statuses" ] && printf '%s\n' "$settled_statuses" | grep -qxF "$1"; }
 allowed_authors=$(vocabulary allowedAuthors)
@@ -704,6 +715,32 @@ the item is left open and no child was started: shape $changes_family/${named_ch
     fi
   fi
 
+  # An item is one window by the reads it needs (issue #1311). The measurement it rests on is the archive's 383
+  # finished items: reads separate a done item from every cut class at about 45 — done 44.6, worker cut 72.2,
+  # reviewer cut 96.9, no-bound cut 121.9 — and the duplication rate is ~50 % in every group, done items included,
+  # so the total is the discriminator and duplication is a constant tax. Nothing in the tree read that total, so the
+  # loop was handed items that needed three times a one-window item's reads and no rule said so.
+  #
+  # The figure is the cost clause a filed finding carries (`- **Reads**: <n>`, `guidelines/Backlog.md` §4). An item
+  # that records none is **worked** and named unpriced: a rule that refused the absence would refuse every item
+  # filed before this one, which is the mistake the price clause already avoided once.
+  unpriced=0
+  if [ "$verdict" = "$queued_verdict" ]; then
+    reads=$(printf '%s\n' "$body" | sed -n 's/^- \*\*Reads\*\*: *\([0-9][0-9]*\).*/\1/p' | head -1)
+    case "$reads" in
+      '')
+        unpriced=1
+        ;;
+      *)
+        if [ "$reads_max" -gt 0 ] && [ "$reads" -gt "$reads_max" ]; then
+          verdict="$too_wide_verdict"
+          reason="too-wide: it needs $reads reads against a window of $reads_max (LOOP_ITEM_READS_MAX) — the window is one item's whole work, and an item past it is sliced before it is worked"
+          evidence="reads:$reads > LOOP_ITEM_READS_MAX:$reads_max"
+        fi
+        ;;
+    esac
+  fi
+
   # A fix that must land inside the submodule is the one question a script can settle before a child spends a
   # phase on it (#254): the loop may neither commit nor push there, so the item is its owner's, and the verdict is
   # the profile's decision value — no new label, and the same state the run reached minutes later from a worker
@@ -745,10 +782,11 @@ the item is left open and no child was started: shape $changes_family/${named_ch
     --arg verdict "$verdict" --arg reason "$reason" --arg evidence "$evidence" \
     --arg absent "$absent_citation" --arg parent "$parent" \
     --argjson escalated "$([ "$already_escalated" -eq 1 ] && printf true || printf false)" \
-    --argjson pinned "$([ "$pinned" -eq 1 ] && printf true || printf false)" '
+    --argjson pinned "$([ "$pinned" -eq 1 ] && printf true || printf false)" \
+    --argjson unpriced "$([ "$unpriced" -eq 1 ] && printf true || printf false)" '
     {issue:$issue, title:$title, class:$class, category:$category, status:$status, author:$author,
      verdict:$verdict, reason:$reason, evidence:$evidence, absentCitation:$absent, rank:null, alreadyEscalated:$escalated,
-     pinned:$pinned,
+     pinned:$pinned, unpriced:$unpriced,
      parent:(if $parent == "" then null else ($parent | tonumber) end),
      gates:{oneRootCause:"pending", oneFix:"pending", falsifiable:"pending", oneCapability:"pending"}}')
   records=$(printf '%s' "$records" | jq -c --argjson r "$record" '. + [$r]')

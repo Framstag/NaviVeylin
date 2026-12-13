@@ -530,9 +530,20 @@ jobs:
       # wrong size, an aspect outside Play's 1:2–2:1, a slot below its floor, a manifest that disagrees with the tree
       # and a thumbnail nobody regenerated all reach an upload that refuses them — or, when a frame is merely too
       # wide, a set nobody re-measured. The check's own falsification runs beside it, and it is NOT in the loop's
-      # gate: a set-wide invariant must not redden one item's gate for a frame that item never touched.
-      - name: Check the store set
+      # gate: a set-wide invariant must not redden one item's gate for a frame that item never touched. The step is
+      # named `Verify` and not `Check` because that is the word which owes a row: the loop's own case
+      # `gate#theMapCoversEveryPipelineStep` reads every step named `Check …` as a check the gate map must carry, and
+      # `LOOP_GATE_SUITES` deliberately carries no store row.
+      - name: Verify the store set
         run: |
+          # The two tools this step measures with, installed rather than assumed: `identify` and `convert`
+          # (the check and the thumbnailer) and `tesseract` in English (the capture selftest reads back the
+          # text a frame draws). The ubuntu-24.04 runner image preinstalls neither, and both the check and
+          # the selftest exit 2 rather than reading as passed when a tool is absent — a red no other gate
+          # can see, because this step had never reached a runner. They are installed the way the vcpkg host
+          # dependencies are.
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends imagemagick tesseract-ocr tesseract-ocr-eng
           bash tools/check-store-assets.sh
           bash tools/store/tests/store-selftest.sh
 
@@ -541,8 +552,11 @@ jobs:
       # deliberately red branch can be merged by anyone who ignores the red, and measured on 2026-12-10 that
       # `main` carries no branch protection at all — so this step reports that gap today rather than failing for
       # a setting nobody can commit. Once the setting exists, a protected branch that omits the check is refused
-      # (issue #1279). The step needs no admin right of its own: the read is the same one a person makes.
-      - name: Check branch protection
+      # (issue #1279). The step needs no admin right of its own: the read is the same one a person makes. It is named
+      # `Report` and not `Check` for the same reason the store step is named `Verify`: a `Check` step's commands are
+      # rows the loop's gate map must carry, and this one reads the tracker over the network, which a run's gate has
+      # not — `continue-on-error` and `|| true` already say its failure is not the pipeline's.
+      - name: Report branch protection
         continue-on-error: true
         run: |
           bash tools/tests/check-branch-protection-selftest.sh

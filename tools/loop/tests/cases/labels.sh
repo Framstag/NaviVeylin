@@ -16,6 +16,80 @@ loop_shell_cases() {
   printf '%s\n' 'labels#closeRemovesTheShapingLabel'
   printf '%s\n' 'labels#closeNamesTheSettledTransition'
   printf '%s\n' 'labels#closeRefusesACommitTheBaseDoesNotCarry'
+  printf '%s\n' 'labels#reconcileWithdrawsAStaleInFlightLabel'
+  printf '%s\n' 'labels#reconcileRestoresALabelTheRecordRequires'
+  printf '%s\n' 'labels#reconcileLeavesTheOtherLabelsAlone'
+}
+
+case_labels_reconcileWithdrawsAStaleInFlightLabel() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/labels.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local d p log out status
+  p=$(new_project); d=$(scratch)
+  # The tracker carries the in-progress label on #21 — the state a run that was killed between its two
+  # writes leaves behind — and the record names the item as in flight.
+  cp -r "$(scenario one)" "$d/fixture" || fail "could not copy the fixture"
+  jq 'map(if .number == 21 then .labels += [{"name":"agent/in-progress"}] else . end)' \
+    "$d/fixture/issues.json" > "$d/fixture/issues.new" || fail "could not extend the fixture"
+  mv "$d/fixture/issues.new" "$d/fixture/issues.json"
+  export GH_STUB_DIR; GH_STUB_DIR="$d/fixture"
+  mkdir -p "$p/.pi/issue-loop"
+  printf '%s\n' '{"run":{"started":1},"projection":{"21":{"inFlight":"yes","awaiting":"none","at":"1970-01-01T00:00:00Z"}}}' \
+    > "$p/.pi/issue-loop/run.json"
+  # The run that claimed the step is gone and this one adopted nothing, so the claim is withdrawn —
+  # through the issue tooling's own write path, one write, and the label goes with it.
+  log="$d/gh-reconcile.log"; : > "$log"; export GH_STUB_RECORD="$log"
+  out=$(run_labels "$p" reconcile --issue 21 --withdraw-in-flight 2>&1); status=$?
+  [ "$status" -eq 0 ] || fail "reconcile exited $status: $out"
+  assert_contains "$(cat "$log")" "--remove-label agent/in-progress" "the stale in-flight label is withdrawn through update.sh"
+  assert_eq "1" "$(grep -c 'issue edit' "$log")" "and the repair is one write"
+}
+
+case_labels_reconcileRestoresALabelTheRecordRequires() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/labels.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local d p log out status
+  p=$(new_project); d=$(scratch)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  mkdir -p "$p/.pi/issue-loop"
+  printf '%s\n' '{"run":{"started":1},"projection":{"21":{"inFlight":"yes","awaiting":"none","at":"1970-01-01T00:00:00Z"}}}' \
+    > "$p/.pi/issue-loop/run.json"
+  log="$d/gh-reconcile.log"; : > "$log"; export GH_STUB_RECORD="$log"
+  out=$(run_labels "$p" reconcile --issue 21 2>&1); status=$?
+  [ "$status" -eq 0 ] || fail "reconcile exited $status: $out"
+  assert_contains "$(cat "$log")" "--add-label agent/in-progress" "the label the record implies is restored through update.sh"
+  # The transition is the other half of the rule: `pick` writes the record's entry before it writes the
+  # label, so a crash between the two leaves a record the next reconcile repairs rather than a label the
+  # record never knew about.
+  run_labels "$p" pick 21 >/dev/null 2>&1 || fail "pick failed"
+  assert_eq "yes" "$(jq -r '.projection["21"].inFlight // "missing"' "$p/.pi/issue-loop/run.json")" \
+    "the transition wrote the projection before the label"
+  assert_eq "none" "$(jq -r '.projection["21"].awaiting // "missing"' "$p/.pi/issue-loop/run.json")" \
+    "and named what it awaits — nothing"
+}
+
+case_labels_reconcileLeavesTheOtherLabelsAlone() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/labels.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local d p log out status
+  p=$(new_project); d=$(scratch)
+  # The item carries labels the loop does not write as state — a priority and the shaping label — and the
+  # record implies the in-progress label and nothing else.
+  cp -r "$(scenario one)" "$d/fixture" || fail "could not copy the fixture"
+  jq 'map(if .number == 21 then .labels += [{"name":"prio/p2"},{"name":"agent/needs-shaping"}] else . end)' \
+    "$d/fixture/issues.json" > "$d/fixture/issues.new" || fail "could not extend the fixture"
+  mv "$d/fixture/issues.new" "$d/fixture/issues.json"
+  export GH_STUB_DIR; GH_STUB_DIR="$d/fixture"
+  mkdir -p "$p/.pi/issue-loop"
+  printf '%s\n' '{"run":{"started":1},"projection":{"21":{"inFlight":"yes","awaiting":"none","at":"1970-01-01T00:00:00Z"}}}' \
+    > "$p/.pi/issue-loop/run.json"
+  # Reconciliation writes the difference over the labels the loop writes as state alone, so the one write
+  # adds the implied label and removes nothing: the item's other labels are a person's.
+  log="$d/gh-reconcile.log"; : > "$log"; export GH_STUB_RECORD="$log"
+  out=$(run_labels "$p" reconcile --issue 21 2>&1); status=$?
+  [ "$status" -eq 0 ] || fail "reconcile exited $status: $out"
+  assert_contains "$(cat "$log")" "--add-label agent/in-progress" "the label the record implies is added"
+  assert_eq "0" "$(grep -c -- '--remove-label' "$log" || true)" "and no label outside the implied set is touched"
+  case "$(cat "$log")" in
+    *needs-shaping*|*--status*) fail "reconciliation wrote outside the labels the loop writes as state" ;;
+  esac
 }
 
 case_labels_verdictToLabelMatrix() {

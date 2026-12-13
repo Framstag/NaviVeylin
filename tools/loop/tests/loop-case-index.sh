@@ -245,6 +245,9 @@ loop_run_shell_case() {
     'labels#closeNamesTheSettledTransition') fn=case_labels_closeNamesTheSettledTransition ;;
     'labels#closeRemovesTheShapingLabel') fn=case_labels_closeRemovesTheShapingLabel ;;
     'labels#closeRefusesACommitTheBaseDoesNotCarry') fn=case_labels_closeRefusesACommitTheBaseDoesNotCarry ;;
+    'labels#reconcileWithdrawsAStaleInFlightLabel') fn=case_labels_reconcileWithdrawsAStaleInFlightLabel ;;
+    'labels#reconcileRestoresALabelTheRecordRequires') fn=case_labels_reconcileRestoresALabelTheRecordRequires ;;
+    'labels#reconcileLeavesTheOtherLabelsAlone') fn=case_labels_reconcileLeavesTheOtherLabelsAlone ;;
     'run#aShapingVerdictWritesTheLabel') fn=case_run_aShapingVerdictWritesTheLabel ;;
     'run#aVerdictOutsideTheListWritesNoLabel') fn=case_run_aVerdictOutsideTheListWritesNoLabel ;;
     'run#theShapingInboxDoesNotCountAgainstTheCeiling') fn=case_run_theShapingInboxDoesNotCountAgainstTheCeiling ;;

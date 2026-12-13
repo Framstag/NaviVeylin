@@ -538,6 +538,16 @@ init_args+=(--owner-pid "$$")
 loop_state init "${init_args[@]}" || exit $?
 base=$(loop_state get run.base)
 
+# A label is a projection of the record (issue #1176), and the record this run replaced names the items
+# whose labels may be stale: the run that claimed them is gone and this one has adopted none of them, so
+# an in-flight claim is withdrawn while an awaiting claim — a question still owed — is reconciled
+# positively. A tracker that refuses does not end the run: the work is on its branch, and the next
+# transition reports the refusal.
+replaced_state=$(ls -1 "${LOOP_STATE_FILE%/*}"/runs/*.json 2>/dev/null | tail -n 1)
+if [ -n "$replaced_state" ]; then
+  loop_labels reconcile --record "$replaced_state" --withdraw-in-flight >&2 || true
+fi
+
 # Why a run ended is the run's own number, not a line on a console that scrolls away: every path that leaves
 # the run records its reason, so `report.sh` prints the end the state file holds (#184). Defined before the first
 # refusal that ends a run *before* it works an item — the checkout guard below — because a function is a command

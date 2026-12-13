@@ -51,23 +51,34 @@ loop_roles_load
 verdict="${1:-}"
 issue="${2:-}"
 shift 2 2>/dev/null || true
+# `reconcile` names its issue with `--issue`, not positionally, so a second positional that is a flag goes
+# back to the parser instead of being read as an issue number.
+if [ "$verdict" = "reconcile" ]; then
+  case "$issue" in ''|*[!0-9]*) [ -z "$issue" ] || set -- "$issue" "$@"; issue="" ;; esac
+fi
 change=""
 reason=""
 evidence=""
 landed=""
 may_close=1
+record_file=""
+in_flight_withdrawn=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --change) need_value "$@"; change="${2:-}"; shift 2 ;;
     --reason) need_value "$@"; reason="${2:-}"; shift 2 ;;
     --evidence) need_value "$@"; evidence="${2:-}"; shift 2 ;;
     --landed) need_value "$@"; landed="${2:-}"; shift 2 ;;
+    --issue) need_value "$@"; issue="${2:-}"; issue="${issue#\#}"; shift 2 ;;
+    --record) need_value "$@"; record_file="${2:-}"; shift 2 ;;
+    --withdraw-in-flight) in_flight_withdrawn=1; shift ;;
     --no-close) may_close=0; shift ;;
     *) loop_die "labels: unknown argument $1" ;;
   esac
 done
 
-case "$issue" in ''|*[!0-9]*) loop_die "labels: usage: labels.sh <verdict> <issue-number> [--change <name>]" ;; esac
+[ "$verdict" = "reconcile" ] ||
+  case "$issue" in ''|*[!0-9]*) loop_die "labels: usage: labels.sh <verdict> <issue-number> [--change <name>]" ;; esac
 
 separator=$(loop_compat_profile_value namespaceSeparator)
 separator="${separator:-/}"
@@ -83,6 +94,66 @@ shaping_label=""
 [ -z "$shaping_agent" ] || shaping_label="agent${separator}${shaping_agent}"
 hold_status=$(loop_role holdStatus)
 close_status=$(loop_role closeStatus)
+
+# ── reconcile: a label is a projection of the record (issue #1176) ────────────────────────────────
+# `reconcile [--issue N] [--record FILE] [--withdraw-in-flight]` computes the label set the record
+# implies, reads the item's labels, and writes only the difference — over the labels the loop writes as
+# state alone, through the same `update.sh` every transition uses, so the reserved-label refusal and the
+# closed vocabulary apply to reconciliation exactly as they apply to a person. `--withdraw-in-flight`
+# reads every in-flight claim as withdrawn, which is what a run starting from the record it replaced
+# wants: the new run has adopted nothing, so the label that claims a step is taken off.
+if [ "$verdict" = "reconcile" ]; then
+  record_file="${record_file:-${LOOP_STATE_FILE:-$LOOP_ROOT/.pi/issue-loop/run.json}}"
+  [ -r "$record_file" ] || loop_die "labels: reconcile: no record at $record_file (--record names it)"
+  jq -e . "$record_file" >/dev/null 2>&1 || loop_die "labels: reconcile: $record_file is not JSON"
+  issues="$issue"
+  [ -n "$issues" ] || issues=$(jq -r '((.projection // {}) | keys_unsorted)[]' "$record_file" 2>/dev/null)
+  for one in $issues; do
+    case "$one" in ''|*[!0-9]*) loop_die "labels: reconcile: '$one' is not an issue number" ;; esac
+    implied=$(jq -r --arg i "$one" --argjson w "$in_flight_withdrawn" '
+      ((.projection // {})[$i] // {}) as $p
+      | (($p.inFlight // "no")) as $f0
+      | (if ($f0 == "yes" and $w == 1) then "no" else $f0 end) as $f
+      | (($p.awaiting // "none")) as $a
+      | (if $f == "yes" then "in" else "out" end) + " "
+        + (if $a == "decision" then "decision" elif $a == "device" then "device" else "none" end)' \
+      "$record_file") || loop_die "labels: reconcile: cannot read the projection of #$one from $record_file"
+    in_state="${implied% *}"; want_await="${implied#* }"
+    want_add=""; want_remove=""
+    case "$in_state" in
+      in) want_add=" $in_progress" ;;
+      *) want_remove=" $in_progress" ;;
+    esac
+    case "$want_await" in
+      decision) want_add="$want_add $needs_decision $hold_status" ;;
+      device) want_add="$want_add $needs_device $hold_status" ;;
+      *) want_remove="$want_remove $needs_decision $needs_device $hold_status" ;;
+    esac
+    have=$(loop_issue_json "$one" 2>/dev/null) || {
+      printf 'reconcile #%s: the tracker did not answer — the item is left alone\n' "$one" >&2
+      continue
+    }
+    have=$(printf '%s' "$have" | jq -r '(.labels // []) | map(if type == "object" then (.name // "") else . end) | .[]' 2>/dev/null | tr '\n' ' ')
+    add=""; remove=""
+    for label in $want_add; do
+      [ -n "$label" ] || continue
+      case " $have " in *" $label "*) ;; *) add="$add $label" ;; esac
+    done
+    for label in $want_remove; do
+      [ -n "$label" ] || continue
+      case " $have " in *" $label "*) remove="$remove $label" ;; esac
+    done
+    [ -n "$add$remove" ] || continue
+    rargs=("$one")
+    for label in $add; do rargs+=(--label "$label"); done
+    [ -z "$remove" ] || rargs+=(--remove-label $remove)
+    loop_issue_tool update.sh "${rargs[@]}" >&2 || exit $?
+    printf 'reconcile #%s%s%s\n' "$one" \
+      "$([ -z "$add" ] || printf ' + %s' "${add# }")" \
+      "$([ -z "$remove" ] || printf ' - %s' "${remove# }")"
+  done
+  exit 0
+fi
 
 add_labels=()
 remove_labels=()
@@ -201,6 +272,22 @@ if [ -n "$landed" ]; then
     # (`close.sh` exits 3 for the same reason).
     exit 3
   fi
+fi
+
+# The record leads the label (issue #1176): the projection is written before the write the tracker
+# sees, so a crash between the two leaves a record naming a state the tracker does not show — a
+# disagreement `reconcile` repairs — instead of a label claiming work the record never knew about. A
+# project with no run state yet writes no projection: the label is then the only record there is.
+if [ -n "${LOOP_STATE_FILE:-}" ] && [ -f "$LOOP_STATE_FILE" ]; then
+  proj_in_flight=no
+  proj_awaiting=none
+  case "$verdict" in
+    pick) proj_in_flight=yes ;;
+    needs-decision|needs-diagnosis|escalate) proj_awaiting=decision ;;
+    needs-device) proj_awaiting=device ;;
+  esac
+  bash "$here/state.sh" projection "$issue" --in-flight "$proj_in_flight" --awaiting "$proj_awaiting" \
+    >/dev/null 2>&1 || true
 fi
 
 if [ "${#add_labels[@]}" -gt 0 ] || [ "${#remove_labels[@]}" -gt 0 ] || [ -n "$status_value" ]; then

@@ -203,6 +203,35 @@ patch_state() { # $1 = jq program; remaining args are jq arguments (--arg/--argj
   write_state "$json"
 }
 
+# The projection: the item state its tracker labels are derived from (issue #1176). `labels.sh` writes it
+# before every transition and reads it back in `reconcile`, so the label follows the record and a
+# disagreement between the two is repaired rather than read as authority. A map keyed by issue, not a
+# list, so a second write for one item replaces the first: the record cannot hold two contradictory
+# claims about one item.
+cmd_projection() { # <issue> [--in-flight yes|no] [--awaiting none|decision|device]
+  local issue="" in_flight="" awaiting=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --in-flight) need_value "$@"; in_flight="${2:-}"; shift 2 ;;
+      --awaiting) need_value "$@"; awaiting="${2:-}"; shift 2 ;;
+      -*) loop_die "projection: unknown argument $1" ;;
+      *) [ -z "$issue" ] || loop_die "projection: one issue per call"; issue="$1"; shift ;;
+    esac
+  done
+  case "$issue" in
+    ''|*[!0-9]*) loop_die "projection: usage: state.sh projection <issue> [--in-flight yes|no] [--awaiting none|decision|device]" ;;
+  esac
+  case "$in_flight" in ''|yes|no) ;; *) loop_die "projection: --in-flight must be yes or no" ;; esac
+  case "$awaiting" in ''|none|decision|device) ;; *) loop_die "projection: --awaiting must be none, decision or device" ;; esac
+  require_state
+  [ -n "$in_flight" ] || in_flight=$(jq -r --arg i "$issue" '.projection[$i].inFlight // "no"' "$STATE_FILE")
+  [ -n "$awaiting" ] || awaiting=$(jq -r --arg i "$issue" '.projection[$i].awaiting // "none"' "$STATE_FILE")
+  patch_state '.projection = ((.projection // {}) + {($issue): {inFlight: $inFlight, awaiting: $awaiting, at: $at}})' \
+    --arg issue "$issue" --arg inFlight "$in_flight" --arg awaiting "$awaiting" \
+    --arg at "$(iso_utc "$(now_epoch)")"
+  printf 'projection #%s in-flight=%s awaiting=%s\n' "$issue" "$in_flight" "$awaiting"
+}
+
 require_state() {
   state_resolve
   [ -f "$STATE_FILE" ] || { echo "state: no run state at $STATE_FILE — run 'init' first" >&2; exit "$LOOP_USAGE"; }
@@ -1716,6 +1745,7 @@ case "$cmd" in
   base-red-attempt) cmd_base_red_attempt "$@" ;;
   roll-comment) cmd_roll_comment "$@" ;;
   base-red-used) cmd_base_red_used "$@" ;;
+  projection) cmd_projection "$@" ;;
   stop) cmd_stop "$@" ;;
   hold) cmd_hold "$@" ;;
   report) cmd_report "$@" ;;

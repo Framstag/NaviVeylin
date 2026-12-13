@@ -172,6 +172,15 @@ carry preferences.
 
 ## 5. Who may write what
 
+A label is a projection of the record, not the record itself. The loop writes an item's state to its own
+record before it writes the tracker's label and derives the label from the record, so a crash between the
+two writes leaves a record naming a state the tracker does not show — a disagreement the next run repairs —
+rather than a label claiming work the record never knew about. A label that disagrees with the record is
+reconciled at run start and on every transition, through the issue tooling's own write path, and
+reconciliation touches only the labels the loop writes as state: the in-progress, decision, device and
+hold labels. Every other label on the item, the authorisation among them, is a person's to write and is
+never added or removed by reconciliation.
+
 The single table that answers most of the questions about this mechanism. **A writer that does not appear
 in a row does not write that thing.**
 

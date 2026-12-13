@@ -8013,12 +8013,10 @@ and reconciliation SHALL touch only the labels the loop writes as state.
 
 ### Requirement: The forge merges the request whose head the checks validated
 
-A run asked for a change request SHALL, after the local landing and never instead of it, ask the forge to merge the
-request it opened, on the number that landing's own step recorded. It SHALL read the merge commit the forge reports,
-fetch the configured base branch and compare the fetched tip with it, and SHALL record which of the two landings the
-base carries. The merge method SHALL be the project's configuration, never one an engine names. A forge that refuses,
-or an item the run never opened a request for, SHALL leave the closure the local landing already earned and record
-which of those it was.
+After the local landing, and never instead of it, a run that opened a change request SHALL ask the forge to merge it,
+and SHALL read the merge commit the forge reports, fetch the base branch and compare its tip with that commit, recording
+which landing the base carries. The merge method is the project's configuration. A refusal leaves the closure the local
+landing earned, and the record says which it was.
 
 #### Scenario: The forge's merge is the base's tip
 

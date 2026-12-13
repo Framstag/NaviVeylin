@@ -45,5 +45,7 @@ final class CaseList {
             "core#theBudgetDecisionIsOneObject",
             "core#theAgentCommandChainIsOneAnswer",
             "core#oneSummaryCarriesBothSources",
-            "core#aCoreCaseDeclaresItsFiles");
+            "core#aCoreCaseDeclaresItsFiles",
+            "core#theClassifierAnswersEveryClassThatBlocks",
+            "core#theShellEntryHandsTheRecordOver");
 }

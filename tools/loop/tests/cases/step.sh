@@ -20,8 +20,9 @@ case_step_uncommittedAndRefusedAreFunctionsOfTheRecord() {
   cat > "$probe" <<'PROBE'
 set -uo pipefail
 # `evidence.sh` sources the engine's own library through `$here`, so the probe sets it the way an entry would: the
-# library is the file's own neighbour, and the case hands it the directory `evidence.sh` lives in.
-here="$1/.."
+# library is the file's own neighbour, and the case hands it the engine directory `evidence.sh` lives in — the
+# path is stripped of its file name, because `<file>/..` names no directory a shell can open.
+here="${1%/*}"
 # shellcheck source=tools/loop/evidence.sh
 . "$1"
 step_input_read "$2" "$3" "$4" 2 1 "$5" "$6" "$7" "$8" "$9" "${10}" "${11}" "${12}" "${13}" "${14}" "${15}" "${16}" "${17}"
@@ -45,7 +46,8 @@ PROBE
     "and the third has no clause at all, which is the arm's shape too"
   assert_contains "$out" "refused pre-gate -> refused|the gate refused it" "the pre-gate refusal is the arm's own string"
   assert_contains "$out" "refused last-round -> refused|named nothing" "a named refusal stands in for the round's sentence"
-  assert_contains "$out" "refused gate-closed -> refused|refused" "and the gate's own field is what the close site reads"
+  assert_contains "$out" "refused gate-closed -> refused|the gate did not pass (refused) and the close records no waiver — LOOP-GATE-WAIVED is the one clause that stands in its place, and a tally the child recorded no waiver for is refused rather than defaulted" \
+    "and the gate's own field is what the close site reads"
   assert_contains "$out" "globals untouched/untouched/untouched" \
     "no class writes a global: the three the arms used to set are exactly as they were before the call"
 }

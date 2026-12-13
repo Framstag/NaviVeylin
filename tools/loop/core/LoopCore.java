@@ -79,6 +79,11 @@ public final class LoopCore {
                 // The shape of a child's answer, answered once (issue #952): five shell readers re-derived it and a
                 // shape none of them expected printed nothing rather than failing.
                 return Report.run(rest);
+            case "classify":
+                // The class of a block and the reason its site writes (issue #1173): the ten `class_<name>`
+                // functions and their nineteen sites, moved out of `evidence.sh` so a case can ask the classifier
+                // a question without starting the engine that calls it (design D2: one arm, one JVM start).
+                return Classify.run(rest);
             case "--help":
             case "help":
                 System.err.print(usage());
@@ -107,6 +112,8 @@ public final class LoopCore {
                 "                                                 the fold of a child's stream: turns, tokens, context, phases",
                 "  report --file <report> [--role <phase>] [--verdict|--last-line|--complete|--gate-answered|--change-answered]",
                 "                                                 the shape of a child's answer: {bytes, complete, verdict, gate, …}",
+                "  classify --class <c> --site <s> [--field <name>=<value>…] [--verdict]",
+                "                                                 the class a site blocks with, then its reason: two lines, or one JSON object",
                 "  --cases                                        list the cases the core owns, one per line",
                 "",
                 "exit: 0 ok, 2 usage, 3 unknown verb, 5 refused (malformed input or an undeclared field)",

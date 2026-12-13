@@ -224,7 +224,7 @@ list_engines() { # the code engines, relative to the root
     find tools/issues tools/sensors tools/loop -type f \
       \( -name '*.sh' -o -name '*.awk' -o -name '*.java' \) 2>/dev/null
   ) | sort -u | grep -v '/tests/' \
-    | grep -vE '/(Cases\.java|CaseList\.java|TodoAdapter\.java|TodoSections\.java|todo-md\.sh)$'
+    | grep -vE '/(Cases\.java|CaseList\.java|Classify\.java|TodoAdapter\.java|TodoSections\.java|todo-md\.sh)$'
 }
 
 list_templates() { # the loop's prompt skeletons
@@ -241,6 +241,7 @@ tools/issues/core/TodoAdapter.java	the same adapter: it names the record format 
 tools/issues/core/TodoSections.java	the adapter's grammar — the headings and the metadata line of that format
 tools/issues/core/Cases.java	the case runner
 tools/loop/core/CaseList.java	the loop's core's case list — the tooling's own vocabulary, and nothing else: a project's category names may include a word a case group is called
+tools/loop/core/Classify.java	the loop's core's block classes — ten class names and the sentences their sites write, and nothing else: the vocabulary is the engine's own (`block-classes.tsv` declares the same ten), and one of the ten, `unverified`, is also a scoring status cap's key, so a foreign project whose profile carries that key would read this file as a leaked value. Excluded by name for the same reason `CaseList.java` is, and printed beside it so what is not scanned stays visible
 tools/**/tests/**	the tooling's test code — the self-tests, cases, mutation sets and fixtures, excluded by location
 .pi/**	machine-local state: worktrees, captures, session logs
 openspec/**	the project's documents

@@ -3392,6 +3392,65 @@ case_core_aMissingCompilerIsOneRefusal() {
   return 0
 }
 
+case_core_theClassifierAnswersEveryClassThatBlocks() {
+  # files: tools/loop/core/ tools/loop/lib.sh
+  core_ensure
+  local pair class site out status err
+  # Ten classes, one site each: the answer's first line is the class the site blocks the item with, and its second is
+  # the one reason that site writes. The two lines are the whole of what `step_classify` reads (`evidence.sh`).
+  for pair in outside-write:review-round uncommitted:commit-refused refused:pre-gate unverified:gate-claim \
+              child-failed:child-exited unmergeable:close-merge unanswered:review-cut-twice \
+              reviewer-wrote:review-round contradicted:falsified-claim child-blocked:item-blocked; do
+    class=${pair%%:*}; site=${pair#*:}
+    out=$(loop_core classify --class "$class" --site "$site" --verdict) || fail "$class/$site answered nothing: $out"
+    assert_eq "$class" "$(printf '%s\n' "$out" | sed -n 1p)" "the first line is the class the site blocks with: $out"
+    [ "$(printf '%s\n' "$out" | wc -l)" -le 2 ] || fail "$class/$site answers a class and one reason, not more: $out"
+  done
+  # The sentence is the arm's own wording, so a record that carries the facts writes them where the shell wrote them.
+  out=$(loop_core classify --class outside-write --site review-round --verdict \
+        --field outside_write_note=" M tools/loop/x.sh")
+  assert_eq "the review round was discarded: the project's own tree changed while the reviewer ran —  M tools/loop/x.sh" \
+    "$(printf '%s\n' "$out" | sed -n 2p)" "the reason names the difference the run recorded: $out"
+  out=$(loop_core classify --class uncommitted --site commit-refused --verdict \
+        --field commit_status=refused --field commit_words="3 files")
+  assert_contains "$out" "3 files" "and the words the committing arm counted: $out"
+  # A class the core does not carry, a site its function does not know and a name the record does not carry are
+  # refusals: nothing reaches stdout, and the class is never written from a sentence built on nothing.
+  out=$(loop_core classify --class nope --site review-round 2> "$LOOP_CASE_TMP/err"); status=$?
+  err=$(cat "$LOOP_CASE_TMP/err")
+  assert_eq "2" "$status" "a class this core does not carry is refused (exit $status)"
+  assert_eq "" "$out" "and no verdict is printed"
+  assert_contains "$err" "names no class of this core" "and the refusal says which class it does not carry: $err"
+  out=$(loop_core classify --class outside-write --site nope 2> "$LOOP_CASE_TMP/err"); status=$?
+  err=$(cat "$LOOP_CASE_TMP/err")
+  assert_eq "2" "$status" "a site the class does not know is refused (exit $status)"
+  assert_eq "" "$out" "and no verdict is printed"
+  assert_contains "$err" "knows no site nope" "and the refusal names the site: $err"
+  out=$(loop_core classify --class outside-write --site review-round --field nope=1 2> "$LOOP_CASE_TMP/err"); status=$?
+  err=$(cat "$LOOP_CASE_TMP/err")
+  assert_eq "2" "$status" "a field the record does not carry is refused (exit $status)"
+  assert_eq "" "$out" "and no verdict is printed"
+  assert_contains "$err" "not a field the record carries" "and the refusal names the field: $err"
+  return 0
+}
+
+case_core_theShellEntryHandsTheRecordOver() {
+  # files: tools/loop/core/ tools/loop/lib.sh tools/loop/evidence.sh
+  core_ensure
+  local out core_answer
+  # The entry the nineteen sites call: `step_classify` fills the record and reads the class function, which hands the
+  # record to the core. What it blocks with is what the core answers, so the shell keeps no second copy of a sentence.
+  out=$( ( here="$LOOP_ENGINE"; source "$LOOP_ENGINE/evidence.sh"
+            step_input_read
+            step_classify outside-write review-round outside_write_note=" M a.sh"
+            printf '%s|%s\n' "$stop_reason" "$blocked_reason" ) ) || fail "the entry answered nothing: $out"
+  core_answer=$(loop_core classify --class outside-write --site review-round --verdict \
+    --field outside_write_note=" M a.sh") || fail "the core answered nothing: $core_answer"
+  assert_eq "outside-write|$(printf '%s\n' "$core_answer" | sed -n 2p)" "$out" \
+    "the shell blocks with the class and the reason the core answers: $out"
+  return 0
+}
+
 case_core_theAnswerIsOneJsonDocument() {
   # files: tools/loop/core/ tools/loop/lib.sh
   core_ensure

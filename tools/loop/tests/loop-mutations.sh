@@ -1629,7 +1629,7 @@ MUTATIONS=(
   # an item whose work stands in the project's own tree with no path named anywhere — the reading item #894 of the run
   # of 2026-11-20T09:58:14Z carried as `LOOP-OUTSIDE-WRITE-FIRST: … M tools/loop/layout.tsv; …` and the caller's tree
   # still holds. `run#anEmptyTreeWithAnOutsideWriteNamesThePaths` is the case that must notice.
-  '983.1@-@tools/loop/evidence.sh@run#anEmptyTreeWithAnOutsideWriteNamesThePaths@the clause that names the caller'"'"'s tree and the paths the run recorded, so an item whose child wrote the project'"'"'s own tree is reported as one that committed nothing (issue #983)@s|nothing was committed\$clause|nothing was committed|'
+  '983.1@-@tools/loop/core/Classify.java@run#anEmptyTreeWithAnOutsideWriteNamesThePaths@the clause that names the caller'"'"'s tree and the paths the run recorded, so an item whose child wrote the project'"'"'s own tree is reported as one that committed nothing (issue #983)@s|+ v(f, "write_clause");|+ "";|'
   # 991.x — the reading a reason that names one child gets (issue #991). The stop at the bottom of the run names
   # `$last_child` and appends the clause, and the clause's default order prefers the change child's reading, taken
   # around a different child than the sentence speaks of. One record per half: the argument that hands the stop that
@@ -1829,7 +1829,7 @@ MUTATIONS=(
   # 1316.1 — each block class is one function of the step's record (issue #1316, #1169's second child). Without the
   # wording that tells the round-2 tail worker's reason from the round-2 worker's, two sites return one reason and the
   # class no longer says which of them stopped the item.
-  '1316.1@-@tools/loop/evidence.sh@block#outsideWriteIsOneFunctionOfTheRecord@the wording that separates the tail worker reason from the round-2 worker one, so two sites return one reason@s|the round-2 tail worker wrote outside the worktree|the round-2 worker wrote outside the worktree|'
+  '1316.1@-@tools/loop/core/Classify.java@block#outsideWriteIsOneFunctionOfTheRecord@the wording that separates the tail worker reason from the round-2 worker one, so two sites return one reason@s|the round-2 tail worker wrote outside the worktree|the round-2 worker wrote outside the worktree|'
   # 1317.1 — one classifier answers every block site (issue #1317, #1169's third and last child). Without the write, a
   # site's verdict is whatever the globals held before the call, so an item blocked through the classifier records
   # nothing and the reason a person reads is missing.

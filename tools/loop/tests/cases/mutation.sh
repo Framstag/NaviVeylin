@@ -9,6 +9,7 @@
 loop_shell_cases() {
   printf '%s\n' 'mutation#everyDeclaredRecordApplies'
   printf '%s\n' 'mutation#aStaleRecordIsNamed'
+  printf '%s\n' 'mutation#aSetOverItsBudgetIsRefused'
   printf '%s\n' 'mutation#theFileSetLegScopesByTheCheapestFile'
 }
 
@@ -23,6 +24,31 @@ case_mutation_everyDeclaredRecordApplies() {
   assert_not_contains "$out" "MUTATION-PATTERN-STALE" "no record of the set is stale: $out"
   assert_contains "$out" "all $declared cases passed" "and the count is the set the harness declares: $out"
   return 0
+}
+case_mutation_aSetOverItsBudgetIsRefused() {
+  # files: tools/loop/tests/loop-mutations.sh
+  # Issue #1324: `case_timeout` bounds a case and nothing bounded the run, so a child that asked for the records of two
+  # engine files sat 57 minutes inside one call on 2026-12-12 while its item's clock drained. The selection is projected
+  # before anything is applied and refused when it does not fit.
+  local d harness out status log
+  d=$(scratch)
+  harness="$d/loop-mutations.sh"
+  cp "$LOOP_ENGINE/tests/loop-mutations.sh" "$harness" || fail "could not copy the mutation set"
+  log="$d/out.log"
+  TMPDIR="$d" bash "$harness" --files "tools/loop/evidence.sh tools/loop/run.sh" --budget 60 --engine "$LOOP_ENGINE" \
+    > "$log" 2>&1
+  status=$?
+  out=$(cat "$log")
+  assert_eq "3" "$status" "a selection past its budget is a refusal, not a red and not a green: $out"
+  assert_contains "$out" "MUTATION-BUDGET:" "and it names the ceiling it compared against: $out"
+  assert_not_contains "$out" "RED" "no record is applied: $out"
+  # …and a selection that fits runs: the same runner, a budget the same selection can meet, and the records go through.
+  TMPDIR="$d" bash "$harness" --only "$(grep -oE "^  '[0-9]+\.[0-9]+@" "$harness" | head -1 | tr -d "'@" )" --budget 900 \
+    --engine "$LOOP_ENGINE" > "$log" 2>&1
+  status=$?
+  out=$(cat "$log")
+  [ "$status" -ne 3 ] || fail "a selection inside its budget was refused: $out"
+  assert_not_contains "$out" "MUTATION-BUDGET:" "and no refusal is printed for it: $out"
 }
 case_mutation_aStaleRecordIsNamed() {
   # files: tools/loop/tests/loop-mutations.sh

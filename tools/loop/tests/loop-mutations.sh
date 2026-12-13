@@ -53,6 +53,12 @@ root=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel 2>/dev/
 
 list_only=0
 check=0
+# One run's ceiling, in seconds (issue #1324). `case_timeout` bounds a *case*; nothing bounded the set, and the natural
+# call for a `tools/loop` item — `--files <two engine files>` — is an hour by construction: measured 2026-12-12, 57 minutes
+# inside one `ctx_shell` call on #1317, 135 of 555 records done. A selection projected past this ceiling is refused before
+# anything is applied, and a run that reaches it mid-way stops and names what it did not reach: both are refusals (exit 3),
+# never a green that ran half a set.
+budget=""
 only=""
 # The file set, kept space-padded (` path path `) so a membership test is one `case` and no array expansion runs
 # under `set -u`. A record's file is a repository-relative path, so the filter compares paths, never basenames.
@@ -76,6 +82,8 @@ while [ $# -gt 0 ]; do
     --from-git) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; from_git="${2:-}"; shift 2 ;;
     --engine) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; engine="${2:-}"; shift 2 ;;
     --out) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; out="${2:-}"; shift 2 ;;
+    --budget) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0")" "$1" >&2; exit 2; }
+              budget="$2"; shift 2 ;;
     --timeout) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; case_timeout="${2:-}"; shift 2 ;;
     --probe) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; probe="${2:-}"; shift 2 ;;
     --green-jobs) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; green_jobs="${2:-}"; shift 2 ;;
@@ -1896,6 +1904,26 @@ if [ -n "$only" ] || [ "$files" != " " ]; then
   [ -n "$only" ] && printf ' (labels: %s)' "$only" >&2
   [ "$files" != " " ] && printf ' (files:%s)' "${files% }" >&2
   printf '\n' >&2
+fi
+
+# The budget (issue #1324): one number for the whole run, and two readings of it. A selection *projected* past it is refused
+# before a single record is applied, because a caller that asked for a ceiling wants the answer now and not in an hour; a run
+# that reaches the ceiling mid-way stops where it is and names the records it did not reach. `LOOP_MUTATIONS_SECONDS_PER_RECORD`
+# is the estimate the projection uses and it is a profile value: a project whose cases are cheaper or dearer than this one's
+# sets its own rather than editing this line.
+if [ -z "$budget" ]; then
+  budget=$(grep -E '^LOOP_MUTATIONS_BUDGET=' "$root/tools/loop/loop.conf" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"')
+fi
+case "$budget" in ''|*[!0-9]*) budget=900 ;; esac
+per_record=$(grep -E '^LOOP_MUTATIONS_SECONDS_PER_RECORD=' "$root/tools/loop/loop.conf" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"')
+case "$per_record" in ''|*[!0-9]*) per_record=30 ;; esac
+if [ "$budget" -gt 0 ] && [ "$list_only" -eq 0 ] && [ "$check" -eq 0 ]; then
+  projected=$(( picked * per_record ))
+  if [ "$projected" -gt "$budget" ]; then
+    printf 'MUTATION-BUDGET: %s record(s) at %ss each is about %ss, past the %ss one run may take — nothing was applied; narrow the selection (--only, --files) or raise LOOP_MUTATIONS_BUDGET\n' \
+      "$picked" "$per_record" "$projected" "$budget" >&2
+    exit 3
+  fi
 fi
 
 if [ "$list_only" -eq 1 ]; then

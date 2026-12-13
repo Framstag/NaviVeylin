@@ -356,6 +356,7 @@ loop_run_shell_case() {
     'gate#runsUnderTheWorktreeEnvironment') fn=case_gate_runsUnderTheWorktreeEnvironment ;;
     'mutation#everyDeclaredRecordApplies') fn=case_mutation_everyDeclaredRecordApplies ;;
     'mutation#aStaleRecordIsNamed') fn=case_mutation_aStaleRecordIsNamed ;;
+    'mutation#aSetOverItsBudgetIsRefused') fn=case_mutation_aSetOverItsBudgetIsRefused ;;
     'mutation#theFileSetLegScopesByTheCheapestFile') fn=case_mutation_theFileSetLegScopesByTheCheapestFile ;;
     'measure#namesTheOwedChecksInOneBlock') fn=case_measure_namesTheOwedChecksInOneBlock ;;
     'measure#printsTheNumbersTheReviewerAsksFor') fn=case_measure_printsTheNumbersTheReviewerAsksFor ;;

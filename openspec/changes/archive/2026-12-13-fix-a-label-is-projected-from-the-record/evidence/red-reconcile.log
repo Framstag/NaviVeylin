@@ -1,0 +1,5 @@
+labels#reconcileWithdrawsAStaleInFlightLabel|   reconcile exited 2: loop: labels: unknown argument 21
+--- labels#reconcileWithdrawsAStaleInFlightLabel[0] (exit 1)
+  reconcile exited 2: loop: labels: unknown argument 21
+FAIL labels#reconcileWithdrawsAStaleInFlightLabel
+loop-selftest: 1 of 1 cases failed

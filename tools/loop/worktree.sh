@@ -392,12 +392,15 @@ $dirty"
     if [ -z "$carried" ] || [ "$state" = "landed" ]; then
       gitw switch -C "$branch" "$base" >&2 || loop_die "start-item: git switch failed"
       printf 'item #%s on branch %s (reused — the branch carries no commit of its own)\n' "$issue" "$branch"
-    elif [ "$state" = "unfinished" ] || [ "$state" = "rework-cut" ]; then
+    elif [ "$state" = "unfinished" ] || [ "$state" = "interrupted" ] || [ "$state" = "rework-cut" ]; then
       set_aside=$(leftover_name "$branch")
       gitw branch -m "$branch" "$set_aside" >&2 ||
         loop_die "start-item: could not set the blocked attempt's branch aside"
       if [ "$state" = "rework-cut" ]; then
         printf 'set-aside: branch %s carries a refusal whose rework the run ended at a bound — renamed to %s, its commits are kept\n' \
+          "$branch" "$set_aside"
+      elif [ "$state" = "interrupted" ]; then
+        printf 'set-aside: branch %s carries the commit this run made for a child its clock ended — renamed to %s, its commits are kept and the work is resumed from them\n' \
           "$branch" "$set_aside"
       else
         printf 'set-aside: branch %s carries a blocked attempt (no archived change of its own) — renamed to %s, its commits are kept\n' \
@@ -655,6 +658,9 @@ carried_review_state() { # <branch> <change> → "<round> <passed|failed|request
 #   gate-red           the run that made the change ended on a gate that did not pass and carried its verdict as
 #                      `evidence/gate-red.log` — the owner's, and never merged (#1035)
 #   archived-not-green the change is there and never verified — the owner's (#176)
+#   interrupted        commits and no archived change, and the tip is the run's own commit for a child its clock
+#                      ended (`Loop-Interrupted:`): the same standing as `unfinished` — work to resume — named apart
+#                      so a person can tell a tree that holds the change from one that holds nothing
 #   unfinished         commits and no archived change of its own: a blocked attempt, so work rather than a question
 #   diverged           commits the base does not have **and** a base commit it lacks, so the head cannot be
 #                      fast-forwarded onto the base and a replay may conflict — the one shape a person decides
@@ -682,6 +688,15 @@ branch_state_of() { # <issue> <branch> <base> → the state, one word
     return 0
   fi
   change=$(carried_change "$issue" "$branch" "$base")
+  # A branch whose tip is a commit the run made when its clock ended a child (issue #1345) has no archived change
+  # *yet* — the work is in the tree and the child never answered. It is therefore `unfinished` in everything a phase
+  # decides, and `interrupted` in what a person reads: the commit names itself with a `Loop-Interrupted:` trailer, and
+  # the difference between "wrote nothing" and "wrote everything and was ended" is the difference between starting
+  # over and resuming. Every arm that reads `unfinished` reads this one too.
+  if [ -z "$change" ] && gitr log -1 --format='%B' "$branch" 2>/dev/null | grep -q '^Loop-Interrupted:'; then
+    printf 'interrupted\n'
+    return 0
+  fi
   [ -n "$change" ] || { printf 'unfinished\n'; return 0; }
   # The verdict before the verification: a red gate is the reason the verification is the run's own partial one.
   gate_red=$(carried_gate_red "$branch" "$change")

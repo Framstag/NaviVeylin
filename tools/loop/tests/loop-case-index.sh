@@ -219,6 +219,7 @@ loop_run_shell_case() {
     'worktree#aSetAsideBranchWhosePatchesLandedIsRemoved') fn=case_worktree_aSetAsideBranchWhosePatchesLandedIsRemoved ;;
     'worktree#aSetAsideBranchThatCarriesWorkIsNamedNotRemoved') fn=case_worktree_aSetAsideBranchThatCarriesWorkIsNamedNotRemoved ;;
     'worktree#aShellSuiteLogIsAVerificationRecord') fn=case_worktree_aShellSuiteLogIsAVerificationRecord ;;
+    'worktree#anInterruptedCommitIsNamedAsTheRunsOwn') fn=case_worktree_anInterruptedCommitIsNamedAsTheRunsOwn ;;
     'worktree#aSingleCasesLogIsNotTheChangesGate') fn=case_worktree_aSingleCasesLogIsNotTheChangesGate ;;
     'worktree#anIdeBuildDirectoryDoesNotBlockTheMerge') fn=case_worktree_anIdeBuildDirectoryDoesNotBlockTheMerge ;;
     'worktree#aTrackedEditStillBlocksTheMerge') fn=case_worktree_aTrackedEditStillBlocksTheMerge ;;

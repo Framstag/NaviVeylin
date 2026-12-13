@@ -40,6 +40,7 @@ loop_shell_cases() {
   printf '%s\n' 'worktree#aSetAsideBranchWhosePatchesLandedIsRemoved'
   printf '%s\n' 'worktree#aSetAsideBranchThatCarriesWorkIsNamedNotRemoved'
   printf '%s\n' 'worktree#aShellSuiteLogIsAVerificationRecord'
+  printf '%s\n' 'worktree#anInterruptedCommitIsNamedAsTheRunsOwn'
   printf '%s\n' 'worktree#aSingleCasesLogIsNotTheChangesGate'
   printf '%s\n' 'worktree#anIdeBuildDirectoryDoesNotBlockTheMerge'
   printf '%s\n' 'worktree#aTrackedEditStillBlocksTheMerge'
@@ -420,6 +421,42 @@ case_worktree_aShellSuiteLogIsAVerificationRecord() {
   [ -f "$p/shell-suite-fix.txt" ] || fail "the adopted change never landed on the base"
   return 0
 }
+case_worktree_anInterruptedCommitIsNamedAsTheRunsOwn() {
+  # files: tools/loop/worktree.sh tools/loop/prescreen.sh tools/loop/state.sh tools/tooling.json
+  # Two branches that carry commits and no archived change are two different facts (issue #1346): one is a child
+  # that wrote nothing, the other a child that wrote everything and was ended at the clock. The commit says which,
+  # and the state names it — without changing the standing of either, because work is work.
+  local p branch out
+  p=$(new_project)
+  init_state "$p" 1 90
+  # The one the run made when the clock ended the child.
+  git -C "$p" switch -c fix/issue-21-a-demo main >/dev/null 2>&1 || fail "could not cut the interrupted branch"
+  printf 'the change\n' > "$p/demo-fix.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@example.invalid commit -qm "wip: a demo (#21) — the run ended the child before it answered" \
+    -m "Loop-Interrupted: the item clock ended the child" >/dev/null 2>&1 || fail "could not make the interrupted commit"
+  # The one a child left with no answer and no trailer: the same shape, a different fact.
+  git -C "$p" switch -c fix/issue-22-other-demo main >/dev/null 2>&1 || fail "could not cut the blocked branch"
+  printf 'other\n' > "$p/other-fix.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@example.invalid commit -qm "wip: a blocked attempt (#22)" >/dev/null 2>&1 \
+    || fail "could not make the blocked commit"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not return to the base"
+
+  out=$(run_worktree "$p" branch-state 21 fix/issue-21-a-demo 2>&1)
+  assert_eq "interrupted" "$(printf '%s\n' "$out" | cut -f1)" \
+    "a tip carrying the trailer is named for what it is: $out"
+  assert_eq "unfinished" "$(run_worktree "$p" branch-state 22 fix/issue-22-other-demo 2>/dev/null | cut -f1)" \
+    "a branch with commits and no trailer keeps the word it had"
+
+  # The screen reads it as work, which is the whole point of not giving it a new standing: an item whose tree holds
+  # the change is resumed, not refused.
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  out=$(run_prescreen "$p" --json 2>&1) || fail "the pre-screen failed: $out"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "an interrupted item is work, exactly as an unfinished one is"
+}
+
 case_worktree_aSingleCasesLogIsNotTheChangesGate() {
   # files: tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
   local p branch out status

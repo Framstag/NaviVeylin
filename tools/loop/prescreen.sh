@@ -584,7 +584,7 @@ the item is left open and no child was started: shape $changes_family/${named_ch
       # misread is a discarded attempt, and that is the one thing the branch rule exists to prevent.
       attempt_state=$(bash "$LOOP_DIR/worktree.sh" branch-state "$number" "$attempt_branch" 2>/dev/null | cut -f1)
       case "$attempt_state" in
-        unfinished|rework-cut)
+        unfinished|interrupted|rework-cut)
           # A stated question outranks the branch (#110, #193): an item that already awaits a decision is its
           # owner's, and a blocked attempt beside that question is more of the same item's evidence, not a
           # licence to work it again. Only the item nobody asked about is work.

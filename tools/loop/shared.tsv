@@ -101,7 +101,7 @@ LOOP_HOLD	lib.sh	run.sh state.sh
 LOOP_HOLD_READ	lib.sh	state.sh
 loop_indent	lib.sh	leftovers.sh run.sh
 loop_is_project_residue	lib.sh	run.sh
-loop_issue_json	lib.sh	prescreen.sh worktree-arm.sh
+loop_issue_json	lib.sh	labels.sh prescreen.sh worktree-arm.sh
 loop_issue_tool	lib.sh	labels.sh prescreen.sh run.sh
 loop_labels	lib.sh	close-arm.sh leftovers.sh prescreen.sh run.sh worktree-arm.sh
 loop_landed_on_base	lib.sh	labels.sh
@@ -121,7 +121,7 @@ loop_render	lib.sh	child.sh
 loop_resolve	lib.sh	gate.sh labels.sh loop-clean.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh
 loop_role	lib.sh	labels.sh prescreen.sh report.sh run.sh state.sh worktree-arm.sh
 loop_roles_load	lib.sh	labels.sh prescreen.sh report.sh run.sh state.sh
-LOOP_ROOT	lib.sh	child.sh evidence.sh gate.sh leftovers.sh loop-clean.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh
+LOOP_ROOT	lib.sh	child.sh evidence.sh gate.sh labels.sh leftovers.sh loop-clean.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh
 loop_route_divergence	lib.sh	review-arm.sh
 loop_route_ids	lib.sh	evidence-check.sh
 loop_route_lines	lib.sh	evidence-check.sh report.sh

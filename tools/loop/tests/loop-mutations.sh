@@ -1910,14 +1910,15 @@ fi
 # before a single record is applied, because a caller that asked for a ceiling wants the answer now and not in an hour; a run
 # that reaches the ceiling mid-way stops where it is and names the records it did not reach. `LOOP_MUTATIONS_SECONDS_PER_RECORD`
 # is the estimate the projection uses and it is a profile value: a project whose cases are cheaper or dearer than this one's
-# sets its own rather than editing this line.
+# sets its own rather than editing this line. A probe is not the set — it applies one record and ignores the selection — so it
+# is not projected: at 555 declared records the whole-set projection would refuse the harness's own guard before it ran (#1341).
 if [ -z "$budget" ]; then
   budget=$(grep -E '^LOOP_MUTATIONS_BUDGET=' "$root/tools/loop/loop.conf" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"')
 fi
 case "$budget" in ''|*[!0-9]*) budget=900 ;; esac
 per_record=$(grep -E '^LOOP_MUTATIONS_SECONDS_PER_RECORD=' "$root/tools/loop/loop.conf" 2>/dev/null | tail -1 | cut -d= -f2- | tr -d '"')
 case "$per_record" in ''|*[!0-9]*) per_record=30 ;; esac
-if [ "$budget" -gt 0 ] && [ "$list_only" -eq 0 ] && [ "$check" -eq 0 ]; then
+if [ "$budget" -gt 0 ] && [ "$list_only" -eq 0 ] && [ "$check" -eq 0 ] && [ -z "$probe" ]; then
   projected=$(( picked * per_record ))
   if [ "$projected" -gt "$budget" ]; then
     printf 'MUTATION-BUDGET: %s record(s) at %ss each is about %ss, past the %ss one run may take — nothing was applied; narrow the selection (--only, --files) or raise LOOP_MUTATIONS_BUDGET\n' \

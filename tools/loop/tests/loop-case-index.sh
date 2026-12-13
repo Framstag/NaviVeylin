@@ -375,6 +375,7 @@ loop_run_shell_case() {
     'prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite') fn=case_prompt_theChangeChildCitesTheMeasureBlockAndRunsNoSuite ;;
     'prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle') fn=case_prompt_thePreGateRoundRefusesOnlyWhatTheGateCannotSettle ;;
     'run#oneItemOrderIsFixed') fn=case_run_oneItemOrderIsFixed ;;
+    'run#aPersonMovedItemIsWorkedBeforeTheQueueHead') fn=case_run_aPersonMovedItemIsWorkedBeforeTheQueueHead ;;
     'run#theTickPicksTheFirstReadyItem') fn=case_run_theTickPicksTheFirstReadyItem ;;
     'run#childClaimWithoutCommitIsBlocked') fn=case_run_childClaimWithoutCommitIsBlocked ;;
     'run#anEmptyTreeIsRefusedBeforeTheGateChild') fn=case_run_anEmptyTreeIsRefusedBeforeTheGateChild ;;

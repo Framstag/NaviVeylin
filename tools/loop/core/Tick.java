@@ -22,8 +22,9 @@ import java.util.Map;
  * <li><b>Readiness</b> — a queued item is ready when no {@code .live[]} row of it carries a <code>lock</code>: an item
  * a step of this run already holds is not a candidate for a second step, and it is skipped rather than removed from
  * the queue, so the order of the queue survives it.</li>
- * <li><b>The item</b> — the <em>first ready item in queue order</em>. That is the whole of what "next" means here:
- * the order is fixed, and the head of the queue is only next when it is ready.</li>
+ * <li><b>The item</b> — the <em>first ready item in queue order</em>, unless a person moved one: an item the poll
+ * reported as moved (`--moved`, issue #1344) outranks the order, because the order is this run's own guess and a
+ * person's act is not. The set changes which ready item is first and never which items are ready.</li>
  * </ol>
  *
  * <p>The figures are the caller's, not this verb's: the shell counts the open pull requests (through
@@ -80,11 +81,13 @@ final class Tick {
         }
     }
 
-    /** What a caller asked for: the state, and the two figures the shell read for it. */
+    /** What a caller asked for: the state, the two figures the shell read for it, and what a person moved. */
     private static final class Request {
         String state = "";
         long inFlightMax = 0;
         long openPrs = 0;
+        /** The items the poll reported as moved since its previous reading (issue #1344). */
+        final List<Long> moved = new ArrayList<>();
     }
 
     static int run(String[] args) {
@@ -108,6 +111,16 @@ final class Tick {
                     break;
                 case "--open-prs":
                     request.openPrs = numberOr(value, 0L);
+                    break;
+                case "--moved":
+                    // A comma-separated list, because the shell reads it from the poll's own answer and a list of
+                    // numbers needs no second parser on either side.
+                    for (String part : (value == null ? "" : value).split(",")) {
+                        String trimmed = part.trim();
+                        if (!trimmed.isEmpty()) {
+                            request.moved.add(numberOr(trimmed, -1L));
+                        }
+                    }
                     break;
                 default:
                     System.err.println("loop-core: tick does not know '" + arg + "'");
@@ -152,6 +165,7 @@ final class Tick {
 
         long ready = 0;
         Map<String, Object> first = null;
+        Map<String, Object> movedFirst = null;
         for (Object raw : queue) {
             Map<String, Object> row = objectOr(raw);
             Object issue = row.get("issue");
@@ -162,6 +176,13 @@ final class Tick {
             ready++;
             if (first == null) {
                 first = row;
+            }
+            // A person's act outranks the queue's order (issue #1344): the queue's order is this run's own guess
+            // and the act is not. The set moves the *order* of the ready items and never its membership — an item
+            // the pre-screen excluded is not in `.queue` at all, so nothing here can start it.
+            if (movedFirst == null && issue instanceof Number
+                    && request.moved.contains(((Number) issue).longValue())) {
+                movedFirst = row;
             }
         }
 
@@ -184,7 +205,8 @@ final class Tick {
                     null, 0, request.openPrs);
         }
 
-        return new Answer("start", "", first.get("issue"), ready, request.openPrs);
+        Map<String, Object> pick = movedFirst == null ? first : movedFirst;
+        return new Answer("start", "", pick.get("issue"), ready, request.openPrs);
     }
 
     @SuppressWarnings("unchecked")

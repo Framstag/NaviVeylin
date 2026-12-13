@@ -446,11 +446,14 @@ loop_open_prs() {
 # `LOOP_MAX_IN_FLIGHT` and `--open-prs` to what `loop_open_prs` reads, and a case that owns neither passes both.
 cmd_tick() {
   require_state
-  local in_flight_max="" open_prs="" answer reason head
+  local in_flight_max="" open_prs="" moved="" answer reason head
   while [ $# -gt 0 ]; do
     case "$1" in
       --in-flight-max) need_value "$@"; in_flight_max="${2:-}"; shift 2 ;;
       --open-prs) need_value "$@"; open_prs="${2:-}"; shift 2 ;;
+      # What the poll reported as moved (issue #1344), or the empty word when nothing moved: the core reads a
+      # comma-separated list and an empty one is a set with nothing in it.
+      --moved) need_value "$@"; moved="${2:-}"; shift 2 ;;
       *) loop_die "tick: unknown argument $1" ;;
     esac
   done
@@ -464,8 +467,8 @@ cmd_tick() {
     [ -z "$head" ] || printf '%s\n' "$head"
     exit "$st"
   }
-  answer=$(loop_core tick --state "$STATE_FILE" --in-flight-max "$in_flight_max" --open-prs "$open_prs") \
-    || loop_die "tick: the core could not answer which item is next"
+  answer=$(loop_core tick --state "$STATE_FILE" --in-flight-max "$in_flight_max" --open-prs "$open_prs" \
+    --moved="$moved") || loop_die "tick: the core could not answer which item is next"
   reason=$(printf '%s' "$answer" | jq -r '.reason // ""')
   if [ -n "$reason" ]; then
     printf '%s\n' "$reason"

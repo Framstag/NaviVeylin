@@ -10,6 +10,7 @@
 # The declared set of this file alone: the driver reads `loop_shell_cases` immediately after this source.
 loop_shell_cases() {
   printf '%s\n' 'run#childClaimWithoutCommitIsBlocked'
+  printf '%s\n' 'run#aPersonMovedItemIsWorkedBeforeTheQueueHead'
   printf '%s\n' 'run#theTickPicksTheFirstReadyItem'
   printf '%s\n' 'run#aRoundThatAnsweredNothingTwiceLeavesACleanTree'
   printf '%s\n' 'run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound'
@@ -286,7 +287,7 @@ case_run_thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies() {
 }
 case_run_theTickPicksTheFirstReadyItem() {
   # files: tools/loop/state.sh tools/loop/core/ tools/tooling.json
-  local st out status
+  local st st2 out status
 
   # The property the tick changes (issue #1172). "Next" used to be the queue's head, unconditionally; it is now the
   # first **ready** item in that same order — an item a step of this run already holds in `.live[].lock` is skipped
@@ -309,6 +310,38 @@ case_run_theTickPicksTheFirstReadyItem() {
   out=$(run_state "$st" tick --in-flight-max 2 --open-prs 2 2>&1) || status=$?
   assert_eq "3" "$status" "the bound on work in flight refuses another item"
   assert_contains "$out" "LOOP_MAX_IN_FLIGHT" "and names the figure it compared"
+}
+case_run_aPersonMovedItemIsWorkedBeforeTheQueueHead() {
+  # files: tools/loop/state.sh tools/loop/core/ tools/loop/run.sh tools/loop/poll.sh tools/tooling.json
+  local st out status
+  # A person's act outranks the queue's order (issue #1344). The queue's order is this run's own guess; a decision a
+  # person answered at 03:00 is not, and the item it answers is what the next child should work.
+  st=$(new_project)
+  init_state "$st" 3 90
+  printf '%s' '[{"issue":21},{"issue":22},{"issue":23}]' | run_state "$st" queue >/dev/null
+  assert_eq "21" "$(run_state "$st" tick --in-flight-max 0 --open-prs 0 2>/dev/null)" \
+    "with nothing moved, the head of the queue is next"
+  assert_eq "22" "$(run_state "$st" tick --in-flight-max 0 --open-prs 0 --moved 22 2>/dev/null)" \
+    "an item a person moved is next, whatever the queue order says"
+  # The set is the *order* of the ready items and never its membership: a held item is still skipped, so a person who
+  # moved an item this run already holds does not get it worked twice.
+  run_state "$st" start 22 --change fix-demo >/dev/null
+  assert_eq "21" "$(run_state "$st" tick --in-flight-max 0 --open-prs 0 --moved 22 2>/dev/null)" \
+    "a moved item the run already holds is skipped like any other held item"
+  # The first moved item in queue order wins when more than one moved: the set says which items a person touched, and
+  # the queue still decides between them.
+  st2=$(new_project)
+  init_state "$st2" 3 90
+  printf '%s' '[{"issue":21},{"issue":22},{"issue":23}]' | run_state "$st2" queue >/dev/null
+  assert_eq "22" "$(run_state "$st2" tick --in-flight-max 0 --open-prs 0 --moved 23,22 2>/dev/null)" \
+    "the queue order still decides between two items a person moved"
+  # A number the queue does not hold is not a candidate: the set cannot start an item the pre-screen left out.
+  assert_eq "21" "$(run_state "$st" tick --in-flight-max 0 --open-prs 0 --moved 999 2>/dev/null)" \
+    "a moved item outside the queue changes nothing"
+  status=0
+  out=$(run_state "$st" tick --in-flight-max 0 --open-prs 0 --moved "" 2>&1) || status=$?
+  assert_eq "0" "$status" "an empty set is a set with nothing in it: $out"
+  assert_eq "21" "$(printf '%s\n' "$out" | tail -1)" "and the head of the queue is next again"
 }
 case_run_childClaimWithoutCommitIsBlocked() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json

@@ -996,7 +996,11 @@ while true; do
     next_status=0
     retry_issue=""
   else
-    next_out=$(loop_state tick) || next_status=$?
+    # A person's act outranks the queue's order (issue #1344): the poll says which items moved since its previous
+    # reading, and the tick takes that set beside the queue it already has. A poll that cannot read costs the order
+    # and not the run — the tick then answers exactly as it did before, and the refusal is one line (`#1343`).
+    moved=$(bash "$LOOP_DIR/poll.sh" 2>/dev/null | cut -f1 | paste -sd, -)
+    next_out=$(loop_state tick --moved "$moved") || next_status=$?
   fi
   if [ "$next_status" -eq "$LOOP_HOLD" ]; then
     # `next` exits 6 when the reason is outside the run and a **wait** clears it — the provider's own quota, read

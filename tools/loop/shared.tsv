@@ -146,6 +146,7 @@ measure_cmd	run.sh	child.sh
 merge_committed_branch	leftovers.sh	close-arm.sh
 merge_refusal	run.sh	leftovers.sh
 min_free_mib	run.sh	worktree-arm.sh
+moved	poll.sh	run.sh
 open_pull_request	leftovers.sh	run.sh
 outside_write_clause_of	evidence.sh	child.sh leftovers.sh
 outside_write_decides	evidence.sh	child.sh leftovers.sh review-arm.sh run.sh

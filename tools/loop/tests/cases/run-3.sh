@@ -31,8 +31,37 @@ loop_shell_cases() {
   printf '%s\n' 'run#anEmptyTreeWithAnOutsideWriteNamesThePaths'
   printf '%s\n' 'run#aStopThatNamesAChildReadsThatChildsOwnWrite'
   printf '%s\n' 'run#aStopWhoseChildWroteNothingGetsNoClause'
+  printf '%s\n' 'run#theHeartbeatNamesHowLongTheStreamHasBeenSilent'
 }
 
+case_run_theHeartbeatNamesHowLongTheStreamHasBeenSilent() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/loop.conf tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  # Issue #1325: the heartbeat's three facts are facts about the tree, and a child inside one long tool call produces the
+  # same three as a child thinking hard — measured on #1317, an hour of `running 61m30s — log 0 B, worktree 13 changed
+  # file(s), 0 commit(s)` while it sat in a single `ctx_shell` call. The age of the last event separates them, and a stall
+  # past the profile's threshold gets a line of its own.
+  local d p conf out
+  d=$(scratch); p=$(new_project)
+  conf="$d/loop.conf"
+  # A one-second heartbeat and a two-second stall threshold: the case waits seconds, not the profile's five minutes.
+  # The cadence key is not in the profile (the child defaults it to 30 s), so it is appended; the stall threshold is, so
+  # it is replaced — `loop_conf_value` reads the last line that names a key, which is why the appended pair wins.
+  { sed -e 's/^LOOP_HEARTBEAT_STALL_SECONDS=.*/LOOP_HEARTBEAT_STALL_SECONDS=2/' "$LOOP_CONF"
+    printf 'LOOP_PROGRESS_SECONDS=1\n'
+  } > "$conf" || fail "could not write the loop configuration"
+  export LOOP_CONF="$conf"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  # The worker's action sleeps past the threshold *without writing an event*, which is what a child inside a tool call
+  # looks like: the adapter emits nothing until the call returns.
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' 'case "$1" in worker*) sleep 6 ;; esac'
+  # One event at the child's start, then silence: that is the shape the age is read from, and the fixture prints it before
+  # the action runs, so the file exists and its mtime is the moment the tool call began.
+  printf '{"type":"turn_start"}\n' > "$d/events.jsonl"
+  export PI_STUB_EVENTS="$d/events.jsonl"
+  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1) || fail "the run itself failed"
+  assert_contains "$out" 'last event ' "the heartbeat says how long the stream has been silent: $out"
+  assert_contains "$out" 'has written no event for ' "and names a stall past the profile's threshold: $out"
+}
 case_run_aHupTheRunNeverTookIsAnsweredAtTheCasesOwnClock() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
   local d p block first status f owner gone ended stop_seen item_seen

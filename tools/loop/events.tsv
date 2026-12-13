@@ -109,7 +109,8 @@ outside-write-first	clause:text+read_at:text	LOOP-OUTSIDE-WRITE-FIRST: the proje
 outside-write-alive	alive:text+attributed:ident	LOOP-OUTSIDE-WRITE-ALIVE: %s · attributed=%s\n
 tests-cleared	cleared:text	run: cleared %s from the worktree before this child — test results an earlier child wrote, which its gate would have counted\n
 child-started	phase:ident+log:path	loop: %s started (log %s)\n
-heartbeat	phase:ident+elapsed:text+log_bytes:num+changed:num+commits:num	loop: %s running %s — log %s B, worktree %s changed file(s), %s commit(s) since the base\n
+heartbeat	phase:ident+elapsed:text+log_bytes:num+changed:num+commits:num+silent:text	loop: %s running %s — log %s B, worktree %s changed file(s), %s commit(s) since the base, last event %s ago\n
+heartbeat-stall	phase:ident+silent:text+log:path	loop: %s has written no event for %s — it is inside a tool call, and the last one it made is named in %s\n
 context-warn	ctx:num+warn:num	LOOP-CONTEXT: the child's context reached %s tokens (LOOP_ITEM_CONTEXT_WARN records %s) — every further turn re-reads it, and below the stop the item's first worker is ended here and continued from the work it left (LOOP_ITEM_CONTEXT_MAX bounds the continuation)\n
 worker-prompt-over-bound	phase:ident+bytes:num+bound:num	LOOP-PROMPT: the %s prompt is %s B, over the recorded bound %s B (LOOP_WORKER_PROMPT_MAX_BYTES) — every turn of the child re-sends it, so a prompt that grew is paid at every turn of the item rather than once (issue #1082)\n
 child-finished	phase:ident+elapsed:text+exit:num+log_bytes:num	loop: %s finished in %s (exit %s, log %s B)\n

@@ -375,6 +375,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
   active_child="$child"
   set +m
   ( hb_pid=$BASHPID
+    stall_named=0
     hb_base=$SECONDS
     # The reading's own cadence, in whole seconds of this shell's clock (issue #673): the first reading is taken on
     # the first look, and the block below advances the next one to a whole second after each reading.
@@ -405,10 +406,36 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
       elapsed=$(( SECONDS - hb_base ))
       [ "$elapsed" -ge "$next" ] || continue
       next=$(( elapsed + interval ))
+      # …and how long the child's own stream has been silent (issue #1325): pi emits nothing while a tool runs, so a
+      # child waiting on a fifty-seven-minute mutation sweep and a child thinking hard produced the same heartbeat —
+      # measured 2026-12-12 on #1317, where every line for an hour read `running 61m30s — log 0 B, worktree 13 changed
+      # file(s), 0 commit(s)`. The stream is the child's own log, whose size is the fact already read here: a size that
+      # has not moved since the last look is a child that has written nothing since then, which is what a tool call looks
+      # like from outside. The run's own events file cannot answer this — the heartbeat itself writes to it.
+      log_now=$(wc -c < "$2" 2>/dev/null || printf 0)
+      case "$log_now" in ''|*[!0-9]*) log_now=0 ;; esac
+      if [ "$log_now" != "${log_seen:-}" ]; then
+        log_seen=$log_now
+        silent_since=$SECONDS
+      fi
+      silent=$(( SECONDS - ${silent_since:-$SECONDS} ))
+      [ "$silent" -ge 0 ] || silent=0
       loop_emit heartbeat phase="$phase" elapsed="$(fmt_elapsed "$elapsed")" \
-        log_bytes="$(wc -c < "$2" 2>/dev/null || printf 0)" \
+        log_bytes="$log_now" \
         changed="$(git -C "$LOOP_WORKTREE" status --porcelain 2>/dev/null | wc -l | tr -d ' ')" \
-        commits="$(git -C "$LOOP_WORKTREE" rev-list --count "${base:-HEAD}..HEAD" 2>/dev/null || printf 0)" --stderr
+        commits="$(git -C "$LOOP_WORKTREE" rev-list --count "${base:-HEAD}..HEAD" 2>/dev/null || printf 0)" \
+        silent="$(fmt_elapsed "$silent")" --stderr
+      # A stall is named once per crossing, into the transcript the item keeps: a line a reader of the blocked item meets
+      # rather than one only a live watcher ever saw. It says nothing about *why* the child is quiet — that is the tool
+      # call the stream's last event names — and it decides nothing: the child is not ended by it.
+      stall_after=$(loop_conf_value LOOP_HEARTBEAT_STALL_SECONDS)
+      case "$stall_after" in ''|*[!0-9]*) stall_after=300 ;; esac
+      if [ "$stall_after" -gt 0 ] && [ "$silent" -ge "$stall_after" ] && [ "$stall_named" -eq 0 ]; then
+        stall_named=1
+        loop_emit heartbeat-stall phase="$phase" silent="$(fmt_elapsed "$silent")" log="$2" --stderr
+      elif [ "$stall_after" -gt 0 ] && [ "$silent" -lt "$stall_after" ]; then
+        stall_named=0
+      fi
     done ) >&2 &
   hb=$!
   active_hb=$hb

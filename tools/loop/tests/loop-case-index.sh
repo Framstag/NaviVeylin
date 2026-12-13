@@ -400,6 +400,7 @@ loop_run_shell_case() {
     'run#noProcessOfASignalledRunOutlivesIt') fn=case_run_noProcessOfASignalledRunOutlivesIt ;;
     'run#aHupEndedRunRecordsItsStopAndUnpicksItsItem') fn=case_run_aHupEndedRunRecordsItsStopAndUnpicksItsItem ;;
     'run#aHupTheRunNeverTookIsAnsweredAtTheCasesOwnClock') fn=case_run_aHupTheRunNeverTookIsAnsweredAtTheCasesOwnClock ;;
+    'run#theHeartbeatNamesHowLongTheStreamHasBeenSilent') fn=case_run_theHeartbeatNamesHowLongTheStreamHasBeenSilent ;;
     'run#theStopWaitIsDecidedByTheStateTheRunWrites') fn=case_run_theStopWaitIsDecidedByTheStateTheRunWrites ;;
     'run#treeOfACapEndedReworkOfARefusingRoundIsNotCommitted') fn=case_run_treeOfACapEndedReworkOfARefusingRoundIsNotCommitted ;;
     'run#childThatNeverStartedIsTheRunsFault') fn=case_run_childThatNeverStartedIsTheRunsFault ;;

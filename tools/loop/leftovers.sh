@@ -692,6 +692,9 @@ open_pull_request() { # <issue> <branch> <base> → 0 when the forge holds the r
     loop_emit pr-unreachable issue="$issue" why=no-number --stderr
     return 1
   fi
+  # The number the close arm asks the forge to land (issue #1349): the request's own, recorded where it is parses out
+  # of the URL and handed to the arm by the entry, the way `merged_branch` travels.
+  pr_number="$number"
   reading=$(loop_forge_reading "$number")
   checks=$(printf '%s\n' "$reading" | sed -n 's/^checks=\([^ ]*\).*/\1/p')
   mergeable=$(printf '%s\n' "$reading" | sed -n 's/.* mergeable=\([^ ]*\).*/\1/p')

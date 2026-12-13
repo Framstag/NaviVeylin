@@ -17,6 +17,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aRefusedEndItemCommitIsNamedByTheRun'
   printf '%s\n' 'run#theEmptyAnswerArmIsTheChildsOwnBody'
   printf '%s\n' 'run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies'
+  printf '%s\n' 'run#theForgeMergesTheVerifiedPullRequest'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -361,4 +362,40 @@ case_run_childClaimWithoutCommitIsBlocked() {
   assert_not_contains "$(jq -r '.items[0].note' "$(state_file "$p")")" "caller's tree" \
     "a child that wrote nothing outside its tree carries no claim about the caller's tree"
   assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "the item was not closed"
+}
+
+# The forge is asked to merge the request the run opened, and the base is read back for it (issue #1349): the head CI
+# validated is the one the merge takes, so the step runs after the local landing and never instead of it. The stub forge
+# here is one that merges — the switch is a file in a copy of the scenario, so the fixture the suite reads is never
+# written — and it moves the very base the case then fetches.
+case_run_theForgeMergesTheVerifiedPullRequest() {
+  # files: tools/loop/close-arm.sh tools/loop/run.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/loop.conf tools/loop/events.tsv tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/tests/fixtures/scenarios/one/ tools/issues/tests/fixtures/gh tools/tooling.json tools/pi-child-events.sh
+  local d p origin out record commit branch
+  d=$(scratch); p=$(new_project); origin="$d/origin.git"
+  git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
+  git -C "$p" remote add origin "$origin" >/dev/null 2>&1 || fail "could not add the remote"
+  git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base where a person left it"
+  export GH_STUB_DIR="$d/forge" GH_STUB_REPO="$p"
+  cp -R "$(scenario one)/." "$GH_STUB_DIR/" || fail "could not copy the scenario into the case's own stub dir"
+  : > "$GH_STUB_DIR/forge-merge"
+  stub_success "$d"
+  out="$d/run.txt"
+  run_loop "$p" --items 1 --minutes 90 --review on --push yes --open-pr yes >"$out" 2>&1 \
+    || fail "the run itself failed: $(cat "$out")"
+  assert_eq "closed" "$(jq -r '.items[0].verdict' "$(state_file "$p")")" "the item closes on the landing it made"
+  assert_contains "$(cat "$GH_STUB_RECORD")" "pr merge 41 --squash" \
+    "the run asks the forge to merge the request its own step opened, on the number it answered"
+  record="$(dirname "$(state_file "$p")")/run-events.jsonl"
+  [ -f "$record" ] || fail "the run wrote no record at $record"
+  commit=$(jq -r 'select(.kind == "pr-merged") | .commit' "$record" | head -1)
+  [ -n "$commit" ] && [ "$commit" != "null" ] || fail "the record names no merge commit: $(cat "$record")"
+  assert_eq "$(git -C "$p" rev-parse origin/main)" "$commit" \
+    "the base's fetched tip is the commit the forge reports as the request's merge"
+  assert_eq "forge" "$(jq -r 'select(.kind == "pr-merged") | .landing' "$record" | head -1)" \
+    "and the record says which of the two landings the base carries"
+  assert_eq "41" "$(jq -r 'select(.kind == "pr-merged") | .number | tostring' "$record" | head -1)" \
+    "on the number the forge answered the creation with"
+  branch=$(jq -r '.items[0].merged.branch' "$(state_file "$p")")
+  assert_eq "$(git -C "$p" rev-parse main)" "$(jq -r '.items[0].merged.sha' "$(state_file "$p")")" \
+    "the local landing is still the commit the closure reports, and $branch is the branch it consumed"
 }

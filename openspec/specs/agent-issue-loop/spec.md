@@ -8010,3 +8010,28 @@ and reconciliation SHALL touch only the labels the loop writes as state.
 - **THEN** reconciliation leaves that label in place, and its one write names only the labels the record
   implies and the state labels it withdraws
 - **Case**: `labels#reconcileLeavesTheOtherLabelsAlone`
+
+### Requirement: The forge merges the request whose head the checks validated
+
+A run asked for a change request SHALL, after the local landing and never instead of it, ask the forge to merge the
+request it opened, on the number that landing's own step recorded. It SHALL read the merge commit the forge reports,
+fetch the configured base branch and compare the fetched tip with it, and SHALL record which of the two landings the
+base carries. The merge method SHALL be the project's configuration, never one an engine names. A forge that refuses,
+or an item the run never opened a request for, SHALL leave the closure the local landing already earned and record
+which of those it was.
+
+#### Scenario: The forge's merge is the base's tip
+
+- **WHEN** a run whose item closed asks the forge for a pull request and the forge merges it, and the fetched base
+  branch's tip is the commit the forge reports as the request's merge
+- **THEN** the record carries `pr-merged` with the number, that commit, and `landing=forge`, the state file's
+  `merged.sha` is still the local landing's commit, and the forge was asked to merge the number it answered the
+  creation with
+- **Case**: `run#theForgeMergesTheVerifiedPullRequest`
+
+#### Scenario: A forge that will not merge costs the item nothing
+
+- **WHEN** a run whose item closed asks the forge for a pull request and the forge will not merge it
+- **THEN** the item is still closed, the record carries `forge-merge-refused` with the number and no `pr-merged`
+  claiming a landing, and the state file's `merged.sha` is the local landing's commit
+- **Case**: `worktree#aDiffIsPublishedAsAPullRequestWhenAsked`

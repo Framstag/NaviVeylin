@@ -662,7 +662,7 @@ ACTION
   [ "$bytes" -ge 102400 ] || fail "the run reports $bytes B removed, fewer than the 102400 B the child built"
 }
 case_worktree_aDiffIsPublishedAsAPullRequestWhenAsked() {
-  # files: tools/loop/run.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/phases.tsv tools/loop/events.tsv tools/loop/tests/fixtures/scenarios/one/ tools/issues/tests/fixtures/gh tools/tooling.json tools/pi-child-events.sh
+  # files: tools/loop/run.sh tools/loop/leftovers.sh tools/loop/close-arm.sh tools/loop/loop.conf tools/loop/lib.sh tools/loop/phases.tsv tools/loop/events.tsv tools/loop/tests/fixtures/scenarios/one/ tools/issues/tests/fixtures/gh tools/tooling.json tools/pi-child-events.sh
   local d p origin out record branch before
   d=$(scratch); p=$(new_project); origin="$d/origin.git"
   git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
@@ -686,6 +686,16 @@ case_worktree_aDiffIsPublishedAsAPullRequestWhenAsked() {
     "the record carries the mergeable state the forge reported"
   assert_eq "1" "$(jq -r 'select(.kind == "pr-opened") | .open | tostring' "$record" | head -1)" \
     "the record carries a counted open pull-request total beside the other two readings"
+  # The forge will not merge it — no `forge-merge` in this case's stub — and that costs the item nothing: the local
+  # landing is the one the closure reports, and the record says which of the two the base carries (issue #1349).
+  assert_eq "merge-refused" "$(jq -r 'select(.kind == "forge-merge-refused") | .why' "$record" | head -1)" \
+    "a forge that will not merge the request is recorded as a refusal"
+  assert_eq "41" "$(jq -r 'select(.kind == "forge-merge-refused") | .number | tostring' "$record" | head -1)" \
+    "with the number the request was opened on"
+  assert_eq "" "$(jq -r 'select(.kind == "pr-merged") | .landing' "$record" | head -1)" \
+    "and claims no landing the forge did not make"
+  assert_eq "$(git -C "$p" rev-parse main)" "$(jq -r '.items[0].merged.sha' "$(state_file "$p")")" \
+    "the local landing is still the commit the closure reports"
 }
 
 case_worktree_anUnreachableForgeCostsTheItemNothing() {
@@ -728,7 +738,10 @@ case_worktree_noPushWithoutTheFlag() {
   assert_eq "1" "$(grep -c 'push_branch()' "$LOOP_ENGINE/leftovers.sh")" "the push is one named call"
   assert_eq "1" "$(grep -c 'push_branch "' "$LOOP_ENGINE/run.sh")" \
     "and one call site: the loop over the two refs a run asked to publish leaves (issue #1027)"
-  assert_contains "$(grep -B2 'push_branch "' "$LOOP_ENGINE/run.sh")" 'push" = yes' "the call site is guarded by the flag"
+  # The call is inside the flag's block, not merely two lines under it: the base the loop hands it is dropped when the
+  # forge has already landed that base (issue #1349), so a guard line stands between the `if` and the call.
+  assert_contains "$(awk '/^  if \[ "\$push" = yes \]; then/,/^  fi/' "$LOOP_ENGINE/run.sh")" 'push_branch "' \
+    "the call site is guarded by the flag"
   assert_contains "$(grep 'for publish_ref in ' "$LOOP_ENGINE/run.sh")" 'fix/issue-$issue-$slug' \
     "the item's branch is one ref it publishes"
   assert_contains "$(grep 'for publish_ref in ' "$LOOP_ENGINE/run.sh")" 'loop_base_ref' \

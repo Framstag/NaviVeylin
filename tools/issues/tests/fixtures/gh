@@ -554,7 +554,50 @@ case "$group" in
         need_file prs.json
         entry=$(jq -c --argjson id "$id" '[.[] | select(.number == $id)] | .[0] // empty' "$(fixture_path prs.json)")
         [ -n "$entry" ] || { printf 'stub gh: no pull request %s in the fixture\n' "$id" >&2; exit 1; }
+        # A request a case's forge merged (issue #1349) answers the commit that merge made, not the fixture's open
+        # entry: `pr view` is where the run reads the merge it then verifies the base against.
+        if [ -f "$stub/merge-commit-$id" ]; then
+          entry=$(printf '%s\n' "$entry" | jq -c --arg sha "$(cat "$stub/merge-commit-$id")" \
+            '.state = "MERGED" | .mergeCommit = {oid: $sha}') || exit 1
+        fi
         if [ -n "$jq_filter" ]; then printf '%s\n' "$entry" | jq -r "$jq_filter"; else printf '%s\n' "$entry"; fi
+        ;;
+      merge)
+        # The forge landing a request (issue #1349): the invocation is recorded — the method the project asked for
+        # included — and behind the case's own switch the forge really lands it, so the run's fetch has a moved base to
+        # compare against. Without the switch the write fails the way a forge that will not merge the request fails,
+        # which is the state the local landing leaves and what every other case in the suite meets.
+        id="${1:-}"; shift || true
+        case "$id" in ''|*[!0-9]*) refuse "pr merge $id" ;; esac
+        method=""
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            --squash|--merge|--rebase) method="$1"; shift ;;
+            --delete-branch|--auto) shift ;;
+            *) refuse "pr merge $*" ;;
+          esac
+        done
+        if [ -n "$method" ]; then record_write pr merge "$id" "$method"; else record_write pr merge "$id"; fi
+        [ -f "$stub/forge-merge" ] || {
+          printf 'stub gh: the forge will not merge request %s (no %s)\n' "$id" "$stub/forge-merge" >&2
+          exit 1
+        }
+        repo="${GH_STUB_REPO:-$PWD}"
+        base_ref=$(jq -r --argjson id "$id" '[.[] | select(.number == $id)] | .[0].baseRefName // ""' "$(fixture_path prs.json)" 2>/dev/null)
+        [ -n "$base_ref" ] || base_ref=$(git -C "$repo" rev-parse --abbrev-ref HEAD 2>/dev/null)
+        url=$(git -C "$repo" remote get-url origin 2>/dev/null) || url=""
+        work="$stub/.merge-$id"
+        rm -rf "$work"
+        git clone -q --branch "$base_ref" "$url" "$work" >/dev/null 2>&1 || {
+          printf 'stub gh: cannot read %s to merge request %s\n' "${url:-<no origin>}" "$id" >&2
+          exit 1
+        }
+        git -C "$work" -c user.name='stub forge' -c user.email='forge@example.invalid' \
+          commit -q --allow-empty -m "Merge request #$id" || exit 1
+        merge_sha=$(git -C "$work" rev-parse HEAD) || exit 1
+        git -C "$work" push -q origin "HEAD:$base_ref" >/dev/null 2>&1 || exit 1
+        printf '%s\n' "$merge_sha" > "$stub/merge-commit-$id"
+        printf 'stub gh: merged request %s as %s\n' "$id" "$merge_sha"
         ;;
       create)
         record_write pr create "$@"

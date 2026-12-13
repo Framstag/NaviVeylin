@@ -2025,6 +2025,9 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   merged_branch=""
   merged_commits=""
   merged_sha=""
+  # The number `open_pull_request` records, and the one the close arm asks the forge to land (issue #1349). It stays
+  # empty for a run that was not asked for a request, which is the arm's own "nothing to ask the forge" reading.
+  pr_number=""
   if [ "$outcome" = "closed" ]; then
     # The change request the run was asked for, opened on the branch while it still stands: the merge below lands
     # the work and releases the local branch, so a request opened after it would name a head this tree no longer
@@ -2032,8 +2035,9 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
     if [ "$open_pr" = yes ]; then
       open_pull_request "$issue" "fix/issue-$issue-$slug" "$(loop_base_ref)" || true
     fi
-    # The merge and the branch release are `close-arm.sh`'s body (issue #1299).
-    close_merge "$issue" "fix/issue-$issue-$slug"
+    # The merge and the branch release are `close-arm.sh`'s body (issue #1299), and the number travels with them so
+    # the arm can ask the forge to land the request this run opened (issue #1349).
+    close_merge "$issue" "fix/issue-$issue-$slug" "${pr_number:-}"
   fi
 
   # The wall time is recorded in milliseconds-derived seconds: a stub run finishes inside one second, and
@@ -2336,6 +2340,10 @@ $decision_recommend"
   # tracking ref names instead, and the base is not an item's — its refusal lands on the run.
   if [ "$push" = yes ]; then
     for publish_ref in "fix/issue-$issue-$slug" "$(loop_base_ref)"; do
+      # A base the forge has just landed already carries this item's work through the request's own merge (issue
+      # #1349): publishing this tree's merge over it would be a second landing of the same work, so the ref is left
+      # where the forge put it, and `pr-merged`'s `landing=` is the record of why.
+      if [ "${forge_landing:-local}" = forge ] && [ "$publish_ref" = "$(loop_base_ref)" ]; then continue; fi
       push_branch "$publish_ref" && continue
       publish_issue="$issue"
       case "$publish_ref" in fix/issue-*) ;; *) publish_issue="-" ;; esac

@@ -15,7 +15,7 @@ LOOP_HOLD	lib.sh	run.sh state.sh
 LOOP_HOLD_READ	lib.sh	state.sh
 LOOP_OK	lib.sh	prescreen-arm.sh prescreen.sh report.sh run.sh
 LOOP_REFUSE	lib.sh	leftovers.sh run.sh state.sh worktree.sh
-LOOP_ROOT	lib.sh	child.sh evidence.sh gate.sh labels.sh leftovers.sh loop-clean.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh
+LOOP_ROOT	lib.sh	child.sh close-arm.sh evidence.sh gate.sh labels.sh leftovers.sh loop-clean.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh
 LOOP_SCRATCH_LINE	lib.sh	loop-clean.sh worktree.sh
 LOOP_SELFTEST_PREFIX	lib.sh	loop-clean.sh
 LOOP_STOP	lib.sh	prescreen.sh run.sh state.sh
@@ -90,7 +90,7 @@ item_start_phase	worktree-arm.sh	run.sh
 keep_leftovers	leftovers.sh	child.sh run.sh worktree-arm.sh
 last_line	evidence.sh	child.sh review-arm.sh run.sh
 leftover_patch	run.sh	child.sh leftovers.sh
-loop_base_ref	lib.sh	gate.sh labels.sh leftovers.sh loop-clean.sh run.sh state.sh worktree.sh
+loop_base_ref	lib.sh	close-arm.sh gate.sh labels.sh leftovers.sh loop-clean.sh run.sh state.sh worktree.sh
 loop_bound_under_ceiling	lib.sh	gate.sh
 loop_bytes_of	lib.sh	loop-clean.sh worktree.sh
 loop_change_archive_dir	lib.sh	child.sh evidence.sh run.sh
@@ -104,7 +104,7 @@ loop_conf_value	lib.sh	child.sh evidence.sh gate-arm.sh gate.sh leftovers.sh loo
 loop_core	lib.sh	child.sh evidence.sh state.sh
 loop_die	lib.sh	child.sh gate.sh labels.sh leftovers.sh measure.sh phase.sh prescreen.sh report.sh run.sh state.sh worktree.sh
 loop_drop_ignorable_writes	lib.sh	evidence.sh worktree.sh
-loop_emit	lib.sh	child.sh evidence.sh leftovers.sh prescreen-arm.sh report-arm.sh review-arm.sh run.sh worktree-arm.sh
+loop_emit	lib.sh	child.sh close-arm.sh evidence.sh leftovers.sh prescreen-arm.sh report-arm.sh review-arm.sh run.sh worktree-arm.sh
 loop_end_group	lib.sh	gate.sh run.sh
 loop_end_pid	lib.sh	child.sh gate.sh loop-clean.sh run.sh
 loop_end_pids_under	lib.sh	child.sh

@@ -711,6 +711,7 @@ loop_run_shell_case() {
     'run#aRefusedEndItemCommitIsNamedByTheRun') fn=case_run_aRefusedEndItemCommitIsNamedByTheRun ;;
     'run#theEmptyAnswerArmIsTheChildsOwnBody') fn=case_run_theEmptyAnswerArmIsTheChildsOwnBody ;;
     'run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies') fn=case_run_thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies ;;
+    'run#theForgeMergesTheVerifiedPullRequest') fn=case_run_theForgeMergesTheVerifiedPullRequest ;;
     'run#theRecordedZeroKeepsTheContextBoundOff') fn=case_run_theRecordedZeroKeepsTheContextBoundOff ;;
     'state#aQuotaWindowIsAHoldNotAStop') fn=case_state_aQuotaWindowIsAHoldNotAStop ;;
     'run#theQuotaSwitchIsExplicit') fn=case_run_theQuotaSwitchIsExplicit ;;

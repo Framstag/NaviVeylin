@@ -19,13 +19,60 @@ source "$here/leftovers.sh"
 # and a merge the run cannot take leaves the item blocked with its branch rather than closing it on work nobody has.
 # The branch is then the run's own leftover — the work is in the base — so it is released, and the deletion is git's
 # safe one, which refuses a branch whose work is not in the base.
-close_merge() { # <issue> <branch> → merges and releases; sets $merged_branch, $merged_commits and $merged_sha
-  local issue="$1" branch="$2"
+close_merge() { # <issue> <branch> [number] → merges and releases; sets $merged_branch, $merged_commits and $merged_sha
+  local issue="$1" branch="$2" number="${3:-}"
   merge_committed_branch "$issue" "$branch" || {
     step_classify unmergeable close-merge branch="$branch"
   }
   [ "$outcome" = "closed" ] || return 0
+  # The forge's landing is a reading beside the run's own, never instead of it (issue #1349): the local merge above is
+  # what every closure reports, and this says whether the base also carries the request's own merge.
+  forge_merge_landing "$issue" "$number"
   bash "$LOOP_DIR/worktree.sh" release-branch "$branch" >&2 || true
+  return 0
+}
+
+# ── the forge's landing, beside the run's own (issue #1349) ───────────────────────────────────────────────────
+#
+# `main` is protected and requires the build's check (`tools/check-branch-protection.sh`), so a request onto it cannot
+# merge while that check is red: the head CI validated is the one the merge takes. The step asks the forge to merge the
+# request `open_pull_request` opened — on the number that step recorded — reads the merge commit the forge answers,
+# fetches the base and compares the fetched tip with it. Neither a refusal nor a run that opened no request costs the
+# item anything: the local landing already earned the closure, and which of the two landings the base carries is what
+# the record says.
+forge_merge_landing() { # <issue> <number> → sets $forge_landing, records which landing the base carries
+  local issue="$1" number="$2" base method commit
+  forge_landing="local"
+  case "$number" in
+    ''|*[!0-9]*)
+      # Nothing to ask the forge about: a run that was not asked for a request, or one whose opening left no number.
+      loop_emit forge-merge-skipped issue="$issue" why=no-request
+      return 0
+      ;;
+  esac
+  base=$(loop_base_ref)
+  method="${LOOP_PR_MERGE_METHOD:---squash}"
+  if ! gh pr merge "$number" "$method" >/dev/null 2>&1; then
+    loop_emit forge-merge-refused issue="$issue" number="$number" why=merge-refused
+    return 0
+  fi
+  commit=$(gh pr view "$number" --json mergeCommit --jq '.mergeCommit.oid' 2>/dev/null)
+  if [ -z "$commit" ] || [ "$commit" = "null" ]; then
+    loop_emit forge-merge-refused issue="$issue" number="$number" why=no-commit
+    return 0
+  fi
+  # The base is fetched into its remote-tracking ref by an explicit refspec: `git fetch origin <branch>` answers in
+  # `FETCH_HEAD` alone, and the ref this compares is the one the branch's name maps to.
+  if ! git -C "$LOOP_ROOT" fetch --quiet origin "+refs/heads/$base:refs/remotes/origin/$base" >/dev/null 2>&1; then
+    loop_emit forge-merge-refused issue="$issue" number="$number" why=fetch-refused
+    return 0
+  fi
+  if [ "$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "origin/$base" 2>/dev/null)" != "$commit" ]; then
+    loop_emit pr-merged issue="$issue" number="$number" base="$base" commit="$commit" landing=local
+    return 0
+  fi
+  forge_landing="forge"
+  loop_emit pr-merged issue="$issue" number="$number" base="$base" commit="$commit" landing=forge
   return 0
 }
 

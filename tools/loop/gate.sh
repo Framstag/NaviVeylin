@@ -671,12 +671,27 @@ release_base_tree() { # remove the detached worktree `base_tree` made, when it m
 # a measurement that could not be taken, could not be read or could not be written leaves the step's red with the item.
 measure_step_base() { # <command> → 0 when the run's record now holds this step's base state
   local cmd=$1 tree dir log status recorded
+  local cache="" cached=""
   [ "$base_red_mode" -eq 0 ] || return 1
   [ "$base_red_on" -eq 1 ] || return 1
   [ -n "${LOOP_STATE_FILE:-}" ] && [ -f "$LOOP_STATE_FILE" ] || return 1
   # A step this run already paid for is not paid twice (issue #1290): the record `base-red-step` writes is an answer,
   # and a measurement that overran or was ended with its round gave none — so the attempt is noted before the child
   # starts, and a gate that finds the note measures nothing and says so.
+  # A base that has already been measured is not measured again (issue #1333): the record is a file per (step, base),
+  # beside the state, because `init` replaces `run.json` at every start and the whole cost of this is that the *next*
+  # run pays it. The verdict is the measurement's own JSON — the cases the step has red at that commit — and the base
+  # is in the key, so a base that moved cannot answer from a measurement of its predecessor.
+  dir=$(dirname "$LOOP_STATE_FILE")
+  cache="$dir/base-red-cache/$(printf '%s' "$cmd" | tr -c 'A-Za-z0-9._-' '_')-${base}.json"
+  if [ -s "$cache" ]; then
+    cached=$(cat "$cache" 2>/dev/null || true)
+    if printf '%s' "$cached" | jq -e --arg c "$cmd" 'type == "object" and has($c)' >/dev/null 2>&1; then
+      base_red_json="$cached"
+      say "LOOP-GATE-BASERED-CACHED:$cmd — this step's base state on ${base:0:12} was measured already, so it is read from $cache rather than paid for again"
+      return 0
+    fi
+  fi
   if [ "$(loop_state get run.baseRedTried 2>/dev/null | jq -r --arg c "$cmd" '.[$c] // ""' 2>/dev/null || true)" = "$base" ]; then
     say "LOOP-GATE-BASERED-PAID:$cmd — this run already measured this step on ${base:0:12} or tried to, so it is not measured again; its red stays with the item"
     return 1
@@ -734,6 +749,12 @@ measure_step_base() { # <command> → 0 when the run's record now holds this ste
   case "$base_red_json" in ''|null) base_red_json="" ;; esac
   printf '%s' "$base_red_json" | jq -e 'type == "object"' >/dev/null 2>&1 || base_red_json=""
   [ -z "$recorded" ] || say "$recorded"
+  # …and it is kept for the next run, which is where the saving is (issue #1333).
+  if [ -n "$cache" ] && printf '%s' "$base_red_json" | jq -e --arg c "$cmd" 'type == "object" and has($c)' >/dev/null 2>&1; then
+    mkdir -p "$(dirname "$cache")" 2>/dev/null || true
+    printf '%s' "$base_red_json" > "$cache" 2>/dev/null ||
+      say "LOOP-GATE-BASERED-UNCACHED:$cmd — the measurement stands in the run's record and could not be kept in $cache"
+  fi
   return 0
 }
 if [ "$base_red_mode" -eq 1 ]; then

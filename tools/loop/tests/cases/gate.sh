@@ -2184,8 +2184,20 @@ SUITE
     >/dev/null 2>&1 || fail "could not re-initialize the run state"
   out=$( cd "$wt" && LOOP_CONF="$conf" LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/gate.sh" --base "$base" 2>&1 )
   assert_contains "$out" 'LOOP-GATE-BASERED-MEASURE:./suite-one' "a step this run has not paid for is measured: $out"
-  assert_eq "$base" "$(jq -r '.run.baseRedTried["./suite-one"] // ""' "$state")" \
-    "and the run holds the note the measurement was paid on, so a second round reads it: $(jq -c '.run.baseRedTried' "$state")"
+  # The measurement is kept for the **next** run (issue #1333): one file per (step, base), beside the state, because
+  # `init` replaces `run.json` at every start and the saving is precisely that the next run does not pay again.
+  cache="$(dirname "$state")/base-red-cache/._suite-one-$base.json"
+  [ -s "$cache" ] || fail "the measurement was not kept for the next run: $(ls "$(dirname "$state")/base-red-cache" 2>/dev/null) — the gate said: $(printf '%s' "$out" | tail -4)"
+  ( cd "$p" && LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/state.sh" init --items 1 --minutes 1 --review off --may-close yes \
+      --base "$base" ) >/dev/null 2>&1 || fail "could not re-initialize the run state for the next run"
+  out=$( cd "$wt" && LOOP_CONF="$conf" LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/gate.sh" --base "$base" 2>&1 )
+  assert_contains "$out" 'LOOP-GATE-BASERED-CACHED:./suite-one' "the next run reads the measurement it kept: $out"
+  case "$out" in
+    *'LOOP-GATE-BASERED-MEASURE:./suite-one'*)
+      fail "a base already measured was measured again: $out" ;;
+  esac
+  # A base that moved is a different base by construction — the commit is in the cache's own name — so a stale
+  # entry cannot answer for a base nobody measured; the file the first half wrote is the whole proof.
   return 0
 }
 

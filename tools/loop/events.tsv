@@ -138,6 +138,7 @@ review-refusal-unrecorded	round:num+change:ident	run: the refusal of round %s co
 record-rotated	bound:num+kept:path	run: the record passed %s bytes and is rotated — the file it replaced is kept at %s\n
 progress	phase:ident+elapsed:text+what:text	loop: %s · %s · %s\n
 project-residue-quarantined	dir:path	run: the run moved its own residue out of the project tree into %s and goes on
+pr-rebase	issue:num+branch:ident+base:ident+behind:num+ahead:num+outcome:ident	run: item #%s rebased %s onto %s before publishing it — %s commit(s) behind, %s ahead: %s\n
 pr-opened	issue:num+number:num+branch:ident+base:ident+checks:ident+mergeable:ident+open:num	run: item #%s opened pull request #%s: %s → %s — checks %s, mergeable %s, %s open
 pr-unreachable	issue:num+why:ident	run: item #%s has no pull request — the forge refused the write (%s)
 \n

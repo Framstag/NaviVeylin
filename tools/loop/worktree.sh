@@ -1233,6 +1233,32 @@ cmd_release_branch() { # <branch>
   printf 'released: branch %s removed (its work is in the base)\n' "$branch"
 }
 
+cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the rebase conflicted
+  local issue="$1" branch="$2" base="$3" behind ahead paths
+  case "$issue" in ''|*[!0-9]*) loop_die "rebase-onto: usage: worktree.sh rebase-onto <issue> <branch> <base>" ;; esac
+  [ -n "$branch" ] && [ -n "$base" ] || loop_die "rebase-onto: usage: worktree.sh rebase-onto <issue> <branch> <base>"
+  [ -d "$worktree" ] || loop_die "rebase-onto: no worktree at $worktree"
+  # The rebase runs on the item's own worktree, through `gitw`: the branch lives there, and the base lives in the
+  # project tree, so a bare `git` here would rewrite the wrong checkout's HEAD.
+  gitw rev-parse --verify --quiet "refs/heads/$branch" >/dev/null || { printf 'absent %s\n' "$branch"; return 0; }
+  behind=$(gitw rev-list --count "$branch..$base" 2>/dev/null)
+  ahead=$(gitw rev-list --count "$base..$branch" 2>/dev/null)
+  if [ "${behind:-0}" = "0" ]; then
+    printf 'current %s %s %s\n' "$branch" "${behind:-0}" "${ahead:-0}"
+    return 0
+  fi
+  # A worktree carrying uncommitted work cannot be rebased, and it is not this verb's job to decide what to do with
+  # that work: git refuses, the refusal is the conflict arm, and the branch is left exactly as it stood.
+  if ! gitw rebase "$base" >/dev/null 2>&1; then
+    paths=$(gitw diff --name-only --diff-filter=U 2>/dev/null | tr '\n' ' ')
+    gitw rebase --abort >/dev/null 2>&1
+    printf 'conflict %s %s %s\n' "$branch" "$base" "${paths:-a path git did not name}"
+    return 1
+  fi
+  printf 'rebased %s %s %s\n' "$branch" "$behind" "${ahead:-0}"
+  return 0
+}
+
 cmd_head() { [ -d "$worktree" ] || loop_die "head: no worktree at $worktree"; gitw rev-parse HEAD; }
 cmd_status() { [ -d "$worktree" ] || loop_die "status: no worktree at $worktree"; gitw status --porcelain; }
 
@@ -1285,6 +1311,7 @@ case "$cmd" in
   merge-item) cmd_merge_item "$@" ;;
   release-branch) cmd_release_branch "$@" ;;
   prune-landed) cmd_prune_landed "$@" ;;
+  rebase-onto) cmd_rebase_onto "$@" ;;
   head) cmd_head "$@" ;;
   status) cmd_status "$@" ;;
   sync-module) cmd_sync_module "$@" ;;

@@ -619,13 +619,54 @@ push_branch() { # push_branch <branch>
     loop_emit publish-nothing branch="$1" --stderr
     return 0
   fi
-  # A remote that refused the push is a status its caller owes a record of (issue #1027): the function ends on the
+  # A branch that was rebased has a rewritten history, so the second push of it is a force — and the force carries a
+  # lease (issue #1177): it overwrites the tip this tree last read and nothing else, so a head somebody else moved
+  # since is refused by git instead of replaced by a rewrite. The first push of a branch has no remote ref to lease
+  # against, and `--force-with-lease` refuses an absent one, so the lease is taken only when the remote holds it. A
+  # remote that refused the push is a status its caller owes a record of (issue #1027): the function ends on the
   # `publish-failed` arm and returns 1, so `run.sh` can write the branch where the landing's sha is instead of
   # reading a success for a branch no remote carries.
-  if ! git -C "$worktree" push --set-upstream origin "$1" >&2; then
+  local lease=""
+  if git -C "$worktree" rev-parse --verify --quiet "refs/remotes/origin/$1" >/dev/null; then
+    lease="--force-with-lease"
+  fi
+  if ! git -C "$worktree" push $lease --set-upstream origin "$1" >&2; then
     loop_emit publish-failed branch="$1" --stderr
     return 1
   fi
+  return 0
+}
+
+# The branch is rebased onto the base before it is published (issue #1177), and the order is the whole point: a
+# rebase rewrites the commits a gate read, so a gate that ran before the rebase validated a tree the base never
+# receives. Rebased first, published second, and CI — which reads the head, not this tree — validates what lands.
+# The work is `worktree.sh`'s `rebase-onto`, which owns branch mechanics; this keeps the record a run owes and says
+# which of the three states the branch came back in. A branch that cannot be rebased is a record, not a refusal: its
+# conflicting paths are named, the branch is left exactly as it stood, and the caller publishes it anyway. The
+# landing is this tree's own merge (`close_merge`), so a conflict costs the change request's mergeability and never
+# the item — which is what the report line is for.
+rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or absent; 1 the rebase conflicted
+  local issue="$1" branch="$2" base="$3" reading behind ahead
+  reading=$(bash "$LOOP_DIR/worktree.sh" rebase-onto "$issue" "$branch" "$base" 2>/dev/null)
+  behind=$(printf '%s\n' "$reading" | awk '{print $3}')
+  ahead=$(printf '%s\n' "$reading" | awk '{print $4}')
+  case "$reading" in
+    absent*|current*)
+      loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="${behind:-0}" ahead="${ahead:-0}" \
+        outcome=current
+      return 0
+      ;;
+    conflict*)
+      loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="${behind:-0}" ahead="${ahead:-0}" \
+        outcome=conflict
+      printf 'LOOP-PR-REBASE: %s does not take %s — %s. The branch was left as it stood.\n' \
+        "$branch" "$base" "$(printf '%s\n' "$reading" | cut -d' ' -f4-)" >> "$report"
+      return 1
+      ;;
+    rebased*) : ;;
+    *) loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind=0 ahead=0 outcome=current; return 0 ;;
+  esac
+  loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="$behind" ahead="$ahead" outcome=rebased
   return 0
 }
 
@@ -638,6 +679,7 @@ push_branch() { # push_branch <branch>
 # way and the run says which of the two it got.
 open_pull_request() { # <issue> <branch> <base> → 0 when the forge holds the request, 1 when it refused
   local issue="$1" branch="$2" base="$3" url number reading checks mergeable open
+  rebase_onto_base "$issue" "$branch" "$base" || true
   push_branch "$branch" || return 1
   url=$(gh pr create --head "$branch" --base "$base" --title "loop: $branch" \
     --body "Item #$issue, produced by the agent loop. The run's own record is the jsonl beside its state file." \

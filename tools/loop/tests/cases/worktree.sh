@@ -20,6 +20,7 @@ loop_shell_cases() {
   printf '%s\n' 'worktree#anUnreachableForgeCostsTheItemNothing'
   printf '%s\n' 'worktree#pushSkipsABranchItAlreadyMerged'
   printf '%s\n' 'worktree#publishesTheBaseItLandedOn'
+  printf '%s\n' 'worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished'
   printf '%s\n' 'worktree#aRejectedPushIsRecordedOnTheItem'
   printf '%s\n' 'worktree#reusesABranchThatCarriesNoWorkOfItsOwn'
   printf '%s\n' 'worktree#reusesABranchWhoseWorkAlreadyLanded'
@@ -751,6 +752,60 @@ case_worktree_publishesTheBaseItLandedOn() {
   assert_contains "$(cat "$out2")" "its commits stay in the run tree, not on the remote" \
     "and says where the commits stayed"
   assert_eq "1" "$(grep -c 'the push of main failed' "$out2")" "the failed base publish is not retried"
+}
+case_worktree_theBranchIsRebasedOntoTheBaseBeforeItIsPublished() {
+  # files: tools/loop/worktree.sh tools/loop/leftovers.sh tools/loop/events.tsv
+  # The order the change request owes (issue #1177): a rebase rewrites the commits a gate read, so the base is taken
+  # first and the head published second — CI then validates the tree the base receives. The verb owns the git; the
+  # three states it answers in are what the run records.
+  local d p w branch out
+  d=$(scratch); p=$(new_project); w="$p/.pi/worktrees/loop"
+  branch=fix/issue-24-demo
+  # The worktree the verb rebases in is the one `create` stands, and `LOOP_WORKTREE` is what names it (`$w`).
+  init_state "$p" 1 90
+  run_worktree "$p" create --branch loop-test >/dev/null || fail "the worktree could not be created"
+  git -C "$w" checkout -q -b "$branch" >/dev/null 2>&1 || fail "the item's branch could not be made"
+  printf 'the change\n' > "$w/demo.txt"
+  git -C "$w" add demo.txt >/dev/null 2>&1
+  git -C "$w" -c user.name=t -c user.email=t@t commit -q -m 'the change' >/dev/null 2>&1     || fail "the item's commit could not be made"
+  # The base moves under the branch: this is the state every second item starts in, and the one the gate would read
+  # as the item's own tree if the rebase came after it.
+  printf 'the base moved\n' > "$p/base.txt"
+  git -C "$p" add base.txt >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -q -m 'the base moved' >/dev/null 2>&1
+
+  out=$(run_worktree "$p" rebase-onto 24 "$branch" main 2>&1)
+  assert_eq "0" "$?" "a branch behind the base is rebased rather than refused: $out"
+  assert_eq "rebased $branch 1 1" "$out" "the verb names the branch, what it was behind and what it carries"
+  git -C "$w" merge-base --is-ancestor main "$branch" || fail "the branch does not carry the base it was rebased onto"
+  assert_eq "0" "$(git -C "$w" rev-list --count "$branch..main")" "nothing is left behind the base"
+  assert_eq "" "$(git -C "$w" status --porcelain)" "the worktree the rebase ran in is clean"
+
+  # A branch already on the base is a skip, not a second rebase: the run says which of the two it did.
+  out=$(run_worktree "$p" rebase-onto 24 "$branch" main 2>&1)
+  assert_eq "current $branch 0 1" "$out" "a branch that already carries the base is left alone"
+  # A branch this tree no longer has is nothing to rebase — the release deletes it after the landing.
+  out=$(run_worktree "$p" rebase-onto 24 fix/issue-24-gone main 2>&1)
+  assert_eq "absent fix/issue-24-gone" "$out" "an absent branch is a skip and not a failure"
+
+  # A branch that cannot take the base: the conflicting path is named, the branch is left exactly as it stood, and
+  # the caller is told by the exit status rather than by a half-applied rebase.
+  branch2=fix/issue-25-demo
+  git -C "$w" checkout -q -b "$branch2" main~1 >/dev/null 2>&1 || fail "the second branch could not be made"
+  printf 'one\n' > "$w/shared.txt"
+  git -C "$w" add shared.txt >/dev/null 2>&1
+  git -C "$w" -c user.name=t -c user.email=t@t commit -q -m 'the branch half' >/dev/null 2>&1
+  printf 'two\n' > "$p/shared.txt"
+  git -C "$p" add shared.txt >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -q -m 'the base half' >/dev/null 2>&1
+  head_before=$(git -C "$w" rev-parse "$branch2")
+  out=$(run_worktree "$p" rebase-onto 25 "$branch2" main 2>&1); status=$?
+  assert_eq "1" "$status" "a branch that cannot be rebased is reported and not raised: $out"
+  assert_contains "$out" "conflict $branch2 main" "the verb names the branch and the base it could not take"
+  assert_contains "$out" "shared.txt" "and the path git could not take, which is the record a person needs"
+  assert_eq "$head_before" "$(git -C "$w" rev-parse "$branch2")" \
+    "the branch was left exactly as it stood rather than half-rebased"
+  assert_eq "" "$(git -C "$w" status --porcelain)" "and the worktree is not left mid-rebase"
 }
 case_worktree_aRejectedPushIsRecordedOnTheItem() {
   # files: tools/loop/run.sh tools/loop/leftovers.sh tools/loop/state.sh tools/loop/report.sh tools/loop/tests/fixtures/scenarios/ tools/tooling.json tools/pi-child-events.sh

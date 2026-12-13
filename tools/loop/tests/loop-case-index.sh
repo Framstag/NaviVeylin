@@ -195,6 +195,7 @@ loop_run_shell_case() {
     'worktree#anUnreachableForgeCostsTheItemNothing') fn=case_worktree_anUnreachableForgeCostsTheItemNothing ;;
     'worktree#pushSkipsABranchItAlreadyMerged') fn=case_worktree_pushSkipsABranchItAlreadyMerged ;;
     'worktree#publishesTheBaseItLandedOn') fn=case_worktree_publishesTheBaseItLandedOn ;;
+    'worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished') fn=case_worktree_theBranchIsRebasedOntoTheBaseBeforeItIsPublished ;;
     'worktree#aRejectedPushIsRecordedOnTheItem') fn=case_worktree_aRejectedPushIsRecordedOnTheItem ;;
     'worktree#reusesABranchThatCarriesNoWorkOfItsOwn') fn=case_worktree_reusesABranchThatCarriesNoWorkOfItsOwn ;;
     'worktree#reusesABranchWhoseWorkAlreadyLanded') fn=case_worktree_reusesABranchWhoseWorkAlreadyLanded ;;

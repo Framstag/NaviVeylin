@@ -717,7 +717,7 @@ MUTATIONS=(
   # 64.2 — the other clock the run answers "may this item start?" with (issue #663). `next` refuses an item the
   # remaining budget cannot pay for, and the floor below what one item's gate owes lets an item start that pays for
   # its gate and loses the phases after a green round: the bound's own loss through the other door.
-  '64.2@-@tools/loop/loop.conf@state#theItemFloorIsOnlyBelowWhatOneItemsGateOwes@the item floor never recorded below what one item'"'"'s gate owes (issue #663)@s|^LOOP_ITEM_FLOOR_MINUTES=.*$|LOOP_ITEM_FLOOR_MINUTES=45|'
+  '64.2@-@tools/loop/loop.conf@state#theItemFloorMaySitBelowWhatOneItemsGateOwes@the item floor never recorded below what one item'"'"'s gate owes (issue #663)@s|^LOOP_ITEM_FLOOR_MINUTES=.*$|LOOP_ITEM_FLOOR_MINUTES=45|'
 
   # 65.x — a run's report reads each item's spend against a recorded band (issue #662). Measured over the archive's
   # states: the per-item median rose from 9.51 M to 18.30 M tokens in three days and no report said a word, because

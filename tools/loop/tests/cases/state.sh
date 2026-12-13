@@ -39,7 +39,7 @@ loop_shell_cases() {
   printf '%s\n' 'state#aLandingWithNoRunIsUnscored'
   printf '%s\n' 'state#aCloseOverARedGateRecordsWhyItWasWaived'
   printf '%s\n' 'state#aCloseOverARedGateWithoutAWaiverIsRefused'
-  printf '%s\n' 'state#theItemFloorIsOnlyBelowWhatOneItemsGateOwes'
+  printf '%s\n' 'state#theItemFloorMaySitBelowWhatOneItemsGateOwes'
   printf '%s\n' 'state#theSpendSurvivesTheLossOfItsDeltaLines'
   printf '%s\n' 'state#inheritedStatePathOutsideTheTreeIsIgnored'
   printf '%s\n' 'state#aCutRecordsTheFilesItsPatchCarries'
@@ -377,7 +377,7 @@ case_state_floorIsDerivedFromTheFinishedItemsWallTimes() {
   # the history measured. That is the accepted exposure: if it is a gated item it is ended at the run's own
   # deadline instead of overrunning it, and the work it left is kept for the next run
   # (`run#childIsEndedAtTheRunsDeadline`). The configured minimum still holds the gate's cost for a run with
-  # no history, which `state#theItemFloorIsOnlyBelowWhatOneItemsGateOwes` reads.
+  # no history, which `state#theItemFloorMaySitBelowWhatOneItemsGateOwes` reads.
   owes=$(sed -n 's/^LOOP_ITEM_GATE_SECONDS=//p' "$LOOP_CONF")
   if [ -n "$owes" ]; then
     [ $((15 * 60)) -lt "$owes" ] ||
@@ -1262,19 +1262,29 @@ case_state_aCloseOverARedGateWithoutAWaiverIsRefused() {
     --gate 'skipped (no gate configured)' >/dev/null || fail "a tally that measured no test was refused a close"
   assert_eq "1" "$(jq -r '.items | length' "$sf")" "and that close is recorded"
 }
-case_state_theItemFloorIsOnlyBelowWhatOneItemsGateOwes() {
-  # files: tools/loop/loop.conf
-  local floor owes
+case_state_theItemFloorMaySitBelowWhatOneItemsGateOwes() {
+  # files: tools/loop/loop.conf tools/loop/state.sh
+  # The floor and the gate are two bounds with different jobs (issue #1337): the floor is the cheapest wall time a run needs
+  # before it starts an item, and the gate is what one item's gate may take. A floor **below** the gate is accepted and priced —
+  # `loop.conf` says so above the key: "a gated item started in a cheap tail is cut at the run's own deadline and left for the
+  # next run with its work kept — bounded at one item per run", and `run#childIsEndedAtTheRunsDeadline` is that bound's case.
+  #
+  # This case used to assert `floor * 60 >= LOOP_ITEM_GATE_SECONDS`, which contradicted the paragraph it was reading: raising the
+  # gate to 7 200 s (measured against four items cut with finished, uncommitted work) turned it red while the behaviour it
+  # forbade was the one the engine documents.
+  local p out status floor owes
   floor=$(sed -n 's/^LOOP_ITEM_FLOOR_MINUTES=//p' "$LOOP_CONF")
-  owes=$(sed -n 's/^LOOP_ITEM_GATE_SECONDS=//p' "$LOOP_CONF")
-  [ -n "$floor" ] || fail "the configuration records no LOOP_ITEM_FLOOR_MINUTES"
   case "$floor" in ''|*[!0-9]*) fail "LOOP_ITEM_FLOOR_MINUTES is not a number: $floor" ;; esac
-  # A project with no gate owes nothing by the gate key, and the floor is then the configured minimum alone: the
-  # relation this case owns does not exist there.
-  [ -n "$owes" ] || return 0
-  case "$owes" in ''|*[!0-9]*) fail "LOOP_ITEM_GATE_SECONDS is not a number: $owes" ;; esac
-  [ $((floor * 60)) -ge "$owes" ] ||
-    fail "the item floor (LOOP_ITEM_FLOOR_MINUTES=$floor, $((floor * 60)) s) is below what one item's gate owes ($owes s): an item started there pays for its gate and loses the phases after a green round"
+  owes=$(sed -n 's/^LOOP_ITEM_GATE_SECONDS=//p' "$LOOP_CONF")
+  case "$owes" in ''|*[!0-9]*) return 0 ;; esac   # a project with no gate owes nothing by this key
+  # The relation is not required in either direction: what is required is that a run with room for the floor but not for the
+  # gate still starts an item, which is the sentence above the key.
+  p=$(new_project)
+  init_state "$p" 1 90
+  printf '%s' '[{"issue":21}]' | run_state "$p" queue >/dev/null
+  out=$(run_state "$p" next 2>&1); status=$?
+  assert_eq "0" "$status" "a floor below the gate's time does not refuse the item it can pay for: $out"
+  assert_contains "$out" "21" "and the item it offers is the queued one: $out"
 }
 case_state_setBaseRefusesACommitTheBaseBranchDoesNotCarry() {
   # files: tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json

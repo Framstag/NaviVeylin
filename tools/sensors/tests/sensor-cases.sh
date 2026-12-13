@@ -92,6 +92,7 @@ SENSOR_CASES=(
   'sensors#twoFailingCasesFileUnderTwoTitles'
   'sensors#prConflictsOnlyOwnPRs'
   'sensors#brokenMainGreenReportsClear'
+  'sensors#thePipelineConditionsReadTheForge'
   'sensors#aFailedScanIsItsOwnCondition'
   'sensors#aGreenScanClearsItsCondition'
   'sensors#aRecordedConditionParsesToItsObject'
@@ -208,6 +209,7 @@ sensor_run_case() {
     'sensors#twoFailingCasesFileUnderTwoTitles') case_sensors_twoFailingCasesFileUnderTwoTitles ;;
     'sensors#prConflictsOnlyOwnPRs') case_sensors_prConflictsOnlyOwnPRs ;;
     'sensors#brokenMainGreenReportsClear') case_sensors_brokenMainGreenReportsClear ;;
+    'sensors#thePipelineConditionsReadTheForge') case_sensors_thePipelineConditionsReadTheForge ;;
     'sensors#aFailedScanIsItsOwnCondition') case_sensors_aFailedScanIsItsOwnCondition ;;
     'sensors#aGreenScanClearsItsCondition') case_sensors_aGreenScanClearsItsCondition ;;
     'sensors#aRecordedConditionParsesToItsObject') case_sensors_aRecordedConditionParsesToItsObject ;;
@@ -3180,6 +3182,68 @@ case_sensors_prConflictsOnlyOwnPRs() {
 
 # ----------------------------------------------------------------------------- 6. the pipeline
 
+case_sensors_thePipelineConditionsReadTheForge() {
+  # The three states the change pipeline creates (issue #1179): how many requests stand open, how long one has
+  # waited, and how often the checks come back red. They are rows of the registry and not loop cases, because a
+  # condition that fires on a live tracker is not a case — and the registry files one item per condition with a
+  # fingerprint whose identity is the condition, not the check that reported it.
+  local dir out r id field row now recent stale
+  for r in pr-open-count:scope pr-age:pr ci-red-rate:scope; do
+    id=${r%%:*}; field=${r##*:}
+    row=$(jq -c --arg id "$id" '.rows[] | select(.id == $id)' "$SENSORS_ENGINE/sensors.json")
+    [ -n "$row" ] || fail "the registry declares no $id row"
+    assert_eq "tools/sensors/conditions/pipeline.sh" "$(jq -r '.cmd' <<< "$row")" "$id reads the forge through one script"
+    assert_eq "$field" "$(jq -r '.fingerprint.fields[0]' <<< "$row")" "$id's identity is its own condition"
+    jq -e '.threshold != null' <<< "$row" >/dev/null || fail "$id carries no threshold"
+    [ "$(jq -r '.consecutive | tonumber' <<< "$row")" -ge 1 ] || fail "$id carries no consecutive count"
+  done
+  [ -f "$SENSORS_ENGINE/conditions/pipeline.sh" ] || fail "no script beside the rows that name it"
+
+  dir=$(scratch)
+  issues_fixture "$dir" '[]'
+  # Three requests stand, one of them older than the age bound: both readings come from the same list, and each
+  # answers with its own identity so the two conditions do not collide on one fingerprint.
+  now=$(date +%s); recent=$(date -u -d @$((now - 600)) +%Y-%m-%dT%H:%M:%SZ)
+  stale=$(date -u -d @$((now - 432000)) +%Y-%m-%dT%H:%M:%SZ)
+  jq -n --arg recent "$recent" --arg stale "$stale" \
+    '[{number: 301, createdAt: $recent}, {number: 302, createdAt: $stale},
+      {number: 303, createdAt: $recent}]' > "$dir/prs.json"
+
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" SENSORS_ID=pr-open-count \
+    SENSORS_ROOT="$SENSORS_REPO_ROOT" SENSORS_THRESHOLD=2 SENSORS_NOW="$now" \
+    SENSORS_CONDITIONS='[]' bash "$SENSORS_ENGINE/conditions/pipeline.sh" 2>&1)
+  assert_contains "$out" '"measurement":"3"' "the row measures how many requests stand open"
+  assert_contains "$out" '"verdict":"violation"' "three against a bound of two is a condition"
+
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" SENSORS_ID=pr-age \
+    SENSORS_ROOT="$SENSORS_REPO_ROOT" SENSORS_THRESHOLD=72 SENSORS_NOW="$now" \
+    SENSORS_CONDITIONS='[]' bash "$SENSORS_ENGINE/conditions/pipeline.sh" 2>&1)
+  assert_contains "$out" '"pr":"302"' "the request older than its bound is the condition"
+  assert_contains "$out" '"measurement":"120.0"' "and the age is measured in hours against the runner's clock"
+  # A request inside its bound still answers, and answers clear: a reading that stopped being a violation is what
+  # closes the item the earlier reading filed, so silence would leave a condition standing that no longer holds.
+  assert_contains "$out" '"pr":"301"' "a request inside its bound is still read"
+  printf '%s\n' "$out" | grep -q '"pr":"301","fingerprint":"[^"]*","measurement":"[^"]*","verdict":"clear"' \
+    || fail "a request inside its bound does not read clear: $out"
+
+  # Ten finished runs, five of them red: a 50 % rate against a 40 % bound is a condition, and the identity is the
+  # row's own — a rate is a property of the pipeline and not of one run.
+  jq -n '[range(10) | {conclusion: (if . < 5 then "failure" else "success" end)}]' > "$dir/runs.json"
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" SENSORS_ID=ci-red-rate \
+    SENSORS_ROOT="$SENSORS_REPO_ROOT" SENSORS_THRESHOLD=40 SENSORS_NOW="$now" \
+    SENSORS_CONDITIONS='[]' bash "$SENSORS_ENGINE/conditions/pipeline.sh" 2>&1)
+  assert_contains "$out" '"measurement":"50.0"' "the red rate is the share of finished runs that failed"
+  assert_contains "$out" '"scope":"pipeline"' "and its identity is the row's own"
+
+  # A forge that cannot be read is a record line and not a silent pass: the runner reads a row that printed nothing
+  # as a failed check, and the three outcomes are what the contract has.
+  rm -f "$dir/prs.json"
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" SENSORS_ID=pr-open-count \
+    SENSORS_ROOT="$SENSORS_REPO_ROOT" SENSORS_THRESHOLD=2 SENSORS_NOW="$now" \
+    SENSORS_CONDITIONS='[]' bash "$SENSORS_ENGINE/conditions/pipeline.sh" 2>&1)
+  assert_contains "$out" 'no-pull-request-list' "a forge that cannot be read is named rather than assumed clear"
+}
+
 case_sensors_aFailedScanIsItsOwnCondition() {
   # The scan pipeline sat outside every row: `sonar.yml` published no record, no row named it, and a workflow
   # that had never once succeeded read as healthy (issue #751). The condition is a *state* of the scan, and its
@@ -3524,6 +3588,10 @@ case_workflow_aRedRecordRunsNoRecordRow() {
   # (the publisher always writes that one), in a tree that has the tools the pipeline runs.
   dir=$(scratch)
   cp -R "$SENSORS_REPO_ROOT/tools" "$dir/tools"
+  # The rows this step runs include the three that read the forge (issue #1179), and a forge with nothing to say is
+  # an empty list rather than an unreadable one: the stub answers `[]` and each row reads clear.
+  printf '[]' > "$dir/tools/issues/tests/fixtures/prs.json"
+  printf '[]' > "$dir/tools/issues/tests/fixtures/runs.json"
   mkdir -p "$dir/app/build"
   printf '{"job":"build","case":"apk","result":"failure"}\n' > "$dir/app/build/gate-result.json"
   git -C "$dir" init -q -b main >/dev/null 2>&1 || fail "could not create the throwaway repository"
@@ -3532,8 +3600,10 @@ case_workflow_aRedRecordRunsNoRecordRow() {
     fail "could not record the throwaway repository's first state"
 
   # What the pipeline does issue: the other rows — and the build's redness reaches the tracker as that one
-  # row's verdict, so the run exits 0 with nothing written to the tracker for the failed build.
-  out=$(cd "$dir" && GH_STUB_DIR="$SENSORS_REPO_ROOT/tools/issues/tests/fixtures" \
+  # row's verdict, so the run exits 0 with nothing written to the tracker for the failed build. The forge is the
+  # copy this case carries, because the three rows that read it answer from `prs.json` and `runs.json` and a
+  # fixture the repository does not carry is a forge the stub cannot answer for (issue #1179).
+  out=$(cd "$dir" && GH_STUB_DIR="$dir/tools/issues/tests/fixtures" \
     bash tools/sensors/run.sh --due --rows "$other_rows" --now 2026-10-18T00:00:00Z 2>&1)
   status=$?
   assert_eq "0" "$status" "the rows a red build does not touch run green: $out"

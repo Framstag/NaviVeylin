@@ -332,6 +332,45 @@
       "roots": "app=app/src/main/java auto=auto/src/main/java core=core/src/main/java",
       "comment": "The other half of the cohesion axis: a row of 15 files or more that is no component at all is a namespace rather than a package, and the flat floor sits one measurement above the worst row of the census so a namespace that keeps dissolving trips it.",
       "fingerprint": { "fields": ["module", "package"] }
+    },
+    {
+      "id": "pr-open-count",
+      "cmd": "tools/sensors/conditions/pipeline.sh",
+      "cron": "0 * * * *",
+      "threshold": 5,
+      "comparison": "greater-than",
+      "consecutive": 2,
+      "class": "improvement",
+      "category": "specs-and-process",
+      "lifecycle": "file",
+      "comment": "How many change requests the pipeline holds at once (issue #1179). Two consecutive readings over the bound, so a busy afternoon is a reading and not a state.",
+      "fingerprint": { "fields": ["scope"] }
+    },
+    {
+      "id": "pr-age",
+      "cmd": "tools/sensors/conditions/pipeline.sh",
+      "cron": "0 * * * *",
+      "threshold": 72,
+      "comparison": "greater-than",
+      "consecutive": 1,
+      "class": "improvement",
+      "category": "specs-and-process",
+      "lifecycle": "file",
+      "comment": "How long a change request has waited, in hours (issue #1179). One reading per request, so the item names the one a person should look at.",
+      "fingerprint": { "fields": ["pr"] }
+    },
+    {
+      "id": "ci-red-rate",
+      "cmd": "tools/sensors/conditions/pipeline.sh",
+      "cron": "0 * * * *",
+      "threshold": 40,
+      "comparison": "greater-than",
+      "consecutive": 2,
+      "class": "bug",
+      "category": "build-and-harness",
+      "lifecycle": "file",
+      "comment": "What share of the last finished runs came back red, as a percentage (issue #1179). A rate is a property of the pipeline, so the identity is the row's own and the consecutive count is what keeps one bad run from filing.",
+      "fingerprint": { "fields": ["scope"] }
     }
   ]
 }

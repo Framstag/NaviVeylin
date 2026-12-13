@@ -19,8 +19,15 @@
 #   gh issue view <n> --json …                    -> issue <n> of $GH_STUB_DIR/issues.json, carrying only the
 #                                                    fields named after --json (as the real CLI does, so a
 #                                                    reader that forgets a field is red here)
-#   gh pr list [--state …] --json …               -> $GH_STUB_DIR/prs.json (the sensor tooling's open
+#   gh pr list [--state …] [--head …] --json … [--jq …]
+#                                                -> $GH_STUB_DIR/prs.json (the sensor tooling's open
 #                                                    pull requests; a scenario may carry its own)
+#   gh pr view <n> --json … [--jq …]              -> pull request <n> of $GH_STUB_DIR/prs.json, carrying
+#                                                    the fields the caller named after --json
+#   gh pr create --head … --base … [--title …] [--body …]
+#                                                -> a written line the case reads back, and the URL of
+#                                                    the request it stands as (the write is recorded, so
+#                                                    GH_STUB_FAIL can refuse it the way the forge does)
 #   gh run list --workflow … --commit … --status … --json …
 #                                                -> $GH_STUB_DIR/runs.json, filtered by the flags the
 #                                                    caller passed (workflow file/name, headSha, status)
@@ -518,17 +525,43 @@ case "$group" in
     ;;
 
   pr)
-    [ "${1:-}" = "list" ] || refuse "pr $*"
-    shift
-    while [ $# -gt 0 ]; do
-      case "$1" in
-        --state|--limit|--json) shift 2 ;;
-        --paginate) shift ;;
-        *) refuse "pr list $*" ;;
-      esac
-    done
-    need_file prs.json
-    cat "$(fixture_path prs.json)"
+    sub="${1:-}"; shift || true
+    case "$sub" in
+      list)
+        jq_filter=""
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            --state|--limit|--json|--head) shift 2 ;;
+            --jq) jq_filter="${2:-}"; shift 2 ;;
+            --paginate) shift ;;
+            *) refuse "pr list $*" ;;
+          esac
+        done
+        need_file prs.json
+        if [ -n "$jq_filter" ]; then jq "$jq_filter" "$(fixture_path prs.json)"; else cat "$(fixture_path prs.json)"; fi
+        ;;
+      view)
+        id="${1:-}"; shift || true
+        case "$id" in ''|*[!0-9]*) refuse "pr view $id" ;; esac
+        jq_filter=""
+        while [ $# -gt 0 ]; do
+          case "$1" in
+            --json) shift 2 ;;
+            --jq) jq_filter="${2:-}"; shift 2 ;;
+            *) refuse "pr view $*" ;;
+          esac
+        done
+        need_file prs.json
+        entry=$(jq -c --argjson id "$id" '[.[] | select(.number == $id)] | .[0] // empty' "$(fixture_path prs.json)")
+        [ -n "$entry" ] || { printf 'stub gh: no pull request %s in the fixture\n' "$id" >&2; exit 1; }
+        if [ -n "$jq_filter" ]; then printf '%s\n' "$entry" | jq -r "$jq_filter"; else printf '%s\n' "$entry"; fi
+        ;;
+      create)
+        record_write pr create "$@"
+        printf 'https://example.invalid/%s/pull/41\n' "$(cat "$(fixture_path repo.txt)" 2>/dev/null || echo repo)"
+        ;;
+      *) refuse "pr $sub" ;;
+    esac
     ;;
 
   *) refuse "$group $*" ;;

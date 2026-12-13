@@ -27,6 +27,7 @@
 # file state the same end (#184).
 #
 # Usage: run.sh [--items N] [--minutes M] [--review on|off] [--may-close yes|no] [--push yes|no]
+#               [--open-pr yes|no]
 #               [--max-decisions N] [--max-review-rounds N] [--review-read-only on|off]
 #               [--pre-gate-review on|off] [--strict-outside-write yes|no] [--dry-run] [--no-quota]
 #               [--clean-worktree] [--reset-worktree] [--base <sha>]
@@ -62,6 +63,7 @@ may_close=""
 max_decisions=""
 max_review_rounds=""
 push="no"
+open_pr="no"
 read_only="on"
 strict_outside_write=""
 dry_run=0
@@ -76,6 +78,7 @@ while [ $# -gt 0 ]; do
     --review) need_value "$@"; review="${2:-}"; shift 2 ;;
     --may-close) need_value "$@"; may_close="${2:-}"; shift 2 ;;
     --push) need_value "$@"; push="${2:-}"; shift 2 ;;
+    --open-pr) need_value "$@"; open_pr="${2:-}"; shift 2 ;;
     --max-decisions) need_value "$@"; max_decisions="${2:-}"; shift 2 ;;
     --max-review-rounds) need_value "$@"; max_review_rounds="${2:-}"; shift 2 ;;
     --review-read-only) need_value "$@"; read_only="${2:-}"; shift 2 ;;
@@ -145,6 +148,7 @@ case "$pre_gate" in on|off) ;; *) loop_die "run: --pre-gate-review must be on or
 [ "$review" = on ] || pre_gate=off
 case "$may_close" in yes|no) ;; *) loop_die "run: --may-close must be yes or no" ;; esac
 case "$push" in yes|no) ;; *) loop_die "run: --push must be yes or no" ;; esac
+case "$open_pr" in yes|no) ;; *) loop_die "run: --open-pr must be yes or no" ;; esac
 case "$read_only" in on|off) ;; *) loop_die "run: --review-read-only must be on or off" ;; esac
 [ "$strict_outside_write" = on ] || [ "$strict_outside_write" = off ] || [ "$strict_outside_write" = yes ] ||
   [ "$strict_outside_write" = no ] || loop_die "run: --strict-outside-write must be yes or no"
@@ -2018,6 +2022,12 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   merged_commits=""
   merged_sha=""
   if [ "$outcome" = "closed" ]; then
+    # The change request the run was asked for, opened on the branch while it still stands: the merge below lands
+    # the work and releases the local branch, so a request opened after it would name a head this tree no longer
+    # has. A forge that refuses costs the item nothing — the local merge is what lands it (issue #1174).
+    if [ "$open_pr" = yes ]; then
+      open_pull_request "$issue" "fix/issue-$issue-$slug" "$(loop_base_ref)" || true
+    fi
     # The merge and the branch release are `close-arm.sh`'s body (issue #1299).
     close_merge "$issue" "fix/issue-$issue-$slug"
   fi

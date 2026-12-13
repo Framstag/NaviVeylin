@@ -16,6 +16,8 @@ loop_shell_cases() {
   printf '%s\n' 'worktree#keepsByDefaultAndRemovesOnRequest'
   printf '%s\n' 'worktree#keepsSourcesNotBuildOutput'
   printf '%s\n' 'worktree#noPushWithoutTheFlag'
+  printf '%s\n' 'worktree#aDiffIsPublishedAsAPullRequestWhenAsked'
+  printf '%s\n' 'worktree#anUnreachableForgeCostsTheItemNothing'
   printf '%s\n' 'worktree#pushSkipsABranchItAlreadyMerged'
   printf '%s\n' 'worktree#publishesTheBaseItLandedOn'
   printf '%s\n' 'worktree#aRejectedPushIsRecordedOnTheItem'
@@ -621,13 +623,70 @@ ACTION
   [ -n "$bytes" ] || fail "the run does not say how much build output it removed: $out"
   [ "$bytes" -ge 102400 ] || fail "the run reports $bytes B removed, fewer than the 102400 B the child built"
 }
+case_worktree_aDiffIsPublishedAsAPullRequestWhenAsked() {
+  # files: tools/loop/run.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/phases.tsv tools/loop/events.tsv tools/loop/tests/fixtures/scenarios/one/ tools/issues/tests/fixtures/gh tools/tooling.json tools/pi-child-events.sh
+  local d p origin out record branch before
+  d=$(scratch); p=$(new_project); origin="$d/origin.git"
+  git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
+  git -C "$p" remote add origin "$origin" >/dev/null 2>&1 || fail "could not add the remote"
+  git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base where a person left it"
+  before=$(git -C "$p" rev-parse main)
+  out="$d/run.txt"
+  run_one_item "$p" "$d" --review on --push yes --open-pr yes >"$out" 2>&1 || fail "the run itself failed: $(cat "$out")"
+  assert_eq "closed" "$(jq -r '.items[0].verdict' "$(state_file "$p")")" "the item still closes on its own tree"
+  branch=$(jq -r '.items[0].merged.branch' "$(state_file "$p")")
+  [ "$(git -C "$p" rev-parse main)" != "$before" ] || fail "the run landed nothing, so the case would prove nothing: $(cat "$out")"
+  assert_contains "$(cat "$GH_STUB_RECORD")" "pr create --head $branch --base main" \
+    "the run asks the forge for a pull request on the branch it committed, onto the base it lands"
+  record="$(dirname "$(state_file "$p")")/run-events.jsonl"
+  [ -f "$record" ] || fail "the run wrote no record at $record"
+  assert_eq "41" "$(jq -r 'select(.kind == "pr-opened") | .number | tostring' "$record" | head -1)" \
+    "the record carries the number the forge answered"
+  assert_eq "passing" "$(jq -r 'select(.kind == "pr-opened") | .checks' "$record" | head -1)" \
+    "the record carries the checks state the forge reported"
+  assert_eq "MERGEABLE" "$(jq -r 'select(.kind == "pr-opened") | .mergeable' "$record" | head -1)" \
+    "the record carries the mergeable state the forge reported"
+  assert_eq "1" "$(jq -r 'select(.kind == "pr-opened") | .open | tostring' "$record" | head -1)" \
+    "the record carries a counted open pull-request total beside the other two readings"
+}
+
+case_worktree_anUnreachableForgeCostsTheItemNothing() {
+  # files: tools/loop/run.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/events.tsv tools/issues/tests/fixtures/gh tools/tooling.json tools/pi-child-events.sh
+  local d p origin out record before
+  d=$(scratch); p=$(new_project); origin="$d/origin.git"
+  git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
+  git -C "$p" remote add origin "$origin" >/dev/null 2>&1 || fail "could not add the remote"
+  before=$(git -C "$p" rev-parse main)
+  export GH_STUB_FAIL='pr create'
+  out="$d/run.txt"
+  run_one_item "$p" "$d" --review on --push yes --open-pr yes >"$out" 2>&1 || fail "the run itself failed: $(cat "$out")"
+  unset GH_STUB_FAIL
+  assert_eq "closed" "$(jq -r '.items[0].verdict' "$(state_file "$p")")" \
+    "a forge that refuses the write does not cost the item its closure"
+  [ "$(git -C "$p" rev-parse main)" != "$before" ] || fail "the item did not land, so the case would prove nothing: $(cat "$out")"
+  record="$(dirname "$(state_file "$p")")/run-events.jsonl"
+  assert_eq "create-refused" "$(jq -r 'select(.kind == "pr-unreachable") | .why' "$record" | head -1)" \
+    "the record names what the forge refused"
+  assert_eq "" "$(jq -r 'select(.kind == "pr-opened") | .issue' "$record")" \
+    "and claims no pull request the run did not open"
+}
+
 case_worktree_noPushWithoutTheFlag() {
   # files: tools/loop/ tools/pi-child-events.sh tools/tooling.json
   local d p trace hits
   # The engine's scripts, not this suite's own test code: the suite lives under `tools/loop/tests/` and names
   # every word it looks for here, so the directory is excluded rather than the word.
-  hits=$(grep -rn 'gh pr create' "$LOOP_PROJECT_ROOT/tools/loop/" --exclude-dir=tests || true)
-  [ -z "$hits" ] || fail "the loop opens a change request: $hits"
+  # The absence this case used to hold became a guard when the loop learned to open one (issue #1174): the write
+  # exists, in one function of one file, and the only caller of that function is the step `--open-pr yes` reaches.
+  # A run asked to publish and nothing more therefore still opens no change request, and the count of the call is
+  # what says so — a second site, in any file, is red here rather than in a person's review.
+  hits=$(grep -rln 'gh pr create' "$LOOP_PROJECT_ROOT/tools/loop/" --exclude-dir=tests || true)
+  assert_contains "$hits" 'tools/loop/leftovers.sh' "the change request is written where the push lives"
+  assert_eq "1" "$(printf '%s\n' "$hits" | grep -c .)" "one file of the engine asks the forge for a change request: $hits"
+  assert_eq "1" "$(grep -c 'gh pr create' "$LOOP_ENGINE/leftovers.sh")" "and one call of it"
+  assert_eq "1" "$(grep -c '^open_pull_request()' "$LOOP_ENGINE/leftovers.sh")" "behind one named step"
+  assert_contains "$(grep -B4 'open_pull_request "' "$LOOP_ENGINE/run.sh")" 'open_pr" = yes' \
+    "and a call site only the flag reaches"
   assert_eq "1" "$(grep -c 'push_branch()' "$LOOP_ENGINE/leftovers.sh")" "the push is one named call"
   assert_eq "1" "$(grep -c 'push_branch "' "$LOOP_ENGINE/run.sh")" \
     "and one call site: the loop over the two refs a run asked to publish leaves (issue #1027)"

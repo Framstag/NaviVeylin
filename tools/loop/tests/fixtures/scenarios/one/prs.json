@@ -1,0 +1,12 @@
+[
+  {
+    "number": 41,
+    "state": "OPEN",
+    "headRefName": "loop/leftover/1174",
+    "baseRefName": "main",
+    "mergeable": "MERGEABLE",
+    "statusCheckRollup": [
+      { "name": "gate", "conclusion": "SUCCESS" }
+    ]
+  }
+]

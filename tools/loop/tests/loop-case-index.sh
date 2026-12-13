@@ -191,6 +191,8 @@ loop_run_shell_case() {
     'worktree#keepsByDefaultAndRemovesOnRequest') fn=case_worktree_keepsByDefaultAndRemovesOnRequest ;;
     'worktree#keepsSourcesNotBuildOutput') fn=case_worktree_keepsSourcesNotBuildOutput ;;
     'worktree#noPushWithoutTheFlag') fn=case_worktree_noPushWithoutTheFlag ;;
+    'worktree#aDiffIsPublishedAsAPullRequestWhenAsked') fn=case_worktree_aDiffIsPublishedAsAPullRequestWhenAsked ;;
+    'worktree#anUnreachableForgeCostsTheItemNothing') fn=case_worktree_anUnreachableForgeCostsTheItemNothing ;;
     'worktree#pushSkipsABranchItAlreadyMerged') fn=case_worktree_pushSkipsABranchItAlreadyMerged ;;
     'worktree#publishesTheBaseItLandedOn') fn=case_worktree_publishesTheBaseItLandedOn ;;
     'worktree#aRejectedPushIsRecordedOnTheItem') fn=case_worktree_aRejectedPushIsRecordedOnTheItem ;;

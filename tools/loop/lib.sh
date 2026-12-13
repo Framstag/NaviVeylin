@@ -1219,6 +1219,21 @@ loop_open_pull_request_heads() {
   printf '%s\n' "$out" | jq -r '.[].headRefName // empty' 2>/dev/null || return 1
 }
 
+# The forge's three readings of a pull request the run opened (issue #1174): the state the head's checks are in,
+# whether the forge can merge it, and how many open requests the scheduler's bound is counted against. Read through
+# the same forge as the heads above, and never as a refusal — a reading that cannot be taken is `unknown` (and a
+# count that cannot be taken is `0`), because these are recorded beside the request, and an outage must not lose the
+# record of a request the run did open. Output: `checks=<…> mergeable=<…> open=<n>`.
+loop_forge_reading() { # <number> → the three readings, one space-separated `key=value` each
+  local number="${1:-}" checks mergeable open
+  checks=$(gh pr view "$number" --json statusCheckRollup \
+    --jq '[.statusCheckRollup[]?.conclusion] | if length == 0 then "none" elif all(. == "SUCCESS") then "passing" elif any(. == "FAILURE") then "failing" else "pending" end' \
+    2>/dev/null) || checks=""
+  mergeable=$(gh pr view "$number" --json mergeable --jq '.mergeable // empty' 2>/dev/null) || mergeable=""
+  open=$(gh pr list --limit 100 --json number --jq 'length' 2>/dev/null) || open=""
+  printf 'checks=%s mergeable=%s open=%s\n' "${checks:-unknown}" "${mergeable:-unknown}" "${open:-0}"
+}
+
 loop_issue_tool() { # run one of the tooling's scripts
   local script="$1"; shift
   bash "$LOOP_ISSUES_DIR/$script" "$@"

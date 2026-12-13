@@ -605,8 +605,9 @@ EOF
   return "$rc"
 }
 
-# The only push in the loop, and only when the run asked to publish (D4): no pull request is opened by
-# this change at all. It runs after the item is done, and a closed item's branch is gone by then — the run
+# The only push in the loop, and only when the run asked to publish (D4). A pull request is opened from the step
+# below it, and only when the run was handed `--open-pr yes` (issue #1174): the push says the remote holds the head,
+# the change request says somebody may review it, and a run asked for neither still does neither. It runs after the item is done, and a closed item's branch is gone by then — the run
 # merged it and `release-branch` deleted it a few lines earlier. Pushing a refspec whose local ref no longer
 # exists fails with git's `src refspec … does not match any`, so a run asked to publish printed two error lines
 # for the branch it had removed itself (measured 2026-10-23 on #277, inside an otherwise green run). The flag
@@ -625,6 +626,36 @@ push_branch() { # push_branch <branch>
     loop_emit publish-failed branch="$1" --stderr
     return 1
   fi
+  return 0
+}
+
+# The change request a run asked for (issue #1174): the loop's one write to the forge, and the only line in the
+# engine that asks it to create one (the case `worktree#noPushWithoutTheFlag` counts the call). It publishes the head
+# first through the same `push_branch` every publish takes, opens the request onto the base the landing goes to,
+# and then records the forge's own reading of it — the checks the head carries, whether the forge can merge it and
+# how many requests stand open — beside the number the forge answered with. A forge that is down is a refusal this
+# returns rather than one it raises: the local merge is what lands the work, so the item keeps its closure either
+# way and the run says which of the two it got.
+open_pull_request() { # <issue> <branch> <base> → 0 when the forge holds the request, 1 when it refused
+  local issue="$1" branch="$2" base="$3" url number reading checks mergeable open
+  push_branch "$branch" || return 1
+  url=$(gh pr create --head "$branch" --base "$base" --title "loop: $branch" \
+    --body "Item #$issue, produced by the agent loop. The run's own record is the jsonl beside its state file." \
+    2>/dev/null) || {
+    loop_emit pr-unreachable issue="$issue" why=create-refused --stderr
+    return 1
+  }
+  number=$(printf '%s\n' "$url" | sed -n 's|.*/pull/\([0-9][0-9]*\).*|\1|p' | head -1)
+  if [ -z "$number" ]; then
+    loop_emit pr-unreachable issue="$issue" why=no-number --stderr
+    return 1
+  fi
+  reading=$(loop_forge_reading "$number")
+  checks=$(printf '%s\n' "$reading" | sed -n 's/^checks=\([^ ]*\).*/\1/p')
+  mergeable=$(printf '%s\n' "$reading" | sed -n 's/.* mergeable=\([^ ]*\).*/\1/p')
+  open=$(printf '%s\n' "$reading" | sed -n 's/.* open=\([0-9][0-9]*\).*/\1/p')
+  loop_emit pr-opened issue="$issue" number="$number" branch="$branch" base="$base" \
+    checks="${checks:-unknown}" mergeable="${mergeable:-unknown}" open="${open:-0}"
   return 0
 }
 

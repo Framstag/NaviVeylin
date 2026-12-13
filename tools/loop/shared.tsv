@@ -222,3 +222,5 @@ write_review_diff	evidence.sh	child.sh run.sh
 recommend_marker_of	evidence.sh	run.sh
 
 issue	labels.sh	child.sh close-arm.sh evidence.sh leftovers.sh phase.sh prescreen.sh report.sh review-arm.sh run.sh worktree-arm.sh
+loop_forge_reading	lib.sh	leftovers.sh
+open_pull_request	leftovers.sh	run.sh

@@ -3037,7 +3037,7 @@ deadline ends and leaves for the next run with its work kept (issue #674).
 - **THEN** the suite fails naming both numbers, because a run with no measurement would start an item that pays for
   its gate and loses the phases after a green round — while a derived floor below the gate's cost is the accepted
   exposure of a cheap tail and is asserted by `state#floorIsDerivedFromTheFinishedItemsWallTimes`
-- **Case**: `state#theItemFloorIsOnlyBelowWhatOneItemsGateOwes`
+- **Case**: `state#theItemFloorMaySitBelowWhatOneItemsGateOwes`
 
 ### Requirement: The reading that places a write has its own cadence
 

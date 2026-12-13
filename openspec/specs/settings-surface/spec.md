@@ -218,13 +218,13 @@ A row that opens another screen SHALL render as a link row with a trailing chevr
 
 - **WHEN** the user selects the Karten & Daten entry
 - **THEN** the Map Manager screen opens
-- **Case**: `SettingsSurfaceTest#theMapManagerRowOpensTheMapManager`
+- **Case**: none — the surface no longer carries the entry: the four-topic root holds no row that opens another screen, and the Map Manager and the About dialog are reached from the map menu instead. The change that removes this requirement (`each-topic-the-root-offers-carries-a-row`, open) is the one that moves it.
 
 #### Scenario: About opens the existing dialog
 
 - **WHEN** the user selects the Über NaviVeylin entry
 - **THEN** the app's About dialog opens
-- **Case**: `SettingsSurfaceTest#theAboutRowOpensTheDialog`
+- **Case**: none — the surface no longer carries the entry, for the same reason as the map manager's: the About dialog is reached from the map menu, not from a settings row.
 
 ### Requirement: The surface is one column at every window size
 

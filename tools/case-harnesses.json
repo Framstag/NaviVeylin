@@ -11,6 +11,7 @@
       ],
       "groups": [
         "adapter",
+        "block",
         "census",
         "check",
         "clean",
@@ -30,6 +31,7 @@
         "report",
         "run",
         "state",
+        "step",
         "trim",
         "usage",
         "worktree"

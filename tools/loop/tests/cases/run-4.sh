@@ -456,9 +456,10 @@ case_run_aMergedBranchIsRemoved() {
   local d p w branch head out report_branches
   d=$(scratch); p=$(new_project); w="$p/.pi/worktrees/loop"
   out=$(run_one_item "$p" "$d" 2>&1) || fail "the run failed"
-    "$(git -C "$p" log --oneline -3 main | tr '\n' '|')" \
-    "$(printf '%s\n' "$out" | grep -iE 'released|not removed' | tr '\n' '|')" >&2
-  [ -z "$branch" ] || fail "the run left the branch of the item it closed behind: $branch"
+  branch=$(git -C "$p" branch --list 'fix/issue-*' --format='%(refname:short)')
+  if [ -n "$branch" ]; then
+    fail "the run left the branch of the item it closed behind: $branch"
+  fi
   # The run deletes this branch by two paths — the item's own release after its merge (`worktree.sh
   # release-branch`, called from run.sh) and the end-of-run sweep of what landed (`prune-landed --apply`, issue
   # #239) — so the assertion above is downstream of both, and disabling one of them alone leaves it true while

@@ -143,7 +143,6 @@ loop_unlanded_commits	lib.sh	loop-clean.sh prescreen.sh report.sh worktree.sh
 loop_worktree_branches	lib.sh	loop-clean.sh worktree.sh
 max_review_rounds	run.sh	review-arm.sh
 measure_cmd	run.sh	child.sh
-merge_committed_branch	leftovers.sh	close-arm.sh
 merge_refusal	run.sh	leftovers.sh
 min_free_mib	run.sh	worktree-arm.sh
 moved	poll.sh	run.sh

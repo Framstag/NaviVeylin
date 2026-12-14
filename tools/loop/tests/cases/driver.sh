@@ -2636,11 +2636,12 @@ case_driver_theCloseMergeIsTheArmsBody() {
   assert_eq "1" "$(grep -c -x '    close_merge "$issue" "fix/issue-$issue-$slug" "${pr_number:-}"' "$entry")" \
     "the entry enters it through one call, handing it the number the request was opened on (issue #1349)"
   body=$(sed -n '/^close_merge()/,/^}/p' "$arm")
-  assert_contains "$body" 'merge_committed_branch' "the arm performs the merge"
-  assert_contains "$body" 'step_classify unmergeable' "and blocks an item whose merge it cannot take"
-  assert_contains "$body" 'forge_merge_landing' \
-    "and reads the forge's landing beside the run's own, after it (issue #1349)"
-  assert_contains "$body" 'release-branch' "and releases the branch the merge consumed"
+  # The landing is the forge's (issue #1350): the arm asks it to merge the request, and the run no longer merges its
+  # own branch into the base — a fallback would be the bypass the branch protection cannot see.
+  assert_contains "$body" 'forge_merge_landing' "the arm has the forge land the request"
+  assert_not_contains "$body" 'merge_committed_branch' "and no longer performs a merge of its own"
+  assert_contains "$body" 'step_classify unmergeable' "and blocks an item the forge will not merge"
+  assert_contains "$body" 'release-branch' "and releases the branch the landing consumed"
   assert_eq "0" "$(grep -c -E '^    merge_committed_branch ' "$entry")" "the entry no longer merges by hand"
   assert_eq "0" "$(grep -c -F 'release-branch "fix/issue-' "$entry")" "nor releases the branch itself"
   assert_contains "$(awk -F'\t' '$1 == "close-arm.sh" { print $5 }' "$LOOP_ENGINE/layout.tsv")" "close_merge" \

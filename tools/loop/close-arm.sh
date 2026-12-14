@@ -30,7 +30,7 @@ close_merge() { # <issue> <branch> [number] → lands through the forge; sets $m
     return 0
   fi
   [ "$outcome" = "closed" ] || return 0
-  bash "$LOOP_DIR/worktree.sh" release-branch "$branch" >&2 || true
+  bash "$LOOP_DIR/worktree.sh" release-branch "$branch" "${forge_landing:-local}" >&2 || true
   return 0
 }
 
@@ -81,9 +81,15 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
   merged_sha="$commit"
   merged_commits=$(git -C "$LOOP_ROOT" rev-list --no-merges --abbrev-commit "${base}~1..${base}" 2>/dev/null \
     | paste -sd, -) || merged_commits=""
-  # The local base descends from the forge's merge before the next item starts: the ref is fast-forwarded onto it,
-  # which is the only way the tree keeps a base the item can be cut from.
-  git -C "$LOOP_ROOT" merge --ff-only --quiet "$commit" >&2 2>/dev/null || true
+  # The local base descends from the forge's merge before the next item starts. It is fast-forwarded in the **project
+  # tree**, which is the checkout that holds the base branch — `$worktree` is the item's own and is on the item's
+  # branch, so a merge there would move the wrong ref (measured 2026-12-14: `git log main` was still the base after a
+  # forge landing because this ran elsewhere).
+  local project_root
+  project_root=$(git -C "$worktree" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+  project_root=$(dirname "$project_root")
+  [ -n "$project_root" ] || project_root="$LOOP_ROOT"
+  git -C "$project_root" merge --ff-only --quiet "$commit" >&2 2>/dev/null || true
   loop_state set-base "$commit" >/dev/null 2>&1 || true
   loop_emit pr-merged issue="$issue" number="$number" base="$base" commit="$commit" landing=forge
   return 0

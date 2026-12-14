@@ -24,7 +24,7 @@
 #   worktree.sh branch-state <issue> <branch>
 #   worktree.sh set-aside <issue> <branch>
 #   worktree.sh merge-item <issue> <branch> [--outside-write-decides yes|no] [--outside-write-note <note>]
-#   worktree.sh release-branch <branch>
+#   worktree.sh release-branch <branch> [forge|local]
 #   worktree.sh prune-landed [--apply]
 #   worktree.sh record-review-round <issue> <change> <round> requested|passed|cut|rework-cut
 #   worktree.sh record-review-failure <issue> <change> <round>
@@ -1231,9 +1231,9 @@ cmd_prune_landed() {
 # branch is then removed with git's *safe* delete, which refuses a branch whose work is not in the base. The
 # worktree's branch marker stays: it names the item whose work the tree carries, and a tree that is dirty
 # when the next run starts is attributed by it.
-cmd_release_branch() { # <branch>
-  local branch="${1:-}"
-  [ -n "$branch" ] || loop_die "release-branch: usage: worktree.sh release-branch <branch>"
+cmd_release_branch() { # <branch> [forge|local] — a forge landing removes the branch by itself
+  local branch="${1:-}" landing="${2:-local}"
+  [ -n "$branch" ] || loop_die "release-branch: usage: worktree.sh release-branch <branch> [forge|local]"
   gitr rev-parse --verify --quiet "refs/heads/$branch" >/dev/null || {
     printf 'no branch %s to release\n' "$branch"
     return 0
@@ -1247,6 +1247,18 @@ cmd_release_branch() { # <branch>
   # commit the branch carries must have its patch already in the base (`git cherry`), and only then is the branch
   # removed, with `-D` because the identity was just proved. A branch with one commit the base does not hold is kept
   # and named, which is the property `git branch -d` was there for.
+  # A landing the **forge** made is its own evidence (issue #1350): the request was merged, the base carries the merge
+  # commit, and the branch is a leftover. Patch identity cannot be read across that merge — a squash collapses four
+  # commits into one, so `git cherry` marks all four as unlanded and the branch would be kept for work that is in the
+  # base. Every other landing keeps the safe check.
+  if [ "$landing" = "forge" ]; then
+    gitr branch -D "$branch" >&2 || {
+      printf 'branch %s was not removed — git refused the delete\n' "$branch" >&2
+      return 1
+    }
+    printf 'released: branch %s removed (the forge landed its work)\n' "$branch"
+    return 0
+  fi
   unlanded=$(gitr cherry "$(loop_base_ref)" "$branch" 2>/dev/null | grep -c '^+' || true)
   if [ "${unlanded:-0}" -gt 0 ]; then
     printf 'branch %s was not removed — %s of its commit(s) are not in the base by patch\n' "$branch" "$unlanded" >&2

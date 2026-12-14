@@ -58,6 +58,9 @@ MUTATIONS=(
   '8.29@tools/sensors/run.sh@s/if \[ "\$SENSORS_TRIGGER" = "schedule" \] && \[ -z "\$baseline" \]; then/if [ -z "$baseline" ]; then/@run#aDispatchedFirstExerciseRecordsItsMeasurement@only the unattended tick reports a first exercise, so a dispatched run still records it (issue #667)'
   '8.30@tools/sensors/run.sh@s/if \[ "\$SENSORS_TRIGGER" = "schedule" \] && \[ -z "\$baseline" \]; then/if false; then/@run#aFirstExerciseOnATickReportsInsteadOfFiling@a row with no measurement on record is reported by the tick and never filed (issue #667)'
   '8.31@tools/sensors/sensors.json@s/"threshold": 2000000,/"threshold": 1000000,/@hotspot#theBoundIsAboveOneChangedFile@a churn row bound is above the largest file it watches, so one change of a path it merely contains is not a condition (issue #665)'
+  '8.40@tools/sensors/lib.sh@s/ threshold comparison consecutive/ threshold consecutive/@guard#refusesARowWithoutAComparison@a row names the direction its bound is read in, so no script default decides it'
+  '8.41@tools/sensors/lib.sh@s/== 2) exit 2/== 99) exit 2/@lib#aCadenceItCannotReadIsNotADecision@a cadence the engine cannot read answers cannot-tell, never not-due'
+  '8.42@tools/sensors/run.sh@s/      1) continue ;;/      1|2) continue ;;/@run#anUnreadableCadenceIsNotASilentSkip@a selection that cannot read a cadence refuses, instead of ending green with no row selected'
   '8.32@tools/sensors/metrics/doc-context.sh@s/sensors_compare "$bytes" "$threshold" greater-than/sensors_compare "$bytes" "$threshold" below-floor/@sensors#routedSectionSizeRow@a routed section past the row bound is a violation (issue #197)'
   '8.33@tools/sensors/metrics/doc-context.sh@s/sensors_compare "$size" "$threshold" greater-than/sensors_compare "$size" "$threshold" below-floor/@sensors#entryDocumentSizeRow@an entry document past its own row bound is a violation (issue #197)'
   '8.34@tools/sensors/hotspot-report.sh@s|^      case "$path" in openspec/changes/\*) continue ;; esac$|      :|@hotspot#theChangeTreeIsNotAWatchPath@the change tree is not the source tree, so a device log a run left as evidence is not a watched path (issue #670)'
@@ -79,6 +82,8 @@ MUTATIONS=(
   '5.4@.github/workflows/sensors.yml@s/--workflow sonar.yml --artifact sonar-findings/--workflow sonar.yml --artifact scan-inputs/@workflow#theFindingsRecordIsFetchedBeforeItsRowsRun@the findings record is fetched from its own artifact'
   '5.5@.github/workflows/sensors.yml@s/echo "findings-ready=false"/echo "findings-ready=true"/@workflow#theFindingsReadinessIsReportedApart@a record that is not there is reported as not-ready, not as ready'
   '1.5@tools/sensors/metrics/package-cohesion.sh@s/floor=\$(row_field minFiles)/floor=0/@packageCohesion#aRowBelowTheFileFloorReportsNothing@the file floor is the row'"'"'s own field, so a row below it is silent rather than measured'
+  '10.1@tools/sensors/report.sh@s/\$2 - from/2 - from/@sensors#reportStatesARowsAge@the age is the days since the newest measurement, not a literal subtracted from it (issue #1355)'
+  '10.2@tools/sensors/report.sh@s/exit "\$SENSORS_STALE"/exit "\$SENSORS_OK"/@sensors#reportReddensOnANeverMeasuredRow@a report that named a stale row ends with the stale status (issue #1355)'
 )
 
 if [ "$mode" = "list" ]; then

@@ -592,7 +592,9 @@ case_run_commitsWithoutAnAmbientIdentity() {
   # reads every commit the run made, the round's included.
   work=$(git -C "$p" log --format=%s "$base_before..main" 2>/dev/null | grep -c '^fix: ' || true)
   [ "$work" -eq 2 ] || fail "the run did not commit the fix and its archive (fix commits since the run's base: $work)"
-  author=$(git -C "$p" log --format='%an <%ae>' "$base_before..main" | sort -u)
+  # `--no-merges` because the landing's own commit is the forge's (issue #1351): the host merges the request, and this
+  # case is about the identity the *run* commits with.
+  author=$(git -C "$p" log --no-merges --format='%an <%ae>' "$base_before..main" | sort -u)
   assert_eq "$login <$login@users.noreply.github.com>" "$author" "every commit, the review round's included, is attributed to the run's identity"
 }
 case_run_reviewerWriteInvalidatesTheRound() {

@@ -74,15 +74,15 @@ adopt_finished_attempt() { # <issue> <branch> → 0 adopted and closed, 5 not ad
   loop_emit item-closed issue="$issue" result=closed branch="$merged_branch" rounds=0
 }
 
-merge_committed_branch() { # <issue> <branch> → 0 merged and the line printed, 5 refused (the reason in merge_refusal)
-  # `base` is deliberately not in this list: the merge moves the run's own base, and every later item is cut from
-  # it. Declared here, the assignment below wrote a copy — the state file advanced and the run kept the commit it
-  # read once at its start, so the next item was handed a base several merges old (issue #252).
-  local issue="$1" branch="$2" out landing_line landing_write_note landing_write_decides landing_write_paths landing_write_path refused_path
-  # What the landing hands `merge-item` about the project's own tree (#862): the item's own readings, as its children
-  # took them — the first one that recorded a difference names the paths, and whether the difference decides is what
-  # those readings said about it, never a second judgement taken here.
-  local land_args=()
+# The difference the landing goes over, read once for both roads into the base (issues #862, #1098, #1351). The item's
+# own readings decide it: a note, whether the reading placed the difference in the run's own work, and the paths its
+# rounds took back. Since #1351 the forge lands every item, so this is no longer a private step of `merge-item` — the
+# run itself has to be able to say what its landing went over, or the reader of a closed item learns nothing of the
+# difference the run was handed.
+landing_difference() { # reads the item's transcripts; sets $landing_write_note $landing_write_decides $landing_write_paths
+  local landing_write_path
+  # The item's own readings, as its children took them (#862): the first one that recorded a difference names the
+  # paths, and whether the difference decides is what those readings said about it, never a second judgement here.
   landing_write_note=""
   [ -z "${worker_write_note:-}" ] || landing_write_note="$worker_write_note"
   if [ -z "$landing_write_note" ] && [ -n "${gate_write_note:-}" ]; then landing_write_note="$gate_write_note"; fi
@@ -94,8 +94,6 @@ merge_committed_branch() { # <issue> <branch> → 0 merged and the line printed,
   fi
   # The run that declared the tree exclusive made every difference a verdict, and that verdict is the landing's too.
   [ "$strict_outside_write" != yes ] || landing_write_decides=yes
-  [ -z "$landing_write_decides" ] || land_args+=(--outside-write-decides "$landing_write_decides")
-  [ -z "$landing_write_note" ] || land_args+=(--outside-write-note "$landing_write_note")
   # The difference itself, not only the sentence about it (#1098): every path a round took back is gone from the tree
   # by the time this merge reads it, so the landing is handed the paths as the item's transcripts recorded them, and
   # names those. A landing that consulted the live tree alone would merge over nothing and record nothing, and the item
@@ -111,6 +109,19 @@ merge_committed_branch() { # <issue> <branch> → 0 merged and the line printed,
 $(sed -n 's/^LOOP-OUTSIDE-WRITE-RESTORED: //p' "$(dirname "$LOOP_STATE_FILE")/items/$issue"/*.md 2>/dev/null | tr ' ' '\n')
 EOF
   landing_write_paths="${landing_write_paths# }"
+}
+
+
+merge_committed_branch() { # <issue> <branch> → 0 merged and the line printed, 5 refused (the reason in merge_refusal)
+  # `base` is deliberately not in this list: the merge moves the run's own base, and every later item is cut from
+  # it. Declared here, the assignment below wrote a copy — the state file advanced and the run kept the commit it
+  # read once at its start, so the next item was handed a base several merges old (issue #252).
+  local issue="$1" branch="$2" out landing_line landing_write_path refused_path
+  # The difference this landing goes over, read by the one function both roads into the base share (#1351).
+  landing_difference
+  land_args=()
+  [ -z "$landing_write_decides" ] || land_args+=(--outside-write-decides "$landing_write_decides")
+  [ -z "$landing_write_note" ] || land_args+=(--outside-write-note "$landing_write_note")
   [ -z "$landing_write_paths" ] || land_args+=(--outside-write-recorded "$landing_write_paths")
   merge_refusal=""
   out=$(bash "$LOOP_DIR/worktree.sh" merge-item "$issue" "$branch" ${land_args[@]+"${land_args[@]}"} 2>&1) || {

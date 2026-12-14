@@ -166,6 +166,14 @@ assert_line_count() { # assert_line_count <text> <ere> <expected> <message> — 
 # not set the suite's root is used, which is the shape a hand-run of one case function keeps.
 scratch() { mktemp -d "${LOOP_CASE_TMP:-$LOOP_TMP}/case.XXXXXX"; }
 
+# A case's own remote replaces the one `new_project` provides (issue #1351 made the run push, so every throwaway
+# project carries an `origin`): `remote add` refuses an existing name, and a case that failed on that refused for a
+# reason of the harness's making rather than of the thing it measures.
+set_origin() { # <project> <bare repository> → 0 the project's origin points here
+  git -C "$1" remote set-url origin "$2" >/dev/null 2>&1 ||
+    git -C "$1" remote add origin "$2" >/dev/null 2>&1
+}
+
 # A throwaway project: enough of this repository's shape that the loop's own scripts run unchanged — the
 # profile the issue tooling discovers, a directory standing in for the submodule, a `local.prop*` the
 # worktree does not inherit, and the gitignored skills it does not inherit either. `core/build` is ignored by
@@ -359,7 +367,17 @@ run_labels() { local p="$1"; shift; ( cd "$p" && bash "$LOOP_ENGINE/labels.sh" "
 run_report() { local p="$1"; shift; ( cd "$p" && bash "$LOOP_ENGINE/report.sh" "$@" ); }
 # A case that starts the engine asks for the core first: the engine writes through `tools/issues/*.sh`, whose Java
 # core the driver compiles on request rather than before the case list is known (issue #261).
-run_loop() { core_ensure; local p="$1"; shift; ( cd "$p" && bash "$LOOP_ENGINE/run.sh" "$@" ); }
+# A run starts on a **published** base (issue #1351): the forge merges onto the remote's base, and the base it merges
+# onto is the one the run's own tree holds only once it has been pushed. A case that commits on the base after
+# `new_project` — a fixture's `.gitignore`, a hand-landing — would otherwise diverge from the remote, the forge's merge
+# would not descend from the local tip, and the fast-forward into the project tree would fail on a landing that had in
+# fact happened (measured 2026-12-14: `run#childWriteOutsideTheWorktreeIsNoted` read `landing local` on a merged
+# request). The publish is the harness's, so every case pays it once and none has to remember it.
+publish_base() { # <project> — the base the run will land onto is the one the remote holds
+  local p="$1"
+  git -C "$p" push -q origin "$(git -C "$p" rev-parse --abbrev-ref HEAD 2>/dev/null)" >/dev/null 2>&1 || true
+}
+run_loop() { core_ensure; local p="$1"; shift; publish_base "$p"; ( cd "$p" && bash "$LOOP_ENGINE/run.sh" "$@" ); }
 # The same run, with one signal's disposition put back to the default in the process that becomes `run.sh` (issue
 # #978). A suite that was started detached — `nohup`, which is how the gate starts its own steps — hands every case
 # `SIGHUP` **ignored**, and no process in that tree can install a trap for it: POSIX says a shell cannot trap or reset
@@ -542,6 +560,15 @@ run_one_item() { # run_one_item <project> <dir> [run.sh args…]
   # stop at `pr create` and never reach the merge (the reason #1350's landing needs this beside the marker).
   GH_STUB_RECORD="${GH_STUB_RECORD:-$d/gh.log}"
   : >> "$GH_STUB_RECORD" 2>/dev/null || true
+  # The forge merges the way the profile asks (issue #1351), and a case that reads the base's history reads the
+  # commits the item made — a squash collapses them into one and the subjects the run wrote are gone. The shipped
+  # profile's choice is the project's; the suite hands this run a profile that keeps them, so a landing case asserts
+  # what the run committed and not how the host merges. A case that wants the shipped method hands its own
+  # `LOOP_CONF`, and this leaves it alone.
+  if [ -z "${LOOP_CONF:-}" ] || [ "$LOOP_CONF" = "$LOOP_ENGINE/loop.conf" ]; then
+    sed "s/^LOOP_PR_MERGE_METHOD=.*/LOOP_PR_MERGE_METHOD='--merge'/" "$LOOP_ENGINE/loop.conf" > "$d/loop.conf" \
+      2>/dev/null && export LOOP_CONF="$d/loop.conf"
+  fi
   stub_success "$d"
   run_loop "$p" --items 1 --minutes 90 "$@"
 }

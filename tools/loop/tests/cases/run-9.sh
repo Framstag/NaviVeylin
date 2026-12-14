@@ -396,7 +396,7 @@ case_run_theForgeMergesTheVerifiedPullRequest() {
   local d p origin out record commit branch
   d=$(scratch); p=$(new_project); origin="$d/origin.git"
   git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
-  git -C "$p" remote add origin "$origin" >/dev/null 2>&1 || fail "could not add the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
   git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base where a person left it"
   export GH_STUB_DIR="$d/forge" GH_STUB_REPO="$p"
   cp -R "$(scenario one)/." "$GH_STUB_DIR/" || fail "could not copy the scenario into the case's own stub dir"

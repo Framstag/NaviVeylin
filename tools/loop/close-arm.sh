@@ -20,11 +20,31 @@ source "$here/leftovers.sh"
 # The branch is then the run's own leftover — the work is in the base — so it is released, and the deletion is git's
 # safe one, which refuses a branch whose work is not in the base.
 close_merge() { # <issue> <branch> [number] → lands through the forge; sets $merged_* from its merge
-  local issue="$1" branch="$2" number="${3:-}"
+  local issue="$1" branch="$2" number="${3:-}" difference
+  local diff_args=()
   # The forge is the only road in (issue #1350): the run no longer merges its own branch into the base, because the
   # tree the base receives must be the tree the required check validated. A forge that will not merge is the item's
   # block, named with its branch — the refusal a merge the run could not take earned before. The run's own merge is
   # deliberately not kept as a fallback: a fallback is the bypass this change removes.
+  # The difference the landing goes over is recorded whichever road lands the item (issue #862): the record used to be
+  # `merge-item`'s own line, and the forge lands nothing in this tree, so the run reads the difference here — with the
+  # same function the local merge called — and writes what it read. A tree that refuses the reading is the item's
+  # block, as a merge it could not take always was.
+  landing_difference
+  diff_args=()
+  [ -z "$landing_write_decides" ] || diff_args+=(--outside-write-decides "$landing_write_decides")
+  [ -z "$landing_write_note" ] || diff_args+=(--outside-write-note "$landing_write_note")
+  [ -z "$landing_write_paths" ] || diff_args+=(--outside-write-recorded "$landing_write_paths")
+  if ! difference=$(bash "$LOOP_DIR/worktree.sh" landing-difference "$issue" ${diff_args[@]+"${diff_args[@]}"} 2>&1); then
+    relay --stderr "$difference"
+    step_classify unmergeable close-merge branch="$branch"
+    return 0
+  fi
+  [ -z "$difference" ] || relay "$difference"
+  difference=$(printf '%s\n' "$difference" | sed -n 's/^LOOP-OUTSIDE-WRITE: //p' | head -1)
+  if [ -n "$difference" ]; then
+    loop_state step A --name outside-write-landing --status ok --note "$difference" >/dev/null 2>&1 || true
+  fi
   if ! forge_merge_landing "$issue" "$number" "$branch"; then
     step_classify unmergeable close-merge branch="$branch"
     return 0
@@ -44,7 +64,7 @@ close_merge() { # <issue> <branch> [number] → lands through the forge; sets $m
 # the record says.
 forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the forge's merge (sets $merged_*); 1 it does not
 #   $forge_landing is `forge` on success and `local` on every refusal, which is the word the report prints.
-  local issue="$1" number="$2" branch="${3:-}" base method commit
+  local issue="$1" number="$2" branch="${3:-}" base_ref method commit
   forge_landing="local"
   case "$number" in
     ''|*[!0-9]*)
@@ -53,10 +73,14 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
       return 1
       ;;
   esac
-  base=$(loop_base_ref)
+  base_ref=$(loop_base_ref)
   method="${LOOP_PR_MERGE_METHOD:---squash}"
   if ! gh pr merge "$number" "$method" >/dev/null 2>&1; then
     loop_emit forge-merge-refused issue="$issue" number="$number" why=merge-refused
+    # The record a refused landing leaves (issue #883), now that the forge is the only arm that can refuse one: the
+    # branch the base would not take, and no paths — a forge refuses a request, it does not name a porcelain's.
+    merge_refused_branch="$branch"
+    merge_refused_paths=()
     return 1
   fi
   commit=$(gh pr view "$number" --json mergeCommit --jq '.mergeCommit.oid' 2>/dev/null)
@@ -66,12 +90,12 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
   fi
   # The base is fetched into its remote-tracking ref by an explicit refspec: `git fetch origin <branch>` answers in
   # `FETCH_HEAD` alone, and the ref this compares is the one the branch's name maps to.
-  if ! git -C "$LOOP_ROOT" fetch --quiet origin "+refs/heads/$base:refs/remotes/origin/$base" >/dev/null 2>&1; then
+  if ! git -C "$LOOP_ROOT" fetch --quiet origin "+refs/heads/$base_ref:refs/remotes/origin/$base_ref" >/dev/null 2>&1; then
     loop_emit forge-merge-refused issue="$issue" number="$number" why=fetch-refused
     return 1
   fi
-  if [ "$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "origin/$base" 2>/dev/null)" != "$commit" ]; then
-    loop_emit pr-merged issue="$issue" number="$number" base="$base" commit="$commit" landing=local
+  if [ "$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "origin/$base_ref" 2>/dev/null)" != "$commit" ]; then
+    loop_emit pr-merged issue="$issue" number="$number" base="$base_ref" commit="$commit" landing=local
     return 1
   fi
   forge_landing="forge"
@@ -79,8 +103,17 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
   # landings line and the branch release all read these, and the commit is the forge's merge, not this tree's.
   merged_branch="$branch"
   merged_sha="$commit"
-  merged_commits=$(git -C "$LOOP_ROOT" rev-list --no-merges --abbrev-commit "${base}~1..${base}" 2>/dev/null \
-    | paste -sd, -) || merged_commits=""
+  # The commits the landing carried, read from **the commit the forge answered** and not from the local base: the base
+  # this tree holds is still the pre-merge tip, because the fast-forward below has not run yet (measured 2026-12-14:
+  # `merged.commits` came back empty and the closure's `merged <branch> (commits ) onto the base` named nothing).
+  # A squash landing is the one commit it made; a merge landing is the head's own commits, the ones the base gained.
+  if [ "$(git -C "$LOOP_ROOT" rev-list --parents -n 1 "$commit" 2>/dev/null | wc -w)" -ge 3 ]; then
+    merged_commits=$(git -C "$LOOP_ROOT" rev-list --reverse --no-merges --abbrev-commit "${commit}^1..${commit}^2" 2>/dev/null \
+      | paste -sd, -) || merged_commits=""
+  else
+    merged_commits=$(git -C "$LOOP_ROOT" rev-list --no-merges --abbrev-commit "${commit}~1..${commit}" 2>/dev/null \
+      | paste -sd, -) || merged_commits=""
+  fi
   # The local base descends from the forge's merge before the next item starts. It is fast-forwarded in the **project
   # tree**, which is the checkout that holds the base branch — `$worktree` is the item's own and is on the item's
   # branch, so a merge there would move the wrong ref (measured 2026-12-14: `git log main` was still the base after a
@@ -89,9 +122,19 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
   project_root=$(git -C "$worktree" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
   project_root=$(dirname "$project_root")
   [ -n "$project_root" ] || project_root="$LOOP_ROOT"
-  git -C "$project_root" merge --ff-only --quiet "$commit" >&2 2>/dev/null || true
+  if ! git -C "$project_root" merge --ff-only --quiet "$commit" >/dev/null 2>&1; then
+    # The forge merged, and this tree could not follow it: the run's base and the forge's disagree, so the item is not
+    # closed on work the tree it will build on does not carry — the class a landing it cannot take has always had.
+    loop_emit pr-merged issue="$issue" number="$number" base="$base_ref" commit="$commit" landing=local
+    return 1
+  fi
+  # The base the next item is cut from, and the one every later prompt names: `base` is a global and deliberately not
+  # local (issue #252) — the local merge assigned it here, and this landing took that merge's place, so it assigns it
+  # too. Without it the second item's prompt was rendered with the run's *start* commit while the record had advanced,
+  # which is the regression `run#theBaseAdvancesWithEveryMerge` measures.
+  base="$commit"
   loop_state set-base "$commit" >/dev/null 2>&1 || true
-  loop_emit pr-merged issue="$issue" number="$number" base="$base" commit="$commit" landing=forge
+  loop_emit pr-merged issue="$issue" number="$number" base="$base_ref" commit="$commit" landing=forge
   return 0
 }
 

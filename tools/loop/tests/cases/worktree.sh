@@ -666,7 +666,7 @@ case_worktree_aDiffIsPublishedAsAPullRequestWhenAsked() {
   local d p origin out record branch before
   d=$(scratch); p=$(new_project); origin="$d/origin.git"
   git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
-  git -C "$p" remote add origin "$origin" >/dev/null 2>&1 || fail "could not add the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
   git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base where a person left it"
   before=$(git -C "$p" rev-parse main)
   out="$d/run.txt"
@@ -703,7 +703,7 @@ case_worktree_anUnreachableForgeCostsTheItemNothing() {
   local d p origin out record before
   d=$(scratch); p=$(new_project); origin="$d/origin.git"
   git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
-  git -C "$p" remote add origin "$origin" >/dev/null 2>&1 || fail "could not add the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
   before=$(git -C "$p" rev-parse main)
   export GH_STUB_FAIL='pr create'
   out="$d/run.txt"
@@ -762,7 +762,7 @@ case_worktree_pushSkipsABranchItAlreadyMerged() {
   # A remote that answers: without one, a push of a branch that *does* exist would fail as well, and the case
   # could not tell the skip from a remote that is not there.
   git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
-  git -C "$p" remote add origin "$origin" >/dev/null 2>&1 || fail "could not add the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
   out="$d/run.txt"
   run_one_item "$p" "$d" --review on --push yes >"$out" 2>&1 || fail "the run itself failed: $(cat "$out")"
   assert_eq "closed" "$(jq -r '.items[0].verdict' "$(state_file "$p")")" "the reviewed item is closed"
@@ -778,7 +778,7 @@ case_worktree_publishesTheBaseItLandedOn() {
   local d p origin out before landed d2 p2 origin2 out2
   d=$(scratch); p=$(new_project); origin="$d/origin.git"
   git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
-  git -C "$p" remote add origin "$origin" >/dev/null 2>&1 || fail "could not add the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
   git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base where a person left it"
   before=$(git -C "$origin" rev-parse refs/heads/main)
   out="$d/run.txt"
@@ -794,7 +794,7 @@ case_worktree_publishesTheBaseItLandedOn() {
   git init -q --bare "$origin2" >/dev/null 2>&1 || fail "could not create the refusing remote"
   printf '#!/bin/sh\nexit 1\n' > "$origin2/hooks/pre-receive" || fail "could not write the refusing hook"
   chmod +x "$origin2/hooks/pre-receive" || fail "could not make the hook executable"
-  git -C "$p2" remote add origin "$origin2" >/dev/null 2>&1 || fail "could not add the refusing remote"
+  set_origin "$p2" "$origin2" || fail "could not add the refusing remote"
   out2="$d2/run.txt"
   run_one_item "$p2" "$d2" --review on --push yes >"$out2" 2>&1 || fail "the second run itself failed: $(cat "$out2")"
   assert_contains "$(cat "$out2")" "the push of main failed" \
@@ -866,7 +866,7 @@ case_worktree_aRejectedPushIsRecordedOnTheItem() {
   git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the refusing remote"
   printf '#!/bin/sh\nexit 1\n' > "$origin/hooks/pre-receive" || fail "could not write the refusing hook"
   chmod +x "$origin/hooks/pre-receive" || fail "could not make the hook executable"
-  git -C "$p" remote add origin "$origin" >/dev/null 2>&1 || fail "could not add the refusing remote"
+  set_origin "$p" "$origin" || fail "could not add the refusing remote"
   out="$d/run.txt"
   run_one_item "$p" "$d" --review on --push yes >"$out" 2>&1 || fail "the run itself failed: $(cat "$out")"
   sf=$(state_file "$p")

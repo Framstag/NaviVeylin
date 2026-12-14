@@ -67,7 +67,16 @@ stub="${GH_STUB_DIR:-$here}"
 # Everything this stub *writes* goes under the project's own `.pi/tmp`, never into `$stub`: that directory is a
 # committed fixture in most cases, and a merge, a record or a marker left there pollutes the tree a run is read from
 # (measured 2026-12-14: six `.merge-41` clones and a `merge-commit-41` staged into `tools/loop/tests/fixtures/`).
-stub_state="${GH_STUB_STATE:-$(pwd)/.pi/tmp/stub-gh}"
+# The state's home must be **the same for every call**, whichever directory the run happens to be in: derived from
+# `$(pwd)` it was one directory when the merge wrote `merge-commit-41` and another when `pr view` read it, so a merge
+# the forge had made answered no commit (measured 2026-12-14: `why=no-commit` on a request the stub had merged).
+if [ -n "${GH_STUB_STATE:-}" ]; then
+  stub_state="$GH_STUB_STATE"
+elif [ -n "${GH_STUB_RECORD:-}" ]; then
+  stub_state="$(dirname "$GH_STUB_RECORD")/state"
+else
+  stub_state="$(pwd)/.pi/tmp/stub-gh"
+fi
 mkdir -p "$stub_state" 2>/dev/null || true
 
 # A read the tracker *answers* with a failure, which is not the transport's (the block above): the retry seam
@@ -558,8 +567,14 @@ case "$group" in
             *) refuse "pr view $*" ;;
           esac
         done
-        need_file prs.json
-        entry=$(jq -c --argjson id "$id" '[.[] | select(.number == $id)] | .[0] // empty' "$(fixture_path prs.json)")
+        # The fixture is read when the case carries one, and its absence is not a refusal: a request this stub has
+        # just merged is answered from the merge it made, and a case is not obliged to pre-write an entry for the
+        # number `pr create` invents. `need_file` here refused before the merge was ever consulted — the run then read
+        # the refusal as `why=no-commit` and blocked an item the forge had landed (measured 2026-12-14).
+        entry=""
+        if [ -f "$(fixture_path prs.json 2>/dev/null)" ]; then
+          entry=$(jq -c --argjson id "$id" '[.[] | select(.number == $id)] | .[0] // empty' "$(fixture_path prs.json)")
+        fi
         # A request the case's fixtures never carried but this stub has just merged is answered as the merged request
         # it is (issue #1351): a case is not obliged to pre-write an entry for the number `pr create` invents, and a
         # refusal here would make every such case a landing that never reaches its merge.
@@ -595,8 +610,8 @@ case "$group" in
         # The forge merges by default (issue #1351): removing the run's own merge left every landing dependent on a
         # forge that answers, so the *refusal* is what a case stages — `forge-will-not-merge` — and a case that stages
         # nothing gets a forge that lands its request.
-        [ ! -f "$stub/forge-will-not-merge" ] || {
-          printf 'stub gh: the forge will not merge request %s (%s)\n' "$id" "$stub/forge-will-not-merge" >&2
+        [ ! -f "${GH_STUB_MARKS:-$stub}/forge-will-not-merge" ] || {
+          printf 'stub gh: the forge will not merge request %s (%s)\n' "$id" "${GH_STUB_MARKS:-$stub}/forge-will-not-merge" >&2
           exit 1
         }
         repo="${GH_STUB_REPO:-$PWD}"
@@ -620,19 +635,34 @@ case "$group" in
         head_ref=$(git -C "$work" for-each-ref --format='%(refname:strip=3)' refs/remotes/origin 2>/dev/null \
           | grep -vx -e HEAD -e "$base_ref" | head -1)
         if [ -n "$head_ref" ]; then
-          git -C "$work" -c user.name='stub forge' -c user.email='forge@example.invalid' \
-            merge -q --squash "origin/$head_ref" >/dev/null 2>&1 || {
-            printf 'stub gh: cannot squash %s into %s\n' "$head_ref" "$base_ref" >&2
-            exit 1
-          }
+          # The method the project asked for is the method the forge uses (`--squash` is the profile's default): a
+          # squash collapses the request into the one commit below, and `--merge` keeps the head's own commits, which
+          # is what a case reading a commit subject off the base needs.
+          if [ "$method" = "--merge" ]; then
+            git -C "$work" -c user.name='stub forge' -c user.email='forge@example.invalid' \
+              merge -q --no-ff --no-edit -m "Merge request #$id" "origin/$head_ref" >/dev/null 2>&1 || {
+              printf 'stub gh: cannot merge %s into %s\n' "$head_ref" "$base_ref" >&2
+              exit 1
+            }
+          else
+            git -C "$work" -c user.name='stub forge' -c user.email='forge@example.invalid' \
+              merge -q --squash "origin/$head_ref" >/dev/null 2>&1 || {
+              printf 'stub gh: cannot squash %s into %s\n' "$head_ref" "$base_ref" >&2
+              exit 1
+            }
+          fi
         else
           # A request whose head is not on the remote is a merge the forge cannot make: the run publishes the head
           # (that is what `--push yes` is for), and a case that skips it is a case with nothing to merge.
           printf 'stub gh: no head ref on %s to merge for request %s\n' "${url:-<no origin>}" "$id" >&2
           exit 1
         fi
-        git -C "$work" -c user.name='stub forge' -c user.email='forge@example.invalid' \
-          commit -q --allow-empty -m "Merge request #$id" || { printf 'stub gh: cannot commit the merge\n' >&2; exit 1; }
+        if [ "$method" = "--merge" ]; then
+          :   # the merge above is the commit
+        else
+          git -C "$work" -c user.name='stub forge' -c user.email='forge@example.invalid' \
+            commit -q --allow-empty -m "Merge request #$id" || { printf 'stub gh: cannot commit the merge\n' >&2; exit 1; }
+        fi
         merge_sha=$(git -C "$work" rev-parse HEAD) || { printf 'stub gh: cannot read the merge commit\n' >&2; exit 1; }
         git -C "$work" push -q origin "HEAD:$base_ref" >/dev/null 2>&1 || {
           printf 'stub gh: cannot push the merge of %s to %s\n' "$head_ref" "$base_ref" >&2

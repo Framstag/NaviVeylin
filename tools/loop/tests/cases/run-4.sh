@@ -382,16 +382,14 @@ case_run_anAdoptionLandsOverADifferenceItCannotPlace() {
 case_run_aRefusedLandingIsRecordedWithItsBranchAndPaths() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
   # Issue #883: the record the *report* prints a refused landing from had no case driving the refusal — the one in
-  # place builds the record through `state.sh`, so it reads a record the run never wrote. This one makes the merge
-  # itself fail: the worker's own action advances the base branch, so by the time the item closes its branch cannot
-  # fast-forward onto a base that has moved, and the arm that records the refusal is the arm under test.
+  # place builds the record through `state.sh`, so it reads a record the run never wrote. Since issue #1351 the forge
+  # is the only road into the base, so the refusal this case stages is the forge's own (`forge-will-not-merge`), and
+  # the arm under test is the one that records what a landing the base would not take leaves behind.
   local d p branch refused paths
   d=$(scratch); p=$(new_project)
-  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
-  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "
-    case \"\$1\" in
-      worker*) git -C '$p' -c user.name=selftest -c user.email=selftest@example.invalid commit -q --allow-empty -m 'the base moves under the attempt' ;;
-    esac"
+  export GH_STUB_DIR GH_STUB_MARKS; GH_STUB_DIR=$(scenario one); GH_STUB_MARKS="$d"
+  : > "$d/forge-will-not-merge"
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' ':'
   run_loop "$p" --items 1 --minutes 90 --review off >"$d/run.txt" 2>&1 || true
   branch=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/fix/issue-21-*' | head -1)
   [ -n "$branch" ] || fail "the run left no branch to refuse: $(head -20 "$d/run.txt")"
@@ -407,7 +405,8 @@ case_run_aRefusedLandingIsRecordedWithItsBranchAndPaths() {
   # reads: a refusal that named none records the branch alone and no empty path.
   paths=$(jq -r '(.items[0].mergeRefused.paths // []) | length' "$(state_file "$p")")
   [ "$paths" -ge 0 ] || fail "the refusal's paths are not a list: $(jq -c '.items[0].mergeRefused' "$(state_file "$p")")"
-  assert_contains "$(cat "$d/run.txt")" 'onto the base' "the refusal's own reading is relayed to the run's output"
+  assert_contains "$(cat "$d/run.txt")" 'asked the forge to land request' \
+    "the refusal's own reading is relayed to the run's output"
 }
 case_run_mergesItsCommittedBranchBeforeClosing() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
@@ -426,8 +425,15 @@ case_run_mergesItsCommittedBranchBeforeClosing() {
   git -C "$p" merge-base --is-ancestor "$last" main ||
     fail "the item was closed with its fix on the branch it merged, which the base does not have"
   [ -f "$p/demo-fix.txt" ] || fail "the fix the run committed did not reach the base"
-  assert_eq "$(git -C "$p" rev-parse "$last")" "$(git -C "$p" rev-parse main)" \
-    "the base is the merge of the branch, not a second commit of its own"
+  # The base carries the branch's work and is the landing the forge made, not a second commit of the run's own
+  # (issue #1351): a squash landing *is* the last commit, a merge landing is the commit that brought it in, and both
+  # are read here — what the assertion rules out is a base that advanced by a commit no landing made.
+  if [ "$(git -C "$p" rev-parse "$last")" != "$(git -C "$p" rev-parse main)" ]; then
+    # A merge landing: the base's second parent is the branch's tip. Read through `rev-parse` so the record's
+    # abbreviated sha is compared with a full one (a plain grep of the porcelain's parents matched neither).
+    assert_eq "$(git -C "$p" rev-parse "$last")" "$(git -C "$p" rev-parse --verify --quiet main^2)" \
+      "the base is the merge that brought the branch's last commit in"
+  fi
   # The closure's own account of the merge, which is what a reader has left once the run's state is replaced by
   # the next run's: the branch it merged, the commits it carried, and the closure's evidence naming both.
   recorded=$(jq -r '.items[0].merged.branch' "$(state_file "$p")")
@@ -513,6 +519,10 @@ case_run_theEndSweepsTheLandedBranchesItMade() {
   git -C "$p" merge --ff-only fix/issue-4-held >/dev/null 2>&1 || fail "could not merge the held branch"
   git -C "$p" worktree add "$(scratch)/held" fix/issue-4-held >/dev/null 2>&1 ||
     fail "could not add the worktree that holds the landed branch"
+  # The base the sweep compares against is the one the **remote** holds (issue #1351): a landing is published, so a
+  # hand-landing that never reached `origin` is a branch the sweep reads as work nobody has. The three here are pushed
+  # as one base, once the branches exist.
+  git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not publish the base the sweep reads"
   # The read-only run is what `--apply` means: it names and deletes nothing, the held branch included.
   out=$(run_worktree "$p" prune-landed 2>&1) || fail "the read-only sweep failed: $out"
   assert_contains "$out" "would remove fix/issue-1-landed" "the read-only sweep names the landed branch"
@@ -542,7 +552,7 @@ case_run_theRemoteSweepKeepsAnOpenPullRequest() {
   local d p origin out refs slug fetched_tip
   d=$(scratch); p=$(new_project); origin="$d/origin.git"
   git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
-  git -C "$p" remote add origin "$origin" >/dev/null 2>&1 || fail "could not add the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
   # Two published heads whose patches are in the base, neither of them a local branch any more: the residue the
   # loop's own path leaves — it publishes, the work is adopted on the base, and the local copy goes.
   for slug in landed open; do
@@ -625,7 +635,7 @@ case_run_theSweepComparesAgainstTheFetchedBase() {
   local d p out
   d=$(scratch); p=$(new_project)
   git init -q --bare "$d/origin.git" >/dev/null 2>&1 || fail "could not create the remote"
-  git -C "$p" remote add origin "$d/origin.git" >/dev/null 2>&1 || fail "could not add the remote"
+  set_origin "$p" "$d/origin.git" || fail "could not add the remote"
   git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not publish the base"
   # The run records the pin it started on.
   init_state "$p" 1 90
@@ -761,6 +771,13 @@ case_run_announcesAndRecordsTheReviewRound() {
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
   stub_success "$d"
+  # A squash collapses a request into one commit, and this case reads the *subjects* the rounds wrote onto the base
+  # (issue #1351): the forge merges the way the profile asks it to, so this case hands the run a profile that asks for
+  # a merge commit — the same seam a case uses to widen any bound (`LOOP_CONF`), because the shipped profile assigns
+  # the value and an exported override would be overwritten when it is sourced.
+  sed "s/^LOOP_PR_MERGE_METHOD=.*/LOOP_PR_MERGE_METHOD='--merge'/" "$PWD/tools/loop/loop.conf" > "$d/loop.conf" ||
+    fail "could not write the case's own profile"
+  export LOOP_CONF="$d/loop.conf"
   run_loop "$p" --items 1 --minutes 90 --review on >/dev/null 2>&1 || fail "the run itself failed"
 
   evidence=$(git -C "$p" ls-tree -r --name-only main -- openspec/changes/archive/2026-01-01-fix-demo/evidence)

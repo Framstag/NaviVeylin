@@ -898,6 +898,19 @@ cmd_adopt_item() {
 # `start-item` cut it there and `end-item` only added commits — so this is a fast-forward or it is nothing. A
 # branch the base cannot fast-forward is *not* replayed here: that is the adoption of a previous attempt
 # (`cmd_adopt_item`), which decides on evidence a stranger to the run can see, and its decision is not this one.
+# The difference the landing goes over, read without merging anything (issue #1351): since the forge is the only road
+# into the base, the run lands nothing in its own tree, and the record of what it went over would have had no reader.
+# The reading is the same one `merge-item` takes — the tree's own dirt, decided by the run's transcripts — and it prints
+# the record, or exits 5 with the refusal, exactly as the merge would have.
+cmd_landing_difference() { # <issue>
+  local issue="${1:-}"
+  case "$issue" in ''|*[!0-9]*) loop_die "landing-difference: usage: worktree.sh landing-difference <issue>" ;; esac
+  shift || true
+  landing_args "$@"
+  check_checkout
+  landing_reads_the_difference "$(gitr status --porcelain -uall | loop_drop_ignorable_writes untracked)"
+}
+
 cmd_merge_item() { # <issue> <branch>
   local issue="${1:-}" branch="${2:-}" base commits dirty
   case "$issue" in ''|*[!0-9]*) loop_die "merge-item: usage: worktree.sh merge-item <issue> <branch>" ;; esac
@@ -1347,6 +1360,7 @@ case "$cmd" in
   branch-state) cmd_branch_state "$@" ;;
   set-aside) cmd_set_aside "$@" ;;
   merge-item) cmd_merge_item "$@" ;;
+  landing-difference) cmd_landing_difference "$@" ;;
   release-branch) cmd_release_branch "$@" ;;
   prune-landed) cmd_prune_landed "$@" ;;
   rebase-onto) cmd_rebase_onto "$@" ;;

@@ -88,6 +88,7 @@ item_context_warn	run.sh	child.sh
 item_outside_write_clause	evidence.sh	child.sh run.sh
 item_start_phase	worktree-arm.sh	run.sh
 keep_leftovers	leftovers.sh	child.sh run.sh worktree-arm.sh
+landing_difference	leftovers.sh	close-arm.sh
 last_line	evidence.sh	child.sh review-arm.sh run.sh
 leftover_patch	run.sh	child.sh leftovers.sh
 loop_base_ref	lib.sh	close-arm.sh gate.sh labels.sh leftovers.sh loop-clean.sh run.sh state.sh worktree.sh
@@ -175,7 +176,7 @@ record_cut_round	child.sh	review-arm.sh
 record_dir	run.sh	leftovers.sh
 record_rework_cut	child.sh	run.sh
 recorded_leftovers_of	leftovers.sh	worktree-arm.sh
-relay	lib.sh	leftovers.sh run.sh worktree-arm.sh
+relay	lib.sh	close-arm.sh leftovers.sh run.sh worktree-arm.sh
 render_prompt	child.sh	run.sh
 render_reviewer_prompt	child.sh	review-arm.sh
 report_field	evidence.sh	child.sh review-arm.sh run.sh

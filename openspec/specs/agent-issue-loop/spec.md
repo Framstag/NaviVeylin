@@ -8013,23 +8013,28 @@ and reconciliation SHALL touch only the labels the loop writes as state.
 
 ### Requirement: The forge merges the request whose head the checks validated
 
-After the local landing, and never instead of it, a run that opened a change request SHALL ask the forge to merge it,
-and SHALL read the merge commit the forge reports, fetch the base branch and compare its tip with that commit, recording
-which landing the base carries. The merge method is the project's configuration. A refusal leaves the closure the local
-landing earned, and the record says which it was.
+A run SHALL NOT merge its committed branch into the base: the forge's merge SHALL be the item's landing. A run that may close an item SHALL ask the forge for a request by default, publish that head only, merge it on the recorded number, and fast-forward the project tree's base to the reported commit. The closure's commit and released branch SHALL be that merge. A forge that will not merge, or no request, leaves the item `unmergeable` with its branch, and the record says which.
 
 #### Scenario: The forge's merge is the base's tip
 
 - **WHEN** a run whose item closed asks the forge for a pull request and the forge merges it, and the fetched base
   branch's tip is the commit the forge reports as the request's merge
 - **THEN** the record carries `pr-merged` with the number, that commit, and `landing=forge`, the state file's
-  `merged.sha` is still the local landing's commit, and the forge was asked to merge the number it answered the
-  creation with
+  `merged.sha` is that commit, and the forge was asked to merge the number it answered the creation with
 - **Case**: `run#theForgeMergesTheVerifiedPullRequest`
 
 #### Scenario: A forge that will not merge costs the item nothing
 
-- **WHEN** a run whose item closed asks the forge for a pull request and the forge will not merge it
-- **THEN** the item is still closed, the record carries `forge-merge-refused` with the number and no `pr-merged`
-  claiming a landing, and the state file's `merged.sha` is the local landing's commit
-- **Case**: `worktree#aDiffIsPublishedAsAPullRequestWhenAsked`
+- **WHEN** a run whose item closed asks the forge for a pull request and the forge will not merge it, or the run
+  opened no request at all
+- **THEN** the item is not closed on a merge of the run's own: it is recorded `unmergeable` and blocked with the
+  branch it could not land named in `mergeRefused.branch`, and the record carries `forge-merge-refused` (or
+  `forge-merge-skipped`) with the reason and no `pr-merged` claiming a landing
+- **Case**: `run#aRefusedLandingIsRecordedWithItsBranchAndPaths`
+
+#### Scenario: A landed item's base, closure and branches are the forge's
+
+- **WHEN** a run lands an item through the forge, and the forge reports the merge commit of the request the run opened
+- **THEN** the base's fetched tip is that commit, the project tree's base is fast-forwarded to it before the next item
+  starts, the state file's `merged.sha` is that commit, the item is closed, and no branch of the run's is left behind
+- **Case**: `run#aLandedItemIsTheForgesMerge`

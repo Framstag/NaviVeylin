@@ -800,6 +800,9 @@ landed_branch() { # <repo> <issue> <slug> → the branch the base's history carr
   # a landing is its own commit: `fix: <slug> (#N)`. Amending the message is what makes the object differ from
   # the attempt's commit while its patch stays the same — the case is about identity, not about content.
   git -C "$p" commit -q --amend -m "fix: the landed work (#$2)" >/dev/null 2>&1 || fail "could not amend the landing"
+  # …and the base it landed on is published, because since #1351 a base that never reached the remote is a base no
+  # forge merged onto, and the sweep reads the base the run will build on (the published one).
+  git -C "$p" push -q origin main >/dev/null 2>&1 || true
   printf '%s\n' "$branch"
 }
 

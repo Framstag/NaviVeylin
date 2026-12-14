@@ -925,6 +925,8 @@ case_worktree_aRepairedRefusalDoesNotKeepALandedBranch() {
   git -C "$p" merge -q --squash "$branch" >/dev/null 2>&1 || fail "could not land the repaired change"
   git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid \
     commit -qm "fix: the repaired work (#21)" >/dev/null 2>&1 || fail "could not commit the landing"
+  # The landing is published, because a base the remote does not hold is a base the forge never merged onto (#1351).
+  git -C "$p" push -q origin main >/dev/null 2>&1 || true
   # The run's recorded base is the base the sweep reads, so it is taken **after** the landing: the branch is landed
   # by what the base carries, and a base recorded before the landing would answer about a tree that never held it.
   init_state "$p" 1 90

@@ -486,6 +486,11 @@ LOOP-GATE: not run — the tree is unchanged'
 
 stub_success() { # stub_success <dir> — a run that produces a change and a passing review
   stub_write "$1" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  # The tracker's writes are recorded into the case's own directory unless the case named one (issue #1351): the stub
+  # refuses a write it cannot record, and since the forge is the only road into the base a refusal there is a landing
+  # that never happens. `export` because the stub is a separate process.
+  export GH_STUB_RECORD="${GH_STUB_RECORD:-$1/gh.log}"
+  : >> "$GH_STUB_RECORD" 2>/dev/null || true
 }
 
 # A worker action that differs per *invocation*. The stub is handed one action for every worker process, so a case

@@ -374,8 +374,17 @@ run_report() { local p="$1"; shift; ( cd "$p" && bash "$LOOP_ENGINE/report.sh" "
 # fact happened (measured 2026-12-14: `run#childWriteOutsideTheWorktreeIsNoted` read `landing local` on a merged
 # request). The publish is the harness's, so every case pays it once and none has to remember it.
 publish_base() { # <project> — the base the run will land onto is the one the remote holds
-  local p="$1"
-  git -C "$p" push -q origin "$(git -C "$p" rev-parse --abbrev-ref HEAD 2>/dev/null)" >/dev/null 2>&1 || true
+  local p="$1" ref local_tip remote_tip
+  ref=$(git -C "$p" rev-parse --abbrev-ref HEAD 2>/dev/null) || return 0
+  local_tip=$(git -C "$p" rev-parse --verify --quiet "$ref" 2>/dev/null) || return 0
+  # The remote is read first, and pruned: a case that re-points `origin` at a fresh bare keeps the tracking refs of the
+  # remote it replaced, and a stale one reads as "already published" — the bare then stays empty and the forge has
+  # nothing to clone (measured 2026-12-14: `merge-refused` on a request whose head was never pushed).
+  git -C "$p" fetch -q --prune origin >/dev/null 2>&1 || true
+  remote_tip=$(git -C "$p" rev-parse --verify --quiet "refs/remotes/origin/$ref" 2>/dev/null || true)
+  # Only a base that is *behind* is published: a case that traces git's own calls (`noPushWithoutTheFlag`) counts a
+  # push as the run's, and a publish of a base that is already there would be the harness's.
+  [ "$local_tip" = "$remote_tip" ] || git -C "$p" push -q origin "$ref" >/dev/null 2>&1 || true
 }
 run_loop() { core_ensure; local p="$1"; shift; publish_base "$p"; ( cd "$p" && bash "$LOOP_ENGINE/run.sh" "$@" ); }
 # The same run, with one signal's disposition put back to the default in the process that becomes `run.sh` (issue

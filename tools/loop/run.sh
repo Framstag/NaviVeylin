@@ -2346,11 +2346,11 @@ $decision_recommend"
     # protected base it is a push the required check cannot answer for. The head is what the forge reads.
     for publish_ref in "fix/issue-$issue-$slug"; do
       push_branch "$publish_ref" && continue
-      publish_issue="$issue"
-      case "$publish_ref" in fix/issue-*) ;; *) publish_issue="-" ;; esac
-      loop_state publish-refused "$publish_issue" --branch "$publish_ref" \
-        --sha "$(git -C "$worktree" rev-parse --verify --quiet "refs/heads/$publish_ref" || true)" \
-        --remote "$(git -C "$worktree" rev-parse --verify --quiet "refs/remotes/origin/$publish_ref" || true)" \
+      # The refusal beside the landing's sha (issues #1027, #1351): the head the push tried to publish and what the
+      # remote's tracking ref names instead. `push_branch` remembers what it attempted — the request publishes the
+      # head before the item is closed, so the write waits for the record the refusal belongs to.
+      loop_state publish-refused "$issue" --branch "${publish_refused_branch:-$publish_ref}" \
+        --sha "${publish_refused_sha:-}" --remote "${publish_refused_remote:-}" \
         >/dev/null || loop_note "the refusal of $publish_ref could not be recorded in the run's state"
     done
   fi

@@ -630,6 +630,18 @@ push_branch() { # push_branch <branch>
     loop_emit publish-nothing branch="$1" --stderr
     return 0
   fi
+  # A ref is attempted once per run (issue #1351): the request publishes the head it names, and the publish loop the
+  # `--push` flag reaches would be the second attempt at the same ref — a second refusal of it is a second line for
+  # one failure, and on a remote that answers it is a push git has nothing to send. The attempt and its refusal are
+  # one site, so the record is written by whoever made the only attempt.
+  case " ${publish_attempted:-} " in
+    *" $1 "*)
+      # …and a ref whose one attempt failed is still the refusal the run owes: the caller reads it from here.
+      [ "${publish_refused_branch:-}" = "$1" ] && return 1
+      return 0
+      ;;
+  esac
+  publish_attempted="${publish_attempted:-} $1"
   # A branch that was rebased has a rewritten history, so the second push of it is a force — and the force carries a
   # lease (issue #1177): it overwrites the tip this tree last read and nothing else, so a head somebody else moved
   # since is refused by git instead of replaced by a rewrite. The first push of a branch has no remote ref to lease
@@ -643,6 +655,12 @@ push_branch() { # push_branch <branch>
   fi
   if ! git -C "$worktree" push $lease --set-upstream origin "$1" >&2; then
     loop_emit publish-failed branch="$1" --stderr
+    # The refusal is **remembered**, not written: the attempt is made before the item is closed (the request publishes
+    # the head) and the record the refusal belongs to only exists once the item is in the state, so the run writes it
+    # from these facts at the one site that runs after the close (issue #1027, #1351).
+    publish_refused_branch="$1"
+    publish_refused_sha=$(git -C "$worktree" rev-parse --verify --quiet "refs/heads/$1" || true)
+    publish_refused_remote=$(git -C "$worktree" rev-parse --verify --quiet "refs/remotes/origin/$1" || true)
     return 1
   fi
   return 0

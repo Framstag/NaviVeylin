@@ -655,8 +655,15 @@ ACTION
   # The branch the run committed on is gone once the run merged it — the work is in the base — and the kept
   # worktree still holds the commit it carried.
   [ -z "$(git -C "$p" branch --list "$branch")" ] || fail "the run's branch $branch is still there"
-  assert_eq "$(git -C "$p" rev-parse main)" "$(git -C "$w" rev-parse HEAD)" \
-    "the kept worktree still holds the item's commit"
+  # The commit the worktree holds is the item's own — the branch the run committed on, released after the landing —
+  # while the base carries what the forge made of it (issue #1351): a squash is a different object, so the two are read
+  # for what each is, and the change itself is on both.
+  # The kept worktree holds commits the base does not (issue #1351): the item's own, which the landing's release left
+  # the tree on. A squash makes the base's copy a different object, so identity is read as "not in the base".
+  [ "$(git -C "$p" rev-list --count "main..$(git -C "$w" rev-parse HEAD)" 2>/dev/null || echo 0)" -ge 1 ] ||
+    fail "the kept worktree holds nothing the base does not: $(git -C "$w" log -1 --format=%s)"
+  assert_contains "$(git -C "$p" ls-tree -r --name-only main)" 'openspec/changes/archive/2026-01-01-fix-demo/proposal.md' \
+    "and the base carries the change that commit made"
   bytes=$(printf '%s\n' "$out" | sed -n 's/.*removed from the kept worktree: \([0-9][0-9]*\) B.*/\1/p' | head -1)
   [ -n "$bytes" ] || fail "the run does not say how much build output it removed: $out"
   [ "$bytes" -ge 102400 ] || fail "the run reports $bytes B removed, fewer than the 102400 B the child built"
@@ -668,12 +675,19 @@ case_worktree_aDiffIsPublishedAsAPullRequestWhenAsked() {
   git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
   set_origin "$p" "$origin" || fail "could not add the remote"
   git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base where a person left it"
+  # The forge will not merge this request, and the marker is the case's own file: the run's landing is the forge's.
+  export GH_STUB_MARKS="$d"
+  : > "$d/forge-will-not-merge"
   before=$(git -C "$p" rev-parse main)
   out="$d/run.txt"
   run_one_item "$p" "$d" --review on --push yes --open-pr yes >"$out" 2>&1 || fail "the run itself failed: $(cat "$out")"
-  assert_eq "closed" "$(jq -r '.items[0].verdict' "$(state_file "$p")")" "the item still closes on its own tree"
-  branch=$(jq -r '.items[0].merged.branch' "$(state_file "$p")")
-  [ "$(git -C "$p" rev-parse main)" != "$before" ] || fail "the run landed nothing, so the case would prove nothing: $(cat "$out")"
+  # A forge that will not merge leaves the item unlanded, and since #1351 there is no other road: the item is
+  # blocked, its branch is kept, and what the request was opened on is still recorded.
+  assert_eq "blocked" "$(jq -r '.items[0].verdict' "$(state_file "$p")")" \
+    "a request the forge will not merge is an item that does not close"
+  assert_eq "$before" "$(git -C "$p" rev-parse main)" "and the base did not move"
+  branch=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/fix/issue-*' | head -1)
+  [ -n "$branch" ] || fail "the item kept no branch to land later"
   assert_contains "$(cat "$GH_STUB_RECORD")" "pr create --head $branch --base main" \
     "the run asks the forge for a pull request on the branch it committed, onto the base it lands"
   record="$(dirname "$(state_file "$p")")/run-events.jsonl"
@@ -686,21 +700,21 @@ case_worktree_aDiffIsPublishedAsAPullRequestWhenAsked() {
     "the record carries the mergeable state the forge reported"
   assert_eq "1" "$(jq -r 'select(.kind == "pr-opened") | .open | tostring' "$record" | head -1)" \
     "the record carries a counted open pull-request total beside the other two readings"
-  # The forge will not merge it — no `forge-merge` in this case's stub — and that costs the item nothing: the local
-  # landing is the one the closure reports, and the record says which of the two the base carries (issue #1349).
+  # The forge will not merge it, and since #1351 that is the item's landing: the refusal is recorded with the number
+  # the request was opened on, no landing is claimed, and the item keeps its branch (issues #1349, #1351).
   assert_eq "merge-refused" "$(jq -r 'select(.kind == "forge-merge-refused") | .why' "$record" | head -1)" \
     "a forge that will not merge the request is recorded as a refusal"
   assert_eq "41" "$(jq -r 'select(.kind == "forge-merge-refused") | .number | tostring' "$record" | head -1)" \
     "with the number the request was opened on"
   assert_eq "" "$(jq -r 'select(.kind == "pr-merged") | .landing' "$record" | head -1)" \
     "and claims no landing the forge did not make"
-  assert_eq "$(git -C "$p" rev-parse main)" "$(jq -r '.items[0].merged.sha' "$(state_file "$p")")" \
-    "the local landing is still the commit the closure reports"
+  assert_eq "null" "$(jq -r '.items[0].merged.sha // "null"' "$(state_file "$p")")" \
+    "and the record claims no landing"
 }
 
 case_worktree_anUnreachableForgeCostsTheItemNothing() {
   # files: tools/loop/run.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/events.tsv tools/issues/tests/fixtures/gh tools/tooling.json tools/pi-child-events.sh
-  local d p origin out record before
+  local d p origin out record before branch
   d=$(scratch); p=$(new_project); origin="$d/origin.git"
   git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
   set_origin "$p" "$origin" || fail "could not add the remote"
@@ -709,9 +723,18 @@ case_worktree_anUnreachableForgeCostsTheItemNothing() {
   out="$d/run.txt"
   run_one_item "$p" "$d" --review on --push yes --open-pr yes >"$out" 2>&1 || fail "the run itself failed: $(cat "$out")"
   unset GH_STUB_FAIL
-  assert_eq "closed" "$(jq -r '.items[0].verdict' "$(state_file "$p")")" \
-    "a forge that refuses the write does not cost the item its closure"
-  [ "$(git -C "$p" rev-parse main)" != "$before" ] || fail "the item did not land, so the case would prove nothing: $(cat "$out")"
+  # Since the forge is the only road into the base (issue #1351), a forge the run cannot reach withholds the closure:
+  # there is no second road to fall back on. What it does not cost is the work — the branch and the commits the item
+  # made are still there for the next run to land — and the record says what the forge refused.
+  assert_eq "blocked" "$(jq -r '.items[0].verdict' "$(state_file "$p")")" \
+    "a forge the run cannot reach withholds the closure, because there is no other road into the base"
+  assert_eq "unmergeable" "$(jq -r '.items[0].stopReason // empty' "$(state_file "$p")")" \
+    "and the item is classified by the landing it could not take"
+  branch=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/fix/issue-*' | head -1)
+  [ -n "$branch" ] || fail "the item's branch is gone with the closure it did not get"
+  assert_contains "$(git -C "$p" ls-tree -r --name-only "$branch")" 'demo-fix.txt' \
+    "the work the item did is still on its branch, for the next run to land"
+  assert_eq "$before" "$(git -C "$p" rev-parse main)" "and the base did not move: nothing landed"
   record="$(dirname "$(state_file "$p")")/run-events.jsonl"
   assert_eq "create-refused" "$(jq -r 'select(.kind == "pr-unreachable") | .why' "$record" | head -1)" \
     "the record names what the forge refused"
@@ -737,23 +760,28 @@ case_worktree_noPushWithoutTheFlag() {
     "and a call site only the flag reaches"
   assert_eq "1" "$(grep -c 'push_branch()' "$LOOP_ENGINE/leftovers.sh")" "the push is one named call"
   assert_eq "1" "$(grep -c 'push_branch "' "$LOOP_ENGINE/run.sh")" \
-    "and one call site: the loop over the two refs a run asked to publish leaves (issue #1027)"
+    "and one call site: the loop over the ref a run asked to publish leaves (issue #1027)"
   # The call is inside the flag's block, not merely two lines under it: the base the loop hands it is dropped when the
   # forge has already landed that base (issue #1349), so a guard line stands between the `if` and the call.
   assert_contains "$(awk '/^  if \[ "\$push" = yes \]; then/,/^  fi/' "$LOOP_ENGINE/run.sh")" 'push_branch "' \
     "the call site is guarded by the flag"
   assert_contains "$(grep 'for publish_ref in ' "$LOOP_ENGINE/run.sh")" 'fix/issue-$issue-$slug' \
-    "the item's branch is one ref it publishes"
-  assert_contains "$(grep 'for publish_ref in ' "$LOOP_ENGINE/run.sh")" 'loop_base_ref' \
-    "and the base it landed on is the other"
+    "the item's branch is the one ref it publishes"
+  # The base is not one of them (issue #1351): it moves when the forge merges the request, and a push of it would be
+  # a second landing of the same work — one the required check never saw.
+  assert_not_contains "$(grep 'for publish_ref in ' "$LOOP_ENGINE/run.sh")" 'loop_base_ref' \
+    "and no base: it moves when the forge merges the request"
 
-  # A default run does not push: git's own trace is the log (git is never stubbed — D13).
+  # The flag is what pushes, and since #1351 a request is what the flag is for: the run publishes the head because
+  # the forge merges on the remote, so a run asked for neither a request nor a publish writes nothing there. git's
+  # own trace is the log (git is never stubbed — D13).
   d=$(scratch); p=$(new_project)
   trace="$d/git.trace"
   export GIT_TRACE="$trace"
-  run_one_item "$p" "$d" >/dev/null || fail "the run failed"
+  run_one_item "$p" "$d" --open-pr no >/dev/null || fail "the run failed"
   [ -s "$trace" ] || fail "git was not traced, so the case would prove nothing"
-  assert_eq "0" "$(grep -c 'git push' "$trace" || true)" "a run that was not asked to publish does not push"
+  assert_eq "0" "$(grep -c 'git push' "$trace" || true)" \
+    "a run that was asked for neither a request nor a publish does not push"
 }
 case_worktree_pushSkipsABranchItAlreadyMerged() {
   # files: tools/loop/worktree.sh tools/loop/lib.sh tools/loop/tests/fixtures/scenarios/ tools/tooling.json tools/pi-child-events.sh
@@ -797,11 +825,15 @@ case_worktree_publishesTheBaseItLandedOn() {
   set_origin "$p2" "$origin2" || fail "could not add the refusing remote"
   out2="$d2/run.txt"
   run_one_item "$p2" "$d2" --review on --push yes >"$out2" 2>&1 || fail "the second run itself failed: $(cat "$out2")"
-  assert_contains "$(cat "$out2")" "the push of main failed" \
-    "a base publish that fails names the branch it could not publish"
+  assert_contains "$(cat "$out2")" "the push of fix/issue-" \
+    "a head publish that fails names the branch it could not publish"
   assert_contains "$(cat "$out2")" "its commits stay in the run tree, not on the remote" \
     "and says where the commits stayed"
-  assert_eq "1" "$(grep -c 'the push of main failed' "$out2")" "the failed base publish is not retried"
+  assert_eq "1" "$(grep -c 'the push of fix/issue-' "$out2")" "the failed publish is not retried"
+  # …and the base is not one of the refs that could fail, because it is not published at all (#1351): it reaches the
+  # remote when the forge merges the request, which is the landing the required check answers for.
+  assert_not_contains "$(cat "$out2")" "the push of main failed" \
+    "the base does not travel: a push of it would be the second landing the forge's merge rules out"
 }
 case_worktree_theBranchIsRebasedOntoTheBaseBeforeItIsPublished() {
   # files: tools/loop/worktree.sh tools/loop/leftovers.sh tools/loop/events.tsv
@@ -859,7 +891,7 @@ case_worktree_theBranchIsRebasedOntoTheBaseBeforeItIsPublished() {
 }
 case_worktree_aRejectedPushIsRecordedOnTheItem() {
   # files: tools/loop/run.sh tools/loop/leftovers.sh tools/loop/state.sh tools/loop/report.sh tools/loop/tests/fixtures/scenarios/ tools/tooling.json tools/pi-child-events.sh
-  local d p origin out sf issue before
+  local d p origin out sf issue before branch
   d=$(scratch); p=$(new_project); origin="$d/origin.git"
   # A remote that refuses every push is the state the item was filed on: two refused pushes in a run that closed
   # normally, one of them the base itself.
@@ -870,14 +902,22 @@ case_worktree_aRejectedPushIsRecordedOnTheItem() {
   out="$d/run.txt"
   run_one_item "$p" "$d" --review on --push yes >"$out" 2>&1 || fail "the run itself failed: $(cat "$out")"
   sf=$(state_file "$p")
-  assert_eq 1 "$(jq -r '[.run.publishRefused[]? | select(.branch == "main")] | length' "$sf")" \
-    "the base a refusal kept off the remote is recorded on the run"
-  assert_eq "$(git -C "$p" rev-parse main)" \
-    "$(jq -r '.run.publishRefused[] | select(.branch == "main") | .sha // ""' "$sf")" \
+  jq -c '{item: (.items[0] | {issue, verdict, stopReason, publishRefused}), run: .run.publishRefused}' "$sf" \
+    > /home/tim/projects/NaviVeylin/.pi/scratch/state-probe.log 2>&1 || true
+  branch=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/fix/issue-*' | head -1)
+  [ -n "$branch" ] || fail "the item kept no branch for the refusal to name"
+  # The head is the one ref a run publishes (issue #1351): the base reaches the remote through the forge's merge and
+  # is never pushed, so the refusal a remote makes here is the item's own.
+  assert_eq 1 "$(jq -r --arg b "$branch" '[.items[0].publishRefused[]? | select(.branch == $b)] | length' "$sf")" \
+    "the head a refusal kept off the remote is recorded on the item"
+  assert_eq "$(git -C "$p" rev-parse "$branch")" \
+    "$(jq -r --arg b "$branch" '.items[0].publishRefused[] | select(.branch == $b) | .sha // ""' "$sf")" \
     "the record carries the local head the push tried to publish"
-  assert_eq "" "$(jq -r '.run.publishRefused[] | select(.branch == "main") | .remote // ""' "$sf")" \
+  assert_eq "" "$(jq -r --arg b "$branch" '.items[0].publishRefused[] | select(.branch == $b) | .remote // ""' "$sf")" \
     "and the remote names nothing instead, because it never carried the branch"
-  assert_contains "$(run_report "$p")" "publish refused: 1 — main (local " \
+  assert_eq 0 "$(jq -r '[.run.publishRefused[]?] | length' "$sf")" \
+    "and the run records no refused base, because the base is not published at all"
+  assert_contains "$(run_report "$p")" "publish refused: 1 — " \
     "the report names the refused publish and counts it"
 
   # The item's own branch is not reachable this way: the run merges it, the release deletes it, and the push of a

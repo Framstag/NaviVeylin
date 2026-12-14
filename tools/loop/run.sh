@@ -63,7 +63,9 @@ may_close=""
 max_decisions=""
 max_review_rounds=""
 push="no"
-open_pr="no"
+# A run that may close an item asks the forge for a change request by default (issue #1350): the base moves
+# when the forge merges it, so the request is how the work gets there. `--open-pr no` is the opt-out.
+open_pr="yes"
 read_only="on"
 strict_outside_write=""
 dry_run=0

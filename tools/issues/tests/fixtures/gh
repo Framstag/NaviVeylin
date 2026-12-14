@@ -592,6 +592,16 @@ case "$group" in
           printf 'stub gh: cannot read %s to merge request %s\n' "${url:-<no origin>}" "$id" >&2
           exit 1
         }
+        # The forge's merge carries the request's **diff**, the way a squash does: the head the run pushed is the one
+        # ref on the remote that is not the base, and its patch is what lands. An empty merge commit would leave the
+        # base unchanged, and a base that does not carry the work is not a landing (issue #1350's release reads the
+        # patch identity, which is exactly what this makes true).
+        head_ref=$(git -C "$work" branch -r --format='%(refname:short)' 2>/dev/null \
+          | grep -vE "^origin/(HEAD|${base_ref})$" | head -1 | sed 's|^origin/||')
+        if [ -n "$head_ref" ]; then
+          git -C "$work" -c user.name='stub forge' -c user.email='forge@example.invalid' \
+            merge -q --squash "origin/$head_ref" >/dev/null 2>&1 || exit 1
+        fi
         git -C "$work" -c user.name='stub forge' -c user.email='forge@example.invalid' \
           commit -q --allow-empty -m "Merge request #$id" || exit 1
         merge_sha=$(git -C "$work" rev-parse HEAD) || exit 1

@@ -18,6 +18,7 @@
 #   7  the identity the run would write as is not on the allowlist (guard)
 #   8  a sensor could not determine anything: nothing was written and the run failed
 #   9  the registry is missing, malformed, or a row is incomplete (guard, runner)
+#  10  a row measured nothing: no measurement on record, or a measurement older than its stale days (report)
 #  75  the tracker did not answer: no verdict could be established, and none was given (guard, runner)
 #
 # Usage: `source lib.sh`, then `sensors_resolve [--profile <file>] [--registry <file>]` once, in the
@@ -33,6 +34,10 @@ SENSORS_DIRTY=6
 SENSORS_IDENTITY=7
 SENSORS_ERROR=8
 SENSORS_REGISTRY_BAD=9
+# A bound that measured nothing is neither an error nor a refusal: the run worked, and what it holds is a row
+# with no measurement on record or one older than its stale days. It gets its own code so the pipeline can go red
+# on the fact rather than on a person's memory of the report (issue #1355).
+SENSORS_STALE=10
 # The tracker's outage is not a refusal: an identity nobody could read is no evidence that the author is
 # unlisted, so the guard says what it knows and gives no verdict (issue #231, the ninth site of that class).
 SENSORS_UNREACHABLE=75

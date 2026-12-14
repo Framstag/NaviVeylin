@@ -41,6 +41,8 @@ SENSOR_CASES=(
   'lib#theRowsItemsAreNotOnlyTheNewestPage'
   'report#printsACountingLinePerRow'
   'report#aGreenRowIsNotNever'
+  'sensors#reportReddensOnANeverMeasuredRow'
+  'sensors#reportStatesARowsAge'
   'report#aFiledRowIsReported'
   'report#aTrendIsBetweenOneCondition'
   'run#aFilingSetsTheBaseline'
@@ -157,6 +159,8 @@ sensor_run_case() {
     'lib#aRowBoundIsACount') case_lib_aRowBoundIsACount ;;
     'report#printsACountingLinePerRow') case_report_printsACountingLinePerRow ;;
     'report#aGreenRowIsNotNever') case_report_aGreenRowIsNotNever ;;
+    'sensors#reportReddensOnANeverMeasuredRow') case_sensors_reportReddensOnANeverMeasuredRow ;;
+    'sensors#reportStatesARowsAge') case_sensors_reportStatesARowsAge ;;
     'report#aFiledRowIsReported') case_report_aFiledRowIsReported ;;
     'report#aTrendIsBetweenOneCondition') case_report_aTrendIsBetweenOneCondition ;;
     'run#aFilingSetsTheBaseline') case_run_aFilingSetsTheBaseline ;;
@@ -1293,6 +1297,66 @@ case_report_aGreenRowIsNotNever() {
 # a row whose newest event is a filing carries no comment at all. A report that reads comments only prints
 # `last=never` on it — three minutes after that row filed 337 items (the item's own evidence) — and the baseline
 # a later run is handed is empty for exactly the row that just produced the loudest event it can produce.
+# A row nothing has measured is a bound that measures nothing, and the report that says so used to end zero: the
+# line was printed and the pipeline stayed green, so no one was told (issue #1355). The report now ends with the
+# stale status (10) when it printed one of those lines, and `--allow-stale` is the caller that wants the count alone.
+case_sensors_reportReddensOnANeverMeasuredRow() {
+  local dir out status record
+  dir=$(scratch)
+  record=$(printf 'the row record\n<!-- sensor-record: fixture-emit -->\n<!-- fingerprint: record-fixture-emit -->\n<!-- occurrence: 0 -->')
+  issues_fixture "$dir" "$(jq -nc \
+    --argjson issue "$(issue_record 41 OPEN "" fixture-emit "$record" \
+      "[$(marker_comment 2026-10-17T03:00:00Z fixture-emit record-fixture-emit clear 128285406)]")" \
+    '[$issue]')"
+
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" \
+    sensor_engine report.sh --registry "$(fixture registry.json)" --now 2026-10-17T04:00:00Z 2>&1); status=$?
+  assert_eq "10" "$status" "a row with no measurement on record reddens the report: $out"
+  assert_contains "$out" "stale row=fixture-error" "the never-measured row is named"
+
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" \
+    sensor_engine report.sh --allow-stale --registry "$(fixture registry.json)" --now 2026-10-17T04:00:00Z 2>&1); status=$?
+  assert_eq "0" "$status" "--allow-stale asks for the count alone, so the run is green: $out"
+  assert_contains "$out" "stale row=fixture-error" "and the row is still named"
+
+  # Both rows measured: no stale line and no stale status.
+  dir=$(scratch)
+  issues_fixture "$dir" "$(jq -nc \
+    --argjson emit "$(issue_record 41 OPEN "" fixture-emit "$record" \
+      "[$(marker_comment 2026-10-17T03:00:00Z fixture-emit record-fixture-emit clear 128285406)]")" \
+    --argjson err "$(issue_record 42 OPEN "" fixture-error 'the row record' \
+      "[$(marker_comment 2026-10-17T03:30:00Z fixture-error error-fixture-error clear 1)]")" \
+    '[$emit, $err]')"
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" \
+    sensor_engine report.sh --registry "$(fixture registry.json)" --now 2026-10-17T04:00:00Z 2>&1); status=$?
+  assert_eq "0" "$status" "a report in which every row measured is green: $out"
+  assert_not_contains "$out" "stale row=" "and prints no stale line"
+}
+
+# The age half was dead: `sensors_age_days` subtracted a literal `2` where it meant its own second argument, so the
+# age was negative, the `-ge --stale-days` test was false for every row and the one line that reports a scheduled
+# trigger that stopped firing had never printed (issue #1355).
+case_sensors_reportStatesARowsAge() {
+  local dir out status record
+  dir=$(scratch)
+  record=$(printf 'the row record\n<!-- sensor-record: fixture-emit -->\n<!-- fingerprint: record-fixture-emit -->\n<!-- occurrence: 0 -->')
+  # Exactly 90 days before --now, so the report's own arithmetic has one answer.
+  issues_fixture "$dir" "$(jq -nc \
+    --argjson issue "$(issue_record 41 OPEN "" fixture-emit "$record" \
+      "[$(marker_comment 2026-07-19T04:00:00Z fixture-emit record-fixture-emit clear 128285406)]")" \
+    '[$issue]')"
+
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" \
+    sensor_engine report.sh --stale-days 30 --registry "$(fixture registry.json)" --now 2026-10-17T04:00:00Z 2>&1); status=$?
+  assert_contains "$out" "stale row=fixture-emit last measurement 90 days ago" "the age is the days since the newest measurement: $out"
+  assert_eq "10" "$status" "a measurement past the stale days reddens the report"
+
+  # The same row inside the bound is not stale.
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" \
+    sensor_engine report.sh --stale-days 365 --registry "$(fixture registry.json)" --now 2026-10-17T04:00:00Z 2>&1); status=$?
+  assert_not_contains "$out" "stale row=fixture-emit" "a measurement inside the bound is not stale"
+}
+
 case_report_aFiledRowIsReported() {
   local dir out fp filed
   dir=$(scratch)

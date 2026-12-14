@@ -242,6 +242,11 @@ jobs:
           SENSORS_SINCE: ${{ steps.record.outputs.since }}
         run: bash tools/sensors/run.sh --due --since "$SENSORS_SINCE" --rows sonar-reliability,sonar-maintainability,sonar-duplication "$SENSORS_MODE"
 
+      # `if: always()` so a red build still reports, and the report's own exit is the step's: 10 means a row
+      # measured nothing — no measurement on record, or one older than its stale days — so a bound nothing has
+      # exercised is a red run rather than a line in a log. A `workflow_dispatch` with `inputs.apply=true` spends
+      # the acknowledgement: it records the first measurement for every due row, which is the only thing that clears
+      # this red without a fix (issue #1355).
       - name: Report the rows
         if: always()
         env:

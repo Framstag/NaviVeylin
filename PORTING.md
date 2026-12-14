@@ -140,11 +140,13 @@ bash tools/issues/list.sh --json --limit 1 >/dev/null
 The tracker is reachable and the verbs can read it.
 
 ```sh porting-step
-bash tools/sensors/report.sh >/dev/null
+bash tools/sensors/report.sh --allow-stale >/dev/null
 ```
 
-Every declared row is complete — a row missing its bound or its consecutive count is reported here
-rather than at the first scheduled run.
+Every declared row is complete, and the count it prints is every row that has not measured yet — a row missing
+its bound, its direction or its consecutive count is refused rather than reported. The step asks for the count
+alone (`--allow-stale`) because a freshly ported project has measured nothing: without the flag the same report
+ends with the stale status, which is the right verdict for a pipeline and the wrong one for a first check.
 
 ```sh porting-step
 bash tools/loop/run.sh --dry-run --items 0 --minutes 0

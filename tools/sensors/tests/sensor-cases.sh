@@ -16,11 +16,15 @@ SENSOR_CASES=(
   'guard#eachCheckHasItsOwnReason'
   'guard#refusesOffMain'
   'guard#refusesARowWithoutThresholdOrConsecutive'
+  'guard#refusesARowWithoutAComparison'
+  'guard#refusesACadenceTheEngineCannotRead'
   'guard#remoteIsConfigurable'
   'sensors#usesTheReservedNamespacesAndAddsNone'
   'Registry#everyRowIsComplete'
   'lib#rejectsAMalformedFinding'
+  'lib#aCadenceItCannotReadIsNotADecision'
   'run#selectsOnlyDueRows'
+  'run#anUnreadableCadenceIsNotASilentSkip'
   'run#aDelayedTickSelectsTheRowsItWasScheduledFor'
   'run#aSkippedTickLeavesItsRowsForTheNextTick'
   'run#theWindowDoesNotSelectThePreviousTicksRow'
@@ -130,11 +134,15 @@ sensor_run_case() {
     'guard#eachCheckHasItsOwnReason') case_guard_eachCheckHasItsOwnReason ;;
     'guard#refusesOffMain') case_guard_refusesOffMain ;;
     'guard#refusesARowWithoutThresholdOrConsecutive') case_guard_refusesARowWithoutThresholdOrConsecutive ;;
+    'guard#refusesARowWithoutAComparison') case_guard_refusesARowWithoutAComparison ;;
+    'guard#refusesACadenceTheEngineCannotRead') case_guard_refusesACadenceTheEngineCannotRead ;;
     'guard#remoteIsConfigurable') case_guard_remoteIsConfigurable ;;
     'sensors#usesTheReservedNamespacesAndAddsNone') case_sensors_usesTheReservedNamespacesAndAddsNone ;;
     'Registry#everyRowIsComplete') case_registry_everyRowIsComplete ;;
     'lib#rejectsAMalformedFinding') case_lib_rejectsAMalformedFinding ;;
+    'lib#aCadenceItCannotReadIsNotADecision') case_lib_aCadenceItCannotReadIsNotADecision ;;
     'run#selectsOnlyDueRows') case_run_selectsOnlyDueRows ;;
+    'run#anUnreadableCadenceIsNotASilentSkip') case_run_anUnreadableCadenceIsNotASilentSkip ;;
     'run#aDelayedTickSelectsTheRowsItWasScheduledFor') case_run_aDelayedTickSelectsTheRowsItWasScheduledFor ;;
     'run#aSkippedTickLeavesItsRowsForTheNextTick') case_run_aSkippedTickLeavesItsRowsForTheNextTick ;;
     'run#theWindowDoesNotSelectThePreviousTicksRow') case_run_theWindowDoesNotSelectThePreviousTicksRow ;;
@@ -547,6 +555,43 @@ case_guard_refusesARowWithoutThresholdOrConsecutive() {
   assert_contains "$out" "row-missing-field: consecutive" "the missing count is named"
 }
 
+# A row's bound is only a bound when its direction is declared: `comparison` names the direction the threshold is
+# read in, and a row that omits it ran with whichever default the reading script happened to hold, so a
+# `below-floor` row fired while it was healthy and stayed silent while it was not. The registry's completeness
+# check names the field, exactly as it names a missing threshold, and refuses a value outside the four the
+# registry's own comment declares.
+case_guard_refusesARowWithoutAComparison() {
+  local dir out status
+  dir=$(throwaway_project "$(fixture registry-no-comparison.json)")
+  out=$( (cd "$dir" && sensor_engine guard.sh) 2>&1 ); status=$?
+  assert_eq "9" "$status" "a row without a comparison is refused"
+  assert_contains "$out" "row-missing-field: comparison" "the missing comparison is named"
+
+  # A value outside the vocabulary is refused by name rather than read as one of the four. The mutated registry is
+  # handed over by `--registry`, so the throwaway tree stays clean and the refusal is the registry's, not the tree's.
+  dir=$(throwaway_project "$(fixture registry.json)")
+  jq '.rows[0].comparison="below_flor"' "$(fixture registry.json)" > "$SENSORS_TMP/registry-comparison-typo.json"
+  out=$( (cd "$dir" && sensor_engine guard.sh --registry "$SENSORS_TMP/registry-comparison-typo.json") 2>&1 ); status=$?
+  assert_eq "9" "$status" "a comparison outside the vocabulary is refused"
+  assert_contains "$out" "row-comparison-unknown: below_flor" "the refused value is named"
+}
+
+# A cadence the engine cannot read is a row that never runs. The completeness check counted five whitespace-separated
+# fields and nothing else, so `0 3 * * mon` passed it and was then read field-by-field as a number: the run's
+# selection answered "not due" on every tick, and the row measured nothing while the pipeline stayed green.
+case_guard_refusesACadenceTheEngineCannotRead() {
+  local dir out status
+  dir=$(throwaway_project "$(fixture registry-unreadable-cron.json)")
+  out=$( (cd "$dir" && sensor_engine guard.sh) 2>&1 ); status=$?
+  assert_eq "9" "$status" "a cadence the engine cannot read is refused"
+  assert_contains "$out" "row-cron-not-readable" "the row's cadence is named"
+
+  # A cadence the engine does read — a plain minute, a list, a range, a step — is not refused.
+  dir=$(throwaway_project "$(fixture registry.json)")
+  out=$( (cd "$dir" && sensor_engine guard.sh) 2>&1 ); status=$?
+  assert_eq "0" "$status" "a readable cadence is not refused: $out"
+}
+
 case_guard_remoteIsConfigurable() {
   local dir out status
   # A checkout whose remote is not named `origin`: the local shape, and the shape of a fork checkout.
@@ -662,6 +707,28 @@ case_lib_rejectsAMalformedFinding() {
   assert_eq "0" "$(recorded "$log" 'gh issue')" "nothing is filed for a malformed finding"
 }
 
+# An expression the engine cannot read is not a "no". Read field-by-field as a number, `mon` became `0`, `7`
+# never matched a `%w` day, `*/0` named no minute and `60` named an hour that exists in no clock — each answer was
+# "not due", so the row was never selected and no run ever said so. The three readers now answer 2 (cannot tell)
+# for every field they cannot read, and 0/1 for the ones they can.
+case_lib_aCadenceItCannotReadIsNotADecision() {
+  local epoch cron status
+  epoch=$(date -u -d "2026-12-14T03:00:00Z" +%s)
+  for cron in "0 3 * * mon" "0 3 * * MON-FRI" "60 3 * * *" "*/0 * * * *" "0 3 * * 7" "0 3 32 * *" "0 24 * * *"; do
+    (source "$SENSORS_ENGINE/lib.sh"; sensors_cron_minute "$cron" "$epoch") >/dev/null 2>&1; status=$?
+    assert_eq "2" "$status" "the cadence '${cron}' cannot be read"
+    (source "$SENSORS_ENGINE/lib.sh"; sensors_cron_due "$cron" "$epoch" 60) >/dev/null 2>&1; status=$?
+    assert_eq "2" "$status" "the window of '${cron}' cannot be decided"
+    (source "$SENSORS_ENGINE/lib.sh"; sensors_cron_since "$cron" "$((epoch - 86400))" "$epoch") >/dev/null 2>&1; status=$?
+    assert_eq "2" "$status" "the interval of '${cron}' cannot be decided"
+  done
+  # The shapes the engine reads still answer a decision rather than a refusal.
+  for cron in "0 3 * * *" "*/15 * * * *" "0 3 * * 1-5" "0 3 1,15 * *" "0 3 * 1-12/3 *"; do
+    (source "$SENSORS_ENGINE/lib.sh"; sensors_cron_minute "$cron" "$epoch") >/dev/null 2>&1; status=$?
+    [ "$status" -ne 2 ] || fail "the cadence '${cron}' is readable but was answered as unreadable"
+  done
+}
+
 case_run_selectsOnlyDueRows() {
   local dir findings out
   dir=$(scratch); issues_fixture "$dir" '[]'
@@ -682,6 +749,22 @@ case_run_selectsOnlyDueRows() {
 
 # The schedule's tick is a minute, and GitHub may fire it minutes after that minute: the window a tick
 # declares is what makes a late run the same tick rather than a silent no-op (issue #166).
+# The selection used to fold "cannot tell" into "not due" (`|| continue`), so a row whose cadence the engine could
+# not read was skipped, the run printed `no rows selected at …` and ended green — a bound that measures nothing,
+# reported as a healthy run. The registry's own completeness check refuses such a row first; a direct run must not
+# answer green either.
+case_run_anUnreadableCadenceIsNotASilentSkip() {
+  local dir findings out status
+  dir=$(scratch); issues_fixture "$dir" '[]'
+  findings=$(write_findings "$dir/findings.jsonl" "$(finding clear 1 case alpha)")
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" \
+    sensor_engine run.sh --due --now 2026-10-17T03:00:00Z --input "$findings" \
+    --registry "$(fixture registry-unreadable-cron.json)" 2>&1); status=$?
+  assert_eq "9" "$status" "a run whose row's cadence cannot be read refuses: $out"
+  assert_contains "$out" "row-cron-not-readable" "the refusal names the row's cadence"
+  assert_not_contains "$out" "no rows selected" "the run is not a green no-op"
+}
+
 case_run_aDelayedTickSelectsTheRowsItWasScheduledFor() {
   local dir findings out status
   dir=$(scratch); issues_fixture "$dir" '[]'

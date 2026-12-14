@@ -11,9 +11,16 @@ backlog itself — what an item is, what the tracker holds, who may write what, 
 ## 9. Checks
 
 - **Rule: a check is a declared row, not a script.** A check is the command to run, how often, the bound it
-  compares against, how many consecutive runs its verdict needs, how many items one run of it may file, the kind
+  compares against **and the direction that bound is read in** (`comparison` — one of the four the registry
+  declares), how many consecutive runs its verdict needs, how many items one run of it may file, the kind
   and area its items carry, the tracker type that class maps to in the registry (a type is the account's own
   name, so no engine may hold it, D12), and whether it owns the item's closure. Adding a check is a row.
+- **Rule: a row that names no direction has no bound.** The completeness check refuses a row that omits its
+  `comparison` or names a value outside the four, by name and before any run — a bound without its direction was
+  read under whichever default the reporting script happened to hold, so a `below-floor` row fired while it was
+  healthy and stayed silent while it was not. The cadence is refused the same way: a row's `cron` is read by the
+  engine's own reader, and one it cannot read (`row-cron-not-readable`) is refused rather than answered `not due`
+  on every tick, which is a bound that measures nothing reported as a healthy run.
 - **Rule: the item a check files carries what its row declares.** The kind, the area and the type the row names — the
   type through the registry's mapping — reach the tracker as the issue's own fields, in the same write as its labels,
   because the finding a filing is built from is where they are stated (`sensors_file` and `sensors_file_record`,

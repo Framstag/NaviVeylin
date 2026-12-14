@@ -119,7 +119,9 @@ and `package-flat` measure the **largest connected component** of a row's same-p
 (0.85) and below (0.60): file A depends on file B when A's text carries B's declared top-level type name, which is
 the edge Kotlin's same-package visibility leaves without an import to read. The file floor is the metric's own
 emission guard and not a second comparison — the engine's four comparisons are `greater-than`, `below-floor`,
-`boolean` and `baseline-multiple`, so a *floor on files* is declared as the row's `minFiles` field (20 for blob,
+`boolean` and `baseline-multiple`, the row's `comparison` names which one it is read under, and the completeness
+check refuses a row that names none of the four, so no script's default can decide a bound (`BacklogTooling.md` §9),
+which is why a *floor on files* is declared as the row's `minFiles` field (20 for blob,
 15 for flat) and a row below it is silent rather than healthy. The module-to-source-directory map is the row's
 `roots` field (`module=path[+path]`, space-separated) for the same reason an engine names no project value: a
 hard-coded `core/src/main/java` would be this project's directory, and `tools/check-portability.sh` refuses it; a

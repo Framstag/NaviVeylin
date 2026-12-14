@@ -142,11 +142,20 @@ while IFS= read -r row; do
   if [ -n "$only_id" ]; then
     [ "$id" = "$only_id" ] || continue
   elif [ "$due" -eq 1 ]; then
+    # The cadence answers 0 (due), 1 (not due) or 2 (cannot tell). A "cannot tell" is not a "not due": folded into
+    # one, an unreadable cadence skipped its row, the run printed `no rows selected at …` and ended green — a bound
+    # that measures nothing, reported as a healthy run (issue #666's class, `run#anUnreadableCadenceIsNotASilentSkip`).
     if [ -n "$since_arg" ]; then
-      sensors_cron_since "$(sensors_row_field "$row" cron)" "$since_epoch" "$epoch" || continue
+      sensors_cron_since "$(sensors_row_field "$row" cron)" "$since_epoch" "$epoch"
     else
-      sensors_cron_due "$(sensors_row_field "$row" cron)" "$epoch" "$within" || continue
+      sensors_cron_due "$(sensors_row_field "$row" cron)" "$epoch" "$within"
     fi
+    case $? in
+      0) : ;;
+      1) continue ;;
+      *) sensors_refuse "$SENSORS_REGISTRY_BAD" "row-cron-not-readable" \
+           "$id: $(sensors_row_field "$row" cron)" ;;
+    esac
   fi
   selected+=("$id")
 done < <(sensors_rows)

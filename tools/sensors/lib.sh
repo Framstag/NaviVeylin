@@ -163,7 +163,7 @@ sensors_row_max_filings() { # <row-json>
   printf '%s\n' "$value"
 }
 
-SENSORS_REQUIRED_FIELDS="id cmd cron threshold consecutive class category lifecycle fingerprint"
+SENSORS_REQUIRED_FIELDS="id cmd cron threshold comparison consecutive class category lifecycle fingerprint"
 
 # Every reason a row is not a check — each naming the field or the value at fault, so a row without a
 # bound is refused by name rather than silently read as a reporter (design D9, task 1.3).
@@ -191,9 +191,25 @@ sensors_row_problems() { # <row-json> → one reason per line, empty when the ro
   esac
   value=$(sensors_row_field "$row" cron)
   [ "$(printf '%s' "$value" | awk '{print NF}')" = "5" ] || printf 'row-cron-not-five-fields: %s\n' "$value"
+  # A five-field cadence is only a cadence if the engine can read it: an unreadable one answered "not due" on every
+  # tick, so the row measured nothing and nothing said so. Readability is asked of the engine's own reader, at one
+  # fixed instant, so the completeness check and the selection cannot disagree about what reads.
+  if [ "$(printf '%s' "$value" | awk '{print NF}')" = "5" ]; then
+    sensors_cron_minute "$value" 0 >/dev/null 2>&1
+    [ $? -ne 2 ] || printf 'row-cron-not-readable: %s\n' "$value"
+  fi
   value=$(sensors_row_field "$row" threshold)
   case "$value" in
     ''|*[!0-9.]*|*.*.*) printf 'row-threshold-not-a-number: %s\n' "$value" ;;
+  esac
+  # The bound is read *under* its comparison, so a row that names none has a bound with no direction: the reading
+  # scripts fell back to their own default, and a `below-floor` row that lost the field fired while healthy and stayed
+  # silent while not. A value outside the four the registry declares is refused by name rather than read as one.
+  value=$(sensors_row_field "$row" comparison)
+  case "$value" in
+    greater-than|below-floor|boolean|baseline-multiple) : ;;
+    '') : ;;  # reported as a missing field above
+    *) printf 'row-comparison-unknown: %s\n' "$value" ;;
   esac
   value=$(sensors_row_field "$row" consecutive)
   case "$value" in
@@ -281,10 +297,16 @@ sensors_registry_problems() {
 
 # --------------------------------------------------------------------------- the cadence
 
-# A five-field cron expression against one instant, in UTC: `*`, `n`, `a-b`, `a,b,c` and `*/n`. The
+# A five-field cron expression against one instant, in UTC: `*`, `n`, `a-b`, `a,b,c` and `*/n` over the range a
+# field has (minute 0-59, hour 0-23, day-of-month 1-31, month 1-12, day-of-week 0-6). The
 # engine reads the clock the caller gives it (`SENSORS_NOW`), so a fixture clock decides a selection and
 # no case has to wait for an hour. A tick is a *window* of minutes rather than one minute: GitHub fires a
 # scheduled tick late, and a tick that asks about its own minute alone measures nothing when it is late.
+#
+# A field the engine cannot read — a name (`mon`), a value outside its range (`60` minutes, `7` weekdays,
+# `32` days), a step below one (`*/0`) — answers **2, cannot tell**, never "not due". Read as a number, each of
+# those tokens matched nothing and every selection answered "not due", so the row silently measured nothing on
+# every tick and the pipeline stayed green (`lib#aCadenceItCannotReadIsNotADecision`).
 sensors_epoch() { # <ISO-8601 UTC | epoch seconds> → epoch seconds
   local spec="$1"
   case "$spec" in
@@ -306,28 +328,41 @@ sensors_cron_minute() { # <cron> <epoch> → 0 when the expression matches exact
   local cron="$1" epoch="$2" fields
   fields=$(sensors_time_fields "$epoch") || return 2
   awk -v cron="$cron" -v now="$fields" '
-    function field_match(spec, value, lo, hi, i, n, parts, part, sp, step, range) {
+    function field_match(spec, value, lo, hi, i, n, parts, part, sp, step, range, a, b) {
       if (spec == "*") return 1
       n = split(spec, parts, ",")
       for (i = 1; i <= n; i++) {
         part = parts[i]
         step = 1
-        if (index(part, "/") > 0) { split(part, sp, "/"); part = sp[1]; step = sp[2] + 0 }
-        if (part == "*") { lo = 0; hi = 100000 }
-        else if (index(part, "-") > 0) { split(part, range, "-"); lo = range[1] + 0; hi = range[2] + 0 }
-        else { lo = part + 0; hi = lo }
-        if (value >= lo && value <= hi && step > 0 && ((value - lo) % step) == 0) return 1
+        if (index(part, "/") > 0) {
+          split(part, sp, "/")
+          part = sp[1]
+          if (sp[2] !~ /^[0-9]+$/ || (sp[2] + 0) < 1) return 2
+          step = sp[2] + 0
+        }
+        if (part == "*") { a = lo; b = hi }
+        else if (index(part, "-") > 0) {
+          split(part, range, "-")
+          if (range[1] !~ /^[0-9]+$/ || range[2] !~ /^[0-9]+$/) return 2
+          a = range[1] + 0; b = range[2] + 0
+        } else {
+          if (part !~ /^[0-9]+$/) return 2
+          a = part + 0; b = a
+        }
+        if (a < lo || b > hi || a > b) return 2
+        if (value >= a && value <= b && ((value - a) % step) == 0) return 1
       }
       return 0
     }
     BEGIN {
       if (split(cron, f, " ") != 5) exit 2
       split(now, t, " ")
-      if (!field_match(f[1], t[1] + 0)) exit 1
-      if (!field_match(f[2], t[2] + 0)) exit 1
-      if (!field_match(f[3], t[3] + 0)) exit 1
-      if (!field_match(f[4], t[4] + 0)) exit 1
-      if (f[5] != "*" && !field_match(f[5], t[5] + 0)) exit 1
+      lo[1] = 0; hi[1] = 59; lo[2] = 0; hi[2] = 23; lo[3] = 1; hi[3] = 31
+      lo[4] = 1; hi[4] = 12; lo[5] = 0; hi[5] = 6
+      # Readability first, over every field: a field the engine cannot read answers 2 whatever instant it is asked at,
+      # so a call at 00:00 cannot stop at the hour it did not match and leave the day-of-week unread.
+      for (i = 1; i <= 5; i++) if (field_match(f[i], t[i] + 0, lo[i], hi[i]) == 2) exit 2
+      for (i = 1; i <= 5; i++) if (field_match(f[i], t[i] + 0, lo[i], hi[i]) != 1) exit 1
       exit 0
     }'
 }
@@ -351,23 +386,39 @@ sensors_cron_due() { # <cron> <epoch> [<minutes>] → 0 when the expression matc
   return 1
 }
 
-# The minutes a cron's minute field names, newest first, so a backward search stops at the latest match.
+# The minutes a cron's minute field names, newest first, so a backward search stops at the latest match. The same
+# reader decides readability, so the two cannot disagree about what the engine reads: a minute field it cannot read
+# exits 2 and names no candidate.
 sensors_cron_minutes() { # <minute-field> → the minutes 0-59, one per line, newest first
   awk -v spec="$1" '
-    function field_match(spec, value, lo, hi, i, n, parts, part, sp, step, range) {
+    function field_match(spec, value, lo, hi, i, n, parts, part, sp, step, range, a, b) {
       if (spec == "*") return 1
       n = split(spec, parts, ",")
       for (i = 1; i <= n; i++) {
         part = parts[i]; step = 1
-        if (index(part, "/") > 0) { split(part, sp, "/"); part = sp[1]; step = sp[2] + 0 }
-        if (part == "*") { lo = 0; hi = 59 }
-        else if (index(part, "-") > 0) { split(part, range, "-"); lo = range[1] + 0; hi = range[2] + 0 }
-        else { lo = part + 0; hi = lo }
-        if (value >= lo && value <= hi && step > 0 && ((value - lo) % step) == 0) return 1
+        if (index(part, "/") > 0) {
+          split(part, sp, "/"); part = sp[1]
+          if (sp[2] !~ /^[0-9]+$/ || (sp[2] + 0) < 1) return 2
+          step = sp[2] + 0
+        }
+        if (part == "*") { a = lo; b = hi }
+        else if (index(part, "-") > 0) {
+          split(part, range, "-")
+          if (range[1] !~ /^[0-9]+$/ || range[2] !~ /^[0-9]+$/) return 2
+          a = range[1] + 0; b = range[2] + 0
+        } else {
+          if (part !~ /^[0-9]+$/) return 2
+          a = part + 0; b = a
+        }
+        if (a < lo || b > hi || a > b) return 2
+        if (value >= a && value <= b && ((value - a) % step) == 0) return 1
       }
       return 0
     }
-    BEGIN { for (m = 59; m >= 0; m--) if (field_match(spec, m)) print m }'
+    BEGIN {
+      for (m = 59; m >= 0; m--) if (field_match(spec, m, 0, 59) == 2) exit 2
+      for (m = 59; m >= 0; m--) if (field_match(spec, m, 0, 59)) print m
+    }'
 }
 
 # The interval a late or a skipped tick selects over: (since, now]. The tick GitHub fires late (or the tick

@@ -541,7 +541,11 @@
       "sections": [
         "BacklogTooling.md §9"
       ],
-      "rules": []
+      "rules": [
+        "BacklogTooling.md §9 \"a row that names no direction has no bound.\"",
+        "BacklogTooling.md §9 \"a report that names a stale row ends with a status of its own.\"",
+        "BacklogTooling.md §9 \"a cadence the engine cannot read is refused, not answered not due.\""
+      ]
     },
     {
       "glob": ".github/workflows/**",

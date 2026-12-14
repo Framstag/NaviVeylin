@@ -18,9 +18,11 @@ backlog itself — what an item is, what the tracker holds, who may write what, 
 - **Rule: a row that names no direction has no bound.** The completeness check refuses a row that omits its
   `comparison` or names a value outside the four, by name and before any run — a bound without its direction was
   read under whichever default the reporting script happened to hold, so a `below-floor` row fired while it was
-  healthy and stayed silent while it was not. The cadence is refused the same way: a row's `cron` is read by the
-  engine's own reader, and one it cannot read (`row-cron-not-readable`) is refused rather than answered `not due`
-  on every tick, which is a bound that measures nothing reported as a healthy run.
+  healthy and stayed silent while it was not.
+- **Rule: a cadence the engine cannot read is refused, not answered not due.** A row's `cron` is read by the
+  engine's own reader, and one it cannot read (`row-cron-not-readable`) is refused rather than skipped on every
+  tick — a cadence read as numbers made `mon` a day and `*/0` no minute, and a bound that measures nothing was
+  reported as a healthy run.
 - **Rule: the item a check files carries what its row declares.** The kind, the area and the type the row names — the
   type through the registry's mapping — reach the tracker as the issue's own fields, in the same write as its labels,
   because the finding a filing is built from is where they are stated (`sensors_file` and `sensors_file_record`,

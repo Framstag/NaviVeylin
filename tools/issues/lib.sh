@@ -127,16 +127,20 @@ gh() {
 # The repository: asked of `gh`, with `git remote get-url origin` as the fallback, so the tooling works
 # with no network and no token for everything that does not need GitHub.
 issues_repo_of() {
+  # The tree answers first (issue #1312): `git remote get-url origin` is a few milliseconds and offline, while
+  # `gh repo view` is a network round trip paid by **every** tooling call — the entry's start makes several, and the
+  # preflight alone pays two (the repo read and the identity read). The forge is asked only when the remote names no
+  # repository, which is the case the old order could not tell apart from a remote it simply had not read yet.
   local repo url
-  repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null) || repo=""
+  url=$(git remote get-url origin 2>/dev/null) || url=""
+  case "$url" in
+    git@*:*) repo=${url#*:} ;;
+    *://*/*) repo=${url#*://*/} ;;
+    *) repo="" ;;
+  esac
+  repo=${repo%.git}
   if [ -z "$repo" ]; then
-    url=$(git remote get-url origin 2>/dev/null) || url=""
-    case "$url" in
-      git@*:*) repo=${url#*:} ;;
-      *://*/*) repo=${url#*://*/} ;;
-      *) repo="" ;;
-    esac
-    repo=${repo%.git}
+    repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner 2>/dev/null) || repo=""
   fi
   printf '%s\n' "$repo"
 }
@@ -284,9 +288,45 @@ issues_core() {
   java -cp "$classes" "$class" "$@"
 }
 
-# Read one section of the resolved profile.
+# Read one section of the resolved profile — once per file content and section, not once per process (issue #1312).
+#
+# The core is what validates a profile: a namespace the tooling does not know, a value outside `[a-z0-9-]`, a missing
+# namespace. That reading costs a JVM boot, and a start made **24** of them for the same sections of the same file
+# (measured 2026-12-14: 47 boots in one item walk, 24 of them `Profile`). Nothing about a profile changes between two
+# processes that run in the same tree, so the validated answer is kept beside the tree it was read from, keyed by the
+# file's own digest: the first call of a fresh profile pays the boot and every later one reads the answer.
+#
+# The cache is a file, not a variable, because the processes that read it are separate: a start is a chain of
+# `bash tools/issues/*.sh`, and a variable would die with the process that set it. A stale key is impossible — the key
+# *is* the content — and a partially written file is impossible: the answer is written under a name of its own and
+# renamed, which is the same shape the class cache uses.
 issues_profile_value() {
-  local section="$1"
+  local section="$1" cache key tmp
+  # No cache when the profile or the tree cannot be named: an engine that guessed a path would be reading a file it
+  # did not choose. The boot is then the old behaviour, which is correct and merely slow.
+  if [ -n "${ISSUES_PROFILE:-}" ] && [ -f "$ISSUES_PROFILE" ] && [ -n "${ISSUES_ROOT:-}" ] && [ -d "$ISSUES_ROOT" ]; then
+    key=$(cat "$ISSUES_PROFILE" 2>/dev/null | (sha256sum 2>/dev/null || cksum) | tr -d ' ' | cut -c1-16)
+    # Beside the class cache, not inside the project: the key is the profile's own content, so two projects that carry
+    # the same profile share one answer and two that differ never do — and a throwaway project (every case of the
+    # suite builds one) does not re-pay a boot the previous case already paid.
+    cache="${ISSUES_CORE_CACHE:-${TMPDIR:-/tmp}/issues-core}/profile/$key.$section"
+    if [ -f "$cache" ]; then
+      cat "$cache"
+      return 0
+    fi
+    mkdir -p "${cache%/*}" 2>/dev/null || true
+    if tmp=$(mktemp "${cache%/*}/.profile.XXXXXX" 2>/dev/null); then
+      if issues_core Profile "$ISSUES_PROFILE" "$section" > "$tmp" 2>/dev/null; then
+        mv "$tmp" "$cache" 2>/dev/null || rm -f "$tmp"
+        cat "$cache" 2>/dev/null
+        return 0
+      fi
+      rm -f "$tmp"
+    fi
+    # A profile the core refuses is refused the same way it always was: the boot ran, and its refusal is printed.
+    issues_core Profile "$ISSUES_PROFILE" "$section"
+    return $?
+  fi
   issues_core Profile "$ISSUES_PROFILE" "$section"
 }
 

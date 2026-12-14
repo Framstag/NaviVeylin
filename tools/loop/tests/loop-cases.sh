@@ -511,7 +511,24 @@ stub_per_item_worker() { # stub_per_item_worker <dir> <worker-report> <reviewer-
 
 run_one_item() { # run_one_item <project> <dir> [run.sh args…]
   local p="$1" d="$2"; shift 2
-  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  # Since #1350 the forge is the only road into the base, so a case that expects a landing needs a forge that really
+  # merges: the scenario is copied (the shared directory is not written), a bare remote stands beside it, and the stub
+  # is told to land the request with a real commit. A case that wants the forge to refuse stages that itself.
+  mkdir -p "$d/fixture" 2>/dev/null || true
+  cp -r "$(scenario one)"/. "$d/fixture"/ 2>/dev/null || true
+  : > "$d/fixture/forge-merge"
+  if ! git -C "$p" remote get-url origin >/dev/null 2>&1; then
+    git init -q --bare "$d/origin.git" >/dev/null 2>&1 || true
+    git -C "$p" remote add origin "$d/origin.git" >/dev/null 2>&1 || true
+    git -C "$p" push -q origin main >/dev/null 2>&1 || true
+  fi
+  export GH_STUB_DIR GH_STUB_REPO GH_STUB_RECORD
+  GH_STUB_DIR="$d/fixture"
+  GH_STUB_REPO="$p"
+  # The forge's writes are writes: the stub refuses one with no record file, so a run asked for a change request would
+  # stop at `pr create` and never reach the merge (the reason #1350's landing needs this beside the marker).
+  GH_STUB_RECORD="${GH_STUB_RECORD:-$d/gh.log}"
+  : >> "$GH_STUB_RECORD" 2>/dev/null || true
   stub_success "$d"
   run_loop "$p" --items 1 --minutes 90 "$@"
 }

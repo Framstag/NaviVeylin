@@ -1241,11 +1241,22 @@ cmd_release_branch() { # <branch>
   if [ -d "$worktree" ] && [ "$(gitw rev-parse --abbrev-ref HEAD 2>/dev/null)" = "$branch" ]; then
     gitw switch --detach >&2 || loop_die "release-branch: could not release the worktree from $branch"
   fi
-  gitr branch -d "$branch" >&2 || {
-    printf 'branch %s was not removed — it carries work the base does not have\n' "$branch" >&2
+  # `git branch -d` refuses a branch whose commits are not in the base, and since #1350 the base receives the
+  # **forge's** merge — a squash merge carries the work as one commit the branch never had, so the safe delete refuses
+  # a branch whose work is demonstrably in the base. What identifies the landing is the patch, not the commits: each
+  # commit the branch carries must have its patch already in the base (`git cherry`), and only then is the branch
+  # removed, with `-D` because the identity was just proved. A branch with one commit the base does not hold is kept
+  # and named, which is the property `git branch -d` was there for.
+  unlanded=$(gitr cherry "$(loop_base_ref)" "$branch" 2>/dev/null | grep -c '^+' || true)
+  if [ "${unlanded:-0}" -gt 0 ]; then
+    printf 'branch %s was not removed — %s of its commit(s) are not in the base by patch\n' "$branch" "$unlanded" >&2
+    return 1
+  fi
+  gitr branch -D "$branch" >&2 || {
+    printf 'branch %s was not removed — git refused the delete\n' "$branch" >&2
     return 1
   }
-  printf 'released: branch %s removed (its work is in the base)\n' "$branch"
+  printf 'released: branch %s removed (its work is in the base by patch)\n' "$branch"
 }
 
 cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the rebase conflicted

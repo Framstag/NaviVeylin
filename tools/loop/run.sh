@@ -2339,11 +2339,10 @@ $decision_recommend"
   # the function twice: a refusal has to be written with the head the push tried to publish and what the remote's
   # tracking ref names instead, and the base is not an item's — its refusal lands on the run.
   if [ "$push" = yes ]; then
-    for publish_ref in "fix/issue-$issue-$slug" "$(loop_base_ref)"; do
-      # A base the forge has just landed already carries this item's work through the request's own merge (issue
-      # #1349): publishing this tree's merge over it would be a second landing of the same work, so the ref is left
-      # where the forge put it, and `pr-merged`'s `landing=` is the record of why.
-      if [ "${forge_landing:-local}" = forge ] && [ "$publish_ref" = "$(loop_base_ref)" ]; then continue; fi
+    # The base is not published from here any more (issue #1350): it moves when the forge merges the
+    # request, so a push of this tree's base would be a second landing of the same work — and on a
+    # protected base it is a push the required check cannot answer for. The head is what the forge reads.
+    for publish_ref in "fix/issue-$issue-$slug"; do
       push_branch "$publish_ref" && continue
       publish_issue="$issue"
       case "$publish_ref" in fix/issue-*) ;; *) publish_issue="-" ;; esac

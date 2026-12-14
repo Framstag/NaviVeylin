@@ -455,7 +455,7 @@ case_run_aMergedBranchIsRemoved() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/report.sh tools/pi-child-events.sh tools/tooling.json
   local d p w branch head out report_branches
   d=$(scratch); p=$(new_project); w="$p/.pi/worktrees/loop"
-  out=$(run_one_item "$p" "$d" 2>&1) || fail "the run failed"
+  out=$(run_one_item "$p" "$d" --push yes 2>&1) || fail "the run failed"
   branch=$(git -C "$p" branch --list 'fix/issue-*' --format='%(refname:short)')
   if [ -n "$branch" ]; then
     fail "the run left the branch of the item it closed behind: $branch"

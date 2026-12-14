@@ -578,8 +578,11 @@ case "$group" in
           esac
         done
         if [ -n "$method" ]; then record_write pr merge "$id" "$method"; else record_write pr merge "$id"; fi
-        [ -f "$stub/forge-merge" ] || {
-          printf 'stub gh: the forge will not merge request %s (no %s)\n' "$id" "$stub/forge-merge" >&2
+        # The forge merges by default (issue #1351): removing the run's own merge left every landing dependent on a
+        # forge that answers, so the *refusal* is what a case stages — `forge-will-not-merge` — and a case that stages
+        # nothing gets a forge that lands its request.
+        [ ! -f "$stub/forge-will-not-merge" ] || {
+          printf 'stub gh: the forge will not merge request %s (%s)\n' "$id" "$stub/forge-will-not-merge" >&2
           exit 1
         }
         repo="${GH_STUB_REPO:-$PWD}"
@@ -596,16 +599,29 @@ case "$group" in
         # ref on the remote that is not the base, and its patch is what lands. An empty merge commit would leave the
         # base unchanged, and a base that does not carry the work is not a landing (issue #1350's release reads the
         # patch identity, which is exactly what this makes true).
-        head_ref=$(git -C "$work" branch -r --format='%(refname:short)' 2>/dev/null \
-          | grep -vE "^origin/(HEAD|${base_ref})$" | head -1 | sed 's|^origin/||')
+        # `strip=3` names the branch itself (`refs/remotes/origin/<name>` → `<name>`), so the comparison with the base
+        # is exact and a `HEAD -> …` line cannot survive as a branch name.
+        head_ref=$(git -C "$work" for-each-ref --format='%(refname:strip=3)' refs/remotes/origin 2>/dev/null \
+          | grep -vx -e HEAD -e "$base_ref" | head -1)
         if [ -n "$head_ref" ]; then
           git -C "$work" -c user.name='stub forge' -c user.email='forge@example.invalid' \
-            merge -q --squash "origin/$head_ref" >/dev/null 2>&1 || exit 1
+            merge -q --squash "origin/$head_ref" >/dev/null 2>&1 || {
+            printf 'stub gh: cannot squash %s into %s\n' "$head_ref" "$base_ref" >&2
+            exit 1
+          }
+        else
+          # A request whose head is not on the remote is a merge the forge cannot make: the run publishes the head
+          # (that is what `--push yes` is for), and a case that skips it is a case with nothing to merge.
+          printf 'stub gh: no head ref on %s to merge for request %s\n' "${url:-<no origin>}" "$id" >&2
+          exit 1
         fi
         git -C "$work" -c user.name='stub forge' -c user.email='forge@example.invalid' \
-          commit -q --allow-empty -m "Merge request #$id" || exit 1
-        merge_sha=$(git -C "$work" rev-parse HEAD) || exit 1
-        git -C "$work" push -q origin "HEAD:$base_ref" >/dev/null 2>&1 || exit 1
+          commit -q --allow-empty -m "Merge request #$id" || { printf 'stub gh: cannot commit the merge\n' >&2; exit 1; }
+        merge_sha=$(git -C "$work" rev-parse HEAD) || { printf 'stub gh: cannot read the merge commit\n' >&2; exit 1; }
+        git -C "$work" push -q origin "HEAD:$base_ref" >/dev/null 2>&1 || {
+          printf 'stub gh: cannot push the merge of %s to %s\n' "$head_ref" "$base_ref" >&2
+          exit 1
+        }
         printf '%s\n' "$merge_sha" > "$stub/merge-commit-$id"
         printf 'stub gh: merged request %s as %s\n' "$id" "$merge_sha"
         ;;

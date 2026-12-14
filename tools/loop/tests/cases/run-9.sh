@@ -17,6 +17,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aRefusedEndItemCommitIsNamedByTheRun'
   printf '%s\n' 'run#theEmptyAnswerArmIsTheChildsOwnBody'
   printf '%s\n' 'run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies'
+  printf '%s\n' 'run#aLandedItemIsTheForgesMerge'
   printf '%s\n' 'run#theForgeMergesTheVerifiedPullRequest'
 }
 
@@ -368,6 +369,28 @@ case_run_childClaimWithoutCommitIsBlocked() {
 # validated is the one the merge takes, so the step runs after the local landing and never instead of it. The stub forge
 # here is one that merges — the switch is a file in a copy of the scenario, so the fixture the suite reads is never
 # written — and it moves the very base the case then fetches.
+case_run_aLandedItemIsTheForgesMerge() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/close-arm.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/issues/tests/fixtures/gh tools/pi-child-events.sh tools/tooling.json
+  local d p out record merge_sha landed
+  d=$(scratch); p=$(new_project)
+  out="$d/run.txt"
+  run_one_item "$p" "$d" --review on --push yes >"$out" 2>&1 || fail "the run itself failed: $(cat "$out")"
+  record="$(dirname "$(state_file "$p")")/run-events.jsonl"
+  merge_sha=$(jq -r 'select(.kind == "pr-merged") | .commit // empty' "$record" | tail -1)
+  [ -n "$merge_sha" ] || fail "the run recorded no merge the forge made: $(cat "$out")"
+  # The landing is the forge's, and the three fields every closure reports name it (issue #1351): the base's tip, the
+  # commit the closure claims and the branch it released are one fact, not three.
+  assert_eq "$merge_sha" "$(git -C "$p" rev-parse main)" \
+    "the base's tip is the merge the forge reported"
+  assert_eq "$merge_sha" "$(jq -r '.items[0].merged.sha // ""' "$(state_file "$p")")" \
+    "and the closure names that commit as the landing"
+  assert_eq "" "$(git -C "$p" branch --list 'fix/issue-*' --format='%(refname:short)')" \
+    "with no branch of the run's left behind"
+  assert_contains "$(cat "$d/gh.log")" "pr merge" "the forge was asked to merge, which is the only road in"
+  assert_contains "$(jq -r '.items[0].merged.branch // ""' "$(state_file "$p")")" "fix/issue-21" \
+    "and the record names the branch the landing consumed"
+}
+
 case_run_theForgeMergesTheVerifiedPullRequest() {
   # files: tools/loop/close-arm.sh tools/loop/run.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/loop.conf tools/loop/events.tsv tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/tests/fixtures/scenarios/one/ tools/issues/tests/fixtures/gh tools/tooling.json tools/pi-child-events.sh
   local d p origin out record commit branch

@@ -64,6 +64,11 @@ set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 stub="${GH_STUB_DIR:-$here}"
+# Everything this stub *writes* goes under the project's own `.pi/tmp`, never into `$stub`: that directory is a
+# committed fixture in most cases, and a merge, a record or a marker left there pollutes the tree a run is read from
+# (measured 2026-12-14: six `.merge-41` clones and a `merge-commit-41` staged into `tools/loop/tests/fixtures/`).
+stub_state="${GH_STUB_STATE:-$(pwd)/.pi/tmp/stub-gh}"
+mkdir -p "$stub_state" 2>/dev/null || true
 
 # A read the tracker *answers* with a failure, which is not the transport's (the block above): the retry seam
 # passes it straight through (issue #231), so the caller has to decide what one unreadable candidate means. A case
@@ -152,7 +157,7 @@ record_write() {
   # unrecorded write made every run that asks for a change request fail at `pr create`, and since the forge is the only
   # road into the base that is a landing which never happens.
   if [ -z "${GH_STUB_RECORD:-}" ]; then
-    GH_STUB_RECORD="$stub/.gh-log"
+    GH_STUB_RECORD="$stub_state/writes.log"
   fi
   if [ -n "${GH_STUB_FAIL:-}" ] && printf 'gh %s\n' "$*" | grep -qF -- "$GH_STUB_FAIL"; then
     printf 'stub gh: the write `gh %s` failed (GH_STUB_FAIL=%s)\n' "$*" "$GH_STUB_FAIL" >&2
@@ -558,15 +563,15 @@ case "$group" in
         # A request the case's fixtures never carried but this stub has just merged is answered as the merged request
         # it is (issue #1351): a case is not obliged to pre-write an entry for the number `pr create` invents, and a
         # refusal here would make every such case a landing that never reaches its merge.
-        if [ -z "$entry" ] && [ -f "$stub/merge-commit-$id" ]; then
-          entry=$(jq -nc --argjson id "$id" --arg sha "$(cat "$stub/merge-commit-$id")" \
+        if [ -z "$entry" ] && [ -f "$stub_state/merge-commit-$id" ]; then
+          entry=$(jq -nc --argjson id "$id" --arg sha "$(cat "$stub_state/merge-commit-$id")" \
             '{number: $id, state: "MERGED", mergeable: "MERGEABLE", checks: "passing", mergeCommit: {oid: $sha}}')
         fi
         [ -n "$entry" ] || { printf 'stub gh: no pull request %s in the fixture\n' "$id" >&2; exit 1; }
         # A request a case's forge merged (issue #1349) answers the commit that merge made, not the fixture's open
         # entry: `pr view` is where the run reads the merge it then verifies the base against.
-        if [ -f "$stub/merge-commit-$id" ]; then
-          entry=$(printf '%s\n' "$entry" | jq -c --arg sha "$(cat "$stub/merge-commit-$id")" \
+        if [ -f "$stub_state/merge-commit-$id" ]; then
+          entry=$(printf '%s\n' "$entry" | jq -c --arg sha "$(cat "$stub_state/merge-commit-$id")" \
             '.state = "MERGED" | .mergeCommit = {oid: $sha}') || exit 1
         fi
         if [ -n "$jq_filter" ]; then printf '%s\n' "$entry" | jq -r "$jq_filter"; else printf '%s\n' "$entry"; fi
@@ -598,8 +603,10 @@ case "$group" in
         base_ref=$(jq -r --argjson id "$id" '[.[] | select(.number == $id)] | .[0].baseRefName // ""' "$(fixture_path prs.json)" 2>/dev/null)
         [ -n "$base_ref" ] || base_ref=$(git -C "$repo" rev-parse --abbrev-ref HEAD 2>/dev/null)
         url=$(git -C "$repo" remote get-url origin 2>/dev/null) || url=""
-        work="$stub/.merge-$id"
-        rm -rf "$work"
+        # A scratch clone, never inside `$stub`: that directory is a **committed** fixture in most cases, and a merge
+        # left there pollutes the tree a case is read from (measured 2026-12-14: six `.merge-41` clones staged into
+        # `tools/loop/tests/fixtures/scenarios/` by a group run).
+        work=$(mktemp -d "${TMPDIR:-/tmp}/stub-forge-$id.XXXXXX") || exit 1
         git clone -q --branch "$base_ref" "$url" "$work" >/dev/null 2>&1 || {
           printf 'stub gh: cannot read %s to merge request %s\n' "${url:-<no origin>}" "$id" >&2
           exit 1
@@ -631,7 +638,7 @@ case "$group" in
           printf 'stub gh: cannot push the merge of %s to %s\n' "$head_ref" "$base_ref" >&2
           exit 1
         }
-        printf '%s\n' "$merge_sha" > "$stub/merge-commit-$id"
+        printf '%s\n' "$merge_sha" > "$stub_state/merge-commit-$id"
         printf 'stub gh: merged request %s as %s\n' "$id" "$merge_sha"
         ;;
       create)

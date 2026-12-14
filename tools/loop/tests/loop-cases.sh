@@ -289,11 +289,6 @@ new_project() {
            "$repo/.pi/skills/fix-loop" "$repo/.pi/skills/openspec-apply-change" \
            "$repo/openspec/changes/archive"
   cp "$LOOP_PROJECT_ROOT/tools/tooling.json" "$repo/tools/tooling.json"
-  # A remote, because since #1351 the base moves when the forge merges a request — and a forge merges on the remote.
-  # The project is committed by the harness after this function returns, so the push happens there; here the bare
-  # repository and the remote are all that is needed, and a case that never pushes pays nothing for them.
-  git init -q --bare "$dir/origin.git" >/dev/null 2>&1 || true
-  git -C "$repo" remote add origin "$dir/origin.git" >/dev/null 2>&1 || true
   # The child adapter the configuration names is the project's own tooling, started relative to the project
   # root the way `LOOP_GATE_CMD` is: a project that wants the child's event stream copies this file beside
   # its own tools. Absent is a state a case can still run in (a plain-text agent command needs none).
@@ -315,6 +310,11 @@ new_project() {
   git -C "$repo" commit -qm init >/dev/null 2>&1 || fail "could not commit in the throwaway repository"
   # ...and the remote stands at that commit, because a forge merges on the remote and a clone of it must find a branch
   # (`--branch main`) to merge into. A case that never pushes pays one push.
+  # A remote, because since #1351 the base moves when the forge merges a request — and a forge merges on the remote.
+  # It is created *after* the repository: `git remote add` before `init` writes nothing, and the run's push then fails
+  # with `'origin' does not appear to be a git repository` (the sentence this cost).
+  git init -q --bare "$dir/origin.git" >/dev/null 2>&1 || true
+  git -C "$repo" remote add origin "$dir/origin.git" >/dev/null 2>&1 || true
   git -C "$repo" push -q origin main >/dev/null 2>&1 || true
   printf '%s\n' "$repo"
 }

@@ -20,6 +20,15 @@ change, only the document that carries them.
   `classes` row reads its inheritance edge from the class declaration (`class ConcreteTest : AbstractTestBase()`),
   so a case that sits in an abstract base still resolves under the concrete class a spec names — which is the name
   a JUnit run reports, and the one a source-size split leaves behind.
+- **Rule: a case derives a figure that moves with the tree; it never pins it** (issue #1340, change
+  `fix-the-classified-count-is-derived-not-pinned`). `StructureReportTest#greenRunPrintsFigures` compared the
+  check's classified file count against `921` and repeated that figure in the expected summary, so CI run
+  48990106472 reddened `:architecture:test` with `expected:<923> but was:<921>` on a tree whose check passed, and
+  from the commit that moved the tree a real refusal read exactly like a stale figure. The expected number is the
+  source set's (`ProjectSources.sourceFiles().size`) and the expected summary is built from the report's own
+  fields; a case that reads the case and refuses a literal (`Regex("""\b\d+\s*,\s*report\.files""")`,
+  `Regex("""files=\d+""")`) is the guard. The neighbouring figures are derived already — `rows` from the
+  declaration, `exemptions` from the baseline, `rules` from `StructureRules.ALL`.
 
 Every sub-section states one family of constraints; read the one your case falls under. §6a "The JNI stub and
 the classloader sandbox", §6b "Teardown, the Compose sandbox and geometry claims", §6c "Queue post-conditions

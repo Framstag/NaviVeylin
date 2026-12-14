@@ -1,6 +1,7 @@
 package com.naviveylin.architecture
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -26,7 +27,7 @@ class StructureReportTest {
         assertEquals("every declaration row must be read: ${report.summary()}", 57, report.rows)
         assertEquals(
             "every main and test source file of the three modules must be classified: ${report.summary()}",
-            921,
+            ProjectSources.sourceFiles().size,
             report.files,
         )
         assertEquals(
@@ -42,7 +43,41 @@ class StructureReportTest {
         )
         assertTrue(
             "the green run must state its five figures: ${report.summary()}",
-            report.summary().contains("rows=57 files=921 exemptions=19 rules=12 extent=44"),
+            report.summary().contains(
+                "rows=${report.rows} files=${report.files} exemptions=${report.exemptions} " +
+                    "rules=${report.rules} extent=${report.extent}",
+            ),
+        )
+    }
+
+    /**
+     * The classified file count is the source set's, never a number written into this file (issue #1340): a literal
+     * reddened `:architecture:test` on CI run 48990106472 with `expected:<923> but was:<921>` while the tree passed
+     * the check, and from the commit that moved the tree a real refusal read exactly like a stale figure. This case
+     * reads the case above and refuses both shapes, so the repair cannot drift back into a typed tree size.
+     */
+    @Test
+    fun theClassifiedFileCountIsNotPinnedToTheTree() {
+        val source = ProjectRoot.resolve(
+            "architecture/src/test/kotlin/com/naviveylin/architecture/StructureReportTest.kt",
+        ).readText()
+        // A figure a comment records is the run's own record, not an expectation: the guard reads the case's code.
+        val code = source.lineSequence()
+            .filterNot { line ->
+                val trimmed = line.trimStart()
+                trimmed.startsWith("*") || trimmed.startsWith("/*") || trimmed.startsWith("//")
+            }
+            .joinToString("\n")
+
+        assertFalse(
+            "the classified file count must be derived from the source set, never compared against a literal: " +
+                "a number here reddens the suite on the commit that adds or removes a source file",
+            Regex("""\b\d+\s*,\s*report\.files""").containsMatchIn(code),
+        )
+        assertFalse(
+            "the expected summary must state the report's own figures, never a literal file count: " +
+                "a number here reddens the suite on the commit that adds or removes a source file",
+            Regex("""files=\d+""").containsMatchIn(code),
         )
     }
 

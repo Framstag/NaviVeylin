@@ -794,11 +794,43 @@ case_spans() { # < a cases file → "<first line>\t<last line>\t<group#name>" pe
     END { if (in_case) printf "%s\t%s\t%s\n", start, NR, name }
   '
 }
-# The paths whose own hunks are read instead of their names: every cases file the delta carries, taken from the set
+# The index is narrowable by the same reading (issue #1399). Its two regions name one case per line — the declared
+# row `  'group#name'` and the dispatcher's arm `    'group#name') fn=case_group_name ;;` — so a hunk inside either
+# line belongs to that case, while a hunk in the header, a helper or the closing brace belongs to the file and keeps
+# the leg whole, exactly as a hunk outside every case body does in a cases file. Read here without the arm table's
+# meaning: what a line names is what it owes, and the line the hunk sits in is the whole of the evidence.
+index_spans() { # < the case index's text → "<line>\t<line>\t<group#name>" per row and per arm
+  awk -v q="'" '
+    {
+      line = $0
+      sub(/^[[:space:]]+/, "", line)
+      if (substr(line, 1, 1) != q) next
+      rest = substr(line, 2)
+      e = index(rest, q)
+      if (e == 0) next
+      name = substr(rest, 1, e - 1)
+      if (name ~ /^[a-z][a-z-]*#[A-Za-z0-9_]+$/) printf "%s\t%s\t%s\n", NR, NR, name
+    }
+  '
+}
+# The index the tree carries, and nothing when it carries none: a project whose arms sit in its cases file has no
+# second file to read, which is the state before the arm table moved (issue #1102).
+index_rel=""
+if [ -f "$root/tools/loop/tests/loop-case-index.sh" ]; then
+  index_rel="tools/loop/tests/loop-case-index.sh"
+fi
+# The spans of one file on one side of the delta: a cases file's case bodies, or the index's rows and arms.
+file_spans() { # <relative path> <file to read> → the spans of that text
+  if [ -n "$index_rel" ] && [ "$1" = "$index_rel" ]; then
+    index_spans < "$2"
+  else
+    case_spans < "$2"
+  fi
+}
 # the profile names. One file is the tree the suite has today; a delta with one hunk in each of two cases files is
 # two files here, and its leg is the union of the cases the two files' hunks name (issue #1123).
 narrow_files=""
-for _case_rel in ${case_rels[@]+"${case_rels[@]}"}; do
+for _case_rel in ${case_rels[@]+"${case_rels[@]}"} ${index_rel:+"$index_rel"}; do
   case " $only_files " in *" $_case_rel "*) narrow_files="$narrow_files$_case_rel " ;; esac
 done
 narrow_files="${narrow_files% }"
@@ -829,9 +861,13 @@ if [ -n "$from_git" ] && [ -n "$narrow_files" ]; then
       {
         for _case_rel in $narrow_files; do
           printf 'W\t%s\n' "$_case_rel"
-          case_spans < "$root/$_case_rel"
+          file_spans "$_case_rel" "$root/$_case_rel"
           printf 'B\t%s\n' "$_case_rel"
-          git -C "$root" show "$from_git:$_case_rel" 2>/dev/null | case_spans
+          _base_text="$root/.pi/tmp/.selftest-base-spans.$$"
+          if git -C "$root" show "$from_git:$_case_rel" > "$_base_text" 2>/dev/null; then
+            file_spans "$_case_rel" "$_base_text"
+          fi
+          rm -f "$_base_text"
         done
         printf 'H\t-\n'
         printf '%s' "$hunks"
@@ -1155,7 +1191,11 @@ if [ "$from_git_narrowed" -eq 1 ]; then
   # One file reads as the sentence that stood before the second file could be narrowed (issue #1123); two or more
   # say so, because the line names where the hunks were read from and the file set it stands against.
   if [ "$(printf '%s\n' $narrow_files | wc -l)" -eq 1 ]; then
-    hunk_subject="the case file's"
+    if [ -n "$index_rel" ] && [ "$narrow_files" = "$index_rel" ]; then
+      hunk_subject="the case index's"
+    else
+      hunk_subject="the case file's"
+    fi
   else
     hunk_subject="the cases files'"
   fi

@@ -324,7 +324,11 @@ The app SHALL recognise a directory an earlier update attempt left in the maps t
 
 ### Requirement: Leftover staging data is removed on the app-start path only
 
-The app-start path SHALL remove the staging directories an earlier attempt left in the maps tree. A check the user runs on demand SHALL leave them alone, because a transfer of the running process may be writing them.
+The app-start path SHALL remove the staging directories an earlier attempt left in the maps tree. A check the
+user runs on demand SHALL leave them alone, because a transfer of the running process may be writing them — the
+directory **and** the bytes already written into it. The case that asserts this SHALL run in a class whose maps
+root no process-start check writes: the root is `filesDir/maps`, shared with the check `NaviVeylinApp.onCreate`
+starts on a background dispatcher, so the class that asserts on that tree SHALL run without that application.
 
 #### Scenario: The app start removes a leftover
 
@@ -336,7 +340,14 @@ The app-start path SHALL remove the staging directories an earlier attempt left 
 
 - **WHEN** the user runs the check on demand
 - **THEN** no staging data is removed
-- **AND** an update that is transferring at that moment is not disturbed
+- **AND** an update that is transferring at the time can still write into it
+- **Case**: `MapUpdatesTest.aManualCheckLeavesStagingDataAlone`
+
+#### Scenario: The case that asserts it runs where no app-start check shares its root
+
+- **WHEN** the class asserting that a check on demand leaves staging data alone runs
+- **THEN** the application under it starts no update check, so no sweep of the maps root races the case
+- **Case**: `MapUpdatesTest.theProcessStartCheckDoesNotShareThisClassesMapsRoot`
 
 ### Requirement: An update that cannot be installed is reported for its own item
 

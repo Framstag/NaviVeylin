@@ -1,9 +1,11 @@
 package com.naviveylin.data
 
+import android.app.Application
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.MapProvider
+import com.naviveylin.NaviVeylinApp
 import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.mapsource.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
@@ -29,6 +31,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Unit tests for [MapUpdates] — the daily throttle, the manual check, the persisted result and what the
@@ -40,6 +43,9 @@ import org.robolectric.RobolectricTestRunner
  */
 @RunWith(RobolectricTestRunner::class)
 @OptIn(ExperimentalCoroutinesApi::class)
+// A plain application, because NaviVeylinApp.onCreate starts an update check on Dispatchers.IO whose first step
+// sweeps the staging directories of filesDir/maps — the very root these cases write and assert on (issue #1338).
+@Config(application = Application::class)
 class MapUpdatesTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
@@ -428,6 +434,8 @@ class MapUpdatesTest {
         installRegion(berlinDirectory)
         val staging = mapsRoot().resolve(".$berlinDirectory${SlotInstall.INCOMING_SUFFIX}")
         Files.createDirectories(staging)
+        val partial = staging.resolve("types.dat")
+        Files.write(partial, "a transfer was here".toByteArray())
         server.serveIndex(listOf(berlin))
         server.serveSlot(berlin)
 
@@ -435,6 +443,27 @@ class MapUpdatesTest {
         newUpdates().also { it.checkNow(); advanceUntilIdle() }
 
         assertTrue("the staging directory of a possible transfer survives", Files.exists(staging))
+        assertEquals(
+            "and the bytes the transfer had already written are untouched",
+            "a transfer was here",
+            String(Files.readAllBytes(partial))
+        )
+    }
+
+    /**
+     * The maps root is `filesDir/maps`, the tree the manifest-declared application's `onCreate` starts a check
+     * on — on `Dispatchers.IO`, and its first step sweeps the staging directories there. Under that application
+     * a second writer can delete the `.incoming` directory the case above creates, between its setup and its
+     * assertion (issue #1338), so this class must run without it.
+     */
+    @Test
+    fun theProcessStartCheckDoesNotShareThisClassesMapsRoot() {
+        val application = ApplicationProvider.getApplicationContext<Application>()
+
+        assertFalse(
+            "no process-start check may sweep the maps root this class writes",
+            application is NaviVeylinApp
+        )
     }
 
     // ── Fixtures ─────────────────────────────────────────────────────────────

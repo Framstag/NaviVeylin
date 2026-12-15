@@ -41,7 +41,12 @@ class RepositoryDownloadTest {
         val outcome = databaseDownloader(fetcher).download(plan(document), document, targetDir())
 
         assertEquals(DownloadOutcome.Completed, outcome)
-        assertEquals(listOf(fileUrl("map.lib"), fileUrl("types.dat")), fetcher.requested)
+        assertEquals(
+            "the plan's file names, each requested once",
+            setOf(fileUrl("map.lib"), fileUrl("types.dat")),
+            fetcher.requested.toSet()
+        )
+        assertEquals(2, fetcher.requested.size)
     }
 
     @Test
@@ -85,7 +90,49 @@ class RepositoryDownloadTest {
 
         databaseDownloader(fetcher).download(plan(document), document, targetDir())
 
-        assertEquals(listOf(fileUrl("map.lib"), fileUrl("types.dat")), fetcher.requested)
+        assertEquals(
+            "the type configuration is the last file requested, so it is written last",
+            fileUrl("types.dat"),
+            fetcher.requested.last()
+        )
+        assertEquals(fileUrl("map.lib"), fetcher.requested.first())
+    }
+
+    @Test
+    fun filesAreFetchedConcurrently() = runTest {
+        val names = listOf("a.dat", "b.dat", "c.dat", "d.dat")
+        val document = metadataDocument(*(names.map { it to mapLib } + ("types.dat" to typesDat)).toTypedArray())
+        val fetcher = FakeRepositoryFetcher().apply {
+            names.forEach { serve(fileUrl(it), mapLib) }
+            serve(fileUrl("types.dat"), typesDat)
+        }
+
+        val outcome = databaseDownloader(fetcher).download(plan(document), document, targetDir())
+
+        assertEquals(DownloadOutcome.Completed, outcome)
+        assertTrue(
+            "a plan of several data files keeps more than one transfer open, not one at a time",
+            fetcher.maxConcurrent >= 2
+        )
+    }
+
+    @Test
+    fun theConcurrencyBoundCapsOpenTransfers() = runTest {
+        val names = (1..6).map { "file$it.dat" }
+        val document = metadataDocument(*(names.map { it to mapLib } + ("types.dat" to typesDat)).toTypedArray())
+        val fetcher = FakeRepositoryFetcher().apply {
+            names.forEach { serve(fileUrl(it), mapLib) }
+            serve(fileUrl("types.dat"), typesDat)
+        }
+
+        val outcome = databaseDownloader(fetcher).download(plan(document), document, targetDir())
+
+        assertEquals(DownloadOutcome.Completed, outcome)
+        assertTrue(
+            "no more transfers are open than the four streams the requirement bounds",
+            fetcher.maxConcurrent <= 4
+        )
+        assertEquals(names.size + 1, fetcher.requested.size)
     }
 
     @Test

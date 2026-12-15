@@ -1,5 +1,7 @@
 package com.naviveylin.core.mapsource
 
+import kotlinx.coroutines.yield
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.CRC32
 
 /**
@@ -28,6 +30,12 @@ class FakeRepositoryFetcher(
     /** How many chunks a served body is split into (2 by default, so multi-chunk paths are covered). */
     var chunksPerBody: Int = 2
 
+    /** The largest number of [download] calls that were open at the same moment. */
+    var maxConcurrent: Int = 0
+        private set
+
+    private val inFlight = AtomicInteger(0)
+
     /** Register [body] for [url]. */
     fun serve(url: String, body: ByteArray) {
         bodies[url] = body
@@ -46,17 +54,26 @@ class FakeRepositoryFetcher(
     }
 
     override suspend fun download(url: String, onBytes: (ByteArray, Int) -> Unit): RepositoryFailure? {
-        requested += url
-        failDownloadOf?.takeIf { it.first == url }?.let { return it.second }
-        val body = bodies[url] ?: return RepositoryFailure.HttpStatus(404)
-        val chunkSize = maxOf(1, (body.size + chunksPerBody - 1) / chunksPerBody)
-        var offset = 0
-        while (offset < body.size) {
-            val length = minOf(chunkSize, body.size - offset)
-            onBytes(body.copyOfRange(offset, offset + length), length)
-            offset += length
+        val open = inFlight.incrementAndGet()
+        synchronized(this) { if (open > maxConcurrent) maxConcurrent = open }
+        try {
+            requested += url
+            failDownloadOf?.takeIf { it.first == url }?.let { return it.second }
+            val body = bodies[url] ?: return RepositoryFailure.HttpStatus(404)
+            val chunkSize = maxOf(1, (body.size + chunksPerBody - 1) / chunksPerBody)
+            var offset = 0
+            while (offset < body.size) {
+                val length = minOf(chunkSize, body.size - offset)
+                onBytes(body.copyOfRange(offset, offset + length), length)
+                offset += length
+                // Suspends between chunks so a downloader that keeps several transfers open can be
+                // observed doing so; a serial downloader still finishes one body before the next.
+                yield()
+            }
+            return null
+        } finally {
+            inFlight.decrementAndGet()
         }
-        return null
     }
 
     /** [body]'s CRC-32, so a fixture can declare the checksum a real metadata document would. */

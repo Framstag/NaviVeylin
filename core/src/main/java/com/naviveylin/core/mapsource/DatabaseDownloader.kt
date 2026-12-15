@@ -1,9 +1,13 @@
 package com.naviveylin.core.mapsource
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Executes a database download: writes each planned file, checks it against its declared size and
@@ -14,7 +18,10 @@ import java.nio.file.StandardCopyOption
  * The caller owns the threading: this is a suspend function that blocks on file I/O, so it is
  * invoked from a background dispatcher (`guidelines/Design.md` §4), never from the main thread.
  */
-class DatabaseDownloader(private val fetcher: RepositoryFetcher) {
+class DatabaseDownloader(
+    private val fetcher: RepositoryFetcher,
+    private val maxConcurrentFiles: Int = MAX_CONCURRENT_FILES
+) {
 
     /**
      * Download [plan] into [targetDirectory], replacing whatever is there.
@@ -36,52 +43,44 @@ class DatabaseDownloader(private val fetcher: RepositoryFetcher) {
         deleteRecursively(targetDirectory)
         Files.createDirectories(targetDirectory)
 
-        var bytesDone = 0L
-        onProgress(bytesDone, plan.totalBytes)
+        val progress = AtomicLong(0L)
+        val progressLock = Any()
+        val report: (Long) -> Unit = { done ->
+            synchronized(progressLock) { onProgress(done, plan.totalBytes) }
+        }
+        report(0L)
 
-        for (file in plan.files) {
+        val isTypeConfiguration = { file: PlannedFile ->
+            file.name == DatabaseMetadataParser.TYPE_CONFIGURATION_FILE_NAME
+        }
+        val dataFiles = plan.files.filterNot(isTypeConfiguration)
+        val typeConfiguration = plan.files.filter(isTypeConfiguration)
+
+        for (batch in dataFiles.chunked(maxConcurrentFiles.coerceAtLeast(1))) {
+            val outcome = coroutineScope {
+                batch.map { file ->
+                    async { downloadFile(file, targetDirectory, progress, report, isCancelled) }
+                }.awaitAll()
+            }.firstOrNull { it != null }
+            if (outcome != null) {
+                deleteRecursively(targetDirectory)
+                return outcome
+            }
             if (isCancelled()) {
                 deleteRecursively(targetDirectory)
                 return DownloadOutcome.Cancelled
             }
+        }
 
-            val tempFile = targetDirectory.resolve(file.name + TEMP_SUFFIX)
-            val finalFile = targetDirectory.resolve(file.name)
-            Files.createDirectories(finalFile.parent ?: targetDirectory)
-
-            val verifier = FileVerifier(DatabaseFile(file.name, file.sizeBytes, file.crc32))
-            val failure = try {
-                Files.newOutputStream(
-                    tempFile,
-                    java.nio.file.StandardOpenOption.CREATE,
-                    java.nio.file.StandardOpenOption.TRUNCATE_EXISTING
-                ).use { out ->
-                    fetcher.download(file.url) { buffer, length ->
-                        if (isCancelled()) {
-                            throw RepositoryTransferCancelled()
-                        }
-                        out.write(buffer, 0, length)
-                        verifier.update(buffer, length)
-                        onProgress(bytesDone + verifier.writtenBytes(), plan.totalBytes)
-                    }
-                }
-            } catch (cancelled: RepositoryTransferCancelled) {
+        // The type configuration is fetched only once every data file is installed, so the directory
+        // never holds a complete set of data files without it (spec `map-repository-source` — "The type
+        // configuration is installed last").
+        for (file in typeConfiguration) {
+            val outcome = downloadFile(file, targetDirectory, progress, report, isCancelled)
+            if (outcome != null) {
                 deleteRecursively(targetDirectory)
-                return DownloadOutcome.Cancelled
+                return outcome
             }
-
-            if (failure != null) {
-                deleteRecursively(targetDirectory)
-                return DownloadOutcome.Failed(failure)
-            }
-            verifier.verify()?.let { verificationFailure ->
-                deleteRecursively(targetDirectory)
-                return DownloadOutcome.Failed(verificationFailure)
-            }
-
-            Files.move(tempFile, finalFile, StandardCopyOption.REPLACE_EXISTING)
-            bytesDone += verifier.writtenBytes()
-            onProgress(bytesDone, plan.totalBytes)
         }
 
         if (isCancelled()) {
@@ -91,6 +90,61 @@ class DatabaseDownloader(private val fetcher: RepositoryFetcher) {
 
         writeMetadata(targetDirectory, metadataDocument)
         return DownloadOutcome.Completed
+    }
+
+    /**
+     * Fetch one planned file into [targetDirectory], verifying it against its declared size and
+     * CRC-32 as its bytes arrive, and moving it into place under its real name once it matches.
+     *
+     * [progress] counts the bytes every worker has written, so a concurrent batch reports one
+     * monotonic number rather than one per file.
+     *
+     * @return null when the file was installed, or the outcome that ends the whole download
+     */
+    private suspend fun downloadFile(
+        file: PlannedFile,
+        targetDirectory: Path,
+        progress: AtomicLong,
+        report: (Long) -> Unit,
+        isCancelled: () -> Boolean
+    ): DownloadOutcome? {
+        if (isCancelled()) {
+            return DownloadOutcome.Cancelled
+        }
+
+        val tempFile = targetDirectory.resolve(file.name + TEMP_SUFFIX)
+        val finalFile = targetDirectory.resolve(file.name)
+        Files.createDirectories(finalFile.parent ?: targetDirectory)
+
+        val verifier = FileVerifier(DatabaseFile(file.name, file.sizeBytes, file.crc32))
+        val failure = try {
+            Files.newOutputStream(
+                tempFile,
+                java.nio.file.StandardOpenOption.CREATE,
+                java.nio.file.StandardOpenOption.TRUNCATE_EXISTING
+            ).use { out ->
+                fetcher.download(file.url) { buffer, length ->
+                    if (isCancelled()) {
+                        throw RepositoryTransferCancelled()
+                    }
+                    out.write(buffer, 0, length)
+                    verifier.update(buffer, length)
+                    report(progress.addAndGet(length.toLong()))
+                }
+            }
+        } catch (cancelled: RepositoryTransferCancelled) {
+            return DownloadOutcome.Cancelled
+        }
+
+        if (failure != null) {
+            return DownloadOutcome.Failed(failure)
+        }
+        verifier.verify()?.let { verificationFailure ->
+            return DownloadOutcome.Failed(verificationFailure)
+        }
+
+        Files.move(tempFile, finalFile, StandardCopyOption.REPLACE_EXISTING)
+        return null
     }
 
     /**
@@ -117,8 +171,17 @@ class DatabaseDownloader(private val fetcher: RepositoryFetcher) {
     }
 
     /** Thrown inside the byte callback to abort a transfer that was cancelled mid-file. */
-    private companion object {
+    companion object {
+        /**
+         * How many file transfers a download keeps open at once.
+         *
+         * Four, not more: the repository's aggregate throughput plateaus at ~1.5-1.7 MB/s, which four
+         * streams already reach (issue #1321), and the useful concurrency does not depend on the plan's
+         * file count.
+         */
+        const val MAX_CONCURRENT_FILES = 4
+
         /** Suffix of a file that is still being written, so a partial file is never mistaken for one. */
-        const val TEMP_SUFFIX = ".download"
+        private const val TEMP_SUFFIX = ".download"
     }
 }

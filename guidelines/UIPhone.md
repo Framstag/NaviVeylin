@@ -46,6 +46,13 @@ Source: spec `enhanced-details-sheet`.
   disappears. English is unchanged by construction, because the English value of each key is the key. The car's
   identical rows still print the raw key — the parity follow-up, since `:auto` keeps its own `res/` rather than a
   copy of this table.
+- **Rule: the `Type` row's value is the object type's description.** (spec `enhanced-details-sheet` — the Type row
+  shows the type's description; change `fix-the-type-row-shows-the-types-description`.) The native description
+  service publishes the type's technical name as that row's value (`tourism_hotel`), because
+  `DescriptionService::GetDescription` takes no language; the row shows the object's
+  `getObjectTypeDescription()` instead, and keeps the entry's own value when the type carries none (null or blank),
+  so the row never vanishes. The substitution is made once, in `DetailsResolver.filterDisplayEntries`, because both
+  surfaces render that list — a view never re-derives a row's value (see `UI.md` §6).
 
 ## 6a. Phone search surface (unified search dialog)
 

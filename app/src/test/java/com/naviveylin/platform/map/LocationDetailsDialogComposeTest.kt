@@ -255,6 +255,27 @@ class LocationDetailsDialogComposeTest {
     }
 
     @Test
+    fun typeRowShowsTheTypeDescriptionNotItsIdentifier() {
+        // Spec: enhanced-details-sheet — the Type row shows the type's description. The description
+        // service publishes the type's technical name as the entry's value, so the dialog read
+        // "Type: tourism_hotel" under a localized label.
+        val description = ObjectDescription(
+            listOf(locationEntry("General", "Type", "tourism_hotel")),
+            51.5,
+            7.4,
+            "node",
+            "tourism_hotel",
+            "Hotel",
+            0L
+        )
+        launch(entry(), description)
+
+        composeRule.onNodeWithText("Type:").assertIsDisplayed()
+        composeRule.onNodeWithText("Hotel").assertIsDisplayed()
+        composeRule.onNodeWithText("tourism_hotel").assertDoesNotExist()
+    }
+
+    @Test
     fun emptyDescriptionShowsNoSectionHeaders() {
         launch(entry(), ObjectDescription(emptyList(), 51.5, 7.4))
 

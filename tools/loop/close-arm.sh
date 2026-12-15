@@ -62,6 +62,27 @@ close_merge() { # <issue> <branch> [number] → lands through the forge; sets $m
 # fetches the base and compares the fetched tip with it. Neither a refusal nor a run that opened no request costs the
 # item anything: the local landing already earned the closure, and which of the two landings the base carries is what
 # the record says.
+# ── the forge's answer, asked more than once (issue #1353) ───────────────────────────────────────────────────
+#
+# A request opened a second ago has no check reported yet (`checks none, mergeable UNKNOWN`), and a protected base
+# will not merge it: the forge refuses the first ask, every time. Measured on the night of 2026-12-14 — four requests
+# were refused in the second they were opened, each item was recorded `unmergeable`, and the four saturating
+# `LOOP_MAX_IN_FLIGHT` stopped the run at 02:33 with six hours of its clock and most of its budget left. The wait is
+# the key's: `LOOP_PR_MERGE_WAIT_SECONDS=0` is the shape before this function (one ask, the refusal is the item's
+# block), and a positive value asks again until the clock runs out.
+forge_merge_asked() { # <number> <method> → 0 the forge took it, 1 it would not
+  local number="$1" method="$2" wait_s deadline_ms
+  wait_s=$(loop_conf_value LOOP_PR_MERGE_WAIT_SECONDS)
+  case "$wait_s" in ''|*[!0-9]*) wait_s=0 ;; esac
+  deadline_ms=$(( $(loop_now_ms) + wait_s * 1000 ))
+  while :; do
+    gh pr merge "$number" "$method" >/dev/null 2>&1 && return 0
+    [ "$wait_s" -gt 0 ] || return 1
+    [ "$(loop_now_ms)" -lt "$deadline_ms" ] || return 1
+    sleep 15
+  done
+}
+
 forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the forge's merge (sets $merged_*); 1 it does not
 #   $forge_landing is `forge` on success and `local` on every refusal, which is the word the report prints.
   local issue="$1" number="$2" branch="${3:-}" base_ref method commit
@@ -75,7 +96,7 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
   esac
   base_ref=$(loop_base_ref)
   method="${LOOP_PR_MERGE_METHOD:---squash}"
-  if ! gh pr merge "$number" "$method" >/dev/null 2>&1; then
+  if ! forge_merge_asked "$number" "$method"; then
     loop_emit forge-merge-refused issue="$issue" number="$number" why=merge-refused
     # The record a refused landing leaves (issue #883), now that the forge is the only arm that can refuse one: the
     # branch the base would not take, and no paths — a forge refuses a request, it does not name a porcelain's.

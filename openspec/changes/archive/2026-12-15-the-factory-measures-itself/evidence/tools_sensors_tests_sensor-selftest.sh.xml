@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/sensors/tests/sensor-selftest.sh" tests="113" failures="0" errors="0" time="124" run="2852756">
+  <system-out>PASS packageCohesion#aRowBelowTheFileFloorReportsNothing PASS flake#aCaseThatFlipsOnOneTreeIsReported sensor-selftest: all 113 cases passed (JDK 21, offline, no token)</system-out>
+</testsuite>

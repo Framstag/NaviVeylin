@@ -1,0 +1,9 @@
+$ git archive HEAD tools | tar -x -C <scratch>/head-tree   # HEAD = 27b75db4a6ab3bb330a208c09db270045699c934
+$ bash <scratch>/head-tree/tools/sensors/tests/sensor-selftest.sh --case 'flake#aCaseThatFlipsOnOneTreeIsReported'
+sensor-selftest: no such case: flake#aCaseThatFlipsOnOneTreeIsReported
+exit: 2
+
+$ git show HEAD:tools/sensors/sensors.json | jq -r '[.rows[].id] | index("flake-rate")
+null
+$ git show HEAD:tools/sensors/metrics/flake-rate.sh
+Schwerwiegend: Pfad 'tools/sensors/metrics/flake-rate.sh' befindet sich im Dateisystem, aber nicht in 'HEAD'

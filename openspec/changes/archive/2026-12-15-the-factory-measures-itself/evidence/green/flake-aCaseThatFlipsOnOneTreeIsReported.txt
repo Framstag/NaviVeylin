@@ -1,0 +1,7 @@
+$ bash tools/sensors/tests/sensor-selftest.sh --case 'flake#aCaseThatFlipsOnOneTreeIsReported'
+PASS flake#aCaseThatFlipsOnOneTreeIsReported
+exit: 0
+
+$ SENSORS_ID=flake-rate SENSORS_ROOT=<project> SENSORS_THRESHOLD=0 SENSORS_FLAKE_WINDOW_DAYS=120 bash tools/sensors/metrics/flake-rate.sh  (the archive really carries flips: a sanity read of the rule, not a bound)
+{"kind":"flake-rate","case":"driver#anOwnedFunctionIsInItsOwnersFile","fingerprint":"6e73b48cb979a91c2adb076953e5847fe7abc59ac186a93cf907d53b1b1d4a88","measurement":"1","verdict":"violation","baseline":"","title":"flake: driver#anOwnedFunctionIsInItsOwnersFile reports red and green on one commit","claim":"driver#anOwnedFunctionIsInItsOwnersFile: commit 7da0851 (diff fa80bb6b) red 1x green 1x (979/gate-console.log, 979/gate.log)"}
+{"kind":"flake-rate","case":"driver#everyCaseDeclaresTheFilesItCanReach","fingerprint":"83c2b5d61c2834234c4480b5cdcc933cdd7c7c996aeeab34c4910296d5b6798d","measurement":"1","verdict":"violation","baseline":"","title":"flake: driver#everyCaseDeclaresTheFilesItCanReach reports red and green on one commit","claim":"driver#everyCaseDeclaresTheFilesItCanReach: commit 7da0851 (diff fa80bb6b) red 2x green 2x (979/gate-console.log, 979/gate-console.log, 979/gate.log, 979/gate.log)"}

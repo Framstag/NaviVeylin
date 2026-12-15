@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/check-case-names.sh" tests="0" failures="0" errors="0" time="19" run="2852756">
+  <system-out>CASE-NAMES: ok harnesses=43 lines=1819 named=1622 none=103 unnamed=94 unclaimed=6257</system-out>
+</testsuite>

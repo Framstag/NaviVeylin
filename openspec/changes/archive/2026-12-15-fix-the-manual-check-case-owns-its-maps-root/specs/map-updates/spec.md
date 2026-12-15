@@ -6,9 +6,8 @@
 
 The app-start path SHALL remove the staging directories an earlier attempt left in the maps tree. A check the
 user runs on demand SHALL leave them alone, because a transfer of the running process may be writing them — the
-directory **and** the bytes already written into it. The case that asserts this SHALL run in a class whose maps
-root no process-start check writes: the root is `filesDir/maps`, shared with the check `NaviVeylinApp.onCreate`
-starts on a background dispatcher, so the class that asserts on that tree SHALL run without that application.
+directory **and** the bytes already written into it. A case asserting that SHALL run where no process-start check
+shares its maps root.
 
 #### Scenario: The app start removes a leftover
 

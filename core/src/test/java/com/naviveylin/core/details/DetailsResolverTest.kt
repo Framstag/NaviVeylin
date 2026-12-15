@@ -328,6 +328,44 @@ class DetailsResolverTest {
     }
 
     @Test
+    fun typeRowShowsTheTypeDescription() {
+        // The description service publishes the type's technical name as the Type entry's value;
+        // the row shows the description the bridge resolved for the object instead
+        // (spec: enhanced-details-sheet — the Type row shows the type's description).
+        val input = input(
+            description = typedDescription(
+                "Hotel",
+                entry("General", "Type", "tourism_hotel"),
+                entry("General", "Name", "Mario's")
+            )
+        )
+        assertEquals(
+            listOf("Hotel", "Mario's"),
+            DetailsResolver.filterDisplayEntries(input).map { it.value }
+        )
+    }
+
+    @Test
+    fun typeRowKeepsTheIdentifierWhenTheTypeCarriesNoDescription() {
+        // A type the database carries no description for (null from a native library of an older
+        // vintage, empty from a type configuration without one) keeps the entry's own value.
+        val missing = input(
+            description = typedDescription(null, entry("General", "Type", "tourism_hotel"))
+        )
+        val blank = input(
+            description = typedDescription("", entry("General", "Type", "tourism_hotel"))
+        )
+        assertEquals(
+            listOf("tourism_hotel"),
+            DetailsResolver.filterDisplayEntries(missing).map { it.value }
+        )
+        assertEquals(
+            listOf("tourism_hotel"),
+            DetailsResolver.filterDisplayEntries(blank).map { it.value }
+        )
+    }
+
+    @Test
     fun displayEntriesKeepIsIn() {
         // IsIn is not a street/address duplicate — it stays (phone parity).
         val input = input(
@@ -516,4 +554,11 @@ class DetailsResolverTest {
 
     private fun objectDescription(vararg entries: DescriptionEntry): ObjectDescription =
         ObjectDescription(entries.toList(), 51.5, 7.4)
+
+    /** The same entries on an object whose type description the bridge resolved. */
+    private fun typedDescription(
+        typeDescription: String?,
+        vararg entries: DescriptionEntry
+    ): ObjectDescription =
+        ObjectDescription(entries.toList(), 51.5, 7.4, "node", "tourism_hotel", typeDescription, 0L)
 }

@@ -155,6 +155,14 @@ object DetailsResolver {
      * Shared display entries: description entries after blank filtering and
      * street/address dedup (the merged Address row covers `Location/Address`
      * and `Location/Location`). Both views render exactly this list.
+     *
+     * The `General/Type` entry's value is the type's technical name — the
+     * description service publishes it as the row's value, because
+     * `DescriptionService::GetDescription` takes no language — so the row
+     * carries the type description the bridge resolved for the object instead,
+     * and keeps the entry's own value when the type carries none (spec:
+     * enhanced-details-sheet — the Type row shows the type's description). The
+     * substitution lives here, not in a view: both surfaces render this list.
      */
     fun filterDisplayEntries(input: DetailsInput): List<DescriptionEntry> =
         entries(input).filter { entry ->
@@ -163,6 +171,32 @@ object DetailsResolver {
             value.isNotEmpty() && label.isNotEmpty() &&
                 !(entry.sectionKey == "Location" &&
                     (entry.labelKey == "Address" || entry.labelKey == "Location"))
+        }.map { entry ->
+            val shown = entry.shownValue(input)
+            if (shown == entry.value) entry else entry.withValue(shown)
+        }
+
+    /**
+     * The value a row shows for [this] entry: the object's type description for
+     * the `General/Type` row, the entry's own value for every other row and for
+     * a type the database carries no description for.
+     */
+    private fun DescriptionEntry.shownValue(input: DetailsInput): String? =
+        if (sectionKey == "General" && labelKey?.trim() == "Type") {
+            input.description?.objectTypeDescription?.takeIf { it.isNotBlank() } ?: value
+        } else {
+            value
+        }
+
+    /** A copy of this entry carrying [newValue] — the native entry is left untouched. */
+    private fun DescriptionEntry.withValue(newValue: String?): DescriptionEntry =
+        DescriptionEntry().also {
+            it.sectionKey = sectionKey
+            it.subsectionKey = subsectionKey
+            it.hasIndex = hasIndex
+            it.index = index
+            it.labelKey = labelKey
+            it.value = newValue
         }
 
     /**

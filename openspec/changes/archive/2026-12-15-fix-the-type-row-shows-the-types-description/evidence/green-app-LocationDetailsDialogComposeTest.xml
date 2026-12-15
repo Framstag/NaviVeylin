@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" tests="26" skipped="0" failures="0" errors="0" timestamp="2026-12-15T01:19:50.686Z" hostname="dingens" time="15.661">
+  <properties/>
+  <testcase name="coordinatesStayLocaleStableOnACommaDecimalDevice" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="10.517"/>
+  <testcase name="streetFallsBackToSearchLabelWhenDescriptionHasNoStreet" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.244"/>
+  <testcase name="navigateToButtonVisibleAndFires" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.537"/>
+  <testcase name="typeRowShowsTheTypeDescriptionNotItsIdentifier" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.203"/>
+  <testcase name="anUnhandledLinkShowsTheHint" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.366"/>
+  <testcase name="phoneValueOpensTheDialer" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.147"/>
+  <testcase name="titleShowsObjectNameWhenPresent" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.144"/>
+  <testcase name="fullAddressShownWhenDescriptionHasStreetAndHouseNumber" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.145"/>
+  <testcase name="fullScreenDialogShowsNameMiniMapCoordinatesAndArea" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.122"/>
+  <testcase name="anUnmappedDescriptionKeyKeepsTheNativeKey" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.231"/>
+  <testcase name="noAreaEntryWhenHierarchyAndIsInMissing" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.119"/>
+  <testcase name="aHandledLinkShowsNoHint" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.129"/>
+  <testcase name="backGestureClosesTheDialog" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.105"/>
+  <testcase name="websiteValueStartsTheBrowser" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.123"/>
+  <testcase name="titleFallsBackToAddressWhenNoName" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.119"/>
+  <testcase name="areaFallsBackToDescriptionIsIn" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.112"/>
+  <testcase name="emptyDescriptionShowsNoSectionHeaders" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.108"/>
+  <testcase name="addressIncludesCityWhenOnlyHouseNumberPresent" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.09"/>
+  <testcase name="aNonContactEntryStaysInert" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.128"/>
+  <testcase name="englishDeviceKeepsTheNativeDescriptionWords" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.135"/>
+  <testcase name="streetFromReverseLookupWhenDescriptionHasNoStreet" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.1"/>
+  <testcase name="coordinateLabelTitleRendersInTheDeviceLanguage" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.303"/>
+  <testcase name="germanDeviceTranslatesDescriptionSectionsAndLabels" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.321"/>
+  <testcase name="noAddressEntryWithoutHouseNumber" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.114"/>
+  <testcase name="coordinateLabelTitleShowsGenericLocation" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.123"/>
+  <testcase name="showOnMapButtonVisibleFromLongPress" classname="com.naviveylin.platform.map.LocationDetailsDialogComposeTest" time="0.107"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

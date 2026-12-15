@@ -432,6 +432,22 @@ class DetailsScreenTest {
     }
 
     @Test
+    fun theTypeRowShowsTheTypeDescriptionRatherThanTheIdentifier() {
+        // Spec: enhanced-details-sheet — the Type row shows the type's description. The car renders
+        // the same shared display entries, so the substitution is asserted on this surface too.
+        val described = ObjectDescription(
+            listOf(entry("General", "Type", "amenity_restaurant")),
+            Double.NaN, Double.NaN, "area", "amenity_restaurant", "restaurant", 1L
+        )
+        val rows = buildAttributeList(
+            testCarContext(), lat = 51.5136, lon = 7.4653, address = null, description = described
+        )
+        assertEquals(2, rows.size)
+        assertEquals("Type", rows[1].title.toString())
+        assertEquals("restaurant", rows[1].texts[0].toString())
+    }
+
+    @Test
     fun blankDescriptionEntriesSkipped() {
         val rows = buildAttributeList(testCarContext(),
             lat = 51.5136, lon = 7.4653, address = null,

@@ -463,6 +463,7 @@ ran_entries=""
 # What the run's base already carried, as a measurement recorded it (`run.baseRed`), and what this gate subtracted
 # because of it — named in the verdict so a green carrier is not read as a clean step.
 base_red_json=""
+base_red_line_json=""
 base_red_named=""
 base_red_used_args=()
 # A suite's output is read from the file the suite writes as the suite writes it, and that one file is what the
@@ -598,6 +599,12 @@ failing_cases() { # <output> → one failing case name per line, as the output n
     /^[^ \t]/ && / > .* FAILED$/ && !/^> Task / { n = $0; sub(/ FAILED$/, "", n); print n }
   ' | sort -u
 }
+# The other pair a red offers when it names no case (issue #1391): the line it failed on. A step that names no case is
+# a carrier only of a base red that quotes the same line, so both records keep the first non-empty line of the step's
+# own output — the sentence `tools/check-openspec-hygiene.sh` prints, or a suite's own error before it could summarise.
+first_error_line() { # <output> → the first non-empty line of it, without trailing whitespace
+  printf '%s\n' "$1" | awk 'NF { sub(/[[:space:]]+$/, ""); print; exit }'
+}
 # A record read from the run, keyed by the step's command: `base_red_of` prints the case names it holds for one, and
 # `base_red_had` says whether it holds that step at all — a step the base was green at is not a carrier, whatever it
 # fails now.
@@ -609,18 +616,31 @@ base_red_of() { # <command> → the case names the record holds for this step, o
   [ -n "$base_red_json" ] || return 0
   printf '%s' "$base_red_json" | jq -r --arg c "$1" '.[$c] // [] | .[]' 2>/dev/null || true
 }
+base_red_line_of() { # <command> → the unnamed failure the record holds for this step, or nothing
+  [ -n "$base_red_line_json" ] || return 0
+  printf '%s' "$base_red_line_json" | jq -r --arg c "$1" '.[$c] // ""' 2>/dev/null || true
+}
+# The record and the lines beside it, read together: both load sites below reload the same two keys, and a reader that
+# took only the case names would pair an unnamed red against a line the measurement never wrote (issue #1391).
+base_red_load() {
+  base_red_json=$(loop_state get run.baseRed 2>/dev/null || true)
+  case "$base_red_json" in ''|null) base_red_json="" ;; esac
+  printf '%s' "$base_red_json" | jq -e 'type == "object"' >/dev/null 2>&1 || base_red_json=""
+  base_red_line_json=$(loop_state get run.baseRedLine 2>/dev/null || true)
+  case "$base_red_line_json" in ''|null) base_red_line_json="" ;; esac
+  printf '%s' "$base_red_line_json" | jq -e 'type == "object"' >/dev/null 2>&1 || base_red_line_json=""
+}
 # The base's red and this gate's, as pairs: a case the step failed on the base and fails again is one pair the tally
 # subtracts, and a case it fails now only is not. A step whose failure names no case (a suite that died before its
-# summary, a step that overran its bound) is a carrier only of a base record that names none either: a red the base did
-# not have is never subtracted just because the base had a red at the same step.
+# summary, a step that overran its bound) has no case name to pair, so it is a carrier only of a base record that named
+# none either **and** recorded the same line: the count the step reports cannot tell one unnamed red from another, and
+# two unnamed reds that quote different sentences are two reds (issue #1391).
 shared_cases() { # <the step's failing cases now> <the record's> → the cases both name, one per line
   [ -n "$1" ] && [ -n "$2" ] || return 0
   printf '%s\n' "$1" | grep -x -F -f <(printf '%s\n' "$2") || true
 }
 if [ "$base_red_mode" -eq 0 ] && [ -n "${LOOP_STATE_FILE:-}" ] && [ -r "$LOOP_STATE_FILE" ]; then
-  base_red_json=$(loop_state get run.baseRed 2>/dev/null || true)
-  case "$base_red_json" in ''|null) base_red_json="" ;; esac
-  printf '%s' "$base_red_json" | jq -e 'type == "object"' >/dev/null 2>&1 || base_red_json=""
+  base_red_load
 fi
 
 # ── The step's base state, measured the first time this gate needs it (issue #944) ─────────────────────────────
@@ -686,8 +706,9 @@ measure_step_base() { # <command> → 0 when the run's record now holds this ste
   cache="$dir/base-red-cache/$(printf '%s' "$cmd" | tr -c 'A-Za-z0-9._-' '_')-${base}.json"
   if [ -s "$cache" ]; then
     cached=$(cat "$cache" 2>/dev/null || true)
-    if printf '%s' "$cached" | jq -e --arg c "$cmd" 'type == "object" and has($c)' >/dev/null 2>&1; then
-      base_red_json="$cached"
+    if printf '%s' "$cached" | jq -e --arg c "$cmd" '.cases | type == "object" and has($c)' >/dev/null 2>&1; then
+      base_red_json=$(printf '%s' "$cached" | jq -c '.cases' 2>/dev/null || true)
+      base_red_line_json=$(printf '%s' "$cached" | jq -c '.lines // {}' 2>/dev/null || true)
       say "LOOP-GATE-BASERED-CACHED:$cmd — this step's base state on ${base:0:12} was measured already, so it is read from $cache rather than paid for again"
       return 0
     fi
@@ -745,14 +766,13 @@ measure_step_base() { # <command> → 0 when the run's record now holds this ste
   rm -f "$log.step" 2>/dev/null || true
   [ "$status" = 0 ] || [ "$status" = 1 ] || { release_base_tree; return 1; }
   release_base_tree
-  base_red_json=$(loop_state get run.baseRed 2>/dev/null || true)
-  case "$base_red_json" in ''|null) base_red_json="" ;; esac
-  printf '%s' "$base_red_json" | jq -e 'type == "object"' >/dev/null 2>&1 || base_red_json=""
+  base_red_load
   [ -z "$recorded" ] || say "$recorded"
   # …and it is kept for the next run, which is where the saving is (issue #1333).
   if [ -n "$cache" ] && printf '%s' "$base_red_json" | jq -e --arg c "$cmd" 'type == "object" and has($c)' >/dev/null 2>&1; then
     mkdir -p "$(dirname "$cache")" 2>/dev/null || true
-    printf '%s' "$base_red_json" > "$cache" 2>/dev/null ||
+    [ -n "$base_red_line_json" ] || base_red_line_json='{}'
+    printf '%s' "$base_red_json" | jq -c --argjson l "$base_red_line_json" '{cases: ., lines: $l}' > "$cache" 2>/dev/null ||
       say "LOOP-GATE-BASERED-UNCACHED:$cmd — the measurement stands in the run's record and could not be kept in $cache"
   fi
   return 0
@@ -973,6 +993,9 @@ finish_step() { # <slot> → the step's block on the console and its numbers in 
         [ -n "$case_name" ] || continue
         say "LOOP-BASERED-CASE:${cmd}|${case_name}"
       done <<< "$now_cases"
+      # A red that names no case is compared by the line it failed on: no case name is available to pair it, and the
+      # count the step reports is one for every unnamed red (issue #1391).
+      [ -n "$now_cases" ] || say "LOOP-BASERED-LINE:${cmd}|$(first_error_line "$out")"
     else
       # The step's base state is measured here, the first time a gate needs it (issue #944): only a step that is red
       # needs it, so a night whose steps are green measures nothing, and the run pays for a step's measurement only in
@@ -986,11 +1009,18 @@ finish_step() { # <slot> → the step's block on the console and its numbers in 
         shared_count=$(printf '%s\n' "$shared" | grep -c . || true)
         case "$shared_count" in ''|*[!0-9]*) shared_count=0 ;; esac
         subtracted=0
-        if [ "$now_count" -eq 0 ] && [ -z "$step_base_red" ]; then
-          # The step names no case and the base named none: the red is the base's own failure, error and all.
-          base_red_taken=1
-          errors=$((errors - err))
-          subtracted=$((f + err))
+        if [ "$now_count" -eq 0 ]; then
+          # The step names no case and the base named none either: the red is the base's own only when it quotes the
+          # same line, so a step that fails on something the base did not is charged to the item (issue #1391).
+          now_line=$(first_error_line "$out")
+          base_line=$(base_red_line_of "$cmd")
+          if [ -n "$now_line" ] && [ "$now_line" = "$base_line" ]; then
+            base_red_taken=1
+            errors=$((errors - err))
+            subtracted=$((f + err))
+          else
+            say "LOOP-GATE-BASERED-UNNAMED:$cmd — this step fails without naming a case and the base's unnamed red at it quotes another line, so its red stays with the item"
+          fi
         elif [ "$shared_count" -gt 0 ]; then
           failures=$((failures - shared_count))
           subtracted=$shared_count

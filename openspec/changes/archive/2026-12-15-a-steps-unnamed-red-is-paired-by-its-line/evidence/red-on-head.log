@@ -1,0 +1,61 @@
+gate#aStepsUnnamedRedIsPairedByItsLine|   the measurement records the line an unnamed red failed on: LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uu3JlK/cases/0/tree/case.HkX9Rg/gate.conf — pinned; not the profile beside this engine (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf)
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-GATE-STEP-BOUND: 30s per step — a step that reaches it is ended, named and counted as an error
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-GATE-POOL: at most 1 suite step(s) in flight at once — the first steps and the build run alone
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-GATE-BASE: 7271c7fe15592f3b904dbb334a6d25a6bef4d8db (from --base)
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-GATE-TREE: head=7271c7fe15592f3b904dbb334a6d25a6bef4d8db diff=e3b0c44298fc1c14
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-BASERED: measuring the profile's 2 step(s) on 7271c7fe15592f3b904dbb334a6d25a6bef4d8db — this pre-flight writes no tally
+gate#aStepsUnnamedRedIsPairedByItsLine| gate: ./gradlew :app:assembleMobileDebug --no-build-cache
+gate#aStepsUnnamedRedIsPairedByItsLine| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/gate.sh: Zeile 816: ./gradlew: Datei oder Verzeichnis nicht gefunden
+gate#aStepsUnnamedRedIsPairedByItsLine| gate: ./gradlew :app:assembleMobileDebug --no-build-cache — 0s
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-BASERED-STEP:./gradlew :app:assembleMobileDebug --no-build-cache|1
+gate#aStepsUnnamedRedIsPairedByItsLine| gate: ./suite-hygiene
+gate#aStepsUnnamedRedIsPairedByItsLine| check-openspec-hygiene: the open change states no x-issue
+gate#aStepsUnnamedRedIsPairedByItsLine| gate: ./suite-hygiene — 0s
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-BASERED-STEP:./suite-hygiene|1
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-BASERED: tests=0 failures=0 errors=2 (./gradlew :app:assembleMobileDebug --no-build-cache 0s, ./suite-hygiene 0s) — failing: ./gradlew :app:assembleMobileDebug --no-build-cache ./suite-hygiene: 'LOOP-BASERED-LINE:./suite-hygiene|check-openspec-hygiene: the open change states no x-issue' not found in: LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uu3JlK/cases/0/tree/case.HkX9Rg/gate.conf — pinned; not the profile beside this engine (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf)
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-GATE-STEP-BOUND: 30s per step — a step that reaches it is ended, named and counted as an error
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-GATE-POOL: at most 1 suite step(s) in flight at once — the first steps and the build run alone
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-GATE-BASE: 7271c7fe15592f3b904dbb334a6d25a6bef4d8db (from --base)
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-GATE-TREE: head=7271c7fe15592f3b904dbb334a6d25a6bef4d8db diff=e3b0c44298fc1c14
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-BASERED: measuring the profile's 2 step(s) on 7271c7fe15592f3b904dbb334a6d25a6bef4d8db — this pre-flight writes no tally
+gate#aStepsUnnamedRedIsPairedByItsLine| gate: ./gradlew :app:assembleMobileDebug --no-build-cache
+gate#aStepsUnnamedRedIsPairedByItsLine| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/gate.sh: Zeile 816: ./gradlew: Datei oder Verzeichnis nicht gefunden
+gate#aStepsUnnamedRedIsPairedByItsLine| gate: ./gradlew :app:assembleMobileDebug --no-build-cache — 0s
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-BASERED-STEP:./gradlew :app:assembleMobileDebug --no-build-cache|1
+gate#aStepsUnnamedRedIsPairedByItsLine| gate: ./suite-hygiene
+gate#aStepsUnnamedRedIsPairedByItsLine| check-openspec-hygiene: the open change states no x-issue
+gate#aStepsUnnamedRedIsPairedByItsLine| gate: ./suite-hygiene — 0s
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-BASERED-STEP:./suite-hygiene|1
+gate#aStepsUnnamedRedIsPairedByItsLine| LOOP-BASERED: tests=0 failures=0 errors=2 (./gradlew :app:assembleMobileDebug --no-build-cache 0s, ./suite-hygiene 0s) — failing: ./gradlew :app:assembleMobileDebug --no-build-cache ./suite-hygiene
+--- gate#aStepsUnnamedRedIsPairedByItsLine[0] (exit 1)
+  the measurement records the line an unnamed red failed on: LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uu3JlK/cases/0/tree/case.HkX9Rg/gate.conf — pinned; not the profile beside this engine (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf)
+LOOP-GATE-STEP-BOUND: 30s per step — a step that reaches it is ended, named and counted as an error
+LOOP-GATE-POOL: at most 1 suite step(s) in flight at once — the first steps and the build run alone
+LOOP-GATE-BASE: 7271c7fe15592f3b904dbb334a6d25a6bef4d8db (from --base)
+LOOP-GATE-TREE: head=7271c7fe15592f3b904dbb334a6d25a6bef4d8db diff=e3b0c44298fc1c14
+LOOP-BASERED: measuring the profile's 2 step(s) on 7271c7fe15592f3b904dbb334a6d25a6bef4d8db — this pre-flight writes no tally
+gate: ./gradlew :app:assembleMobileDebug --no-build-cache
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/gate.sh: Zeile 816: ./gradlew: Datei oder Verzeichnis nicht gefunden
+gate: ./gradlew :app:assembleMobileDebug --no-build-cache — 0s
+LOOP-BASERED-STEP:./gradlew :app:assembleMobileDebug --no-build-cache|1
+gate: ./suite-hygiene
+check-openspec-hygiene: the open change states no x-issue
+gate: ./suite-hygiene — 0s
+LOOP-BASERED-STEP:./suite-hygiene|1
+LOOP-BASERED: tests=0 failures=0 errors=2 (./gradlew :app:assembleMobileDebug --no-build-cache 0s, ./suite-hygiene 0s) — failing: ./gradlew :app:assembleMobileDebug --no-build-cache ./suite-hygiene: 'LOOP-BASERED-LINE:./suite-hygiene|check-openspec-hygiene: the open change states no x-issue' not found in: LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uu3JlK/cases/0/tree/case.HkX9Rg/gate.conf — pinned; not the profile beside this engine (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf)
+LOOP-GATE-STEP-BOUND: 30s per step — a step that reaches it is ended, named and counted as an error
+LOOP-GATE-POOL: at most 1 suite step(s) in flight at once — the first steps and the build run alone
+LOOP-GATE-BASE: 7271c7fe15592f3b904dbb334a6d25a6bef4d8db (from --base)
+LOOP-GATE-TREE: head=7271c7fe15592f3b904dbb334a6d25a6bef4d8db diff=e3b0c44298fc1c14
+LOOP-BASERED: measuring the profile's 2 step(s) on 7271c7fe15592f3b904dbb334a6d25a6bef4d8db — this pre-flight writes no tally
+gate: ./gradlew :app:assembleMobileDebug --no-build-cache
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/gate.sh: Zeile 816: ./gradlew: Datei oder Verzeichnis nicht gefunden
+gate: ./gradlew :app:assembleMobileDebug --no-build-cache — 0s
+LOOP-BASERED-STEP:./gradlew :app:assembleMobileDebug --no-build-cache|1
+gate: ./suite-hygiene
+check-openspec-hygiene: the open change states no x-issue
+gate: ./suite-hygiene — 0s
+LOOP-BASERED-STEP:./suite-hygiene|1
+LOOP-BASERED: tests=0 failures=0 errors=2 (./gradlew :app:assembleMobileDebug --no-build-cache 0s, ./suite-hygiene 0s) — failing: ./gradlew :app:assembleMobileDebug --no-build-cache ./suite-hygiene
+FAIL gate#aStepsUnnamedRedIsPairedByItsLine
+loop-selftest: 1 of 1 cases failed

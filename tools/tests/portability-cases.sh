@@ -231,6 +231,22 @@ foreign_env() { # <tree> — the foreign stub `gh` and the stub `pi` on PATH, an
   export GIT_CONFIG_GLOBAL="$1/nohome.gitconfig" GIT_CONFIG_SYSTEM=/dev/null HOME="$1/nohome"
 }
 
+# The remote a real project has, and the reason a foreign tree needs one: the forge is the only road into the base
+# (issue #1350), so an item's landing is a pushed head plus a request the forge merges. A fixture with no `origin`
+# stops at `open_pull_request`'s push, opens no request, and blocks every item a run closes — the shape this suite
+# met on 2026-12-15, when `foreign#emptyGateCommandStillRunsThePhases` went red on `main` and stayed red.
+# The bare repository sits beside the tree the case owns, never inside it: the run refuses a project tree with
+# untracked work (the `--reset-worktree` refusal, issue #798), and a repository inside the project would be exactly
+# that. Called after the case's last commit, because the ref the forge clones is the one pushed here.
+foreign_origin() { # <tree> — a bare `origin` beside the tree, carrying its base ref
+  local origin base
+  [ -d "$1/../origin.git" ] || git init -q --bare "$1/../origin.git" >/dev/null 2>&1 || fail "could not create the fixture's bare origin"
+  origin=$(cd "$1/.." && pwd)/origin.git
+  git -C "$1" remote add origin "$origin" >/dev/null 2>&1 || git -C "$1" remote set-url origin "$origin" >/dev/null 2>&1
+  base=$(git -C "$1" rev-parse --abbrev-ref HEAD)
+  git -C "$1" push -q origin "$base" >/dev/null 2>&1 || fail "could not publish the fixture's base ref to its bare origin"
+}
+
 # --------------------------------------------------------------------------- the value-set cases
 
 case_portability_plantedRepoNameFails() {
@@ -828,6 +844,9 @@ case_foreign_emptyGateCommandStillRunsThePhases() {
   # The fixture's scaffolding is committed before the run reads the tree: the start's guard refuses a project tree with
   # uncommitted work (issue #798), and these files are this case's own arrangement, not a person's edit.
   git_commit "$p" "the fixture's own state, before the loop starts"
+  # The forge lands the item, so the fixture gets the remote a real project has: a head no remote carries is a
+  # request the forge cannot merge, and an item that can only be blocked.
+  foreign_origin "$p"
   : > "$PI_STUB_LOG"; : > "$GH_STUB_RECORD"
 
   out=$(engine_script "$p" tools/loop/run.sh --items 1 --minutes 30 --review off --max-decisions 1 2>&1)

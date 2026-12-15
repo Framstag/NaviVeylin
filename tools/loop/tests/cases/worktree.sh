@@ -677,6 +677,9 @@ case_worktree_aDiffIsPublishedAsAPullRequestWhenAsked() {
   git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base where a person left it"
   # The forge will not merge this request, and the marker is the case's own file: the run's landing is the forge's.
   export GH_STUB_MARKS="$d"
+  # One ask: this case stages a forge that will not merge, and the arm's own wait (issue #1353) would spend the key's
+  # seconds retrying a refusal the case wants read now.
+  export LOOP_PR_MERGE_WAIT_SECONDS=0
   : > "$d/forge-will-not-merge"
   before=$(git -C "$p" rev-parse main)
   out="$d/run.txt"

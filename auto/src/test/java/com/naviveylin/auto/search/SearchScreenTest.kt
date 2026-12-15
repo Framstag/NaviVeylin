@@ -537,4 +537,75 @@ class SearchScreenTest {
             titles(screen.onGetTemplate() as SearchTemplate).contains("Dortmund Hbf")
         )
     }
+
+    /**
+     * Spec: `auto-search` — a template served while the search is in flight carries the typed query
+     * (scenario "A template served while the search is in flight carries the typed query").
+     *
+     * The host's refresh at the gate's `Searching` publication is this screen's `onGetTemplate`, and
+     * this case reads it from inside the in-flight request — the moment the host reads it, with the
+     * request begun and its result unpublished. The car's timing is not deterministic here; this is.
+     */
+    @Test
+    fun searchingTemplateCarriesTheQueryTheDriverTyped() =
+        runTest(mainDispatcherRule.dispatcher) {
+            coEvery { historyProvider.load() } returns emptyList()
+            lateinit var screen: SearchScreen
+            var inFlight: SearchTemplate? = null
+            every {
+                searchProvider.searchLocations("do", SearchScreenMapper.MAX_RESULTS, any(), any())
+            } answers {
+                inFlight = screen.onGetTemplate() as SearchTemplate
+                listOf(resultEntry("Dortmund Hbf"))
+            }
+            screen = newScreen()
+            advanceUntilIdle()
+
+            screen.SearchCallbackImpl().onSearchTextChanged("do")
+            advanceTimeBy(SearchScreenMapper.SEARCH_DEBOUNCE_MS)
+            advanceUntilIdle()
+
+            val served = inFlight
+            assertNotNull("the search in flight must serve a template", served)
+            assertEquals(
+                "the in-flight template must carry the text the driver typed",
+                "do",
+                served!!.initialSearchText.toString()
+            )
+        }
+
+    /**
+     * Spec: `auto-search` — a template served while the search is in flight carries a row
+     * (scenario "A template served while the search is in flight carries a row"). Read at the same
+     * moment as the case above: the host's refresh during a search.
+     */
+    @Test
+    fun searchingTemplateCarriesARow() = runTest(mainDispatcherRule.dispatcher) {
+        coEvery { historyProvider.load() } returns listOf("Dortmund Hbf")
+        lateinit var screen: SearchScreen
+        var inFlight: SearchTemplate? = null
+        every {
+            searchProvider.searchLocations("do", SearchScreenMapper.MAX_RESULTS, any(), any())
+        } answers {
+            inFlight = screen.onGetTemplate() as SearchTemplate
+            listOf(resultEntry("Dortmund Hbf"))
+        }
+        screen = newScreen()
+        advanceUntilIdle()
+
+        screen.SearchCallbackImpl().onSearchTextChanged("do")
+        advanceTimeBy(SearchScreenMapper.SEARCH_DEBOUNCE_MS)
+        advanceUntilIdle()
+
+        val served = inFlight
+        assertNotNull("the search in flight must serve a template", served)
+        assertTrue(
+            "the in-flight template must carry at least one row, not the search field alone",
+            served!!.itemList?.items.orEmpty().isNotEmpty()
+        )
+        assertFalse(
+            "the in-flight template must not fall back to a bare loading flag",
+            served.isLoading
+        )
+    }
 }

@@ -363,4 +363,17 @@ Source: specs `auto-search`, `auto-search-suggestions` (change `unify-auto-searc
   a query shorter than 2 characters runs nothing, and leaving the screen abandons the running search and
   cancels the screen's scope — so a stopped screen makes no host call for a result. `UIPhone.md` §6a holds
   the phone's side of the same rule.
+- **Rule: every template the car search serves carries the driver's text and a row.** (spec `auto-search` —
+  "A template served while the search is in flight carries the typed query" and "… carries a row"; change
+  `a-searching-refresh-keeps-what-the-driver-typed`.) The text the host last reported is remembered by the
+  screen, at the one place that sees it (`SearchScreen.SearchCallbackImpl.onSearchTextChanged`), and set on
+  every template the screen builds — not only on a pushed history screen. The shared gate's `Searching` state
+  stays query-free, so the three phone readers of `SearchGateState` are untouched. A rebuild during a search
+  in flight therefore does not serve the field empty, which is what a field-restoring host needs: the
+  2026-12-14 car capture shows the projecting host releasing its input display 52 ms after the template that
+  carried `setLoading(true)` and no rows, and the driver's next keystroke then started a new search. That
+  in-flight rebuild carries a list for the same reason — the empty-query suggestions on the session's first
+  search, the previous results afterwards — and no loading flag. Cases:
+  `auto: SearchScreenTest.searchingTemplateCarriesTheQueryTheDriverTyped` and
+  `auto: SearchScreenTest.searchingTemplateCarriesARow`.
 

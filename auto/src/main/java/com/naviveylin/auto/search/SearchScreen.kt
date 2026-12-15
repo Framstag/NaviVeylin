@@ -174,15 +174,28 @@ class SearchScreen(
             // Explicit back — emulated hosts may not render their own.
             .setHeaderAction(Action.BACK)
 
-        if (initialQuery != null && lastQuery.isBlank()) {
-            builder.setInitialSearchText(initialQuery)
+        // The text the driver typed, in every template the screen serves: a host that rebuilds its
+        // field from the template loses the field's content otherwise (spec: `auto-search` — "A
+        // template served while the search is in flight carries the typed query"). Until the host
+        // reports anything, a pushed history screen's `initialQuery` seeds it.
+        val fieldText = typedQuery ?: initialQuery
+        if (!fieldText.isNullOrBlank()) {
+            builder.setInitialSearchText(fieldText)
         }
 
-        // Show the loading state while a search is in flight; once results
-        // are ready, render them via setItemList (SearchTemplate results are
-        // carried by the template itself, not a separate screen).
+        // A search in flight keeps the list that is already on screen — the empty-query
+        // suggestions on the session's first search, the previous results afterwards — instead of
+        // serving the loading flag with no content, which is the shape that ends a projecting
+        // host's input session (spec: `auto-search` — "A template served while the search is in
+        // flight carries a row").
         if (searchGate.state.value is SearchGateState.Searching) {
-            builder.setLoading(true)
+            builder.setItemList(
+                when {
+                    lastResults.isNotEmpty() -> buildResultsList()
+                    lastQuery.isBlank() -> buildSuggestionsList()
+                    else -> buildNoResultsList()
+                }
+            )
         } else if (lastQuery.isBlank()) {
             // Empty query: suggestions (mode rows + recent searches).
             builder.setItemList(buildSuggestionsList())
@@ -368,6 +381,9 @@ class SearchScreen(
 
     internal inner class SearchCallbackImpl : SearchCallback {
         override fun onSearchTextChanged(searchText: String) {
+            // The one place that sees the driver's text: remembered so every template this screen
+            // serves carries it (design D1 — the shared gate's `Searching` stays query-free).
+            typedQuery = searchText
             // Below the minimum length (and for an empty query) the gate runs nothing and clears the
             // result area — the same rule as the phone (spec: `search-request-lifecycle`).
             if (searchText.isBlank()) {
@@ -377,6 +393,9 @@ class SearchScreen(
             runSearch(searchText)
         }
     }
+
+    /** The text the host last reported, or null before it reports anything (design D1). */
+    private var typedQuery: String? = null
 
     private var lastQuery: String = ""
     private var lastResults: List<MergedSearchResult> = emptyList()

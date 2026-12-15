@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.mapsource.RepositoryDownloadTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-15T00:53:07.276Z" hostname="dingens" time="0.234">
+  <properties/>
+  <testcase name="theTypeConfigurationIsWrittenLast" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.017"/>
+  <testcase name="everyFileUrlSharesTheMetadataSlot" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.014"/>
+  <testcase name="aStaleDirectoryIsReplacedFromScratch" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.014"/>
+  <testcase name="requestsExactlyTheInventoriesNames" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.015"/>
+  <testcase name="aBodyThatDoesNotMatchItsChecksumFailsTheDownload" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.013"/>
+  <testcase name="installsEveryFileAndTheMetadata" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.025"/>
+  <testcase name="transportFailureFailsTheDownloadAndRemovesTheDirectory" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.014"/>
+  <testcase name="progressIsReportedPerFile" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.018"/>
+  <testcase name="failureRemovesPartialDirectory" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.014"/>
+  <testcase name="filesAreFetchedConcurrently" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.038"/>
+  <testcase name="cancelRemovesPartialDirectory" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.014"/>
+  <testcase name="theConcurrencyBoundCapsOpenTransfers" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.035"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

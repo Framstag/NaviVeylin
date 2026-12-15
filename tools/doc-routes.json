@@ -891,6 +891,7 @@
       "glob": "guidelines/BuildTests.*",
       "sections": [
         "BuildTests.md §6",
+        "BuildTests.md §6 \"a case derives a figure that moves with the tree; it never pins it\"",
         "BuildTests.md §6a",
         "BuildTests.md §6b",
         "BuildTests.md §6c",
@@ -902,6 +903,7 @@
         "BuildTests.md §6i"
       ],
       "rules": [
+        "BuildTests.md §6 \"a case derives a figure that moves with the tree; it never pins it\"",
         "BuildTests.md §6a \"a test class that loads the host JNI stub runs under `@RunWith(RobolectricTestRunner::class)` with the default sandbox config — no `@Config(sdk=…)` or `@GraphicsMode(…)`.\"",
         "BuildTests.md §6b \"teardown — release what the test starts.\"",
         "BuildTests.md §6b \"a Compose test class repairs the Robolectric sandbox's Compose plumbing first — the dispatcher and the snapshot-apply notifications.\"",

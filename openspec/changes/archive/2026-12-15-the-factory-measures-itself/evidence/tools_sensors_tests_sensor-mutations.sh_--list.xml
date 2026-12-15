@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/sensors/tests/sensor-mutations.sh --list" tests="0" failures="0" errors="0" time="1" run="2852756">
+  <system-out>1.5 packageCohesion#aRowBelowTheFileFloorReportsNothing — the file floor is the row's own field, so a row below it is silent rather than measured (tools/sensors/metrics/package-cohesion.sh) 10.1 sensors#reportStatesARowsAge — the age is the days since the newest measurement, not a literal subtracted from it (issue #1355) (tools/sensors/report.sh) 10.2 sensors#reportReddensOnANeverMeasuredRow — a r</system-out>
+</testsuite>

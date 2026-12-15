@@ -1,0 +1,36 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=27b75db4a6ab3bb330a208c09db270045699c934 paths=5 insertions=89 deletions=1
+LOOP-MEASURE-PATH .github/workflows/sensors.yml
+LOOP-MEASURE-PATH tools/case-harnesses.json
+LOOP-MEASURE-PATH tools/sensors/metrics/flake-rate.sh
+LOOP-MEASURE-PATH tools/sensors/sensors.json
+LOOP-MEASURE-PATH tools/sensors/tests/sensor-cases.sh
+LOOP-MEASURE-CHECK tools/sensors/tests/sensor-selftest.sh
+LOOP-MEASURE-CHECK tools/sensors/tests/sensor-mutations.sh --list
+LOOP-MEASURE-CHECK tools/check-action-runtimes.sh
+LOOP-MEASURE-CHECK tools/tests/check-action-runtimes-selftest.sh
+LOOP-MEASURE-CHECK tools/check-portability.sh
+LOOP-MEASURE-CHECK tools/tests/check-portability-selftest.sh
+LOOP-MEASURE-CHECK tools/tests/mutate-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/portability-mutations.json --list
+LOOP-MEASURE-CHECK tools/tests/build-inputs-selftest.sh
+LOOP-MEASURE-CHECK tools/build-inputs.sh --check
+LOOP-MEASURE-CHECK tools/tests/build-inputs-mutations.sh --list
+LOOP-MEASURE-CHECK tools/issues/check-metadata.sh
+LOOP-MEASURE-CHECK tools/issues/tests/metadata-mutations.sh --list
+LOOP-MEASURE-CHECK tools/issues/tests/issue-tooling-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-sonar-workflow.sh
+LOOP-MEASURE-CHECK tools/tests/check-sonar-workflow-selftest.sh
+LOOP-MEASURE-CHECK tools/tests/ci-vcpkg-cache-selftest.sh
+LOOP-MEASURE-CHECK tools/check-case-names.sh
+LOOP-MEASURE-CHECK tools/tests/check-case-names-selftest.sh
+LOOP-MEASURE-SUITE cases=688 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE the-factory-measures-itself scenarios=22 cases=22 unnamed=0
+LOOP-MEASURE-SURFACE surface: the sensor registry, the loop's evidence check and prompts, three new `tools/check-*.sh` and the offline
+LOOP-MEASURE-END

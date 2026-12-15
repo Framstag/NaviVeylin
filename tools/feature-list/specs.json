@@ -74,6 +74,7 @@
     "fav-management-ui": { "area": "favorites", "userVisible": true, "surfaces": ["phone"] },
     "fav-markers": { "area": "favorites", "userVisible": true, "surfaces": ["phone"] },
     "fav-ordering": { "area": "favorites", "userVisible": true, "surfaces": ["phone"] },
+    "factory-self-measurement": { "area": "build-tooling", "userVisible": false, "surfaces": [] },
     "feature-list-generation": { "area": "build-tooling", "userVisible": false, "surfaces": [] },
     "favorite-search": { "area": "favorites", "userVisible": true, "surfaces": ["phone", "car"] },
     "fav-search": { "area": "favorites", "userVisible": true, "surfaces": ["phone"] },

@@ -125,6 +125,7 @@ SENSOR_CASES=(
   'packageExtent#aPackageOverItsBoundIsOneIssue'
   'packageCohesion#theLargestComponentShareIsTheMeasurement'
   'packageCohesion#aRowBelowTheFileFloorReportsNothing'
+  'flake#aCaseThatFlipsOnOneTreeIsReported'
 )
 
 sensor_cases() {
@@ -169,6 +170,7 @@ sensor_run_case() {
     'packageExtent#aPackageOverItsBoundIsOneIssue') case_packageExtent_aPackageOverItsBoundIsOneIssue ;;
     'packageCohesion#theLargestComponentShareIsTheMeasurement') case_packageCohesion_theLargestComponentShareIsTheMeasurement ;;
     'packageCohesion#aRowBelowTheFileFloorReportsNothing') case_packageCohesion_aRowBelowTheFileFloorReportsNothing ;;
+    'flake#aCaseThatFlipsOnOneTreeIsReported') case_flake_aCaseThatFlipsOnOneTreeIsReported ;;
     'update#commentPostsExactlyOnce') case_update_commentPostsExactlyOnce ;;
     'update#commentRefusesOnPolicyFailure') case_update_commentRefusesOnPolicyFailure ;;
     'close#sensorScopeRefusesAForeignIssue') case_close_sensorScopeRefusesAForeignIssue ;;
@@ -4345,3 +4347,74 @@ case_packageCohesion_aRowBelowTheFileFloorReportsNothing() {
   assert_contains "$findings" '"verdict":"clear"' "a row that shrank below the floor clears its condition"
   assert_contains "$findings" '"measurement":"outside-scope"' "and says no share was measured, rather than naming one"
 }
+
+# A case red in one gate run and green in the next is a flake only when both verdicts were taken on **one** tree
+# under test (issue #1365). The row's identity is the case — never the flip — so a case that flips twice arrives
+# as one condition whose claim names both commits, and the same case red on two different trees is two deltas
+# rather than one flake. The absence of a gate log is the row's own clear, so a red run never arrives as "nothing
+# flips" (a row that prints nothing is read as a failed check).
+case_flake_aCaseThatFlipsOnOneTreeIsReported() {
+  local dir empty out findings row
+  dir=$(scratch)
+  mkdir -p "$dir/.pi/issue-loop/items/101" "$dir/.pi/issue-loop/items/102" "$dir/.pi/issue-loop/items/103"
+
+  # One tree under test, measured twice: `suite#aCase` red in the first run and green in the second. The same
+  # tree's `suite#anotherCase` is green both times, and `suite#thirdCase` is red on one tree and green on another
+  # — two commits, never a flake.
+  printf 'LOOP-GATE-TREE: head=aaaabbbbccccddddeeeeffff0000111122223333 diff=7edcba98\nFAIL suite#aCase\nPASS suite#anotherCase\n' \
+    > "$dir/.pi/issue-loop/items/101/gate.log"
+  printf 'LOOP-GATE-TREE: head=aaaabbbbccccddddeeeeffff0000111122223333 diff=7edcba98\nPASS suite#aCase\nPASS suite#anotherCase\nFAIL suite#thirdCase\n' \
+    > "$dir/.pi/issue-loop/items/102/gate.log"
+  printf 'LOOP-GATE-TREE: head=9999888877776666555544443333222211110000 diff=01234567\nPASS suite#thirdCase\n' \
+    > "$dir/.pi/issue-loop/items/103/gate.log"
+
+  out=$(cd "$dir" && SENSORS_ID=flake-rate SENSORS_ROOT="$dir" SENSORS_THRESHOLD=0 \
+    SENSORS_CONDITIONS='[]' SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/flake-rate.sh" 2>&1)
+  assert_eq "0" "$?" "the measurement runs: $out"
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"case":"suite#aCase"' "the case red then green on one tree is the condition"
+  assert_contains "$findings" '"verdict":"violation"' "a case reporting two verdicts on one tree is a violation"
+  assert_eq "1" "$(printf '%s\n' "$findings" | grep -c '"case":"suite#aCase"' || true)" \
+    "the row files the case once, never one item per flip"
+  assert_contains "$findings" 'commit aaaabbb' "the claim names the commit the two verdicts were taken on"
+  assert_contains "$findings" 'red 1x green 1x' "and both verdicts"
+  assert_contains "$findings" '101/gate.log, 102/gate.log' "and the runs that disagree"
+  assert_not_contains "$findings" 'suite#anotherCase' "a case green in both runs is no condition"
+  assert_not_contains "$findings" 'suite#thirdCase' "red on one tree and green on another is never a flake"
+
+  # The bound is the row's, not the script's: retuning the check is one edit in the registry.
+  row=$(jq -c '.rows[] | select(.id == "flake-rate")' "$SENSORS_ENGINE/sensors.json")
+  assert_eq "tools/sensors/metrics/flake-rate.sh" "$(jq -r '.cmd' <<< "$row")" "the row runs this measurement"
+  assert_eq "0" "$(jq -r '.threshold' <<< "$row")" "the row fires above zero flips per case"
+  assert_eq "greater-than" "$(jq -r '.comparison' <<< "$row")" "and fires above it"
+  assert_eq "1" "$(jq -r '.consecutive' <<< "$row")" "one run is enough to file a flip"
+  assert_eq "3" "$(jq -r '.maxFilings' <<< "$row")" "a bad week is bounded by the row's own ceiling"
+  assert_eq "bug" "$(jq -r '.class' <<< "$row")" "a case that cannot decide a verdict is filed as a bug"
+  assert_eq '["case"]' "$(jq -c '.fingerprint.fields' <<< "$row")" "the condition's identity is the case"
+  assert_empty "$(grep -nE 'threshold=[0-9]|threshold="?[0-9]' "$SENSORS_ENGINE/metrics/flake-rate.sh" || true)" \
+    "the script holds no threshold constant"
+  assert_contains "$(cat "$SENSORS_ENGINE/metrics/flake-rate.sh")" 'SENSORS_THRESHOLD' \
+    "the bound comes from the row"
+
+  # A condition recorded before the case stopped flipping clears under its own identity, so the issue closes
+  # rather than staying open on a case the record no longer reports.
+  out=$(cd "$dir" && SENSORS_ID=flake-rate SENSORS_ROOT="$dir" SENSORS_THRESHOLD=0 \
+    SENSORS_CONDITIONS='[{"state":"OPEN","condition":{"kind":"flake-rate","case":"suite#settledCase"}}]' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/flake-rate.sh" 2>/dev/null)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"case":"suite#settledCase"' "the recorded condition is answered under its own identity"
+  assert_contains "$findings" '"verdict":"clear"' "and clears"
+
+  # An archive with no gate log at all still reaches a verdict: the row names the absence rather than printing
+  # nothing, which the runner would read as a failed check.
+  empty=$(scratch)
+  out=$(cd "$empty" && SENSORS_ID=flake-rate SENSORS_ROOT="$empty" SENSORS_THRESHOLD=0 \
+    SENSORS_CONDITIONS='[]' SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/flake-rate.sh" 2>/dev/null)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"verdict":"clear"' "an archive with no gate log is a clear, not a failed check"
+  assert_contains "$findings" '"case":"stream-absent"' "and the absence is named as its own token"
+}
+

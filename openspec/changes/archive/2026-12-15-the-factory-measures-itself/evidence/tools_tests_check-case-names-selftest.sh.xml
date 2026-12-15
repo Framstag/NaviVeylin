@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/tests/check-case-names-selftest.sh" tests="14" failures="0" errors="0" time="2" run="2852756">
+  <system-out>PASS  traceability#aNameInProseIsNotAClaim — a case-shaped name inside prose is ignored, and only a '**Case**:' line is read (exit 0) PASS  traceability#aScenarioWithoutACaseLineIsNotThisChecksSubject — no case line is read at all (lines=0), and no refusal is raised (exit 0) check-case-names-selftest: all 14 cases passed (throwaway trees under the loop's temporary root; no git, no build, no networ</system-out>
+</testsuite>

@@ -51,6 +51,7 @@
         "Registry",
         "close",
         "create",
+        "flake",
         "guard",
         "hotspot",
         "layers",

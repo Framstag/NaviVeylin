@@ -1,0 +1,974 @@
+LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-GATE-STEP-BOUND: 3000s per step — a step that reaches it is ended, named and counted as an error
+LOOP-GATE-POOL: at most 4 suite step(s) in flight at once — the first steps and the build run alone
+LOOP-GATE-BASE: 27b75db4a6ab3bb330a208c09db270045699c934 (from the base branch main)
+LOOP-GATE-TREE: head=27b75db4a6ab3bb330a208c09db270045699c934 diff=be7d0338b360b1d5
+LOOP-GATE-TALLY: app/build/test-results/loop-gate run=2852756
+LOOP-GATE-LOG: app/build/test-results/loop-gate/gate.log
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/sensors/tests/sensor-selftest.sh
+PASS guard#eachCheckHasItsOwnReason
+PASS guard#refusesOffMain
+PASS guard#refusesARowWithoutThresholdOrConsecutive
+PASS guard#refusesARowWithoutAComparison
+PASS guard#refusesACadenceTheEngineCannotRead
+PASS guard#remoteIsConfigurable
+PASS sensors#usesTheReservedNamespacesAndAddsNone
+PASS Registry#everyRowIsComplete
+PASS lib#rejectsAMalformedFinding
+PASS lib#aCadenceItCannotReadIsNotADecision
+PASS run#selectsOnlyDueRows
+PASS run#anUnreadableCadenceIsNotASilentSkip
+PASS run#aDelayedTickSelectsTheRowsItWasScheduledFor
+PASS run#aSkippedTickLeavesItsRowsForTheNextTick
+PASS run#theWindowDoesNotSelectThePreviousTicksRow
+PASS run#rowsSelectsSeveralRows
+PASS run#rowsRefusesAnUndeclaredId
+PASS run#aDryRunWritesNothingToTheTracker
+PASS run#errorPostsNothingAndFails
+PASS run#errorIsNeverTreatedAsClear
+PASS run#noBaselineFileWritten
+PASS run#aClearWithNoIssueReachesTheRecord
+PASS lib#theRecordIsNotACondition
+PASS lib#aRowBoundIsACount
+PASS lib#theRowReadCoversTheWholeSet
+PASS lib#theRowsItemsAreNotOnlyTheNewestPage
+PASS report#printsACountingLinePerRow
+PASS report#aGreenRowIsNotNever
+PASS sensors#reportReddensOnANeverMeasuredRow
+PASS sensors#reportStatesARowsAge
+PASS report#aFiledRowIsReported
+PASS report#aTrendIsBetweenOneCondition
+PASS run#aFilingSetsTheBaseline
+PASS update#commentPostsExactlyOnce
+PASS update#commentRefusesOnPolicyFailure
+PASS close#sensorScopeRefusesAForeignIssue
+PASS close#sensorScopeAllowsItsOwnIssue
+PASS reopen#refusesANotPlannedClosure
+PASS reopen#neverWritesEligibility
+PASS run#dispatchMatrix
+PASS run#dispatchMatrixNotPlannedClosure
+PASS create#sensorFingerprintIsTheAnchor
+PASS run#aRowPastItsBoundFilesItsBoundAndOneSummary
+PASS run#aRowUnderItsBoundFilesNoSummary
+PASS run#aRowDeclaresItsOwnBound
+PASS run#theSummaryClearsWhenTheRowIsBackUnderItsBound
+PASS run#aSummaryClosedByAPersonIsNotReopened
+PASS run#aSecondOverBoundRunListsWhatItDidNotFile
+PASS run#aFailedCheckDoesNotClearTheSummary
+PASS run#aFirstExerciseOnATickReportsInsteadOfFiling
+PASS run#aDispatchedFirstExerciseRecordsItsMeasurement
+PASS run#hysteresisBothDirections
+PASS run#hysteresisCountersSurviveARestart
+PASS run#escalatesPastKRecurrences
+PASS run#anEscalationOnASettledIssueFilesANewItem
+PASS run#aRefusedEscalationPastTheBoundFailsTheRun
+PASS run#theFiledConditionIsOpenWorkOnTheNextTick
+PASS run#aRowDeclaresItsOwnRecurrenceBound
+PASS run#libosmscoutLagReadsThreeOutcomes
+PASS run#escalationNeverSetsEligibility
+PASS sensors#buildDurationRow
+PASS sensors#buildDurationCoversThePipeline
+PASS hotspot#ranksBySizeTimesChanges
+PASS hotspot#theBoundIsAboveOneChangedFile
+PASS hotspot#theChangeTreeIsNotAWatchPath
+PASS sensors#packageSizeConsumesAnArtifact
+PASS sensors#coverageRow
+PASS sensors#sourceSizeRow
+PASS sensors#sourceSizeSkipsTheChangeTree
+PASS sensors#routedSectionSizeRow
+PASS sensors#routedSectionSizeSkipsUnrouted
+PASS sensors#entryDocumentSizeRow
+PASS sensors#documentSizeRow
+PASS sensors#normativePurityRow
+PASS layers#aFigureInANormativeDocumentIsACondition
+PASS layers#aWhyHeadingInANormativeDocumentIsACondition
+PASS layers#aCommandThatIsTheRuleIsNotACondition
+PASS sensors#metadataDriftRow
+PASS sensors#metadataDriftClearsUnderItsOwnIdentity
+PASS sensors#brokenMainFingerprintDistinguishesCauses
+PASS sensors#twoDriftedItemsFileUnderTwoTitles
+PASS sensors#twoOversizedFilesFileUnderTwoTitles
+PASS sensors#twoFailingCasesFileUnderTwoTitles
+PASS sensors#prConflictsOnlyOwnPRs
+PASS sensors#brokenMainGreenReportsClear
+PASS sensors#thePipelineConditionsReadTheForge
+PASS sensors#aFailedScanIsItsOwnCondition
+PASS sensors#aGreenScanClearsItsCondition
+PASS sensors#aRecordedConditionParsesToItsObject
+PASS sensors#prConflictsNothingReportsClear
+PASS workflow#onlyTwoTriggers
+PASS workflow#theScanRecordIsFetchedBeforeItsRowRuns
+PASS workflow#aRedRecordRunsNoRecordRow
+PASS workflow#theTickDeclaresItsWindow
+PASS sensors#engineNamesNoProjectValue
+PASS sensors#theDocumentedCredentialCoversEveryDeclaredRow
+PASS sensors#loopSpendRow
+PASS sensors#loopSpendReportsItsAbsenceWithoutFilingOrClosing
+PASS sensors#oneRuleIsOneCondition
+PASS sensors#aConditionTitleNamesItsRule
+PASS sensors#aShrinkingRuleKeepsItsItem
+PASS sensors#aClearedRuleClosesItsItem
+PASS sensors#severityIsNotTheIdentity
+PASS sensors#theAnalysisRowsDeclareNoFilingCap
+PASS sensors#aMultipliedKindSetIsListed
+PASS workflow#theFindingsRecordIsFetchedBeforeItsRowsRun
+PASS workflow#theFindingsReadinessIsReportedApart
+PASS run#aFilingCarriesTheRowsType
+PASS run#aRecordIssueCarriesTheRowsType
+PASS packageExtent#aPackageOverItsBoundIsOneIssue
+PASS packageCohesion#theLargestComponentShareIsTheMeasurement
+PASS packageCohesion#aRowBelowTheFileFloorReportsNothing
+PASS flake#aCaseThatFlipsOnOneTreeIsReported
+sensor-selftest: all 113 cases passed (JDK 21, offline, no token)
+gate: tools/sensors/tests/sensor-selftest.sh — 124s
+gate: tools/sensors/tests/sensor-mutations.sh --list
+8.1 guard#refusesOffMain — HEAD is the remote main branch (tools/sensors/guard.sh)
+8.2 workflow#onlyTwoTriggers — the trigger cap — schedule and dispatch only (.github/workflows/sensors.yml)
+8.3 close#sensorScopeRefusesAForeignIssue — a check closes only what carries its own label (tools/issues/close.sh)
+8.4 run#errorIsNeverTreatedAsClear — a failed check posts nothing and fails the run (tools/sensors/run.sh)
+8.5 run#hysteresisBothDirections — a close needs N consecutive clear runs (tools/sensors/run.sh)
+8.6 run#escalatesPastKRecurrences — past K recurrences a check stops reopening (tools/sensors/run.sh)
+8.7 reopen#refusesANotPlannedClosure — only a completed closure is reopened (tools/issues/reopen.sh)
+8.8 sensors#brokenMainFingerprintDistinguishesCauses — the condition fingerprint, not the check id, is the anchor (tools/issues/create.sh)
+8.9 sensors#engineNamesNoProjectValue — every row's command comes from the registry (tools/sensors/run.sh)
+8.10 run#rowsRefusesAnUndeclaredId — a row a step names must be a row the registry declares (tools/sensors/run.sh)
+8.11 workflow#aRedRecordRunsNoRecordRow — the record rows wait for a build that succeeded (.github/workflows/sensors.yml)
+8.12 run#aDelayedTickSelectsTheRowsItWasScheduledFor — the window reaches back over the minutes since the previous tick (tools/sensors/lib.sh)
+8.13 workflow#theTickDeclaresItsWindow — every scheduled tick declares the interval it selects over (.github/workflows/sensors.yml)
+8.14 run#theWindowDoesNotSelectThePreviousTicksRow — a window that is not a count of minutes is refused (tools/sensors/run.sh)
+8.15 sensors#aRecordedConditionParsesToItsObject — the recorded condition parses to its object, not to the marker tail (tools/sensors/lib.sh)
+8.16 guard#eachCheckHasItsOwnReason — the identity guard reports an unread tracker instead of turning it into a verdict (issue #231) (tools/sensors/guard.sh)
+8.17 sensors#sourceSizeRow — a file past the row bound is a violation (tools/sensors/metrics/source-size.sh)
+8.18 run#aClearWithNoIssueReachesTheRecord — a clear with no condition issue reaches the tracker on the row's record (issue #257) (tools/sensors/run.sh)
+8.19 sensors#metadataDriftRow — a drifted priority pair is a condition, not a clear (issue #292) (tools/sensors/metrics/metadata-invariant.sh)
+8.20 report#aFiledRowIsReported — the filing marker in the issue body is part of the row history (issue #668) (tools/sensors/lib.sh)
+8.21 run#aFilingSetsTheBaseline — the baseline is the newest marker the row carries, a filing included (issue #668) (tools/sensors/run.sh)
+8.22 report#aTrendIsBetweenOneCondition — the marker carries its condition fingerprint, not the one the issue body would give it (issue #668) (tools/sensors/lib.sh)
+8.23 run#aRowPastItsBoundFilesItsBoundAndOneSummary — a run files at most the bound its row declares (issue #666) (tools/sensors/run.sh)
+8.24 run#aRowUnderItsBoundFilesNoSummary — a summary is filed only when the bound left a condition over (issue #666) (tools/sensors/run.sh)
+8.25 run#aSummaryClosedByAPersonIsNotReopened — a summary a person closed is annotated, never reopened (issue #666) (tools/sensors/run.sh)
+8.26 run#aFailedCheckDoesNotClearTheSummary — a run in which a finding failed clears no summary (issue #666) (tools/sensors/run.sh)
+8.27 run#aSecondOverBoundRunListsWhatItDidNotFile — each over-bound run names the conditions it did not file (issue #666) (tools/sensors/run.sh)
+8.28 sensors#sourceSizeSkipsTheChangeTree — the change tree is not the source tree, so a frozen evidence copy is not a condition (issue #670) (tools/sensors/metrics/source-size.sh)
+8.29 run#aDispatchedFirstExerciseRecordsItsMeasurement — only the unattended tick reports a first exercise, so a dispatched run still records it (issue #667) (tools/sensors/run.sh)
+8.30 run#aFirstExerciseOnATickReportsInsteadOfFiling — a row with no measurement on record is reported by the tick and never filed (issue #667) (tools/sensors/run.sh)
+8.31 hotspot#theBoundIsAboveOneChangedFile — a churn row bound is above the largest file it watches, so one change of a path it merely contains is not a condition (issue #665) (tools/sensors/sensors.json)
+8.40 guard#refusesARowWithoutAComparison — a row names the direction its bound is read in, so no script default decides it (tools/sensors/lib.sh)
+8.41 lib#aCadenceItCannotReadIsNotADecision — a cadence the engine cannot read answers cannot-tell, never not-due (tools/sensors/lib.sh)
+8.42 run#anUnreadableCadenceIsNotASilentSkip — a selection that cannot read a cadence refuses, instead of ending green with no row selected (tools/sensors/run.sh)
+8.32 sensors#routedSectionSizeRow — a routed section past the row bound is a violation (issue #197) (tools/sensors/metrics/doc-context.sh)
+8.33 sensors#entryDocumentSizeRow — an entry document past its own row bound is a violation (issue #197) (tools/sensors/metrics/doc-context.sh)
+8.34 hotspot#theChangeTreeIsNotAWatchPath — the change tree is not the source tree, so a device log a run left as evidence is not a watched path (issue #670) (tools/sensors/hotspot-report.sh)
+8.35 hotspot#theChangeTreeIsNotAWatchPath — a path the row no longer watches clears on its own identity, with no score invented for it (issue #670) (tools/sensors/hotspot-report.sh)
+8.36 Registry#everyRowIsComplete — a class the registry type mapping does not cover is refused before any filing (tools/sensors/lib.sh)
+8.37 run#aFilingCarriesTheRowsType — the filing carries the type its row declares (issue #1070) (tools/sensors/run.sh)
+8.38 run#aRecordIssueCarriesTheRowsType — the record a green row files carries the row type too (issue #1071) (tools/sensors/run.sh)
+8.39 lib#theRowsItemsAreNotOnlyTheNewestPage — the row read asks the tracker for the set its declaration selects (issue #1097) (tools/sensors/lib.sh)
+3.1 sensors#documentSizeRow — a normative document past the row bound is a violation (design D4) (tools/sensors/metrics/doc-context.sh)
+3.2 layers#aFigureInANormativeDocumentIsACondition — a measured figure inside a normative document is a condition (documentation-ownership, "A normative document carries no rationale and no procedure") (tools/sensors/metrics/doc-context.sh)
+4.7 sensors#oneRuleIsOneCondition — the condition identity is the rule, not the band it happens to be measured at (tools/sensors/metrics/sonar-reliability.sh)
+4.8 sensors#aShrinkingRuleKeepsItsItem — a shrunken rule records the smaller measurement it holds (tools/sensors/metrics/sonar-maintainability.sh)
+4.9 sensors#aClearedRuleClosesItsItem — a recorded open condition is the one a clear names (tools/sensors/metrics/sonar-reliability.sh)
+4.10 sensors#severityIsNotTheIdentity — a severity change is the same item, not a second one (tools/sensors/metrics/sonar-reliability.sh)
+4.11 sensors#theAnalysisRowsDeclareNoFilingCap — no analysis row declares a filing cap of its own (design D7) (tools/sensors/sensors.json)
+4.12 sensors#aMultipliedKindSetIsListed — a run files at most the bound its row carries, and the rest leaves as one summary (tools/sensors/run.sh)
+4.13 sensors#aConditionTitleNamesItsRule — a condition title names the rule it is filed for, so one row's items are distinguishable (tools/sensors/metrics/sonar-maintainability.sh)
+4.14 sensors#aConditionTitleNamesItsRule — the reliability row titles its conditions by rule as well (tools/sensors/metrics/sonar-reliability.sh)
+5.4 workflow#theFindingsRecordIsFetchedBeforeItsRowsRun — the findings record is fetched from its own artifact (.github/workflows/sensors.yml)
+5.5 workflow#theFindingsReadinessIsReportedApart — a record that is not there is reported as not-ready, not as ready (.github/workflows/sensors.yml)
+1.5 packageCohesion#aRowBelowTheFileFloorReportsNothing — the file floor is the row's own field, so a row below it is silent rather than measured (tools/sensors/metrics/package-cohesion.sh)
+10.1 sensors#reportStatesARowsAge — the age is the days since the newest measurement, not a literal subtracted from it (issue #1355) (tools/sensors/report.sh)
+10.2 sensors#reportReddensOnANeverMeasuredRow — a report that named a stale row ends with the stale status (issue #1355) (tools/sensors/report.sh)
+gate: tools/sensors/tests/sensor-mutations.sh --list — 1s
+gate: tools/check-action-runtimes.sh
+action runtimes: 22 action pins across 4 workflow files target Node 24, and their 6 hosted runner image(s) are pinned.
+gate: tools/check-action-runtimes.sh — 1s
+gate: tools/tests/check-action-runtimes-selftest.sh
+ok: action-runtimes#theRepositorysOwnPinsPass — this repository's workflows pin a Node 24 major
+ok: pins at or above the Node 24 floor pass
+ok: a Node 20 upload-artifact pin fails
+ok: a Node 20 checkout pin fails
+ok: a subpath of a recorded action resolves to the action's floor
+ok: action-runtimes#anActionWithNoRecordedRuntimeFails — an action with no recorded runtime fails
+ok: an unverifiable ref fails
+ok: a container action and a local action are skipped
+ok: runtimes#aHostedRunnerImageIsPinned — released runner images pass
+ok: runtimes#aHostedRunnerImageIsPinned — an ubuntu-latest label is reported
+ok: runtimes#aHostedRunnerImageIsPinned — the report names the file and line
+ok: runtimes#aHostedRunnerImageIsPinned — every hosted -latest label is reported
+ok: runtimes#aHostedRunnerImageIsPinned — an expression and self-hosted are skipped
+ok: a workflow with no action pin passes
+ok: a tree with no workflow directory is a layout error
+check-action-runtimes-selftest: all 15 cases passed (offline, no token, no build)
+gate: tools/tests/check-action-runtimes-selftest.sh — 1s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/tests/gen-feature-list-selftest.sh
+ok   keys: one per requirement of every shipped spec
+ok   keys: a nested spec id is enumerated too
+ok   keys: derived as <spec id>#<requirement name>
+ok   keys: an in-flight change contributes no key
+ok   keys: every shipped spec is classified
+ok   keys: the surface a spec is classified for is reported
+ok   delta: a prose-only edit is not a change
+ok   delta: a prose-only edit does not dirty an area
+ok   delta: a requirement text edit is a change
+ok   delta: a requirement text edit dirties its area
+ok   delta: an added requirement is an addition
+ok   delta: the spec's other keys are unchanged
+ok   gate: an unclassified shipped spec id fails the run
+ok   gate: an unclassified spec id writes no document
+ok   gate: a stale classification entry does not fail the run
+ok   gate: a stale entry is reported
+ok   gate: the stale entry is named
+ok   gate: a capability an open change introduces must be classified
+ok   gate: the unclassified open capability is named
+ok   gate: the open change that owes the line is named
+ok   gate: an archived change's delta is not read
+ok   gate: a classified delta passes before it ships
+ok   gate: a delta-only classification leaves nothing unclassified
+ok   gate: a delta-only classification is reported as pending, not as stale
+ok   gate: a delta-only classification is not a stale entry
+ok   gate: the pending entry is named as one
+ok   gate: a pending entry is not reported as stale
+ok   mutation: the classification's two sets and their counts are held by a record set
+ok   mutation: the classification's two sets and their counts are held by a record set
+ok   mutation: the classification's two sets and their counts are held by a record set
+ok   mutation: the classification's two sets and their counts are held by a record set
+ok   mutation: the classification's two sets and their counts are held by a record set
+ok   mutation: the classification's two sets and their counts are held by a record set
+ok   gate: a surface outside the vocabulary fails the run
+ok   gate: the unknown surface is named
+ok   gate: a user-visible spec with no renderable surface fails
+ok   gate: not exactly one car-only area fails the run
+ok   gate: an unknown area id fails the run
+ok   snapshot: the requested version is recorded
+ok   snapshot: every key carries a digest
+ok   snapshot: no requirement text is recorded, only a digest
+ok   snapshot: no earlier snapshot is reported
+ok   snapshot: the baseline is the most recent earlier snapshot
+ok   report: a no-op run is visibly a no-op
+ok   snapshot: versions order as the release format orders them (-1 < -10 < -2)
+ok   report: a one-spec change is visibly one change
+ok   report: the whole fixture set is indexed
+ok   catalogue: every user-visible area is named
+ok   catalogue: an area holding only internal capabilities gets no heading
+ok   catalogue: the car-only area is rendered under its own heading
+ok   catalogue: an internal capability is absent
+ok   catalogue: a nested internal spec is absent
+ok   catalogue: the surface tag follows the shortlist, not every user-visible spec
+ok   catalogue: the car-only area states the car surface
+ok   catalogue: a dual-surface capability tags both surfaces
+ok   catalogue: a dual-surface capability appears once
+ok   catalogue: a capability outside the shortlist is absent
+ok   catalogue: a shortlisted-away capability is not published
+ok   catalogue: no generation timestamp
+ok   catalogue: every entry carries a marker
+ok   catalogue: every entry leads with a bold keyword
+ok   catalogue: the report states what it published
+ok   catalogue: mechanical assembly works with no model available
+ok   catalogue: the mechanical mode names the capability
+ok   gates: a well-sourced section passes
+ok   gates: an entry with no key fails the run
+ok   gates: the keyless entry is named
+ok   gates: an invented figure fails the run
+ok   gates: the invented figure is named
+ok   gates: a figure taken from a cited spec passes
+ok   gates: a sourced figure is accepted
+ok   gates: an unsourced word is reported and the run stays green
+ok   gates: the unsourced word is named
+ok   gates: the report does not stand in for the figure gate
+ok   gates: a fully sourced bullet is not reported
+ok   gates: the word report's cap is declared by the tool
+ok   gates: the word report shows no more than its cap in one area
+ok   gates: the word report counts the candidates it did not show
+ok   gates: the word report names the rarest word first
+ok   gates: a key citing a spec that does not exist fails the run
+ok   gates: a key citing an internal spec fails the run
+ok   gates: an unreached selling point fails the run
+ok   gates: the unreached selling point is named
+ok   gates: an entry with no bold keyword fails the run
+ok   gates: the missing keyword is named
+ok   gates: a keyword longer than six words fails the run
+ok   gates: the over-long keyword is named with its length
+ok   gates: a keyword word the cited specs lack fails the run
+ok   gates: the invented keyword word is named
+ok   gates: a well-formed entry passes the keyword gates
+ok   gates: a capitalised stopword in a keyword is accepted
+ok   shortlist: a capability outside the shortlist fails the run
+ok   shortlist: the unlisted spec is named
+ok   shortlist: an entry spanning two selling points fails the run
+ok   shortlist: the spanning entry is named
+ok   length: an over-long paragraph fails the run
+ok   length: the paragraph and its length are named
+ok   length: a short paragraph passes
+ok   length: a mechanical catalogue entry is composed inside the bound
+ok   length: the baseline run for the release note is green
+ok   length: a mechanical release-note entry is composed inside the bound
+ok   regeneration: nothing changed means no dirty area
+ok   regeneration: two runs produce the same file
+ok   regeneration: an instruction change dirties every area
+ok   regeneration: a merged capability survives
+ok   notes: the first run writes no entry
+ok   notes: the first run says the baseline was established
+ok   notes: one entry per version carrying a change
+ok   notes: the entry names its version
+ok   notes: the changed capability appears
+ok   notes: the entry is grouped by feature area
+ok   notes: re-running a version leaves one entry
+ok   notes: re-running a version replaces its entry byte for byte
+ok   notes: an internal-only change writes no entry
+ok   notes: the empty-release verdict is reported
+ok   notes: an internal-only change still reports the delta
+ok   notes: a renamed requirement is a change, not a removal
+ok   notes: the rename is reported in the run report
+ok   notes: a rename is not published as a removal
+ok   notes: the renamed version still gets an entry
+ok   notes: a deleted requirement is published as a removal
+ok   notes: a spec leaving the shipped set is reported in the run report
+ok   notes: a departed spec is not published as a change
+ok   notes: the changed set is reproducible with no model
+ok   listing: the budget is declared by the tool
+ok   listing: a version with no entry writes no listing
+ok   listing: an over-budget entry is trimmed at a sentence boundary
+ok   listing: an over-budget entry is trimmed at a sentence boundary (the sentence that fits is published)
+ok   listing: the trim publishes no sentence the field cannot hold
+ok   listing: every published bullet ends at a sentence boundary
+ok   listing: a trimmed bullet keeps its source comment whole
+ok   listing: the listing is fitted to the budget the tool declares
+ok   listing: the listing states the budget it was fitted to
+ok   listing: the listing leads with the shortlisted change
+ok   listing: a change the shortlist does not name is still published when it fits
+ok   listing: a change that does not fit is summarised not dropped
+ok   listing: the summarising bullet counts the changes it stands for
+ok   listing: the summarised version still fits the budget
+ok   listing: re-running a version replaces its section byte for byte
+ok   listing: a version with no entry writes no section
+ok   version: a run without a version fails with a usage error
+ok   version: a run without a version writes nothing
+ok   version: the version-state file is never read
+ok   version: the run works where the version-state file is absent
+
+gen-feature-list-selftest: 144 passed, 0 failed
+gen-feature-list-selftest: all 144 cases passed
+gate: tools/tests/gen-feature-list-selftest.sh — 17s
+gate: bash tools/gen-feature-list.sh --check-classification
+gen-feature-list: stale classification entry for a spec that no longer exists:
+  search-name-matching
+  search-result-row-icon
+  start-map-selection
+specs read: 195
+classified: 198
+unclassified: 0
+delta spec ids: 2
+stale: 3
+pending (classified ahead of its archive): 0
+car-only areas: 1
+highlights: 19
+gate: bash tools/gen-feature-list.sh --check-classification — 5s
+gate: tools/check-doc-routes.sh
+check-doc-routes: all 362 section references resolve, all 8 skill references resolve
+gate: tools/check-doc-routes.sh — 1s
+gate: tools/check-openspec-hygiene.sh
+Every open change names its issue: openspec/changes/each-topic-the-root-offers-carries-a-row=#1331.
+Every capability spec states its Purpose.
+Shipped spec requirements over the 500-character bound: 289 (baseline 289).
+OpenSpec artifacts are consistent: 1 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+gate: tools/check-openspec-hygiene.sh — 1s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/tests/check-openspec-hygiene-selftest.sh
+check-openspec-hygiene-selftest: all 13 cases passed (throwaway OpenSpec trees, no Gradle)
+gate: tools/tests/check-openspec-hygiene-selftest.sh — 2s
+gate: tools/check-portability.sh
+check-portability: engines checked (85 files):
+  tools/issues/answer.sh
+  tools/issues/check-metadata.sh
+  tools/issues/citations.awk
+  tools/issues/classify.sh
+  tools/issues/close.sh
+  tools/issues/core/Bands.java
+  tools/issues/core/Fingerprint.java
+  tools/issues/core/Json.java
+  tools/issues/core/Policy.java
+  tools/issues/core/Profile.java
+  tools/issues/core/Taxonomy.java
+  tools/issues/core/WorkPackage.java
+  tools/issues/create.sh
+  tools/issues/decision-sheet-check.sh
+  tools/issues/decisions.sh
+  tools/issues/duplicates.sh
+  tools/issues/import.sh
+  tools/issues/labels.sh
+  tools/issues/lib.sh
+  tools/issues/list.sh
+  tools/issues/policy.sh
+  tools/issues/prioritise.sh
+  tools/issues/purge-sensor-batch.sh
+  tools/issues/reopen.sh
+  tools/issues/resolve-stale.sh
+  tools/issues/rewrite.awk
+  tools/issues/shaping.sh
+  tools/issues/update.sh
+  tools/loop/census.sh
+  tools/loop/child.sh
+  tools/loop/close-arm.sh
+  tools/loop/core/AgentCommand.java
+  tools/loop/core/Bounds.java
+  tools/loop/core/Budget.java
+  tools/loop/core/Json.java
+  tools/loop/core/LoopCore.java
+  tools/loop/core/Report.java
+  tools/loop/core/Spend.java
+  tools/loop/core/State.java
+  tools/loop/core/Tick.java
+  tools/loop/evidence-check.sh
+  tools/loop/evidence.sh
+  tools/loop/gate-arm.sh
+  tools/loop/gate.sh
+  tools/loop/labels.sh
+  tools/loop/leftovers.sh
+  tools/loop/lib.sh
+  tools/loop/loop-clean.sh
+  tools/loop/measure.sh
+  tools/loop/phase.sh
+  tools/loop/poll.sh
+  tools/loop/prescreen-arm.sh
+  tools/loop/prescreen.sh
+  tools/loop/report-arm.sh
+  tools/loop/report.sh
+  tools/loop/review-arm.sh
+  tools/loop/run.sh
+  tools/loop/state.sh
+  tools/loop/worktree-arm.sh
+  tools/loop/worktree.sh
+  tools/sensors/conditions/broken-main.sh
+  tools/sensors/conditions/broken-scan.sh
+  tools/sensors/conditions/pipeline.sh
+  tools/sensors/conditions/pr-conflicts.sh
+  tools/sensors/guard.sh
+  tools/sensors/hotspot-report.sh
+  tools/sensors/lib.sh
+  tools/sensors/metrics/build-duration.sh
+  tools/sensors/metrics/coverage.sh
+  tools/sensors/metrics/doc-context.sh
+  tools/sensors/metrics/flake-rate.sh
+  tools/sensors/metrics/libosmscout-lag.sh
+  tools/sensors/metrics/loop-spend.sh
+  tools/sensors/metrics/metadata-invariant.sh
+  tools/sensors/metrics/package-cohesion.sh
+  tools/sensors/metrics/package-extent.sh
+  tools/sensors/metrics/package-size.sh
+  tools/sensors/metrics/sonar-duplication.sh
+  tools/sensors/metrics/sonar-maintainability.sh
+  tools/sensors/metrics/sonar-reliability.sh
+  tools/sensors/metrics/source-size.sh
+  tools/sensors/metrics/stale-citations.sh
+  tools/sensors/metrics/vocabulary-drift.sh
+  tools/sensors/report.sh
+  tools/sensors/run.sh
+check-portability: templates checked (9 files):
+  tools/loop/prompts/gate-deferred.md
+  tools/loop/prompts/gate-own.md
+  tools/loop/prompts/pre-gate-review.md
+  tools/loop/prompts/reviewer.md
+  tools/loop/prompts/worker-continuation.md
+  tools/loop/prompts/worker-gate.md
+  tools/loop/prompts/worker.md
+  tools/loop/prompts/worker-reference.md
+  tools/loop/prompts/worker-tail.md
+check-portability: excluded, printed so the proof names its own scope:
+  tools/issues/import/todo-md.sh	the source adapter — reads the one-time prose record's format, and is allowed to
+  tools/issues/core/TodoAdapter.java	the same adapter: it names the record format and the provenance value it
+  tools/issues/core/TodoSections.java	the adapter's grammar — the headings and the metadata line of that format
+  tools/issues/core/Cases.java	the case runner
+  tools/loop/core/CaseList.java	the loop's core's case list — the tooling's own vocabulary, and nothing else: a project's category names may include a word a case group is called
+  tools/loop/core/Classify.java	the loop's core's block classes — ten class names and the sentences their sites write, and nothing else: the vocabulary is the engine's own (`block-classes.tsv` declares the same ten), and one of the ten, `unverified`, is also a scoring status cap's key, so a foreign project whose profile carries that key would read this file as a leaked value. Excluded by name for the same reason `CaseList.java` is, and printed beside it so what is not scanned stays visible
+  tools/**/tests/**	the tooling's test code — the self-tests, cases, mutation sets and fixtures, excluded by location
+  .pi/**	machine-local state: worktrees, captures, session logs
+  openspec/**	the project's documents
+  guidelines/**	the project's documents
+check-portability: the documented exception — the label that authorises work is declared read-only, once:
+  tools/loop/lib.sh:75:LOOP_AUTHORISATION_LABEL="agent/eligible"
+check-portability: OK — 85 engines and 9 templates name no project value (132 value(s) read from the project)
+gate: tools/check-portability.sh — 2s
+gate: tools/tests/check-portability-selftest.sh
+PASS portability#plantedRepoNameFails
+PASS portability#plantedCategoryFails
+PASS portability#plantedValueInEveryNamespaceFails
+PASS portability#plantedSubmodulePathFails
+PASS portability#authorisationLabelIsTheOneException
+PASS portability#excludesTheAdapterAndFixtures
+PASS portability#testsDirectoryIsNotScanned
+PASS portability#productionEnginesAreStillScanned
+PASS portability#valueSetIsReadNotHardCoded
+PASS portability#passesOnTheRealTree
+PASS discovery#fromASubdirectory
+PASS discovery#fromAWorktree
+PASS discovery#ignoresGithubRepositoryEnv
+PASS discovery#outsideAGitTree
+PASS preconditions#refusesOutsideAGitTree
+PASS preconditions#refusesUnderMachineLocalState
+PASS preconditions#runsInALinkedWorkingTree
+PASS foreign#profileDiffersFromOurs
+PASS foreign#noProjectNameInTheStub
+stub gh: recorded `gh issue edit`
+PASS foreign#toolchainRunsEndToEnd
+PASS foreign#duplicateIsRefused
+PASS foreign#identityIsRefusedToo
+  the item completed: expected 'done', got 'blocked'
+FAIL foreign#emptyGateCommandStillRunsThePhases
+PASS foreign#fixtureIsVersioned
+PASS foreign#fixtureDeclaresEveryBudgetDefault
+PASS foreign#baseBranchIsTheFixturesConfiguration
+PASS foreign#statesWhatItDoesNotModel
+PASS porting#everyCommandInTheRecipeRuns
+PASS porting#recipeDoesNotAssumeOurBuild
+PASS porting#namesTheAdaptationPoint
+PASS porting#statesTheCopyCost
+check-portability-selftest: 1 of 31 cases failed
+gate: tools/tests/check-portability-selftest.sh — 37s
+LOOP-GATE-BASERED:tools/tests/check-portability-selftest.sh:1
+gate: tools/tests/mutate-selftest.sh
+PASS  a real mutation exits 0
+PASS  the transcript reports the red run
+PASS  the transcript reports the restored green run
+PASS  the byte-for-byte restore is reported
+PASS  the toy tree is pristine after the run
+PASS  a mutation that does not apply exits 1
+PASS  MUTATION-DID-NOT-APPLY is reported
+PASS  the toy tree is pristine after the failed mutation
+PASS  a mutation the case does not notice exits 1
+PASS  STAYS-GREEN is reported
+PASS  the toy tree is pristine after the unnoticed mutation
+PASS  a record for a missing file exits 1
+PASS  MUTATION-FILE-MISSING is reported
+PASS  --list exits 0
+PASS  --list names the label, the case and the reason
+PASS  --only selecting no mutation exits 2
+PASS  the portability set lists cleanly
+PASS  the portability set lists every record it declares
+PASS  the portability set declares 5.1
+PASS  the portability set declares 5.2
+PASS  the portability set declares 5.3
+PASS  the portability set declares 5.3b
+PASS  the portability set declares 5.4
+PASS  the portability set declares 5.5
+PASS  the portability set declares 5.6
+PASS  the portability set declares 5.7
+PASS  the portability set declares 6.1
+PASS  the portability set declares 6.2
+PASS  the portability set declares 6.3
+PASS  the portability set declares 6.4
+PASS  the portability set declares 6.5
+PASS  the portability set declares 6.6
+PASS  the portability set declares 6.7
+PASS  the portability set declares 7.1
+PASS  the portability set declares 7.2
+PASS  the portability set declares 4.1
+PASS  the portability set names the check's own self-test as its gate
+
+mutate-selftest: 37 passed, 0 failed
+gate: tools/tests/mutate-selftest.sh — 1s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/mutate.sh --mutations tools/tests/portability-mutations.json --list
+# tools/tests/portability-mutations.json — 18 mutation(s), case command: bash tools/tests/check-portability-selftest.sh --case {case}
+5.1	portability#valueSetIsReadNotHardCoded	the value set is read from the profile, not hard-coded
+5.2	portability#excludesTheAdapterAndFixtures	the source adapter is excluded from the engine set
+5.3	discovery#fromASubdirectory	the profile is resolved from the working tree, not from $HOME
+5.3b	discovery#fromAWorktree	…and a linked worktree resolves its own profile, not one read from $HOME (the same mutation, the task's second case)
+5.4	discovery#ignoresGithubRepositoryEnv	GITHUB_REPOSITORY does not override the working tree
+5.5	foreign#profileDiffersFromOurs	the synthetic project's repository differs from this one
+5.6	foreign#emptyGateCommandStillRunsThePhases	the prompt substitutes the project's gate command instead of owning one
+5.7	porting#everyCommandInTheRecipeRuns	every command in the porting recipe runs
+6.1	portability#plantedValueInEveryNamespaceFails	every namespace's value set is read and forbidden, not the category's alone
+6.2	portability#plantedSubmodulePathFails	the submodule path is read from loop.conf, not named in the engine
+6.3	portability#authorisationLabelIsTheOneException	the reserved label is asserted as the one read-only exception, not tolerated
+6.4	preconditions#refusesOutsideAGitTree	the suite refuses when its root is not a git working tree
+6.5	preconditions#refusesUnderMachineLocalState	the suite refuses when its root is machine-local state
+6.6	preconditions#runsInALinkedWorkingTree	a linked working tree under `.pi/` is a checkout and runs the suite, so the loop's gate may run it in the change root (issue #289)
+6.7	preconditions#refusesUnderMachineLocalState	a `.pi/` checkout is accepted only when it is this project's own, i.e. it carries the fixture the suite reads (issue #289)
+7.1	foreign#fixtureDeclaresEveryBudgetDefault	a budget default the engine reads is declared by the fixture's configuration, not left to the host's (issue #290)
+7.2	foreign#baseBranchIsTheFixturesConfiguration	the foreign project's base branch is its own configuration value, not the engine's default (issue #303)
+4.1	portability#testsDirectoryIsNotScanned	the engine set skips the tooling's test code by directory, not by a file-name suffix, so a test file with no suffix is never scanned (#740)
+gate: tools/mutate.sh --mutations tools/tests/portability-mutations.json --list — 0s
+gate: tools/tests/build-inputs-selftest.sh
+PASS workflow#tickMinutesCoverTheRegistryCrons
+PASS inputs#manifestIsTheProducerSet
+PASS inputs#refusesADeclaredInputWithNoProducer
+PASS inputs#aTreeFileIsItsOwnProducer
+PASS inputs#writesTheGateTimingRecord
+PASS inputs#convertsPerModuleCoverage
+PASS inputs#splitsTheJavaModulesCoverageByProvenance
+PASS inputs#resultRecordShapes
+PASS inputs#aRedBuildStillCarriesTheResultRecord
+PASS inputs#fetchRestoresTheDeclaredPaths
+PASS inputs#reportsTheRunsConclusion
+PASS inputs#refusesAnotherCommitsRecord
+PASS inputs#noRecordExitsThree
+PASS inputs#theFetcherPublishesTheJobTimings
+PASS inputs#theScanRecordIsTheScanPipelinesOwn
+PASS inputs#theFindingsRecordIsPairedNotWritten
+16 cases, 0 failed
+gate: tools/tests/build-inputs-selftest.sh — 1s
+gate: tools/build-inputs.sh --check
+build-inputs: every declared input has a producer (11 rows checked)
+gate: tools/build-inputs.sh --check — 0s
+gate: tools/tests/build-inputs-mutations.sh --list
+5.1 inputs#manifestIsTheProducerSet — the manifest is the set of paths the producer writes (tools/build-inputs.sh)
+5.2 inputs#refusesADeclaredInputWithNoProducer — a declared input outside the manifest is refused (tools/build-inputs.sh)
+5.3 inputs#convertsPerModuleCoverage — the module percentage is the report's own counter, not the first one in the document (tools/build-inputs.sh)
+5.4 inputs#resultRecordShapes — the result record is written for every build, green or red (tools/build-inputs.sh)
+5.5 inputs#refusesAnotherCommitsRecord — the record is the commit's own (tools/fetch-build-inputs.sh)
+5.6 inputs#noRecordExitsThree — an absent record is not ready, and not a failed check (tools/fetch-build-inputs.sh)
+5.7 workflow#tickMinutesCoverTheRegistryCrons — the tick's minutes cover the registry's (.github/workflows/sensors.yml)
+5.8 sensor:workflow#onlyTwoTriggers — the workflow's own token never writes to the tracker (.github/workflows/sensors.yml)
+5.9 sensor:sensors#brokenMainGreenReportsClear — a condition row with nothing to report still reports its outcome (tools/sensors/conditions/broken-main.sh)
+5.10 sensor:sensors#prConflictsNothingReportsClear — the same duty on the pull-request row (tools/sensors/conditions/pr-conflicts.sh)
+5.11 sensor:workflow#onlyTwoTriggers — every tracker write waits for the record (.github/workflows/sensors.yml)
+5.12 sensor:workflow#onlyTwoTriggers — the dispatch apply is compared as the boolean it is declared to be (.github/workflows/sensors.yml)
+5.13 inputs#reportsTheRunsConclusion — the conclusion the caller gates its rows on is the run's own (tools/fetch-build-inputs.sh)
+5.14 inputs#splitsTheJavaModulesCoverageByProvenance — the vendored provenance is read from its own report, not from the module's own one (tools/build-inputs.sh)
+5.15 inputs#aTreeFileIsItsOwnProducer — a file the commit holds is a producer beside this script and the pipelines, so a package row can name the structure declaration it measures (tools/build-inputs.sh)
+3.3 inputs#theFindingsRecordIsPairedNotWritten — the manifest pairs the scan's findings record with its producer without writing it (tools/build-inputs.sh)
+1.6 sonar:sonar-findings#theRecordNamesTheCommitItMeasured — the record names the commit the analysis carries, not the analysis's date (tools/sonar-findings.sh)
+1.7 sonar:sonar-findings#aStaleAnalysisIsRefused — only an analysis carrying the commit's revision is published (tools/sonar-findings.sh)
+1.8 sonar:sonar-findings#aRedScanPublishesNoFindings — a failed scan publishes no findings record (.github/workflows/sonar.yml)
+1.9 sonar:sonar-findings#severityComesFromTheIssuesImpacts — the severity is the impact's, not the legacy field's (tools/sonar-findings.sh)
+1.10 sonar:sonar-findings#completenessIsStated — a bounded read states its bound (tools/sonar-findings.sh)
+gate: tools/tests/build-inputs-mutations.sh --list — 0s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/issues/check-metadata.sh
+check-metadata: 0 issue(s) checked · 0 violation(s) · 0 untyped
+gate: tools/issues/check-metadata.sh — 2s
+gate: tools/issues/tests/metadata-mutations.sh --list
+basis-drops-labels               the basis must move when a kind label changes (task 8.1, D3)
+basis-hashes-the-raw-body        a reflowed body must not move the basis (task 8.2, D3)
+basis-drops-the-anchor-flag      the basis must move when the cited code goes away (task 8.3, D3)
+basis-carries-the-run-timestamp  a repeated run with nothing changed must score nothing (task 8.4, D3, D9)
+band-edge-leaves-a-hole          every score the model can produce falls in exactly one band (task 8.5, D2)
+classify-writes-the-opt-in       the pass cannot write the automation opt-in (task 8.6, D7)
+the-writer-skips-the-marker      no band label is written or removed without the body that leaves the pair intact (task 8.7, D1; the write gate of #671)
+settled-record-not-checked       an item whose body keeps a settled state must carry a settled label, or the displaced state is invisible (#683)
+shape-key-not-written            the shape a finding is filed in is written through the body record's one writer, so the reader that looks for the key finds it (backlog-source-of-truth, "The shape, and the change a tier-B finding names, are recorded in the body")
+gate: tools/issues/tests/metadata-mutations.sh --list — 3s
+gate: tools/issues/tests/issue-tooling-selftest.sh
+PASS Profile#everySectionIsPresent
+PASS Taxonomy#vocabulariesAreClosed
+PASS Taxonomy#mapsEveryFixtureEntry
+PASS Taxonomy#renamesTheTwoProjectCategories
+PASS Taxonomy#unknownValueRefuses
+PASS Policy#allowlistIsNotEmptyAndNamesTheAuthenticatedUser
+PASS Policy#gateMatrix
+PASS WorkPackage#bodyCannotBreakOutOfTheDataBlock
+PASS WorkPackage#oversizedBodyRefuses
+PASS WorkPackage#recordedDecisionIsCarried
+PASS WorkPackage#noDecisionIsRecorded
+PASS WorkPackage#questionIsNotTheVerdictWord
+PASS Fingerprint#stableAcrossWhitespaceAndLineNumbers
+PASS Fingerprint#separatesDistinctEntries
+PASS Bands#coversTheWholeRange
+PASS Bands#labelSpellingComesFromTheProfile
+PASS Bands#refusesAScoreOutsideEveryBand
+PASS TodoSections#parsesEveryStatusShape
+PASS labels#dryRunListsTaxonomy
+PASS lib#discoversTheCurrentProject
+PASS lib#refusesOutsideAGitTree
+PASS lib#noProjectValueInTheEngine
+PASS lib#exitCodeConstants
+PASS lib#statusPrefixNeedsTheProfile
+PASS lib#heldVerdictIsTheProfileSWord
+PASS lib#questionIsReadFromANonEmptyComment
+PASS lib#coreIsCompiledNotLaunched
+PASS lib#retriesATransientFailure
+PASS lib#reportsAnUnreachableTrackerAfterTheLastRetry
+PASS lib#doesNotRetryAnAuthoritativeFailure
+PASS lib#doesNotRetryAnAppend
+PASS lib#onlyTheSeamCallsTheRealCli
+PASS policy#preflightRefusesUnknownLogin
+PASS policy#preflightReportsAnUnreachableTracker
+PASS policy#checkAnswersWithoutAnIdentityRead
+PASS create#duplicateRefusesAndNamesTheIssue
+PASS create#writesMarkerAndLabels
+PASS create#refusesTwoValuesOfOneNamespace
+PASS create#carriesTheFindingsClassAndCategory
+PASS create#refusesAClassItsLabelsContradict
+PASS create#refusesADoubledCitation
+PASS create#bareValueFlagNeedsAValue
+PASS create#aShapelessFindingIsRefused
+PASS create#aFindingWithBothShapesIsRefused
+PASS create#aCauseWithAResolvingPointerIsFiled
+PASS create#aCauseWhosePointerIsGoneIsRefused
+PASS create#aCauseWithoutACaseIsRefused
+PASS create#aNamedChangeThatDoesNotExistIsRefused
+PASS create#aChangeThatIsNotReadyIsRefused
+PASS create#aTierBWithNoDecisionIsRefused
+PASS create#anEmptyGatePathRefusesTierB
+PASS create#theDeclaredGatePathIsTheOneRun
+PASS create#aTierBIsFiledWithItsDecisions
+PASS create#theAnswerShapeIsWrittenFromTheConstants
+PASS create#theShapeIsInTheBodyRecord
+PASS create#aTierAIsFiled
+PASS create#aTierBIsFiled
+PASS create#aSensorFindingIsExemptFromTheShape
+PASS update#refusesUnknownLabel
+PASS update#reportsAnUnreachableTrackerInsteadOfARefusal
+PASS close#requiresReasonAndEvidence
+stub gh: recorded `gh issue edit`
+stub gh: recorded `gh issue edit`
+PASS close#recordsStateReason
+PASS close#refusesOnPolicyFailure
+PASS close#notPlannedNeedsNoOptIn
+PASS list#filtersByEachCriterion
+PASS list#idResolvesTheMarker
+PASS list#idDoesNotMatchASubstring
+PASS list#readsTheWholeSetNotTheNewestPage
+PASS surface#noDeletePath
+PASS surface#reservedLabelRefusesInEveryWritePath
+PASS surface#reservationIsNotBypassedByTheOtherLabelFlags
+PASS surface#theStubRefusesAnEditWithNoField
+PASS import#dryRunEmitsOnePreviewPerFinding
+PASS import#secondRunIsANoOp
+PASS import#theImportedItemNamesItsExemption
+PASS adapter#emitsOneFindingPerFixtureSection
+PASS update#removeLabelRunsThroughTheSameGate
+PASS update#refusesABandLabelWithoutItsMarker
+PASS update#writesABandLabelWithTheBodysMarker
+PASS update#editsACommentInPlace
+PASS create#refusesABandLabelAtFilingTime
+PASS update#statusReplacesTheOldStatus
+PASS update#statusReplacementIsIdempotent
+PASS update#statusRejectsTwoStatesInOneCall
+PASS update#statusReportNamesImpliedRemoval
+PASS update#refusesToDisplaceASettledState
+PASS update#statusWriteReportsAnEmptyTransition
+PASS update#commentOnlyReportsNoStatusWrite
+PASS update#stateNamedAsALabelReplacesTheOldState
+PASS close#commentOnlyLeavesTheIssueOpen
+PASS close#writesTheSettledStatus
+PASS close#keepsTheItemOpenWhenTheStateCannotBeWritten
+PASS close#writesNothingWhenTheItemAlreadyCarriesTheState
+PASS close#refusesAProfileThatNamesNoSettledState
+PASS close#namesTheSettledStateItDisplaces
+PASS close#refusesAClosureTheBaseDoesNotCarry
+PASS decisions#listsTheQueueAndItsQuestions
+PASS decisions#theQuestionIsNotTheVerdictWord
+PASS decisions#aParkedItemIsListedAsParked
+PASS decisions#anAnsweredCreationIsNotAParkedItem
+PASS decisions#emptyQueueIsNotAnError
+PASS decisions#theOldestQueuedItemIsListed
+PASS decisions#aReadThatCannotCoverTheSetIsRefused
+PASS decisions#theCountIsReportedWithoutReadingTheSet
+PASS decisions#theAnswerShapeIsPinnedInTheReader
+PASS decisions#everyOptionSaysWhatTheOwnerGetsAndWhatItRisks
+PASS decisions#everyOptionCarriesAScore
+PASS decisions#theScoreTableReadsItsDeltas
+PASS decisions#theScoreBlockIsParsed
+PASS decisions#aNumberOutsideItsBracketEscalates
+PASS decisions#aSheetWithoutTheBlockStillAnswers
+PASS decisions#theRuleAnswersTheSheetThatClearsIt
+PASS decisions#theRuleNamesTheMarginItFellShortOf
+PASS decisions#theRuleHoldsBackAnOutcomeTheProfileDoesNotEnable
+PASS decisions#theRuleDoesNotReadATransitionOffAnotherRowsWin
+PASS decisions#theRuleCountsNoContenderBelowItsFloor
+PASS decisions#aProfileWithoutTheSectionAnswersNothing
+PASS decisions#theSheetLeadsWithTheVerdict
+PASS decisions#theSheetIsTheFirstThingAfterTheReads
+PASS decisions#theListingIsTheAnswerToWhichAreWaiting
+PASS shaping#theQueuePrintsTheVerdictAndClause
+PASS shaping#anItemWithNoStatementIsNamed
+PASS shaping#anEmptyQueueExitsZero
+PASS shaping#anItemOutsideTheNewestPageIsListed
+PASS shaping#aReadThatCannotCoverTheSetIsRefused
+PASS shaping#anEmptyListIsAnEmptyQueue
+PASS shaping#theDecisionQueueIgnoresTheShapingLabel
+PASS shaping#answeringAShapingItemIsRefused
+PASS shaping#aReshapedItemLeavesTheQueue
+PASS shaping#aClosedItemLeavesNoLabel
+PASS shaping#anUndeclaredLabelIsRefused
+PASS shaping#theConsumerProposesFromTheItemsOwnStatement
+PASS shaping#theConsumerWritesNothingBeforeTheOwnerChooses
+PASS shaping#theApprovedReshapeLeavesThroughTheExistingWriters
+PASS shaping#theSetCarriesTwoDistinctMechanisms
+PASS shaping#everyRowIsPricedByTheRubric
+PASS shaping#theDuplicateRowIsDecidedMechanically
+PASS shaping#theSetIsScoredInTheQueuesBlock
+PASS shaping#theOneMechanismCaseIsStated
+PASS decision-queue#theReaderTakesAnIdOrTheQueue
+PASS decision-queue#everyOptionCarriesAnExampleAndTwoViews
+PASS decision-queue#theReaderWritesNothingBeforeTheChoice
+PASS duplicates#dryRunWritesNothing
+PASS duplicates#youngerDuplicateIsClosedWithAPointer
+PASS duplicates#olderItemSurvives
+PASS duplicates#unauthorisedDuplicateIsCommentedNotClosed
+PASS duplicates#aMarkedDuplicateIsNotCommentedTwice
+PASS duplicates#collisionIsReportedAndNothingIsWritten
+PASS duplicates#landedCandidateIsPrintedNotClosed
+PASS duplicates#cleanTrackerExitsZeroWithoutAWrite
+PASS duplicates#differentFingerprintsAreNotMerged
+PASS duplicates#aDuplicateOutsideTheNewestPageIsFound
+PASS answer#requiresTheDecisionText
+PASS answer#refusesWhatIsNotADecision
+PASS answer#continueReturnsTheItemToTheQueue
+PASS answer#parkWritesTheAnswerAndKeepsTheMode
+PASS answer#theAnswerNamesTheQuestion
+PASS answer#theAnswerQuotesTheQuestionNotTheVerdictWord
+PASS answer#theShadowLineRecordsTheRuleAndThePerson
+PASS answer#theForkRecommendationIsReadFromItsEscalation
+PASS answer#theStatedRecommendationWinsOverTheMarker
+PASS answer#aShadowWithNoStatedOutcomeRecordsNoFiring
+PASS answer#aShadowOutcomeOutsideTheFourIsRefused
+PASS answer#deviceMovesToTheDeviceLane
+PASS answer#retireClosesAsRetired
+PASS answer#deriveRefusesWhenNoPredicateHolds
+PASS answer#deriveParksTheRecordedWait
+PASS answer#deriveRefusesAWaitTheTrackerNoLongerHolds
+PASS answer#deriveRetiresTheArchivedGreenChange
+PASS answer#deriveRefusesATallyThatIsNotGreen
+PASS answer#deriveContinuesWhenTheBlockerIsGone
+PASS answer#deriveRefusesAnAbsentPathTheProseMentions
+PASS basis#stableAcrossWhitespaceOnlyBodyEdit
+PASS basis#changesWhenAClassLabelChanges
+PASS basis#changesWhenTheCitedCodeGoesAway
+PASS basis#anAgedScoreIsRevisited
+PASS prioritise#readsEveryIssueAndSkipsByBasis
+PASS prioritise#readsEveryIssueNotTheNewestPage
+PASS prioritise#capsTheDueSet
+PASS prioritise#secondRunScoresNothing
+PASS prioritise#writesLabelAndMarkerTogether
+PASS prioritise#theWriteKeepsAQuotation
+PASS prioritise#refusesATaxonomyOutsideValue
+PASS prioritise#commentsOnlyOnABandTransition
+PASS prioritise#occurrenceAbsenceIsOne
+PASS prioritise#occurrenceChangeInvalidatesTheBasis
+PASS prioritise#writesNoGateLabel
+PASS prioritise#reportsEveryCounter
+PASS prioritise#bodiesAreDelimitedData
+PASS prioritise#refusesABodyThatClosesTheFence
+PASS classify#selectsOnlyUnclassified
+PASS classify#refusesAnOutOfVocabularyProposal
+PASS classify#reportsAnOutOfVocabularyCategoryWithoutWriting
+PASS classify#writesOnlyClassAndCategory
+PASS list#prioSelector
+PASS list#unrankedSelector
+PASS list#eligibleOnlyIgnoresTheBand
+PASS list#closedItemIsNotASelection
+PASS list#untypedIsQueried
+PASS docs#theFilingSkillsNameTheTypeAxis
+PASS check#markerLabelMismatchFails
+PASS check#outOfRangeBandFails
+PASS check#neverWritesEligibility
+PASS check#incompleteMarkerFails
+PASS check#labelWithoutMarkerFails
+PASS check#aQuotationIsNotAMarker
+PASS check#aMarkerLineBesideAQuotationIsTheRecord
+PASS check#aDisplacedSettledStateIsReported
+PASS check#unrankedIsNotAViolation
+PASS check#untypedItemIsReported
+PASS check#selfCheckIsGreen
+PASS metadata#aTypedChildIsConsistent
+PASS metadata#anUntypedChildIsAViolation
+PASS metadata#aChildOfAnOrdinaryIssueIsOutOfScope
+PASS metadata#bothPerItemModesCheckIt
+PASS metadata#theJsonCarriesTheViolation
+PASS metadata#anUnreadableFieldIsNamed
+PASS prioritise#recordsOutgrowOneArgument
+PASS create#writesTheTypeItWasGiven
+PASS create#writesTheDependencyItWasGiven
+PASS update#writesTheTypeItWasGiven
+issue-tooling-selftest: all 221 cases passed (JDK 21, offline, no token, HEAD 27b75db4, tools 00e46b74f50b, 2026-12-15T00:14:17Z)
+gate: tools/issues/tests/issue-tooling-selftest.sh — 142s
+gate: tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list
+# tools/issues/tests/status-mutations.json — 6 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
+5.1	update#statusReplacesTheOldStatus	the displaced state labels being read from the item, so the add and the removals ride one edit
+5.2	update#statusReplacementIsIdempotent	the difference-only rule — a state write does not add the label the item already carries
+5.3	update#statusRejectsTwoStatesInOneCall	a call naming two states being refused instead of silently resolved
+5.4	update#statusReportNamesImpliedRemoval	the report carrying the displaced labels the caller never named
+7.1	update#stateNamedAsALabelReplacesTheOldState	a state named as the namespaced label being the same act as one named through the state flag
+8.1	update#refusesToDisplaceASettledState	the guard refusing a routine write that would displace a settled state instead of letting every caller through
+gate: tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list — 0s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list
+# tools/issues/tests/create-mutations.json — 5 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
+1.1	create#refusesTwoValuesOfOneNamespace	a filing whose merged label set names two values of one namespace being refused before any gh issue create
+1.2	create#refusesADoubledCitation	the filing path refusing a citation that repeats its own directory, so the item is not born stale (#189)
+1.3	create#carriesTheFindingsClassAndCategory	the finding's required class and category reaching the tracker as labels (issue #201), so a finding that names its kind only in the two fields cannot file an item no selector reads
+2.1	create#theAnswerShapeIsWrittenFromTheConstants	the answer's first half having one home (issue #859) — the filing path writes the decision line from this constant, so moving it moves the recorded answer
+2.2	create#theAnswerShapeIsWrittenFromTheConstants	the same home for the marker half (issue #859) — the filing path binds each decision to its question with this constant, so moving it moves the comment it writes
+gate: tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list
+# tools/issues/tests/close-mutations.json — 6 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
+A1.1	close#writesTheSettledStatus	the settled state being written before the closure — without it an item is closed and still reads on-hold
+A1.2	close#writesTheSettledStatus	a person's not-planned decision recording the state a fix records
+A1.3	close#keepsTheItemOpenWhenTheStateCannotBeWritten	a rejected label write exiting 0, so the caller proceeds from a state the tracker does not carry
+A1.4	close#refusesAProfileThatNamesNoSettledState	a half-adapted profile being refused instead of silently recording the fix state
+A1.5	update#commentOnlyReportsNoStatusWrite	the `already carries` note being printed only by a call that named a state (#182)
+A1.6	close#refusesAClosureTheBaseDoesNotCarry	the ancestry check a closure's claim rests on (#715) — without it the item is closed on a commit the base branch does not carry, which is the state five items of the run of 2026-10-30 were found in
+gate: tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list
+# tools/issues/tests/duplicates-mutations.json — 4 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
+D1	duplicates#olderItemSurvives	the survivor is the older item: the number is immutable, labels and body length are not
+D2	duplicates#unauthorisedDuplicateIsCommentedNotClosed	the authorisation label is never widened to make the rule fire
+D3	duplicates#landedCandidateIsPrintedNotClosed	the candidate list is one commit away from every item, which is why it acts on none
+D4	duplicates#aMarkedDuplicateIsNotCommentedTwice	a duplicate nobody may close is commented once, not on every scheduled tick
+gate: tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list
+# tools/issues/tests/decision-question-mutations.json — 7 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
+A1.1	decisions#theQuestionIsNotTheVerdictWord	the marker line being the question — without it the first non-empty line is the escalation's verdict word
+A1.2	WorkPackage#questionIsNotTheVerdictWord	the same rule in the work package's fallback, which the answer's marker now makes rare but not absent
+A2.1	answer#parkWritesTheAnswerAndKeepsTheMode	a park writes the answer and performs no transition — without the empty arm the item leaves the queue it must stay in
+A2.2	decisions#aParkedItemIsListedAsParked	the queue prints what a park waits for, not the answer's own first line where the question stood
+A3.1	answer#parkWritesTheAnswerAndKeepsTheMode	the mark only a park writes (issue #859) — without it the comment is the answer's shape and the queue cannot tell a park from a filed finding's recorded answer
+A3.2	decisions#anAnsweredCreationIsNotAParkedItem	the predicate requiring the mark as well as the shape (issue #859) — without it an answer the filing path recorded prints `parked: …` although nobody parked it
+A3.3	decisions#anAnsweredCreationIsNotAParkedItem	the question an answer binds being printed for an answer without the mark (issue #859) — without it the answer's own first line stands where a question belongs
+gate: tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list — 0s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/check-sonar-workflow.sh
+sonar workflow: main-only triggers with a runtime guard, and a boundary of 5 modules (app,auto,core,buildSrc,osmscout-client-java) with 17 exclusion groups.
+gate: tools/check-sonar-workflow.sh — 1s
+gate: tools/tests/check-sonar-workflow-selftest.sh
+ok: sonar-workflow#theNativeTreeIsExcluded
+ok: sonar-workflow#generatedCodeIsExcluded
+ok: sonar-workflow#theTriggerSetIsPushAndDispatch
+ok: sonar-workflow#aPullRequestTriggerIsReported
+ok: sonar-workflow#theDispatchIsGuardedToMain
+ok: sonar-workflow#theVendoredReportIsNotListed
+ok: sonar-workflow#theGateIsNotWaitedFor
+ok: sonar-workflow#theScanStepIsNotContinueOnError
+ok: sonar-workflow#theRecordIsPublishedOnEveryOutcome
+ok: sonar-workflow#theRecordPathIsTheUploadsOwn
+ok: sonar-workflow#theCoverageStepCarriesTheJvmOnlyFlag
+ok: sonar-workflow#theFindingsRecordIsTheScanPipelinesOwn
+ok: sonar-workflow#theFindingsRecordCarriesNoTrackerToken
+check-sonar-workflow-selftest: all 13 cases passed (the repository's own scan files, no build, no network)
+gate: tools/tests/check-sonar-workflow-selftest.sh — 4s
+gate: tools/tests/ci-vcpkg-cache-selftest.sh
+PASS  vcpkg-cache#anAnsweringFeedIsReported — a client that answers makes the probe print the source the job should use (exit 0)
+PASS  vcpkg-cache#aRefusingFeedIsReportedAndDisablesTheCache — a refusing client is reported with its own message (exit 1)
+PASS  vcpkg-cache#aRefusingFeedIsReportedAndDisablesTheCache — …and the same refusal names what the install does instead (exit 1)
+PASS  vcpkg-cache#aRefusingFeedIsReportedAndDisablesTheCache — …and names the measured cost of relying on it (exit 1)
+PASS  vcpkg-cache#aMissingClientIsReported — a client that does not exist is named rather than surfacing as a shell error (exit 1)
+PASS  vcpkg-cache#aRejectedArgumentIsNotReadAsADeadFeed — a client rejecting the probe's arguments is reported with that line, not as a dead feed (exit 1)
+PASS  vcpkg-cache#theProbePrintsNothingSensitive — the probe's line carries no credential and no coordinate (exit 0)
+ci-vcpkg-cache-selftest: all 7 cases passed (throwaway stubs, no network)
+gate: tools/tests/ci-vcpkg-cache-selftest.sh — 1s
+gate: tools/check-case-names.sh
+CASE-NAMES: ok harnesses=43 lines=1819 named=1622 none=103 unnamed=94 unclaimed=6257
+gate: tools/check-case-names.sh — 19s
+gate: tools/tests/check-case-names-selftest.sh
+PASS  traceability#aNameTheLoopSuiteRunsResolves — a command row's 'group#case' resolves and the verdict carries no refusal (exit 0)
+PASS  traceability#aNameAnotherHarnessRunsResolves — a second suite's name and a Gradle 'module: Class#method' both resolve, so one suite alone reports no false dead reference (exit 0)
+PASS  traceability#aCaseABaseHoldsResolvesUnderItsSubclass — a case an abstract base declares resolves under the concrete class that inherits it (exit 0)
+PASS  traceability#aBaseCaseDoesNotLeakToASiblingClass — a class that inherits nothing gains no case its neighbour's base declares, so the edge is inheritance and not the root (exit 1)
+PASS  traceability#aNameNoHarnessRunsIsRefused — an unresolved name is refused with the file, the line, the scenario and the name (exit 1)
+PASS  traceability#aSharedGroupIsDeclared — two rows claim the group 'run' and different full names, so the group is a declared fact and refuses nothing (exit 0)
+PASS  traceability#aDuplicateFullNameIsRefused — one full name in two rows is refused, naming both (exit 1)
+PASS  traceability#aRowWhoseListIsAbsentIsRefused — a row whose case list is not in the tree is refused by name, not read as an empty harness (exit 1)
+PASS  traceability#aRowThatEmitsAnUnclaimedGroupIsRefused — a harness that prints a name in a group it did not claim is refused rather than trusted (exit 1)
+PASS  traceability#anExclusionThatHidesANameIsRefused — an excluded name no other row declares is a hiding place, and is refused as one (exit 1)
+PASS  traceability#theUnclaimedCasesAreCounted — the verdict carries the count and --json the list, exit 0
+PASS  traceability#anUnclaimedCaseNeverRefuses — a harness every one of whose cases is unclaimed still exits 0 with the count printed (exit 0)
+PASS  traceability#aNameInProseIsNotAClaim — a case-shaped name inside prose is ignored, and only a '**Case**:' line is read (exit 0)
+PASS  traceability#aScenarioWithoutACaseLineIsNotThisChecksSubject — no case line is read at all (lines=0), and no refusal is raised (exit 0)
+check-case-names-selftest: all 14 cases passed (throwaway trees under the loop's temporary root; no git, no build, no network)
+gate: tools/tests/check-case-names-selftest.sh — 2s
+LOOP-GATE: tests=571 failures=0 errors=0 (tools/sensors/tests/sensor-selftest.sh 124s, tools/sensors/tests/sensor-mutations.sh --list 1s, tools/check-action-runtimes.sh 1s, tools/tests/check-action-runtimes-selftest.sh 1s, tools/tests/gen-feature-list-selftest.sh 17s, bash tools/gen-feature-list.sh --check-classification 5s, tools/check-doc-routes.sh 1s, tools/check-openspec-hygiene.sh 1s, tools/tests/check-openspec-hygiene-selftest.sh 2s, tools/check-portability.sh 2s, tools/tests/check-portability-selftest.sh 37s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/tests/build-inputs-selftest.sh 1s, tools/build-inputs.sh --check 0s, tools/tests/build-inputs-mutations.sh --list 0s, tools/issues/check-metadata.sh 2s, tools/issues/tests/metadata-mutations.sh --list 3s, tools/issues/tests/issue-tooling-selftest.sh 142s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s, tools/check-sonar-workflow.sh 1s, tools/tests/check-sonar-workflow-selftest.sh 4s, tools/tests/ci-vcpkg-cache-selftest.sh 1s, tools/check-case-names.sh 19s, tools/tests/check-case-names-selftest.sh 2s) — base-red: tools/tests/check-portability-selftest.sh:1

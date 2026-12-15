@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.details.DetailsResolverTest" tests="38" skipped="0" failures="0" errors="0" timestamp="2026-12-15T01:19:07.778Z" hostname="dingens" time="4.295">
+  <properties/>
+  <testcase name="addressNullWithoutHouseNumber" classname="com.naviveylin.core.details.DetailsResolverTest" time="3.435"/>
+  <testcase name="titleFallsBackToLabel" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.079"/>
+  <testcase name="addressIgnoresLabelEqualToName" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.025"/>
+  <testcase name="titleExcludesCoordinateLabel" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.022"/>
+  <testcase name="addressFallsBackToDigitLabelAsStreet" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.027"/>
+  <testcase name="phoneFixture_streetFromSearchLabel" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.023"/>
+  <testcase name="areaUsesAdminRegionHierarchy" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.021"/>
+  <testcase name="displayEntriesKeepIsIn" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.021"/>
+  <testcase name="addressStreetFromReverseLookup" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.021"/>
+  <testcase name="areaFallsBackToReverseRegion" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.02"/>
+  <testcase name="phoneFixture_addressIncludesCityWhenOnlyHouseNumber" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.019"/>
+  <testcase name="titleExcludesTheCoordinateLabelTheAppActuallyProduces" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.034"/>
+  <testcase name="destinationNamePrefersNameOverAddress" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.022"/>
+  <testcase name="phoneFixture_streetFromReverseLookup" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.02"/>
+  <testcase name="addressIgnoresCoordinateLabel" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.022"/>
+  <testcase name="testTheSameResolvedAddressIsOneValue" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.018"/>
+  <testcase name="resolveProducesCompleteBundle" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.021"/>
+  <testcase name="addressWithStreetAndHouseNumberOnly" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.02"/>
+  <testcase name="testADifferentResolvedAddressIsAnotherValue" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.019"/>
+  <testcase name="areaFallsBackToPostalArea" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.019"/>
+  <testcase name="typeRowShowsTheTypeDescription" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.02"/>
+  <testcase name="areaFallsBackToDescriptionIsIn" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.028"/>
+  <testcase name="phoneFixture_titleShowsObjectName" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.03"/>
+  <testcase name="displayEntriesDropBlanksAndStreetAddressDuplicates" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.022"/>
+  <testcase name="phoneFixture_noAddressWithoutHouseNumber" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.019"/>
+  <testcase name="addressWithHouseNumberAndCityOnly" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.021"/>
+  <testcase name="phoneFixture_fullAddressWithStreetAndHouseNumber" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.019"/>
+  <testcase name="typeRowKeepsTheIdentifierWhenTheTypeCarriesNoDescription" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.018"/>
+  <testcase name="phoneFixture_titleFallsBackToAddress" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.019"/>
+  <testcase name="areaNullWithoutAnyData" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.022"/>
+  <testcase name="phoneFixture_areaFallsBackToDescriptionIsIn" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.017"/>
+  <testcase name="titleFallsBackToNameHint" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.02"/>
+  <testcase name="titleFallsBackToGeneric" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.021"/>
+  <testcase name="titleFallsBackToFullAddress" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.018"/>
+  <testcase name="addressCombinesStreetHouseNumberPostalAndCity" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.016"/>
+  <testcase name="titleFallsBackToEntryName" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.016"/>
+  <testcase name="titleUsesNonCoordinateLabel" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.017"/>
+  <testcase name="titleShowsObjectNameFromDescription" classname="com.naviveylin.core.details.DetailsResolverTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

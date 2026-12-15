@@ -69,6 +69,76 @@ import com.naviveylin.R
 import kotlin.math.round
 import kotlin.math.sin
 
+/**
+ * The screen's lifecycle observer: the viewport is saved and location updates stop on pause, and the grant is
+ * re-read on resume — it can change in system settings while the app lives, including an approximate → precise
+ * upgrade (spec: `location-permissions` — Upgrading from approximate to precise while running).
+ */
+private fun mapCanvasLifecycleObserver(
+    context: Context,
+    viewModel: MapCanvasViewModel,
+): LifecycleEventObserver = LifecycleEventObserver { _, event ->
+    when (event) {
+        Lifecycle.Event.ON_PAUSE -> {
+            viewModel.saveViewport()
+            viewModel.stopLocationUpdates()
+        }
+        Lifecycle.Event.ON_RESUME -> {
+            if (LocationGrant.isGranted(context)) {
+                viewModel.startLocationUpdates()
+            }
+            // Permission may have changed in system settings; keep the
+            // address-book menu visibility in sync (spec: address-book-permission).
+            viewModel.refreshAddressBookAvailability()
+        }
+        else -> {}
+    }
+}
+
+/**
+ * The re-center action, which is mode-dependent (spec: map-modes): BROWSE centers on GPS and stays in browse;
+ * FREE_DRIVE resets the suspended drive preset; NAVIGATION re-engages follow on the current position.
+ */
+private fun MapCanvasViewModel.recenterForCurrentMode() {
+    when (mode) {
+        MapMode.BROWSE -> recenterInBrowse()
+        MapMode.FREE_DRIVE -> resetDrivePreset()
+        MapMode.NAVIGATION -> {
+            val loc = getCurrentLocation()
+            if (loc != null) {
+                onToggleFollowMode(true)
+                updateCenter(loc.lat, loc.lon)
+                renderMap()
+            } else {
+                showSnackbar("No GPS location available")
+            }
+        }
+    }
+}
+
+/**
+ * Mode toggle (spec: map-modes — mode toggle button): BROWSE <-> FREE_DRIVE; NAVIGATION has no target, because
+ * the nav layout uses the compass's short-press for re-center instead.
+ */
+private fun MapCanvasViewModel.toggleModeForCurrentMode() {
+    when (mode) {
+        MapMode.BROWSE -> enterFreeDrive()
+        MapMode.FREE_DRIVE -> exitFreeDrive()
+        MapMode.NAVIGATION -> Unit
+    }
+}
+
+/**
+ * Orientation toggle follows the active state's orientation setting (spec: location-options-ui — orientation
+ * controls per state).
+ */
+private fun MapCanvasViewModel.toggleOrientationForMode(state: MapCanvasUiState) {
+    when (mode) {
+        MapMode.BROWSE -> onSetFreeFormOrientation(!state.freeFormNorthUp)
+        MapMode.FREE_DRIVE, MapMode.NAVIGATION -> onSetNavOrientation(!state.navNorthUp)
+    }
+}
+
 @Composable
 internal fun MapCanvasScreenContent(
     mapPath: String,
@@ -648,27 +718,7 @@ var showAddressBookRationale by showAddressBookRationaleState
     // Save viewport on pause, stop location updates
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_PAUSE -> {
-                    viewModel.saveViewport()
-                    viewModel.stopLocationUpdates()
-                }
-                Lifecycle.Event.ON_RESUME -> {
-                    // Re-read the grant: it can change in system settings while the
-                    // app lives, including an approximate → precise upgrade
-                    // (spec: `location-permissions` — Upgrading from approximate to
-                    // precise while running).
-                    if (LocationGrant.isGranted(context)) {
-                        viewModel.startLocationUpdates()
-                    }
-                    // Permission may have changed in system settings; keep the
-                    // address-book menu visibility in sync (spec: address-book-permission).
-                    viewModel.refreshAddressBookAvailability()
-                }
-                else -> {}
-            }
-        }
+        val observer = mapCanvasLifecycleObserver(context, viewModel)
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
@@ -700,38 +750,18 @@ var showAddressBookRationale by showAddressBookRationaleState
         // on GPS and stays in browse; FREE_DRIVE resets the suspended drive
         // preset; NAVIGATION re-engages follow on the current position.
         val reCenterAction = {
-            when (viewModel.mode) {
-                MapMode.BROWSE -> viewModel.recenterInBrowse()
-                MapMode.FREE_DRIVE -> viewModel.resetDrivePreset()
-                MapMode.NAVIGATION -> {
-                    val loc = viewModel.getCurrentLocation()
-                    if (loc != null) {
-                        viewModel.onToggleFollowMode(true)
-                        viewModel.updateCenter(loc.lat, loc.lon)
-                        viewModel.renderMap()
-                    } else {
-                        viewModel.showSnackbar("No GPS location available")
-                    }
-                }
-            }
+            viewModel.recenterForCurrentMode()
         }
         // Mode toggle (spec: map-modes — mode toggle button): the compass
         // short-press switches BROWSE <-> FREE_DRIVE; hidden during NAVIGATION
         // (the nav layout uses the short-press for re-center instead).
         val modeToggleAction = {
-            when (viewModel.mode) {
-                MapMode.BROWSE -> viewModel.enterFreeDrive()
-                MapMode.FREE_DRIVE -> viewModel.exitFreeDrive()
-                MapMode.NAVIGATION -> Unit
-            }
+            viewModel.toggleModeForCurrentMode()
         }
         // Orientation toggle follows the active state's orientation setting
         // (spec: location-options-ui — orientation controls per state).
         val toggleOrientationAction = {
-            when (viewModel.mode) {
-                MapMode.BROWSE -> viewModel.onSetFreeFormOrientation(!state.freeFormNorthUp)
-                MapMode.FREE_DRIVE, MapMode.NAVIGATION -> viewModel.onSetNavOrientation(!state.navNorthUp)
-            }
+            viewModel.toggleOrientationForMode(state)
         }
 
         // Map layer (spec: map-canvas-screen — Phone map overlay layer stack): the

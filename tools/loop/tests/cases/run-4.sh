@@ -388,6 +388,9 @@ case_run_aRefusedLandingIsRecordedWithItsBranchAndPaths() {
   local d p branch refused paths
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR GH_STUB_MARKS; GH_STUB_DIR=$(scenario one); GH_STUB_MARKS="$d"
+  # One ask, not a wait: the refusal is what this case is about, and the arm's wait (`LOOP_PR_MERGE_WAIT_SECONDS`)
+  # would otherwise ask a forge that will not merge for as long as the key allows (issue #1353).
+  export LOOP_PR_MERGE_WAIT_SECONDS=0
   : > "$d/forge-will-not-merge"
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' ':'
   run_loop "$p" --items 1 --minutes 90 --review off >"$d/run.txt" 2>&1 || true

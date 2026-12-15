@@ -574,9 +574,14 @@ run_one_item() { # run_one_item <project> <dir> [run.sh args…]
   # profile's choice is the project's; the suite hands this run a profile that keeps them, so a landing case asserts
   # what the run committed and not how the host merges. A case that wants the shipped method hands its own
   # `LOOP_CONF`, and this leaves it alone.
+  # The profile's own name, and not `$d/loop.conf`: a case that hands the cleaner or the suite a profile of its own
+  # writes `$d/loop.conf` too, and `sed … "$LOOP_CONF" > "$d/loop.conf"` then truncated the file it was reading, so
+  # that case ran on an **empty** profile — no `LOOP_WORKTREE_SCRATCH_PATHS`, no `LOOP_TMP_DIR` — and reported nothing
+  # while its fixture stood in place (measured 2026-12-15: `clean#reportsWithoutApplyAndRemovesWithIt` red on every tree
+  # since the forge landed, with six more cases writing their profile the same way).
   if [ -z "${LOOP_CONF:-}" ] || [ "$LOOP_CONF" = "$LOOP_ENGINE/loop.conf" ]; then
-    sed "s/^LOOP_PR_MERGE_METHOD=.*/LOOP_PR_MERGE_METHOD='--merge'/" "$LOOP_ENGINE/loop.conf" > "$d/loop.conf" \
-      2>/dev/null && export LOOP_CONF="$d/loop.conf"
+    sed "s/^LOOP_PR_MERGE_METHOD=.*/LOOP_PR_MERGE_METHOD='--merge'/" "$LOOP_ENGINE/loop.conf" > "$d/run-one-item.conf" \
+      2>/dev/null && export LOOP_CONF="$d/run-one-item.conf"
   fi
   stub_success "$d"
   run_loop "$p" --items 1 --minutes 90 "$@"

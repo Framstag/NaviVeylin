@@ -244,15 +244,12 @@ fun RoutePanel(
                 ) {
                     Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                         body(true)
-                        if (sessionState == RouteSessionState.STOPPED) {
-                            StoppedActions(
-                                onRestartNavigation = onRestartNavigation,
-                                onEndSession = onEndSession,
-                                modifier = Modifier.padding(bottom = 16.dp)
-                            )
-                        } else {
-                            bodyActions(true)
-                        }
+                        RouteCardFooter(
+                            sessionState = sessionState,
+                            bodyActions = bodyActions,
+                            onRestartNavigation = onRestartNavigation,
+                            onEndSession = onEndSession,
+                        )
                     }
                 }
             }
@@ -369,6 +366,28 @@ fun RoutePanel(
                 }
             }
         }
+    }
+}
+
+/**
+ * The card's footer: a stopped session offers its restart and its exit, a live one the session actions. Split out
+ * of the docked card so the card's own composition stays a list of the steps it holds.
+ */
+@Composable
+private fun RouteCardFooter(
+    sessionState: RouteSessionState,
+    bodyActions: @Composable (Boolean) -> Unit,
+    onRestartNavigation: () -> Unit,
+    onEndSession: () -> Unit,
+) {
+    if (sessionState == RouteSessionState.STOPPED) {
+        StoppedActions(
+            onRestartNavigation = onRestartNavigation,
+            onEndSession = onEndSession,
+            modifier = Modifier.padding(bottom = 16.dp)
+        )
+    } else {
+        bodyActions(true)
     }
 }
 

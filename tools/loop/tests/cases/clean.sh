@@ -154,6 +154,12 @@ case_clean_reportsWithoutApplyAndRemovesWithIt() {
   touch -d '3 hours ago' "$tmp/loop-mutations.stale/12.1.leftovers.sh" "$tmp/loop-mutations.stale"
   conf="$d/loop.conf"
   sed "s|^LOOP_TMP_DIR=.*|LOOP_TMP_DIR=\"$tmp\"|" "$LOOP_CONF" > "$conf" || fail "could not write the loop configuration"
+  # A profile this case writes is never empty, and the two keys the report reads are in it. Reading the run's own
+  # profile back is how this file went silently empty (see `run_one_item`'s profile name): the cleaner then read a
+  # project that records nothing and named no path while the fixture stood in place.
+  [ -s "$conf" ] || fail "the case wrote an empty loop configuration: $conf"
+  grep -q '^LOOP_WORKTREE_SCRATCH_PATHS=' "$conf" || fail "the case's profile records no build paths to strip: $conf"
+  grep -q "^LOOP_TMP_DIR=\"$tmp\"" "$conf" || fail "the case's profile does not point at its own scratch root: $conf"
   export LOOP_CONF="$conf"
 
   out=$(run_clean "$p") || fail "loop-clean failed: $out"

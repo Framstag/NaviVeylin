@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.data.MapUpdatesTest" tests="18" skipped="0" failures="1" errors="0" timestamp="2026-12-15T09:18:53.923Z" hostname="dingens" time="8.708">
+  <properties/>
+  <testcase name="aCheckNeverRunsTwiceAtOnce" classname="com.naviveylin.data.MapUpdatesTest" time="7.441"/>
+  <testcase name="theCheckReportsOneLinePerComparedItem" classname="com.naviveylin.data.MapUpdatesTest" time="0.04"/>
+  <testcase name="anUnfinishedCheckIsRetriedAtTheNextStart" classname="com.naviveylin.data.MapUpdatesTest" time="0.051"/>
+  <testcase name="aNewCheckReplacesTheStoredResult" classname="com.naviveylin.data.MapUpdatesTest" time="0.047"/>
+  <testcase name="theAppStartSweepsLeftoverStagingData" classname="com.naviveylin.data.MapUpdatesTest" time="0.043"/>
+  <testcase name="aCheckThatDidNotCompleteReportsWhy" classname="com.naviveylin.data.MapUpdatesTest" time="0.043"/>
+  <testcase name="aStoredUpdateOfADeletedMapIsDropped" classname="com.naviveylin.data.MapUpdatesTest" time="0.049"/>
+  <testcase name="aManualCheckLeavesStagingDataAlone" classname="com.naviveylin.data.MapUpdatesTest" time="0.042"/>
+  <testcase name="aSecondStartInTheSameDayRunsNoCheck" classname="com.naviveylin.data.MapUpdatesTest" time="0.045"/>
+  <testcase name="aFailingManualCheckIsReportedAsSuchAndKeepsThePreviousState" classname="com.naviveylin.data.MapUpdatesTest" time="0.048"/>
+  <testcase name="theReportStaysUntilTheNextCheck" classname="com.naviveylin.data.MapUpdatesTest" time="0.047"/>
+  <testcase name="theFirstAppStartOfTheDayRunsTheCheck" classname="com.naviveylin.data.MapUpdatesTest" time="0.044"/>
+  <testcase name="theListIsTheSameAfterAColdStart" classname="com.naviveylin.data.MapUpdatesTest" time="0.042"/>
+  <testcase name="checkIfDueLaunchesOnABackgroundDispatcher" classname="com.naviveylin.data.MapUpdatesTest" time="0.047"/>
+  <testcase name="aManualCheckCountsAsTheDaysCheck" classname="com.naviveylin.data.MapUpdatesTest" time="0.076"/>
+  <testcase name="aProviderSourceIsNeverProbed" classname="com.naviveylin.data.MapUpdatesTest" time="0.046"/>
+  <testcase name="checkIfDueIsANoOpWhenNotDue" classname="com.naviveylin.data.MapUpdatesTest" time="0.044"/>
+  <testcase name="theProcessStartCheckDoesNotShareThisClassesMapsRoot" classname="com.naviveylin.data.MapUpdatesTest" time="0.04">
+    <failure message="java.lang.AssertionError: no process-start check may sweep the maps root this class writes" type="java.lang.AssertionError">java.lang.AssertionError: no process-start check may sweep the maps root this class writes
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at org.junit.Assert.assertFalse(Assert.java:65)
+	at com.naviveylin.data.MapUpdatesTest.theProcessStartCheckDoesNotShareThisClassesMapsRoot(MapUpdatesTest.kt:452)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.internal.runners.statements.RunBefores.evaluate(RunBefores.java:26)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:524)
+	at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:494)
+	at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+	at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+	at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+	at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+	at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+	at org.robolectric.internal.SandboxTestRunner$5.lambda$evaluate$0(SandboxTestRunner.java:317)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+	Suppressed: org.robolectric.android.internal.AndroidTestEnvironment$UnExecutedRunnablesException: Main looper has queued unexecuted runnables. This might be the cause of the test failure. You might need a shadowOf(Looper.getMainLooper()).idle() call.
+</failure>
+  </testcase>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -387,7 +387,7 @@ loop_run_shell_case() {
     'run#oneItemOrderIsFixed') fn=case_run_oneItemOrderIsFixed ;;
     'run#aPersonMovedItemIsWorkedBeforeTheQueueHead') fn=case_run_aPersonMovedItemIsWorkedBeforeTheQueueHead ;;
     'run#theTickPicksTheFirstReadyItem') fn=case_run_theTickPicksTheFirstReadyItem ;;
-    'run#childClaimWithoutCommitIsBlocked') fn=case_run_childClaimWithoutCommitIsBlocked ;;
+    'run#childClaimWithoutCommitIsACut') fn=case_run_childClaimWithoutCommitIsACut ;;
     'run#anEmptyTreeIsRefusedBeforeTheGateChild') fn=case_run_anEmptyTreeIsRefusedBeforeTheGateChild ;;
     'run#blockedItemIsEscalatedWithItsReason') fn=case_run_blockedItemIsEscalatedWithItsReason ;;
     'run#aFailedEscalationWriteIsNamed') fn=case_run_aFailedEscalationWriteIsNamed ;;
@@ -488,7 +488,7 @@ loop_run_shell_case() {
     'run#stateNamesTheItemInProgress') fn=case_run_stateNamesTheItemInProgress ;;
     'run#skipEscalationCarriesTheDecision') fn=case_run_skipEscalationCarriesTheDecision ;;
     'run#workPackageCarriesTheRecordedDecision') fn=case_run_workPackageCarriesTheRecordedDecision ;;
-    'run#claimedGateWithoutEvidenceIsBlocked') fn=case_run_claimedGateWithoutEvidenceIsBlocked ;;
+    'run#claimedGateWithoutEvidenceIsACut') fn=case_run_claimedGateWithoutEvidenceIsACut ;;
     'run#theGateColumnNamesThisItemsGateResult') fn=case_run_theGateColumnNamesThisItemsGateResult ;;
     'run#aSkipIsNoGateToRerun') fn=case_run_aSkipIsNoGateToRerun ;;
     'run#citedEvidenceMustTravelWithTheChange') fn=case_run_citedEvidenceMustTravelWithTheChange ;;
@@ -723,6 +723,7 @@ loop_run_shell_case() {
     'run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies') fn=case_run_thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies ;;
     'run#aLandedItemIsTheForgesMerge') fn=case_run_aLandedItemIsTheForgesMerge ;;
     'run#theForgeMergesTheVerifiedPullRequest') fn=case_run_theForgeMergesTheVerifiedPullRequest ;;
+    'run#aRunFaultBlockAsksNoQuestion') fn=case_run_aRunFaultBlockAsksNoQuestion ;;
     'run#theRecordedZeroKeepsTheContextBoundOff') fn=case_run_theRecordedZeroKeepsTheContextBoundOff ;;
     'state#aQuotaWindowIsAHoldNotAStop') fn=case_state_aQuotaWindowIsAHoldNotAStop ;;
     'run#theQuotaSwitchIsExplicit') fn=case_run_theQuotaSwitchIsExplicit ;;
@@ -737,6 +738,7 @@ loop_run_shell_case() {
     'report#theRouteShareNamesItsDenominator') fn=case_report_theRouteShareNamesItsDenominator ;;
     'report#theArchivesClassesAreDerivedNotInvented') fn=case_report_theArchivesClassesAreDerivedNotInvented ;;
     'state#aCutRecordsTheFilesItsPatchCarries') fn=case_state_aCutRecordsTheFilesItsPatchCarries ;;
+    'state#aCutNamesTheRunFaultThatEndedIt') fn=case_state_aCutNamesTheRunFaultThatEndedIt ;;
     'census#theCensusIsANumber') fn=case_census_theCensusIsANumber ;;
     'census#aClosedPatronWithNoCaseIsCounted') fn=case_census_aClosedPatronWithNoCaseIsCounted ;;
     'census#anUnreadCountIsNamed') fn=case_census_anUnreadCountIsNamed ;;

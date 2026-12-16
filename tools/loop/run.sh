@@ -2078,6 +2078,14 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
     bound_args+=(--bound-key "$bound_key" --bound-value "$bound_value")
   fi
   closure="no"
+  # A block whose class is a fault of the run's own child holds no question about the item (issue #961): the child
+  # exited short of its bound, the report claimed work the tree does not carry, or the gate result it named is not
+  # the tally's. Nothing about the item was measured, so escalating it invents the only fork such a block leaves —
+  # "retry the item, or abandon it" — and spends a decision label, a comment, a queue entry and a person's evening on
+  # a question nobody asked. The attempt ends as a `cut` carrying that class instead, and the next run starts the
+  # item again. The classes that name a finding about the item (`outside-write`, `refused`, `unmergeable`,
+  # `child-blocked`) stay blocks, because those are what an owner can answer.
+  case "$stop_reason" in child-failed|uncommitted|unverified) outcome="cut" ;; esac
   case "$outcome" in
     closed)
       # The closure's prose, its label projection and the state write are `close-arm.sh`'s body (issue #1300).

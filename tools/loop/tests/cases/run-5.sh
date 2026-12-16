@@ -21,7 +21,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#stateNamesTheItemInProgress'
   printf '%s\n' 'run#skipEscalationCarriesTheDecision'
   printf '%s\n' 'run#workPackageCarriesTheRecordedDecision'
-  printf '%s\n' 'run#claimedGateWithoutEvidenceIsBlocked'
+  printf '%s\n' 'run#claimedGateWithoutEvidenceIsACut'
   printf '%s\n' 'run#theGateColumnNamesThisItemsGateResult'
   printf '%s\n' 'run#aSkipIsNoGateToRerun'
   printf '%s\n' 'run#citedEvidenceMustTravelWithTheChange'
@@ -403,7 +403,7 @@ case_run_workPackageCarriesTheRecordedDecision() {
   assert_contains "$(cat "$package")" 'decision: 2' "and the answer itself"
   assert_eq "1" "$(grep -c '^ITEM_DECISION$' "$package" || true)" "exactly one closing marker"
 }
-case_run_claimedGateWithoutEvidenceIsBlocked() {
+case_run_claimedGateWithoutEvidenceIsACut() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
   local d p
   d=$(scratch); p=$(new_project)
@@ -421,8 +421,11 @@ case "$1" in
 esac
 ACTION
   run_loop "$p" --items 1 --minutes 90 --review on >/dev/null 2>&1 || fail "the run itself failed"
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$(state_file "$p")")" "a gate claim with no evidence is blocked"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$(state_file "$p")")" "a gate claim with no evidence ends the attempt as a cut"
+  assert_eq "unverified" "$(jq -r '.items[0].stopReason' "$(state_file "$p")")" "and the record names the class that ended it"
   assert_contains "$(jq -r '.items[0].note' "$(state_file "$p")")" "the gate's tally directory holds no XML" "the reason names what the run looked for"
+  assert_eq "0" "$(grep -c 'add-label agent/needs-decision' "$GH_STUB_RECORD" || true)" \
+    "and no decision label is written, because the item was never read"
   assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "and the item is not closed"
 }
 case_run_theGateColumnNamesThisItemsGateResult() {

@@ -1422,6 +1422,15 @@ into an 8 h budget — two questions nobody had asked, and two of its three deci
 itself, and one that left work behind, stay blocked items: the first carries its own transcript line and no
 commit, the second its branch, which is what a later pass escalates.
 
+A block whose class is a fault of the run's own child asks nobody anything (issue #961). `child-failed` (a child that
+exited short of a bound, or a phase that answered nothing), `uncommitted` (a report whose claim the tree does not
+carry) and `unverified` (a gate result the tally does not hold) say nothing about the item, so the item is recorded
+`cut` with that class and the next run starts it again: no `agent/needs-decision` label, no comment and no queue
+entry, which is the decision slot such a block used to spend on "retry the item, or abandon it" — a fork the item
+never posed. The classes that name a finding about the item — `outside-write`, `refused`, `unmergeable`,
+`child-blocked` — stay blocks and are still escalated, and `state.sh` refuses one of them beside a `cut`, because a
+record that says `cut` and `refused` in two fields says two contradictory things.
+
 A transient failure is retried before it is a stop (issue #752). The stop above is the run's own, but the run used to
 read it as a statement about the window and end there, and a refusal whose cause is outside the item — a provider that
 refuses every request, an adapter that refuses the child's argv, a lock, a transient refusal — is not a verdict about

@@ -330,6 +330,10 @@ MUTATIONS=(
   '29.1@-@tools/loop/run.sh@run#blockedItemAsksItsOwnQuestion@the question a block asks when the reviewer wrote none (issue #225)@s|^\*\*The decision:\*\* retry the item, or abandon it.*$|:|'
   '29.2@-@../issues/close.sh@labels#closeRemovesTheDecisionLabel@the closure taking the decision label off the item it ends (issue #225)@s|^    remove_args=(--remove-label "\$decision_label_closed")$|    remove_args=()|'
   '29.3@-@tools/loop/run.sh@run#aBlockedItemCarriesTheWorkersDecision@the worker decision read beside the reviewer one (issue #960)@s#^      \[ -n "$decision_field" \] || { decision_field=.*$#      :#'
+  # 29.4–29.5 — a block whose class is a fault of the run's own child (issue #961): the arm that reads the class
+  # before it escalates, and the refusal that keeps a cut carrying a finding about the item out of the record.
+  '29.4@-@tools/loop/run.sh@run#aRunFaultBlockAsksNoQuestion@the block arm reading the class before it escalates (issue #961)@s#^  case "\$stop_reason" in child-failed|uncommitted|unverified) outcome="cut"#  case "\$stop_reason" in none) outcome="cut"#'
+  '29.5@-@tools/loop/state.sh@state#aCutNamesTheRunFaultThatEndedIt@the refusal beside a cut (issue #961)@s#^    cut:\*) loop_die #    cut:*) : #'
   '29.6@-@tools/loop/run.sh@run#aReviewersDecisionOutranksTheWorkers@the reviewer decision kept ahead of the worker one (issue #960)@s#^      \[ -n "$decision_field" \] || { decision_field=.*$#      decision_field="$worker_decision"#'
   # 29.7–29.9 — a path no child of the run could have written is not a write (issues #958, #962): the filter is read
   # at the source of each reading, so removing it where the readings differ decides the phase on an editor's swap file.

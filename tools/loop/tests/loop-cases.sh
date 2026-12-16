@@ -2125,6 +2125,26 @@ case_slowg_tierSlow() {
 }
 loop_run_shell_case() { "case_${1%%#*}_${1#*#}"; }'
 
+# Three cases in one group, one of them slow enough to be measured (issue #1398): the suite records a figure only for a
+# case whose wall clock is above zero, so a stub body that returns at once leaves the table empty and the estimate
+# this fixture exists for would have nothing to stand on. The names keep the `stub#owns` prefix the scan exempts.
+STUB_COST_CASES='LOOP_SHELL_CASES=("stub#ownsCostA" "stub#ownsCostB" "stub#ownsCostC")
+loop_shell_cases() { printf "%s\n" "${LOOP_SHELL_CASES[@]}"; }
+loop_case_core_files() { printf "%s\n" "tools/loop/lib.sh"; }
+case_stub_ownsCostA() {
+  # files: tools/loop/lib.sh
+  sleep 1.2
+}
+case_stub_ownsCostB() {
+  # files: tools/loop/lib.sh
+  :
+}
+case_stub_ownsCostC() {
+  # files: tools/loop/lib.sh
+  :
+}
+loop_run_shell_case() { "case_${1%%#*}_${1#*#}"; }'
+
 
 
 # The refusal above is written for a caller who mistyped a path, and it is right there. A caller handed a real delta

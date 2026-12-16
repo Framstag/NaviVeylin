@@ -1355,6 +1355,9 @@ selftest_projection_ms() { # <sum ms> <dearest ms> <pool> → the wall in ms
 selftest_price_selection() {
   local case_name digest ms priced=0 unpriced="" n sum=0 dearest_ms=0
   local projection_ms projection_nproc_ms nproc_n dearest raised=""
+  local estimate_ms=0 estimated=0 group gdearest fallback group_est
+  local -a unpriced_cases=()
+  local -A group_dearest=()
   selftest_read_costs
   n=${#selftest_queue[@]}
   : > "$tmp/priced"
@@ -1365,11 +1368,29 @@ selftest_price_selection() {
       ms=$(awk -v s="${cost_seconds[$case_name]}" 'BEGIN { printf "%d", s * 1000 + 0.5 }')
       sum=$(( sum + ms ))
       [ "$ms" -gt "$dearest_ms" ] && dearest_ms=$ms
+      group="${case_name%%#*}"
+      [ "${group_dearest[$group]:-0}" -ge "$ms" ] || group_dearest[$group]=$ms
       printf '%s\t%s\t%s\n' "$ms" "$case_name" "${cost_seconds[$case_name]}" >> "$tmp/priced"
     else
       unpriced="$unpriced${unpriced:+, }$case_name"
+      unpriced_cases+=("$case_name")
     fi
   done
+  # An unpriced case is counted at the dearest case of its own group, and a group with no priced case at the dearest
+  # case of the selection (issue #1398). It is the conservative reading and the only one the figures support: a group's
+  # cases share the fixture they build and the engine they drive, so a case nobody measured is not cheaper than the
+  # dearest of its group's that were. Without it the projection was a floor and the ceiling was applied to a seventh of
+  # the set — the shape that ran 6 900 s against a 3 000 s bound on 2026-12-15 and was ended by the step bound instead.
+  for case_name in ${unpriced_cases[@]+"${unpriced_cases[@]}"}; do
+    group="${case_name%%#*}"
+    gdearest="${group_dearest[$group]:-}"
+    [ -n "$gdearest" ] || gdearest="$dearest_ms"
+    case "$gdearest" in ''|*[!0-9]*) gdearest=0 ;; esac
+    estimate_ms=$(( estimate_ms + gdearest ))
+    estimated=$(( estimated + 1 ))
+    [ "$gdearest" -gt "$dearest_ms" ] && dearest_ms=$gdearest
+  done
+  sum=$(( sum + estimate_ms ))
   projection_ms=$(selftest_projection_ms "$sum" "$dearest_ms" "$workers")
   if [ "$priced" -eq 0 ]; then
     printf 'loop-selftest: set unpriced: %s of %s case(s) carry no figure — running %s s of measured cases, ceiling %s s\n' \
@@ -1377,12 +1398,10 @@ selftest_price_selection() {
     return 0
   fi
   if [ "$priced" -lt "$n" ]; then
-    # A partly priced set still runs (issue #1146's rule, kept): the figures name what is known and the bound is the
-    # caller's to raise. Issue #1150's fix is upstream of this — the table is read from the run's own state directory, so
-    # a gate step in a fresh worktree is not "607 of 607 unpriced" but the project's measured figures.
-    printf 'loop-selftest: set unpriced: %s of %s case(s) carry no figure (%s) — running %s s of measured cases, ceiling %s s\n' \
-      "$(( n - priced ))" "$n" "$unpriced" "$(case_figure "$projection_ms")" "$default_bound" >&2
-    return 0
+    # The line states measured from estimated, and the figure an estimate used, so a reader can tell a measurement
+    # from a reading the table did not hold (issue #1398).
+    printf 'loop-selftest: set estimated: %s of %s case(s) carry no figure, counted at the dearest case of their group — projection %s s at %s worker(s), ceiling %s s (%s)\n' \
+      "$estimated" "$n" "$(case_figure "$projection_ms")" "$workers" "$default_bound" "$unpriced" >&2
   fi
   if [ "$set_bound" -ne "$default_bound" ]; then raised=" (raised: $set_bound s accepted)"; fi
   if [ $(( (projection_ms + 999) / 1000 )) -gt "$set_bound" ]; then
@@ -1395,8 +1414,10 @@ selftest_price_selection() {
       "$(case_figure "$projection_nproc_ms")" >&2
     exit 2
   fi
-  printf 'loop-selftest: set priced: %s case(s) at %s worker(s) — projection %s s, ceiling %s s%s\n' \
-    "$priced" "$workers" "$(case_figure "$projection_ms")" "$default_bound" "$raised" >&2
+  if [ "$priced" -eq "$n" ]; then
+    printf 'loop-selftest: set priced: %s case(s) at %s worker(s) — projection %s s, ceiling %s s%s\n' \
+      "$priced" "$workers" "$(case_figure "$projection_ms")" "$default_bound" "$raised" >&2
+  fi
 }
 
 # One row per case this run measured, merged into the table: a row for a case this run did not run is kept, so a

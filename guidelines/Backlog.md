@@ -299,6 +299,10 @@ answer (#745) (`tools/issues/decisions.sh`, `LOOP_MAX_DECISIONS_DEFAULT`):
   settled state a decision not to act records, with the measurement as the comment — under the same `--may-close`
   permission a fix closure rides, and only after the review read the claim. A falsification whose tree moved
   during the review is a change, so it is escalated instead (openspec change `falsified-items-close-in-the-loop`).
+  The note the item records and the evidence the closure carries also name the difference the run recorded in the
+  caller's own tree while the child ran, when it recorded one and could place it on nobody: the verdict is
+  unchanged, and the sentence is the same conditional clause the empty-tree arms append, so the item's owner sees
+  where the work went instead of a comment about a tree that did not move (issue #992).
 - **Rule: the queue reads the whole labelled set, and refuses one it could not cover.** The queue is a query over a
   label, so the set it must read is the items carrying that label — not a fixed number of the tracker's newest
   items, which is a window that the tracker outgrows: the 400 `decisions.sh` asked for left the 53 oldest items of a

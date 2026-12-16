@@ -32,6 +32,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#resetWorktreeRestoresTheWriteBitItNeeds'
   printf '%s\n' 'run#theWorkerArmIsTheChildsOwnBody'
   printf '%s\n' 'run#theContinuationArmIsTheChildsOwnBody'
+  printf '%s\n' 'run#aFalsifiedAnswerNamesTheOutsideWrite'
 }
 
 case_run_aChainOfZeroContinuationsEndsAtTheCheckpoint() {
@@ -1191,4 +1192,30 @@ EOF
   assert_eq "1" "$(jq -r '[.steps[] | select(.name == "worker-checkpoint")] | length' "$f")" \
     "and the item-wide profile records the continuation step the split took"
   return 0
+}
+case_run_aFalsifiedAnswerNamesTheOutsideWrite() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/tests/fixtures/pi tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out log note
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_write "$d" "$STUB_FALSIFIED_REPORT" 'VERDICT: PASS'
+  # The child answers `falsified` over an item tree still at the base, and leaves its work in the caller's own
+  # tree by absolute path from a process whose working directory is outside the project — issue #983's shape, so
+  # the run cannot place the difference and the verdict stays a falsification. What the record owes is the paths
+  # (issue #992).
+  cat > "$d/worker-action.sh" <<'ACTION'
+case "$1" in
+  worker*)
+    ( cd / && mkdir -p "$LOOP_CHILD_ROOT/notes" && printf 'dropped\n' > "$LOOP_CHILD_ROOT/notes/dropped.txt" )
+    ;;
+esac
+ACTION
+  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1) || fail "the run failed: $out"
+  log=$(cat "$d/gh.log")
+  note=$(jq -r '.items[0].note' "$(state_file "$p")")
+  assert_eq "falsified" "$(jq -r '.items[0].result' "$(state_file "$p")")" \
+    "a difference nobody can place changes no verdict: the item is still falsified"
+  assert_contains "$note" "notes/dropped.txt" \
+    "and the item's record names the path the child left in the caller's tree: $note"
+  assert_contains "$log" "notes/dropped.txt" "the closure carries the same reading"
 }

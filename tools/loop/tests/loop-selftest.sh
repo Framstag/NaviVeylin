@@ -938,7 +938,11 @@ mkdir -p "$selftest_case_root" || {
 
 start_case() { # <slot> <case name> → the case is running in that slot
   local slot="$1" name="$2" dir case_group
-  dir="$selftest_case_root/$slot"
+  # The slot's number is zero-padded to a fixed width (issue #1115). This directory is the one path segment the
+  # driver owns, and it is the root every case's trees sit under: ten of the composed worker prompt's substitutions
+  # are absolute paths beneath it, so a slot named `5` and a slot named `15` render the same template ten bytes apart
+  # and the guard that reads that render against `LOOP_WORKER_PROMPT_MAX_BYTES` measures the pool, not the template.
+  dir="$selftest_case_root/$(printf '%03d' "$slot")"
   rm -rf "$dir"
   mkdir -p "$dir/tree" || {
     printf 'loop-selftest: cannot create the scratch directory of %s\n' "$name" >&2

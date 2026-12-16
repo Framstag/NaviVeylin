@@ -582,6 +582,40 @@ case_driver_theFastTierSkipsTheGroupsTheProjectDeclaresSlow() {
 slowg#tierSlow" "$all" "and the default is the whole set, so a caller that names no tier is unchanged: $all"
   return 0
 }
+case_driver_aPartlyPricedSetIsProjectedAtItsDearestCase() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d driver conf out status priced costs
+  d=$(scratch)
+  out=$(nested_suite "$d" <<< "$STUB_COST_CASES") || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  export STUB_RUN_LOG="$d/ran.log"; : > "$STUB_RUN_LOG"
+  # The figure table lives under the suite's scratch root (the driver unsets `LOOP_STATE_FILE` so a case never inherits a
+  # run's state, issue #1009), and the nested conf points that root at `$d/tmp`.
+  costs="$d/tmp/selftest-costs.tsv"
+  # The set measured once, so the table carries every figure and the digests match the ones the next run computes.
+  priced=$( cd "$d/nested" && LOOP_CONF="$conf" bash "$driver" --times 2>&1 ); status=$?
+  assert_eq "0" "$status" "the priced run completes: $priced"
+  [ -s "$costs" ] || fail "the priced run wrote no figure table: $priced"
+  # Then the table is cut back to one case, which is the state the issue is about: a case nobody has measured since it
+  # was written or moved.
+  awk -F'\t' '$1 == "stub#ownsCostA"' "$costs" > "$d/costs.one" \
+    || fail "the table could not be cut to one case: $(cat "$costs")"
+  [ -s "$d/costs.one" ] || fail "the table holds no figure for the measured case: $(cat "$costs")"
+  mv "$d/costs.one" "$costs"
+
+  # The whole set now: one case priced, two not. The projection counts the two at their group's dearest — the one
+  # figure the table holds — so a ceiling below the total is a refusal, which it could not be while the partly priced
+  # set ran unbounded (issue #1398).
+  out=$( cd "$d/nested" && LOOP_CONF="$conf" LOOP_SELFTEST_SET_MAX_SECONDS=1 \
+    bash "$driver" --jobs 1 2>&1 ); status=$?
+  assert_eq "2" "$status" "a partly priced set over the ceiling is refused: $out"
+  assert_contains "$out" "set estimated: 2 of 3 case(s) carry no figure" \
+    "and the line states measured from estimated: $out"
+  assert_contains "$out" "LOOP-SELFTEST-SET: a projection of" \
+    "and the refusal names the projection: $out"
+  return 0
+}
 case_driver_aCaseWhoseArmMovedOwesThatCase() {
   # files: tools/issues/ tools/loop/tests/loop-case-index.sh tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
   local d driver conf nest base ran out status
@@ -2132,8 +2166,9 @@ case_driver_aCaseWhoseInputsMovedIsUnpriced() {
 
   printf 'moved\n' > "$d/nested/alpha-one.txt" || fail "could not move the case's input"
   out=$(LOOP_CONF="$conf" LOOP_SELFTEST_NPROC=8 LOOP_SELFTEST_LOAD1=0 bash "$nested" --jobs 2 2>&1)
-  assert_contains "$out" "set unpriced: 1 of 2 case(s) carry no figure (alpha#one)" \
+  assert_contains "$out" "set estimated: 1 of 2 case(s) carry no figure" \
     "a case whose inputs moved is named as the one it cannot price: $out"
+  assert_contains "$out" "(alpha#one)" "and the line names it: $out"
   priced=$(printf '%s\n' "$out" | awk '/set priced:/ { n++ } END { print n + 0 }')
   assert_eq "0" "$priced" "and the figure the case was recorded with is not printed for the set: $out"
   return 0

@@ -117,6 +117,7 @@
         "UI.md §6 \"the destination identity falls back name → address → area → hint.\"",
         "UI.md §6 \"one `DetailsData` bundle serves both UIs.\"",
         "UI.md §6 \"the favorites browsing hierarchy is shared across surfaces.\"",
+        "UI.md §6 \"the place a route passes is one `:core` value on both variants.\"",
         "UICar.md §6b \"the car search shows empty-query suggestions.\"",
         "UICar.md §6b \"recent searches come from the shared history store.\"",
         "UICar.md §6b \"typing replaces the suggestions.\"",

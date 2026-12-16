@@ -1,0 +1,14 @@
+# revert-check — one literal put back at the this.name site, then the declaration restored
+
+## 1. mutated: this.name reads the literal again
+# literal occurrences in the file:
+#   3 "(unnamed)"
+{"rule":"kotlin:S1192","severity":"HIGH","fingerprint":"57b4995730ae34f7571226b33f5fda7c185ac764125d9f38cd14a2c29079620b","measurement":"1","verdict":"violation","baseline":"","title":"kotlin:S1192: maintainability findings at or above the floor","claim":"kotlin:S1192 holds 1 open finding(s) at HIGH or above: app/src/main/java/com/naviveylin/platform/map/MapCanvasViewModelPoi.kt"}
+
+## 2. restored from scratch/MapCanvasViewModelPoi.fixed.kt
+# literal occurrences in the file:
+{"rule":"kotlin:S1192","fingerprint":"57b4995730ae34f7571226b33f5fda7c185ac764125d9f38cd14a2c29079620b","measurement":"0","verdict":"clear","baseline":"","title":"the rule reports no finding at or above the maintainability floor","claim":"kotlin:S1192 reports no open finding at or above the floor"}
+
+## 3. byte check
+cmp: identical to the fixed file
+eb5d7f22028bc42a689fae28e212b46ac50877888b3f7b66463ced5adf49cecb  MapCanvasViewModelPoi.kt

@@ -2111,6 +2111,20 @@ loop_run_shell_case() {
   esac
 }"
 
+# Two cases in two groups, for the tier selection (issue #1401): the project declares `slowg` slow, so `--tier fast`
+# selects only `stub#tierFast` and `--tier slow` only `slowg#tierSlow`. What makes a group slow is that its cases assert
+# a wait; here the assertion is only the selection, so neither stub body has anything to wait for.
+STUB_TIER_CASES='LOOP_SHELL_CASES=("stub#tierFast" "slowg#tierSlow")
+loop_shell_cases() { printf "%s\n" "${LOOP_SHELL_CASES[@]}"; }
+loop_case_core_files() { printf "%s\n" "tools/loop/lib.sh"; }
+case_stub_tierFast() {
+  :
+}
+case_slowg_tierSlow() {
+  :
+}
+loop_run_shell_case() { "case_${1%%#*}_${1#*#}"; }'
+
 
 
 # The refusal above is written for a caller who mistyped a path, and it is right there. A caller handed a real delta

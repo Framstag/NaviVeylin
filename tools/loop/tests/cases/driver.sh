@@ -557,6 +557,31 @@ stub#two" "$ran" "the case each file's hunk sits in ran, and neither file's othe
     "and the narrowed leg names the two cases it read, not one file's: $out"
   return 0
 }
+case_driver_theFastTierSkipsTheGroupsTheProjectDeclaresSlow() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d driver conf fast slow all out status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<< "$STUB_TIER_CASES") || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  # The project's declaration, the one fact this case is about: `slowg` is the group whose cases assert a wait.
+  printf '\nLOOP_CASE_SLOW_GROUPS="slowg"\n' >> "$conf" || fail "could not declare the slow group"
+
+  fast=$( cd "$d/nested" && LOOP_CONF="$conf" bash "$driver" --tier fast --list 2>"$d/fast.err" ); status=$?
+  assert_eq "0" "$status" "the fast tier lists: $fast"
+  assert_eq "stub#tierFast" "$fast" "the fast tier leaves the slow group out: $fast"
+  assert_contains "$(cat "$d/fast.err")" "tier fast" "and the line names the tier it ran: $(cat "$d/fast.err")"
+
+  slow=$( cd "$d/nested" && LOOP_CONF="$conf" bash "$driver" --tier slow --list 2>/dev/null ); status=$?
+  assert_eq "0" "$status" "the slow tier lists: $slow"
+  assert_eq "slowg#tierSlow" "$slow" "the slow tier selects only the slow group: $slow"
+
+  all=$( cd "$d/nested" && LOOP_CONF="$conf" bash "$driver" --list 2>/dev/null ); status=$?
+  assert_eq "0" "$status" "the default tier lists: $all"
+  assert_eq "stub#tierFast
+slowg#tierSlow" "$all" "and the default is the whole set, so a caller that names no tier is unchanged: $all"
+  return 0
+}
 case_driver_aCaseWhoseArmMovedOwesThatCase() {
   # files: tools/issues/ tools/loop/tests/loop-case-index.sh tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
   local d driver conf nest base ran out status

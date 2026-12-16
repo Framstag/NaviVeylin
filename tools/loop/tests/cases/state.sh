@@ -10,6 +10,7 @@ loop_shell_cases() {
   printf '%s\n' 'state#initAndShowRoundTrips'
   printf '%s\n' 'state#nextHonoursEveryStopCondition'
   printf '%s\n' 'state#aBlockAtTheRunsBoundIsNoRefusal'
+  printf '%s\n' 'state#anUnreadableTrackerIsNoRefusal'
   printf '%s\n' 'state#theStreakIsTheRecordedCount'
   printf '%s\n' 'state#floorIsDerivedFromTheFinishedItemsWallTimes'
   printf '%s\n' 'state#floorWithNoHistoryIsTheConfiguredMinimum'
@@ -280,6 +281,37 @@ case_state_aBlockAtTheRunsBoundIsNoRefusal() {
   out=$(run_state "$p" next 2>&1); status=$?
   assert_eq "3" "$status" "and its two blocks still stop the run, as they always did"
   assert_contains "$out" "2 consecutive refusals" "with the same reason"
+}
+case_state_anUnreadableTrackerIsNoRefusal() {
+  # files: tools/loop/core/Budget.java tools/loop/state.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p conf out status
+  # The pair, for the reason `state#aBlockAtTheRunsBoundIsNoRefusal` pins it: this case is about which block may sit
+  # in the streak, not about how long the streak is (issues #804, #982).
+  d=$(scratch); conf="$d/loop.conf"
+  sed -e 's/^LOOP_REFUSAL_STREAK_STOP=.*/LOOP_REFUSAL_STREAK_STOP=2/' "$LOOP_CONF" > "$conf" ||
+    fail "could not write the loop configuration"
+  export LOOP_CONF="$conf"
+  p=$(new_project)
+  init_state "$p" 8 90
+  printf '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2},{"issue":23,"class":"bug","verdict":"eligible","rank":3},{"issue":24,"class":"bug","verdict":"eligible","rank":4},{"issue":25,"class":"bug","verdict":"eligible","rank":5}]' |
+    run_state "$p" queue >/dev/null
+  # An item the tracker did not answer for starts no child and reaches no gate: its record is `blocked` with the
+  # verdict `unreadable` (`tools/loop/worktree-arm.sh:84`), and no pair of them is a pair of refusals (issue #982).
+  run_state "$p" done 21 --result blocked --verdict unreadable >/dev/null || fail "done #21 failed"
+  run_state "$p" done 22 --result blocked --verdict unreadable >/dev/null || fail "done #22 failed"
+  assert_eq "" "$(jq -r '.items[0].stopReason // ""' "$(state_file "$p")")" "an unreadable record carries no mechanism"
+  out=$(run_state "$p" next); status=$?
+  assert_eq "0" "$status" "two unreadable blocks do not stop the run"
+  assert_eq "23" "$out" "the queue walks past the outage to the next candidate"
+  # …and the walk spends no place in the streak: the refusal after them is the first of its own pair.
+  run_state "$p" done 23 --result blocked --verdict blocked --stop-reason refused >/dev/null || fail "done #23 failed"
+  out=$(run_state "$p" next); status=$?
+  assert_eq "0" "$status" "one refusal after an outage does not stop the run"
+  assert_eq "24" "$out" "its own pair has not started"
+  run_state "$p" done 24 --result blocked --verdict blocked >/dev/null || fail "done #24 failed"
+  out=$(run_state "$p" next 2>&1); status=$?
+  assert_eq "3" "$status" "two refusals in a row still stop the run"
+  assert_contains "$out" "2 consecutive refusals ended blocked" "and the reason names the count it read"
 }
 case_state_theStreakIsTheRecordedCount() {
   # files: tools/loop/state.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json

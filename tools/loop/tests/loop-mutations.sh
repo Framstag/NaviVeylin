@@ -916,6 +916,9 @@ MUTATIONS=(
   # per-role turn bounds ended after 156 of its 480 minutes with three of six items ended at exactly 110 turns.
   '81.1@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the mechanism a bound-ended item records, so a bound reads as a refusal (issue #786)@s|^    if \[ "\$last_exit" -eq "\$LOOP_CHILD_TIMEOUT" \] \|\| \[ -n "\$timeout_claim" \]; then stop_reason="bound"; fi$|    : # the mutation records no mechanism|'
   '81.2@-@tools/loop/core/Budget.java@state#aBlockAtTheRunsBoundIsNoRefusal@the streak read from refusals only, so two bound blocks stop a run whose queue and clock are untouched (issue #786, moved to the core by #908)@s#!"blocked".equals(result) || "bound".equals(stopReason)#!"blocked".equals(result)#'
+  # 982.1 — the verdict the streak reads (issue #982). Without the clause, an item the tracker never answered for
+  # sits in the streak exactly as a refusal about the tree does, so an API outage ends a run whose items are all free.
+  '982.1@-@tools/loop/core/Budget.java@state#anUnreadableTrackerIsNoRefusal@the verdict the streak reads, so a block no child ever started sits in it exactly as a refusal about the tree does (issue #982)@s# || "unreadable".equals(verdict)##'
 
   # 82.x — a wait whose writer vanished ends on that fact, not on a clock (issue #795). Measured 2026-11-06: a run
   # started at 06:27:14Z was reparented to `systemd --user` when the session that owned it died, and it sat in the

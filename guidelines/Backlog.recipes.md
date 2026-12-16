@@ -1499,13 +1499,18 @@ What it does with an item the tracker does not answer for: nothing is decided ab
 run on it. The read is the seam's own — `tools/loop/lib.sh` sources `tools/issues/lib.sh`, so what reaches the run is
 the failure the seam handed back: a refusal it passes through without retrying, or a transport failure it retried and
 reported as `tracker-unreachable` — and the run then records the item `blocked` with the verdict `unreadable` and the
-CLI's own words, and the queue moves to the next candidate. Such a record is a refusal, and the run ends on the
-refusal streak `next` reads — the count the engine is given (`LOOP_REFUSAL_STREAK_STOP`, `tools/loop/loop.conf:83`;
-4 in this tree) and not a pair (issue #804) — so a tracker that answers nothing still ends the run, with those records
-naming the outage, instead of ending it on the first item's socket: that is what cost the 480-minute run of
-2026-11-06 the 108 minutes and 69 item slots it had left (`.pi/issue-loop/runs/2026-11-06T21:19:06Z.json`: 480 min
-budget − 372 min elapsed, 21:19:06Z → 03:31:27Z, = 108 min; 80 item slots − 11 recorded = 69) (#808). The case is
-`run#anUnreadableItemIsNotTheEndOfTheRun`, and `tools/loop/tests/loop-mutations.sh` 100.1 the record that keeps it.
+CLI's own words, and the queue moves to the next candidate. Such a record spends no place in the refusal streak
+`next` reads — the count the engine is given (`LOOP_REFUSAL_STREAK_STOP`, `tools/loop/loop.conf:126`; 4 in this tree)
+and not a pair (issue #804) — because the item started no child and so reached none of the gate, the provider and the
+tree that streak predicts (issue #982). A tracker that answers nothing therefore walks the queue at one failed read and
+0 tokens an item and ends on `queue empty`, its records naming the outage, instead of ending on a count a child's own
+failure can complete: the 480-minute run of 2026-11-06 lost the 108 minutes and 69 item slots it had left
+(`.pi/issue-loop/runs/2026-11-06T21:19:06Z.json`: 480 min
+budget − 372 min elapsed, 21:19:06Z → 03:31:27Z, = 108 min; 80 item slots − 11 recorded = 69) (#808), and the run of
+2026-11-20T09:58:14Z → 17:19:36Z stopped after 441 of its 720 minutes with 86 item slots and 279 minutes unspent, three
+of the four records in its streak an outage (`#918`, `#943`, `#945`, each `verdict: unreadable`, 0 s and 0 tokens)
+(#982). The case is `run#anUnreadableItemIsNotTheEndOfTheRun` for the record and `state#anUnreadableTrackerIsNoRefusal`
+for the streak, and `tools/loop/tests/loop-mutations.sh` 100.1 and 982.1 the records that keep them.
 
 A run one of the traps it installs ended records that signal as its own stop: `HUP` is trapped beside `INT` and
 `TERM` — a terminal or a harness that goes away sends it — and the trap writes `interrupted by SIG<NAME>` into the

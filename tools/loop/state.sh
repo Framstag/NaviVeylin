@@ -490,7 +490,9 @@ cmd_next_head() {
   # that closed — and the mechanism is read beside the result too, because a state a tree wrote before `cut` carried a
   # bound still says `blocked` with `stopReason: bound` for the same fact. Measured 2026-11-05: five of six runs
   # stopped on this streak, 758 of 3211 budgeted minutes used across them, and six of that day's eight blocks were
-  # bound cuts (issue #786). The count is the recorded one (`LOOP_REFUSAL_STREAK_STOP`, issue #804).
+  # bound cuts (issue #786). The item's verdict is read beside both, because an item the tracker did not answer for
+  # is `blocked` with the verdict `unreadable` and starts no child at all — it reached no gate, no provider and no
+  # tree, so it spends no place in the streak either (issue #982). The count is the recorded one (`LOOP_REFUSAL_STREAK_STOP`, issue #804).
   #
   # The floor follows the **cheapest** item the run has finished, times the spread the measurements show (1.5),
   # rounded up to the whole minute: that is what admits a tail of 10-15 min skips after a history that also holds a

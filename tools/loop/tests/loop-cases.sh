@@ -201,6 +201,13 @@ wait_for_stub_child() { # wait_for_stub_child <ready file> → 0 when it appeare
 # is kept in `WAIT_PID_STATUS`, because `wait` has to run in the case's own shell: a subshell cannot reap its
 # parent's child, and a `$( … )` around the wait would answer the helper's status instead of the process's.
 CASE_WAIT_TICKS=300   # 30 s at 0.1 s per tick — thirty times the 1 s TERM→KILL grace a run's trap gives its child
+# The handshake a case waits on when it ends an item through the run's own ceiling (issue #1407): the worker, the
+# continuation, the crossing and the run's record are four processes deep, and the case that watches them waited 60 s.
+# That bound was the flake — `run#aContinuationEndedOnTheSameCeilingStopsTooWide` failed in CI on three branches and
+# never on this host, because a pool of four on a small runner takes longer than 60 s to reach the record the case
+# reads. 300 s is inside the suite's own case bound (`LOOP_CASE_MAX_SECONDS`), and it is still a bound: a run that never
+# reaches the handshake fails the case, only later than it used to.
+CONTINUATION_WAIT_TICKS=3000   # 300 s at 0.1 s per tick
 wait_for_pid_end() { # wait_for_pid_end <pid> [ticks] → 0 it ended (WAIT_PID_STATUS), 124 it outlived them
   local pid="$1" ticks="${2:-$CASE_WAIT_TICKS}" i
   WAIT_PID_STATUS=124

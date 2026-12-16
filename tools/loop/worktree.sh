@@ -43,6 +43,29 @@ source "$here/lib.sh"
 loop_resolve
 worktree="$LOOP_WORKTREE"
 
+# `--slot <n>` gives a command its own tree (issue #1402). The run holds more than one item at a time, and two items in
+# one tree is two writers in one checkout — measured 2026-12-15, when a deleted kept tree ended a run mid-item. Slot 1
+# is the tree this engine has always held (`$LOOP_WORKTREE`, reused warm); a second slot is `.pi/worktrees/item-<n>`,
+# created from the same base and stripped by the same code. The flag is read here, once, so every command takes it
+# without its own parser growing a case for it; `LOOP_SLOTS` is the ceiling the project records and a slot above it is
+# refused rather than silently created.
+slot=""
+slot_args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --slot) [ $# -ge 2 ] || loop_die "--slot needs a number"; slot="${2:-}"; shift 2 ;;
+    *) slot_args+=("$1"); shift ;;
+  esac
+done
+set -- ${slot_args[@]+"${slot_args[@]}"}
+if [ -n "$slot" ]; then
+  case "$slot" in ''|*[!0-9]*|0) loop_die "--slot takes a number from 1 to LOOP_SLOTS, not '$slot'" ;; esac
+  slots=$(loop_conf_value LOOP_SLOTS)
+  case "$slots" in ''|*[!0-9]*|0) slots=1 ;; esac
+  [ "$slot" -le "$slots" ] || loop_die "slot $slot is above LOOP_SLOTS=$slots — raise the key or use a slot it names"
+  [ "$slot" -eq 1 ] || worktree="$LOOP_ROOT/.pi/worktrees/item-$slot"
+fi
+
 gitw() { git -C "$worktree" "$@"; }
 gitr() { git -C "$LOOP_ROOT" "$@"; }
 

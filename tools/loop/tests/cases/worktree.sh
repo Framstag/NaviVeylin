@@ -14,6 +14,7 @@ loop_shell_cases() {
   printf '%s\n' 'worktree#oneBranchPerItemOffTheBase'
   printf '%s\n' 'worktree#refusesWhenMainAdvanced'
   printf '%s\n' 'worktree#keepsByDefaultAndRemovesOnRequest'
+  printf '%s\n' 'worktree#aSecondSlotHasItsOwnTree'
   printf '%s\n' 'worktree#keepsSourcesNotBuildOutput'
   printf '%s\n' 'worktree#noPushWithoutTheFlag'
   printf '%s\n' 'worktree#aDiffIsPublishedAsAPullRequestWhenAsked'
@@ -77,6 +78,29 @@ case_worktree_theWorktreeAndTheItemStartAreTheArmsOwnBody() {
     "the four stops hand back 2"
   assert_eq "1" "$(grep -c -x '    1) continue ;;' "$run")" "the site maps 1 back onto continue"
   assert_eq "1" "$(grep -c -x '    2) break ;;' "$run")" "the site maps 2 back onto break"
+  return 0
+}
+case_worktree_aSecondSlotHasItsOwnTree() {
+  # files: tools/loop/loop.conf tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  local p w2 out
+  p=$(new_project)
+  init_state "$p" 1 90
+  # Slot 1 is the tree the engine has always held; slot 2 is a tree of its own (issue #1402), because two items in one
+  # checkout are two writers — the gate, the worker and the landing all touch the same tree.
+  run_worktree "$p" create --branch loop-one >/dev/null || fail "worktree create for slot 1 failed"
+  [ -d "$p/.pi/worktrees/loop" ] || fail "slot 1 has no worktree"
+  out=$(run_worktree "$p" --slot 2 create --branch loop-two 2>&1) || fail "worktree create for slot 2 failed: $out"
+  w2="$p/.pi/worktrees/item-2"
+  [ -d "$w2" ] || fail "slot 2 has no worktree: $out"
+  git -C "$p" worktree list --porcelain | grep -qxF "worktree $w2" || fail "slot 2's tree is not this repository's worktree"
+  [ -d "$p/.pi/worktrees/loop" ] || fail "creating slot 2 removed slot 1's tree"
+  [ "$(git -C "$w2" rev-parse --abbrev-ref HEAD)" = "loop-two" ] || fail "slot 2 is not on the branch it was created with"
+  [ "$(git -C "$p/.pi/worktrees/loop" rev-parse --abbrev-ref HEAD)" = "loop-one" ] ||
+    fail "slot 1's branch moved when slot 2 was created"
+  # The ceiling the project records is the one a slot is refused above, and the refusal names the key.
+  out=$(run_worktree "$p" --slot 3 create --branch loop-three 2>&1) && fail "a slot above LOOP_SLOTS was created: $out"
+  assert_contains "$out" "above LOOP_SLOTS=" "the refusal names the key it read: $out"
+  [ ! -d "$p/.pi/worktrees/item-3" ] || fail "the refused slot left a tree behind"
   return 0
 }
 

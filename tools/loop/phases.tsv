@@ -21,17 +21,22 @@
 # order     the site's position among the entry's phase lines, counted from 1 with `note` excluded. It is a position
 #           and not a line number: an edit above the sites moves their lines, and only a phase added, removed or
 #           reordered may move a number in this column.
+# mode      whether the run **drives** this phase or is only **beside** it (issue #1402). `running` is work the run does
+#           or a child whose next step is the run's own: the pre-screen, the worktree, each item child and each commit.
+#           `waiting` is a child or a poll the run started and does not drive — the gate, a review round — and it is the
+#           column a run with more than one slot reads to free that slot while the wait ends: a wait is not work, and a
+#           slot held by one is the slot the next item cannot start in.
 #
-# name	owner	reads	writes	statuses	order
-pre-screen	prescreen-arm.sh	labels state	labels state prescreen.log	pre-screen	1
-pre-screen	prescreen-arm.sh	prescreen.log state	state	pre-screen	2
-worktree	worktree-arm.sh	worktree base branch	worktree branch	worktree	3
-item	child.sh	issue_json item_change item_dir state	item_dir work-package.md worker-reference.md worker-prompt.md worker-report.md	item	4
-item	child.sh	continuation-patch item_dir	worker-prompt-continuation.md worker-continuation-report.md	item	5
-item	child.sh	worker-report item_dir	worker-prompt-retry.md worker-report-retry.md	item	6
-commit	worktree.sh	worktree	-	commit	7
-commit	worktree.sh	worktree base	commit branch	commit	8
-commit	worktree.sh	worktree base	commit branch	commit	9
-gate	gate-arm.sh	gate-tally gate_xmls	gate_xmls	gate	10
-commit	worktree.sh	worktree base gate	commit branch	commit	11
-review	review-arm.sh	item_dir review_inputs	-	review	12
+# name	owner	reads	writes	statuses	order	mode
+pre-screen	prescreen-arm.sh	labels state	labels state prescreen.log	pre-screen	1	running
+pre-screen	prescreen-arm.sh	prescreen.log state	state	pre-screen	2	running
+worktree	worktree-arm.sh	worktree base branch	worktree branch	worktree	3	running
+item	child.sh	issue_json item_change item_dir state	item_dir work-package.md worker-reference.md worker-prompt.md worker-report.md	item	4	running
+item	child.sh	continuation-patch item_dir	worker-prompt-continuation.md worker-continuation-report.md	item	5	running
+item	child.sh	worker-report item_dir	worker-prompt-retry.md worker-report-retry.md	item	6	running
+commit	worktree.sh	worktree	-	commit	7	running
+commit	worktree.sh	worktree base	commit branch	commit	8	running
+commit	worktree.sh	worktree base	commit branch	commit	9	running
+gate	gate-arm.sh	gate-tally gate_xmls	gate_xmls	gate	10	waiting
+commit	worktree.sh	worktree base gate	commit branch	commit	11	running
+review	review-arm.sh	item_dir review_inputs	-	review	12	waiting

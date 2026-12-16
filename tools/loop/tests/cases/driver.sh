@@ -884,6 +884,29 @@ case_driver_everyEngineFileHasOneOwner() {
   assert_eq "" "$out" "a row for the sourced file is what the case asks for"
   return 0
 }
+case_driver_aPhaseIsDeclaredRunningOrWaiting() {
+  # files: tools/loop/ tools/loop/phases.tsv
+  local table name mode waiting="" bad=""
+  table="$LOOP_ENGINE/phases.tsv"
+  # Every row declares the mode, and the vocabulary is the two words the entry reads (issue #1402): `running` for the
+  # phases the run drives and `waiting` for the ones it is beside. A row that names neither leaves a slot the entry
+  # cannot free, and a gate or a review round that says `running` is a wait holding the only slot there is.
+  while IFS=$'\t' read -r name _owner _reads _writes _statuses _order mode; do
+    case "$name" in ''|'#'*) continue ;; esac
+    case "${mode:-}" in
+      running) ;;
+      waiting) waiting="$waiting $name" ;;
+      *) bad="$bad${bad:+, }$name(${mode:-none})" ;;
+    esac
+  done < "$table"
+  assert_eq "" "$bad" "every phase row declares running or waiting, and no row declares another word"
+  assert_eq "gate review" "$(printf '%s\n' $waiting | sort -u | tr '\n' ' ' | sed 's/ $//')" \
+    "the phases the run is beside are the two it waits on: $waiting"
+  # …and the column is the header's: a table whose header stops naming it is a table nobody can read it from.
+  awk -F'\t' '$1 == "# name" && $7 == "mode" { found = 1 } END { exit(found ? 0 : 1) }' "$table" ||
+    fail "phases.tsv does not name the mode column in its header"
+  return 0
+}
 case_driver_anOwnedFunctionIsInItsOwnersFile() {
   # files: tools/loop/ tools/loop/layout.tsv tools/loop/phases.tsv
   local out d

@@ -661,6 +661,7 @@ loop_run_shell_case() {
     'driver#aHunkInEachOfTwoCasesFilesSelectsBothCases') fn=case_driver_aHunkInEachOfTwoCasesFilesSelectsBothCases ;;
     'driver#everyCaseDeclaresTheFilesItCanReach') fn=case_driver_everyCaseDeclaresTheFilesItCanReach ;;
     'driver#theBoundaryCaseDeclaresTheFilesItGuards') fn=case_driver_theBoundaryCaseDeclaresTheFilesItGuards ;;
+    'driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot') fn=case_driver_aCasesScratchRootIsTheSameWidthWhateverTheSlot ;;
     'driver#aCaseWithNoSelectionRowIsRefused') fn=case_driver_aCaseWithNoSelectionRowIsRefused ;;
     'driver#anArmTableInASecondFileIsCompared') fn=case_driver_anArmTableInASecondFileIsCompared ;;
     'driver#aSecondCasesFileIsVisibleToBothStartUpReaders') fn=case_driver_aSecondCasesFileIsVisibleToBothStartUpReaders ;;

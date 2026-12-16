@@ -133,7 +133,11 @@ quotes no measurement. (The costs that motivated them are `guidelines/BuildGate.
   size is the recorded bound `LOOP_WORKER_PROMPT_MAX_BYTES` (`tools/loop/loop.conf`), and a prompt over it is a line in
   the run's own record and console naming the size and the bound (`run#theWorkerPromptFitsItsBudget`): a prompt that
   grew is paid at every turn of every item, which is the one cost this loop cannot leave to a reader's eye (issue
-  #1082).
+  #1082). The figure the case reads is the template's and not the tree's: ten of the prompt's substitutions are
+  absolute paths under the shell suite's own scratch root, so the driver names each case's slot in a fixed width and
+  `driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot` refuses a name whose length moves with the pool slot
+  (issue #1115 — one digit of slot was ten bytes of prompt, and a change that touched nothing the prompt renders was
+  held red by it). A bound the pool can trip is a question about where the work sits, not about what the prompt says.
 
 ## 2b. Liveness guard and shell recipes
 

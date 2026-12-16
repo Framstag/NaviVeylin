@@ -62,19 +62,39 @@ close_merge() { # <issue> <branch> [number] → lands through the forge; sets $m
 # fetches the base and compares the fetched tip with it. Neither a refusal nor a run that opened no request costs the
 # item anything: the local landing already earned the closure, and which of the two landings the base carries is what
 # the record says.
-# ── the forge's answer, asked more than once (issue #1353) ───────────────────────────────────────────────────
+# ── the forge's answer, asked more than once (issues #1353, #1419) ─────────────────────────────────────────
 #
-# A request opened a second ago has no check reported yet (`checks none, mergeable UNKNOWN`), and a protected base
-# will not merge it: the forge refuses the first ask, every time. Measured on the night of 2026-12-14 — four requests
-# were refused in the second they were opened, each item was recorded `unmergeable`, and the four saturating
-# `LOOP_MAX_IN_FLIGHT` stopped the run at 02:33 with six hours of its clock and most of its budget left. The wait is
-# the key's: `LOOP_PR_MERGE_WAIT_SECONDS=0` is the shape before this function (one ask, the refusal is the item's
-# block), and a positive value asks again until the clock runs out.
+# A request opened a second ago has no check reported yet and **no mergeability computed**: `gh pr view` answers
+# `mergeable: UNKNOWN` until GitHub has read the branch, and a merge asked in that state is refused whatever the
+# checks say. Two runs of 2026-12-16 stopped on `LOOP_MAX_IN_FLIGHT` with four requests that were `MERGEABLE` a second
+# after the arm read them (measured on #1420, #1418, #1416 and #1400 — all four `MERGEABLE`, all four counted against
+# the ceiling as unlanded). So the wait is on the **reading**, not on the merge: nothing is asked until the forge has
+# answered `mergeable`, and the merge itself then keeps the retry of #1353. Both are the key's,
+# `LOOP_PR_MERGE_WAIT_SECONDS=0` is the shape before either (one read, one ask, the refusal is the item's block).
+forge_merge_ready() { # <number> <deadline_ms> <wait_s> → 0 the forge has answered its mergeability
+  local number="$1" deadline_ms="$2" wait_s="$3" reading
+  while :; do
+    reading=$(gh pr view "$number" --json mergeable --jq '.mergeable' 2>/dev/null)
+    case "$reading" in
+      UNKNOWN|'') ;;
+      *) return 0 ;;
+    esac
+    # A project that records no wait asks at once, as it did before this function existed.
+    [ "$wait_s" -gt 0 ] || return 1
+    [ "$(loop_now_ms)" -lt "$deadline_ms" ] || return 1
+    sleep 5
+  done
+}
+
 forge_merge_asked() { # <number> <method> → 0 the forge took it, 1 it would not
   local number="$1" method="$2" wait_s deadline_ms
   wait_s=$(loop_conf_value LOOP_PR_MERGE_WAIT_SECONDS)
   case "$wait_s" in ''|*[!0-9]*) wait_s=0 ;; esac
   deadline_ms=$(( $(loop_now_ms) + wait_s * 1000 ))
+  # A mergeability GitHub has not computed is not a refusal (issue #1419): read until it has one, then ask.
+  forge_merge_ready "$number" "$deadline_ms" "$wait_s" || {
+    [ "$wait_s" -gt 0 ] || true
+  }
   while :; do
     gh pr merge "$number" "$method" >/dev/null 2>&1 && return 0
     [ "$wait_s" -gt 0 ] || return 1

@@ -147,7 +147,8 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   gate went red at it: `gate.sh` re-runs that step on the base in a clean tree at the base commit — the repository's
   main worktree, or the gate's own tree when that is the base — keeps its output beside the run
   (`.pi/issue-loop/base-red.log`), and `state.sh base-red-step` merges it into `run.baseRed`, a map from step to the
-  failing case names it named, with `run.baseRedBase` naming the commit it was taken on. A step the record already
+  failing case names it named, and `run.baseRedLine`, a map from step to the line it failed on where it named no case,
+  with `run.baseRedBase` naming the commit it was taken on. A step the record already
   holds costs no step at all, and a step the base is green at records nothing. The measurement spends no `runs_max`
   and writes no tally, and it is skipped — leaving the red with the item — when the run cannot resolve a base, the run
   state is unreachable, no clean tree at the base exists, or the measurement failed to run. The gate then subtracts
@@ -156,7 +157,10 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   the console and beside the verdict as `— base-red: <step>:<n>`, and writes the same pairs to `run.baseRedUsed`. A
   step left with none of its own red counts green with the red quoted; a step red on the base **and** red for a case the
   base never had is still red. A step that fails without naming a case is the base's only when the base named none
-  there either. Because the measurement is the gate's, the gate that takes it is the one that pays its seconds, and the
+  there either **and** the two quote the same line: the count the step reports is one for every unnamed red, so the
+  line is the only pair there is (issue #1391). A step whose line differs, or whose record holds no line at all, keeps
+  its red, and the gate names it `LOOP-GATE-BASERED-UNNAMED:<step>` so a reader sees which red it refused to waive.
+  Because the measurement is the gate's, the gate that takes it is the one that pays its seconds, and the
   run's start no longer does: nothing is measured before the first item.
 - **Rule: a flake of unknown origin gets an entry with its rerun evidence, never a silent retry** — record the
   red run and the green rerun together with the mechanism they ruled out.

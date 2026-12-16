@@ -27,6 +27,7 @@ loop_shell_cases() {
   printf '%s\n' 'gate#independentStepsRunTogether'
   printf '%s\n' 'gate#aFailingSuitesTallyIsUnchangedByItsNeighbours'
   printf '%s\n' 'gate#aBaseRedStepIsSubtractedAndNamed'
+  printf '%s\n' 'gate#aStepsUnnamedRedIsPairedByItsLine'
   printf '%s\n' 'gate#theBaseStateIsMeasuredWhenTheGateFirstNeedsIt'
   printf '%s\n' 'gate#aStepIsNotHandedTheItemsSession'
   printf '%s\n' 'gate#aPooledWavePrintsEachStepWholeWhenItEnds'
@@ -997,6 +998,81 @@ SUITE
   case "$out" in *'LOOP-GATE-BASERED:./suite-two:2'*)
     fail "a step red for a new case had all of its red subtracted as the base's: $out" ;; esac
   assert_contains "$out" 'tests=5 failures=1' "the new case is counted and the base's pair is not: $out"
+  return 0
+}
+case_gate_aStepsUnnamedRedIsPairedByItsLine() {
+  # files: tools/loop/gate.sh tools/loop/state.sh tools/loop/lib.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p conf state base log out rc
+  d=$(scratch); p=$(new_project)
+  conf="$d/gate.conf"
+  state="$p/.pi/issue-loop/run.json"
+  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  {
+    printf 'LOOP_GATE_COMPILED_CMD=""\n'
+    printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
+    printf 'LOOP_GATE_FIRST_STEPS=""\n'
+    printf 'LOOP_GATE_SUITES="notes/*|./suite-hygiene"\n'
+    printf 'LOOP_GATE_TALLY_DIR="%s/tally"\n' "$d"
+    printf 'LOOP_GATE_POOL_JOBS=1\n'
+    printf 'LOOP_GATE_STEP_MAX_SECONDS=30\n'
+  } >> "$conf"
+  # A step that fails without naming a case: no case name pairs two such reds, so the line each prints is the only
+  # pair a reader has, and the two halves below quote a different one and then the base's own (issue #1391).
+  cat > "$p/suite-hygiene" <<'SUITE'
+printf 'check-openspec-hygiene: the open change states no x-issue\n'
+exit 1
+SUITE
+  chmod +x "$p/suite-hygiene"
+  mkdir -p "$p/notes"
+  printf 'a note\n' > "$p/notes/a.md"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'the base' >/dev/null 2>&1 \
+    || fail "could not commit the base in the throwaway repository"
+  base=$(git -C "$p" rev-parse HEAD)
+  log="$d/base-red.log"
+  # 1 is a base that carries red — the measurement, not a failure.
+  rc=0
+  ( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --base-red --base "$base" ) > "$log" 2>&1 || rc=$?
+  case "$rc" in 0|1) : ;; *) fail "the pre-flight did not run (exit $rc): $(cat "$log")" ;; esac
+  assert_contains "$(cat "$log")" \
+    'LOOP-BASERED-LINE:./suite-hygiene|check-openspec-hygiene: the open change states no x-issue' \
+    "the measurement records the line an unnamed red failed on: $(cat "$log")"
+  ( cd "$p" && LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/state.sh" init --items 1 --minutes 1 --review off --may-close no --base "$base" ) \
+    >/dev/null 2>&1 || fail "could not initialize the run state"
+  ( cd "$p" && LOOP_CONF="$conf" LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/state.sh" base-red --from "$log" --base "$base" ) \
+    >/dev/null 2>&1 || fail "the pre-flight's output was not written into the state"
+  assert_contains "$(jq -c '.run.baseRedLine' "$state")" './suite-hygiene' \
+    "the record carries the line beside the case names: $(jq -c '.run.baseRedLine' "$state")"
+  assert_contains "$(jq -r '.run.baseRedLine | to_entries[] | .value' "$state")" 'the open change states no x-issue' \
+    "and the line it carries is the one the base printed: $(jq -c '.run.baseRedLine' "$state")"
+  # ── the first half: the same step red for a reason the base never had is the item's own red ─────────────────
+  cat > "$p/suite-hygiene" <<'SUITE'
+printf 'check-openspec-hygiene: map-updates requirement body 555 characters\n'
+exit 1
+SUITE
+  chmod +x "$p/suite-hygiene"
+  printf 'a changed note\n' > "$p/notes/a.md"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'a red of its own at the same step' >/dev/null 2>&1 \
+    || fail "could not commit the item's own red"
+  out=$( cd "$p" && LOOP_CONF="$conf" LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/gate.sh" --base "$base" 2>&1 )
+  rc=$?
+  assert_eq "1" "$rc" "a step red for a reason the base never had is still red: $out"
+  assert_not_contains "$out" 'LOOP-GATE-BASERED:./suite-hygiene' \
+    "nothing of the step's red is subtracted, because the base's unnamed red was a different one: $out"
+  assert_contains "$out" 'LOOP-GATE-BASERED-UNNAMED:./suite-hygiene' \
+    "and the gate says why the red stayed with the item: $out"
+  # ── the second half: the base's own line again is a red the base carried, and it is subtracted ─────────────
+  cat > "$p/suite-hygiene" <<'SUITE'
+printf 'check-openspec-hygiene: the open change states no x-issue\n'
+exit 1
+SUITE
+  chmod +x "$p/suite-hygiene"
+  printf 'another changed note\n' > "$p/notes/a.md"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'the base red again, unchanged' >/dev/null 2>&1 \
+    || fail "could not commit the step's own red again"
+  out=$( cd "$p" && LOOP_CONF="$conf" LOOP_STATE_FILE="$state" bash "$LOOP_ENGINE/gate.sh" --base "$base" 2>&1 )
+  rc=$?
+  assert_eq "0" "$rc" "a step red for the base's own reason, quoting the same line, is a carrier: $out"
+  assert_contains "$out" 'LOOP-GATE-BASERED:./suite-hygiene:1' "and the gate names what it subtracted: $out"
   return 0
 }
 case_gate_theBaseStateIsMeasuredWhenTheGateFirstNeedsIt() {

@@ -1,0 +1,7 @@
+run#childWriteOutsideTheWorktreeIsNoted| Fehler: caller/demo-theirs.txt: Datei oder Verzeichnis nicht gefunden
+run#childWriteOutsideTheWorktreeIsNoted|   the kept patch applies to the tree the run started on
+--- run#childWriteOutsideTheWorktreeIsNoted[0] (exit 1)
+Fehler: caller/demo-theirs.txt: Datei oder Verzeichnis nicht gefunden
+  the kept patch applies to the tree the run started on
+FAIL run#childWriteOutsideTheWorktreeIsNoted
+loop-selftest: 1 of 1 cases failed

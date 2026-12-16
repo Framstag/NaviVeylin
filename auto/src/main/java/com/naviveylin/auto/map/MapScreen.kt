@@ -30,6 +30,7 @@ import dagger.hilt.android.EntryPointAccessors
 import java.io.File
 import kotlin.math.abs
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
@@ -475,6 +476,41 @@ class MapScreen(
                 .onSuccess { applySettings(it) }
                 .onFailure { Log.w(TAG, "initial settings load failed", it) }
         }
+    }
+
+    /** The scope this screen's own work runs in; a case reads it to prove the teardown joined it. */
+    internal val screenScopeForTest: CoroutineScope get() = scope
+
+    /**
+     * Test hook: stop the scope this screen built, joining it before the case's
+     * `Dispatchers.resetMain()`. The screen's scope is process-lifetime for the host it was built for, but a
+     * test that builds a screen owns it: work this screen handed to `Dispatchers.Main` — the stylesheet pushes,
+     * the availability mirror, the renderer publication after `withContext(backgroundDispatcher)` — can
+     * otherwise reach Main while the next case installs its dispatcher, which is the recorded
+     * `Dispatchers.Main is used concurrently with setting it` of `TODO.md` §148 case 4.
+     *
+     * [drainScheduler] is supplied by the caller because only it owns the dispatcher this screen dispatched on,
+     * and it is re-run until the scope is complete rather than called once: a coroutine cancelled while suspended
+     * on that dispatcher completes only when its own resumption runs, so a single blocked `join()` on the thread
+     * that owns the scheduler would wait for work only that thread can run
+     * (spec `unit-test-suite-runtime` — A finished case's screen is joined before Main is restored).
+     *
+     * @return true when the scope really stopped within [timeoutMs]. A `false` means work of this screen
+     * outlived its teardown — the state the next case's `Dispatchers.setMain` must not meet — and is reported to
+     * the caller instead of being swallowed here.
+     */
+    internal fun shutdownForTest(drainScheduler: () -> Unit = {}, timeoutMs: Long = 5_000): Boolean {
+        rendererInitJob?.cancel()
+        scope.cancel()
+        val job = scope.coroutineContext[Job] ?: return true
+        val deadline = System.nanoTime() + timeoutMs * 1_000_000L
+        while (!job.isCompleted) {
+            drainScheduler()
+            if (job.isCompleted) break
+            if (System.nanoTime() >= deadline) break
+            Thread.sleep(2)
+        }
+        return job.isCompleted
     }
 
     /**

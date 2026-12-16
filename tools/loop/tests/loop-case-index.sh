@@ -195,6 +195,7 @@ loop_run_shell_case() {
     'worktree#oneBranchPerItemOffTheBase') fn=case_worktree_oneBranchPerItemOffTheBase ;;
     'worktree#refusesWhenMainAdvanced') fn=case_worktree_refusesWhenMainAdvanced ;;
     'worktree#keepsByDefaultAndRemovesOnRequest') fn=case_worktree_keepsByDefaultAndRemovesOnRequest ;;
+    'worktree#aSecondSlotHasItsOwnTree') fn=case_worktree_aSecondSlotHasItsOwnTree ;;
     'worktree#keepsSourcesNotBuildOutput') fn=case_worktree_keepsSourcesNotBuildOutput ;;
     'worktree#noPushWithoutTheFlag') fn=case_worktree_noPushWithoutTheFlag ;;
     'worktree#aDiffIsPublishedAsAPullRequestWhenAsked') fn=case_worktree_aDiffIsPublishedAsAPullRequestWhenAsked ;;

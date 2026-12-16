@@ -1,0 +1,6 @@
+# sonar-maintainability probe — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/app/src/main/java/com/naviveylin/platform/map/MapCanvasViewModelPoi.kt
+# rule=kotlin:S1192 floor=HIGH; findings derived from the tree (a literal repeated 3+ times)
+# literal occurrences in the file:
+#   (none)
+{"rule":"kotlin:S1192","fingerprint":"57b4995730ae34f7571226b33f5fda7c185ac764125d9f38cd14a2c29079620b","measurement":"0","verdict":"clear","baseline":"","title":"the rule reports no finding at or above the maintainability floor","claim":"kotlin:S1192 reports no open finding at or above the floor"}
+# taken 2026-12-16T08:25:41Z at 7fd14f4b, 1 changed path(s) in the invoking tree

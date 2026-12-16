@@ -64,6 +64,11 @@ case_figure() { # <milliseconds> → e.g. 1.03
 list_only=0
 only_case=""
 only_group=""
+# The cost tier a caller selects (issue #1401). A group is *slow* when its cases assert a wait — a heartbeat, a
+# deadline, a poll, a child's end — and costs what the wait costs. The project declares those groups
+# (`LOOP_CASE_SLOW_GROUPS`); this selects the side: `fast` skips them, `slow` runs only them, `all` (the default) is
+# the suite a caller paid before this flag existed, so a project that declares no slow group is unchanged.
+only_tier="all"
 # The file set, kept space-padded (` path path `) so a membership test is one `case` and no array expansion runs
 # under `set -u`, exactly as `tools/loop/tests/loop-mutations.sh` carries its own: `--files` is repeatable and its value may
 # hold several paths, so a caller can pass either shape without a rule. A path is repository-relative, never a
@@ -85,6 +90,8 @@ while [ $# -gt 0 ]; do
     --list) list_only=1; shift ;;
     --case) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; only_case="${2:-}"; shift 2 ;;
     --group) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; only_group="${2:-}"; shift 2 ;;
+    --tier) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; only_tier="${2:-}"
+      case "$only_tier" in fast|slow|all) ;; *) printf 'loop-selftest: --tier takes fast, slow or all, not %s\n' "$only_tier" >&2; exit 2 ;; esac; shift 2 ;;
     --files) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }
       for _wanted in ${2:-}; do only_files="$only_files$_wanted "; done; shift 2 ;;
     --from-git) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; from_git="${2:-}"; shift 2 ;;
@@ -684,7 +691,9 @@ registration=$(awk -v declared="$shell_cases" -v q="'" '
     if (nb == 0) exit 0
     for (i = 1; i <= nb; i++) {
       nm = bname[i]
-      if (nm ~ /^stub#owns/ || (nm in selected)) continue
+      # The bodies a nested fixture holds in its own quoted case set: stub#owns* (selection and hunk), and
+      # stub#tierFast / slowg#tierSlow (the tier fixture, issue #1401).
+      if (nm ~ /^(stub#owns|stub#tierFast|slowg#tierSlow)/ || (nm in selected)) continue
       f = bfile[nm]; sub(/.*\//, "", f)
       printf "loop-selftest: case %s has a body in %s and no row in LOOP_SHELL_CASES — no selection can reach it (issue #929)\n", nm, f
     }
@@ -1171,13 +1180,31 @@ if [ "$only_files" != " " ] && [ "$(count_files_matching)" -eq 0 ]; then
 fi
 
 selected=""
+# The project's slow groups, read once: the groups whose cases assert a wait. Empty for a project that records none,
+# and then every tier selects the whole set — the shape before this flag existed.
+slow_groups=$(loop_conf_value LOOP_CASE_SLOW_GROUPS)
+is_slow_case() { # <case> → its group is one the project declares slow
+  local group="${1%%#*}"
+  [ -n "$slow_groups" ] || return 1
+  case " $slow_groups " in *" $group "*) return 0 ;; esac
+  return 1
+}
 for case_name in $shell_cases; do
   [ -n "$case_name" ] || continue
   if [ -n "$only_case" ] && ! matches "$case_name" "$only_case"; then continue; fi
   if [ -n "$only_group" ] && ! matches "$case_name" "$only_group#*"; then continue; fi
+  if [ "$only_tier" = fast ] && is_slow_case "$case_name"; then continue; fi
+  if [ "$only_tier" = slow ] && ! is_slow_case "$case_name"; then continue; fi
   if ! delta_select "$case_name"; then continue; fi
   selected="$selected$case_name"$'\n'
 done
+
+# The tier is named before anything runs: a fast selection that reads like the whole suite is the shape that let a
+# slow-tier regression land green (issue #1401).
+if [ "$only_tier" != "all" ]; then
+  printf 'loop-selftest: tier %s — %s case(s) selected, slow groups: %s\n' "$only_tier" \
+    "$(printf '%s' "$selected" | grep -c . || true)" "${slow_groups:-none declared}" >&2
+fi
 
 # The selection is stated against the declared set before anything runs, so a green suite that ran a seventh of its
 # cases never reads like the whole one.

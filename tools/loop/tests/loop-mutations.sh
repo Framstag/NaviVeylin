@@ -1851,6 +1851,7 @@ MUTATIONS=(
   # 1317.2 — the table is read against the calls, so a site turned back into its own write is a row with no site: the
   # classifier's promise, that no arm builds a block reason of its own, is the one the table holds.
   '1317.2@-@tools/loop/run.sh@block#theClassifierAnswersEverySiteThatBlocks@the last site that commits nothing, turned back into its own write, so the table names a site no engine file calls@s|^    step_classify uncommitted no-archived-change$|    block uncommitted x|'
+  '1391.1@-@tools/loop/gate.sh@gate#aStepsUnnamedRedIsPairedByItsLine@the comparison of the two unnamed lines, so any unnamed red the record holds at the step is waived@s|^          if \[ -n "\$now_line" \] && \[ "\$now_line" = "\$base_line" \]; then$|          if true; then|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

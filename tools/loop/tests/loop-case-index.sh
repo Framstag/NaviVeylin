@@ -326,6 +326,7 @@ loop_run_shell_case() {
     'gate#independentStepsRunTogether') fn=case_gate_independentStepsRunTogether ;;
     'gate#aFailingSuitesTallyIsUnchangedByItsNeighbours') fn=case_gate_aFailingSuitesTallyIsUnchangedByItsNeighbours ;;
     'gate#aBaseRedStepIsSubtractedAndNamed') fn=case_gate_aBaseRedStepIsSubtractedAndNamed ;;
+    'gate#aStepsUnnamedRedIsPairedByItsLine') fn=case_gate_aStepsUnnamedRedIsPairedByItsLine ;;
     'gate#theBaseStateIsMeasuredWhenTheGateFirstNeedsIt') fn=case_gate_theBaseStateIsMeasuredWhenTheGateFirstNeedsIt ;;
     'gate#aStepIsNotHandedTheItemsSession') fn=case_gate_aStepIsNotHandedTheItemsSession ;;
     'gate#aPooledWavePrintsEachStepWholeWhenItEnds') fn=case_gate_aPooledWavePrintsEachStepWholeWhenItEnds ;;

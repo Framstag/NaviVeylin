@@ -735,18 +735,22 @@ cmd_set_base() {
   printf 'state: base advanced to %s\n' "${sha:0:12}"
 }
 
-# The pre-flight's output is the record's source, read the way `run.sh` read it before issue #944: a step is entered by
-# its `LOOP-BASERED-STEP:<command>|<n>` line and each case that failed there follows as
-# `LOOP-BASERED-CASE:<command>|<name>`. One reader, so a change to the shape is one change and not two that must agree
-# — and the two writers below, the whole set and one step of it, read it through this one function.
-base_red_read() { # <file> → `{step: [case names]}` as the measurement's own lines name them
+# The measurement's output is the record's source: a step is entered by its `LOOP-BASERED-STEP:<command>|<n>` line, and a
+# step that failed without naming a case carries the line it failed on as `LOOP-BASERED-LINE:<command>|<line>` — the
+# only pair two unnamed reds can be compared by (issue #1391). One reader, so a change to the shape is one change and not
+# two that must agree — and the two writers below, the whole set and one step of it, read it through this one function.
+base_red_read() { # <file> → `{cases: {step: [case names]}, lines: {step: <the line it failed on>}}`
   jq -Rn '
-    reduce inputs as $line ({};
+    reduce inputs as $line ({cases: {}, lines: {}};
       if ($line | test("^LOOP-BASERED-STEP:")) then
-        .[($line | capture("^LOOP-BASERED-STEP:(?<step>.*)\\|[0-9]+$") | .step)] = []
+        ($line | capture("^LOOP-BASERED-STEP:(?<step>.*)\\|[0-9]+$") | .step) as $s
+        | .cases[$s] = [] | .lines |= del(.[$s])
       elif ($line | test("^LOOP-BASERED-CASE:")) then
         ($line | capture("^LOOP-BASERED-CASE:(?<step>.*)\\|(?<case>.+)$")) as $c
-        | .[$c.step] += [$c.case]
+        | .cases[$c.step] += [$c.case]
+      elif ($line | test("^LOOP-BASERED-LINE:")) then
+        ($line | capture("^LOOP-BASERED-LINE:(?<step>.+?)\\|(?<line>.*)$")) as $l
+        | .lines[$l.step] = $l.line
       else . end)
   ' < "$1"
 }
@@ -764,11 +768,12 @@ cmd_base_red() { # the red the run's base already carried, from the measurement'
   [ -n "$from" ] || loop_die "base-red: usage: state.sh base-red --from <the pre-flight's output> [--base <sha>]"
   [ -r "$from" ] || loop_die "base-red: cannot read $from"
   red=$(base_red_read "$from") || loop_die "base-red: cannot read the pre-flight's output at $from"
-  printf '%s' "$red" | jq -e 'type == "object"' >/dev/null 2>&1 ||
+  printf '%s' "$red" | jq -e '.cases | type == "object"' >/dev/null 2>&1 ||
     loop_die "base-red: $from is not a pre-flight's output"
-  patch_state '.run.baseRed = $red | .run.baseRedBase = $base' --argjson red "$red" --arg base "$base"
+  patch_state '.run.baseRed = $red.cases | .run.baseRedLine = $red.lines | .run.baseRedBase = $base' \
+    --argjson red "$red" --arg base "$base"
   printf 'state: base red recorded — %s step(s) already red at %s\n' \
-    "$(printf '%s' "$red" | jq -r 'length')" "${base:0:12}"
+    "$(printf '%s' "$red" | jq -r '.cases | length')" "${base:0:12}"
 }
 
 # One step's base state, as the gate that first needed it measured it (issue #944). The run no longer takes a pre-flight
@@ -841,20 +846,20 @@ cmd_base_red_step() { # <the measurement's output> → the record, one step wide
   [ -n "$from" ] || loop_die "base-red-step: usage: state.sh base-red-step --from <the measurement's output> [--base <sha>] [--step <command>]"
   [ -r "$from" ] || loop_die "base-red-step: cannot read $from"
   red=$(base_red_read "$from") || loop_die "base-red-step: cannot read the measurement's output at $from"
-  printf '%s' "$red" | jq -e 'type == "object"' >/dev/null 2>&1 ||
+  printf '%s' "$red" | jq -e '.cases | type == "object"' >/dev/null 2>&1 ||
     loop_die "base-red-step: $from is not a gate's base-red output"
   # The step a caller names is the step the record gains: an output that names another command is a measurement of
   # something else, and merging it would date a red the gate never asked about to the base it did.
   if [ -n "$step" ]; then
-    others=$(printf '%s' "$red" | jq -r --arg c "$step" '[keys[] | select(. != $c)] | join(", ")') || others=""
+    others=$(printf '%s' "$red" | jq -r --arg c "$step" '[.cases | keys[] | select(. != $c)] | join(", ")') || others=""
     [ -z "$others" ] ||
       loop_die "base-red-step: the output at $from names $others, and this call measures $step"
   fi
-  patch_state '.run.baseRed = ((.run.baseRed // {}) + $red) | .run.baseRedBase = $base' \
+  patch_state '.run.baseRed = ((.run.baseRed // {}) + $red.cases) | .run.baseRedLine = ((.run.baseRedLine // {}) + $red.lines) | .run.baseRedBase = $base' \
     --argjson red "$red" --arg base "$base"
   printf 'state: base state of %s recorded — %s case(s) red at %s\n' \
     "${step:-the measured step}" \
-    "$(printf '%s' "$red" | jq -r '[.[] | length] | add // 0')" "${base:0:12}"
+    "$(printf '%s' "$red" | jq -r '.cases | [.[] | length] | add // 0')" "${base:0:12}"
 }
 
 cmd_base_red_used() { # what a gate subtracted because the base already had it (issue #921)

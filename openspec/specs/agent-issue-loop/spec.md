@@ -5695,6 +5695,19 @@ take SHALL leave its red with the item.
   `LOOP-GATE-BASERED-UNMEASURED:<step>` line names why, and every red the gate reports stays charged to the item
 - **Case**: `gate#theBaseStateIsMeasuredWhenTheGateFirstNeedsIt`
 
+### Requirement: An unnamed red is paired by the line it failed on
+
+A step whose failure names no case SHALL be subtracted only when the base-red record holds the same first error line for that step. A step whose line differs, or whose record holds no line at all, SHALL keep its red, and the gate SHALL name that refusal `LOOP-GATE-BASERED-UNNAMED:<step>`.
+
+#### Scenario: Two unnamed reds that quote different lines are two reds
+
+- **WHEN** a step the base-red record holds fails an item's gate without naming a case, and the line it prints differs
+  from the line the record holds for that step
+- **THEN** nothing of the step is subtracted, the red stays charged to the item, and the gate prints
+  `LOOP-GATE-BASERED-UNNAMED:<step>` — while the same step quoting the record's own line is subtracted and named as
+  before
+- **Case**: `gate#aStepsUnnamedRedIsPairedByItsLine`
+
 ### Requirement: The archive's classes are derived from the record, not from a field's absence
 
 A run's report SHALL total an archive's items by the class each record decides for itself — the `stopReason` it names,

@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2026-12-15
+# The hand pass that lands item #1391 outside the loop: its gate selects all 689 cases, so landing it through the
+# loop pays ~50 minutes per attempt and is ended at the bound. The patch was built by the run of 2026-12-15 and left
+# in `.pi/issue-loop/items/1391/`; this record is the change a looped landing would have carried.
+x-issue: 1391

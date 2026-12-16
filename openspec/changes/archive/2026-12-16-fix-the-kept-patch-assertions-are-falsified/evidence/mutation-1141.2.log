@@ -1,0 +1,7 @@
+loop-mutations: selected 1 of 564 records (labels: 1141.2)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.sSPHyR
+RED    1141.2  run#childWriteOutsideTheWorktreeIsNoted   (the tree the kept patch is checked against, so the arm that applies it to the tree the run started on applies it to the tree the run left (issue #1141)) [149 ms]
+restore 1141.2 run#childWriteOutsideTheWorktreeIsNoted green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 0.1 s, green 12.2 s, total 12.5 s

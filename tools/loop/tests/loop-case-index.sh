@@ -14,6 +14,8 @@ LOOP_SHELL_CASES=(
   'driver#aCaseWhoseArmMovedOwesThatCase'
   'report#headerAndTableShape'
   'report#yieldIsCountedFromState'
+  'report#theYieldLinePricesALanding'
+  'report#aRunThatLandedNothingPricesNoLanding'
   'report#anAdoptedClosureSaysSo'
   'report#escalatedSkipNamesTheLabelWritten'
   'report#failedReviewEscalationIsNamed'
@@ -568,6 +570,8 @@ loop_run_shell_case() {
     'driver#aCaseWhoseArmMovedOwesThatCase') fn=case_driver_aCaseWhoseArmMovedOwesThatCase ;;
     'report#headerAndTableShape') fn=case_report_headerAndTableShape ;;
     'report#yieldIsCountedFromState') fn=case_report_yieldIsCountedFromState ;;
+    'report#theYieldLinePricesALanding') fn=case_report_theYieldLinePricesALanding ;;
+    'report#aRunThatLandedNothingPricesNoLanding') fn=case_report_aRunThatLandedNothingPricesNoLanding ;;
     'report#anAdoptedClosureSaysSo') fn=case_report_anAdoptedClosureSaysSo ;;
     'report#escalatedSkipNamesTheLabelWritten') fn=case_report_escalatedSkipNamesTheLabelWritten ;;
     'report#failedReviewEscalationIsNamed') fn=case_report_failedReviewEscalationIsNamed ;;

@@ -8051,3 +8051,31 @@ A run SHALL NOT merge its committed branch into the base: the forge's merge SHAL
 - **THEN** the base's fetched tip is that commit, the project tree's base is fast-forwarded to it before the next item
   starts, the state file's `merged.sha` is that commit, the item is closed, and no branch of the run's is left behind
 - **Case**: `run#aLandedItemIsTheForgesMerge`
+
+### Requirement: The yield line prices a landing
+
+Every ending that prints the run's yield line SHALL carry what a landing cost beside how many there were — the
+report's three endings and the live `show`'s `progress` line — and the line SHALL read `closed N · … · of which
+adopted M · tokens per landed item X`, where `X` is the sum of the run's own
+items' tokens — `input`, `output`, `cacheRead` and `cacheWrite`, the same sum the item table's `tokens` column and
+the `by epic:` line use — divided by `closed`, printed in Mtok as that line prints a token sum. `X` SHALL be `-` where the run landed
+nothing and where no item of the run reported tokens, and SHALL NOT be printed as `0` for either, because a dash means
+*not measured* and a zero means a measurement of nothing. The figure SHALL be read from the state the report already
+reads, and SHALL NOT be taken from a second record, a model's report or a tracker.
+
+#### Scenario: A run whose spend is known prices each landing
+
+- **WHEN** a state holds two items whose event streams report 1 000 000 tokens each, the first closed and the second
+  blocked, so the run printed `closed 1` and spent 2 000 000 tokens over its own items
+- **THEN** the yield line reads `… of which adopted 0 · tokens per landed item 2 Mtok`, the run's own items' tokens
+  divided by its one closure and not the closed item's own spend, and the item table keeps each row's own figure
+- **THEN** the live `show`'s `progress` line carries the same clause beside the same counts, so the two readers of one
+  fact say the same thing
+- **Case**: `report#theYieldLinePricesALanding`
+
+#### Scenario: A run that landed nothing prices no landing
+
+- **WHEN** a run's items ended without a closure — one skipped — while their event streams report spend
+- **THEN** the yield line reads `tokens per landed item -`, which is the dash a figure nobody measured carries, and
+  never the `0` a sum of nothing would read as
+- **Case**: `report#aRunThatLandedNothingPricesNoLanding`

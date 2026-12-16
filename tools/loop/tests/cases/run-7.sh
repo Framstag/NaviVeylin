@@ -629,7 +629,7 @@ EOF
   wait_for_stub_child "$fifo.ready" || true
   [ -e "$fifo.ready" ] || fail "the stub child never started"
   exec 8<> "$fifo"
-  for i in $(seq 1 600); do
+  for i in $(seq 1 "$CONTINUATION_WAIT_TICKS"); do
     grep -q '^prompt: worker-prompt-continuation.md$' "$PI_STUB_LOG" 2>/dev/null && break
     kill -0 "$pid" 2>/dev/null || break
     sleep 0.1
@@ -643,7 +643,7 @@ EOF
   }
   # The continuation is held on the fifo rather than released: the crossing it wrote is what the run's wait reads, so
   # the ceiling ends it and the item is decided by the run instead of by a report that child would print next.
-  for i in $(seq 1 600); do
+  for i in $(seq 1 "$CONTINUATION_WAIT_TICKS"); do
     [ -n "$(jq -r '.items[0].result // ""' "$(state_file "$p")" 2>/dev/null)" ] && break
     kill -0 "$pid" 2>/dev/null || break
     sleep 0.1

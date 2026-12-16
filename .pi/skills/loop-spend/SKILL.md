@@ -1,6 +1,6 @@
 ---
 name: loop-spend
-description: Measure what the agent loop's children spent and on what — the read-it-again context, the fixed prompt baseline, tool-result traffic, repeated file reads, spend per session role and per day, and what each lever would save (tools/loop-spend.py over .pi/issue-loop/items/*/events.jsonl). Use when an item or a run cost more than it used to, when a change is supposed to reduce the loop's spend, when the report's token column has to be explained, or when someone asks whether the loop is getting more expensive.
+description: Measure what the agent loop's children spent and on what — the read-it-again context, the fixed prompt baseline, tool-result traffic, repeated file reads, spend per session role and per day, what each lever would save, and each item's outcome beside the share of its tokens the cache did not serve (tools/loop-spend.py over .pi/issue-loop/items/*/events.jsonl and .pi/issue-loop/{runs/*,run}.json). Use when an item or a run cost more than it used to, when a change is supposed to reduce the loop's spend, when the report's token column has to be explained, or when someone asks whether the loop is getting more expensive.
 ---
 
 # What the loop spent, and on what
@@ -12,7 +12,7 @@ python3 tools/loop-spend.py                  # the tables (about 5 s on the 1.8 
 python3 tools/loop-spend.py --quiet          # only the LOOP-SPEND-* lines, for a prompt or a script
 python3 tools/loop-spend.py --since 2026-10-24 --top 0
 python3 tools/loop-spend.py --json           # one object, for a caller that does not parse tables
-bash tools/loop/tests/loop-spend-selftest.sh            # 27 cases on fixtures the test writes itself
+bash tools/loop/tests/loop-spend-selftest.sh            # 33 cases on fixtures the test writes itself
 bash tools/loop/tests/loop-spend-selftest.sh --case spend#eachRoleTheEngineStartsIsChargedToItsOwnName
 ```
 
@@ -62,6 +62,23 @@ from: over this archive the same 730 sessions read `worker` 444 / `reviewer` 286
 `worker-rework` 110 · `worker-tail` 46 · `worker-gate` 32 · `reviewer` 264 · `reviewer-pre-gate` 22 under it, at an
 unchanged total. The `roles` an item's record carries (`tools/loop/state.sh`, three names, written when the item
 closed) is a different reading with its own requirement, and is never this one.
+
+## The spend is read beside the outcome
+
+An item's tokens are not a quality claim on their own, so the tool joins each item to what the run recorded for it.
+`read_outcomes` opens `runs/*.json` and `run.json` beside `items/` — the state `tools/loop/state.sh` writes, one object
+per attempt carrying `issue`, `result`, `verdict` and `at` — and `read_items` carries three fields onto every row:
+`result`, `verdict`, and `attempts`, the number of records that name that issue. `perItem` and `--json`'s `byOutcome`
+carry them, and the report prints one `LOOP-SPEND-OUTCOME result=… items=… attempts=… fresh=… billed=… share=…` line
+and one `Per outcome` row per result, where **fresh** is `input + output` — what the provider read or wrote for the
+first time — **billed** is `fresh + cacheRead`, and the share is the two in whole percent. An item no record names is
+`unknown` with `attempts` `0`, and a fixture with no `runs/` beside it reads that way, which is why the arithmetic of
+the older cases did not move.
+
+What the number is not: a price on a lever. Over this archive the fresh share sits at 5.5 % and correlates with an
+item ending `done` at r = −0.02 — a null, because item difficulty dominates it, the archive's settings changed under
+the covariate and no arm was randomised. The study that reads it, and its limits in full, is
+`docs/2026-12-16-fresh-share-quality-analysis.md`.
 
 ## Use it as a before/after measurement
 

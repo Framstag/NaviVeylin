@@ -8051,3 +8051,35 @@ A run SHALL NOT merge its committed branch into the base: the forge's merge SHAL
 - **THEN** the base's fetched tip is that commit, the project tree's base is fast-forwarded to it before the next item
   starts, the state file's `merged.sha` is that commit, the item is closed, and no branch of the run's is left behind
 - **Case**: `run#aLandedItemIsTheForgesMerge`
+
+### Requirement: An item's spend is read beside the outcome the run recorded
+
+`tools/loop-spend.py` SHALL read each item's `result`, `verdict` and `attempts` from the run's own state records —
+`runs/*.json` and `run.json` beside the item directory — and SHALL join them onto that item's row, so an item's spend
+is never published without the way it ended: `--json`'s `perItem` and `byOutcome` SHALL carry the join, and the report
+SHALL print one `LOOP-SPEND-OUTCOME` line and one table row per result, whose fresh share is
+`(input + output) / (input + output + cacheRead)`. An item no record names SHALL be charged to `unknown` with `0`
+attempts rather than dropped.
+
+#### Scenario: The fresh share is printed against the outcome, on arithmetic the fixture fixes
+
+- **WHEN** two items sit under one loop directory — `500` with one turn of input 200, output 200 and cacheRead 9 600,
+  `501` with one turn of input 0, output 100 and cacheRead 9 900 — and the run records name `500` `done` and `501`
+  `blocked`
+- **THEN** the `done` row reads `items=1 fresh=400 billed=10000 share=4`, the `blocked` row reads
+  `items=1 fresh=100 billed=10000 share=1`, and `--json`'s `byOutcome.done` holds the same four figures
+- **Case**: `spend#theOutcomeJoinsTheFreshShare`
+
+#### Scenario: An item's attempts are the run records that carry its result
+
+- **WHEN** the records hold `500` once `blocked` and later `done`, and `501` once `blocked`
+- **THEN** `byOutcome.done.attempts` reads `2` and `byOutcome.blocked.attempts` reads `1`, so attempts are counted from
+  the run's records and not from the item's sessions or rounds
+- **Case**: `spend#anItemsAttemptsAreItsRunRecords`
+
+#### Scenario: The latest record answers the item
+
+- **WHEN** those two records both name `500` and the later one says `done` / `closed`
+- **THEN** `perItem`'s row for `500` reads `result=done verdict=closed`, so a reworked item is published as what it
+  ended as rather than as what it was at its first attempt
+- **Case**: `spend#theLatestRunRecordAnswersTheItem`

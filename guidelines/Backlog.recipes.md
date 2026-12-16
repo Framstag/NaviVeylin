@@ -78,6 +78,15 @@ outcome from what it reads itself (I10).
 What makes it safe: it works only authorised items (I1, I2); it never writes the authorisation itself; git
 is the script's (I8); and the tracker credential is not in the agent's environment (§5).
 
+**What the spend was earned on.** `tools/loop-spend.py` reads each item's spend beside the outcome the run recorded
+for it — `result`, `verdict` and `attempts`, joined from `runs/*.json` and `run.json` by `read_outcomes`
+(`tools/loop-spend.py:247`) — and prints one `LOOP-SPEND-OUTCOME` line and one `Per outcome` row per result, where the
+fresh share is `(input + output) / (input + output + cacheRead)`: the tokens the cache did not serve, against all that
+the item billed. Over this archive's 242 items it buys no lever a price — the fresh share sits at 5.5 % and correlates
+with an item ending `done` at r = −0.02 — because item difficulty dominates the variance, the archive's settings
+changed under the covariate and no arm was randomised (`docs/2026-12-16-fresh-share-quality-analysis.md`, which is what
+an arm experiment would have to beat).
+
 The diff is read **before** the item's gate, and the gate is a phase of its own (issue #758). Measured on this
 loop's archive (`python3 tools/loop-spend.py --json`, 2026-11-03, 227 items, 2 591 Mtok): **1 581 Mtok — 61 % — is
 spent after the earlier of the item's first gate and its first focused suite run** (the predicate that reading took

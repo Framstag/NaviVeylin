@@ -231,8 +231,48 @@ def read_sessions(path):
     return [s for s in sessions if s['turns']]
 
 
+def record_outcome(outcomes, rec):
+    """One item record's contribution to the outcome map: its result, its verdict and one attempt."""
+    result = rec.get('result') or ''
+    issue = str(rec.get('issue') or '')
+    if not result or not issue:
+        return
+    o = outcomes.setdefault(issue, dict(result='', verdict='', attempts=0, at=''))
+    o['attempts'] += 1
+    at = str(rec.get('at') or '')
+    if at >= o['at']:
+        o.update(result=result, verdict=rec.get('verdict') or '', at=at)
+
+
+def read_outcomes(items_dir):
+    """The outcome the run recorded for each item, and how often the archive attempted it.
+
+    Read from the run's own state records — `runs/*.json` and the live `run.json`, both beside the item directory —
+    so an item's spend can be read against how it ended rather than against its own tokens alone. An item's
+    `attempts` is the number of run records that carry a result for it: an item worked twice in the archive has two
+    records and one stream, and its spend is the stream's. The latest record by `at` answers `result` and `verdict`,
+    because a reworked item's earlier record says what it was before the rework.
+    """
+    loop_dir = os.path.dirname(os.path.abspath(items_dir))
+    paths = sorted(glob.glob(os.path.join(loop_dir, 'runs', '*.json')))
+    live = os.path.join(loop_dir, 'run.json')
+    if os.path.isfile(live):
+        paths.append(live)
+    outcomes = {}
+    for path in paths:
+        try:
+            with open(path, encoding='utf-8') as fh:
+                record = json.load(fh)
+        except (OSError, ValueError):
+            continue
+        for rec in (record.get('items') or []) if isinstance(record, dict) else []:
+            record_outcome(outcomes, rec)
+    return outcomes
+
+
 def read_items(items_dir, since=None):
     items = []
+    outcomes = read_outcomes(items_dir)
     for path in sorted(glob.glob(os.path.join(items_dir, '*', 'events.jsonl'))):
         issue = os.path.basename(os.path.dirname(path))
         sessions = read_sessions(path)
@@ -246,7 +286,11 @@ def read_items(items_dir, since=None):
             day = first[:10]
         if since and day and day < since:
             continue
-        items.append(dict(issue=issue, day=day, sessions=sessions, bytes=os.path.getsize(path)))
+        outcome = outcomes.get(issue) or {}
+        items.append(dict(issue=issue, day=day, sessions=sessions, bytes=os.path.getsize(path),
+                          result=outcome.get('result') or 'unknown',
+                          verdict=outcome.get('verdict') or '',
+                          attempts=outcome.get('attempts') or 0))
     return items
 
 
@@ -264,14 +308,17 @@ def measure(items):
         by_day=defaultdict(lambda: dict(items=0, turns=0, cr=0, tok=0, max_ctx=0, reads=0, dup=0)),
         by_role=defaultdict(lambda: dict(sessions=0, turns=0, tok=0)),
         by_day_role=defaultdict(lambda: defaultdict(int)),
+        by_outcome=defaultdict(lambda: dict(items=0, attempts=0, billed=0, fresh=0)),
         per_item=[], gates=[], biggest=[],
         baselines=[], cap_saved={}, turn_saved={},
         session_lengths=[],
     )
     turn_growth_k = []          # per session: list of (removed-able chars, turns-left) for the caps
     for item in items:
-        it = dict(issue=item['issue'], day=item['day'], turns=0, tok=0, out=0,
-                  max_ctx=0, reads=0, dup=0, injected=0)
+        it = dict(issue=item['issue'], day=item['day'], turns=0, tok=0, out=0, inp=0,
+                  max_ctx=0, reads=0, dup=0, injected=0,
+                  result=item.get('result') or 'unknown', verdict=item.get('verdict') or '',
+                  attempts=item.get('attempts') or 0)
         reads_here = Counter()
         for s in item['sessions']:
             m['sessions'] += 1
@@ -295,6 +342,7 @@ def measure(items):
                 m['max_ctx'] = max(m['max_ctx'], ctx)
                 it['turns'] += 1
                 it['tok'] += ctx
+                it['inp'] += t['inp']
                 it['out'] += t['out']
                 it['max_ctx'] = max(it['max_ctx'], ctx)
                 r['turns'] += 1
@@ -344,6 +392,14 @@ def measure(items):
         d['reads'] += it['reads']
         d['dup'] += extra
         m['per_item'].append(it)
+        # The join the item asked for: this item's spend, read against how the run says it ended (issue #1078).
+        # `billed` is what the provider charged — the fresh input, the re-read context and the output — and `fresh`
+        # is the share the cache did not serve, so a cheaper session's tokens and its result sit on one row.
+        o = m['by_outcome'][it['result']]
+        o['items'] += 1
+        o['attempts'] += it['attempts']
+        o['billed'] += it['tok'] + it['out']
+        o['fresh'] += it['inp'] + it['out']
     # the caps, from the per-turn injection table
     for cap in (4000, 8000, 16000):
         saved = 0.0
@@ -460,6 +516,12 @@ def report(m, top, quiet):
     add(f'LOOP-SPEND-BASELINE tokens={base_median} charged={int(m["baseline_part"])}')
     add(f'LOOP-SPEND-READS calls={m["read_calls"]} duplicate={m["dup_reads"]}')
     add(f'LOOP-SPEND-GATE after={int(after_gate)} suite={int(after_suite)}')
+    # One row per outcome the run recorded, so the `LOOP-SPEND-*` block carries the join too — a script that quotes
+    # the block can price a lever against how the items ended, not only against what they spent (issue #1078).
+    for result, o in sorted(m['by_outcome'].items(), key=lambda kv: (-kv[1]['billed'], kv[0])):
+        share = int(round(100 * o['fresh'] / o['billed'])) if o['billed'] else 0
+        add(f'LOOP-SPEND-OUTCOME result={result} items={o["items"]} attempts={o["attempts"]} '
+            f'fresh={int(o["fresh"])} billed={int(o["billed"])} share={share}')
     for cap, saved in sorted(m['cap_saved'].items()):
         add(f'LOOP-SPEND-CAP{cap//1000}K saved={int(saved)}')
     if quiet:
@@ -481,6 +543,18 @@ def report(m, top, quiet):
         r = m['by_role'][role]
         add(f'  {role:17} {r["sessions"]:>8} {r["turns"]:>7} {r["tok"]/1e6:>8.1f} '
             f'{r["tok"]/max(r["sessions"],1)/1e6:>13.2f} {r["tok"]/max(r["turns"],1)/1000:>8.0f}k')
+
+    add('')
+    add("Per outcome — the item's recorded result against the share of its tokens the cache did not serve")
+    add(f'  {"result":10} {"items":>5} {"attempts":>8} {"fresh":>9} {"billed":>9} {"fresh%":>6}')
+    for result, o in sorted(m['by_outcome'].items(), key=lambda kv: (-kv[1]['billed'], kv[0])):
+        share = f'{100 * o["fresh"] / o["billed"]:.0f}%' if o['billed'] else '-'
+        add(f'  {result:10} {o["items"]:>5} {o["attempts"]:>8} {human(o["fresh"]):>9} '
+            f'{human(o["billed"]):>9} {share:>6}')
+    add('  fresh is input + output — what the provider read or wrote for the first time; billed adds cacheRead.')
+    add('  an item no run record names is `unknown`, and a fresh share beside an outcome is a comparison, never a')
+    add('  cause: item difficulty dominates it, the archive\'s settings moved under it and no arm was randomised')
+    add('  (docs/2026-12-16-fresh-share-quality-analysis.md).')
 
     add('')
     add('Cost per item against its turn count (the multiplier, measured)')
@@ -557,6 +631,8 @@ def as_json(m):
         maxContext=m['max_ctx'],
         modelMs=m['wall_ms'],
         byDay={d: dict(v) for d, v in m['by_day'].items()},
+        byOutcome={r: dict(o, share=(int(round(100 * o['fresh'] / o['billed'])) if o['billed'] else 0))
+                   for r, o in m['by_outcome'].items()},
         byRole={r: dict(v) for r, v in m['by_role'].items()},
         tools=dict(m['calls']),
         toolResultChars=dict(m['tool_chars']),

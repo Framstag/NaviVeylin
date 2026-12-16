@@ -1,0 +1,3 @@
+FAIL artifact-hygiene#anEmptyChangeDirectoryIsSkipped: a fileless directory under openspec/changes was refused (exit 1)
+       
+check-openspec-hygiene-selftest: 1 of 1 cases failed — artifact-hygiene#anEmptyChangeDirectoryIsSkipped

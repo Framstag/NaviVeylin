@@ -520,6 +520,31 @@ elif ! grep -q 'over the 500-character bound: 1 (baseline 1)' "$tmp/$case_n-reco
 fi
 fi
 
+# ── case 14 ─────────────────────────────────────────────────────────────────────────────────────────────
+# `artifact-hygiene#anEmptyChangeDirectoryIsSkipped` (issue #1414): a directory under openspec/changes that holds
+# no file at all is a husk, not an open change. A tree whose changes are healthy exits 0, and the pass names the
+# directory it skipped, so every item's gate inherits no unnamed base red from it.
+case_o=anEmptyChangeDirectoryIsSkipped
+if selected "artifact-hygiene#$case_o"; then
+total=$((total + 1))
+tree="$tmp/tree-empty-change"; clean_tree "$tree"
+mkdir -p "$tree/openspec/changes/left-behind"
+run "$case_o" "$tree"
+if [ "$CHECK_RC" != 0 ]; then
+  fail_case "artifact-hygiene#$case_o" "a fileless directory under openspec/changes was refused (exit $CHECK_RC)"
+elif ! grep -q 'Skipped openspec/changes/left-behind' "$tmp/$case_o.out"; then
+  fail_case "artifact-hygiene#$case_o" "the pass does not name the fileless directory it skipped"
+elif [ "$(grep -c 'Skipped openspec/changes/left-behind' "$tmp/$case_o.out")" != 1 ]; then
+  fail_case "artifact-hygiene#$case_o" "the pass names the fileless directory more than once"
+elif ! grep -q '1 open change(s)' "$tmp/$case_o.out"; then
+  fail_case "artifact-hygiene#$case_o" "the fileless directory was counted as an open change"
+elif ! grep -q 'openspec/changes/demo=none' "$tmp/$case_o.out"; then
+  fail_case "artifact-hygiene#$case_o" "the healthy change is not the one the issue rows name"
+elif grep -q 'left-behind=' "$tmp/$case_o.out"; then
+  fail_case "artifact-hygiene#$case_o" "the fileless directory was counted in the issue rows"
+fi
+fi
+
 if [ "$total" -eq 0 ]; then
   echo "$(basename -- "$0" .sh): no case named '$only_case'" >&2
   exit 2

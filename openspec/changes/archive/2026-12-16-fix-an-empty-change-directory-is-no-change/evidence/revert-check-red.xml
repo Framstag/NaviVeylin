@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/tests/check-openspec-hygiene-selftest.sh --case artifact-hygiene#anEmptyChangeDirectoryIsSkipped (mutation: skip removed)" tests="1" failures="1" errors="0" time="1" timestamp="2026-12-16T18:11:48Z">
+  <testcase name="artifact-hygiene#anEmptyChangeDirectoryIsSkipped" classname="tools/tests/check-openspec-hygiene-selftest.sh">
+    <failure message="a fileless directory under openspec/changes was refused (exit 1)">check-openspec-hygiene-selftest: 1 of 1 cases failed — artifact-hygiene#anEmptyChangeDirectoryIsSkipped</failure>
+  </testcase>
+  <system-out>FAIL artifact-hygiene#anEmptyChangeDirectoryIsSkipped: a fileless directory under openspec/changes was refused (exit 1)
+
+check-openspec-hygiene-selftest: 1 of 1 cases failed — artifact-hygiene#anEmptyChangeDirectoryIsSkipped</system-out>
+</testsuite>

@@ -2079,6 +2079,38 @@ case_stub_ownsRun() {
 }
 loop_run_shell_case() { "case_${1%%#*}_${1#*#}"; }'
 
+# The same two stub cases with the arm table read from the index (issue #1399): a delta that touches one arm's line is
+# that case's, exactly as a delta that touches one case body is that case's. The index is named in the core set, which
+# is what makes it the interesting case — without the narrowing it would owe every case.
+STUB_INDEX_CASES='LOOP_SHELL_CASES=("stub#ownsGate" "stub#ownsRun")
+loop_shell_cases() { printf "%s\n" "${LOOP_SHELL_CASES[@]}"; }
+loop_case_core_files() { printf "%s\n" "tools/loop/lib.sh tools/loop/tests/loop-case-index.sh"; }
+stub_ran() {
+  printf "%s\n" "$1" >> "$STUB_RUN_LOG"
+}
+case_stub_ownsGate() {
+  # files: tools/loop/gate.sh
+  stub_ran "stub#ownsGate"
+}
+case_stub_ownsRun() {
+  # files: tools/loop/child.sh tools/loop/run.sh
+  stub_ran "stub#ownsRun"
+}
+loop_run_shell_case() { "case_${1%%#*}_${1#*#}"; }'
+
+# The index those two cases are declared in and dispatched from: the two regions the real one carries, one case per
+# line, so a hunk inside either line names that case.
+STUB_INDEX_TABLE="LOOP_SHELL_CASES=(
+  'stub#ownsGate'
+  'stub#ownsRun'
+)
+loop_run_shell_case() {
+  case \"\$1\" in
+    'stub#ownsGate') case_stub_ownsGate ;;
+    'stub#ownsRun') case_stub_ownsRun ;;
+  esac
+}"
+
 
 
 # The refusal above is written for a caller who mistyped a path, and it is right there. A caller handed a real delta

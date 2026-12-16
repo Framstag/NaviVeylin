@@ -557,6 +557,38 @@ stub#two" "$ran" "the case each file's hunk sits in ran, and neither file's othe
     "and the narrowed leg names the two cases it read, not one file's: $out"
   return 0
 }
+case_driver_aCaseWhoseArmMovedOwesThatCase() {
+  # files: tools/issues/ tools/loop/tests/loop-case-index.sh tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  local d driver conf nest base ran out status
+  d=$(scratch)
+  out=$(nested_suite "$d" <<< "$STUB_INDEX_CASES") || fail "could not build the nested suite"
+  driver=$(printf '%s\n' "$out" | sed -n 1p)
+  conf=$(printf '%s\n' "$out" | sed -n 2p)
+  nest="$d/nested"
+  export STUB_RUN_LOG="$d/ran.log"; : > "$STUB_RUN_LOG"
+  # The index the two stub cases are declared in and dispatched from: its rows and its arms are one case per line.
+  printf '%s\n' "$STUB_INDEX_TABLE" > "$nest/tools/loop/tests/loop-case-index.sh" \
+    || fail "could not write the nested index"
+  git -C "$nest" add -A >/dev/null 2>&1 || fail "could not stage the nested tree"
+  git -C "$nest" -c user.email=case@example.invalid -c user.name=case commit -qm base >/dev/null 2>&1 \
+    || fail "could not commit the nested tree's base"
+  base=$(git -C "$nest" rev-parse HEAD)
+
+  # One line touched inside one arm of the index, and nothing else: the delta is that case's and no other's. The index
+  # is a core token, so without the narrowing this hunk would owe every case (issue #1399).
+  sed "/^    'stub#ownsGate')/s/\$/ # the delta touches this arm/" \
+    "$nest/tools/loop/tests/loop-case-index.sh" > "$d/index.sh" || fail "could not edit the nested index"
+  mv "$d/index.sh" "$nest/tools/loop/tests/loop-case-index.sh"
+
+  out=$( cd "$nest" && LOOP_CONF="$conf" bash "$driver" --from-git "$base" 2>&1 ); status=$?
+  ran=$(sort "$STUB_RUN_LOG")
+  assert_eq "0" "$status" "a delta inside one arm of the index runs: $out"
+  assert_eq "stub#ownsGate" "$ran" \
+    "only the case whose arm the hunk sits in ran, not the whole set: $(cat "$STUB_RUN_LOG")"
+  assert_contains "$out" "the case index's hunks name 1 case(s): stub#ownsGate" \
+    "and the selection names the case the arm belongs to: $out"
+  return 0
+}
 case_driver_everyCaseDeclaresTheFilesItCanReach() {
   # files: tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh
   local declared name files body p tok helper hfiles missing=""

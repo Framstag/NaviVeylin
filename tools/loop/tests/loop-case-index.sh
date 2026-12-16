@@ -8,6 +8,7 @@
 # dispatcher; the two regions below are byte-identical to the lines the cases file carried before the move, and a
 # delta to this file owes the whole suite, exactly as a delta to a cases file does (`loop_case_core_files`).
 LOOP_SHELL_CASES=(
+  'driver#aPhaseIsDeclaredRunningOrWaiting'
   'driver#aPartlyPricedSetIsProjectedAtItsDearestCase'
   'driver#theFastTierSkipsTheGroupsTheProjectDeclaresSlow'
   'driver#aCaseWhoseArmMovedOwesThatCase'
@@ -561,6 +562,7 @@ loop_run_shell_case() {
     'usage#bareValueFlagDoesNotSwallowTheNextFlag') fn=case_usage_bareValueFlagDoesNotSwallowTheNextFlag ;;
     'usage#bareValueFlagInASingleShotHarnessIsAUsageError') fn=case_usage_bareValueFlagInASingleShotHarnessIsAUsageError ;;
     'usage#noUnguardedValueFlagRemains') fn=case_usage_noUnguardedValueFlagRemains ;;
+    'driver#aPhaseIsDeclaredRunningOrWaiting') fn=case_driver_aPhaseIsDeclaredRunningOrWaiting ;;
     'driver#aPartlyPricedSetIsProjectedAtItsDearestCase') fn=case_driver_aPartlyPricedSetIsProjectedAtItsDearestCase ;;
     'driver#theFastTierSkipsTheGroupsTheProjectDeclaresSlow') fn=case_driver_theFastTierSkipsTheGroupsTheProjectDeclaresSlow ;;
     'driver#aCaseWhoseArmMovedOwesThatCase') fn=case_driver_aCaseWhoseArmMovedOwesThatCase ;;

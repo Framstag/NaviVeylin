@@ -254,7 +254,15 @@ context_warn_for_category() { # <category> <item-wide value> → sets $context_w
 # their own, which is the list a person reshapes the item from. The run's own lines are appended after that prose, so
 # they are excluded here: the line read is the child's, from the report the run already holds.
 continuation_listing() { # <report> → the child's own last line, or nothing when it wrote none
-  sed -n '/^LOOP-[A-Z][A-Z-]*: /!p' "$1" 2>/dev/null | sed -e 's/[[:space:]]*$//' -e '/^$/d' | tail -1
+  # A shell's job notice is not the child's words (issue #1444): the cap ends the child, so the shell waiting on it
+  # prints `Terminated` (or `Killed`) to its own stderr, which is the report — measured 2026-12-17, the line landed
+  # *after* the prose once the report was opened in append mode, and `tail -1` then read the notice as the child's
+  # last line. The notice is the run's own bookkeeping, so the reader skips it here rather than teaching every
+  # caller to.
+  sed -n '/^LOOP-[A-Z][A-Z-]*: /!p' "$1" 2>/dev/null | sed -e 's/[[:space:]]*$//' -e '/^$/d' \
+    -e '/^\(Terminated\|Killed\|Stopped\|Done\)$/d' \
+    -e '/^\(Segmentation fault\|Bus error\|Illegal instruction\|Aborted\|Hangup\|Quit\|Broken pipe\)$/d' \
+    | tail -1
 }
 # What the header names, for the reason the per-role turn bounds are named there: a bound a run enforces and does not
 # print is a bound nobody can audit (issue #842).

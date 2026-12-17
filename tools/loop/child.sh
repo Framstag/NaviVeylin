@@ -369,8 +369,18 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
   # gate leaves daemons and test workers behind, and those are the memory the next item needs. Its stdin is
   # closed because a member of a background group that reads a terminal is stopped, not run, and an unattended
   # child has nobody to type at it anyway.
+  #
+  # The report is opened in **append** mode, after the `: > "$2"` above truncated it (issue #1444). Opened with
+  # `>` the child's fd 1 and fd 2 are one open file description at offset 0, while a child that writes its own
+  # words with `>>` (the shape the ceiling case's stub uses, and the shape any child takes when it appends to its
+  # own transcript) puts them at end-of-file without moving that offset. The first stderr write after that — a
+  # shell's job notice for the child the cap just ended is the one measured, bash's `Terminated\n` — then lands at
+  # offset 0 and overwrites the head of the child's own first line by exactly the notice's length. Measured
+  # 2026-12-17 on the CI fork: the report held `Terminated\n2-2.6, 3.x and 4.x …` where the child wrote
+  # `sections 2.2-2.6, 3.x and 4.x …`, so eleven bytes of the child's words were gone and the item's reason
+  # carried the clipped line. With `>>` every writer appends and no writer can reach back over another's bytes.
   set -m
-  ( cd "$LOOP_ROOT" && $child_cmd "$1"; printf '%s\n' "$?" > "$2.status" ) > "$2" 2>&1 < /dev/null &
+  ( cd "$LOOP_ROOT" && $child_cmd "$1"; printf '%s\n' "$?" > "$2.status" ) >> "$2" 2>&1 < /dev/null &
   child=$!
   active_child="$child"
   set +m

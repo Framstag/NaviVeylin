@@ -27,6 +27,7 @@ import com.framstag.libosmscout.client.PoiCategories
 import com.framstag.libosmscout.client.PoiEntry
 import com.naviveylin.R
 import com.naviveylin.core.search.poiDisplayLabel
+import com.naviveylin.core.search.poiTypeLabel
 import com.naviveylin.util.formatDistanceKm
 
 /**
@@ -159,7 +160,7 @@ internal fun PoiResultItem(
             Text(
                 text = stringResource(
                     R.string.poi_result_format,
-                    entry.objectType,
+                    poiTypeLabel(entry) ?: "",
                     stringResource(R.string.distance_unit_km, formatDistanceKm(entry.distance))
                 ),
                 style = MaterialTheme.typography.bodySmall,

@@ -45,6 +45,7 @@ class MapDownloadModuleClientConfigTest {
             stylesheetsDir = "/files/stylesheets",
             iconsDir = "/files/icons/14x14/standard/",
             physicalDpi = 420.0,
+            descriptionLanguage = "de",
             basemapLookupDir = null
         )
 
@@ -69,6 +70,7 @@ class MapDownloadModuleClientConfigTest {
             stylesheetsDir = "/files/stylesheets",
             iconsDir = iconsDir,
             physicalDpi = 420.0,
+            descriptionLanguage = "de",
             basemapLookupDir = null
         )
 
@@ -80,14 +82,39 @@ class MapDownloadModuleClientConfigTest {
     }
 
     @Test
+    fun carriesTheDescriptionLanguageToTheBuilder() {
+        // The client resolves every type's description against this language and defaults to English,
+        // so a German phone that never states it reads "hotel" where the map data carries "Hotel"
+        // (spec: `i18n-l10n` — An object type is shown by its description, in the device language).
+        val builder = RecordingBuilder()
+
+        configureClient(
+            builder = builder,
+            mapsDir = "/files/maps",
+            stylesheetsDir = "/files/stylesheets",
+            iconsDir = "/files/icons/",
+            physicalDpi = 420.0,
+            descriptionLanguage = "de",
+            basemapLookupDir = null
+        )
+
+        assertEquals(
+            "a type description is only as good as the language the client was built with",
+            listOf("de"),
+            builder.descriptionLanguages
+        )
+    }
+
+    @Test
     fun theBasemapLookupDirectoryIsConfiguredOnlyWhenOneIsInstalled() {
         val builder = RecordingBuilder()
-        configureClient(builder, "/files/maps", "/files/stylesheets", "/files/icons/", 420.0, null)
+        configureClient(builder, "/files/maps", "/files/stylesheets", "/files/icons/", 420.0, "de", null)
         assertEquals(emptyList<String>(), builder.basemapLookupDirectories)
 
         val withBasemap = RecordingBuilder()
         configureClient(
-            withBasemap, "/files/maps", "/files/stylesheets", "/files/icons/", 420.0, "/files/maps/basemap"
+            withBasemap, "/files/maps", "/files/stylesheets", "/files/icons/", 420.0, "de",
+            "/files/maps/basemap"
         )
         assertEquals(listOf("/files/maps/basemap"), withBasemap.basemapLookupDirectories)
     }
@@ -98,6 +125,7 @@ class MapDownloadModuleClientConfigTest {
         val stylesheetDirectories = mutableListOf<String>()
         val basemapLookupDirectories = mutableListOf<String>()
         val physicalDpis = mutableListOf<String>()
+        val descriptionLanguages = mutableListOf<String>()
 
         override fun withIconDirectory(iconDirectory: String): OSMScoutClientBuilder {
             iconDirectories += iconDirectory
@@ -112,6 +140,11 @@ class MapDownloadModuleClientConfigTest {
         override fun withBasemapLookupDirectory(basemapLookupDirectory: String): OSMScoutClientBuilder {
             basemapLookupDirectories += basemapLookupDirectory
             return super.withBasemapLookupDirectory(basemapLookupDirectory)
+        }
+
+        override fun withDescriptionLanguage(languageCode: String): OSMScoutClientBuilder {
+            descriptionLanguages += languageCode
+            return super.withDescriptionLanguage(languageCode)
         }
 
         override fun withPhysicalDpi(physicalDpi: Double): OSMScoutClientBuilder {

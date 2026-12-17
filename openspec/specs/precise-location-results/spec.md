@@ -18,6 +18,7 @@ The system SHALL detect when multiple search results share the same `label` valu
 - **THEN** the system SHALL NOT apply duplicate grouping
 
 ### Requirement: Disambiguation fields on duplicate results
+
 When a search result belongs to a duplicate group, the result item SHALL display additional fields to distinguish it from other group members.
 
 #### Scenario: Name shown for duplicate
@@ -27,8 +28,10 @@ When a search result belongs to a duplicate group, the result item SHALL display
 
 #### Scenario: Object type shown for duplicate
 - **WHEN** a result is in a duplicate group
-- **AND** the result has `objectTypeName = "restaurant"`
-- **THEN** the result item SHALL display "restaurant" as a distinguishing detail
+- **AND** the result has `objectTypeName = "amenity_restaurant"` and `objectTypeDescription = "Restaurant"`
+- **THEN** the result item SHALL display "Restaurant" as a distinguishing detail
+- **AND** it SHALL NOT display the technical type name `amenity_restaurant`
+- **Case**: `core: ResultRowTextTest.aDuplicateRowNamesTheTypeByItsDescription`
 
 #### Scenario: Postal area shown for duplicate
 - **WHEN** a result is in a duplicate group
@@ -42,8 +45,9 @@ When a search result belongs to a duplicate group, the result item SHALL display
 
 #### Scenario: Multiple fields combined
 - **WHEN** a result is in a duplicate group
-- **AND** the result has `name = "Aldi"`, `objectTypeName = "restaurant"`, `postalArea = "44139"`, and `region = ["Dortmund", "NRW", "DE"]`
-- **THEN** the result item SHALL display all available distinguishing fields, formatted as: "Aldi · restaurant · 44139 · Dortmund"
+- **AND** the result has `name = "Aldi"`, `objectTypeDescription = "Restaurant"`, `postalArea = "44139"`, and `region = ["Dortmund", "NRW", "DE"]`
+- **THEN** the result item SHALL display all available distinguishing fields, formatted as: "Aldi · Restaurant · 44139 · Dortmund"
+- **Case**: `core: ResultRowTextTest.aDuplicateRowKeepsTheObjectsOwnNameAndItsTypesDescription`
 
 ### Requirement: Single-result items unchanged
 Search results that are NOT part of a duplicate group SHALL display exactly as before (label + adminRegionHierarchy only).
@@ -58,5 +62,5 @@ All disambiguation fields SHALL be sourced from the existing `LocationEntry` fie
 
 #### Scenario: No new native calls
 - **WHEN** a search result is displayed with disambiguation fields
-- **THEN** all displayed data SHALL come from `LocationEntry.name`, `LocationEntry.label`, `LocationEntry.objectTypeName`, `LocationEntry.postalArea`, and `LocationEntry.region`
+- **THEN** all displayed data SHALL come from `LocationEntry.name`, `LocationEntry.label`, `LocationEntry.objectTypeName`, `LocationEntry.objectTypeDescription`, `LocationEntry.postalArea`, and `LocationEntry.region`
 - **AND** no new `OSMScoutClient` methods SHALL be added

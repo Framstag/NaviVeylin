@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.framstag.libosmscout.client.ObjectDescription
 import com.naviveylin.R
 import com.naviveylin.feature.map.objectName
+import com.naviveylin.core.search.candidateTypeLabel
 
 /**
  * Bottom sheet listing all reasonable objects at a long-pressed coordinate,
@@ -76,7 +77,7 @@ private fun CandidateRow(
     onClick: () -> Unit
 ) {
     val name = candidate.objectName() ?: "(unnamed)"
-    val type = candidate.objectTypeName?.takeIf { it.isNotBlank() }
+    val type = candidateTypeLabel(candidate)
     val snippet = candidate.entries
         .filterNot { it.sectionKey == "General" && it.labelKey == "Name" }
         .mapNotNull { it.value?.takeIf { v -> v.isNotBlank() } }

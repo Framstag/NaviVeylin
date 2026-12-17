@@ -521,6 +521,8 @@ MUTATIONS=(
   # from the runs it measured before this merge, which is what a dated log is.
   '50.1@-@tools/loop/loop.conf@gate#anArchivedArtefactOwesNoBuild@the profile reading a compiled path by its tree rather than by its name@s|^LOOP_GATE_COMPILED_PATTERNS="\*/src/\*|LOOP_GATE_COMPILED_PATTERNS="*.xml */src/*|'
   '50.2@-@tools/loop/gate.sh@gate#aModuleResourceOwesTheBuild@the matcher reading an anchored pattern as a pattern@s|\*) set -f|\*) true|'
+  '945.1@-@tools/loop/gate.sh@gate#aCompiledPathAsksTheCommandItsTreeOwns@the pair matcher letting the first pair claim every path instead of the pair whose glob matches, so a delta in the shared tree asks the flavour task and never the whole-repository command (issue #945)@s|case "\$p" in \$glob) printf|case "$p" in *) printf|'
+  '945.2@-@tools/loop/gate.sh@gate#theBaseRedOwesEveryCompiledCommand@the pre-flight consulting the delta paths instead of the pairs the profile names, so a compiled command no delta of this tree touches is owed by nothing (issue #945)@s|^    if \[ -n "\$every" \]; then$|    if [ -z "$every" ]; then|'
   # 51.1 — a tally's name is never a dotfile (issue #278). The profile's own command starts `./`, and a name taken
   # straight from the command keeps that leading `.`, so the one tally that records the build is hidden from a plain
   # `ls` and from a `*.xml` glob — the round-3 reviewer of #273 counted five files where the directory held six.

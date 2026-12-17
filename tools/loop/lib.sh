@@ -494,7 +494,7 @@ gate_check_programs() { # → the programs the gate's checks start, one per line
   # dropped, so the enumeration the bound counts against was short by two programs (issue #882).
   {
     loop_conf_value LOOP_GATE_CMD; printf '\n'
-    loop_conf_value LOOP_GATE_COMPILED_CMD; printf '\n'
+    loop_conf_value LOOP_GATE_COMPILED_CMD | tr ';' '\n' | sed -e 's/^[^|]*|//'; printf '\n'
     loop_conf_value LOOP_GATE_SUITES | tr ';' '\n' | sed -e 's/^[^|]*|//'
     loop_conf_value LOOP_GATE_FIRST_STEPS | tr ';' '\n' | sed -e 's/^[^|]*|//'
     printf '\n'

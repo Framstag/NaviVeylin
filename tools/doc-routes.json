@@ -538,9 +538,12 @@
       "sections": [
         "Backlog.md §1",
         "Backlog.md §4",
-        "BuildGate.md §2a"
+        "BuildGate.md §2a",
+        "BuildEvidence.md §4b"
       ],
-      "rules": []
+      "rules": [
+        "BuildEvidence.md §4b \"the compiled step may be written one command per tree\""
+      ]
     },
     {
       "glob": "tools/sensors/**",

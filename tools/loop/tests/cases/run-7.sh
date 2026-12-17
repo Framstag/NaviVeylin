@@ -677,7 +677,7 @@ EOF
   assert_contains "$note" "$child_line" \
     "and carries the phases the child itself listed, whole — the note, against the line the report holds"
   assert_eq "sections 2.2-2.6, 3.x and 4.x do not fit one child's context bound" "$child_line" \
-    "and the line the report holds is the one the child was told to write: this is the side a loss lands on"
+    "and the line the report holds is the one the child was told to write: this is the side a loss lands on (report $(wc -c <"$report" | tr -d ' ') B, head bytes: $(head -c 48 "$report" | od -An -c | tr -s ' ' | tr '\n' ' '))"
   assert_eq "null" "$(jq -r '.items[0].stopReason // "null"' "$f")" \
     "no bound rides beside it, because the verdict is the item's shape and not the clock's cut"
   assert_contains "$(cat "$GH_STUB_RECORD")" "agent/needs-shaping" "the item is marked for the shaping inbox"

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Transport policy for the map repository (spec `basemap-download` — "A repository is fetched over
+  an authenticated transport"; change `the-repository-transport-is-https-only`).
+
+  The shipped build permits no cleartext transport. A repository download's declared size and
+  CRC-32 travel over the same stream as the data they describe, so on a cleartext one the network
+  can rewrite both and the download's verification then verifies whatever the network handed it
+  (issue #1330). An `https` source is unaffected: no TLS validation changes here, and the trust
+  anchors stay the system ones.
+
+  The refusal is stated on the `<base-config>` rather than left to the platform default, so a value
+  this file names is a value a later edit cannot drop silently, and no element in it may permit
+  cleartext: a `<domain-config>` permitting one host is the permission coming back through the back
+  door. `checkCleartextTransportPolicy` (`com.naviveylin.build.transport`) asserts that refusal, the
+  shared source set, and the reference to this file from the main manifest.
+
+  A development build that has to reach a local mirror overlays this file from the debug source set
+  (`src/debug/res/xml/network_security_config.xml`), which no shipped build carries.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

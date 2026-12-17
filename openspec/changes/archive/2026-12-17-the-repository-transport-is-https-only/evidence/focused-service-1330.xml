@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.mapmanager.MapDownloadServiceRepositoryLifecycleTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-17T13:17:48.487Z" hostname="dingens" time="14.862">
+  <properties/>
+  <testcase name="aCancelledDownloadLeavesNothingBehind" classname="com.naviveylin.platform.mapmanager.MapDownloadServiceRepositoryLifecycleTest" time="12.144"/>
+  <testcase name="serviceRunsForARepositoryDownload" classname="com.naviveylin.platform.mapmanager.MapDownloadServiceRepositoryLifecycleTest" time="0.428"/>
+  <testcase name="onlyTheMetadataNamesAreRequested" classname="com.naviveylin.platform.mapmanager.MapDownloadServiceRepositoryLifecycleTest" time="0.313"/>
+  <testcase name="aCorruptDownloadLeavesNoDirectoryAndReportsIt" classname="com.naviveylin.platform.mapmanager.MapDownloadServiceRepositoryLifecycleTest" time="0.325"/>
+  <testcase name="wakeLockDoesNotOutliveTheService" classname="com.naviveylin.platform.mapmanager.MapDownloadServiceRepositoryLifecycleTest" time="0.27"/>
+  <testcase name="installedListRefreshesAfterRegistration" classname="com.naviveylin.platform.mapmanager.MapDownloadServiceRepositoryLifecycleTest" time="0.274"/>
+  <testcase name="repositoryDownloadInstallsAndRegistersTheDatabase" classname="com.naviveylin.platform.mapmanager.MapDownloadServiceRepositoryLifecycleTest" time="0.324"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

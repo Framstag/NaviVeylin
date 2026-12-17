@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The development-only transport exception (spec `basemap-download` — "A repository is fetched over
+  an authenticated transport"; change `the-repository-transport-is-https-only`).
+
+  The shipped config (`src/main/res/xml/network_security_config.xml`) permits no cleartext, and this
+  file is a debug source set's overlay of the same resource name, so only a debug build reaches a
+  self-hosted mapgen repository served over plain HTTP on a LAN host — `http://10.0.2.2:<port>` from
+  an emulator, or a home mirror such as `http://truenas.home.framstag.com:30123`. No release build
+  ever sees it: the overlay lives in `src/debug/res`, which AGP merges into the debug variant only.
+
+  The shipped refusal is what the gate asserts, and it asserts the shipped file; a release AAB built
+  from this tree carries no cleartext permission at all.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

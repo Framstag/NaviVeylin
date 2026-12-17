@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-17T13:18:03.395Z" hostname="dingens" time="7.664">
+  <properties/>
+  <testcase name="selectorListsBothSources" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="4.487"/>
+  <testcase name="testFailureNamesTheUrlAndTheReason" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.78"/>
+  <testcase name="anUnencryptedActiveSourceIsMarkedWhenTheFieldIsEmpty" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.187"/>
+  <testcase name="anUnsupportedIndexIsReportedPerReason" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.22"/>
+  <testcase name="anHttpBaseUrlIsMarkedUnencrypted" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.204"/>
+  <testcase name="urlFieldShowsTheRememberedValue" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.215"/>
+  <testcase name="aCleartextRefusalIsExplainedAsAPolicyDecision" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.198"/>
+  <testcase name="urlFieldAndTestActionAreDisjointAndTappable" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.185"/>
+  <testcase name="noUrlFieldWhileTheProviderSourceIsActiveWithoutAStoredUrl" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.14"/>
+  <testcase name="repositorySelectionRevealsUrlFieldAndTestAction" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.179"/>
+  <testcase name="theNoticeDoesNotReplaceTheTestOutcome" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.199"/>
+  <testcase name="testSuccessShowsRegionAndLeafCounts" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.177"/>
+  <testcase name="theUrlFieldDeclaresUrlInputAndShowsItsFormat" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.166"/>
+  <testcase name="anUnusableUrlIsExplainedAsAUrlProblem" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.141"/>
+  <testcase name="anHttpsBaseUrlCarriesNoNotice" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" time="0.161"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

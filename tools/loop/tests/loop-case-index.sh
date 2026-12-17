@@ -316,6 +316,7 @@ loop_run_shell_case() {
     'gate#aStepEndsWithItsCommandNotWithItsWatchers') fn=case_gate_aStepEndsWithItsCommandNotWithItsWatchers ;;
     'gate#aStepCannotReadTheCallersStdin') fn=case_gate_aStepCannotReadTheCallersStdin ;;
     'gate#aStepIsBoundedAndTheOverrunNamesIt') fn=case_gate_aStepIsBoundedAndTheOverrunNamesIt ;;
+    'gate#aStoppedStepIsNamedBeforeItsBound') fn=case_gate_aStoppedStepIsNamedBeforeItsBound ;;
     'gate#aGateEndedAtItsBoundEndsTheStepGroups') fn=case_gate_aGateEndedAtItsBoundEndsTheStepGroups ;;
     'gate#aBaseThatMovedDuringTheGateIsStillMeasured') fn=case_gate_aBaseThatMovedDuringTheGateIsStillMeasured ;;
     'gate#aBaseRedMeasurementIsNotPaidTwice') fn=case_gate_aBaseRedMeasurementIsNotPaidTwice ;;

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own summary — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case gate#aStoppedStepIsNamedBeforeItsBound" tests="1" failures="1" errors="0" timestamp="2026-12-17T11:31:42Z">
+  <testcase classname="gate" name="aStoppedStepIsNamedBeforeItsBound">
+    <failure message="the console names the stopped step once, with the state it read and the bound that will end it: expected '1', got '0'">On base 5a8b120be the wave poll printed nothing for the stopped step until its 10 s bound, which then recorded the step as an overrun: red-on-HEAD.log.</failure>
+  </testcase>
+</testsuite>

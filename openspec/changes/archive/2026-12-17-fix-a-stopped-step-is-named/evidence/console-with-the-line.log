@@ -1,0 +1,13 @@
+LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/948/scratch/probe/gate.conf — pinned; not the profile beside this engine (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf)
+LOOP-GATE-STEP-BOUND: 10s per step — a step that reaches it is ended, named and counted as an error
+LOOP-GATE-POOL: at most 4 suite step(s) in flight at once — the first steps and the build run alone
+LOOP-GATE-BASE: a619eddf85d6b89f506cba12b376d7a19c18a54e (from --base)
+LOOP-GATE-TREE: head=76491ac05301f1369d095a12df7862bdcdb0c2b8 diff=3d96e1b9a404715b
+LOOP-GATE-TALLY: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/948/scratch/probe/tally run=1414164
+LOOP-GATE-LOG: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/948/scratch/probe/tally/gate.log
+gate: bash /home/tim/projects/NaviVeylin/.pi/issue-loop/items/948/scratch/probe/suite.sh
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/948/scratch/probe/suite.sh: Zeile 1: notes:: Kommando nicht gefunden
+gate: bash /home/tim/projects/NaviVeylin/.pi/issue-loop/items/948/scratch/probe/suite.sh — the step is stopped, not running (state T); the bound at 10s is the only thing that will end it
+gate: bash /home/tim/projects/NaviVeylin/.pi/issue-loop/items/948/scratch/probe/suite.sh — 10s — the step overran its bound of 10s and was ended
+LOOP-GATE: tests=0 failures=0 errors=1 (bash /home/tim/projects/NaviVeylin/.pi/issue-loop/items/948/scratch/probe/suite.sh 10s) — failing: bash /home/tim/projects/NaviVeylin/.pi/issue-loop/items/948/scratch/probe/suite.sh
+probe: gate exit=1

@@ -17,6 +17,7 @@ loop_shell_cases() {
   printf '%s\n' 'gate#aStepEndsWithItsCommandNotWithItsWatchers'
   printf '%s\n' 'gate#aStepCannotReadTheCallersStdin'
   printf '%s\n' 'gate#aStepIsBoundedAndTheOverrunNamesIt'
+  printf '%s\n' 'gate#aStoppedStepIsNamedBeforeItsBound'
   printf '%s\n' 'gate#aFailingSuiteIsReadFromTheSameStream'
   printf '%s\n' 'gate#aFailingSuiteWithNoSummaryInventsNoTest'
   printf '%s\n' 'gate#aCompiledStepsTallyIsNotHidden'
@@ -602,6 +603,55 @@ SUITE
   assert_contains "$(cat "$d"/tally/*.xml 2>/dev/null)" 'tests="0"' \
     "with no case invented for the step that did not report one"
   assert_contains "$out" "LOOP-GATE: tests=" "the gate still prints its one verdict line: $out"
+  return 0
+}
+case_gate_aStoppedStepIsNamedBeforeItsBound() {
+  # files: tools/loop/gate.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p conf base log out rc pid start took i
+  d=$(scratch); p=$(new_project)
+  conf="$d/gate.conf"
+  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  {
+    printf 'LOOP_GATE_COMPILED_CMD=""\n'
+    printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
+    printf 'LOOP_GATE_SUITES="notes/*|bash %s/suite.sh"\n' "$d"
+    printf 'LOOP_GATE_TALLY_DIR="%s/tally"\n' "$d"
+    printf 'LOOP_GATE_STEP_MAX_SECONDS=10\n'
+  } >> "$conf"
+  # A suite that stops itself: it is alive, it wrote no status file, it has not overrun and its clock is short of the
+  # bound, so the three arms the poll carried name nothing and only the bound ends it. Ten seconds is the bound here,
+  # and the case's own wait gives the gate twice that to drain — the grace before the bound's `SIGKILL` included.
+  cat > "$d/suite.sh" <<'SUITE'
+printf 'notes: a case that stops itself\n'
+kill -STOP "$$"
+SUITE
+  mkdir -p "$p/notes" && printf 'a note\n' > "$p/notes/a.md"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'a note' >/dev/null 2>&1 \
+    || fail "could not commit the change in the throwaway repository"
+  base=$(git -C "$p" rev-parse HEAD~1)
+  log="$d/gate.log"
+  start=$SECONDS
+  ( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --base "$base" ) > "$log" 2>&1 &
+  pid=$!
+  for ((i = 0; i < 400; i++)); do
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.1
+  done
+  took=$((SECONDS - start))
+  if kill -0 "$pid" 2>/dev/null; then
+    kill -TERM "$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null
+    fail "the gate never returned: still inside a step that stopped itself after ${took}s"
+  fi
+  wait "$pid"; rc=$?
+  out=$(cat "$log")
+  assert_eq "1" "$rc" "a step the bound ended fails the gate instead of reporting it green: $out"
+  assert_line_count "$out" '— the step is stopped, not running \(state T\); the bound at 10s is the only thing that will end it' 1 \
+    "the console names the stopped step once, with the state it read and the bound that will end it: $out"
+  assert_contains "$out" "the step overran its bound of 10s and was ended" \
+    "and the bound still ends it, so the line names a state instead of becoming a second bound: $out"
+  assert_contains "$(cat "$d"/tally/*.xml 2>/dev/null)" 'errors="1"' \
+    "and the stopped step is still counted an error of the overrun, not a second kind of red: $(cat "$d"/tally/*.xml 2>/dev/null)"
   return 0
 }
 case_gate_aFailingSuiteIsReadFromTheSameStream() {

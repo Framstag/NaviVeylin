@@ -1863,6 +1863,10 @@ MUTATIONS=(
   # --check` line, while the `+++ b/<path>` arm beside it still holds.
   '1141.1@-@tools/loop/leftovers.sh@run#childWriteOutsideTheWorktreeIsNoted@the walk that copies an untracked path the round wrote into the kept patch, so the patch carries a +++ b/ hunk of it (issue #1141)@s|^      diff -u --label /dev/null --label "b/\$p" /dev/null "\$LOOP_ROOT/\$p" >> "\$path" 2>/dev/null \|\| true$|      : # the mutation copies no untracked path into the patch|'
   '1141.2@-@tools/loop/tests/cases/run-3.sh@run#childWriteOutsideTheWorktreeIsNoted@the tree the kept patch is checked against, so the arm that applies it to the tree the run started on applies it to the tree the run left (issue #1141)@s%^  git -C "\$p" archive HEAD \| tar -x -C "\$start_tree" \|\| fail "could not take the tree the run started on"$%  cp -a "$p/." "$start_tree/" 2>/dev/null || fail "could not take the tree the run started on"%'
+  # 948.1 — a step that is stopped rather than slow is named while it is stopped (issue #948): without the look at the
+  # group's state the wave prints nothing for that step until its bound, and the bound then reports the step as an
+  # overrun — a fact that no case backs.
+  '948.1@-@tools/loop/gate.sh@gate#aStoppedStepIsNamedBeforeItsBound@the look that names a step whose group holds a stopped process, before its bound ends it (issue #948)@s|^        proc_group_stopped "\${st_pid\[slot\]}"$|        : # the mutation never looks at the group|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

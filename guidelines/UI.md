@@ -228,6 +228,17 @@ Source: spec `dark-mode` (changes `aa-dark-mode-follow-host`, `phone-ambient-lig
   `scope.launch`) and a `pushDark()` re-push once the renderer is ready. Free
   driving was missing all of it until `compass-day-night-palette`: its map kept
   the daylight variant at night and its rose could never reach the night palette.
+- **Rule: the window before the first frame carries the presentation.**
+  (change `the-start-window-carries-the-presentation`, spec `dark-mode`, issue #1328.)
+  `Theme.NaviVeylin` SHALL paint the window the platform creates before the first
+  Compose frame from `@color/start_window_background`, defined in `values/` (white, the
+  light `SurfaceLight`) and again in `values-night/` (`#FF121212`, the dark
+  `SurfaceDark`), so a start in night mode never draws a light window behind the
+  start-map resolve; `values-v31/themes.xml` repeats every item of the base theme and
+  points `android:windowSplashScreenBackground` at the same colour. The qualifier is
+  resolved by the platform from the system night mode before any app code runs, so the
+  app's own preference forced On under a light system still draws the light window —
+  and a start window held on screen or an animated splash icon is not this fix.
 
 ## 10. Internationalisation / Localisation
 

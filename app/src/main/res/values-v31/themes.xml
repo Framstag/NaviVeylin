@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Android 12+ splash screen. A v31 style replaces the base Theme.NaviVeylin wholesale,
+      so every item of values/themes.xml is repeated here; on top of them the platform's
+      splash background names the same window-background resource, which keeps the splash
+      and the window it hands over in one colour. No windowSplashScreenAnimatedIcon: an
+      icon draws frames while the database opens (issue #1328).
+    -->
+    <style name="Theme.NaviVeylin" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/start_window_background</item>
+        <item name="android:windowSplashScreenBackground">@color/start_window_background</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

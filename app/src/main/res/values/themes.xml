@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.NaviVeylin" parent="android:Theme.Material.Light.NoActionBar">
+        <!-- The window before the first Compose frame: see values/colors.xml's
+             start_window_background and its night-qualified twin in values-night/. -->
+        <item name="android:windowBackground">@color/start_window_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>

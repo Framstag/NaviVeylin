@@ -1,4 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="naviveylin_primary">#1A73E8</color>
+
+    <!--
+      The colour the system paints behind the window until the first Compose frame
+      (android:windowBackground, and android:windowSplashScreenBackground on API 31+).
+      It is the light twin of the same name in values-night/colors.xml: the platform
+      resolves the qualifier before any app code runs, so this is the only place the
+      pre-first-frame window can learn the presentation. Both twins mirror
+      BackgroundLight/SurfaceLight (light) and BackgroundDark/SurfaceDark (dark) in
+      app/src/main/java/com/naviveylin/ui/theme/Color.kt.
+    -->
+    <color name="start_window_background">#FFFFFFFF</color>
 </resources>

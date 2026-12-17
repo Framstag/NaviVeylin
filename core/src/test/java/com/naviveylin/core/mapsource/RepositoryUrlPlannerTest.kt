@@ -10,7 +10,8 @@ import org.junit.Test
  * Specs: map-repository-source — "Install with a localized display name" / "Language switch does not
  * orphan an installed map"; map-download-infrastructure — "Version slot and listing bounds agree";
  * map-source-selection — "A repository base URL is normalised before it is used" / "Whitespace does
- * not fork the stored source" / "An unencrypted repository source is marked as such".
+ * not fork the stored source" / "An unencrypted repository source is marked as such";
+ * basemap-download — "A repository is fetched over an authenticated transport".
  */
 class RepositoryUrlPlannerTest {
 
@@ -132,6 +133,25 @@ class RepositoryUrlPlannerTest {
         // An unusable value is not "unencrypted": it reports itself as unusable instead.
         assertEquals(false, RepositoryUrlPlanner.isUnencrypted("truenas.home.framstag.com:30123"))
         assertEquals(false, RepositoryUrlPlanner.isUnencrypted(""))
+    }
+
+    @Test
+    fun aCleartextSourceIsRefused() {
+        assertEquals(
+            RepositoryFailure.CleartextBlocked,
+            RepositoryUrlPlanner.sourceRefusal("http://10.0.2.2:30123")
+        )
+        assertEquals(
+            RepositoryFailure.CleartextBlocked,
+            RepositoryUrlPlanner.sourceRefusal("HTTP://truenas.home.framstag.com:30123/")
+        )
+        assertEquals(null, RepositoryUrlPlanner.sourceRefusal("https://maps.example.org/repo"))
+        assertEquals(null, RepositoryUrlPlanner.sourceRefusal("  HTTPS://maps.example.org/repo  "))
+        // Not a cleartext source and not an https one either: the URL itself is unusable.
+        assertEquals(
+            RepositoryFailure.MalformedUrl,
+            RepositoryUrlPlanner.sourceRefusal("ftp://maps.example.org/repo")
+        )
     }
 
     private fun germanLeafOf(index: String): IndexRegion =

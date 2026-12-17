@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-17T05:34:11.538Z" hostname="dingens" time="0.046">
+  <properties/>
+  <testcase name="theShippedConfigDeniesCleartext" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.022"/>
+  <testcase name="refusesAFlavourLocalConfig" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.001"/>
+  <testcase name="refusesAManifestWithoutTheReference" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.002"/>
+  <testcase name="refusesAPermittedBaseConfiguration" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.0"/>
+  <testcase name="refusesABaseConfigurationWithoutTheAttribute" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.0"/>
+  <testcase name="acceptsTheShippedPolicy" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.0"/>
+  <testcase name="refusesAPermissionCarriedByADomainConfig" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.0"/>
+  <testcase name="reportNamesEveryViolationAndTheRule" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.012"/>
+  <testcase name="refusesAMissingConfig" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -179,7 +179,7 @@ Google Play Developer Program Policies bind the developer directly.
 - **Rule: each foreground-service type stays justified and stops with its user-initiated action.**
 - **Rule: the car surface meets the car-app quality tiers or the listing is refused.**
 - **Rule: the target API level is bumped annually.**
-- **Rule: cleartext HTTP is permitted only for the user-typed LAN map repository, and the data-safety declaration is unchanged.**
+- **Rule: no cleartext HTTP is declared by a shipped build — the LAN map repository is fetched over `https` — and the data-safety declaration is unchanged.**
 
 - **Data safety form + privacy policy + prominent disclosure** must match what the app
   actually does (and what its SDKs do). Misdeclaration → removal.

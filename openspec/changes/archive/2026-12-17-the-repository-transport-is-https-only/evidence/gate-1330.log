@@ -1,0 +1,224 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+1395|         "Regulatory.md §6 \"precise location is requested at minimum scope, and no background location is declared.\"",
+1396|         "Regulatory.md §6 \"each foreground-service type stays justified and stops 
+[LOOP-TRIMMED: ctx_read returned 3329 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/doc-routes.json.
+check-rule-routes: every glob matches the tree and all 691 named rule(s) are reached
+=== selftest
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and a document a route split had left with no glob derives its own entries, not nothing (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and so does the document that shares the backlog concern with a sibling of its own (exit 0)
+PASS  routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState — this tree's own map reaches every rule its guidelines state — a rule the map never gained is a case, not only a red pipeline (exit 0)
+check-rule-routes-selftest: all 14 cases passed (throwaway fixtures, no Gradle, no device, no network)
+> Task :compileTestJava NO-SOURCE
+> Task :pluginUnderTestMetadata UP-TO-DATE
+> Task :testClasses UP-TO-DATE
+> Task :test
+
+BUILD SUCCESSFUL in 11s
+6 actionable tasks: 2 executed, 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
+> Task :core:test
+
+BUILD SUCCESSFUL in 37s
+36 actionable tasks: 14 executed, 22 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
+=== HttpUrlFetcherTest
+> Task :app:testAutomotiveDebugUnitTest
+
+BUILD SUCCESSFUL in 29s
+122 actionable tasks: 25 executed, 97 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
+# The shipped build permits cleartext repository transport
+
+Re-authored 2026-12-16 from the item: the first version of this change was lost with the untracked
+`openspec/changes/` directory it lived in.
+
+## Why
+
+The app-wide network security config permits cleartext traffic, so a repository download's declared size and CRC-32
+travel unauthenticated beside the data they describe. A mirror on the network can rewrite both, and the verification the
+download performs then verifies the attacker's file.
+
+## What changes
+
+1. **Cleartext is refused app-wide** in the shipped build, and the one host a development build needs is a debug-only
+   exception rather than a shipped permission.
+2. **The download's verification travels over the same transport as the data**, so its answer is authenticated by the
+   same channel.
+3. **A repository whose URL is not `https`** is refused at the source's own validation, named in the message.
+
+## Impact
+
+- The network security config, the release and debug manifests, and `core`'s repository source validation.
+- Cases: a cleartext source is refused; an `https` one is accepted; the debug exception stays debug-only.
+
+## surface
+
+surface: the shipped config and the source validation —
+`grep -c 'cleartextTrafficPermitted="true"' app/src/main/res/xml/network_security_config.xml`
+
+LOOP-ROUTE: guidelines/Regulatory.md §6
+5:## 1. The config and the source
+7:- [x] 1.1 The shipped network security config permits no cleartext traffic; the development exception is the debug
+10:- [x] 1.2 A repository source validates `https` and refuses anything else — `RepositoryUrlPlanner.sourceRefusal`
+13:- [x] 1.3 The download's size and CRC-32 travel the same transport as the data, unchanged in code.
+15:## 2. Cases
+17:- [x] 2.1 `RepositoryUrlPlannerTest#aCleartextSourceIsRefused`.
+18:- [x] 2.2 `CleartextTransportPolicyScannerTest#theShippedConfigDeniesCleartext`.
+19:- [x] 2.3 Revert-check: restoring `cleartextTrafficPermitted="true"` fails 2.2.
+21:## 3. Documents and evidence
+23:- [x] 3.1 `guidelines/Regulatory.md` §6 (platform contracts) and its companion `Regulatory.why.md` / `Regulatory.recipes.md`
+25:- [x] 3.2 `openspec validate the-repository-transport-is-https-only --strict` passes.
+26:- [x] 3.3 S.1 Both manifests' configs, in the archive's `evidence/`.
+LOOK: 473 matches in 270 files of /home/tim/projects/NaviVeylin/.pi/worktrees/loop for 'leartext'
+LOOK-FILE: tools/doc-routes.json 1
+LOOK-FILE: guidelines/Regulatory.md 1
+LOOK-FILE: guidelines/Regulatory.recipes.md 2
+LOOK-FILE: guidelines/Regulatory.why.md 4
+LOOK-FILE: guidelines/BuildEvidence.why.md 1
+LOOK-FILE: openspec/specs/basemap-download/spec.md 7
+LOOK-FILE: openspec/changes/archive/2026-10-19-fix-i18n-gate-state-field-text/evidence/buildsrc/TEST-com.naviveylin.build.transport.CleartextTransportPolicyScannerTest.xml 10
+LOOK-FILE: openspec/changes/archive/2026-12-11-fix-the-seven-complex-functions-are-split/evidence/gate-run-1222010.log 2
+LOOK-FILE: openspec/changes/archive/2026-12-11-fix-the-seven-complex-functions-are-split/evidence/gate.log 2
+LOOK-FILE: openspec/changes/archive/2026-10-29-fix-unbounded-agent-context/evidence/gate.log 1
+LOOK-FILE: openspec/changes/archive/2026-10-24-fix-map-renderer-test-file-size/evidence/gate.log 1
+LOOK-FILE: openspec/changes/archive/2026-11-13-fix-the-role-split-names-the-pre-gate-round/evidence/gate.log 1
+LOOK-FILE: openspec/changes/archive/2026-10-24-fix-buildsrc-compiles-on-the-daemon-jvm/evidence/gate-attempt1-red.log 1
+LOOK-FILE: openspec/changes/archive/2026-10-24-fix-buildsrc-compiles-on-the-daemon-jvm/evidence/gate.log 1
+LOOK-FILE: openspec/changes/archive/2026-11-05-contact-links-in-details/evidence/red-on-HEAD.log 1
+LOOK-FILE: openspec/changes/archive/2026-11-05-contact-links-in-details/evidence/gate.log 1
+LOOK-FILE: openspec/changes/archive/2026-10-21-fix-auto-test-source-warnings/evidence/gate-console.log 1
+LOOK-FILE: openspec/changes/archive/2026-10-29-fix-overrun-window-shift-home/evidence/gate.log 1
+LOOK-FILE: openspec/changes/archive/2026-10-29-fix-overrun-window-shift-home/evidence/shell-gate.log 1
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-17T05:34:11.538Z" hostname="dingens" time="0.046">
+  <properties/>
+  <testcase name="theShippedConfigDeniesCleartext" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.022"/>
+  <testcase name="refusesAFlavourLocalConfig" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.001"/>
+  <testcase name="refusesAManifestWithoutTheReference" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.002"/>
+  <testcase name="refusesAPermittedBaseConfiguration" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.0"/>
+  <testcase name="refusesABaseConfigurationWithoutTheAttribute" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.0"/>
+  <testcase name="acceptsTheShippedPolicy" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.0"/>
+  <testcase name="refusesAPermissionCarriedByADomainConfig" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.0"/>
+  <testcase name="reportNamesEveryViolationAndTheRule" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.012"/>
+  <testcase name="refusesAMissingConfig" classname="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-17T05:33:43.526Z" hostname="dingens" time="0.855">
+  <properties/>
+  <testcase name="baseUrlTrailingSlashIsNormalised" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.421"/>
+  <testcase name="whitespaceDoesNotForkTheSourceIdentity" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.008"/>
+  <testcase name="basemapUrlsUseTheManifestAndTheSlot" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.01"/>
+  <testcase name="plainHttpIsUnencryptedAndEverythingElseIsNot" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.001"/>
+  <testcase name="slotUrlUsesIdPathAndVersion" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.002"/>
+  <testcase name="aCleartextSourceIsRefused" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.006"/>
+  <testcase name="displayNameChangeLeavesDirectoryNameStable" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.391"/>
+  <testcase name="directoryNameComesFromIdPathNotDisplayName" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.001"/>
+  <testcase name="whitespaceAnywhereInTheBaseUrlIsRemoved" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
+2:<testsuite name="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" tests="9" skipped="0" failures="1" errors="0" timestamp="2026-12-17T05:34:03.278Z" hostname="dingens" time="0.06">
+5:    <failure message="java.lang.AssertionError: expected:&lt;[]&gt; but was:&lt;[CleartextTransportPolicyFinding(path=app/src/main/res/xml/network_security_config.xml, reason=the config permits cleartext (cleartextTrafficPermitted=&quot;true&quot;): a shipped build permits no cleartext transport, so remove the permission and keep the refusal on the &lt;base-config&gt;)]&gt;" type="java.lang.Assert [... omitted end of long line]
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/the-repository-transport-is-https-only/design.md.
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/the-repository-transport-is-https-only/proposal.md.
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/the-repository-transport-is-https-only/tasks.md.
+cp: der Aufruf von stat für 'app/build/test-results/testAutomotiveDebugUnitTest/TEST-com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest.xml' ist nicht möglich: Datei oder Verzeichnis nicht gefunden
+
+Command exited with code 1
+> Task :architecture:test
+> Task :app:testAutomotiveDebugUnitTest
+
+BUILD SUCCESSFUL in 31s
+122 actionable tasks: 21 executed, 101 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
+cp: der Aufruf von stat für 'core/build/test-results/test/TEST-com.naviveylin.core.mapsource.RepositoryUrlPlannerTest.xml' ist nicht möglich: Datei oder Verzeichnis nicht gefunden
+
+Command exited with code 1
+(no matches)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/archive/2026-10-19-fix-i18n-gate-state-field-text/evidence/buildsrc/TEST-com.naviveylin.build.transport.CleartextTransportPolicyScannerTest.xml
+(no matches)
+core: core/build/test-results/testDebugUnitTest/TEST-com.naviveylin.core.mapsource.RepositoryUrlPlannerTest.xml
+buildSrc: buildSrc/build/test-results/test/TEST-com.naviveylin.build.transport.CleartextTransportPolicyScannerTest.xml
+app: app/build/test-results/testAutomotiveDebugUnitTest/TEST-com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest.xml
+copied
+name="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" tests="9" skipped="0" failures="0" errors="0"
+name="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" tests="9" skipped="0" failures="0" errors="0"
+name="com.naviveylin.platform.mapmanager.MapManagerSourceSelectorComposeTest" tests="15" skipped="0" failures="0" errors="0"
+name="com.naviveylin.data.HttpUrlFetcherTest" tests="8" skipped="0" failures="0" errors="0"
+name="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" tests="9" skipped="0" failures="0" errors="0"
+name="com.naviveylin.build.transport.CleartextTransportPolicyScannerTest" tests="9" skipped="0" failures="0" errors="0"
+name="com.naviveylin.platform.mapmanager.MapDownloadServiceRepositoryLifecycleTest" tests="7" skipped="0" failures="0" errors="0"
+name="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" tests="11" skipped="0" failures="0" errors="0"
+ok   C1 §references: 3 checked, 0 exempted as archived pointers
+ok   C2 test tallies: 0 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 148 resolved and in range, 0 unresolved or ambiguous
+ok   C6 route: 2 of 2 route line(s) resolved against their documents' own headings
+----
+evidence-check: PASS
+=== classification
+gen-feature-list: stale classification entry for a spec that no longer exists:
+  search-name-matching
+  search-result-row-icon
+  start-map-selection
+specs read: 195
+classified: 198
+unclassified: 0
+delta spec ids: 23
+stale: 3
+pending (classified ahead of its archive): 0
+car-only areas: 1
+highlights: 19
+exit=0
+Change 'the-repository-transport-is-https-only' is valid
+Task status: ✓ Complete
+
+Specs to update:
+  basemap-download: update
+  map-download-infrastructure: update
+⚠️  Warning: map-download-infrastructure - REMOVED requirement "Shipped builds permit cleartext repository transport" is not in the current spec; treating it as already removed.
+⚠️  Warning: map-download-infrastructure - REMOVED requirement "A denied cleartext request reports the denial itself" is not in the current spec; treating it as already removed.
+Totals: + 0, ~ 0, - 0, → 0
+Specs already in sync; no files changed.
+Change 'the-repository-transport-is-https-only' archived as '2026-12-17-the-repository-transport-is-https-only'.
+[pi-permission-system] This 'bash' call (invoked as 'ctx_shell') (rule '<indirection-bash-wrapper>') requires approval, but no interactive UI is available.
+backed-up
+(no output)
+OpenSpec artifacts are consistent: 16 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+gate: tools/check-openspec-hygiene.sh — 1s
+gate: tools/tests/check-openspec-hygiene-selftest.sh
+check-openspec-hygiene-selftest: all 14 cases passed (throwaway OpenSpec trees, no Gradle)
+gate: tools/tests/check-openspec-hygiene-selftest.sh — 2s
+gate: tools/tests/check-gate-artifacts-selftest.sh
+gate: tools/tests/check-gate-artifacts-selftest.sh
+check-gate-artifacts-selftest: all 3 cases passed (Gradle invocations, a real asset source, the mutation restored)
+gate: tools/tests/check-gate-artifacts-selftest.sh — 30s
+LOOP-GATE: tests=79 failures=0 errors=0 (./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 489s, ./gradlew :app:assembleMobileDebug --no-build-cache 40s, tools/check-compose-sandbox-rule.sh 0s, tools/tests/check-compose-sandbox-rule-selftest.sh 0s, bash tools/gen-feature-list.sh --check-classification 4s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 8s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 5s, tools/tests/check-rule-routes-selftest.sh 7s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 3s, tools/tests/check-jvm-test-graph-selftest.sh 28s, tools/tests/check-dex-gate-graph-selftest.sh 23s, tools/check-openspec-hygiene.sh 1s, tools/tests/check-openspec-hygiene-selftest.sh 2s, tools/tests/check-gate-artifacts-selftest.sh 30s)
+
+# the gate child's own closing answer
+Gate green. Work summary:
+
+**Recovered** branch work (`011dc67b4` impl + `9c5706dbf` archive) into the loop worktree via `patch` (git apply/checkout refused), change dir restored unarchived.
+
+**Four regressions from prior run repaired:**
+1. `MapManagerRepositoryTreeTest` (11) + `MapDownloadServiceRepositoryLifecycleTest` (7) served repo fixtures over plain-HTTP loopback → source refused them as `CleartextBlocked` (14 of 15 JVM failures). Fix: TLS loopback server — new `app/src/test/java/com/naviveylin/test/LoopbackTlsServer.kt` + `app/src/test/resources/test-tls.p12` (self-signed, SAN `ip:127.0.0.1,dns:localhost`), fixtures switched to `https://`.
+2. `MapManagerSourceSelectorComposeTest#anUnusableUrlIsExplainedAsAUrlProblem` expected old sentence inviting `http://host`; production now says `https://host or https://host:port`. Fixture realigned.
+3. `tools/check-rule-routes.sh` + selftest: `tools/doc-routes.json` still quoted withdrawn rule text for `Regulatory.md` §6 → 1 rule reached by no glob; entry reworded to the new rule.
+4. `check-openspec-hygiene.sh` — already green in this tree (earlier red came from other changes present in that older tree).
+
+Docs updated so prose matches diff: `proposal.md` surface line (real count), `design.md` D2 fixture cost, `tasks.md` §4 repairs.
+
+Pre-gate: `evidence-check` PASS (C1–C6), `openspec validate --strict` valid, classification `unclassified: 0`, archived as `2026-12-17-the-repository-transport-is-https-only`.
+
+```
+LOOP-CHANGE: the-repository-transport-is-https-only
+LOOP-ROOT-CAUSE: the shipped `<base-config cleartextTrafficPermitted="true">` in `app/src/main/res/xml/network_security_config.xml` grants cleartext to every host because Android fixes transport policy at build time, so a download's declared size and CRC-32 travel in the same unauthenticated stream as the data
+LOOP-ROUTE: guidelines/Regulatory.md §6
+LOOP-RED-TEST: CleartextTransportPolicyScannerTest#theShippedConfigDeniesCleartext fails on HEAD — XML tests=9 failures=1 (2026-12-17T05:34:03Z, archived evidence/mutation-1330-red.xml)
+LOOP-GATE: tests=79 failures=0 errors=0 (./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 489s, ./gradlew :app:assembleMobileDebug --no-build-cache 40s, tools/check-compose-sandbox-rule.sh 0s, tools/tests/check-compose-sandbox-rule-selftest.sh 0s, bash tools/gen-feature-list.sh --check-classification 4s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 8s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 5s, tools/tests/check-rule-routes-selftest.sh 7s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 3s, tools/tests/check-jvm-test-graph-selftest.sh 28s, tools/tests/check-dex-gate-graph-selftest.sh 23s, tools/check-openspec-hygiene.sh 1s, tools/tests/check-openspec-hygiene-selftest.sh 2s, tools/tests/check-gate-artifacts-selftest.sh 30s)
+```

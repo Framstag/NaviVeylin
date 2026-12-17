@@ -247,7 +247,7 @@
     <string name="source_test_not_a_repository">%1$s liefert keinen unterstützten Repository-Index</string>
     <string name="source_test_unsupported_schema">%1$s liefert Index-Version %2$d, die nicht unterstützt wird</string>
     <string name="source_test_cleartext_blocked">%1$s ist unverschlüsseltes HTTP, das dieser Build ablehnt — verwende stattdessen eine https-URL</string>
-    <string name="source_test_malformed_url">%1$s ist keine gültige Adresse — gib sie als https://host oder http://host:port ein</string>
+    <string name="source_test_malformed_url">%1$s ist keine gültige Adresse — gib sie als https://host oder https://host:port ein</string>
     <string name="source_switch_dialog_title">Kartenquelle wechseln?</string>
     <string name="source_switch_dialog_body">Die neu gewählte Quelle kann die Daten der aktuellen nicht nutzen. %1$d Karte(n) und %2$s werden gelöscht.</string>
     <string name="source_switch_confirm">Quelle wechseln</string>

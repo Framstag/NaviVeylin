@@ -24,11 +24,12 @@ import java.nio.charset.StandardCharsets
  * `android.util.Log`; this class loads no native library, so no sandbox config is set
  * (`guidelines/Build.md` §6).
  *
- * Spec: map-download-infrastructure — "Repository requests use HttpURLConnection", "Shipped builds
- * permit cleartext repository transport", "A denied cleartext request reports the denial itself",
+ * Spec: map-download-infrastructure — "Repository requests use HttpURLConnection",
  * "A base URL that cannot be parsed is reported as an unusable URL", "A base URL with a non-HTTP scheme
  * is reported as an unusable URL"; for the outcome cases see
- * `map-source-selection` — "Test fails on transport or status".
+ * `map-source-selection` — "Test fails on transport or status". Cleartext transport is refused before a
+ * request is made (`basemap-download` — "A repository is fetched over an authenticated transport"), so
+ * nothing here relies on a cleartext permission.
  */
 @RunWith(RobolectricTestRunner::class)
 class HttpUrlFetcherTest {

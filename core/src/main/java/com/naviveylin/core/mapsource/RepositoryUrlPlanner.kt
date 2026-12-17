@@ -52,16 +52,46 @@ object RepositoryUrlPlanner {
     /**
      * Whether a repository base URL is served unencrypted.
      *
-     * The transport policy permits cleartext for the repository (spec `map-download-infrastructure`),
-     * so an `http` source is usable — this is what tells the map manager to mark it as unencrypted
-     * (spec `map-source-selection` — "An unencrypted repository source is marked as such"). A
-     * scheme-less or otherwise unusable value is *not* marked: an unusable URL reports itself as
-     * unusable, which is a different statement.
+     * The shipped build permits no cleartext transport (spec `basemap-download` — "A repository is
+     * fetched over an authenticated transport"), so such a URL is refused by [sourceRefusal] before
+     * any request — this is what tells the map manager to mark the value as unencrypted while it is
+     * still being typed (spec `map-source-selection` — "An unencrypted repository source is marked
+     * as such"). A scheme-less or otherwise unusable value is *not* marked: an unusable URL reports
+     * itself as unusable, which is a different statement.
      *
      * @param baseUrl the repository's base URL as the user typed it
      */
     fun isUnencrypted(baseUrl: String): Boolean =
-        normaliseBaseUrl(baseUrl).startsWith("http://", ignoreCase = true)
+        normaliseBaseUrl(baseUrl).startsWith(HTTP_PREFIX, ignoreCase = true)
+
+    /**
+     * Why a repository base URL may not be fetched at all, or null when it may.
+     *
+     * Only an `https` source is fetched. A download's declared size and CRC-32 travel inside the same
+     * stream as the data they describe, so over a cleartext transport the network can rewrite both
+     * and the verification verifies whatever the network handed it (issue #1330). The refusal is made
+     * before any request, so nothing is sent and the message a surface shows can name the scheme the
+     * source accepts.
+     *
+     * @param baseUrl the repository's base URL as the user typed it
+     * @return [RepositoryFailure.CleartextBlocked] for an `http` URL,
+     *         [RepositoryFailure.MalformedUrl] for a value that is not an `https` URL either, and null
+     *         for an `https` one
+     */
+    fun sourceRefusal(baseUrl: String): RepositoryFailure? {
+        val normalised = normaliseBaseUrl(baseUrl)
+        return when {
+            normalised.startsWith(HTTPS_PREFIX, ignoreCase = true) -> null
+            normalised.startsWith(HTTP_PREFIX, ignoreCase = true) -> RepositoryFailure.CleartextBlocked
+            else -> RepositoryFailure.MalformedUrl
+        }
+    }
+
+    /** Scheme prefix of a source this build fetches. */
+    private const val HTTPS_PREFIX = "https://"
+
+    /** Scheme prefix of a source this build refuses as cleartext. */
+    private const val HTTP_PREFIX = "http://"
 
     /** @return the region index URL of the repository at [baseUrl] */
     fun regionIndexUrl(baseUrl: String): String =

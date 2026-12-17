@@ -1609,6 +1609,14 @@ MUTATIONS=(
   # record re-opens the permission the clause removes, which is the reading the round had before it landed; the
   # pre-gate round inherits the same file, so one record stands for both rounds' clause.
   '954.1@-@tools/loop/prompts/reviewer.md@prompt#reviewerCarriesTheEightItems@the clause that says the round is non-interactive, so a child answers the round with a question the run reads as a cut-short answer (issue #954)@s|never ask a question|feel free to ask a question|'
+  # 965.1 — the exception that clause carries (issue #965). #954's clause forbade any question of the round's own,
+  # and the contract the same file states (its output contract, `LOOP-DECISION` on a refusal) requires a refusal to end
+  # with that line, so the clause landed with an exception — and nothing asserted it: the clause's three phrases stay
+  # green with the sentence deleted, which leaves the reviewer told never to end on the one line the shipped
+  # requirement (`agent-issue-loop`/"A review round is non-interactive, and a question is a cut-short answer")
+  # demands of a refusal, the defect issue #894 measured. The record deletes the sentence, so the exception is
+  # falsified by a record rather than trusted.
+  '965.1@-@tools/loop/prompts/reviewer.md@prompt#reviewerCarriesTheEightItems@the exception that leaves a refusal its LOOP-DECISION line to the contract it points at, so the clause forbids the line the contract requires of every refusal (issue #965)@/^the `LOOP-DECISION` line a refusal owes is part of that contract/,/^you are putting to anyone[.]$/d'
   # 917.x — the cases file's own hunks name the cases they sit in (issue #917). Two invariants, one per record: a
   # hunk inside a case body owes that case and not the 853-883 s whole set (#890, #861), and a hunk no case body
   # holds — a shared helper — still owes the whole set. 917.1 puts the leg back whole, so both stub cases run where
@@ -1629,6 +1637,13 @@ MUTATIONS=(
   # `5/5 first rounds passed` while six of its eleven items had a round cut. The record empties the one figure that
   # names them, so the parenthetical the case asserts is what can say the run was cut at all.
   '936.1@-@tools/loop/report.sh@report#aCutRoundIsCountedBesideTheRate@the count of rounds whose input the cap cut, printed beside the rate, so a round handed 59 % of a part reads as one that read all of it (issue #936)@s#^  def cut_note: .*$#  def cut_note: "";#'
+  # 959.1 — row 5 of the eligibility gate names a measure (issue #959). The row read `it fits one capability delta and
+  # one change (bounded files)` and named no measure, so `too-wide` was a judgement each child took from scratch: the
+  # run of 2026-11-17T10:58Z spent 8.29 Mtok on six refusals and 78.7 Mtok (65.4 %) on the four items the same gate
+  # admitted onto one 4 379-line engine file, each of which ended `blocked` on the change not fitting one child. The
+  # record removes the bound the count is read against, so the census prints a number nothing compares and the row is
+  # an estimate again.
+  '959.1@-@tools/loop/prompts/worker.md@prompt#theTooWideRowCountsTheSurfaceBeforeTheVerdict@the bound row 5 reads its census against, so the count Phase A took is compared with nothing and the verdict is a judgement again (issue #959)@s|no more than a tenth of the turns|no more than the turns|'
   # 938.1 — the container as a unit (issue #938). The screen refused a container and refused each child that awaits a
   # decision, and nothing joined the two, so a child of a container the run could not advance was handed a slot it
   # could not return: the run of 2026-11-15T19:32:41Z spent 51.3 of its 175.0 Mtok on two epics that closed nothing.

@@ -389,6 +389,7 @@ loop_run_shell_case() {
     'prompt#workerIsHandedTheMeasureBlock') fn=case_prompt_workerIsHandedTheMeasureBlock ;;
     'prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite') fn=case_prompt_theChangeChildCitesTheMeasureBlockAndRunsNoSuite ;;
     'prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle') fn=case_prompt_thePreGateRoundRefusesOnlyWhatTheGateCannotSettle ;;
+    'prompt#theTooWideRowCountsTheSurfaceBeforeTheVerdict') fn=case_prompt_theTooWideRowCountsTheSurfaceBeforeTheVerdict ;;
     'run#oneItemOrderIsFixed') fn=case_run_oneItemOrderIsFixed ;;
     'run#aPersonMovedItemIsWorkedBeforeTheQueueHead') fn=case_run_aPersonMovedItemIsWorkedBeforeTheQueueHead ;;
     'run#theTickPicksTheFirstReadyItem') fn=case_run_theTickPicksTheFirstReadyItem ;;

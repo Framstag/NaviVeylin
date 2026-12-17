@@ -1,0 +1,110 @@
+# gate-coverage-allow.txt — the paths the gate deliberately does not measure, each with the reason it is ungated.
+#
+# `tools/check-gate-coverage.sh` compares `git ls-files` with the globs of `tools/loop/loop.conf`'s three gate lists,
+# and reads this file for the paths neither names. One `<glob>|<reason>` row per path or family: a path named by
+# neither a glob nor a row here is red, and a row with no reason is refused rather than read as a decision.
+#
+# Exact rows are the rule for `tools/` and for the repository root, so a new tool or a new root file is a question
+# rather than a silent member of a family; family rows are for trees the gate as a whole does not measure.
+#
+# Format: `<glob>|<reason>`. Blank lines and `#` lines are not rows.
+
+# --- the trees no step of this gate measures -------------------------------------------------------------
+store/**|the store listing's screenshots, graphics and manifest: assets a store upload reads, and no gate step measures an image
+docs/store/**|the listing text's source, written for a store upload and read there
+evidence/**|JUnit tallies copied out of a gate run as the evidence a closure cites: each file is one run's record, not the tree's
+vcpkg-overlays/**|the native dependencies' overlay ports: read by the vcpkg build, not by a step of this profile
+.pi/skills/**|a skill's own helper scripts, run by the skill that names them
+licenses/texts/*|the licence texts the policy check cites by name; their prose is copied, not measured
+gradle/wrapper/*|the Gradle wrapper's jar and properties, fetched by ./gradlew itself
+
+# --- the rest, by exact path ------------------------------------------------------------------------------
+.github/CODEOWNERS|the forge's reviewer routing, read there and not by a step of this profile
+.gitignore|a repository setting the landing reads and no gate step measures
+.gitmodules|a repository setting the landing reads and no gate step measures
+LICENSE|the licence text itself, quoted by the policy check rather than measured
+app/proguard-rules.pro|a ProGuard rule file the release build reads; no glob of this profile names it
+architecture/baseline.tsv|a recorded baseline a check reads as its ratchet, not a delta any step measures
+architecture/openspec-requirement-bound.baseline|a recorded baseline a check reads as its ratchet, not a delta any step measures
+architecture/structure.tsv|a recorded baseline a check reads as its ratchet, not a delta any step measures
+gate-run.log|a gate log a run left in the tree; no step reads it, and deleting it is not this change's business
+gradle.properties|a build property read by Gradle itself, not by a step of this profile
+gradle/gradle-daemon-jvm.properties|a build property read by Gradle itself, not by a step of this profile
+gradlew|an entry point run by hand or by CI before the gate, not by a step of it
+gradlew.bat|an entry point run by hand or by CI before the gate, not by a step of it
+helper/backlog-pass.sh|a helper a person runs by hand while shaping the backlog
+initialize.sh|an entry point run by hand or by CI before the gate, not by a step of it
+licenses/license-policy.json|the licence policy and its native map: read by the policy check as data, not gated as a path
+licenses/native-license-map.json|the licence policy and its native map: read by the policy check as data, not gated as a path
+local.properties.template|a template a developer copies by hand
+osmscout-client-java/native-parity.txt|a record of the Java client's native parity, written by hand
+setup-vcpkg.sh|an entry point run by hand or by CI before the gate, not by a step of it
+tools/bench/jev_probe.py|a benchmark run by hand on a quiet host; the gate measures correctness and not a wall clock
+tools/bench/jev_probe_scenarios.py|a benchmark run by hand on a quiet host; the gate measures correctness and not a wall clock
+tools/bench/probe-spec.sh|a benchmark run by hand on a quiet host; the gate measures correctness and not a wall clock
+tools/bench/thinking_probe.py|a benchmark run by hand on a quiet host; the gate measures correctness and not a wall clock
+tools/check-submodule-pin.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/declared-cases.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/fetch-build-inputs.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/gate-timing-report.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/gradlew-retry.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/look.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/measure-highlight.py|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/pi-child-events.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/pi-shell-refusal.mjs|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/pi-trim-result.mjs|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/project-metrics-report.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/prune-native-configs.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/route-hints.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/route-steps.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/store/capture-auto.sh|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
+tools/store/capture-phone.sh|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
+tools/store/lib.sh|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
+tools/store/make-brand.sh|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
+tools/store/slots.tsv|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
+tools/store/states-auto.txt|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
+tools/store/states-phone.txt|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
+tools/store/tests/store-selftest.sh|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
+tools/sync-specs.py|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/tests/build-inputs-cases.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/build-inputs-mutations.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/build-inputs-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-action-runtimes-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-branch-protection-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-change-readiness-mutations.json|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-change-readiness-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-compose-sandbox-rule-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-dex-gate-graph-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-doc-routes-mutations.json|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-doc-routes-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-doc-values-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-gate-artifacts-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-jvm-test-graph-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-openspec-hygiene-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-portability-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-rule-routes-mutations.json|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-rule-routes-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-sonar-workflow-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-submodule-pin-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/check-todo-references-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/ci-vcpkg-cache-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/declared-cases-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/fixtures/gate-timings/empty-tasks.json|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/fixtures/gate-timings/gate-timings.json|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/fixtures/gate-timings/root/app/build/test-results/testAutomotiveDebugUnitTest/TEST-com.naviveylin.AaaTest.xml|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/fixtures/gate-timings/root/app/build/test-results/testMobileDebugUnitTest/TEST-com.naviveylin.AaaTest.xml|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/fixtures/gate-timings/root/app/build/test-results/testMobileDebugUnitTest/TEST-com.naviveylin.BbbTest.xml|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/fixtures/mutate/case.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/fixtures/mutate/engine.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/fixtures/mutate/mutations-missing-file.json|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/fixtures/mutate/mutations-no-apply.json|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/fixtures/mutate/mutations-real.json|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/fixtures/mutate/mutations-stays-green.json|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/gate-timings-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/look-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/measure-highlight-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/mutate-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/portability-cases.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/portability-mutations.json|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/project-metrics-report-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family
+tools/tests/prune-native-configs-selftest.sh|a selftest of one of the steps this profile runs beside the check it tests; no glob names it here, so a new script beside it is a finding rather than a member of a family

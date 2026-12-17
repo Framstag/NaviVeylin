@@ -6,6 +6,17 @@
 #
 # The declared set of this file alone: the driver reads `loop_shell_cases` immediately after this source
 # (issue #1122), so a row here is a row of the suite and never a second declaration of it.
+#
+# A fixture case measures the *selection* of the gate it drives, over a throwaway repository that holds none of this
+# tree's scripts. The profile's `LOOP_GATE_FIRST_STEPS` is a copy of this tree's, and its `*` pair names the census,
+# which is owed by every path and so runs in every fixture tree too — where it would be red on the script's absence
+# and not on what the case measures. The census's own selection is measured by
+# `gate#aPathNoGlobNamesIsRedNotGreen`, against this tree's profile and this tree's script.
+fixture_conf() { # <dest> — this profile, with the steps that reach outside a throwaway tree named empty
+  cp "$LOOP_CONF" "$1" || fail "could not copy the loop configuration"
+  printf 'LOOP_GATE_FIRST_STEPS=\n' >> "$1"
+}
+
 loop_shell_cases() {
   printf '%s\n' 'gate#theDeltaSelectsTheSuitesItTouches'
   printf '%s\n' 'gate#theMapCoversEveryPipelineStep'
@@ -18,6 +29,7 @@ loop_shell_cases() {
   printf '%s\n' 'gate#aStepCannotReadTheCallersStdin'
   printf '%s\n' 'gate#aStepIsBoundedAndTheOverrunNamesIt'
   printf '%s\n' 'gate#aStoppedStepIsNamedBeforeItsBound'
+  printf '%s\n' 'gate#aPathNoGlobNamesIsRedNotGreen'
   printf '%s\n' 'gate#aFailingSuiteIsReadFromTheSameStream'
   printf '%s\n' 'gate#aFailingSuiteWithNoSummaryInventsNoTest'
   printf '%s\n' 'gate#aCompiledStepsTallyIsNotHidden'
@@ -64,7 +76,7 @@ case_gate_theDeltaSelectsTheSuitesItTouches() {
   local d p conf plan base
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=compiled-gate\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS="*.kt *.cpp"\n'
@@ -175,7 +187,7 @@ case_gate_aPipelineCheckIsOwedByItsPaths() {
   local d p conf base plan
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   mkdir -p "$p/tools"
   printf '#!/usr/bin/env bash\nexit 0\n' > "$p/tools/build-inputs.sh"
   git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'the build inputs' >/dev/null 2>&1 \
@@ -299,7 +311,7 @@ case_gate_theSuitesOutputReachesTheConsoleWhileItRuns() {
   local d p conf base log pid out
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -351,7 +363,7 @@ case_gate_aCarrierAnotherRunWroteIsNotReadAsThisOnes() {
   local d p conf base log out carriers run_id
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -397,7 +409,7 @@ case_gate_aSecondGateRefusesWhileOneRuns() {
   local d p conf base log out rc
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -437,7 +449,7 @@ case_gate_aStepEndsWithItsCommandNotWithItsWatchers() {
   local d p conf base log out pid took start i line_seconds
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -489,7 +501,7 @@ case_gate_aStepCannotReadTheCallersStdin() {
   local d p conf base log out fifo rc pid i start took
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -550,7 +562,7 @@ case_gate_aStepIsBoundedAndTheOverrunNamesIt() {
   local d p conf base log out rc pid start took i
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -608,7 +620,7 @@ case_gate_aStoppedStepIsNamedBeforeItsBound() {
   local d p conf base log out rc pid start took i
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -657,7 +669,7 @@ case_gate_aFailingSuiteIsReadFromTheSameStream() {
   local d p conf base out rc
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -693,7 +705,7 @@ case_gate_aFailingSuiteWithNoSummaryInventsNoTest() {
   local d p conf base out rc
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -729,7 +741,7 @@ case_gate_aCompiledStepsTallyIsNotHidden() {
   local d p conf base out visible f globbed
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD="./gradlew test"\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS="*.kt"\n'
@@ -766,7 +778,7 @@ case_gate_aTestFailureIsAFailureNotAnError() {
   local d p conf base out rc
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -807,7 +819,7 @@ case_gate_aLoneAssertionErrorIsNotACase() {
   local d p conf base out rc
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -842,7 +854,7 @@ case_gate_aRedGateWritesTheLogItIsAttributedFrom() {
   local d p conf base out log
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD="./gradlew test"\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS="*.kt"\n'
@@ -876,7 +888,7 @@ case_gate_theSummaryNamesWhatEachSuiteCost() {
   local d p conf base out tally seconds line_seconds
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -918,7 +930,7 @@ case_gate_independentStepsRunTogether() {
   local d p conf base out start took s tally
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -969,7 +981,7 @@ case_gate_aBaseRedStepIsSubtractedAndNamed() {
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
   state="$p/.pi/issue-loop/run.json"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -1056,7 +1068,7 @@ case_gate_aStepsUnnamedRedIsPairedByItsLine() {
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
   state="$p/.pi/issue-loop/run.json"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -1131,7 +1143,7 @@ case_gate_theBaseStateIsMeasuredWhenTheGateFirstNeedsIt() {
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
   state="$p/.pi/issue-loop/run.json"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -1202,7 +1214,7 @@ case_gate_aStepIsNotHandedTheItemsSession() {
   local d p conf base canary var out rc vars handed seen declared
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   canary="$d/canary"
   # The step reports what it was handed, one line per fact, into a canary file: the gate keeps a suite's stdout to
   # itself, and a step's output is read from its own file, so a canary is the one place a case can read it from. The
@@ -1288,7 +1300,7 @@ case_gate_aFailingSuitesTallyIsUnchangedByItsNeighbours() {
   local d p conf base out rc tally failing ok_cases
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -1339,7 +1351,7 @@ case_gate_aPooledWavePrintsEachStepWholeWhenItEnds() {
   local d p conf base log pid out s started a_line b_line block
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -1474,7 +1486,7 @@ case_gate_theGateNamesTheProfileItRead() {
   local d p conf base out
   d=$(scratch); p=$(new_project)
   conf="$d/pinned.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   base=$(git -C "$p" rev-parse HEAD)
 
   # A profile pinned from outside the engine: the log names that file and says it is not the engine's own.
@@ -1495,7 +1507,7 @@ case_gate_aThirdFullRunInOneSessionIsRefused() {
   local d p conf base events out status i first_tree last_tree recorded_head
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   # One cheap step and nothing else: the delta must owe exactly one command, so that "the scoped command" is a line
   # a reader can point at, and the gate must cost seconds twice over.
   {
@@ -1581,7 +1593,7 @@ case_gate_theGateAndTheRoundNameOneTree() {
   local d p conf base events out gate_diff round_diff corrected
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   # One cheap step and nothing else, so the gate costs a second and writes no tally of its own.
   {
     printf 'LOOP_GATE_COMPILED_CMD=\n'
@@ -1632,7 +1644,7 @@ case_gate_aMovedChangeNamesTheSameTree() {
   local d p conf base before unarchived moved committed evidence_only repaired
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   # The throwaway project carries this repository's two ignore rules, because the defect is what they do to the
   # digest: a change that is being worked is a directory git does not see at all.
   printf 'openspec/changes/*/\n!openspec/changes/archive/\n' >> "$p/.gitignore"
@@ -1691,7 +1703,7 @@ case_gate_aRedGateRestoresTheChangeToItsUnarchivedName() {
   local d p conf out status
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   printf 'openspec/changes/*/\n!openspec/changes/archive/\n' >> "$p/.gitignore"
   mkdir -p "$p/notes" && printf 'a note\n' > "$p/notes/a.md"
   git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'a note' >/dev/null 2>&1 \
@@ -1791,7 +1803,7 @@ case_gate_theDeltaHandsASuiteTheBaseItMeasured() {
   local d p conf base plan
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=compiled-gate\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -1814,7 +1826,7 @@ case_gate_theBaseIsReadFromTheRunNotFromTheRemote() {
   local d p conf stale record tip out
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -2059,7 +2071,7 @@ case_gate_theStepBoundIsClampedByTheCeilingTheCallerNamed() {
   local d p conf base log out status started elapsed
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -2099,7 +2111,7 @@ case_gate_runsUnderTheWorktreeEnvironment() {
   conf="$d/gate.conf"
   # The engine's own configuration, not the copy the caller's environment may name — the run exports `LOOP_CONF`
   # from the project tree while the engine under test sits in the worktree (the same reason the measure cases do).
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   # The compiled gate's only job is to report what its own environment held — into a canary file, because the gate
   # keeps a suite's stdout to itself (it prints the summary line and the tally, not the output). The path stands
   # alone because a configuration value is *shell*: `KEY=word word` would run the second word while the file is
@@ -2141,7 +2153,7 @@ case_gate_aGateEndedAtItsBoundEndsTheStepGroups() {
   local d p conf base log out rc step i left
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -2196,7 +2208,7 @@ case_gate_aBaseThatMovedDuringTheGateIsStillMeasured() {
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
   state="$p/.pi/issue-loop/run.json"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -2255,7 +2267,7 @@ case_gate_aBaseRedMeasurementIsNotPaidTwice() {
   d=$(scratch); p=$(new_project)
   conf="$d/gate.conf"
   state="$p/.pi/issue-loop/run.json"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -2336,7 +2348,7 @@ case_gate_aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement() {
   started="$d/measured"
   calls="$d/calls"
   : > "$calls"
-  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  fixture_conf "$conf"
   {
     printf 'LOOP_GATE_COMPILED_CMD=""\n'
     printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
@@ -2399,4 +2411,61 @@ SUITE
   out=$(loop_pids_under "$wt" 2>/dev/null || true)
   [ -z "$out" ] || { for pid in $(loop_pids_under "$wt" 2>/dev/null || true); do kill -TERM "$pid" 2>/dev/null || true; done; fail "the gate's measurement outlived the gate: $out"; }
   return 0
+}
+
+case_gate_aPathNoGlobNamesIsRedNotGreen() {
+  # files: tools/loop/gate.sh tools/loop/loop.conf tools/check-gate-coverage.sh tools/gate-coverage-allow.txt tools/tooling.json
+  local d p conf cov allow out status plan base
+  d=$(scratch); p=$(new_project)
+
+  # The defect: a delta whose only touched path no glob of the profile names owes nothing, and the gate says so in
+  # green. The profile's `*` pair is what makes that path owe the census instead.
+  conf="$d/gate.conf"
+  cp "$LOOP_ENGINE/loop.conf" "$conf" || fail "could not copy the loop configuration"
+  printf 'a payload\n' > "$p/payload.bin"
+  git -C "$p" add payload.bin >/dev/null 2>&1 || fail "could not add the payload"
+  git -C "$p" commit -qm 'a payload' >/dev/null 2>&1 || fail "could not commit the payload"
+  base=$(git -C "$p" rev-parse HEAD~1)
+  plan=$( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --plan --base "$base" 2>&1 )
+  assert_contains "$plan" "bash tools/check-gate-coverage.sh" \
+    "a path no glob names owes the census that names it: $plan"
+  assert_not_contains "$plan" "nothing owed" \
+    "and the plan is not the green empty verdict the defect printed: $plan"
+
+  # The census itself, over a throwaway tree that holds one tracked path and nothing else: named by no glob, so red.
+  cov="$d/tree"
+  mkdir -p "$cov" && git -C "$cov" init -q
+  printf 'a note\n' > "$cov/notes.md"
+  git -C "$cov" add -A >/dev/null 2>&1 && git -C "$cov" commit -qm 'a note' >/dev/null 2>&1 \
+    || fail "could not commit the throwaway tree"
+  conf="$d/cov.conf"
+  printf 'LOOP_GATE_SUITES="notes/*|true"\n' > "$conf"
+  allow="$d/allow.txt"
+  : > "$allow"
+  out=$( cd "$cov" && LOOP_CONF="$conf" LOOP_GATE_COVERAGE_ALLOW="$allow" \
+         bash "$LOOP_PROJECT_ROOT/tools/check-gate-coverage.sh" 2>&1 ); status=$?
+  assert_eq 1 "$status" "a tracked path no glob names is red: $out"
+  assert_contains "$out" "LOOP-GATE-COVERAGE-UNNAMED: notes.md" "and the census prints it: $out"
+  assert_contains "$out" "unnamed=1" "and counts it: $out"
+
+  # ...and the same path carried by a row that states its reason is green.
+  printf 'notes.md|a note no step of this gate reads\n' > "$allow"
+  out=$( cd "$cov" && LOOP_CONF="$conf" LOOP_GATE_COVERAGE_ALLOW="$allow" \
+         bash "$LOOP_PROJECT_ROOT/tools/check-gate-coverage.sh" 2>&1 ); status=$?
+  assert_eq 0 "$status" "an allowlisted path is not a finding: $out"
+  assert_contains "$out" "allowlisted=1" "and it is counted as allowlisted: $out"
+  assert_contains "$out" "unnamed=0" "leaving nothing unnamed: $out"
+
+  # A row with no reason is refused rather than read as a decision.
+  printf 'notes.md|\n' > "$allow"
+  out=$( cd "$cov" && LOOP_CONF="$conf" LOOP_GATE_COVERAGE_ALLOW="$allow" \
+         bash "$LOOP_PROJECT_ROOT/tools/check-gate-coverage.sh" 2>&1 ); status=$?
+  assert_eq 2 "$status" "a row with no reason is refused, not counted: $out"
+  assert_contains "$out" "LOOP-GATE-COVERAGE-REFUSED" "and the refusal names itself: $out"
+
+  # A missing allowlist is refused the same way, and not read as an empty one.
+  out=$( cd "$cov" && LOOP_CONF="$conf" LOOP_GATE_COVERAGE_ALLOW="$d/absent.txt" \
+         bash "$LOOP_PROJECT_ROOT/tools/check-gate-coverage.sh" 2>&1 ); status=$?
+  assert_eq 2 "$status" "an absent allowlist is refused: $out"
+  assert_contains "$out" "$d/absent.txt" "and the refusal names the file: $out"
 }

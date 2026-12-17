@@ -8083,3 +8083,41 @@ step: the line names a fact, it does not end the step, and the step is still the
 - **THEN** one line names the step, the state that was read and the bound that will end it, and no second line is
   printed for that step, while the bound still ends it and the step is still counted as an error of the overrun
 - **Case**: `gate#aStoppedStepIsNamedBeforeItsBound`
+
+### Requirement: A tracked path no glob names is refused
+
+The gate's profile SHALL be walked against the whole tracked tree, not only against the paths a delta touches, and a
+tracked path that no step's glob names SHALL be refused by name unless `tools/gate-coverage-allow.txt` carries a row
+for it with the reason a person decided it is outside every step. A row that carries no reason, a row that names no
+path, and an allowlist that is absent SHALL each be refused rather than read as a decision or as an empty list.
+A glob of `*` SHALL NOT count as naming a path: it says every path owes that step, and counting it as a name would
+excuse every path from the step that measures it.
+
+#### Scenario: A tracked path no glob names is refused by name
+
+- **WHEN** a project's profile names globs that leave one of its tracked paths unmatched, and no allowlist row names
+  that path
+- **THEN** `tools/check-gate-coverage.sh` prints that path as `LOOP-GATE-COVERAGE-UNNAMED: <path>`, prints `unnamed=1`
+  and exits 1
+- **Case**: `gate#aPathNoGlobNamesIsRedNotGreen`
+
+#### Scenario: A path the allowlist names with its reason passes
+
+- **WHEN** the allowlist carries a row for that path with a reason
+- **THEN** the tool names no path and exits 0, prints `allowlisted=1` and `unnamed=0`, and the reason travels with the
+  row so a later reader judges the decision
+- **Case**: `gate#aPathNoGlobNamesIsRedNotGreen`
+
+#### Scenario: A row that explains nothing is refused
+
+- **WHEN** the allowlist carries a row with no reason, or the allowlist the profile names is not there
+- **THEN** `tools/check-gate-coverage.sh` prints a `LOOP-GATE-COVERAGE-REFUSED` line naming the row or the absent file
+  and exits 2
+- **Case**: `gate#aPathNoGlobNamesIsRedNotGreen`
+
+#### Scenario: Every delta owes the coverage step
+
+- **WHEN** a delta touches any path, whatever the profile's globs name
+- **THEN** the gate's plan for it owes `bash tools/check-gate-coverage.sh`, and the plan for a delta no step's glob
+  names is not the empty green `nothing owed` verdict
+- **Case**: `gate#aPathNoGlobNamesIsRedNotGreen`

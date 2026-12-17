@@ -824,27 +824,51 @@ jobs:
 
 
   # ── the loop's self-test, in legs ──────────────────────────────
-  # The suite's pool width is the runner's core count — `LOOP_SELFTEST_JOBS` is empty in the profile, so the driver
-  # takes `nproc`, which is 4 here — and 315 cases therefore cost the sum of their cases over four workers: 17 min
-  # 15 s measured 2026-11-04. The cases are independent (each owns a throwaway repository, a scratch root and a
-  # process group), so the width of the *run* can be several runners. `run` is 114 of the 315 cases and 56 % of the
-  # cost, which is why it gets a leg of its own.
+  # **The pool width is not the core count.** `LOOP_SELFTEST_JOBS` is empty in the profile and the driver takes
+  # *half the cores minus the load they already carry, floor 2* (`selftest_workers`), which is **2** on this 4-vCPU
+  # runner — not the 4 an earlier version of this comment assumed, so every figure below is twice what that comment
+  # said. Measured 2026-12-17 from the suite's own cost table (695 cases, `.pi/tmp/selftest-costs.tsv`, 12 449 s of
+  # case time): `run` 5 732 s (222 cases, 46 %), `clean` 3 746 s (16 — 3 697 s of it four cases paying the close arm's
+  # 900 s forge wait, now one second by default), `state` 1 203 s (41), `prompt` 538 s, `worktree` 290 s, `report`
+  # 245 s, `prescreen` 229 s, everything else under 150 s. One leg at width 2 therefore cost `run` 96 min and ended at
+  # the 90-minute bound having done 202 of its 222 cases (run 50039390582).
   #
-  # A leg is the driver invoked once per group, and each invocation's summary states the selection it ran against
-  # the declared set — so a leg that silently covered less is visible in its own log. The mutation harness's own
-  # guards stay with the leg that owns the driver, so a mutation case and the driver it mutates are read together.
+  # Two axes cut that: the slow groups keep their own legs, and `run` — wider than one runner can pay — is cut into
+  # shards (`--shard i/n`, round-robin over the selection in its declared order, so a leg carries a share of every
+  # group's cases and needs no cost table). Each invocation's summary states the selection it ran against the declared
+  # set, including its shard, so a leg that silently covered less is visible in its own log; the shards are disjoint and
+  # together are the whole selection (`driver#aShardRunsItsShareAndCoversTheSetWithItsSiblings`).
+  #
+  # The cost table rides in a cache: a fresh checkout has none, so the suite prints "unpriced", runs the selection
+  # blind and never refuses one over its own ceiling — the leg then ends at the step timeout instead of pricing itself.
+  # The table is keyed per case by a digest of the files the case declares, so a restored row that no longer matches is
+  # simply re-measured; the key is loose on purpose.
+  #
+  # The mutation harness's own guards stay with the leg that owns the driver, so a mutation case and the driver it
+  # mutates are read together.
   loop-suite:
     name: Loop self-test (${{ matrix.leg }})
     runs-on: ubuntu-24.04
     permissions:
       contents: read
     timeout-minutes: 90
+    env:
+      # A case that hangs is ended and named in ten minutes rather than in the half hour the profile's 900 s gives it
+      # at this pool (`LOOP_CASE_MAX_SECONDS` is per worker). The suite's dearest case is 120 s here.
+      LOOP_CASE_MAX_SECONDS: 300
     strategy:
       fail-fast: false
       matrix:
         include:
-          - leg: run
+          - leg: run 1/3
             groups: run
+            shard: 1/3
+          - leg: run 2/3
+            groups: run
+            shard: 2/3
+          - leg: run 3/3
+            groups: run
+            shard: 3/3
           - leg: tooling
             groups: prescreen gate state worktree report driver
           - leg: rest
@@ -864,6 +888,19 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # The suite's own cost table, so a leg knows what its selection costs before it starts one case of it: the table
+      # is what makes an over-budget selection a two-second refusal with the dearest cases named, instead of a step that
+      # runs 90 minutes and is killed (the shape run 50039390582 had). A row whose case body moved no longer matches its
+      # digest and is re-measured, so a stale restore costs one run and never a wrong price.
+      - name: Restore the loop suite's cost table
+        uses: actions/cache@v5
+        with:
+          path: .pi/tmp/selftest-costs.tsv
+          key: loop-costs-${{ runner.os }}-${{ hashFiles('tools/loop/**', 'tools/issues/**') }}
+          restore-keys: |
+            loop-costs-${{ runner.os }}-
+            loop-costs-
+
       - name: Resolve the delta the suite owes
         id: delta
         env:
@@ -881,12 +918,25 @@ jobs:
             printf 'args=--allow-empty\n' >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Name the loop suite's pool
+        # `--print-pool` is a *query*: it answers with one line and exits 0 without running a case (like `--list` and
+        # `--print-bound`). Named beside a run it would replace the run with its own answer and leave a green leg that
+        # checked nothing — measured on the first shape of this job: five legs at 16–22 s apiece, every one green, none
+        # of them having started a case. So it is asked on its own, and the reading sits in the same log as the legs.
+        run: bash tools/loop/tests/loop-selftest.sh --print-pool
+
       - name: Check agent issue loop (${{ matrix.leg }})
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           set -euo pipefail
+          # A shard leg names its share on the command line; the summary repeats it, so the log of a leg says what it
+          # covered. `--times` puts each case's own figure beside its verdict — the reading whose absence made this
+          # job's first overrun unattributable.
+          SHARD_ARGS=${SHARD:+--shard $SHARD}
           rc=0
           for g in ${{ matrix.groups }}; do
-            bash tools/loop/tests/loop-selftest.sh ${{ steps.delta.outputs.args }} --group "$g" || rc=1
+            bash tools/loop/tests/loop-selftest.sh ${{ steps.delta.outputs.args }} --group "$g" $SHARD_ARGS --times || rc=1
           done
           exit $rc
 

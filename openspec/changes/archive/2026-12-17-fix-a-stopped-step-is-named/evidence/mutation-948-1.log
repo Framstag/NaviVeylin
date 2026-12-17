@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 565 records (labels: 948.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.EZKQkd
+RED    948.1  gate#aStoppedStepIsNamedBeforeItsBound   (the look that names a step whose group holds a stopped process, before its bound ends it (issue #948)) [1227 ms]
+       2026-12-17T11:33:25Z — case log line 1: the console names the stopped step once, with the state it read and the bound that will end it: LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.pCcOuk/cases/0/tree/case.mJfMbb/gate.conf — pinned; no
+restore 948.1 gate#aStoppedStepIsNamedBeforeItsBound green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 1.2 s, green 9.9 s, total 11.2 s

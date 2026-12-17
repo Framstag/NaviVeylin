@@ -56,6 +56,8 @@ loop_shell_cases() {
   printf '%s\n' 'gate#aBaseThatMovedDuringTheGateIsStillMeasured'
   printf '%s\n' 'gate#aBaseRedMeasurementIsNotPaidTwice'
   printf '%s\n' 'gate#aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement'
+  printf '%s\n' 'gate#aCompiledPathAsksTheCommandItsTreeOwns'
+  printf '%s\n' 'gate#theBaseRedOwesEveryCompiledCommand'
 }
 
 case_gate_theDeltaSelectsTheSuitesItTouches() {
@@ -1370,7 +1372,7 @@ case_gate_anArchivedArtefactOwesNoBuild() {
   # files: tools/tests/fixtures/ tools/loop/gate.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
   local d p base plan compiled
   d=$(scratch); p=$(new_project)
-  compiled=$(profile_value LOOP_GATE_COMPILED_CMD)
+  compiled=$(profile_value LOOP_GATE_COMPILED_CMD | tr ';' '\n' | sed -e 's/^[^|]*|//' | tail -n 1)
   [ -n "$compiled" ] || fail "the profile names no compiled command, so this case would prove nothing"
 
   mkdir -p "$p/openspec/changes/archive/x/evidence/gate-tallies"
@@ -1400,7 +1402,7 @@ case_gate_aModuleResourceOwesTheBuild() {
   # files: tools/loop/gate.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
   local d p base plan compiled
   d=$(scratch); p=$(new_project)
-  compiled=$(profile_value LOOP_GATE_COMPILED_CMD)
+  compiled=$(profile_value LOOP_GATE_COMPILED_CMD | tr ';' '\n' | sed -e 's/^[^|]*|//' | tail -n 1)
   [ -n "$compiled" ] || fail "the profile names no compiled command, so this case would prove nothing"
 
   mkdir -p "$p/app/src/main/res/values"
@@ -1820,7 +1822,7 @@ case_gate_theDeclarationCaseIsOwedFirst() {
   d=$(scratch); p=$(new_project)
   # The build's own command is the profile's, never a literal this engine owns, so the portability check has no edge
   # to report here.
-  compiled=$(profile_value LOOP_GATE_COMPILED_CMD)
+  compiled=$(profile_value LOOP_GATE_COMPILED_CMD | tr ';' '\n' | sed -e 's/^[^|]*|//' | tail -n 1)
   [ -n "$compiled" ] || fail "the profile names no compiled command, so this case would prove nothing"
 
   # One delta that writes a case and touches a compiled file: the reach case is owed by the first path and the build
@@ -2349,4 +2351,54 @@ SUITE
   out=$(loop_pids_under "$wt" 2>/dev/null || true)
   [ -z "$out" ] || { for pid in $(loop_pids_under "$wt" 2>/dev/null || true); do kill -TERM "$pid" 2>/dev/null || true; done; fail "the gate's measurement outlived the gate: $out"; }
   return 0
+}
+case_gate_aCompiledPathAsksTheCommandItsTreeOwns() {
+  # files: tools/loop/gate.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p conf plan base
+  d=$(scratch); p=$(new_project)
+  conf="$d/gate.conf"
+  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
+  # The compiled step written the way the profile may now write it: one flavour's own source set first, and the `*` pair
+  # every other compiled path falls through to (issue #945).
+  {
+    printf 'LOOP_GATE_COMPILED_PATTERNS="*/src/*"\n'
+    printf 'LOOP_GATE_COMPILED_CMD="app/src/automotive/*|flavour-task;*|whole-tree-task"\n'
+  } >> "$conf"
+
+  mkdir -p "$p/app/src/automotive"
+  printf '<manifest/>\n' > "$p/app/src/automotive/AndroidManifest.xml"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'one flavour own tree' >/dev/null 2>&1
+  base=$(git -C "$p" rev-parse HEAD~1)
+  plan=$( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --plan --base "$base" 2>&1 )
+  assert_contains "$plan" 'flavour-task' "a compiled path asks the task its own tree owns: $plan"
+  assert_not_contains "$plan" 'whole-tree-task' "and not the build of every flavour: $plan"
+
+  mkdir -p "$p/app/src/main"
+  printf '<manifest/>\n' > "$p/app/src/main/AndroidManifest.xml"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'the shared tree' >/dev/null 2>&1
+  base=$(git -C "$p" rev-parse HEAD~1)
+  plan=$( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --plan --base "$base" 2>&1 )
+  assert_contains "$plan" 'whole-tree-task' "a tree no flavour owns falls through to the pair that claims it: $plan"
+  assert_not_contains "$plan" 'flavour-task' "and asks nothing of the flavour it does not touch: $plan"
+}
+case_gate_theBaseRedOwesEveryCompiledCommand() {
+  # files: tools/loop/gate.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p conf plan base out rc
+  d=$(scratch); p=$(new_project)
+  conf="$d/gate.conf"
+  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
+  {
+    printf 'LOOP_GATE_COMPILED_PATTERNS="*/src/*"\n'
+    printf 'LOOP_GATE_COMPILED_CMD="app/src/automotive/*|printf flavour-task;*|printf whole-tree-task"\n'
+  } >> "$conf"
+  printf 'a compiled file\n' > "$p/Main.kt"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'a compiled file' >/dev/null 2>&1
+  base=$(git -C "$p" rev-parse HEAD~1)
+  # The pre-flight owes every pair and not the delta's, so narrowed to the second pair's command it measures that one
+  # rather than refusing it as a command no pair of the profile owes (issue #945).
+  out=$( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --base-red --base "$base" --step 'printf whole-tree-task' 2>&1 )
+  rc=$?
+  assert_not_contains "$out" 'names a command no pair of this profile owes' \
+    "the pre-flight owes every compiled command the profile names: $out"
+  [ "$rc" -eq 0 ] || fail "the pre-flight narrowed to the second pair's command did not complete: rc=$rc $out"
 }

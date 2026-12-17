@@ -10,7 +10,7 @@
 # This half is the engine's, and it names no project fact of its own — the loop's own case for that rule forbids
 # it — so the mapping comes from the profile:
 #
-#   LOOP_GATE_COMPILED_CMD       the build's own gate, run only when a compiled path changed
+#   LOOP_GATE_COMPILED_CMD       the build's own gate, as one command or as `<glob>|<command>` pairs (issue #945)
 #   LOOP_GATE_COMPILED_PATTERNS  the globs that make a path compiled
 #   LOOP_GATE_PACKAGE_CMD        the packaging invocation the pipeline's build step runs: owed by the same paths
 #                                as the compiled step and run alone right after it, because the build refuses the
@@ -347,6 +347,68 @@ owe_pairs() { # <kind> <";"-separated `<glob>|<command>` pairs> [every] → ever
   done < <(printf '%s\n' "$pairs" | tr ';' '\n')
 }
 
+# The compiled step may name one command per tree, and that is the granularity the whole gate had stopped at (issue
+# #945): the profile may write `LOOP_GATE_COMPILED_CMD` itself as a `;`-separated list of `<glob>|<command>` pairs, read the
+# way `LOOP_GATE_SUITES` is read. A compiled path owes the FIRST pair whose glob matches — the profile's order is the
+# priority, which is what lets one flavour's source set ask one flavour's task instead of the build of every flavour.
+# The command is the same shape `owe_pairs` writes, `<kind>` then a tab then the command, so the plan, the tally and the
+# base-red record key it identically. `every` is the pre-flight's: it owes every pair and consults no delta, because a
+# record keyed by the whole-repository command would never be subtracted from an item gate that ran a flavour's task
+# and that task's red would be charged to the item.
+compiled_is_pair_list() { # → true when the profile wrote the compiled step as `<glob>|<command>` pairs
+  case "$compiled_cmd" in *'|'*) return 0 ;; esac
+  return 1
+}
+
+compiled_pair() { # <path> → the command this compiled path owes
+  local p=$1 glob cmd
+  while IFS='|' read -r glob cmd; do
+    [ -n "${glob:-}" ] && [ -n "${cmd:-}" ] || continue
+    # shellcheck disable=SC2254 # the glob is the point: a pattern from the profile, not a literal
+    case "$p" in $glob) printf '%s' "${cmd//\{base\}/$base}"; return 0 ;; esac
+  done < <(printf '%s\n' "$compiled_cmd" | tr ';' '\n')
+  return 1
+}
+
+owe_compiled() { # [every] → the compiled step this delta owes, one entry per distinct command
+  local every=${1:-} glob cmd p
+  if compiled_is_pair_list; then
+    if [ -n "$every" ]; then
+      while IFS='|' read -r glob cmd; do
+        [ -n "${glob:-}" ] && [ -n "${cmd:-}" ] || continue
+        cmd=${cmd//\{base\}/$base}
+        case "$owed" in *$'compiled\t'"$cmd"$'\n'*) continue ;; esac
+        owed="$owed"$'compiled\t'"$cmd"$'\n'
+      done < <(printf '%s\n' "$compiled_cmd" | tr ';' '\n')
+      return 0
+    fi
+    [ -n "$compiled_patterns" ] || return 0
+    # One command per path, and a path owes the FIRST pair whose glob matches it — which is what makes the profile's
+    # order the priority and one flavour's source set ask one flavour's task. Two paths under the same pair name the
+    # same command once.
+    while IFS= read -r p; do
+      [ -n "$p" ] || continue
+      matches "$compiled_patterns" "$p" || continue
+      cmd=$(compiled_pair "$p") || continue
+      case "$owed" in *$'compiled\t'"$cmd"$'\n'*) continue ;; esac
+      owed="$owed"$'compiled\t'"$cmd"$'\n'
+    done <<< "$paths"
+    return 0
+  fi
+  # The meaning this row had before the pair list existed: one command, owed by every path the compiled patterns make
+  # compiled — and by the pre-flight unconditionally, which consults no delta at all.
+  [ -n "$compiled_cmd" ] || return 0
+  if [ -n "$every" ]; then
+    owed="$owed"$'compiled\t'"${compiled_cmd//\{base\}/$base}"$'\n'
+    return 0
+  fi
+  [ -n "$compiled_patterns" ] || return 0
+  while IFS= read -r p; do
+    [ -n "$p" ] || continue
+    if matches "$compiled_patterns" "$p"; then owed="$owed"$'compiled\t'"${compiled_cmd//\{base\}/$base}"$'\n'; break; fi
+  done <<< "$paths"
+}
+
 # The build is two invocations in a tree whose build says so: the compiled step is a test run, and `-PjvmTestsOnly`
 # prunes the artefact path so the packaging has to be an invocation of its own — the build refuses the combination
 # by name. The profile names the pipeline's packaging invocation in a row of its own, owed by every path the compiled
@@ -374,17 +436,12 @@ owe_package() { # → the packaging step this delta owes, appended after the bui
 # step it names is the byte-identical command the gate will name later: the record is keyed by that command.
 if [ "$base_red_mode" -eq 1 ]; then
   owe_pairs first "$first_steps" every
-  [ -z "$compiled_cmd" ] || owed="$owed"$'compiled\t'"${compiled_cmd//\{base\}/$base}"$'\n'
+  owe_compiled every
   [ -z "$package_cmd" ] || owed="$owed"$'compiled\t'"${package_cmd//\{base\}/$base}"$'\n'
   owe_pairs suite "$suites" every
 else
 owe_pairs first "$first_steps"
-if [ -n "$compiled_patterns" ] && [ -n "$compiled_cmd" ]; then
-  while IFS= read -r p; do
-    [ -n "$p" ] || continue
-    if matches "$compiled_patterns" "$p"; then owed="$owed"$'compiled\t'"${compiled_cmd//\{base\}/$base}"$'\n'; break; fi
-  done <<< "$paths"
-fi
+owe_compiled
 owe_package
 if [ -n "$suites" ]; then
   owe_pairs suite "$suites"

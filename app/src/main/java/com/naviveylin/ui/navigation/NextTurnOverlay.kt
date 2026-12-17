@@ -33,6 +33,7 @@ import com.naviveylin.core.guidance.distanceUsesKilometers
 import com.naviveylin.core.guidance.formatDistanceNumber
 import com.naviveylin.core.guidance.manoeuvreFromStep
 import com.naviveylin.core.guidance.nextNextGapMeters
+import com.naviveylin.core.guidance.passedPlaceFrom
 import com.naviveylin.core.guidance.remainingMeters
 import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.feature.navigation.InstructionLines
@@ -42,6 +43,7 @@ import com.naviveylin.core.guidance.turnTypeFor
 @Composable
 fun NextTurnOverlay(
     step: RouteStep?,
+    routeSteps: List<RouteStep> = emptyList(),
     laneOneway: Boolean = false,
     laneCount: Int = 0,
     laneSuggested: Boolean = false,
@@ -57,6 +59,10 @@ fun NextTurnOverlay(
     val resolver = remember(context) { context.stringResolver() }
     val hasLanes = laneHintsEnabled && laneCount > 0 && laneTurns.isNotEmpty()
     val manoeuvre = remember(step) { manoeuvreFromStep(step) }
+    // The place the route passes on the leg that ends at this manoeuvre, resolved once here from the
+    // route's own published records and never by a view (spec: `auto-navigation-hints` — An
+    // instruction names what the manoeuvre passes).
+    val passed = remember(step, routeSteps) { passedPlaceFrom(routeSteps, step) }
 
     Card(
         modifier = modifier
@@ -97,7 +103,7 @@ fun NextTurnOverlay(
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
-                    val lines = instructionLines(resolver, manoeuvre)
+                    val lines = instructionLines(resolver, manoeuvre, passed)
                     Text(
                         text = lines.generic,
                         style = nextTurnDescriptionStyle(),
@@ -111,6 +117,19 @@ fun NextTurnOverlay(
                             style = nextTurnDescriptionStyle(),
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (lines.passes != null) {
+                        // The third line: the named place the route passes, so the driver can confirm he
+                        // is on the road the route planned (spec: `auto-navigation-hints` — An
+                        // instruction names what the manoeuvre passes).
+                        Text(
+                            text = lines.passes,
+                            modifier = Modifier.testTag("nextTurnPassedPlace"),
+                            style = nextTurnDescriptionStyle(),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )

@@ -1,0 +1,40 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=ac8195e45a03f87c1e7cc7acdcb425251ffb623f paths=15 insertions=135 deletions=12
+LOOP-MEASURE-PATH app/src/main/java/com/naviveylin/feature/navigation/InstructionLines.kt
+LOOP-MEASURE-PATH app/src/main/java/com/naviveylin/platform/map/MapCanvasScreenChromeBand.kt
+LOOP-MEASURE-PATH app/src/main/java/com/naviveylin/ui/navigation/NextTurnOverlay.kt
+LOOP-MEASURE-PATH app/src/test/java/com/naviveylin/ui/navigation/GuidancePlaceHintTest.kt
+LOOP-MEASURE-PATH auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt
+LOOP-MEASURE-PATH core/src/main/java/com/naviveylin/core/guidance/ManoeuvreLabel.kt
+LOOP-MEASURE-PATH core/src/main/java/com/naviveylin/core/guidance/ManoeuvreLabels.kt
+LOOP-MEASURE-PATH core/src/main/java/com/naviveylin/core/guidance/RouteStepGuidance.kt
+LOOP-MEASURE-PATH core/src/main/java/com/naviveylin/core/platform/ContextStringResolver.kt
+LOOP-MEASURE-PATH core/src/main/res/values-de/strings.xml
+LOOP-MEASURE-PATH core/src/main/res/values/strings.xml
+LOOP-MEASURE-PATH guidelines/UI.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-12-16-the-navigation-hint-names-what-the-route-passes/
+LOOP-MEASURE-PATH openspec/specs/auto-navigation-hints/spec.md
+LOOP-MEASURE-PATH tools/doc-routes.json
+LOOP-MEASURE-CHECK ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+LOOP-MEASURE-CHECK ./gradlew :app:assembleMobileDebug --no-build-cache
+LOOP-MEASURE-CHECK tools/check-compose-sandbox-rule.sh
+LOOP-MEASURE-CHECK tools/tests/check-compose-sandbox-rule-selftest.sh
+LOOP-MEASURE-CHECK bash tools/gen-feature-list.sh --check-classification
+LOOP-MEASURE-CHECK tools/check-doc-values.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-values-selftest.sh
+LOOP-MEASURE-CHECK tools/check-doc-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-rule-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-rule-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-todo-references.sh
+LOOP-MEASURE-CHECK tools/check-openspec-hygiene.sh
+LOOP-MEASURE-CHECK tools/tests/check-openspec-hygiene-selftest.sh
+LOOP-MEASURE-SUITE cases=694 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE 2026-12-16-the-navigation-hint-names-what-the-route-passes scenarios=2 cases=2 unnamed=0
+LOOP-MEASURE-TALLY openspec/changes/archive/2026-12-16-the-navigation-hint-names-what-the-route-passes/evidence/green-guidance-place.xml tests=2 failures=0
+LOOP-MEASURE-TALLY openspec/changes/archive/2026-12-16-the-navigation-hint-names-what-the-route-passes/evidence/red-guidance-place.xml tests=2 failures=1
+LOOP-MEASURE-SURFACE surface: one turn's hint on both surfaces — `bash ./gradlew :app:testMobileDebugUnitTest --tests '*GuidancePlaceHintTest*'`
+LOOP-MEASURE-END

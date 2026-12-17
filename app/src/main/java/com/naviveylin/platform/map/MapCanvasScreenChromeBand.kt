@@ -399,6 +399,7 @@ private fun BoxScope.MapChromeNavigating(
         // Top: full-width turn hints
         NextTurnOverlay(
             step = navState.nextStep,
+            routeSteps = navState.steps,
             laneOneway = navState.laneOneway,
             laneCount = navState.laneCount,
             laneSuggested = navState.laneSuggested,

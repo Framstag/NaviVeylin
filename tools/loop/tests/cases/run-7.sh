@@ -666,8 +666,18 @@ EOF
     "with the shaping verdict the profile names, which is the word a person reshapes the item from"
   note=$(jq -r '.items[0].note // ""' "$f")
   assert_contains "$note" "does not fit one child" "the reason says what the second ceiling measured"
-  assert_contains "$note" "sections 2.2-2.6, 3.x and 4.x do not fit one child's context bound" \
-    "and carries the phases the child itself listed"
+  # The sentence is read out of the report by this case's own reader instead of being quoted from the fixture, and
+  # the reading is asserted on both sides of the pass-through: what the child left, and what the note carries of it.
+  # Measured 2026-12-17: on the CI fork the note held this sentence, and it held it **minus its first eleven
+  # characters** (`2-2.6, …`) while nine local runs of the same case held it whole. One quoted-sentence assertion
+  # could only say "not found"; these two say which side the loss happened on — the child's write, or the note's
+  # composition — and that is what tells the fix where to go.
+  child_line=$(awk '!/^LOOP-[A-Z][A-Z-]*: / && NF { last=$0 } END { print last }' "$report")
+  [ -n "$child_line" ] || fail "the continuation left no line of its own in $report: $(od -c "$report" | head -4)"
+  assert_contains "$note" "$child_line" \
+    "and carries the phases the child itself listed, whole — the note, against the line the report holds"
+  assert_eq "sections 2.2-2.6, 3.x and 4.x do not fit one child's context bound" "$child_line" \
+    "and the line the report holds is the one the child was told to write: this is the side a loss lands on"
   assert_eq "null" "$(jq -r '.items[0].stopReason // "null"' "$f")" \
     "no bound rides beside it, because the verdict is the item's shape and not the clock's cut"
   assert_contains "$(cat "$GH_STUB_RECORD")" "agent/needs-shaping" "the item is marked for the shaping inbox"

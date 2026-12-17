@@ -343,6 +343,8 @@ loop_run_shell_case() {
     'driver#aFilterThatNamesNoCaseRefuses') fn=case_driver_aFilterThatNamesNoCaseRefuses ;;
     'driver#theSuiteDoesNotInheritTheRunsRoots') fn=case_driver_theSuiteDoesNotInheritTheRunsRoots ;;
     'driver#theListIsFilteredTheSameWayASuiteRunIs') fn=case_driver_theListIsFilteredTheSameWayASuiteRunIs ;;
+    'driver#aShardRunsItsShareAndCoversTheSetWithItsSiblings') fn=case_driver_aShardRunsItsShareAndCoversTheSetWithItsSiblings ;;
+    'driver#theSuitePaysOneSecondOfForgeWaitUnlessTheCallerNamesAnother') fn=case_driver_theSuitePaysOneSecondOfForgeWaitUnlessTheCallerNamesAnother ;;
     'driver#theSummaryNamesWhatEachGroupCost') fn=case_driver_theSummaryNamesWhatEachGroupCost ;;
     'driver#theTimesFigureIsAskedForNotAssumed') fn=case_driver_theTimesFigureIsAskedForNotAssumed ;;
     'driver#theSetIsPricedBeforeItRuns') fn=case_driver_theSetIsPricedBeforeItRuns ;;

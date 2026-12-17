@@ -574,10 +574,11 @@ MUTATIONS=(
   # statement goes back to being a refusal; the case that reads the pair is the one named here.
   '80.1@-@tools/loop/tests/loop-selftest.sh@driver#anEmptyDeltaIsStatedWhenTheCallerAllowsIt@the empty intersection stated rather than refused when the caller has declared it expects one (issue #779)@s|^  if \[ "\$allow_empty" -eq 1 \]; then$|  if false; then|'
   # The pin compares the pipeline's command against the map's, and the delta the step is now handed is written as a
-  # run-time substitution (`${{ steps.delta.outputs.args }}`). Removing that half of the strip line puts the
-  # expression back into the comparison, so the pin reports the step as missing from the map — which is the state
-  # this tree was in from the leg split, before the normalisation existed.
-  '80.2@-@tools/loop/tests/cases/gate.sh@gate#theMapCoversEveryPipelineStep@the run-time substitution the pipeline makes stripped before the map is compared (issue #779)@s|^  strip() { sed -e .*--from-git \[\^ \]\*\$//.; }$|  strip() { sed -e '\''s/ --group [^ ]*$//'\'' -e '\''s/ --from-git [^ ]*$//'\''; }|'
+  # run-time substitution (`${{ steps.delta.outputs.args }}`). Narrowing the strip to the whitespace normalisation puts
+  # that expression — and the `--group`/`--shard` selection beside it — back into the comparison, so the pin reports the
+  # step as missing from the map, which is the state this tree was in from the leg split, before the normalisation
+  # existed (issue #779).
+  '80.2@-@tools/loop/tests/cases/gate.sh@gate#theMapCoversEveryPipelineStep@the run-time substitution the pipeline makes stripped before the map is compared (issue #779)@s|^  strip() { sed -e .*|  strip() { sed -e '\''s/  */ /g'\''; }|'
   # One suite per repository (issue #295): the lock is taken at all, the pattern that is a suite is told from the one
   # named case that is not, the lease lets a suite whose owner is gone take it over, and the release leaves the
   # repository free for the suite after it.

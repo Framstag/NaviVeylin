@@ -1,0 +1,25 @@
+gate#aStoppedStepIsNamedBeforeItsBound|   the console names the stopped step once, with the state it read and the bound that will end it: LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/gate.conf — pinned; not the profile beside this engine (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf)
+gate#aStoppedStepIsNamedBeforeItsBound| LOOP-GATE-STEP-BOUND: 10s per step — a step that reaches it is ended, named and counted as an error
+gate#aStoppedStepIsNamedBeforeItsBound| LOOP-GATE-POOL: at most 4 suite step(s) in flight at once — the first steps and the build run alone
+gate#aStoppedStepIsNamedBeforeItsBound| LOOP-GATE-BASE: c4c0a1d5d91b5fad69033337fa8aa1919e630032 (from --base)
+gate#aStoppedStepIsNamedBeforeItsBound| LOOP-GATE-TREE: head=d606e16d07b0d2dd78bbd40492e3f1082dcbfe7f diff=3d96e1b9a404715b
+gate#aStoppedStepIsNamedBeforeItsBound| LOOP-GATE-TALLY: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/tally run=1403124
+gate#aStoppedStepIsNamedBeforeItsBound| LOOP-GATE-LOG: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/tally/gate.log
+gate#aStoppedStepIsNamedBeforeItsBound| gate: bash /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/suite.sh
+gate#aStoppedStepIsNamedBeforeItsBound| notes: a case that stops itself
+gate#aStoppedStepIsNamedBeforeItsBound| gate: bash /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/suite.sh — 10s — the step overran its bound of 10s and was ended
+gate#aStoppedStepIsNamedBeforeItsBound| LOOP-GATE: tests=0 failures=0 errors=1 (bash /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/suite.sh 10s) — failing: bash /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/suite.sh: expected '1', got '0'
+--- gate#aStoppedStepIsNamedBeforeItsBound[0] (exit 1)
+  the console names the stopped step once, with the state it read and the bound that will end it: LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/gate.conf — pinned; not the profile beside this engine (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf)
+LOOP-GATE-STEP-BOUND: 10s per step — a step that reaches it is ended, named and counted as an error
+LOOP-GATE-POOL: at most 4 suite step(s) in flight at once — the first steps and the build run alone
+LOOP-GATE-BASE: c4c0a1d5d91b5fad69033337fa8aa1919e630032 (from --base)
+LOOP-GATE-TREE: head=d606e16d07b0d2dd78bbd40492e3f1082dcbfe7f diff=3d96e1b9a404715b
+LOOP-GATE-TALLY: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/tally run=1403124
+LOOP-GATE-LOG: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/tally/gate.log
+gate: bash /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/suite.sh
+notes: a case that stops itself
+gate: bash /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/suite.sh — 10s — the step overran its bound of 10s and was ended
+LOOP-GATE: tests=0 failures=0 errors=1 (bash /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/suite.sh 10s) — failing: bash /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.uq0MxX/cases/0/tree/case.im35ZJ/suite.sh: expected '1', got '0'
+FAIL gate#aStoppedStepIsNamedBeforeItsBound
+loop-selftest: 1 of 1 cases failed

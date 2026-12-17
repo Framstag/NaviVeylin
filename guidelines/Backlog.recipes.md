@@ -1101,6 +1101,20 @@ slowest step this host measured: 345 s for the whole build-and-test gate (`guide
 16-core host), against 273 s for all 223 cases of the self-test the same week, and it leaves 900 s of a 2 700 s child
 for the phases the gate is not.
 
+**A step that is stopped rather than slow is named while it is stopped.** The wave poll ends a slot on three
+conditions — the step's own status file, a bound already spent, and the clock reaching the bound — and a step that is
+alive but not running satisfies none of them, so it printed nothing until its bound and was then reported as an
+**overrun**, which is a different fact: an overrun is the step's own fault in the tally (`rc=124`, a
+`LOOP-BASERED-STEP:…|1` line), so a base measurement can carry a red no case backs. Measured 2026-11-16 (issue #948):
+the step `tools/tests/check-dex-gate-graph-selftest.sh` entered state `T` at 13:03:30Z, the base-red log stayed at
+193 458 B until 13:33:31Z, and the bound then fired — thirty silent minutes in which the run looked like one watching
+a slow step. One arm more now scans the step's **process group** for a member in state `T` (the leader alone is not
+enough: a step is a subshell whose command is its child, and that freeze was found with its whole subtree) and prints
+`gate: <command> — the step is stopped, not running (state T); the bound at <n> s is the only thing that will end it`
+once per step, leaving the bound to end it — the line names the fact, it is not a second authority over a step's
+clock. `gate#aStoppedStepIsNamedBeforeItsBound` is the case it owes, and it asserts both halves: one line, and the
+overrun still recorded.
+
 ## §7c The gate and its suite
 
 

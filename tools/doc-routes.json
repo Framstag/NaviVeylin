@@ -117,6 +117,7 @@
         "UI.md §6 \"the destination identity falls back name → address → area → hint.\"",
         "UI.md §6 \"one `DetailsData` bundle serves both UIs.\"",
         "UI.md §6 \"the favorites browsing hierarchy is shared across surfaces.\"",
+        "UI.md §6 \"the place a route passes is one `:core` value on both variants.\"",
         "UICar.md §6b \"the car search shows empty-query suggestions.\"",
         "UICar.md §6b \"recent searches come from the shared history store.\"",
         "UICar.md §6b \"typing replaces the suggestions.\"",
@@ -418,9 +419,12 @@
     {
       "glob": "app/src/main/res/**",
       "sections": [
-        "MapStyling.md §15"
+        "MapStyling.md §15",
+        "UI.md §9"
       ],
-      "rules": []
+      "rules": [
+        "UI.md §9 \"the window before the first frame carries the presentation.\""
+      ]
     },
     {
       "glob": "app/src/main/AndroidManifest.xml",
@@ -908,6 +912,7 @@
         "BuildTests.md §6 \"a case derives a figure that moves with the tree; it never pins it\"",
         "BuildTests.md §6a \"a test class that loads the host JNI stub runs under `@RunWith(RobolectricTestRunner::class)` with the default sandbox config — no `@Config(sdk=…)` or `@GraphicsMode(…)`.\"",
         "BuildTests.md §6b \"teardown — release what the test starts.\"",
+        "BuildTests.md §6b \"a teardown that restores `Dispatchers.Main` joins what it cancelled.\"",
         "BuildTests.md §6b \"a Compose test class repairs the Robolectric sandbox's Compose plumbing first — the dispatcher and the snapshot-apply notifications.\"",
         "BuildTests.md §6b \"geometry claims are asserted as Dp bounds, not as existence\"",
         "BuildTests.md §6c \"a case that asserts a queue's post-condition asserts the queue's own row state too.\"",

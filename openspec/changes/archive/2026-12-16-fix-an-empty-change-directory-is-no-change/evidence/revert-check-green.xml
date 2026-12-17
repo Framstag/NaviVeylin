@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/tests/check-openspec-hygiene-selftest.sh --case artifact-hygiene#anEmptyChangeDirectoryIsSkipped (restored)" tests="1" failures="0" errors="0" time="1" timestamp="2026-12-16T18:11:48Z">
+  <testcase name="artifact-hygiene#anEmptyChangeDirectoryIsSkipped" classname="tools/tests/check-openspec-hygiene-selftest.sh"/>
+  <system-out>check-openspec-hygiene-selftest: all 1 case passed (throwaway OpenSpec trees, no Gradle)</system-out>
+</testsuite>

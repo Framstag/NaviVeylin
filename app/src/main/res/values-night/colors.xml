@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Night-qualified twin of values/colors.xml's start_window_background, and the
+      reason that directory exists at all: the window the system creates before the
+      first Compose frame resolves its background from the platform night mode, so it
+      is dark here and light there. Keep both definitions in step — the pair is
+      asserted by StartWindowPresentationTest#aDarkStartWindowIsDark.
+    -->
+    <color name="start_window_background">#FF121212</color>
+</resources>

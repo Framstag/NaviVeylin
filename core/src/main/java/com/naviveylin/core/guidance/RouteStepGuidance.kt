@@ -43,6 +43,38 @@ fun nextManoeuvreFrom(route: List<RouteStep>, step: RouteStep): RouteStep? =
     }
 
 /**
+ * The name of the place the route passes on the leg that ends at [step], or `null` when that leg
+ * passes no named place (spec: `auto-navigation-hints` — An instruction names what the manoeuvre
+ * passes).
+ *
+ * The router publishes the places itself: `RoutePostprocessor::POIsPostprocessor` collects every
+ * type in the stylesheet's `routingPOI` group within 30 m of the route and `RouteStepCollector`
+ * carries each as a `RouteStep.Poi` on the node it sits beside. That node becomes a facts-only step
+ * of the published list ([isDataOnly]), so the record reaches a guidance surface only by being read
+ * off the list — which is what this function does, once, for both surfaces.
+ *
+ * The one selected is the **last** named record of the leg, that is the nearest place behind [step]:
+ * what the driver is passing on the road the route planned, never a place beyond the manoeuvre,
+ * which is the next leg's information. A record with no name is no record.
+ */
+fun passedPlaceFrom(route: List<RouteStep>, step: RouteStep): String? {
+    val legStart = route
+        .filter { !isDataOnly(it) && it.distanceFromStart < step.distanceFromStart }
+        .maxOfOrNull { it.distanceFromStart } ?: 0.0
+    return route
+        .filter { it.distanceFromStart > legStart && it.distanceFromStart <= step.distanceFromStart }
+        .sortedByDescending { it.distanceFromStart }
+        .firstNotNullOfOrNull { it.poi?.placeName() }
+}
+
+/**
+ * The name a published [RouteStep.Poi] carries, trimmed, or `null` when it carries none — an absent
+ * value stays absent rather than becoming an empty clause ([Manoeuvre]).
+ */
+internal fun RouteStep.Poi?.placeName(): String? =
+    this?.name?.name?.trim()?.takeIf { it.isNotEmpty() }
+
+/**
  * The step a guidance surface announces: a copy of the step live guidance published
  * (spec: `next-turn-overlay` — Turn type icon, "Next next" hint).
  *

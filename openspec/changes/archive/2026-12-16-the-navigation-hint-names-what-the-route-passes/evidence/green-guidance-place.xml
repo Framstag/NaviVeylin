@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.ui.navigation.GuidancePlaceHintTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-16T22:34:42.563Z" hostname="dingens" time="12.549">
+  <properties/>
+  <testcase name="aTurnNamesThePlaceItPasses" classname="com.naviveylin.ui.navigation.GuidancePlaceHintTest" time="11.247"/>
+  <testcase name="aTurnPassingNothingCarriesNoClause" classname="com.naviveylin.ui.navigation.GuidancePlaceHintTest" time="0.23"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

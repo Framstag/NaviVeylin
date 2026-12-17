@@ -89,6 +89,9 @@ enum class ManoeuvreLabel {
 
     /** "Keep straight". */
     KEEP_STRAIGHT,
+
+    /** "passing …" — the named place the route passes on the leg that ends here. */
+    PASSING,
 }
 
 /**

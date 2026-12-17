@@ -1,0 +1,23 @@
+# 2026-12-16T12:48:10Z — tools/check-openspec-hygiene.sh on 49b9e8fa34ca, gate exit 1
+LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-GATE-STEP-BOUND: 3000s per step — a step that reaches it is ended, named and counted as an error
+LOOP-GATE-POOL: at most 4 suite step(s) in flight at once — the first steps and the build run alone
+LOOP-GATE-BASE: 49b9e8fa34cad1c7d21a275292d0a6847b738977 (from --base)
+LOOP-GATE-TREE: head=49b9e8fa34cad1c7d21a275292d0a6847b738977 diff=b88820c5bb35a9be
+LOOP-BASERED: measuring the profile's 1 step(s) on 49b9e8fa34cad1c7d21a275292d0a6847b738977 — this pre-flight writes no tally
+gate: tools/check-openspec-hygiene.sh
+::error file=openspec/changes/a-known-vulnerability-is-a-row/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+::error file=openspec/changes/a-live-change-is-committed-when-it-is-created/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+::error file=openspec/changes/a-searching-refresh-keeps-what-the-driver-typed/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+::error file=openspec/changes/a-stale-row-reddens-the-report/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+::error file=openspec/changes/fix-an-unnamed-base-red-is-paired-by-its-line/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+::error file=openspec/changes/the-run-answers-what-it-can-decide/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+::error file=openspec/changes/the-start-cost-is-bounded-per-row/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/settings-taxonomy-and-surface=2026-11-14.
+Every capability spec states its Purpose.
+Shipped spec requirements over the 500-character bound: 289 (baseline 289).
+gate: tools/check-openspec-hygiene.sh — 1s
+LOOP-BASERED-STEP:tools/check-openspec-hygiene.sh|1
+LOOP-BASERED-LINE:tools/check-openspec-hygiene.sh|::error file=openspec/changes/a-known-vulnerability-is-a-row/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+LOOP-BASERED: tests=0 failures=0 errors=1 (tools/check-openspec-hygiene.sh 1s) — failing: tools/check-openspec-hygiene.sh
+

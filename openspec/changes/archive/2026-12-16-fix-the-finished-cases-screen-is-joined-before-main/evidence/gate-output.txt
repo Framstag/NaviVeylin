@@ -1,0 +1,222 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+#### Scenario: Two open changes naming one issue are refused
+
+- **WHEN** two open change directories carry `x-issue: 928`, whether one session wrote both or two did
+- **THEN** `tools/check-openspec-hygiene.sh` exits 1 and names both directories in its finding, so the collision is
+  found when the second change is written rather than by the archive that leaves the first unarchivable
+- **Case**: `artifact-hygiene#twoOpenChangesNamingOneIssueAreRefused`
+
+#### Scenario: A change that names no issue is refused
+
+- **WHEN** an open change carries neither an `x-issue` field nor a `fix-issue-<N>-` prefix in its directory name
+- **THEN** the artifact check exits 1 and names the directory, and a change whose finding is owed by no tracker
+  item declares `x-issue: none`, which is a declaration rather than an absence
+- **Case**: `artifact-hygiene#aChangeNamingNoIssueIsRefused` — the three states in one case: the refusal, the
+  declared `none` beside it, and the number a `fix-issue-898-…` name supplies for a directory written before the
+schema: spec-driven
+created: 2026-12-16
+x-issue: 992
+---
+schema: spec-driven
+created: 2026-12-12
+x-issue: 1173
+LOOK-FILE: app/src/test/java/com/naviveylin/test/MainDispatcherRule.kt 1
+LOOK-FILE: app/src/test/java/com/naviveylin/platform/favourites/FavoritesViewModelTest.kt 1
+LOOK-FILE: app/src/test/java/com/naviveylin/platform/addressbook/AddressBookSheetComposeTest.kt 1
+LOOK-FILE: app/src/test/java/com/naviveylin/platform/addressbook/AddressBookViewModelTest.kt 1
+LOOK-FILE: app/src/main/java/com/naviveylin/navigation/NavigationEngine.kt 1
+auto/src/test/java/com/naviveylin/auto/host/MainDispatcherRule.kt:49:        Dispatchers.resetMain()
+auto/src/test/java/com/naviveylin/auto/search/VehicleAnchorPickerScreenTest.kt:58:        Dispatchers.resetMain()
+auto/src/test/java/com/naviveylin/auto/search/OverspeedDeltaPickerScreenTest.kt:56:        Dispatchers.resetMain()
+auto/src/test/java/com/naviveylin/auto/settings/PreferencesScreenTest.kt:53:        Dispatchers.resetMain()
+auto/src/main/java/com/naviveylin/auto/map/MapScreen.kt:486:     * `Dispatchers.resetMain()`. The screen's scope is process-lifetime for the host it was built for, but a
+openspec/changes/archive/2026-10-17-migrate-todo-to-github-issues/tombstones.json:151:      "body": "## 80. `MapCanvasViewModel` crashes at startup: the fix-quality ticker reads `fixQualityTicks` before its initializer runs — Found 2026-09-28 (on devi
+[LOOK-BOUND: cut at 2000 characters — narrow the pattern, or ask for --files]
+zsh:1: == not found
+
+Command exited with code 1
+49-
+50-    @Before
+51-    fun setUp() {
+52:        Dispatchers.setMain(testDispatcher)
+53-        every { carContext.getOnBackPressedDispatcher() } returns mockk(relaxed = true)
+54-    }
+55-
+56-    @After
+57-    fun tearDown() {
+58:        Dispatchers.resetMain()
+59-    }
+60-
+61-    @Test
+11:## 6. Test constraints
+39:## 6a. The JNI stub and the classloader sandbox
+53:## 6b. Teardown, the Compose sandbox and geometry claims
+100:## 6c. Queue post-conditions and declared fork budgets
+122:## 6d. Declared test-JVM concurrency
+136:## 6e. Wall-clock waits and the conversion measured
+150:## 6f. Diagnosing a red run
+185:## 6g. Instrumented runs and the submodule's suite
+203:## 6h. The JNI stub for unit tests
+216:## 6i. A frame from the render pipeline
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/auto/src/test/java/com/naviveylin/auto/map/MapScreenTeardownTest.kt:106:        val screen = ScreenUnderTestRegistry.track(MapScreen(carContext, navigationViewModel))
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/auto/src/test/java/com/naviveylin/auto/map/MapScreenTest.kt:589:        MapScreen(
+Successfully wrote to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-finished-cases-screen-is-joined-before-main/.openspec.yaml
+Successfully wrote to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-finished-cases-screen-is-joined-before-main/proposal.md
+Successfully wrote to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-finished-cases-screen-is-joined-before-main/design.md
+Successfully wrote to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-finished-cases-screen-is-joined-before-main/specs/unit-test-suite-runtime/spec.md
+Successfully replaced 2 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-finished-cases-screen-is-joined-before-main/proposal.md.
+Successfully wrote to /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-finished-cases-screen-is-joined-before-main/tasks.md
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-finished-cases-screen-is-joined-before-main/design.md.
+exit=0
+RESTORED
+§6b "Teardown, the Compose sandbox and geometry claims", 
+§6b "Teardown, the Compose sandbox and geometry claims", 
+§6b "Teardown, the Compose sandbox and geometry claims", 
+§6b "Teardown, the Compose sandbox and geometry claims", 
+
+---
+44:| build, run, force a rerun, read a gate result, or a workflow's action pin | `Build.md` §4 is an index of its sub-sections; `BuildGate.md` §2 is an index of the gate's sub-sections. Read the one that [... omitted end of long line]
+45:| the iteration protocol, the liveness guard, the daemon JVM and the action runtimes | `BuildGate.md` §2 "Common behavior", §2a "Agent iteration protocol", §2b "Liveness guard and shell recipes", §2c  [... omitted end of long line]
+47:| verdicts, evidence rules, coverage and phone-UI measurement | `BuildEvidence.md` §4 "Result evaluation", §4a "The verdict, the warnings and the failures", §4b "Which flavors and suites a run must co [... omitted end of long line]
+48:| test constraints — the JNI stub, teardown, the Compose sandbox, geometry, fork budgets, concurrency, wall-clock waits, red-run diagnosis, the submodule suite | `BuildTests.md` §6 "Test constraints", [... omitted end of long line]
+44:| build, run, force a rerun, read a gate result, or a workflow's action pin | `Build.md` §4 is an index of its sub-sections; `BuildGate.md` §2 is an index of the gate's sub-sections. Read the one that [... omitted end of long line]
+45:| the iteration protocol, the liveness guard, the daemon JVM and the action runtimes | `BuildGate.md` §2 "Common behavior", §2a "Agent iteration protocol", §2b "Liveness guard and shell recipes", §2c  [... omitted end of long line]
+47:| verdicts, evidence rules, coverage and phone-UI measurement | `BuildEvidence.md` §4 "Result evaluation", §4a "The verdict, the warnings and the failures", §4b "Which flavors and suites a run must co [... omitted end of long line]
+48:| test constraints — the JNI stub, teardown, the Compose sandbox, geometry, fork budgets, concurrency, wall-clock waits, red-run diagnosis, the submodule suite | `BuildTests.md` §6 "Test constraints", [... omitted end of long line]
+exit=0
+routes-exit=1
+::error file=AGENTS.md::the routing row "test constraints — the JNI stub, teardown, the Compose sandbox, geometry, fork budgets, concurrency, wall-clock waits, red-run diagnosis, the submodule suite" states the range 0.9-3.0 kB, but the lettered sections it names measure 0.9-4.1 kB (bytes/1000, one decimal) — state the measurement
+::error file=AGENTS.md::the routing row "writing or fixing a test — constraints, fork budget, coverage, the JNI stub" states the range 0.9-3.0 kB, but the lettered sections it names measure 0.9-4.1 kB (bytes/1000, one decimal) — state the measurement
+check-doc-routes: 0 of 363 references do not resolve, 2 stated figure(s) do not equal the section measurement
+routes-exit=0
+2
+(no output)
+0.9–4.1 kB per section (bytes/1000, one decimal) 
+0.9–4.1 kB each (bytes/1000, one decimal), against
+---
+0.9–4.1 kB per section (bytes/1000, one decimal)
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-finished-cases-screen-is-joined-before-main/design.md.
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-finished-cases-screen-is-joined-before-main/tasks.md.
+ok   C1 §references: 8 checked, 0 exempted as archived pointers
+ok   C2 test tallies: 6 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 211 resolved and in range, 0 unresolved or ambiguous
+ok   C6 route: 1 of 1 route line(s) resolved against their documents' own headings
+----
+evidence-check: PASS
+Change 'fix-the-finished-cases-screen-is-joined-before-main' is valid
+Proposal warnings in proposal.md (non-blocking):
+  ⚠ Why section should not exceed 1000 characters
+Task status: 10/11 tasks
+Warning: 1 incomplete task(s) found. Continuing due to --yes flag.
+
+Specs to update:
+  unit-test-suite-runtime: update
+Applying changes to openspec/specs/unit-test-suite-runtime/spec.md:
+  + 1 added
+Totals: + 1, ~ 0, - 0, → 0
+Specs updated successfully.
+Change 'fix-the-finished-cases-screen-is-joined-before-main' archived as '2026-12-16-fix-the-finished-cases-screen-is-joined-before-main'.
+ M openspec/specs/unit-test-suite-runtime/spec.md
+?? openspec/changes/archive/2026-12-16-fix-the-finished-cases-screen-is-joined-before-main/
+gate-started
+595-- **Case**: `NavigationEngineCalculationStateTest.theEndOfACalculationIsRecordedWithoutCoordinates`
+596-
+597:### Requirement: A finished case's screen is joined before Main is restored
+598-
+599-A unit-test rule that installs `Dispatchers.Main` SHALL stop every car screen the finished case built and SHALL wait
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …for a companion layer too — a procedure edit derives its document (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and a concern family derives its four siblings, not the corpus (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and a document a route split had left with no glob derives its own entries, not nothing (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and so does the document that shares the backlog concern with a sibling of its own (exit 0)
+PASS  routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState — this tree's own map reaches every rule its guidelines state — a rule the map never gained is a case, not only a red pipeline (exit 0)
+check-rule-routes-selftest: all 14 cases passed (throwaway fixtures, no Gradle, no device, no network)
+gate: tools/tests/check-rule-routes-selftest.sh — 7s
+gate-pool: 4 steps start together — at most 4 in flight
+LOOP-GATE-BASERED-MEASURE:tools/check-openspec-hygiene.sh — measuring this step on ac8195e45a03 in /home/tim/projects/NaviVeylin; its output joins /home/tim/projects/NaviVeylin/.pi/issue-loop/base-red.log
+state: base state of tools/check-openspec-hygiene.sh recorded — 0 case(s) red at ac8195e45a03
+gate: tools/tests/check-openspec-hygiene-selftest.sh
+check-openspec-hygiene-selftest: all 14 cases passed (throwaway OpenSpec trees, no Gradle)
+gate: tools/tests/check-openspec-hygiene-selftest.sh — 2s
+LOOP-GATE: tests=67 failures=0 errors=1 (./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 402s, ./gradlew :app:assembleMobileDebug --no-build-cache 4s, bash tools/gen-feature-list.sh --check-classification 4s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 10s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 5s, tools/tests/check-rule-routes-selftest.sh 7s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 2s, tools/check-openspec-hygiene.sh 1s, tools/tests/check-openspec-hygiene-selftest.sh 2s) — failing: tools/check-openspec-hygiene.sh
+541-  tools/issues/core/TodoSections.java                      that grammar
+542-  Agentisches-Coding-NaviVeylin.md                         the untracked strategy document that proposed this migration
+543-check-todo-references: 204 line(s) scanned, 67 distinct citation(s), 162 in the recorded table
+544-check-todo-references: 67 citation(s) resolve through the recorded table; 15178 file(s) excluded by the allowlist above
+545-gate: tools/check-todo-references.sh — 2s
+546-gate: tools/check-openspec-hygiene.sh
+547:::error file=openspec/changes/fix-the-compiled-step-is-the-command-its-path-asks/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+548:::error file=openspec/changes/fix-the-spend-joins-the-outcome/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+549:::error file=openspec/changes/fix-the-yield-line-prices-a-landing/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+550-Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/settings-taxonomy-and-surface=2026-11-14.
+551-Every capability spec states its Purpose.
+552-Shipped spec requirements over the 500-character bound: 289 (baseline 289).
+553-gate: tools/check-openspec-hygiene.sh — 1s
+554-LOOP-GATE-BASERED-MEASURE:tools/check-openspec-hygiene.sh — measuri
+[LOOP-TRIMMED: ctx_grep returned 2235 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+?? openspec/changes/archive/2026-12-16-fix-the-finished-cases-screen-is-joined-before-main/
+---
+exit=1
+cat: openspec/changes/fix-the-spend-joins-the-outcome/.openspec.yaml: Datei oder Verzeichnis nicht gefunden
+ls: Zugriff auf 'openspec/changes/fix-the-spend-joins-the-outcome' nicht möglich: Datei oder Verzeichnis nicht gefunden
+ls: Zugriff auf 'openspec/changes/fix-the-compiled-step-is-the-command-its-path-asks' nicht möglich: Datei oder Verzeichnis nicht gefunden
+ls: Zugriff auf 'openspec/changes/fix-the-yield-line-prices-a-landing' nicht möglich: Datei oder Verzeichnis nicht gefunden
+---
+openspec/changes/fix-a-falsified-answer-names-the-outside-write
+openspec/changes/fix-an-adopted-closure-says-so
+openspec/changes/fix-an-unreadable-block-is-no-refusal
+openspec/changes/fix-a-reached-destination-is-not-reacquired
+openspec/changes/fix-a-stopped-step-is-named
+20
+
+Command exited with code 1
+0 files matched '**/fix-the-spend-joins-the-outcome/**' in 20823 files walked
+bash_tools_gen-feature-list.sh_--check-classification.xml
+gate.log
+gate-red-map-screen-teardown.xml
+gate-red-source-warning-baseline.xml
+gradlew_:app:assembleMobileDebug_--no-build-cache.xml
+gradlew_test_-PforceTests_-PjvmTestsOnly_--no-build-cache.xml
+green-map-screen-join.xml
+green-map-screen-teardown.xml
+green-mapscreentest.xml
+green-map-screen.xml
+green-teardown.xml
+mutation-red-teardown-join.xml
+red-map-screen-teardown.xml
+red-teardown.xml
+restored-green-teardown-join.xml
+tools_check-doc-routes.sh.xml
+tools_check-doc-values.sh.xml
+tools_check-openspec-hygiene.sh.xml
+tools_check-rule-routes.sh.xml
+tools_check-todo-references.sh.xml
+tools_mutate.sh_--mutations_tools_tests_check-doc-routes-mutations.json_--list.xml
+tools_tests_check-doc-routes-selftest.sh.xml
+tools_tests_check-doc-values-selftest.sh.xml
+tools_tests_check-openspec-hygiene-selftest.sh.xml
+tools_tests_check-rule-routes-selftest.sh.xml
+LOOP-GATE: tests=67 failures=0 errors=1 (./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 402s, ./gradlew :ap
+
+# the gate child's own closing answer
+Done. Gate ran once; it came back red on a step outside this item's delta.
+
+**What I did**
+- Verified the item against the tree; the earlier attempt's work sat uncommitted in the worktree (`ScreenUnderTestRegistry`, `MainDispatcherRule.finished` join, `MapScreen.shutdownForTest`, `MapScreenTeardownTest`, `BuildTests.md` §6b rule, `doc-routes.json` row, `AGENTS.md` §6b size restatement).
+- Applied the recorded decision: `track` now names `MapScreen` and carries no type parameter (`ScreenUnderTest.kt:35`).
+- Wrote the change `fix-the-finished-cases-screen-is-joined-before-main`: proposal, design, tasks, `unit-test-suite-runtime` delta (new requirement *A finished case's screen is joined before Main is restored*, two scenarios → `MapScreenTeardownTest#bTheFinishedCasesScreenIsStoppedBeforeMainIsRestored`), evidence.
+- Red asserted by removing the teardown join: `AssertionError: the finished case's screen must be stopped before the next case installs Main`, `tests="2" failures="1"`; file restored byte-for-byte (`cmp` clean), green again (`tests="2" failures="0"`, `tests="9" failures="0"`).
+- `evidence-check.sh` PASS (C1–C6), `openspec validate` valid, archived → delta merged at `openspec/specs/unit-test-suite-runtime/spec.md:597`. `unit-test-suite-runtime` already classified in `tools/feature-list/specs.json:198`, no row owed.
+- Caught and fixed my own prose twice: the `tests=` pairs (C2) and the `AGENTS.md` size claim — reverting that row reddened `check-doc-routes.sh` (`states 0.9-3.0 kB, measures 0.9-4.1 kB`), so the restatement to `0.9–4.1 kB per section` is load-bearing and now stated in `design.md`/`tasks.md`.
+
+**NOTE 1 — the gate's red is not this change.** `tools/check-openspec-hygiene.sh` exited 1 naming three open changes with no `x-issue:` field — `fix-the-compiled-step-is-the-command-its-path-asks`, `fix-the-spend-joins-the-outcome`, `fix-the-yield-line-prices-a-landing`. None is this item's; neither the change nor its delta is named. All three are absent from the worktree now (`ls -d` fails, `git ls-tree HEAD openspec/changes/` has none, no copy anywhere under the project root), so something outside this session removed them while the gate ran; the gate's own same-step base measurement reported `0 case(s) red at ac8195e45a03`.
+
+**NOTE 2 — prior attempt's artifacts.** `items/1339/` already held `gate-red-map-screen-teardown.xml`, `green-map-screen-join.xml`, `mutation-red-teardown-join.xml`, `restored-green-teardown-join.xml` from the earlier session; untouched.
+
+LOOP-CHANGE: fix-the-finished-cases-screen-is-joined-before-main
+LOOP-ROOT-CAUSE: `MainDispatcherRule.finished` called `Dispatchers.resetMain()` (`MainDispatcherRule.kt:49`) without stopping or joining the `MapScreen` the finished case built, so that screen's suspended work resumed on Main after the next case's `setMain`.
+LOOP-ROUTE: guidelines/BuildTests.md §6b
+LOOP-RED-TEST: MapScreenTeardownTest.bTheFinishedCasesScreenIsStoppedBeforeMainIsRestored fails with the teardown's join removed — XML tests=2 failures=1 (2026-12-16T20:40:04.849Z)
+LOOP-GATE: tests=67 failures=0 errors=1 (./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 402s, ./gradlew :app:assembleMobileDebug --no-build-cache 4s, bash tools/gen-feature-list.sh --check-classification 4s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 10s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 5s, tools/tests/check-rule-routes-selftest.sh 7s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 2s, tools/check-openspec-hygiene.sh 1s, tools/tests/check-openspec-hygiene-selftest.sh 2s) — failing: tools/check-openspec-hygiene.sh

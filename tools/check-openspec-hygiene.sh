@@ -29,7 +29,8 @@
 #      declares the item in `x-issue:` of its own `.openspec.yaml` — the `x-` prefix is the CLI's own
 #      form for tool metadata, because a bare key is a WARNING that `--strict` counts as a failure —
 #      `none` when no item is owed, and a `fix-issue-<N>-` name supplies the number for a directory
-#      written before the field existed.
+#      written before the field existed. A directory that holds no file at all is not an open change: it is
+#      skipped and named in one line, because a husk is neither a change nor a refusal (issue #1414).
 #   6. a `config.yaml` `context:` block that restates the project's facts instead of pointing at `AGENTS.md`.
 #      The CLI injects the block verbatim into `openspec instructions <artifact|apply|archive> --change <name>
 #      --json` (`.context`), and nothing compares the two copies — so the copy drifts silently, as it did:
@@ -128,6 +129,13 @@ for change_dir in "$root"/openspec/changes/*/; do
   change_name=$(basename "$change_dir")
   [ "$change_name" = "archive" ] && continue
   change_rel="openspec/changes/$change_name"
+  # A directory that holds no file at all is a husk, not an open change (issue #1414): its files are untracked,
+  # so git neither notices nor restores them, and reading it as a change refuses a tree whose changes are all
+  # healthy. Name it once, because a directory that once held a change is still worth a reader's attention.
+  if [ -z "$(find "$change_dir" -type f -print -quit 2>/dev/null)" ]; then
+    echo "Skipped openspec/changes/$change_name: the directory holds no file, so it is not an open change."
+    continue
+  fi
   change_issue=""
   change_created=""
   if [ -f "$change_dir.openspec.yaml" ]; then

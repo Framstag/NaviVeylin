@@ -95,6 +95,15 @@ object ManoeuvreLabels {
     }
 
     /**
+     * The clause that names the place the route passes, or `null` when the leg carries no named place —
+     * both surfaces word it through this one function, so the phone's line and the car's cue cannot name
+     * different places for one position (spec: `auto-navigation-hints` — An instruction names what the
+     * manoeuvre passes; `guidelines/UI.md` §6).
+     */
+    fun passing(resolver: ManoeuvreLabelText, place: String?): String? =
+        place?.takeIf { it.isNotBlank() }?.let { resolver.get(ManoeuvreLabel.PASSING, it) }
+
+    /**
      * Whether the manoeuvre's signposted destination is a wording input for it: a motorway enter,
      * change or leave that carries the record, never a plain turn whose way happens to be tagged
      * (design D5 of `motorway-destination-hint`).

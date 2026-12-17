@@ -49,4 +49,5 @@ internal val ManoeuvreLabel.stringRes: Int
         ManoeuvreLabel.KEEP_SHARP_LEFT -> R.string.nav_keep_sharp_left
         ManoeuvreLabel.KEEP_SHARP_RIGHT -> R.string.nav_keep_sharp_right
         ManoeuvreLabel.KEEP_STRAIGHT -> R.string.nav_keep_straight
+        ManoeuvreLabel.PASSING -> R.string.nav_passing
     }

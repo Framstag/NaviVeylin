@@ -23,6 +23,7 @@ import com.naviveylin.core.guidance.exitOrdinal
 import com.naviveylin.core.guidance.formatDistanceNumber
 import com.naviveylin.core.guidance.manoeuvreFromStep
 import com.naviveylin.core.guidance.nextManoeuvreFrom
+import com.naviveylin.core.guidance.passedPlaceFrom
 import com.naviveylin.core.guidance.remainingMeters
 import com.naviveylin.core.guidance.remainingSeconds
 import com.naviveylin.core.guidance.roundDistanceMeters
@@ -133,7 +134,8 @@ object NavigationTemplateMapper {
         icon: CarIcon,
         lanes: List<Lane> = emptyList(),
         lanesImage: CarIcon? = null,
-        resolver: StringResolver
+        resolver: StringResolver,
+        passedPlace: String? = null
     ): Step {
         val manoeuvre = manoeuvreFromStep(step)
         val builder = Maneuver.Builder(maneuverTypeForStep(step))
@@ -151,12 +153,19 @@ object NavigationTemplateMapper {
         val stepBuilder = Step.Builder()
             .setManeuver(maneuver)
             // The cue carries the WHOLE instruction: the manoeuvre and the thing it leads onto, the
-            // two strings the phone overlay draws as its two lines. It has to — the routing card
+            // two strings the phone overlay draws as its two lines, and — when the route carries one —
+            // the place it passes, the phone's third line. It has to — the routing card
             // draws the cue, while the road field below is documented as primarily for vehicle
             // clusters and heads-up displays, so a host may omit it and the signposted destination
             // would reach no text the driver reads (spec: `auto/navigation-view` — The instruction
-            // cue carries the whole instruction).
-            .setCue(ManoeuvreLabels.description(resolver, manoeuvre))
+            // cue carries the whole instruction; spec: `auto-navigation-hints` — An instruction names
+            // what the manoeuvre passes).
+            .setCue(
+                listOfNotNull(
+                    ManoeuvreLabels.description(resolver, manoeuvre),
+                    ManoeuvreLabels.passing(resolver, passedPlace)
+                ).joinToString(" ")
+            )
         // Kept for the displays that do draw a road line; it says what the cue's second half says,
         // which is the price of both surfaces reading one wording function.
         ManoeuvreLabels.leadsOnto(resolver, manoeuvre)?.let { stepBuilder.setRoad(it) }
@@ -265,7 +274,10 @@ object NavigationTemplateMapper {
                     iconFor(current),
                     lanes,
                     if (lanes.isNotEmpty()) laneImageFor(state.laneTurns, recommended) else null,
-                    resolver
+                    resolver,
+                    // The place the route passes on the leg that ends at this manoeuvre, resolved once
+                    // from the published steps — the same `:core` call the phone's third line makes.
+                    passedPlaceFrom(state.steps, current)
                 ),
                 distanceForDisplay(current.remainingMeters)
             )

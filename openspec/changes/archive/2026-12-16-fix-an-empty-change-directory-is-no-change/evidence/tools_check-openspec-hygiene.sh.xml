@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/check-openspec-hygiene.sh" tests="0" failures="0" errors="1" time="1" run="2008024">
+  <system-out>Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/settings-taxonomy-and-surface=2026-11-14. Every capability spec states its Purpose. Shipped spec requirements over the 500-character bound: 289 (baseline 289).</system-out>
+</testsuite>

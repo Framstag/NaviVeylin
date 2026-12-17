@@ -61,6 +61,11 @@ Source: `DetailsResolver` in `:core` (specs `auto-destination-details`,
 - **Rule: the destination identity falls back name → address → area → hint.** Destination identity: name → address → area → hint.
 - **Rule: one `DetailsData` bundle serves both UIs.** One `DetailsData` bundle (`DetailsResolver.resolve`) is consumed by both UIs —
   never re-derive per view; extend the resolver instead.
+- **Rule: the place a route passes is one `:core` value on both variants.** The named place a manoeuvre passes is selected
+  once from the route's published steps (`passedPlaceFrom`) and worded once (`ManoeuvreLabels.passing`); the phone's
+  third instruction line and the car's instruction cue render that one value, and neither re-derives it from the map. A
+  leg that passes no named place adds no clause (spec: `auto-navigation-hints` — An instruction names what the
+  manoeuvre passes).
 - **Rule: the favorites browsing hierarchy is shared across surfaces.** Group level → that group's
   favorites on both surfaces, with the group row's count drawn from the same `favorite_count` wording the
   phone's group card uses (see `UIPhone.md` §12, "Favorites browsing hierarchy"). The one deliberate
@@ -223,6 +228,17 @@ Source: spec `dark-mode` (changes `aa-dark-mode-follow-host`, `phone-ambient-lig
   `scope.launch`) and a `pushDark()` re-push once the renderer is ready. Free
   driving was missing all of it until `compass-day-night-palette`: its map kept
   the daylight variant at night and its rose could never reach the night palette.
+- **Rule: the window before the first frame carries the presentation.**
+  (change `the-start-window-carries-the-presentation`, spec `dark-mode`, issue #1328.)
+  `Theme.NaviVeylin` SHALL paint the window the platform creates before the first
+  Compose frame from `@color/start_window_background`, defined in `values/` (white, the
+  light `SurfaceLight`) and again in `values-night/` (`#FF121212`, the dark
+  `SurfaceDark`), so a start in night mode never draws a light window behind the
+  start-map resolve; `values-v31/themes.xml` repeats every item of the base theme and
+  points `android:windowSplashScreenBackground` at the same colour. The qualifier is
+  resolved by the platform from the system night mode before any app code runs, so the
+  app's own preference forced On under a light system still draws the light window —
+  and a start window held on screen or an animated splash icon is not this fix.
 
 ## 10. Internationalisation / Localisation
 

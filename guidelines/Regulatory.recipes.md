@@ -34,8 +34,8 @@ Keep the licence gate green; extend the curated inputs when a dependency changes
 
 - Re-check the Play "Permissions and APIs that Access Sensitive Information" page and the
   2026-04-15 location announcement, and confirm the §6 no-change findings still hold.
-- Confirm `app/src/main/res/xml/network_security_config.xml` still permits exactly the cleartext
-  transport the app needs, and that `checkCleartextTransportPolicy` still asserts it.
+- Confirm `app/src/main/res/xml/network_security_config.xml` still permits **no** cleartext transport, that the
+  debug overlay is the only place an allowance lives, and that `checkCleartextTransportPolicy` still asserts both.
 - Confirm the manifest still declares only `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION`, with
   no `ACCESS_BACKGROUND_LOCATION`, and that both foreground services still carry a justified type.
 

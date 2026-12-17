@@ -25,11 +25,12 @@ sealed interface RepositoryFailure {
     data class TransportFailed(val cause: String?) : RepositoryFailure
 
     /**
-     * The platform's cleartext policy refused the request, so it was never sent.
+     * The source is served over plain HTTP, which this build refuses, so the request was never sent.
      *
-     * A shipped build permits cleartext for the repository transport (spec
-     * `map-download-infrastructure` — "Shipped builds permit cleartext repository transport"), so
-     * this case is what a *tightened* policy reports instead of a generic transport failure.
+     * The shipped build permits no cleartext transport (spec `basemap-download` — "A repository is
+     * fetched over an authenticated transport", change `the-repository-transport-is-https-only`), and
+     * the source refuses such a URL before any request rather than letting the platform report a
+     * generic transport failure (issue #1330).
      */
     data object CleartextBlocked : RepositoryFailure
 

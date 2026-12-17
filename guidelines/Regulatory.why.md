@@ -76,14 +76,17 @@ The no-coordinate rule is enforced by the build gate `checkNoCoordinatesInLogs` 
 - **§6 platform location policy** — the 2026-04-15 announcement (effective 2026-10-28) is why the
   precise-minimum scope and the foreground-service shape became named duties rather than good practice;
   the 2026-09-26 audit found the fine-only request was a real defect.
-- **§6 cleartext repository transport** — audited 2026-10-09 (change `allow-lan-http-map-repository`): the
-  shipped build permits cleartext HTTP app-wide (`app/src/main/res/xml/network_security_config.xml`,
-  asserted by `checkCleartextTransportPolicy`), because a self-hosted libosmscout mapgen repository is
-  served over plain HTTP by upstream's own web server and its address is a LAN host the user types —
-  Android's static policy cannot name that host in advance, and no narrower form exists. No Play policy
-  forbids it; the data safety declaration is unchanged, and the app marks an `http` source as unencrypted
-  in its own UI. The consequence to state rather than hide: such a transfer has **no integrity protection**,
-  because the download's declared size and CRC-32 arrive over the same connection (`TODO.md` §163).
+- **§6 cleartext repository transport** — audited 2026-10-09 (change `allow-lan-http-map-repository`), withdrawn
+  2026-12-17 (change `the-repository-transport-is-https-only`, issue #1330): the shipped build permitted cleartext
+  HTTP app-wide (`app/src/main/res/xml/network_security_config.xml`, asserted by
+  `checkCleartextTransportPolicy`) because a self-hosted libosmscout mapgen repository is served over plain HTTP by
+  upstream's own web server and its address is a LAN host the user types. Withdrawing the permission costs the
+  owner's own `http://truenas.home.framstag.com:30123` source, and that cost is the accepted one: such a transfer has
+  **no integrity protection**, because the download's declared size and CRC-32 arrive over the same connection, so a
+  mirror on the network can rewrite both and the verification then verifies the attacker's file (`TODO.md` §163).
+  The shipped file now states the refusal itself (`cleartextTrafficPermitted="false"`), the source refuses a
+  non-`https` URL before any request, and a development build that needs a local mirror overlays the config from
+  `src/debug/res`. No Play policy forbids the stricter form; the data safety declaration is unchanged.
 
 ## §10 Review cadence and sources — the watch list
 

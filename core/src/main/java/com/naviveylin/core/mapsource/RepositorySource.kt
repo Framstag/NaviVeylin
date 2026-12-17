@@ -22,6 +22,7 @@ class RepositorySource(
      * @return the regions the source offers, or the reason they could not be listed
      */
     suspend fun availableRegions(language: String): RegionIndexResult {
+        RepositoryUrlPlanner.sourceRefusal(source.baseUrl)?.let { return RegionIndexResult.Unusable(it) }
         val url = RepositoryUrlPlanner.regionIndexUrl(source.baseUrl)
         return when (val fetched = fetcher.text(url)) {
             is TextFetch.Loaded -> RegionIndexParser.parse(fetched.body, language)
@@ -41,6 +42,8 @@ class RepositorySource(
         idPath: List<String>,
         databaseFormatVersion: Int
     ): DatabaseMetadataResult {
+        RepositoryUrlPlanner.sourceRefusal(source.baseUrl)
+            ?.let { return DatabaseMetadataResult.Unusable(it) }
         val url = RepositoryUrlPlanner.metadataUrl(source.baseUrl, idPath, databaseFormatVersion)
         return when (val fetched = fetcher.text(url)) {
             is TextFetch.Loaded -> DatabaseMetadataParser.parse(fetched.body, databaseFormatVersion)
@@ -62,6 +65,8 @@ class RepositorySource(
         idPath: List<String>,
         databaseFormatVersion: Int
     ): RepositoryDownloadPlanResult {
+        RepositoryUrlPlanner.sourceRefusal(source.baseUrl)
+            ?.let { return RepositoryDownloadPlanResult.Refused(it) }
         val url = RepositoryUrlPlanner.metadataUrl(source.baseUrl, idPath, databaseFormatVersion)
         val document = when (val fetched = fetcher.text(url)) {
             is TextFetch.Loaded -> fetched.body

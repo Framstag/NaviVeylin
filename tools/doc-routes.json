@@ -538,9 +538,12 @@
       "sections": [
         "Backlog.md §1",
         "Backlog.md §4",
-        "BuildGate.md §2a"
+        "BuildGate.md §2a",
+        "BuildEvidence.md §4b"
       ],
-      "rules": []
+      "rules": [
+        "BuildEvidence.md §4b \"the compiled step may be written one command per tree\""
+      ]
     },
     {
       "glob": "tools/sensors/**",
@@ -1396,7 +1399,7 @@
         "Regulatory.md §6 \"each foreground-service type stays justified and stops with its user-initiated action.\"",
         "Regulatory.md §6 \"the car surface meets the car-app quality tiers or the listing is refused.\"",
         "Regulatory.md §6 \"the target API level is bumped annually.\"",
-        "Regulatory.md §6 \"cleartext HTTP is permitted only for the user-typed LAN map repository, and the data-safety declaration is unchanged.\"",
+        "Regulatory.md §6 \"no cleartext HTTP is declared by a shipped build — the LAN map repository is fetched over `https` — and the data-safety declaration is unchanged.\"",
         "Regulatory.md §7 \"a connected-vehicle or vehicle-signal use carries the EU Data Act's third-party duties.\"",
         "Regulatory.md §9 \"a diagnostics line carries precision-free identity, never a position.\"",
         "Regulatory.md §9 \"a diagnostic position-carrying local is a finding, not only a named coordinate.\"",

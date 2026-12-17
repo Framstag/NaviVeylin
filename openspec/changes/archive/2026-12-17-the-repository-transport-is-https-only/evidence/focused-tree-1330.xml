@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-17T13:18:01.118Z" hostname="dingens" time="2.605">
+  <properties/>
+  <testcase name="treeParentChainMatchesTheIndexNesting" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.735"/>
+  <testcase name="theActiveSourceIsNeverChangedByATest" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.156"/>
+  <testcase name="testFailureNamesTheUrlAndTheReason" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.169"/>
+  <testcase name="noGlobalErrorBannerOnLeafNotFound" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.208"/>
+  <testcase name="notFoundStateNamesTheDatabaseVersion" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.176"/>
+  <testcase name="localizedNamesReachTheRows" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.17"/>
+  <testcase name="expandTriggersOneProbePerLeaf" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.269"/>
+  <testcase name="directoryRowsCarryTheIndexNamesNotTheIdentifiers" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.186"/>
+  <testcase name="urlFieldRetainsPerSourceValue" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.106"/>
+  <testcase name="testSuccessShowsRegionAndLeafCounts" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.178"/>
+  <testcase name="probingTwiceIssuesOneRequest" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.238"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

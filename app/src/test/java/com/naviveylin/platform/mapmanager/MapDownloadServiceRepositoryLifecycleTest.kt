@@ -21,7 +21,8 @@ import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.withSelectedMapSource
 import com.naviveylin.test.MainDispatcherRule
 import com.sun.net.httpserver.HttpExchange
-import com.sun.net.httpserver.HttpServer
+import com.naviveylin.test.LoopbackTlsServer
+import com.sun.net.httpserver.HttpsServer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -35,7 +36,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.net.InetSocketAddress
 import java.nio.file.Files
 
 /**
@@ -53,7 +53,7 @@ class MapDownloadServiceRepositoryLifecycleTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private lateinit var server: HttpServer
+    private lateinit var server: HttpsServer
     private lateinit var baseUrl: String
     private lateinit var storageManager: MapStorageManager
     private lateinit var settings: SettingsStorage
@@ -66,10 +66,11 @@ class MapDownloadServiceRepositoryLifecycleTest {
 
     @Before
     fun setUp() {
-        server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        LoopbackTlsServer.trustFixtureCertificate()
+        server = LoopbackTlsServer.start()
         server.createContext("/") { exchange -> handle(exchange) }
         server.start()
-        baseUrl = "http://127.0.0.1:${server.address.port}"
+        baseUrl = "https://127.0.0.1:${server.address.port}"
         storageManager = MapStorageManager(ApplicationProvider.getApplicationContext())
         settings = SettingsStorage(ApplicationProvider.getApplicationContext())
     }
@@ -207,7 +208,7 @@ class MapDownloadServiceRepositoryLifecycleTest {
     private var corrupted: String? = null
 
     private fun handle(exchange: HttpExchange) {
-        val url = "http://127.0.0.1:${server.address.port}${exchange.requestURI.path}"
+        val url = "https://127.0.0.1:${server.address.port}${exchange.requestURI.path}"
         requestedPaths += url
         val slot = RepositoryUrlPlanner.slotUrl(baseUrl, leafPath.split("/"), version)
         when (url) {

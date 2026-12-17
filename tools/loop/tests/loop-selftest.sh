@@ -7,12 +7,14 @@
 # sandbox tool: git is never stubbed, because the git logic is part of what is being tested (D13).
 #
 # Usage: bash tools/loop/tests/loop-selftest.sh [--list] [--case <group#name|glob>] [--group <group>] [--jobs <n>]
-#                                    [--files <path> ...] [--from-git <base>] [--case-files] [--print-bound] [--times]
-#                                    [--allow-empty]
+#                                    [--shard <i/n>] [--files <path> ...] [--from-git <base>] [--case-files]
+#                                    [--print-bound] [--times] [--allow-empty]
 #        A run that may execute more than one case holds this tree's lock; `--list`, `--case-files` and one named
 #        `--case` hold none. `--jobs` bounds how many cases run at once — the value the invocation names, else the
 #        profile's `LOOP_SELFTEST_JOBS`, else the host's CPU count. Every case keeps a process group, a scratch root
 #        and an output of its own, and what it left is ended before its slot is handed to the next case (issue #260).
+#        `--shard <i/n>` runs the i-th of n round-robin shares of the selection — the axis a selection wider than one
+#        runner is cut on, so the cases of a group are paid by several runners at once rather than by one.
 # Exit:  0 every case passed (or there are no cases), 1 a case failed, 2 the environment is unusable — including a
 #        second suite in this tree (issue #295) and a bash without `wait -n`, which is the pool's reaper.
 set -uo pipefail
@@ -69,6 +71,11 @@ only_group=""
 # (`LOOP_CASE_SLOW_GROUPS`); this selects the side: `fast` skips them, `slow` runs only them, `all` (the default) is
 # the suite a caller paid before this flag existed, so a project that declares no slow group is unchanged.
 only_tier="all"
+# The share of the selection this invocation runs, `<i>/<n>` (issue #1438's CI legs): a selection wider than one runner
+# is cut round-robin over the *selected* set rather than by group, so a leg carries a fifth of every group's cases and no
+# leg inherits the dearest one alone — and the cut is a filter over the declared set like every other, so a leg states
+# in its own summary what it ran. Empty means the whole selection.
+only_shard=""
 # The file set, kept space-padded (` path path `) so a membership test is one `case` and no array expansion runs
 # under `set -u`, exactly as `tools/loop/tests/loop-mutations.sh` carries its own: `--files` is repeatable and its value may
 # hold several paths, so a caller can pass either shape without a rule. A path is repository-relative, never a
@@ -97,11 +104,12 @@ while [ $# -gt 0 ]; do
     --from-git) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; from_git="${2:-}"; shift 2 ;;
     --allow-empty) allow_empty=1; shift ;;
     --jobs) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; only_jobs="${2:-}"; shift 2 ;;
+    --shard) [ $# -ge 2 ] && [ "${2#--}" = "$2" ] || { printf '%s: %s needs a value\n' "$(basename -- "$0" .sh)" "$1" >&2; exit 2; }; only_shard="${2:-}"; shift 2 ;;
     --case-files) list_declared=1; shift ;;
     --print-bound) print_bound=1; shift ;;
     --print-pool) print_pool=1; shift ;;
     --times) times=1; shift ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
     *) echo "loop-selftest: unknown argument $1" >&2; exit 2 ;;
   esac
 done
@@ -113,6 +121,33 @@ case "$only_jobs" in
   *[!0-9]*) printf 'loop-selftest: --jobs takes a positive integer, got %s\n' "$only_jobs" >&2; exit 2 ;;
   *) [ "$only_jobs" -gt 0 ] || { printf 'loop-selftest: --jobs takes a positive integer, got %s\n' "$only_jobs" >&2; exit 2; } ;;
 esac
+
+# A shard is `<i>/<n>` and both numbers are read here, before the selection is built: a shape that names no share would
+# otherwise be applied to nothing and read as a leg that ran its own fifth green. `1/1` is a shard like any other — the
+# shape a caller keeps in the workflow while the legs it cuts are still one.
+shard_i=0
+shard_n=0
+if [ -n "$only_shard" ]; then
+  case "$only_shard" in
+    */*) shard_i="${only_shard%%/*}"; shard_n="${only_shard#*/}" ;;
+    *)
+      printf 'loop-selftest: --shard takes <i>/<n>, got %s\n' "$only_shard" >&2
+      exit 2 ;;
+  esac
+  case "$shard_i$shard_n" in
+    ''|*[!0-9]*)
+      printf 'loop-selftest: --shard takes two whole numbers as <i>/<n>, got %s\n' "$only_shard" >&2
+      exit 2 ;;
+  esac
+  if [ "$shard_n" -lt 1 ]; then
+    printf 'loop-selftest: --shard %s: n must be 1 or more — a selection cut into no share is no selection\n' "$only_shard" >&2
+    exit 2
+  fi
+  if [ "$shard_i" -lt 1 ] || [ "$shard_i" -gt "$shard_n" ]; then
+    printf 'loop-selftest: --shard %s: i must be between 1 and n, so every case lands in exactly one share\n' "$only_shard" >&2
+    exit 2
+  fi
+fi
 
 # `pgrep` is required because the attribution asks the kernel for the child's own process tree (run.sh,
 # `loop_tree_pids`): a sweep over every process costs about a second, which is longer than the writer lives
@@ -162,6 +197,11 @@ export LOOP_CONF="${LOOP_CONF:-$root/tools/loop/loop.conf}"
 # from the environment and only `--jobs` reached the runner. A caller's value wins over the profile's empty default and
 # loses to the profile's recorded one only when the caller gave none.
 caller_jobs="${LOOP_SELFTEST_JOBS:-}"
+# The forge wait a case pays for a landing it does not assert, read **before** the profile is sourced for the reason the
+# pool above is: `loop.conf` *assigns* this key, so a value read after that is the profile's own and the default below
+# never applies — the first shape of this line (`${LOOP_PR_MERGE_WAIT_SECONDS-1}`) exported 900 and left the suite paying
+# the wait it was written to remove (measured 2026-12-17).
+caller_merge_wait="${LOOP_PR_MERGE_WAIT_SECONDS:-}"
 # shellcheck source=tools/loop/loop.conf
 source "$LOOP_CONF"
 LOOP_SELFTEST_JOBS="${LOOP_SELFTEST_JOBS:-$caller_jobs}"
@@ -619,6 +659,16 @@ export LOOP_TMP="$tmp"
 export GH_STUB_DIR="$LOOP_ISSUE_FIXTURES"
 chmod +x "$LOOP_FIXTURES/pi" "$LOOP_ISSUE_FIXTURES/gh" 2>/dev/null || true
 export PATH="$LOOP_FIXTURES:$LOOP_ISSUE_FIXTURES:$PATH"
+# How long a case waits for the forge to report a landing it does not assert. The close arm re-asks the forge for
+# `LOOP_PR_MERGE_WAIT_SECONDS` — 900 s in the profile — while the stub reports `mergeable: unknown`, and five cases that
+# land one item were paying that wait whole: measured 2026-12-17 in this suite's own cost table,
+# `clean#aConsumedChangeIsReported` 924.18 s and `state#anItemsClassSelectsTheWorkerCommand` 926.72 s, against 12.48 s
+# and 26.51 s with the wait at zero — 4 623 s, 37 % of the set's 12 449 s, for a wait no case asserts. The two cases that
+# read the arm's refusal already export their own value (`cases/run-4.sh`, `cases/worktree.sh`), so this is the same rule
+# applied to the ones that never thought about it: one read, one ask, and a merge the stub answers at once. A case that
+# ever does assert the wait sets the number it asserts, and a caller's value still wins (it is read above, before the
+# profile is sourced, because the profile assigns this key).
+export LOOP_PR_MERGE_WAIT_SECONDS="${caller_merge_wait:-1}"
 
 # The cases files the suite sources — `LOOP_CASE_FILES`, repository-relative and space-separated, from the profile
 # and read once, here and nowhere else (issue #1122). Each file is sourced in the order the value names it, and its own
@@ -1203,6 +1253,38 @@ for case_name in $shell_cases; do
   selected="$selected$case_name"$'\n'
 done
 
+# The share, cut round-robin over the selection and not by group: a leg's cases are the 1st, (n+1)th, (2n+1)th … of what
+# the other filters selected, so every group is spread over every leg and the dearest case of a group cannot become one
+# leg's whole clock (issue #1438: the `run` group alone was 5 732 s of a 12 449 s set, and a group-shaped cut would have
+# handed one runner all of it). Round-robin also needs no cost table, so a leg is balanced on a fresh checkout — the one
+# place the table does not exist. The order is the declared order, so two legs of one commit cut the same slices.
+if [ "$shard_n" -gt 0 ]; then
+  shard_kept=""
+  shard_pos=0
+  for case_name in $selected; do
+    [ -n "$case_name" ] || continue
+    shard_pos=$((shard_pos + 1))
+    [ $(( (shard_pos - 1) % shard_n )) -eq $((shard_i - 1)) ] || continue
+    shard_kept="$shard_kept$case_name"$'\n'
+  done
+  shard_held=$(printf '%s' "$selected" | grep -c . || true)
+  selected="$shard_kept"
+  shard_took=$(printf '%s' "$selected" | grep -c . || true)
+  if [ "${shard_took:-0}" -eq 0 ]; then
+    # The rule every empty selection answers to: a step that ran nothing and said nothing reads as a green one. A
+    # caller with a delta in hand (`--allow-empty`, the pipeline's) is told the share held nothing and may go on; a
+    # plain run is refused, because more shares than cases is the caller's arithmetic and not a covered delta.
+    if [ "$allow_empty" -eq 1 ]; then
+      printf 'LOOP-SELFTEST: shard %s of a %s-case selection names no case — nothing ran\n' "$only_shard" "${shard_held:-0}"
+      exit 0
+    fi
+    printf 'loop-selftest: shard %s names no case of the %s the selection holds — a run that executes nothing would report success, so this is a refusal (fewer shares, or --allow-empty for a delta that owes none)\n' \
+      "$only_shard" "${shard_held:-0}" >&2
+    exit 2
+  fi
+  printf 'loop-selftest: shard %s — %s of %s selected case(s)\n' "$only_shard" "$shard_took" "${shard_held:-0}" >&2
+fi
+
 # The tier is named before anything runs: a fast selection that reads like the whole suite is the shape that let a
 # slow-tier regression land green (issue #1401).
 if [ "$only_tier" != "all" ]; then
@@ -1540,6 +1622,7 @@ selection=""
 [ -n "$only_case" ] && selection="$selection --case $only_case"
 [ -n "$from_git" ] && selection="$selection --from-git $from_git"
 [ "$only_files" != " " ] && [ -z "$from_git" ] && selection="$selection --files$only_files"
+[ "$shard_n" -gt 0 ] && selection="$selection --shard $only_shard"
 if [ "$quiet_summary" -eq 1 ]; then
   exit 0
 fi

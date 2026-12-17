@@ -476,15 +476,18 @@ val checkNoCoordinatesInLogs = tasks.register("checkNoCoordinatesInLogs") {
 tasks.named("preBuild") { dependsOn(checkNoCoordinatesInLogs) }
 
 // ── Repository transport policy gate ────────────────────────────────────
-// The shipping build permits cleartext for the map repository transport, because a self-hosted
-// libosmscout mapgen repository is served over plain HTTP on a LAN host the user types (spec
-// map-download-infrastructure — Shipped builds permit cleartext repository transport; change
-// allow-lan-http-map-repository). Four facts make that permission real, and a later edit can drop
-// any of them while the build stays green: the config exists, it sits in the shared source set so
-// both flavours inherit it, the permission is on a `<base-config>` (a `<domain-config>` can only
-// name build-time hosts), and the main manifest references the config — without that reference no
-// config applies at all. The scanner and its fixtures live in buildSrc
-// (`com.naviveylin.build.transport`).
+// The shipping build permits no cleartext transport: a download's declared size and CRC-32 travel
+// inside the same stream as the data they describe, so a cleartext one lets the network rewrite both
+// and the verification verifies whatever the network handed it (spec `basemap-download` — "A
+// repository is fetched over an authenticated transport"; change
+// `the-repository-transport-is-https-only`, issue #1330). A development build that needs a local
+// mirror overlays the config from `src/debug/res`, which no shipped build carries. Four facts make
+// the refusal real, and a later edit can drop any of them while the build stays green: the config
+// exists, it sits in the shared source set so both flavours inherit one policy, its `<base-config>`
+// states `cleartextTrafficPermitted="false"` and no element in the file permits cleartext (a
+// `<domain-config>` permitting one host is the permission coming back through the back door), and
+// the main manifest references the config — without that reference no config applies at all. The
+// scanner and its fixtures live in buildSrc (`com.naviveylin.build.transport`).
 val checkCleartextTransportPolicy = tasks.register("checkCleartextTransportPolicy") {
     val configFile = file("src/main/res/xml/network_security_config.xml")
     val manifestFile = file("src/main/AndroidManifest.xml")

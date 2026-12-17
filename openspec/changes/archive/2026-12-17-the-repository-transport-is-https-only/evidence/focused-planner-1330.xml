@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-17T13:16:41.316Z" hostname="dingens" time="0.004">
+  <properties/>
+  <testcase name="baseUrlTrailingSlashIsNormalised" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.001"/>
+  <testcase name="whitespaceDoesNotForkTheSourceIdentity" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.0"/>
+  <testcase name="basemapUrlsUseTheManifestAndTheSlot" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.0"/>
+  <testcase name="plainHttpIsUnencryptedAndEverythingElseIsNot" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.001"/>
+  <testcase name="slotUrlUsesIdPathAndVersion" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.0"/>
+  <testcase name="aCleartextSourceIsRefused" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.001"/>
+  <testcase name="displayNameChangeLeavesDirectoryNameStable" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.001"/>
+  <testcase name="directoryNameComesFromIdPathNotDisplayName" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.0"/>
+  <testcase name="whitespaceAnywhereInTheBaseUrlIsRemoved" classname="com.naviveylin.core.mapsource.RepositoryUrlPlannerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

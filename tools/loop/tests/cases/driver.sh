@@ -11,6 +11,8 @@ loop_shell_cases() {
   printf '%s\n' 'driver#aFilterThatNamesNoCaseRefuses'
   printf '%s\n' 'driver#theSuiteDoesNotInheritTheRunsRoots'
   printf '%s\n' 'driver#theListIsFilteredTheSameWayASuiteRunIs'
+  printf '%s\n' 'driver#aShardRunsItsShareAndCoversTheSetWithItsSiblings'
+  printf '%s\n' 'driver#theSuitePaysOneSecondOfForgeWaitUnlessTheCallerNamesAnother'
   printf '%s\n' 'driver#theSummaryNamesWhatEachGroupCost'
   printf '%s\n' 'driver#theTimesFigureIsAskedForNotAssumed'
   printf '%s\n' 'driver#aCaseThatAsksForNoCoreCompilesNothing'
@@ -271,6 +273,79 @@ case_driver_theSuiteDoesNotInheritTheRunsRoots() {
     assert_contains "$out" 'PASS driver#theSuiteDoesNotInheritTheRunsRoots' \
       "a suite started under the run's state path hands no case that path: $(printf '%s' "$out" | head -3)"
   fi
+  return 0
+}
+case_driver_aShardRunsItsShareAndCoversTheSetWithItsSiblings() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/
+  # A selection wider than one runner is cut into shares, and the cut owes two properties: every case of the selection
+  # lands in exactly one share, and a share is balanced without a cost table — a fresh CI checkout has none, and the
+  # table a local run keeps is written after the cases it prices (issue #1438: the `run` group alone was 5 732 s of the
+  # set's 12 449 s, and on a 4-vCPU runner the host-derived pool is 2, so the leg ended at its 90-minute bound having
+  # done 202 of its 222 cases). Round-robin over the declared order gives both: share 1 of 2 is the odd positions.
+  local d nested out rc shard united
+  d=$(scratch); driver_cost_probe "$d"; nested="$d/nested"
+  : > "$d/ran"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --shard 1/2 2>&1); rc=$?
+  assert_eq "0" "$rc" "the first share passes: $out"
+  assert_eq "alpha#one beta#three" "$(sort "$d/ran" 2>/dev/null | tr '\n' ' ' | sed 's/ $//')" \
+    "and it ran the odd positions of the declared order: $(sort "$d/ran" 2>/dev/null | tr '\n' ' ')"
+  assert_contains "$out" "selection: --shard 1/2" \
+    "the summary names the share it ran, so a leg never reads like the whole suite: $out"
+  : > "$d/ran"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --shard 2/2 2>&1); rc=$?
+  assert_eq "0" "$rc" "the second share passes: $out"
+  assert_eq "alpha#two" "$(sort "$d/ran" 2>/dev/null | tr '\n' ' ' | sed 's/ $//')" \
+    "and holds the even position: $(sort "$d/ran" 2>/dev/null | tr '\n' ' ')"
+  # The property that lets a green pipeline of shares stand for a green suite: the shares together are the declared
+  # set, each case once — a lost case and a doubled one are the same red, and both are read here rather than trusted.
+  united=""
+  for shard in 1/2 2/2; do
+    united="$united$(bash "$nested/tools/loop/tests/loop-selftest.sh" --list --shard "$shard" 2>/dev/null)"$'\n'
+  done
+  assert_eq "$(printf 'alpha#one\nalpha#two\nbeta#three')" "$(printf '%s\n' "$united" | sed '/^$/d' | sort)" \
+    "the two shares are the declared set, each case in exactly one: $(printf '%s ' $united)"
+  # A listing answers the same question a run does, so a worker can size a leg before paying for it.
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --list --shard 2/2 2>/dev/null)
+  assert_eq "alpha#two" "$out" "the list of a share is that share's cases and nothing else: $out"
+  # A share outside 1..n, or a shape that names none, is refused before a case runs: `0/3` and `4/3` would otherwise
+  # run nothing and report the exit status that means "everything I ran passed".
+  : > "$d/ran"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --shard 4/2 2>&1); rc=$?
+  assert_eq "2" "$rc" "a share above n is a usage refusal: $out"
+  assert_contains "$out" "--shard 4/2: i must be between 1 and n" "and it names the share it read: $out"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --shard 1/0 2>&1); rc=$?
+  assert_eq "2" "$rc" "a cut into no share is refused too: $out"
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" --shard one 2>&1); rc=$?
+  assert_eq "2" "$rc" "and so is a shape that is not <i>/<n>: $out"
+  [ ! -s "$d/ran" ] || fail "a refused share still ran cases: $(cat "$d/ran")"
+  return 0
+}
+case_driver_theSuitePaysOneSecondOfForgeWaitUnlessTheCallerNamesAnother() {
+  # files: tools/issues/ tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/loop.conf tools/loop/
+  # A case that lands one item and asserts something else about it must not pay the close arm's forge wait, and the
+  # default cannot be spelled where it reads as one: `loop.conf` *assigns* `LOOP_PR_MERGE_WAIT_SECONDS` (900 s), so a
+  # suite that set its own value after sourcing the profile exported that assignment instead — the first shape of the
+  # line was `${LOOP_PR_MERGE_WAIT_SECONDS-1}` and it handed every case 900 s (measured 2026-12-17). Five cases paid it:
+  # `clean#aConsumedChangeIsReported` 924.18 s → 12.48 s and `state#anItemsClassSelectsTheWorkerCommand` 926.72 s →
+  # 26.51 s, 4 623 s of the set's 12 449 s. This case holds both halves: the suite's own default is one second, and a
+  # caller's value still wins over it.
+  local d nested out rc
+  d=$(scratch); nested=$(nested_tree "$d")
+  cat > "$nested/tools/loop/tests/loop-cases.sh" <<CASES
+LOOP_SHELL_CASES=('probe#theWaitTheCaseInherits')
+loop_shell_cases() { printf '%s\n' "\${LOOP_SHELL_CASES[@]}"; }
+loop_run_shell_case() { printf 'wait=%s\n' "\${LOOP_PR_MERGE_WAIT_SECONDS:-unset}"; return 0; }
+CASES
+  out=$(bash "$nested/tools/loop/tests/loop-selftest.sh" 2>&1); rc=$?
+  assert_eq "0" "$rc" "the nested suite passes: $out"
+  assert_contains "$out" "wait=1" \
+    "a case inherits one second of forge wait, not the profile's 900: $out"
+  out=$(LOOP_PR_MERGE_WAIT_SECONDS=7 bash "$nested/tools/loop/tests/loop-selftest.sh" 2>&1)
+  assert_contains "$out" "wait=7" \
+    "and a caller who names a value keeps it, because the profile's assignment must not win over the environment: $out"
+  out=$(LOOP_PR_MERGE_WAIT_SECONDS=0 bash "$nested/tools/loop/tests/loop-selftest.sh" 2>&1)
+  assert_contains "$out" "wait=0" \
+    "including the zero that means 'one ask, then the refusal is the item's block': $out"
   return 0
 }
 case_driver_theListIsFilteredTheSameWayASuiteRunIs() {

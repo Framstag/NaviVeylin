@@ -321,6 +321,8 @@ loop_run_shell_case() {
     'gate#aBaseThatMovedDuringTheGateIsStillMeasured') fn=case_gate_aBaseThatMovedDuringTheGateIsStillMeasured ;;
     'gate#aBaseRedMeasurementIsNotPaidTwice') fn=case_gate_aBaseRedMeasurementIsNotPaidTwice ;;
     'gate#aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement') fn=case_gate_aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement ;;
+    'gate#aCompiledPathAsksTheCommandItsTreeOwns') fn=case_gate_aCompiledPathAsksTheCommandItsTreeOwns ;;
+    'gate#theBaseRedOwesEveryCompiledCommand') fn=case_gate_theBaseRedOwesEveryCompiledCommand ;;
     'gate#aFailingSuiteIsReadFromTheSameStream') fn=case_gate_aFailingSuiteIsReadFromTheSameStream ;;
     'gate#aFailingSuiteWithNoSummaryInventsNoTest') fn=case_gate_aFailingSuiteWithNoSummaryInventsNoTest ;;
     'gate#aCompiledStepsTallyIsNotHidden') fn=case_gate_aCompiledStepsTallyIsNotHidden ;;
@@ -341,6 +343,8 @@ loop_run_shell_case() {
     'driver#aFilterThatNamesNoCaseRefuses') fn=case_driver_aFilterThatNamesNoCaseRefuses ;;
     'driver#theSuiteDoesNotInheritTheRunsRoots') fn=case_driver_theSuiteDoesNotInheritTheRunsRoots ;;
     'driver#theListIsFilteredTheSameWayASuiteRunIs') fn=case_driver_theListIsFilteredTheSameWayASuiteRunIs ;;
+    'driver#aShardRunsItsShareAndCoversTheSetWithItsSiblings') fn=case_driver_aShardRunsItsShareAndCoversTheSetWithItsSiblings ;;
+    'driver#theSuitePaysOneSecondOfForgeWaitUnlessTheCallerNamesAnother') fn=case_driver_theSuitePaysOneSecondOfForgeWaitUnlessTheCallerNamesAnother ;;
     'driver#theSummaryNamesWhatEachGroupCost') fn=case_driver_theSummaryNamesWhatEachGroupCost ;;
     'driver#theTimesFigureIsAskedForNotAssumed') fn=case_driver_theTimesFigureIsAskedForNotAssumed ;;
     'driver#theSetIsPricedBeforeItRuns') fn=case_driver_theSetIsPricedBeforeItRuns ;;
@@ -385,6 +389,7 @@ loop_run_shell_case() {
     'prompt#workerIsHandedTheMeasureBlock') fn=case_prompt_workerIsHandedTheMeasureBlock ;;
     'prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite') fn=case_prompt_theChangeChildCitesTheMeasureBlockAndRunsNoSuite ;;
     'prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle') fn=case_prompt_thePreGateRoundRefusesOnlyWhatTheGateCannotSettle ;;
+    'prompt#theTooWideRowCountsTheSurfaceBeforeTheVerdict') fn=case_prompt_theTooWideRowCountsTheSurfaceBeforeTheVerdict ;;
     'run#oneItemOrderIsFixed') fn=case_run_oneItemOrderIsFixed ;;
     'run#aPersonMovedItemIsWorkedBeforeTheQueueHead') fn=case_run_aPersonMovedItemIsWorkedBeforeTheQueueHead ;;
     'run#theTickPicksTheFirstReadyItem') fn=case_run_theTickPicksTheFirstReadyItem ;;

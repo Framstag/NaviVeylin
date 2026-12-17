@@ -521,6 +521,8 @@ MUTATIONS=(
   # from the runs it measured before this merge, which is what a dated log is.
   '50.1@-@tools/loop/loop.conf@gate#anArchivedArtefactOwesNoBuild@the profile reading a compiled path by its tree rather than by its name@s|^LOOP_GATE_COMPILED_PATTERNS="\*/src/\*|LOOP_GATE_COMPILED_PATTERNS="*.xml */src/*|'
   '50.2@-@tools/loop/gate.sh@gate#aModuleResourceOwesTheBuild@the matcher reading an anchored pattern as a pattern@s|\*) set -f|\*) true|'
+  '945.1@-@tools/loop/gate.sh@gate#aCompiledPathAsksTheCommandItsTreeOwns@the pair matcher letting the first pair claim every path instead of the pair whose glob matches, so a delta in the shared tree asks the flavour task and never the whole-repository command (issue #945)@s|case "\$p" in \$glob) printf|case "$p" in *) printf|'
+  '945.2@-@tools/loop/gate.sh@gate#theBaseRedOwesEveryCompiledCommand@the pre-flight consulting the delta paths instead of the pairs the profile names, so a compiled command no delta of this tree touches is owed by nothing (issue #945)@s|^    if \[ -n "\$every" \]; then$|    if [ -z "$every" ]; then|'
   # 51.1 — a tally's name is never a dotfile (issue #278). The profile's own command starts `./`, and a name taken
   # straight from the command keeps that leading `.`, so the one tally that records the build is hidden from a plain
   # `ls` and from a `*.xml` glob — the round-3 reviewer of #273 counted five files where the directory held six.
@@ -572,10 +574,11 @@ MUTATIONS=(
   # statement goes back to being a refusal; the case that reads the pair is the one named here.
   '80.1@-@tools/loop/tests/loop-selftest.sh@driver#anEmptyDeltaIsStatedWhenTheCallerAllowsIt@the empty intersection stated rather than refused when the caller has declared it expects one (issue #779)@s|^  if \[ "\$allow_empty" -eq 1 \]; then$|  if false; then|'
   # The pin compares the pipeline's command against the map's, and the delta the step is now handed is written as a
-  # run-time substitution (`${{ steps.delta.outputs.args }}`). Removing that half of the strip line puts the
-  # expression back into the comparison, so the pin reports the step as missing from the map — which is the state
-  # this tree was in from the leg split, before the normalisation existed.
-  '80.2@-@tools/loop/tests/cases/gate.sh@gate#theMapCoversEveryPipelineStep@the run-time substitution the pipeline makes stripped before the map is compared (issue #779)@s|^  strip() { sed -e .*--from-git \[\^ \]\*\$//.; }$|  strip() { sed -e '\''s/ --group [^ ]*$//'\'' -e '\''s/ --from-git [^ ]*$//'\''; }|'
+  # run-time substitution (`${{ steps.delta.outputs.args }}`). Narrowing the strip to the whitespace normalisation puts
+  # that expression — and the `--group`/`--shard` selection beside it — back into the comparison, so the pin reports the
+  # step as missing from the map, which is the state this tree was in from the leg split, before the normalisation
+  # existed (issue #779).
+  '80.2@-@tools/loop/tests/cases/gate.sh@gate#theMapCoversEveryPipelineStep@the run-time substitution the pipeline makes stripped before the map is compared (issue #779)@s|^  strip() { sed -e .*|  strip() { sed -e '\''s/  */ /g'\''; }|'
   # One suite per repository (issue #295): the lock is taken at all, the pattern that is a suite is told from the one
   # named case that is not, the lease lets a suite whose owner is gone take it over, and the release leaves the
   # repository free for the suite after it.
@@ -1606,6 +1609,14 @@ MUTATIONS=(
   # record re-opens the permission the clause removes, which is the reading the round had before it landed; the
   # pre-gate round inherits the same file, so one record stands for both rounds' clause.
   '954.1@-@tools/loop/prompts/reviewer.md@prompt#reviewerCarriesTheEightItems@the clause that says the round is non-interactive, so a child answers the round with a question the run reads as a cut-short answer (issue #954)@s|never ask a question|feel free to ask a question|'
+  # 965.1 — the exception that clause carries (issue #965). #954's clause forbade any question of the round's own,
+  # and the contract the same file states (its output contract, `LOOP-DECISION` on a refusal) requires a refusal to end
+  # with that line, so the clause landed with an exception — and nothing asserted it: the clause's three phrases stay
+  # green with the sentence deleted, which leaves the reviewer told never to end on the one line the shipped
+  # requirement (`agent-issue-loop`/"A review round is non-interactive, and a question is a cut-short answer")
+  # demands of a refusal, the defect issue #894 measured. The record deletes the sentence, so the exception is
+  # falsified by a record rather than trusted.
+  '965.1@-@tools/loop/prompts/reviewer.md@prompt#reviewerCarriesTheEightItems@the exception that leaves a refusal its LOOP-DECISION line to the contract it points at, so the clause forbids the line the contract requires of every refusal (issue #965)@/^the `LOOP-DECISION` line a refusal owes is part of that contract/,/^you are putting to anyone[.]$/d'
   # 917.x — the cases file's own hunks name the cases they sit in (issue #917). Two invariants, one per record: a
   # hunk inside a case body owes that case and not the 853-883 s whole set (#890, #861), and a hunk no case body
   # holds — a shared helper — still owes the whole set. 917.1 puts the leg back whole, so both stub cases run where
@@ -1626,6 +1637,13 @@ MUTATIONS=(
   # `5/5 first rounds passed` while six of its eleven items had a round cut. The record empties the one figure that
   # names them, so the parenthetical the case asserts is what can say the run was cut at all.
   '936.1@-@tools/loop/report.sh@report#aCutRoundIsCountedBesideTheRate@the count of rounds whose input the cap cut, printed beside the rate, so a round handed 59 % of a part reads as one that read all of it (issue #936)@s#^  def cut_note: .*$#  def cut_note: "";#'
+  # 959.1 — row 5 of the eligibility gate names a measure (issue #959). The row read `it fits one capability delta and
+  # one change (bounded files)` and named no measure, so `too-wide` was a judgement each child took from scratch: the
+  # run of 2026-11-17T10:58Z spent 8.29 Mtok on six refusals and 78.7 Mtok (65.4 %) on the four items the same gate
+  # admitted onto one 4 379-line engine file, each of which ended `blocked` on the change not fitting one child. The
+  # record removes the bound the count is read against, so the census prints a number nothing compares and the row is
+  # an estimate again.
+  '959.1@-@tools/loop/prompts/worker.md@prompt#theTooWideRowCountsTheSurfaceBeforeTheVerdict@the bound row 5 reads its census against, so the count Phase A took is compared with nothing and the verdict is a judgement again (issue #959)@s|no more than a tenth of the turns|no more than the turns|'
   # 938.1 — the container as a unit (issue #938). The screen refused a container and refused each child that awaits a
   # decision, and nothing joined the two, so a child of a container the run could not advance was handed a slot it
   # could not return: the run of 2026-11-15T19:32:41Z spent 51.3 of its 175.0 Mtok on two epics that closed nothing.

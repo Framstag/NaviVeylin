@@ -138,7 +138,7 @@ class MapManagerSourceSelectorComposeTest {
             )
         )
 
-        val shown = "$tested is not a usable address — enter it as https://host or http://host:port"
+        val shown = "$tested is not a usable address — enter it as https://host or https://host:port"
         composeRule.onNodeWithText(shown).assertIsDisplayed()
         assertTrue("not a connection failure", !shown.contains("could not be reached"))
         assertTrue("no parser wording", !shown.contains("Illegal character"))

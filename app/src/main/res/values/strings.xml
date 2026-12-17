@@ -278,7 +278,7 @@
     <string name="source_test_not_a_repository">%1$s does not serve a supported repository index</string>
     <string name="source_test_unsupported_schema">%1$s serves index version %2$d, which is not supported</string>
     <string name="source_test_cleartext_blocked">%1$s is unencrypted HTTP, which this build refuses — use an https URL instead</string>
-    <string name="source_test_malformed_url">%1$s is not a usable address — enter it as https://host or http://host:port</string>
+    <string name="source_test_malformed_url">%1$s is not a usable address — enter it as https://host or https://host:port</string>
     <string name="source_switch_dialog_title">Change map source?</string>
     <string name="source_switch_dialog_body">The newly selected source cannot use the data of the current one. %1$d map(s) and %2$s will be deleted.</string>
     <string name="source_switch_confirm">Change source</string>

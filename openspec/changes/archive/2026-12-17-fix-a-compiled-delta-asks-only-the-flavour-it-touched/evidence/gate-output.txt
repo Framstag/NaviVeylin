@@ -1,0 +1,222 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+172: 
+173: When the `ITEM_CHANGE` block names a change, there is nothing to plan: apply that change's `tasks.md`, in order, and
+174: write no change directory of your own. The rest of this section is for an item that names none.
+175: 
+176: Use the planning skill from the list above; it must not touch project code. Change name: `fix-<slug>`, or
+177: `add-<slug>` when the class is `{{PROPOSE_CLASS}}`. A propose-class item's plan is written **before** any
+178: production code: proposal, capability delta, design and tasks, then apply — the propose-first path.
+179: 
+180: - `proposal.md`'s `## Why` carries the Phase A evidence verbatim (root cause, the red test and its XML,
+181:   the owning requirement, the guideline section; for `{{PROPOSE_CLASS}}`: the absence with its pointer and
+182:   the acceptance scenario).
+183: - `specs/<capability>/spec.md` — the delta only, and every scenario names exactly one test case
+[LOOP-TRIMMED: ctx_shell returned 10418 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+(no output)
+(no output)
+196: the pathspec or the change has moved, and quote the block you already have when nothing has.
+197: 
+198: Scoped by what the change touched: no compiled file — no gate, the structural check stands in and you say
+199: so; test sources only — the red case plus the affected cases; code — the gate. Do not re-run a gate
+200: to "refresh" evidence: the re-run is what destroys it, so copy the XMLs you cite into `{{EVIDENCE_DIR}}`
+201: at the moment they are produced. Never mark a task done on a cached or partial run, and never while a
+202: failure is open. Tests red after three focused attempts is `blocked`, not "adjust the test".
+203: 
+204: **The plan's first line is the cheapest check a delta can owe, and it goes first.** A diff that writes a case, or
+205: narrows the first-line `# files:` declaration that says what a case can reach, is refused by one case in seconds
+206: rather than by minutes of suite, and the gate's plan already puts that step first for such a delta. Ask for the
+207: plan (`{{GATE_CMD}} --plan --base {{BASE}}`) and run its first line before you run anything else: the suite that
+208: would otherwise refuse the declaration arrives at the end of the gate, and the attempt that paid for it was
+209: recorded `blocked` with nothing archived (issue #792). Do not write a second reading of the declaration — the one
+210: case that reads it stays its only owner.
+211: 
+212: ## Grade your own diff before you hand it over
+213: 
+214: The reader who follows you refuses a diff on three predicates, and each one is answerable from the diff in your
+215: hands — `openspec/specs/agent-issue-loop/spec.md`, "A review finding is blocking or it is not". Read your own
+216: diff against them before you print the line that ends this session, and answer what you find instead of handing
+217: it over:
+218: 
+219: 1. **Every scenario's clauses against the case that names it.** For each `- **THEN**` clause of your delta, point at
+220:    the line of the case that fails once the produ
+[LOOP-TRIMMED: ctx_shell returned 7617 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+235: 
+236: ## What the run reads back from your report
+237: 
+238: End your output with exactly these lines, and keep them the last lines. The run verifies each of them
+239: against the tree itself, and it starts the tail process from them: a line you leave out is a fact that process does
+240: not get.
+241: 
+242: ```
+243: LOOP-CHANGE: <the change name, or - when nothing was planned>
+244: LOOP-ROOT-CAUSE: <one line>
+245: LOOP-ROUTE: guidelines/<doc>.md §<id>
+246: LOOP-RED-TEST: <case name> fails on HEAD — XML tests=<n> failures=<n> (<timestamp>)
+247: LOOP-GATE: tests=<n> failures=<n> errors=<n> (<flavour/module coverage>)
+248: LOOP-DIFF-READY: <the change name — required in place of the gate line when the gate is not yours>
+249: ```
+250: 
+251: `LOOP-ROUTE` is the line the change's own markdown carries as well, and the markdown is the copy that matters: C6
+252: reads that file, resolves the id against the headings the named document carries, and refuses an id it does not
+253: carry — so a route that only this block printed would resolve nothing.
+254: 
+255: **The gate line, or the diff marker, is what ends your session** — whichever Phase D put at the end of it. `LOOP-GATE`
+256: is required when you ran the gate, and a `LOOP-GATE` you did not run is a false claim the tree contradicts.
+257: `LOOP-DIFF-READY` is required when the gate was deferred, and its value is the change whose diff is ready to be read:
+258: that is what the run hands the gate child and the reviewer in place of a gate line, and printing a gate line there
+259: instead is a claim about a gate that has not been run.
+260: 
+261: **A verdict is yours only when the item never reached the end of Phase D.** Print `LOOP-VERDICT: skipped` with its
+262: `LOOP-SKIP-VERDICT` when the item never reached Phase D — the claim did not hold, or one of the eligibility gate's
+263: conditions failed — or `LOOP-VERDICT: blocked` when the work stopped before your session's end (tests red after three
+264: focused attempts, a m
+[LOOP-TRIMMED: ctx_shell returned 4373 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+proposal.md: LOOP-ROUTE: guidelines/BuildEvidence.md §4b
+tasks.md:   section's headings are unchanged, so `LOOP-ROUTE: guidelines/BuildEvidence.md §4b` still resolves.*
+--- REDCASE
+1: # Evidence — a compiled delta asks only the flavour its own tree owns
+2: 
+3: ## The cases
+4: 
+5: `gate#aCompiledPathAsksTheCommandItsTreeOwns` and `gate#theBaseRedOwesEveryCompiledCommand`, both in
+6: `tools/loop/tests/cases/gate.sh`, declared in `loop_shell_cases()` and dispatched by
+7: `tools/loop/tests/loop-case-index.sh`.
+8: 
+9: The first writes a fixture profile whose compiled step is a pair list — `app/src/automotive/*|flavour-task` then
+10: `*|whole-tree-task` — and asks the gate what two deltas owe: one whose only compiled path is
+11: `app/src/automotive/AndroidManifest.xml`, and then one under `app/src/main/`. Without the change the plan names
+12: `whole-tree-task` for the first delta and `flavour-task` is absent; with it, the flavour's task alone for the first and
+13: the `*` pair's command for the second.
+14: 
+15: The second writes two pairs and asks the pre-flight for the measurement narrowed to the second pair's command
+16: (`--base-red --base <sha> --step 'printf whole-tree-task'`). Without the change that narrowing is refused with
+17: `names a command no pair of this profile owes`; with it the measurement completes.
+18: 
+19: ## Falsification — both records, both halves
+20: 
+21: `bash tools/loop/tests/loop-mutations.sh --only 945.1` and `--only 945.2`; the logs are
+22: `/home/tim/projects/NaviVeylin/.pi/issue-loop/items/945/mutations-945.1.log` and `…/mutations-945.2.log`.
+23: 
+24: ```
+open tasks: 0
+total tasks: 57
+- [x] 1.1 `tools/loop/tests/cases/gate.sh`: add `gate#aCompiledPathAsk
+- [x] 1.2 `tools/loop/tests/cases/gate.sh`: add `gate#theBaseRedOwesEv
+- [x] 1.3 Run `bash tools/loop/tests/loop-selftest.sh --case driver#ev
+- [x] 2.1 `tools/loop/gate.sh`: add `compiled_is_pair_list()` (the sha
+- [x] 2.2 `tools/loop/gate.sh`: replace the delta arm's single command
+- [x] 2.3 `tools/loop/gate.sh`: describe the two shapes at the header 
+- [x] 2.4 `tools/loop/lib.sh`: strip the glob from the value in `gate_
+- [x] 3.1 `tools/loop/loop.conf`: write `LOOP_GATE_COMPILED_CMD` as pa
+- [x] 3.2 `guidelines/BuildEvidence.md` §4b: one rule stating that the
+- [x] 3.3 `tools/loop/tests/cases/gate.sh`: realign the three cases th
+- [x] 3.4 `tools/loop/tests/loop-mutations.sh`: one record whose mutat
+- [x] 4.1 No compiled file is touched: the delta is shell, profile and
+- [x] 4.2 Run the cases the change reaches and copy the mutation log i
+- [x] 4.3 Classify this delta in `tools/feature-list/specs.json` if th
+--- REDLOG
+  the profile names no compiled step pairs, so every flavour's suite is asked whatever the delta is
+FAIL gate#theProfileAsksOneFlavourForSharedSources
+loop-selftest: 1 of 1 cases failed
+exit=1
+2026-11-21 01:31:03.786482980 +0100 red-on-base-case-1.log
+2026-11-21 01:31:05.788363622 +0100 red-on-base-case-2.log
+2026-11-21 01:54:55.912801241 +0100 change-evidence/red-on-base-case-1.log
+2026-12-15 18:31:15.745336752 +0100 red-on-head.log
+--- c1
+  the first pair the delta matches names the compiled step: whole-build: 'build-one' not found in: whole-build
+FAIL gate#theCompiledStepIsTheCommandItsPathAsks
+loop-selftest: 1 of 1 cases failed
+--- c2
+  the profile names no compiled step pairs, so every flavour's suite is asked whatever the delta is
+FAIL gate#theProfileAsksOneFlavourForSharedSources
+loop-selftest: 1 of 1 cases failed
+=== mutations-945.1.log 2026-12-17 11:12:57
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 0.6 s, green 0.6 s, total 1.3 s
+=== mutation-945.1.log 
+=== mutation-945.1-after-finding.log 2026-11-21 02:02:54
+restore 945.1 gate#theCompiledStepIsTheCommandItsPathAsks green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+=== mutations-945.2.log 2026-12-17 11:12:59
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 0.6 s, green 0.6 s, total 1.3 s
+=== green-cases.log 
+=== green-declared-cases.log 2026-11-21 01:49:33
+loop-selftest: repeat 8 cases 4.39 s
+loop-selftest: census 8 cases 11.54 s
+loop-selftest: 1 of 509 cases failed — 499.09 s
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-248-}
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-249-
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-250-# What a child the ceiling ended listed (issue #956). Such a child writes no report block — the run ended it, so
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh:251:# there is no `LOOP-DECISION` and no `LOOP-RED-TEST` — and what it did leave is the prose it had written when the
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-252-# bound's own line was appended: measured 2026-11-17, #894's continuation report states the shape in that prose
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-253-# ("sections 2.2-2.6, 3.x and 4.x do not fit one child's context bound") and asks for the phases to become items of
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-254-# their own, which is the list a person reshapes the item from. The run's own lines are appended after that prose, so
+--
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1337-  root_cause=$(report_field "$final_report" LOOP-ROOT-CAUSE)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1338-  worker_decision=$(report_field "$final_report" LOOP-DECISION 2>/dev/null || true)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1339-  worker_recommends=$(recommend_marker_of "$final_report")
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh:1340:  red_test=$(report_field "$final_report" LOOP-RED-TEST)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1341-  gate_claim=$(report_field "$final_report" LOOP-GATE)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1342-
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1343-  # the clause it was waived with, and the suite the clause names where it names one, travel to the rec
+[LOOP-TRIMMED: ctx_grep returned 4078 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1335-  skip_verdict=$(report_field "$final_report" LOOP-SKIP-VERDICT)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1336-  change_claim=$(report_field "$final_report" LOOP-CHANGE)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1337-  root_cause=$(report_field "$final_report" LOOP-ROOT-CAUSE)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1338-  worker_decision=$(report_field "$final_report" LOOP-DECISION 2>/dev/null || true)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1339-  worker_recommends=$(recommend_marker_of "$final_report")
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1340-  red_test=$(report_field "$final_report" LOOP-RED-TEST)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh:1341:  gate_claim=$(report_field "$final_report" LOOP-GATE)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1342-
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1343-  # the clause it was waived with, and the suite the clause names where it names one, travel to the record beside
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1344-  # the tally so a report can count them.
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1345-  gate_waived=$(report_field "$final_report" LOOP-GATE-WAIVED)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1346-  gate_waived_suite=$(report_field "$final_report" LOOP-GATE-WAIVED-SUITE)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1347-  outside_write=$(report_field "$final_report" LOOP-OUTSIDE-WRITE)
+--
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1392-      skip_verdict=$(report_field "$final_report" LOOP-SKIP-VERDICT)
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/run.sh-1393-      change_claim=$(report_field "$final_repo
+[LOOP-TRIMMED: ctx_grep returned 2613 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+shell `ls` is not how this tree is read: `ctx_ls` lists the directory, `tools/look.sh '<regex>' --files` names the files a pattern is in. A range read of a log outside the tree, an item artefact, `sed -e`/`sed -i` and a filter of another command's output (`… | grep`) stay the shell's.
+1328/worker-report.md
+LOOP-GATE: tests=53 failures=0 errors=0 (./gradlew test -PforceTests -PjvmTestsOnly 401s, ./gradlew :app:assembleMobileDebug 4s, 11 shell checks)
+1328/worker-report.md: LOOP-CHANGE: the-start-window-carries-the-presentation
+1328/worker-report.md: LOOP-ROOT-CAUSE: Theme.NaviVeylin inherits android:Theme.Material.Light.NoActionBar and declares no android:windowBackground, and no values-night/ exists, so the window the system creates before the first Compose frame draws white across the whole start-map re
+1328/worker-report.md: LOOP-ROUTE: guidelines/UI.md §9
+1328/worker-report.md: LOOP-RED-TEST: StartWindowPresentationTest (aDarkStartWindowIsDark, theSplashWindowNamesTheSameBackground) fails on HEAD — XML tests=2 failures=2 (2026-12-17T04:41:44.861Z)
+1328/worker-report.md: LOOP-GATE: tests=53 failures=0 errors=0 (./gradlew test -PforceTests -PjvmTestsOnly 401s, ./gradlew :app:assembleMobileDebug 4s, 11 shell checks)
+1335/worker-report.md: LOOP-TIMEOUT: the child reached the recorded context checkpoint of 150000 tokens (LOOP_ITEM_CONTEXT_WARN) at 150193 tokens — the run ended it and everything it started
+1335/worker-report.md: LOOP-LEFTOVERS: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1335/leftover-from-killed-run.patch — the work this run ended is kept there
+524:   '945.1@-@tools/loop/gate.sh@gate#aCompiledPathAsksTheCommandItsTreeOwns@the pair matcher letting the first pair claim every path instead of the pair whose glob matches, so a delta in the shared tree asks the flavour task and never the whole-repository command (issue #945)@s|case "\$p" in \$glob) p
+525:   '945.2@-@tools/loop/gate.sh@gate#theBaseRedOwesEveryCompiledCommand@the pre-flight consulting the delta paths instead of the pairs the profile names, so a compiled command no delta of this tree touches is owed by nothing (issue #945)@s|^    if \[ -n "\$every" \]; then$|    if [ -z "$every" ]; then
+
+# the gate child's own closing answer
+Gate green on the repaired tree. What I found and fixed before gating:
+
+**State handed over** — patch applied, change already archived, no gate of its own. Its prior gate (11:33) was red with 5 failures; the killed child had worked on but not finished them.
+
+**Repairs made (all before the gate):**
+- `tools/loop/layout.tsv` — owner row for `gate.sh` gains `compiled_is_pair_list compiled_pair owe_compiled`; bounds `gate.sh` 1104→1161, `tests/cases/gate.sh` 2352→2404, `tests/loop-case-index.sh` 811→813 (sizes the patch grew).
+- `tools/doc-routes.json` — the new §4b rule *"the compiled step may be written one command per tree"* routed under `tools/loop/**`; it was reached by no glob.
+- `openspec/specs/agent-issue-loop/spec.md` + the archived delta — requirement body cut from ~1000 to ~420 characters, detail left to the two scenarios; corpus back to the 289 baseline instead of 290.
+- `openspec/changes/fix-a-row-states-its-types-localized-name/.openspec.yaml` — restored `x-issue: 1327` from the project tree's own copy, so hygiene stops reporting a change with no owner.
+
+**Verified before the gate:** `check-rule-routes` 692 rules reached, `check-openspec-hygiene` green (289/289), `check-doc-values` green, `driver#noEngineFileExceedsItsBound`, `driver#anOwnedFunctionIsInItsOwnersFile`, `driver#everyCaseDeclaresTheFilesItCanReach`, both new gate cases PASS, `loop-mutations --check` 566 passed, `evidence-check` PASS, `--check-classification` 0 pending, all 15 tasks checked.
+
+Gate ran once, from the change root, detached and polled; `LOOP-GATE:` tally reached in ~1 035 s of the fast tier.
+
+LOOP-CHANGE: fix-a-compiled-delta-asks-only-the-flavour-it-touched
+LOOP-ROOT-CAUSE: the gate held exactly one compiled command, so any compiled path owed `./gradlew test -PforceTests -PjvmTestsOnly` whole, paying every flavour's build for a delta that can only have touched one tree
+LOOP-ROUTE: guidelines/BuildEvidence.md §4b
+LOOP-RED-TEST: gate#aCompiledPathAsksTheCommandItsTreeOwns and gate#theBaseRedOwesEveryCompiledCommand fail on the engine HEAD had — shell cases, no XML — mutation records 945.1 and 945.2 `red-when-mutated: 1 · not-noticed: 0` (2026-12-17T11:12:57Z)
+LOOP-GATE: tests=1236 failures=0 errors=0 (26 shell steps; loop-selftest --from-git 5a8b120be72dff853fb1d63b035132c4d2635aea --tier fast 1035s, issue-tooling-selftest 150s, loop-mutations-selftest 86s, portability-selftest 46s)

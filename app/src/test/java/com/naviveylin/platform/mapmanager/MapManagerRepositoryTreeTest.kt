@@ -20,8 +20,9 @@ import com.naviveylin.data.MapStorageManager
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.withSelectedMapSource
 import com.naviveylin.test.MainDispatcherRule
+import com.naviveylin.test.LoopbackTlsServer
 import com.sun.net.httpserver.HttpExchange
-import com.sun.net.httpserver.HttpServer
+import com.sun.net.httpserver.HttpsServer
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -36,7 +37,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import java.net.InetSocketAddress
 import java.nio.file.Files
 
 /**
@@ -54,7 +54,7 @@ class MapManagerRepositoryTreeTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private lateinit var server: HttpServer
+    private lateinit var server: HttpsServer
     private lateinit var baseUrl: String
     private lateinit var storageManager: MapStorageManager
     private lateinit var settings: SettingsStorage
@@ -67,10 +67,11 @@ class MapManagerRepositoryTreeTest {
 
     @Before
     fun setUp() {
-        server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        LoopbackTlsServer.trustFixtureCertificate()
+        server = LoopbackTlsServer.start()
         server.createContext("/") { exchange -> handle(exchange) }
         server.start()
-        baseUrl = "http://127.0.0.1:${server.address.port}"
+        baseUrl = "https://127.0.0.1:${server.address.port}"
         storageManager = MapStorageManager(ApplicationProvider.getApplicationContext())
         settings = SettingsStorage(ApplicationProvider.getApplicationContext())
     }
@@ -291,7 +292,7 @@ class MapManagerRepositoryTreeTest {
 
     private fun handle(exchange: HttpExchange) {
         val path = exchange.requestURI.path
-        requestedPaths += "http://127.0.0.1:${server.address.port}$path"
+        requestedPaths += "https://127.0.0.1:${server.address.port}$path"
         when {
             path.endsWith("/names.json") && !path.contains("does-not-exist") -> respond(exchange, 200, regionIndex())
             path.endsWith("/db.json") -> {

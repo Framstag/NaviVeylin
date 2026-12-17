@@ -59,6 +59,18 @@ for unit tests", §6i "A frame from the render pipeline".
   when one still reports active background work (`AutoMapRenderer.activeBackgroundJobCount()`; `Job.isActive` is
   false immediately after `cancel()`, so nothing needs waiting for). A leak must fail its own class, not starve
   the suite's heap later.
+- **Rule: a teardown that restores `Dispatchers.Main` joins what it cancelled.** The `Job.isActive` shorthand above
+  does not cover a component whose scope dispatched on `Dispatchers.Main`: `cancel()` marks the job inactive at
+  once, but a coroutine cancelled while suspended on that dispatcher completes only when its own resumption runs,
+  and a resumption that lands after `resetMain()` is the `IllegalStateException: Dispatchers.Main is used
+  concurrently with setting it` of CI run 48935302570 (`MapScreenTest`'s two host-thread cases). A rule that
+  restores Main therefore stops every screen the case built and waits until its scope is complete **before**
+  `resetMain()`. The wait MUST NOT block the thread that owns the case's scheduler — a blocked `join()` there waits
+  for work only that thread can run, which is why the suite reddened at 1.082 s with the join present: re-run the
+  caller's drain (the test scheduler and the paused main looper) until the scope is complete, within a declared
+  bound, and fail the case when the bound expires. The pattern is
+  `auto/src/test/java/com/naviveylin/auto/host/MainDispatcherRule.kt` with `ScreenUnderTestRegistry`, and
+  `MapScreenTeardownTest` is the guard.
 - **Rule: a Compose test class repairs the Robolectric sandbox's Compose plumbing first — the dispatcher and the
   snapshot-apply notifications.** `AndroidUiDispatcher.Main` is a *per-sandbox* static that outlives
   Robolectric's per-test reset, while the two callbacks that drain it do **not** survive that reset, so a

@@ -28,8 +28,11 @@ import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -51,6 +54,7 @@ import java.time.Duration
 import com.naviveylin.auto.host.SessionCarSurfaceHost
 import com.naviveylin.auto.R
 import com.naviveylin.auto.host.MainDispatcherRule
+import com.naviveylin.auto.host.ScreenUnderTestRegistry
 import com.naviveylin.auto.host.testCarContext
 
 /**
@@ -158,7 +162,7 @@ class MapScreenTest {
         every { entryPoint.autoSurfaceHost() } returns host
         val fake = client as FakeMapScreenClient
         val dark = MutableStateFlow(false)
-        val screen = MapScreen(carContext, navigationViewModel, resolvedDark = dark)
+        val screen = mapScreen(carContext, navigationViewModel, resolvedDark = dark)
         val lifecycle = screen.lifecycle as LifecycleRegistry
         val hostThread = Thread.currentThread().name
 
@@ -203,7 +207,7 @@ class MapScreenTest {
         val host = SessionCarSurfaceHost()
         every { entryPoint.autoSurfaceHost() } returns host
         val fake = client as FakeMapScreenClient
-        val screen = MapScreen(carContext, navigationViewModel, resolvedDark = MutableStateFlow(false))
+        val screen = mapScreen(carContext, navigationViewModel, resolvedDark = MutableStateFlow(false))
         val lifecycle = screen.lifecycle as LifecycleRegistry
 
         awaitDaylightPush(fake, value = true)
@@ -238,7 +242,7 @@ class MapScreenTest {
             every { position() } returns position
         }
         val fake = client as FakeMapScreenClient
-        val screen = MapScreen(
+        val screen = mapScreen(
             carContext,
             navigationViewModel,
             resolvedDark = MutableStateFlow(false),
@@ -307,7 +311,7 @@ class MapScreenTest {
         // No style load succeeds in this window — the state the deferral treated as "the databases are
         // not open yet". The native side accepts the flag in exactly this state.
         fake.styleSheetLoadResult = false
-        val screen = MapScreen(
+        val screen = mapScreen(
             carContext,
             navigationViewModel,
             resolvedDark = MutableStateFlow(false),
@@ -386,7 +390,7 @@ class MapScreenTest {
         // owns the candidate lookup and `clientThreads` is only ever read here, on the test thread
         // (spec `unit-test-suite-runtime` — A case's own bookkeeping is read only on the test
         // thread).
-        val screen = MapScreen(
+        val screen = mapScreen(
             carContext,
             navigationViewModel,
             backgroundDispatcher = mainDispatcherRule.dispatcher
@@ -430,7 +434,7 @@ class MapScreenTest {
         // dispatcher, so the default must keep the native client off the host thread: that is the
         // risk the additive parameter carries (design D3; spec `unit-test-suite-runtime` — A case
         // awaits the state it needs, not a proxy of it).
-        val screen = MapScreen(carContext, navigationViewModel)
+        val screen = mapScreen(carContext, navigationViewModel)
         val resolvedOn = awaitBackgroundClientResolution()
 
         assertNotNull("the production default resolves the native client", resolvedOn)
@@ -474,7 +478,7 @@ class MapScreenTest {
         // A per-tap CoroutineScope was never reclaimed (spec: car-host-fault-isolation — Host
         // callbacks answer promptly). The screen's scope is cancelled in onDestroy, so a tap that
         // arrives after the screen is gone cannot start client work.
-        val screen = MapScreen(
+        val screen = mapScreen(
             carContext,
             navigationViewModel,
             backgroundDispatcher = mainDispatcherRule.dispatcher
@@ -510,7 +514,7 @@ class MapScreenTest {
         val host = SessionCarSurfaceHost()
         every { entryPoint.autoSurfaceHost() } returns host
 
-        val screen = MapScreen(
+        val screen = mapScreen(
             carContext,
             navigationViewModel,
             resolvedDark = MutableStateFlow(false),
@@ -553,7 +557,7 @@ class MapScreenTest {
         val host = SessionCarSurfaceHost()
         every { entryPoint.autoSurfaceHost() } returns host
 
-        val screen = MapScreen(
+        val screen = mapScreen(
             carContext,
             navigationViewModel,
             resolvedDark = MutableStateFlow(false),
@@ -569,6 +573,26 @@ class MapScreenTest {
         )
         destroy(screen)
     }
+
+    /**
+     * Build the screen this case asserts on, tracked so the rule's teardown joins it before Main is restored
+     * ([ScreenUnderTestRegistry]; spec `unit-test-suite-runtime` — A finished case's screen is joined before Main
+     * is restored). The parameters mirror the constructor's two risk carriers: the dark-presentation state every
+     * case overrides, and the dispatcher its background hops run on.
+     */
+    private fun mapScreen(
+        carContext: CarContext,
+        navigationViewModel: NavigationViewModel,
+        resolvedDark: StateFlow<Boolean> = MutableStateFlow(carContext.isDarkMode()),
+        backgroundDispatcher: CoroutineDispatcher = Dispatchers.Default
+    ): MapScreen = ScreenUnderTestRegistry.track(
+        MapScreen(
+            carContext,
+            navigationViewModel,
+            resolvedDark = resolvedDark,
+            backgroundDispatcher = backgroundDispatcher
+        )
+    )
 
     /** The rows of the map's content list (the menu the host draws in the content slot). */
     private fun menuRows(template: Template): List<Row> =

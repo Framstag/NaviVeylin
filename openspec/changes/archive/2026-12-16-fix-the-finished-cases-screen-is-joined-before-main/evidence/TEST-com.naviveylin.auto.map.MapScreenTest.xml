@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.map.MapScreenTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-16T20:41:53.961Z" hostname="dingens" time="2.117">
+  <properties/>
+  <testcase name="theCarSurfaceNeverPushesTheSymbolIconPreference" classname="com.naviveylin.auto.map.MapScreenTest" time="1.013"/>
+  <testcase name="aTapAfterTheScreenIsDestroyedStartsNoWork" classname="com.naviveylin.auto.map.MapScreenTest" time="0.123"/>
+  <testcase name="theMapScreenAsksItsHostForTheMenuCapacity" classname="com.naviveylin.auto.map.MapScreenTest" time="0.46"/>
+  <testcase name="theSurfaceDeliveryPushesNoNativeStylesheetFlagOnTheHostThread" classname="com.naviveylin.auto.map.MapScreenTest" time="0.101"/>
+  <testcase name="theTapPathDoesNotResolveTheNativeClientOnTheHostThread" classname="com.naviveylin.auto.map.MapScreenTest" time="0.122"/>
+  <testcase name="theCapacityReadStaysOffTheBuildPath" classname="com.naviveylin.auto.map.MapScreenTest" time="0.069"/>
+  <testcase name="theProductionDefaultResolvesTheNativeClientOnABackgroundThread" classname="com.naviveylin.auto.map.MapScreenTest" time="0.061"/>
+  <testcase name="aStyleSwitchLoadsTheStylesheetSetOnce" classname="com.naviveylin.auto.map.MapScreenTest" time="0.09"/>
+  <testcase name="theFlagIsAppliedBeforeAnyStyleLoadSucceeds" classname="com.naviveylin.auto.map.MapScreenTest" time="0.076"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

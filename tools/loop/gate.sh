@@ -781,9 +781,12 @@ if [ "$base_red_mode" -eq 1 ]; then
   say "LOOP-BASERED: measuring the profile's ${#owed_cmd[@]} step(s) on ${base:-the tree as it stands} — this pre-flight writes no tally"
 fi
 
-# One slot per running step: its command, its process, its output, its completion record, its clock, and the two facts
-# a reader needs beside the status — whether the bound ended it, and whether its bytes already reached the console.
+# One slot per running step: its command, its process, its output, its completion record, its clock, and the four
+# facts a reader needs beside the status — whether the bound ended it, whether its bytes already reached the console,
+# whether this wave already named it as a step that is stopped rather than running, and when its group was last
+# looked at for that (issue #948).
 st_cmd=(); st_pid=(); st_stream=(); st_status=(); st_started=(); st_ended=(); st_overran=(); st_announced=(); st_followed=()
+st_named_stopped=(); st_state_at=()
 
 # ── the environment a step is measured in (issue #980) ─────────────────────────────────────────────────────────
 # A step is a project command, never a child of the item's session: the facts `tools/pi-child-events.sh` hands a
@@ -837,11 +840,34 @@ start_step() { # <slot> <command> → the step is running, its own files written
   st_pid[i]=$!
   set +m
 }
+# Whether a step is stopped rather than slow, from `/proc`: the poll cannot ask the leader alone, because a step is a
+# subshell whose command is a child of it — the 2026-11-16 freeze was found in state `T` with its whole subtree. So the
+# group is scanned, one builtin `read` per entry and no fork; only `T` counts, because a `Z` member is the ordinary
+# churn of a step that is running and a step that is gone is the bound's business. Once a second rather than once a
+# look: a state that changes does not need the poll's 0.1 s resolution (issue #948).
+proc_group_stopped() { # <pgid> → `stopped` is `T` when a member of that group is stopped, empty otherwise
+  local pgid=$1 d line rest
+  stopped=""
+  for d in /proc/[0-9]*; do
+    { read -r line < "$d/stat"; } 2>/dev/null || continue
+    case "$line" in
+      *') '*) rest=${line##*') '} ;;
+      *) continue ;;
+    esac
+    set -- $rest   # state, ppid, pgrp … — the third field is the group that owns the entry
+    [ "$#" -ge 3 ] || continue
+    [ "$3" = "$pgid" ] || continue
+    case "$1" in
+      T|t) stopped=T; return 0 ;;
+    esac
+  done
+}
+
 # One wave: the steps are started together, each is ended at its own bound, and the wave is over when every slot has
 # written its own record or been ended (issue #801). One poll loop over the slots rather than one loop per step keeps
 # a wave of four at the cost of a wave of one.
 wave_wait() { # <slot> … → every step has ended, or was ended at its own bound
-  local slot stream follow_stop follow="" done_all
+  local slot stream follow_stop follow="" done_all stopped
   # A wave of one keeps the follower (issue #269): one writer, so nothing can interleave with it and the console reads
   # the suite's lines while the suite runs. A wave of several does not stream: two writers on one console interleave
   # their bytes, and a failing case would belong to the step that happened to print next — the log's
@@ -876,6 +902,19 @@ wave_wait() { # <slot> … → every step has ended, or was ended at its own bou
         st_ended[slot]=$SECONDS
         loop_end_group "${st_pid[slot]}"
         continue
+      fi
+      # A step that is stopped rather than slow satisfies none of the three arms above until its bound: it wrote no
+      # status file, it has not overrun, and its clock is short of `step_max` — so without this look the wave is silent
+      # for up to `step_max` seconds and the run is indistinguishable from one watching a slow step (issue #948: thirty
+      # silent minutes of a base-red gate, ending in an overrun no case backed). One line per step names it; the bound
+      # still ends it, because the bound is the only authority over a step's clock.
+      if [ "${st_named_stopped[slot]:-0}" -eq 0 ] && [ $((SECONDS - ${st_state_at[slot]:-0})) -ge 1 ]; then
+        st_state_at[slot]=$SECONDS
+        proc_group_stopped "${st_pid[slot]}"
+        if [ -n "$stopped" ]; then
+          st_named_stopped[slot]=1
+          say "gate: ${st_cmd[slot]} — the step is stopped, not running (state $stopped); the bound at ${step_max}s is the only thing that will end it"
+        fi
       fi
       done_all=0
     done

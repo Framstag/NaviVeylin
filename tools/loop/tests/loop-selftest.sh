@@ -162,6 +162,11 @@ export LOOP_CONF="${LOOP_CONF:-$root/tools/loop/loop.conf}"
 # from the environment and only `--jobs` reached the runner. A caller's value wins over the profile's empty default and
 # loses to the profile's recorded one only when the caller gave none.
 caller_jobs="${LOOP_SELFTEST_JOBS:-}"
+# The forge wait a case pays for a landing it does not assert, read before the profile is sourced for the reason the
+# pool above is: the profile *assigns* `LOOP_PR_MERGE_WAIT_SECONDS` (900 s), so a value read after it would be the
+# profile's and the suite's own default would never apply (the assignment `${VAR-1}` sees a set variable and keeps it —
+# measured while fixing this, the first shape of the line below exported 900).
+caller_merge_wait="${LOOP_PR_MERGE_WAIT_SECONDS:-}"
 # shellcheck source=tools/loop/loop.conf
 source "$LOOP_CONF"
 LOOP_SELFTEST_JOBS="${LOOP_SELFTEST_JOBS:-$caller_jobs}"
@@ -619,6 +624,15 @@ export LOOP_TMP="$tmp"
 export GH_STUB_DIR="$LOOP_ISSUE_FIXTURES"
 chmod +x "$LOOP_FIXTURES/pi" "$LOOP_ISSUE_FIXTURES/gh" 2>/dev/null || true
 export PATH="$LOOP_FIXTURES:$LOOP_ISSUE_FIXTURES:$PATH"
+# How long a case waits for the forge to report a landing it does not assert. The close arm re-asks the forge for
+# `LOOP_PR_MERGE_WAIT_SECONDS` — 900 s in the profile — when the stub reports no checks yet, and five cases that land
+# one item were paying that wait whole: measured 2026-12-17 in this suite's own cost table,
+# `clean#aConsumedChangeIsReported` 924.18 s and `state#anItemsClassSelectsTheWorkerCommand` 926.72 s, against 12.48 s
+# and 26.51 s with the wait at zero — 4 623 s, 37 % of the set's 12 449 s, for a wait no case asserts. The two cases
+# that read the arm's refusal already export 0 for themselves (`cases/run-4.sh`, `cases/worktree.sh`), so this default
+# is the same rule applied to the ones that never thought about it: one ask, and a stub that answers merges at once. A
+# case that ever does assert the wait sets the number it asserts, and the caller's value still wins.
+export LOOP_PR_MERGE_WAIT_SECONDS="${caller_merge_wait:-1}"
 
 # The cases files the suite sources — `LOOP_CASE_FILES`, repository-relative and space-separated, from the profile
 # and read once, here and nowhere else (issue #1122). Each file is sourced in the order the value names it, and its own

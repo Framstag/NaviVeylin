@@ -418,9 +418,12 @@
     {
       "glob": "app/src/main/res/**",
       "sections": [
-        "MapStyling.md §15"
+        "MapStyling.md §15",
+        "UI.md §9"
       ],
-      "rules": []
+      "rules": [
+        "UI.md §9 \"the window before the first frame carries the presentation.\""
+      ]
     },
     {
       "glob": "app/src/main/AndroidManifest.xml",

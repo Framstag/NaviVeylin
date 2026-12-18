@@ -815,8 +815,13 @@ case_run_theCheckpointIsTheSplitsOwnReading() {
   # nobody measured.
   grep -qx 'LOOP_ITEM_CONTEXT_WARN=90000' "$LOOP_CONF" \
     || fail "loop.conf records no 90000 checkpoint: the split is not drawn where the baseline it pays is outweighed"
-  grep -qx 'LOOP_ITEM_CONTEXT_MAX=200000' "$LOOP_CONF" \
-    || fail "loop.conf records no 200000 stop beside the checkpoint"
+  # The stop the checkpoint sits under, as a relation rather than a literal: the literal moved from 200 000 to
+  # 250 000 on 2026-12-18 (eight items ended too-wide in one day at 200 164–203 605) and a case that pinned the number
+  # would have to be edited twice for one decision. What must hold is that a stop is recorded above the checkpoint.
+  stop=$(sed -n 's/^LOOP_ITEM_CONTEXT_MAX=\([0-9][0-9]*\)$/\1/p' "$LOOP_CONF" | head -1)
+  [ -n "$stop" ] || fail "loop.conf records no stop beside the checkpoint"
+  [ "$stop" -gt 90000 ] \
+    || fail "loop.conf's stop ($stop) sits at or below the 90000 checkpoint, so the split has nowhere to run"
   fixture="$d/events.jsonl"
   cat > "$fixture" <<'JSON'
 {"type":"turn_end","message":{"role":"assistant"},"usage":{"input":95000,"output":10,"cacheRead":0,"cacheWrite":0}}

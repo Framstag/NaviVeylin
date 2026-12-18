@@ -365,12 +365,12 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
   started=$(date +%s)
   loop_emit child-started phase="$phase" log="$2"
   # `set -m` on the one command that starts the child, immediately undone: a background job of a shell with job
-  # control is its own process group, which is what lets the cap end the child *and its descendants* — a Gradle
-  # gate leaves daemons and test workers behind, and those are the memory the next item needs. Its stdin is
-  # closed because a member of a background group that reads a terminal is stopped, not run, and an unattended
-  # child has nobody to type at it anyway.
+  # control is its own process group, which lets the cap end the child *and its descendants*; its stdin is closed
+  # (a background member that reads a terminal is stopped, not run). The report is opened **append** after the
+  # `: > "$2"` above: with `>` the child's fd 1 and 2 share offset 0 while its own `>>` words sit at end-of-file, so
+  # a later stderr write — a shell's `Terminated\n` for the child the cap ended — overwrote its first line's head.
   set -m
-  ( cd "$LOOP_ROOT" && $child_cmd "$1"; printf '%s\n' "$?" > "$2.status" ) > "$2" 2>&1 < /dev/null &
+  ( cd "$LOOP_ROOT" && $child_cmd "$1"; printf '%s\n' "$?" > "$2.status" ) >> "$2" 2>&1 < /dev/null &
   child=$!
   active_child="$child"
   set +m

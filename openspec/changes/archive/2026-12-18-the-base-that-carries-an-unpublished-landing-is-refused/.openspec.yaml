@@ -1,0 +1,5 @@
+schema: spec-driven
+created: 2026-12-17
+# The finding this change carries: two landings were lost by a reset against a base that carried them
+# unpublished (2026-12-15, #959 and #965). Filed as tracker item #1441.
+x-issue: 1441

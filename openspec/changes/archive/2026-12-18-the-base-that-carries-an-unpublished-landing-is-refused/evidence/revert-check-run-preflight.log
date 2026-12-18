@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 573 records (labels: 1441.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.WrnupV
+RED    1441.1  run#theBaseAheadOfItsRemoteIsRefused   (the pre-flight comparison of the base against origin/<base> (issue #1441)) [5729 ms]
+       2026-12-18T13:40:10Z — case log line 1: a run whose base is ahead of its remote is refused: expected '5', got '0'
+restore 1441.1 run#theBaseAheadOfItsRemoteIsRefused green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 5.7 s, green 15.1 s, total 20.9 s

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.ui.settings.SettingsSurfaceTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-11-20T21:19:31.452Z" hostname="dingens" time="22.289">
+  <properties/>
+  <testcase name="theMapKeepsRenderingWhileTheSurfaceIsOpen" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="14.621"/>
+  <testcase name="theMapManagerRowOpensTheMapManager" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.506"/>
+  <testcase name="aTopicPageShowsSections" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.384"/>
+  <testcase name="theMapMenuOpensTheRoot" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.495"/>
+  <testcase name="aLongHelpOpensWithoutChangingTheValue" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.622"/>
+  <testcase name="theRootShowsSixTopicsAndNoSettingRow" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.296"/>
+  <testcase name="theSheetRowClosesTheSheetAndOpensTheSurface" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.51"/>
+  <testcase name="theSensitivityRowIsOmittedUnlessDarkModeIsAutomatic" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.428"/>
+  <testcase name="aSharedRowCarriesNoSurfaceIcon" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.245"/>
+  <testcase name="theStartScreenMenuOpensTheRoot" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.45"/>
+  <testcase name="theDarkModeRowListsThreeValues" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.267"/>
+  <testcase name="theOverspeedSliderOffersOneKilometreSteps" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.298"/>
+  <testcase name="aChangePersistsWithoutASaveAction" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.283"/>
+  <testcase name="aSwitchTogglesFromTheWholeRow" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.332"/>
+  <testcase name="theStyleRowOpensItsSelectionSurface" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.383"/>
+  <testcase name="aShortHelpLineSitsUnderTheLabel" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.238"/>
+  <testcase name="anInapplicableSectionIsOmitted" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.247"/>
+  <testcase name="dismissingReturnsTheUntouchedMap" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.226"/>
+  <testcase name="theAboutRowOpensTheDialog" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.211"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1666,7 +1666,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2384\t#run.sh\t2383\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2392\t#run.sh\t2391\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1713,6 +1713,13 @@ MUTATIONS=(
   # the next run re-enters it at full size — the reading the run of 2026-11-17T10:58Z paid 78.7 Mtok for over four items
   # (#917, #950, #894, #911) and closed none, each of them stopped at 142 576–143 943 against the recorded 143 124.
   '956.1@-@tools/loop/run.sh@run#aContinuationEndedOnTheSameCeilingStopsTooWide@the arm that records the shaping verdict when the continuation meets the same ceiling, so the item is handed to the next run at full size instead of being shaped (issue #956)@s|^  elif \[ "\$continuation_too_wide" -eq 1 \]; then$|  elif false; then|'
+  # 1444.1 — the mode the child's report is opened with (issue #1444). Opened for writing at offset 0, the shell's
+  # notice for the child the cap ended lands over the head of the child's own first line: measured 2026-12-17 on the
+  # CI fork, the report held `Terminated` then `2-2.6, 3.x and 4.x do not fit one child's context bound` where the
+  # child wrote `sections 2.2-2.6, …` — eleven bytes of the child's words gone, and the item's reason carried the
+  # clipped line into the record a person reshapes the item from. The record puts the truncating open back.
+  '1444.1@-@tools/loop/child.sh@run#aContinuationEndedOnTheSameCeilingStopsTooWide@the append mode the child'"'"'s report is opened with, so a notice written after the child'"'"'s own line lands beside it and never over its head@s|) >> "\$2" 2>&1 < /dev/null &|) > "\$2" 2>\&1 < /dev/null \&|'
+
   # 1044.x — the gate/evidence class is held at its own bound and keeps both ends (issue #1044). §4d attributes a red
   # run from the verdict line a gate log opens with and the failed step it closes on, so the class's cut is a head and
   # a tail — four times the recorded bound until #1044, twice it now. One record per half of that shape: the tail,

@@ -24,6 +24,7 @@ SENSOR_CASES=(
   'lib#rejectsAMalformedFinding'
   'lib#aCadenceItCannotReadIsNotADecision'
   'run#selectsOnlyDueRows'
+  'run#unmeasuredSelectsTheRowsWithNoRecord'
   'run#anUnreadableCadenceIsNotASilentSkip'
   'run#aDelayedTickSelectsTheRowsItWasScheduledFor'
   'run#aSkippedTickLeavesItsRowsForTheNextTick'
@@ -104,6 +105,7 @@ SENSOR_CASES=(
   'sensors#aRecordedConditionParsesToItsObject'
   'sensors#prConflictsNothingReportsClear'
   'workflow#onlyTwoTriggers'
+  'workflow#theReportIsGatedOnTheRecord'
   'workflow#theScanRecordIsFetchedBeforeItsRowRuns'
   'workflow#aRedRecordRunsNoRecordRow'
   'workflow#theTickDeclaresItsWindow'
@@ -148,6 +150,7 @@ sensor_run_case() {
     'lib#rejectsAMalformedFinding') case_lib_rejectsAMalformedFinding ;;
     'lib#aCadenceItCannotReadIsNotADecision') case_lib_aCadenceItCannotReadIsNotADecision ;;
     'run#selectsOnlyDueRows') case_run_selectsOnlyDueRows ;;
+    'run#unmeasuredSelectsTheRowsWithNoRecord') case_run_unmeasuredSelectsTheRowsWithNoRecord ;;
     'run#anUnreadableCadenceIsNotASilentSkip') case_run_anUnreadableCadenceIsNotASilentSkip ;;
     'run#aDelayedTickSelectsTheRowsItWasScheduledFor') case_run_aDelayedTickSelectsTheRowsItWasScheduledFor ;;
     'run#aSkippedTickLeavesItsRowsForTheNextTick') case_run_aSkippedTickLeavesItsRowsForTheNextTick ;;
@@ -232,6 +235,7 @@ sensor_run_case() {
     'sensors#aRecordedConditionParsesToItsObject') case_sensors_aRecordedConditionParsesToItsObject ;;
     'sensors#prConflictsNothingReportsClear') case_sensors_prConflictsNothingReportsClear ;;
     'workflow#onlyTwoTriggers') case_workflow_onlyTwoTriggers ;;
+    'workflow#theReportIsGatedOnTheRecord') case_workflow_theReportIsGatedOnTheRecord ;;
     'workflow#theScanRecordIsFetchedBeforeItsRowRuns') case_workflow_theScanRecordIsFetchedBeforeItsRowRuns ;;
     'workflow#aRedRecordRunsNoRecordRow') case_workflow_aRedRecordRunsNoRecordRow ;;
     'workflow#theTickDeclaresItsWindow') case_workflow_theTickDeclaresItsWindow ;;
@@ -836,6 +840,31 @@ case_run_selectsOnlyDueRows() {
     --registry "$(fixture registry.json)" 2>&1)
   assert_contains "$out" "fixture-error" "the second clock selects the second row"
   assert_not_contains "$out" "fixture-emit" "the first row is not selected by the second clock"
+}
+
+# The selector that spends a row's first exercise without waiting for its cadence minute (issue #1467): a
+# dispatch that asked to write names `--unmeasured`, and the run selects every row with no measurement on
+# record whatever its cron says, so one dispatch can spend the whole set instead of one dispatch per due
+# minute.
+case_run_unmeasuredSelectsTheRowsWithNoRecord() {
+  local dir findings out status alpha_fp
+  dir=$(scratch)
+  alpha_fp=$(fingerprint_of case alpha)
+  issues_fixture "$dir" "$(jq -nc \
+    --argjson issue "$(issue_record 31 OPEN "" fixture-emit \
+      "$(printf 'a measured row\n<!-- fingerprint: %s -->' "$alpha_fp")" \
+      "[$(marker_comment 2026-10-16T03:00:00Z fixture-emit "$alpha_fp" violation 9)]")" \
+    '[$issue]')"
+  findings=$(write_findings "$dir/findings.jsonl" "$(finding clear 1 case alpha)")
+
+  # The clock matches neither row's cadence minute: the selector, not the cadence, must be what picks the row.
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" \
+    sensor_engine run.sh --unmeasured --now 2026-10-17T05:00:00Z --input "$findings" \
+    --registry "$(fixture registry.json)" 2>&1)
+  status=$?
+  assert_eq "8" "$status" "the unmeasured row runs and the failing fixture sensor fails the run: $out"
+  assert_contains "$out" "fixture-error:" "the row with no measurement on record is selected"
+  assert_not_contains "$out" "fixture-emit:" "the row that carries a measurement is not selected"
 }
 
 # The schedule's tick is a minute, and GitHub may fire it minutes after that minute: the window a tick
@@ -3648,6 +3677,38 @@ case_workflow_onlyTwoTriggers() {
   [ -e "$SENSORS_REPO_ROOT/.github/CODEOWNERS" ] || fail "a pipeline change needs an owner's review"
   grep -q '/.github/workflows/' "$SENSORS_REPO_ROOT/.github/CODEOWNERS" ||
     fail "CODEOWNERS does not cover the workflow directory"
+}
+
+# The report is gated on the record like the rows (issue #1467): a commit with no build artifact skips every
+# row, so an ungated report counted rows nothing had selected and went red by construction. The dispatch
+# that spends the unmeasured rows is gated on the same record (the recorded answer A on the item).
+case_workflow_theReportIsGatedOnTheRecord() {
+  local file report_gate dispatch_gate steps
+  file="$SENSORS_REPO_ROOT/.github/workflows/sensors.yml"
+  [ -f "$file" ] || fail "the sensor pipeline has no file"
+
+  report_gate=$(awk '
+    /^ +- name: / { name = $0 }
+    /^ +if: / && name ~ /Report the rows/ { print $0 }
+  ' "$file")
+  [ -n "$report_gate" ] || fail "the report step carries no if: gate"
+  assert_contains "$report_gate" "steps.record.outputs.ready == 'true'" \
+    "the report runs only when the record was read: $report_gate"
+
+  steps=$(awk '
+    /^ +- name: / { name = $0; gate = "" }
+    /^ +if: / { gate = $0 }
+    /run: bash tools\/sensors\/run\.sh --unmeasured/ { printf "%s\t%s\n", name, gate }
+  ' "$file")
+  [ "$(printf '%s\n' "$steps" | grep -c .)" = "1" ] ||
+    fail "the pipeline carries one dispatch-only step that selects the unmeasured rows: $steps"
+  dispatch_gate=$(printf '%s\n' "$steps" | cut -f2)
+  assert_contains "$dispatch_gate" "steps.record.outputs.ready == 'true'" \
+    "the unmeasured-row dispatch is gated on the record: $dispatch_gate"
+  assert_contains "$dispatch_gate" "workflow_dispatch" \
+    "the unmeasured-row step runs only on a dispatch: $dispatch_gate"
+  assert_contains "$dispatch_gate" "inputs.apply == true" \
+    "and only when the dispatch asked to write: $dispatch_gate"
 }
 
 case_workflow_theScanRecordIsFetchedBeforeItsRowRuns() {

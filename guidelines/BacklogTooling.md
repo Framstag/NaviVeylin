@@ -75,7 +75,12 @@ Three rules make a check trustworthy rather than noisy:
   asked to write (`apply=true`), which records the measurement every later run is compared against. The engine reads
   the trigger the pipeline names (`SENSORS_TRIGGER`, GitHub's own `event_name`), so only the scheduled tick prints
   that count line: a run a person started records a measurement only when it asked to write, and a hand run — whose
-  mode defaults to `--dry-run` — writes nothing and so leaves the row's first exercise unspent.
+  mode defaults to `--dry-run` — writes nothing and so leaves the row's first exercise unspent. A dispatch that asked
+  to write selects the rows with no measurement on record by `--unmeasured`, whatever their cadence says, so one
+  dispatch spends every row's first exercise rather than needing one dispatch per due minute (issue #1467); the
+  pipeline runs that selector in a step of its own, gated on the record having been read like the row steps. The
+  report is gated on the record too: a tick whose commit has no build artifact skips every row, and an ungated
+  report would count rows it could not measure as stale and go red by construction.
 
 - **Rule: a check's own read asks for its own set.** The read a row is decided on — its condition list,
   the record it comments on and the fingerprint lookup that says whether a return is the record or a second filing —

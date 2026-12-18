@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/sensors/tests/sensor-selftest.sh --case run#unmeasuredSelectsTheRowsWithNoRecord" tests="1" failures="1" errors="0" timestamp="2026-12-18T19:07:20Z">
+  <testcase classname="sensor-selftest" name="run#unmeasuredSelectsTheRowsWithNoRecord"/>
+  <system-out>FAIL run#unmeasuredSelectsTheRowsWithNoRecord — on HEAD the selector does not exist (unknown argument --unmeasured) / with only the selector line mutated to HEAD behaviour fixture-emit is selected too</system-out>
+</testsuite>

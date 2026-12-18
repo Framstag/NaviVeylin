@@ -1,0 +1,6 @@
+MUTATION 11.1: run#unmeasuredSelectsTheRowsWithNoRecord red under the mutation, green after the restore — the --unmeasured selector filters the rows with no measurement on record
+
+sensor-mutations: 1 behaved, 0 did not
+MUTATION 11.2: workflow#theReportIsGatedOnTheRecord red under the mutation, green after the restore — the report is gated on the record it would report
+
+sensor-mutations: 1 behaved, 0 did not

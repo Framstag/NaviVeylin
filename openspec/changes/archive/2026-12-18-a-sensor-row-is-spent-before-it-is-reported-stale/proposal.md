@@ -22,5 +22,17 @@
 The work this item names, as its record states it. The artifacts beside this file were rebuilt from the item after the
 2026-12-18 emptying (issue #1466); the item's body is the authority for the detail they summarise.
 
-surface: the reading the item's record names — `gh issue view 1467 --json body` and
-`bash tools/check-change-readiness.sh openspec/changes/a-sensor-row-is-spent-before-it-is-reported-stale`.
+Applied: `tools/sensors/run.sh` gains `--unmeasured`, selecting the rows with no measurement on record whatever
+their cadence; `.github/workflows/sensors.yml` adds a dispatch-only step running it, gated on
+`steps.record.outputs.ready == 'true'`, and gates `Report the rows` on the same record; `guidelines/BacklogTooling.md`
+§9 states the rule. The two cases `run#unmeasuredSelectsTheRowsWithNoRecord` and
+`workflow#theReportIsGatedOnTheRecord` fail before the change (XML `tests=1 failures=1`, evidence/
+`red-run-unmeasured.xml` and `red-report-gate.xml`) and pass with it (sensor-selftest `tests=118 failures=0`,
+evidence/green-sensor-selftest.xml); mutations 11.1 and 11.2 redden each case and restore green
+(evidence/mutations.log).
+
+LOOP-ROUTE: guidelines/BacklogTooling.md §9
+
+surface: 2 cases added, 0 rewritten, 0 fixtures realigned, 2 mutations added, 1 engine selector, 1 workflow step,
+1 report gate, 1 guideline paragraph — `tools/look.sh 'first exercise|Report the rows|--unmeasured|report is gated'
+--path tools/sensors --files` (26 matches in 3 files) and `--path .github/workflows --files` (6 matches in 1 file).

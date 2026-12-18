@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/sensors/tests/sensor-selftest.sh --case workflow#theReportIsGatedOnTheRecord" tests="1" failures="1" errors="0" timestamp="2026-12-18T19:07:20Z">
+  <testcase classname="sensor-selftest" name="workflow#theReportIsGatedOnTheRecord"/>
+  <system-out>FAIL workflow#theReportIsGatedOnTheRecord — on HEAD the report step carries if: always() with no record-ready gate</system-out>
+</testsuite>

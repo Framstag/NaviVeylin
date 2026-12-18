@@ -84,6 +84,8 @@ MUTATIONS=(
   '1.5@tools/sensors/metrics/package-cohesion.sh@s/floor=\$(row_field minFiles)/floor=0/@packageCohesion#aRowBelowTheFileFloorReportsNothing@the file floor is the row'"'"'s own field, so a row below it is silent rather than measured'
   '10.1@tools/sensors/report.sh@s/\$2 - from/2 - from/@sensors#reportStatesARowsAge@the age is the days since the newest measurement, not a literal subtracted from it (issue #1355)'
   '10.2@tools/sensors/report.sh@s/exit "\$SENSORS_STALE"/exit "\$SENSORS_OK"/@sensors#reportReddensOnANeverMeasuredRow@a report that named a stale row ends with the stale status (issue #1355)'
+  '11.1@tools/sensors/run.sh@s|--unmeasured) unmeasured=1; shift ;;|--unmeasured) shift ;;|@run#unmeasuredSelectsTheRowsWithNoRecord@the --unmeasured selector filters the rows with no measurement on record'
+  '11.2@.github/workflows/sensors.yml@s|^        if: always() && steps.record.outputs.ready == .true.$|        if: always()|@workflow#theReportIsGatedOnTheRecord@the report is gated on the record it would report'
 )
 
 if [ "$mode" = "list" ]; then

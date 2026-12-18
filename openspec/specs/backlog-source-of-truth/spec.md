@@ -225,7 +225,9 @@ citation rule the body already passes through.
 
 A tier-B finding SHALL be refused unless its change passes the project's readiness check, and its answered forks
 SHALL be written to the item as comments before any state label is written, so that the worker's package carries
-the answer beside the question it settles.
+the answer beside the question it settles. Every entry of `questions` SHALL be an object carrying its question and
+its decision, and an entry of any other type SHALL be refused by name, because a bare string passes a count of the
+array and records no answer.
 
 #### Scenario: A change that is not ready is refused
 
@@ -246,6 +248,13 @@ the answer beside the question it settles.
 - **THEN** the writer exits 3 with `decision-missing`, because a worker that reads `recorded: none` re-derives the
   fork it was supposed to be handed
 - **Case**: `create#aTierBWithNoDecisionIsRefused`
+
+#### Scenario: A question that is not an object is refused
+
+- **WHEN** a tier-B finding's `questions` carries an entry that is not an object with a `question` and a `decision`
+- **THEN** the writer exits 3 with `question-shape`, names the entry, and creates no issue, because a plain string
+  passes a count of the array and records no decision at all
+- **Case**: `create#aTierBWithStringQuestionsIsRefused`
 
 ### Requirement: The readiness check is reached through configuration, and an empty path refuses the shape
 

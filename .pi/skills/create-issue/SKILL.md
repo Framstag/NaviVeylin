@@ -74,7 +74,10 @@ arrives:
   name the suite knows it (`grep -n "'run#" tools/loop/tests/loop-cases.sh`). A cause with no case is refused
   (`cause-without-case`) — it is a hypothesis, and the case is the only thing that tells the two apart.
 - **tier B — `change`** for work that needs a plan: the name of an OpenSpec change under `openspec/changes/`
-  that passes its readiness check, plus `questions` with the answers the change already settles.
+  that passes its readiness check, plus `questions` with the answers the change already settles. Each entry of
+  `questions` is an **object** — `{"question": "the fork", "decision": "the answer"}` — and never a bare string: a
+  string passes a count of the array and records nothing, so the writer refuses it by name (`question-shape`, exit
+  3) and the item would otherwise be handed to a worker as `recorded: none`, which is the fork re-derived.
 
 Both is a refusal too (`shape-ambiguous`), and `--import` / `--sensor` are the only exempt callers. Fields
 `title`, `claim`, `anchor` and `labels` are not where this check bites — the omission is always `cause` or

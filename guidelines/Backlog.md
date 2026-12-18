@@ -248,6 +248,14 @@ answer (#745) (`tools/issues/decisions.sh`, `LOOP_MAX_DECISIONS_DEFAULT`):
   prints the question its own marker binds (`ISSUES_ANSWER_BOUND_JQ`), because the fork that answer names is still open
   (issue #859; cases `decisions#aParkedItemIsListedAsParked`, `decisions#anAnsweredCreationIsNotAParkedItem` and
   `create#theAnswerShapeIsWrittenFromTheConstants`).
+- **Rule: a filing's questions are objects, and a count of them is not the guard.** The `questions` array a tier-B
+  finding carries is what the worker is handed as `recorded:`, so `tools/issues/create.sh` reads every entry as an
+  object holding `.question` and its `.decision`: an entry of any other type is refused by name (`question-shape`,
+  exit 3, naming the entries), and the `decision-missing` refusal counts **answered object entries** rather than the
+  array's length. Both halves are the same defect in two places — a plain string passes a length count, and
+  `.decision` on a string is a jq error rather than an empty value — so a count over the array alone files the item
+  with `0 recorded decision(s)` and exits 0 while the answers are gone, as it did five times on 2026-12-16/17
+  (issues #1393, #1401, #1402, #1403, #1426; issue #1427, case `create#aTierBWithStringQuestionsIsRefused`).
 - **Rule: a retirement is derived from the archive and the last tally it carries, and from nothing else.** An item
   that names a landed change is closed by its record, not by a person typing the outcome again: when the body carries
   `<!-- change: <name> -->`, the archive holds exactly one `*-<name>` directory for that name, and the last

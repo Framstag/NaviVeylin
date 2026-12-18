@@ -219,6 +219,20 @@
       "fingerprint": { "fields": ["pr"] }
     },
     {
+      "id": "stale-branch",
+      "cmd": "tools/sensors/conditions/stale-branch.sh",
+      "cron": "30 */6 * * *",
+      "threshold": 7,
+      "comparison": "greater-than",
+      "consecutive": 1,
+      "maxFilings": 60,
+      "class": "improvement",
+      "category": "build-and-harness",
+      "lifecycle": "file+close",
+      "fingerprint": { "fields": ["branch"] },
+      "why": "the bound is the age at which a kept branch has outlived every branch this repository has landed: measured 2026-12-17, the 17 branches whose patch had landed were at most 6 days old and the 56 the base did not carry were 0-14 days old, so 7 days fires on the two branches nobody had touched in a week and on nothing the loop was still working; maxFilings is 60 because the act is per branch (design D1) and the first iteration may carry forty of them"
+    },
+    {
       "id": "stale-citations",
       "cmd": "tools/sensors/metrics/stale-citations.sh",
       "cron": "0 7 * * *",

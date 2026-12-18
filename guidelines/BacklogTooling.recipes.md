@@ -172,6 +172,17 @@ read is still an `error`, so a tool whose output shape changed fails loudly inst
 it cannot do is decide whether a share that rose is a regression or a week of harness work; that is the reader's
 judgement, on the comment the row leaves.
 
+One row watches **the branches the run keeps**, because nothing did: `stale-branch` walks
+`git for-each-ref` over every ref the repository carries, asks `loop_unlanded_commits` — the reading
+`worktree.sh prune-landed` removes a branch by — which of them the base still does not carry, and measures the
+**age in days of each kept head**. The row's subject is the branch and its identity is the branch's own name
+(`fingerprint: ["branch"]`), because the act is per branch: land it or delete it. It closes a row by itself when the
+branch is gone or its patch has landed, and it files a branch whose name carries no item number, naming that fact
+rather than skipping it. The bound is **7 days**: measured 2026-12-17 over this repository, 56 branches the base did
+not carry were at most 14 days old and the 17 whose patch had landed were at most 6 days old, so a kept branch a
+week old has outlived every branch this repository has landed — two rows fire on that measurement on the day the
+row landed. The sensor never deletes a ref; `prune-landed` remains the only writer.
+
 One row watches **whether upstream has moved past the submodule's pin**, because nothing did: `libosmscout-lag`
 reads the gitlink with `git ls-tree HEAD` (no submodule clone) and asks GitHub's public `compare` endpoint for the
 commits upstream's branch carries that the pin does not (`ahead_by`). The measurement is that count, and the bound is

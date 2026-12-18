@@ -123,9 +123,21 @@ class SettingsStorageSourceTest {
         // Only the line this case's own subject wrote decides it (issue #115): the file is the
         // process-wide sink, so a line another class logs while this case holds it is not evidence.
         DiagnosticsLog.log("OTHER", "a line another class logged into this file: lat=52.520008 lon=13.404954")
-        val own = DiagnosticsLog.readEntries()
-            .filter { it.contains("repository source without a base URL") }
-        assertEquals("the fallback logs exactly one line: $own", 1, own.size)
+        val entries = DiagnosticsLog.readEntries()
+        val own = entries.filter { it.contains("repository source without a base URL") }
+        // A red run must say why the count was two (issue #1447): the file's own order separates a subject that
+        // wrote twice while the action ran from a writer that arrived after this case's marker — the first is a
+        // sink that duplicates an entry, the second is a caller that outlived another case.
+        val markerAt = entries.indexOfFirst { it.contains("a line another class logged") }
+        val ownAt = entries.withIndex()
+            .filter { it.value.contains("repository source without a base URL") }
+            .map { it.index }
+        assertEquals(
+            "the fallback logs exactly one line: $own — at $ownAt of ${entries.size} entries in order, " +
+                "this case's marker at $markerAt: $entries",
+            1,
+            own.size
+        )
         assertTrue(own.single(), own.single().contains("fallback=BUILT_IN_PROVIDER"))
     }
 

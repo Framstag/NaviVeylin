@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own summary — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case prescreen#aLowerBandIsWorkedBeforeAHigherOne" tests="1" failures="1" errors="0" timestamp="2026-12-18T15:54:18Z">
+  <testcase classname="prescreen" name="aLowerBandIsWorkedBeforeAHigherOne">
+    <failure message="the lower band leads even though the ladder would put the other item first: expected '52 51', got '51 52'">On the run's base 57e257a90 the pre-screen ranked by ladder and class alone, so the harness p3 item led the app p1 one; red-on-HEAD.log.</failure>
+  </testcase>
+</testsuite>

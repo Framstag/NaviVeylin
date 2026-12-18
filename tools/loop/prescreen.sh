@@ -93,6 +93,18 @@ priority_classes="$(loop_role firstCategoryClasses)"
 # and leaves those items in the class order. A non-number is read as 0 rather than as a broken queue.
 priority_every=$(loop_role firstCategoryEvery | head -1)
 case "$priority_every" in ''|*[!0-9]*) priority_every=0 ;; esac
+# The priority bands, in the profile's own order and spelling (D16): the band sorts first in the rank, and no band
+# name lives in this engine. A project that declares no band section reads no band and keeps the ladder alone.
+band_namespace=""
+band_order=""
+band_order_json='[]'
+if jq -e '.bands // empty' "$profile" >/dev/null 2>&1; then
+  band_edges=$(issues_core Bands edges --profile "$profile" 2>/dev/null) || band_edges=""
+  band_order=$(printf '%s\n' "$band_edges" | awk 'NF { print $1 }')
+  band_meta=$(issues_core Bands meta --profile "$profile" 2>/dev/null) || band_meta=""
+  band_namespace=$(printf '%s\n' "$band_meta" | sed -n 's/^namespace=//p')
+  band_order_json=$(printf '%s\n' "$band_order" | jq -R -s 'split("\n") | map(select(length > 0))')
+fi
 # The label a person writes on an item to say "work this next" — the queue's only per-item override, read from the
 # profile so that no engine spells the value (D16). Empty is a project whose backlog nobody pins, and the queue then
 # ranks by the category key, the class order and the issue number alone.
@@ -357,7 +369,7 @@ while [ "$scan_index" -lt "$count" ]; do
       "$number" "${read_error:-the CLI gave no message}" "$unreadable_verdict" >&2
     record=$(jq -n --argjson issue "$number" --arg verdict "$unreadable_verdict" \
       --arg reason "the tracker could not be read for this item, so nothing is decided about it — ${read_error:-the CLI gave no message}" '
-      {issue:$issue, title:"", class:"", category:"", status:"", author:"", verdict:$verdict, reason:$reason,
+      {issue:$issue, title:"", class:"", category:"", status:"", author:"", band:null, verdict:$verdict, reason:$reason,
        evidence:"", absentCitation:"", rank:null, alreadyEscalated:false, pinned:false, parent:null,
        gates:{oneRootCause:"pending", oneFix:"pending", falsifiable:"pending", oneCapability:"pending"}}')
     records=$(printf '%s' "$records" | jq -c --argjson r "$record" '. + [$r]')
@@ -370,6 +382,15 @@ while [ "$scan_index" -lt "$count" ]; do
   class=$(label_value "$labels" class)
   category=$(label_value "$labels" category)
   status=$(label_value "$labels" status)
+  band=""
+  if [ -n "$band_namespace" ]; then
+    band=$(label_value "$labels" "$band_namespace")
+    if [ -n "$band" ] && ! printf '%s\n' "$band_order" | grep -qxF "$band"; then
+      printf 'pre-screen: #%s carries %s%s%s, which the profile does not declare — treated as no band\n' \
+        "$number" "$band_namespace" "$separator" "$band" >&2
+      band=""
+    fi
+  fi
   # The pin is a rank, never a gate: it is read here beside the class and the category and decides nothing about the
   # item's verdict, so a pinned item that is on hold, unauthorised or in flight is excluded exactly as it would be
   # without the label.
@@ -778,13 +799,14 @@ the item is left open and no child was started: shape $changes_family/${named_ch
 
   # The gate's judgement half is NOT decided here, and saying so is part of the output (D6).
   record=$(jq -n --argjson issue "$number" --arg title "$title" --arg class "$class" \
-    --arg category "$category" --arg status "$status" --arg author "$author" \
+    --arg category "$category" --arg status "$status" --arg author "$author" --arg band "$band" \
     --arg verdict "$verdict" --arg reason "$reason" --arg evidence "$evidence" \
     --arg absent "$absent_citation" --arg parent "$parent" \
     --argjson escalated "$([ "$already_escalated" -eq 1 ] && printf true || printf false)" \
     --argjson pinned "$([ "$pinned" -eq 1 ] && printf true || printf false)" \
     --argjson unpriced "$([ "$unpriced" -eq 1 ] && printf true || printf false)" '
     {issue:$issue, title:$title, class:$class, category:$category, status:$status, author:$author,
+     band:(if $band == "" then null else $band end),
      verdict:$verdict, reason:$reason, evidence:$evidence, absentCitation:$absent, rank:null, alreadyEscalated:$escalated,
      pinned:$pinned, unpriced:$unpriced,
      parent:(if $parent == "" then null else ($parent | tonumber) end),
@@ -832,32 +854,36 @@ records=$(printf '%s' "$records" | jq -c --argjson cut "$cut_within_run" --arg q
 ranked=$(printf '%s' "$records" | jq -c --argjson worked "$(printf '%s\n' "$worked_classes" | jq -R . | jq -sc .)" \
   --argjson leading "$(printf '%s\n' "$priority_categories" | jq -R . | jq -sc .)" \
   --argjson leadingClasses "$(printf '%s\n' "$priority_classes" | jq -R . | jq -sc .)" \
-  --argjson every "$priority_every" '
+  --argjson every "$priority_every" \
+  --argjson bandOrder "$band_order_json" '
   def class_rank($w): (.class as $c | ($w | index($c)) // ($w | length));
   def cat_rank($l): (.category as $c | ($l | index($c)) // ($l | length));
   def in_list($l): (. as $v | ($l | index($v)) != null);
+  def band_rank($b): (.band as $v | ($b | index($v)) // ($b | length));
+  def ladder($q):
+    ($q | map(select((cat_rank($leading) < ($leading | length)) and (.class | in_list($leadingClasses))))) as $leadingItems
+    | ($q | map(select((cat_rank($leading) < ($leading | length)) and ((.class | in_list($leadingClasses)) | not)))) as $mixedItems
+    | ($q | map(select(cat_rank($leading) >= ($leading | length)))) as $restItems
+    | ($leadingItems | sort_by([class_rank($worked), .issue])) as $lead
+    | ($mixedItems | sort_by([class_rank($worked), .issue])) as $mix
+    | ($restItems | sort_by([class_rank($worked), .issue])) as $rest
+    | (if $every > 0 then
+         (reduce range(0; ($rest | length)) as $i ({out: [], used: 0};
+            .out += [$rest[$i]]
+            | if (((($i + 1) % $every) == 0) and (.used < ($mix | length)))
+              then .out += [$mix[.used]] | .used += 1
+              else . end)
+          | .out + ($mix[.used:]))
+       else
+         (($rest + $mix) | sort_by([class_rank($worked), .issue]))
+       end) as $tail
+    | ($lead + $tail);
   . as $all
   | ($all | map(select(.verdict == $queued))) as $queue
-  | ($queue | map(select((cat_rank($leading) < ($leading | length)) and (.class | in_list($leadingClasses))))) as $leadingItems
-  | ($queue | map(select((cat_rank($leading) < ($leading | length)) and ((.class | in_list($leadingClasses)) | not)))) as $mixedItems
-  | ($queue | map(select(cat_rank($leading) >= ($leading | length)))) as $restItems
-  | ($leadingItems | sort_by([class_rank($worked), .issue])) as $lead
-  | ($mixedItems | sort_by([class_rank($worked), .issue])) as $mix
-  | ($restItems | sort_by([class_rank($worked), .issue])) as $rest
-  | (if $every > 0 then
-       (reduce range(0; ($rest | length)) as $i ({out: [], used: 0};
-          .out += [$rest[$i]]
-          | if (((($i + 1) % $every) == 0) and (.used < ($mix | length)))
-            then .out += [$mix[.used]] | .used += 1
-            else . end)
-        | .out + ($mix[.used:]))
-     else
-       (($rest + $mix) | sort_by([class_rank($worked), .issue]))
-     end) as $tail
+  | ($queue | group_by(band_rank($bandOrder)) | map(ladder(.)) | add // []) as $ranked
   # The per-item override a person writes lifts its item ahead of every other (capability `loop-queue-pin`): the
   # pinned items lead, in the class and issue order every other stream keeps, and the rest keep their own relative
   # order. A pin lifts; it excludes nothing and changes no verdict, label or count.
-  | ($lead + $tail) as $ranked
   | (($ranked | map(select(.pinned)) | sort_by([class_rank($worked), .issue]))
      + ($ranked | map(select(.pinned | not)))) as $order
   | reduce range(0; ($order | length)) as $i ($all;

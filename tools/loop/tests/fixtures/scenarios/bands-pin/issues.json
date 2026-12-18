@@ -1,0 +1,29 @@
+[
+  {
+    "number": 58,
+    "title": "§58 A pinned p3 app bug — the pin the band does not move",
+    "body": "no citation at all",
+    "author": { "login": "Framstag" },
+    "labels": [
+      { "name": "class/bug" },
+      { "name": "category/car" },
+      { "name": "status/open" },
+      { "name": "agent/eligible" },
+      { "name": "agent/next-up" },
+      { "name": "prio/p3" }
+    ]
+  },
+  {
+    "number": 59,
+    "title": "§59 A p0 harness bug — the higher band behind the pin",
+    "body": "no citation at all",
+    "author": { "login": "Framstag" },
+    "labels": [
+      { "name": "class/bug" },
+      { "name": "category/build-and-harness" },
+      { "name": "status/open" },
+      { "name": "agent/eligible" },
+      { "name": "prio/p0" }
+    ]
+  }
+]

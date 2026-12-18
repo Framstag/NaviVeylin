@@ -1,0 +1,27 @@
+[
+  {
+    "number": 56,
+    "title": "§56 An unscored harness bug — a leading category with no band",
+    "body": "no citation at all",
+    "author": { "login": "Framstag" },
+    "labels": [
+      { "name": "class/bug" },
+      { "name": "category/build-and-harness" },
+      { "name": "status/open" },
+      { "name": "agent/eligible" }
+    ]
+  },
+  {
+    "number": 57,
+    "title": "§57 A p3 app bug — the scored item the unscored one waits behind",
+    "body": "no citation at all",
+    "author": { "login": "Framstag" },
+    "labels": [
+      { "name": "class/bug" },
+      { "name": "category/car" },
+      { "name": "status/open" },
+      { "name": "agent/eligible" },
+      { "name": "prio/p3" }
+    ]
+  }
+]

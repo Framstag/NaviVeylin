@@ -185,6 +185,11 @@ never added or removed by reconciliation.
 The single table that answers most of the questions about this mechanism. **A writer that does not appear
 in a row does not write that thing.**
 
+**The queue's rank has three keys, in order.** The item's priority band, read from the profile's `bands.edges`,
+sorts first; the profile's category ladder (`firstCategories`, its leading classes and mixing interval) and class
+order (`workedClasses`) break ties inside a band; the issue number is last. An item carrying no band sorts after the
+scored items and records `band: null`, and the `roles.nextUpAgent` pin still lifts an item above every band.
+
 | | a person | a declared check | the metadata pass | the agent loop | the resolver | an agent process |
 |---|---|---|---|---|---|---|
 | file an item | yes | yes | no | no | no | no |

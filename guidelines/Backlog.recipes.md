@@ -478,14 +478,15 @@ read `mobile 1752/0 · automotive 1752/0 · 20 executed · FROM-CACHE 0`. Withou
 were ineligible, each rejection taking ~10 min with a citation against a ~40 min analysis. The skip verdicts of
 that second pass were `needs-device 8 · needs-decision 7 · in-flight 7 · refuted 4 · too-wide 2 · stale 2 ·
 unspecifiable 1 · needs-diagnosis 1` — **not one** died on the item's class, which is why the class is a ranking
-input and not a gate, and the category beside it is ranked the same way: the profile's `firstCategories` lead the
-queue in the classes `firstCategoryClasses` names (harness bugs), and their other classes are mixed in one after
-every `firstCategoryEvery` item.
+input and not a gate. The rank's first key is the priority band the profile's `bands.edges` declares; the category
+ladder (`firstCategories`, with `firstCategoryClasses` leading and their other classes mixed in every
+`firstCategoryEvery` item) and the class order break ties inside a band, and the issue number is last. An item
+carrying no band sorts after the scored items and records `band: null`.
 
 **One label overrides that order, and it is the only per-item lever the queue has.** An item carrying the profile's
-`roles.nextUpAgent` value (`agent/next-up` here, written by a person through `update.sh --label`) leads the queue: the
-pinned items take the first ranks in the class order and issue-number order every other stream keeps, and everything
-else keeps its own relative order behind them. It is a rank exactly as the category key is — a pinned item that is on
+`roles.nextUpAgent` value (`agent/next-up` here, written by a person through `update.sh --label`) leads the queue above
+every band: the pinned items take the first ranks in the class order and issue-number order every other stream keeps,
+and everything else keeps its own relative order behind them. It is a rank exactly as the category key is — a pinned item that is on
 hold or whose author is not authorised is excluded as it would be without the label — and a project that declares the
 key empty pins nothing. Measured 2026-11-07: a harness improvement pinned this way led a six-item backlog at rank 1,
 where the interval would have placed it last (`prescreen#aPinnedItemLeadsTheQueue`). The capability is

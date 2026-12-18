@@ -58,6 +58,10 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot'
   printf '%s\n' 'prescreen#aContainerCutAtABoundTakesNoFurtherSlot'
   printf '%s\n' 'prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible'
+  printf '%s\n' 'prescreen#aLowerBandIsWorkedBeforeAHigherOne'
+  printf '%s\n' 'prescreen#theLadderBreaksATieInsideABand'
+  printf '%s\n' 'prescreen#anUnscoredItemWaitsBehindTheScoredOnes'
+  printf '%s\n' 'prescreen#thePinOutranksTheBand'
 }
 
 case_prescreen_ranksBugsFirstAndKeepsFeatures() {
@@ -1276,4 +1280,62 @@ case_prescreen_thePreScreenArmEndsTheRunWhenNothingIsEligible() {
   assert_eq "0" "$(jq -r '.queue | length' "$(state_file "$p")")" "and the queue it wrote holds no item"
   assert_eq "$(git -C "$p" rev-parse HEAD)" "$(jq -r '.run.base // ""' "$(state_file "$p")")" \
     "the base the arm re-read is the run's own, recorded before the tree that never exists"
+}
+case_prescreen_aLowerBandIsWorkedBeforeAHigherOne() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out
+  p=$(new_project)
+  init_state "$p" 4 90
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario bands-order)
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "52 51" \
+    "$(printf '%s' "$out" | jq -r '[.[] | select(.verdict == "eligible")] | sort_by(.rank) | [.[].issue] | join(" ")')" \
+    "the lower band leads even though the ladder would put the other item first"
+  assert_eq "p1" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 52) | .band')" \
+    "the leading record names the band it led with"
+  assert_eq "p3" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 51) | .band')" \
+    "the waiting record names its own band"
+}
+case_prescreen_theLadderBreaksATieInsideABand() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out
+  p=$(new_project)
+  init_state "$p" 4 90
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario bands-ladder)
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "55 53 54" \
+    "$(printf '%s' "$out" | jq -r '[.[] | select(.verdict == "eligible")] | sort_by(.rank) | [.[].issue] | join(" ")')" \
+    "inside one band the leading category's bug leads, then the class order breaks the tie"
+  assert_eq "p2" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 55) | .band')" \
+    "the tie is broken inside the band all three carry"
+}
+case_prescreen_anUnscoredItemWaitsBehindTheScoredOnes() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out
+  p=$(new_project)
+  init_state "$p" 4 90
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario bands-unscored)
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "57 56" \
+    "$(printf '%s' "$out" | jq -r '[.[] | select(.verdict == "eligible")] | sort_by(.rank) | [.[].issue] | join(" ")')" \
+    "an unscored item waits behind the scored ones"
+  assert_eq "null" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 56) | .band')" \
+    "the unscored record says it carries no band"
+  assert_eq "p3" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 57) | .band')" \
+    "the scored record names the band it carries"
+}
+case_prescreen_thePinOutranksTheBand() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out
+  p=$(new_project)
+  init_state "$p" 4 90
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario bands-pin)
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "58 59" \
+    "$(printf '%s' "$out" | jq -r '[.[] | select(.verdict == "eligible")] | sort_by(.rank) | [.[].issue] | join(" ")')" \
+    "the pinned item leads whatever band it carries"
+  assert_eq "1" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 58) | .rank')" \
+    "the pinned item takes rank 1 over the item with the lower band"
+  assert_eq "p0" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 59) | .band')" \
+    "the item behind the pin keeps its band in its record"
 }

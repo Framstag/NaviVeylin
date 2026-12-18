@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/tests/build-inputs-mutations.sh --list" tests="0" failures="0" errors="0" time="0" run="689581">
+  <system-out>1.8 sonar:sonar-findings#aRedScanPublishesNoFindings — a failed scan publishes no findings record (.github/workflows/sonar.yml) 1.9 sonar:sonar-findings#severityComesFromTheIssuesImpacts — the severity is the impact's, not the legacy field's (tools/sonar-findings.sh) 1.10 sonar:sonar-findings#completenessIsStated — a bounded read states its bound (tools/sonar-findings.sh)</system-out>
+</testsuite>

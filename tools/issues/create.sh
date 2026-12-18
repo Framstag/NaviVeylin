@@ -32,7 +32,9 @@
 #
 # A cause makes it tier A: the pointer must resolve in the tree and the case is required, because a cause
 # without one is a hypothesis. A change makes it tier B: the change directory must exist, the profile's
-# `checks.changeReady` must report `ok` for it, and every question must carry its decision — the answers are
+# `checks.changeReady` must report `ok` for it, and every entry of `questions` must be an **object** carrying its
+# question and its decision — a plain string passes a count of the array and records no answer, so an entry that is
+# not an object is refused by name (`question-shape`). The answers are
 # commented on the item, in the form `answer.sh` writes, before its state label is set. Neither is refused
 # with `shape-missing`, both with `shape-ambiguous`. A `--sensor` finding with neither is exempt and says so in
 # its body record.
@@ -281,16 +283,26 @@ if [ "$shape" = "b" ]; then
     issues_refuse "change-not-ready" \
       "the change '$change' is not ready to be worked unattended: ${verdict:-the check at $gate printed no verdict line} — shape the change first (openspec/changes/$change), then file it"
   fi
-  question_count=$(jq -r '(.questions // []) | length' <<< "$finding" 2>/dev/null || printf '0')
+  # The count is of **answered object entries** and never of the array: a string entry passes a length count and
+  # `.decision` on a string is a jq error rather than an empty value, so the two guards a count alone feeds are
+  # both defeated by the shape of the values rather than by their absence (issue #1427).
+  question_shape=$(jq -r '[(.questions // [])[] | select(type != "object")] | length' <<< "$finding" 2>/dev/null || printf '0')
+  case "$question_shape" in ''|*[!0-9]*) question_shape=0 ;; esac
+  if [ "$question_shape" -ne 0 ]; then
+    offenders=$(jq -r '[(.questions // [])[] | select(type != "object") | tostring] | join("; ")' <<< "$finding" 2>/dev/null || true)
+    issues_refuse "question-shape" \
+      "the tier-B finding carries $question_shape question entry/entries that are not objects: ${offenders:-(unnamed)} — each entry is an object holding the fork and the answer it was given, {\"question\": \"the fork\", \"decision\": \"the answer\"}, because a plain string passes a count of the array and records no decision at all"
+  fi
+  missing=$(jq -r '[.questions[]? | select(type == "object") | select((.decision // "") == "") | (.question // "(unnamed)")] | join("; ")' <<< "$finding" 2>/dev/null || true)
+  if [ -n "$missing" ]; then
+    issues_refuse "decision-missing" \
+      "the tier-B finding carries a question with no decision: $missing"
+  fi
+  question_count=$(jq -r '[.questions[]? | select(type == "object") | select((.decision // "") != "")] | length' <<< "$finding" 2>/dev/null || printf '0')
   case "$question_count" in ''|*[!0-9]*) question_count=0 ;; esac
   if [ "$question_count" -eq 0 ]; then
     issues_refuse "decision-missing" \
       "the tier-B finding carries no questions — a worker that reads 'recorded: none' re-derives the fork the item was supposed to hand it; carry the questions the change left open with their answers"
-  fi
-  missing=$(jq -r '[.questions[]? | select((.decision // "") == "") | (.question // "(unnamed)")] | join("; ")' <<< "$finding")
-  if [ -n "$missing" ]; then
-    issues_refuse "decision-missing" \
-      "the tier-B finding carries a question with no decision: $missing"
   fi
 fi
 

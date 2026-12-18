@@ -43,6 +43,7 @@ ISSUES_SHELL_CASES=(
   'create#aNamedChangeThatDoesNotExistIsRefused'
   'create#aChangeThatIsNotReadyIsRefused'
   'create#aTierBWithNoDecisionIsRefused'
+  'create#aTierBWithStringQuestionsIsRefused'
   'create#anEmptyGatePathRefusesTierB'
   'create#theDeclaredGatePathIsTheOneRun'
   'create#aTierBIsFiledWithItsDecisions'
@@ -257,6 +258,7 @@ issues_run_shell_case() {
     'update#writesTheTypeItWasGiven') case_update_writesTheTypeItWasGiven ;;
     'create#aChangeThatIsNotReadyIsRefused') case_create_aChangeThatIsNotReadyIsRefused ;;
     'create#aTierBWithNoDecisionIsRefused') case_create_aTierBWithNoDecisionIsRefused ;;
+    'create#aTierBWithStringQuestionsIsRefused') case_create_aTierBWithStringQuestionsIsRefused ;;
     'create#anEmptyGatePathRefusesTierB') case_create_anEmptyGatePathRefusesTierB ;;
     'create#theDeclaredGatePathIsTheOneRun') case_create_theDeclaredGatePathIsTheOneRun ;;
     'create#aTierBIsFiledWithItsDecisions') case_create_aTierBIsFiledWithItsDecisions ;;
@@ -4433,6 +4435,28 @@ case_create_aTierBWithNoDecisionIsRefused() {
   out=$(printf '%s' "$finding" | run_tool create.sh --profile "$profile" 2>&1); status=$?
   assert_eq "3" "$status" "a question with no decision is refused too: $out"
   assert_contains "$out" "merge or keep?" "and the unanswered question is named"
+  [ ! -s "$log" ] || fail "an issue was created anyway: $(cat "$log")"
+}
+
+# A string entry passes a length count and `.decision` on a string is a jq error rather than an empty value, so the
+# two guards a count alone feeds are both defeated by the *shape* of the values (issue #1427). The refusal names the
+# entry that is not an object, rather than reporting an answer that is missing.
+case_create_aTierBWithStringQuestionsIsRefused() {
+  local dir log out status finding changes gate profile
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  printf '[]\n' > "$dir/issues.json"
+  changes=$(shape_changes "$dir" ready-change)
+  gate="$dir/gate.sh"; shape_gate_ok "$gate"
+  profile=$(shape_profile "$dir" "$gate")
+  export GH_STUB_DIR="$dir" GH_STUB_RECORD="$log" ISSUES_CHANGES_DIR="$changes"
+
+  finding=$(jq -n '{sourceId: "919", title: "a tier-B finding whose questions are plain strings",
+                    class: "bug", category: "ui", claim: "c3", anchor: "a", body: "b", change: "ready-change",
+                    questions: ["the fork", "the answer"]}')
+  out=$(printf '%s' "$finding" | run_tool create.sh --profile "$profile" 2>&1); status=$?
+  assert_eq "3" "$status" "questions of plain strings are refused rather than counted: $out"
+  assert_contains "$out" "question-shape" "the refusal is named"
+  assert_contains "$out" "the fork" "and the entry that is not an object is named"
   [ ! -s "$log" ] || fail "an issue was created anyway: $(cat "$log")"
 }
 

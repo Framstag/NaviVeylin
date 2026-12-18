@@ -581,6 +581,13 @@ restore_project_difference() { # restore_project_difference <report file> <befor
     entry=$(printf '%s\n' "$before" | sed '/^work-tree=/d;s/^...//' | grep -F -x -- "$p" | head -1)
     if [ -n "$entry" ]; then kept="$kept$p "; continue; fi
     case "$p" in /*|*..*|"") continue ;; esac
+    # A path the project ignores is the operator's, never the round's (2026-12-18). `openspec/changes/*/` is ignored, so
+    # the whole live planning set appeared in the reading as an outside write and the arm below removed every file of
+    # it — once at 16:11 and again at 19:14, 34 changes the second time, with the run's own record naming them
+    # (`LOOP-OUTSIDE-WRITE-RESTORED: openspec/changes/<name>/design.md …`). An ignored path is not something a child's
+    # round put there: the round writes in its worktree, and what an ignored path holds is a person's file by the same
+    # rule that keeps `git clean` off it.
+    if git -C "$LOOP_ROOT" check-ignore -q -- "$p" 2>/dev/null; then continue; fi
     # Tracked or not is asked of the index, not of the reading: a path the project ignores (`openspec/changes/*/` is)
     # appears in no `git status` line at all, and `git clean` leaves it standing where it is — so a restore that read the
     # status would name it and leave it (measured: the kept patch then failed to apply, #1098).

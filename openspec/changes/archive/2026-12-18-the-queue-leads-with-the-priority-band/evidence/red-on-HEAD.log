@@ -1,0 +1,5 @@
+prescreen#aLowerBandIsWorkedBeforeAHigherOne|   the lower band leads even though the ladder would put the other item first: expected '52 51', got '51 52'
+--- prescreen#aLowerBandIsWorkedBeforeAHigherOne[0] (exit 1)
+  the lower band leads even though the ladder would put the other item first: expected '52 51', got '51 52'
+FAIL prescreen#aLowerBandIsWorkedBeforeAHigherOne
+loop-selftest: 1 of 1 cases failed

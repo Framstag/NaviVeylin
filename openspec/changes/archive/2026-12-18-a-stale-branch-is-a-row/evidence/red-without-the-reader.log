@@ -1,0 +1,2 @@
+  a kept branch past the bound is a condition: bash: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/sensors/conditions/stale-branch.sh: Datei oder Verzeichnis nicht gefunden: '"verdict":"violation"' not found in: 
+FAIL sensors#aKeptBranchPastTheBoundIsARow

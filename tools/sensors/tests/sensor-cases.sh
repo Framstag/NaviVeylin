@@ -126,6 +126,9 @@ SENSOR_CASES=(
   'packageCohesion#theLargestComponentShareIsTheMeasurement'
   'packageCohesion#aRowBelowTheFileFloorReportsNothing'
   'flake#aCaseThatFlipsOnOneTreeIsReported'
+  'sensors#aKeptBranchPastTheBoundIsARow'
+  'sensors#aLandedBranchClosesItsRow'
+  'sensors#aBranchNamingNoItemIsFiledAsUnattributed'
 )
 
 sensor_cases() {
@@ -247,8 +250,90 @@ sensor_run_case() {
     'workflow#theFindingsReadinessIsReportedApart') case_workflow_theFindingsReadinessIsReportedApart ;;
     'lib#theRowReadCoversTheWholeSet') case_lib_theRowReadCoversTheWholeSet ;;
     'lib#theRowsItemsAreNotOnlyTheNewestPage') case_lib_theRowsItemsAreNotOnlyTheNewestPage ;;
+    'sensors#aKeptBranchPastTheBoundIsARow') case_sensors_aKeptBranchPastTheBoundIsARow ;;
+    'sensors#aLandedBranchClosesItsRow') case_sensors_aLandedBranchClosesItsRow ;;
+    'sensors#aBranchNamingNoItemIsFiledAsUnattributed') case_sensors_aBranchNamingNoItemIsFiledAsUnattributed ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
+}
+
+# --------------------------------------------------------------------------- a kept branch
+
+# A branch the base does not carry is a branch the run keeps, and its head's age is the number nobody read
+# (issue #1429). The fixture commits on the branch 40 days ago: the condition is a count of days against the
+# row's bound, and the row is the branch.
+case_sensors_aKeptBranchPastTheBoundIsARow() {
+  local dir out line
+  dir=$(scratch)
+  cd "$dir" || fail "cannot enter the fixture repository"
+  git init -q -b main . >/dev/null 2>&1 || fail "cannot create the fixture repository"
+  printf 'one\n' > kept.txt
+  git_commit "$dir" one
+  git checkout -q -b fix/issue-42-old-work >/dev/null 2>&1 || fail "cannot create the kept branch"
+  printf 'two\n' >> kept.txt
+  old="$(( $(date +%s) - 40 * 86400 ))"
+  export GIT_AUTHOR_DATE="$old +0000" GIT_COMMITTER_DATE="$old +0000"
+  git_commit "$dir" two || fail "cannot commit on the kept branch"
+  unset GIT_AUTHOR_DATE GIT_COMMITTER_DATE
+  git checkout -q main >/dev/null 2>&1 || fail "cannot return to the base"
+
+  out=$(cd "$dir" && SENSORS_ROOT="$dir" SENSORS_THRESHOLD=30 SENSORS_NOW="$(date +%s)" SENSORS_CONDITIONS='[]' \
+    bash "$SENSORS_ENGINE/conditions/stale-branch.sh" 2>&1)
+  line=$(printf '%s\n' "$out" | grep -F '"branch":"fix/issue-42-old-work"' | head -1)
+  assert_contains "$line" '"verdict":"violation"' "a kept branch past the bound is a condition: $out"
+  assert_contains "$line" '"measurement":"40"' "the head's age is the measurement"
+  assert_not_contains "$line" 'carries no item number' "the row names the item the branch does"
+}
+
+# The closure needs no person: the base now carries the branch's patch, so the row the branch filed closes
+# at the next iteration, naming the reading that closed it (design D3).
+case_sensors_aLandedBranchClosesItsRow() {
+  local dir out line sha
+  dir=$(scratch)
+  cd "$dir" || fail "cannot enter the fixture repository"
+  git init -q -b main . >/dev/null 2>&1 || fail "cannot create the fixture repository"
+  printf 'one\n' > landed.txt
+  git_commit "$dir" one
+  git checkout -q -b fix/issue-43-landed >/dev/null 2>&1 || fail "cannot create the branch"
+  printf 'two\n' >> landed.txt
+  git_commit "$dir" two
+  sha=$(git -C "$dir" rev-parse HEAD)
+  git checkout -q main >/dev/null 2>&1 || fail "cannot return to the base"
+  git -C "$dir" -c user.email=selftest@example.invalid -c user.name=selftest \
+    cherry-pick "$sha" >/dev/null 2>&1 || fail "cannot land the branch's patch"
+
+  out=$(cd "$dir" && SENSORS_ROOT="$dir" SENSORS_THRESHOLD=1 SENSORS_NOW="$(date +%s)" \
+    SENSORS_CONDITIONS='[{"state":"OPEN","condition":{"branch":"fix/issue-43-landed"}}]' \
+    bash "$SENSORS_ENGINE/conditions/stale-branch.sh" 2>&1)
+  line=$(printf '%s\n' "$out" | grep -F '"branch":"fix/issue-43-landed"' | head -1)
+  assert_contains "$line" '"verdict":"clear"' "a landed branch closes its row: $out"
+  assert_contains "$line" '"measurement":"landed"' "the closure names the reading that closed it"
+}
+
+# A branch nobody can attribute is the one worth reading (the decision recorded on issue #1429): it is filed
+# naming that fact, never skipped — and the sensor is a reader, so the ref survives it.
+case_sensors_aBranchNamingNoItemIsFiledAsUnattributed() {
+  local dir out line
+  dir=$(scratch)
+  cd "$dir" || fail "cannot enter the fixture repository"
+  git init -q -b main . >/dev/null 2>&1 || fail "cannot create the fixture repository"
+  printf 'one\n' > hand.txt
+  git_commit "$dir" one
+  git checkout -q -b a-hand-branch >/dev/null 2>&1 || fail "cannot create the hand branch"
+  printf 'two\n' >> hand.txt
+  old="$(( $(date +%s) - 400 * 86400 ))"
+  export GIT_AUTHOR_DATE="$old +0000" GIT_COMMITTER_DATE="$old +0000"
+  git_commit "$dir" two || fail "cannot commit on the hand branch"
+  unset GIT_AUTHOR_DATE GIT_COMMITTER_DATE
+  git checkout -q main >/dev/null 2>&1 || fail "cannot return to the base"
+
+  out=$(cd "$dir" && SENSORS_ROOT="$dir" SENSORS_THRESHOLD=30 SENSORS_NOW="$(date +%s)" SENSORS_CONDITIONS='[]' \
+    bash "$SENSORS_ENGINE/conditions/stale-branch.sh" 2>&1)
+  line=$(printf '%s\n' "$out" | grep -F '"branch":"a-hand-branch"' | head -1)
+  assert_contains "$line" '"verdict":"violation"' "a branch naming no item is filed, never skipped: $out"
+  assert_contains "$line" 'carries no item number' "the row says what it could not attribute"
+  git -C "$dir" rev-parse --verify --quiet refs/heads/a-hand-branch >/dev/null \
+    || fail "the sensor deleted the ref it read"
 }
 
 # --------------------------------------------------------------------------- helpers

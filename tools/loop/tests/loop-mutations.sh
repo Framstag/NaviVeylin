@@ -1890,6 +1890,9 @@ MUTATIONS=(
   # group's state the wave prints nothing for that step until its bound, and the bound then reports the step as an
   # overrun — a fact that no case backs.
   '948.1@-@tools/loop/gate.sh@gate#aStoppedStepIsNamedBeforeItsBound@the look that names a step whose group holds a stopped process, before its bound ends it (issue #948)@s|^        proc_group_stopped "\${st_pid\[slot\]}"$|        : # the mutation never looks at the group|'
+  # 1433.1 — the worker's self-grading block names the deterministic checks the gate's own scope map selects
+  # (issue #1433): without the rule-routes check named, the case must notice the missing structural pass.
+  '1433.1@-@tools/loop/prompts/worker.md@prompt#workerGradesItsOwnDiffBeforeItReports@the named rule-routes check in the deterministic self-check pass (issue #1433)@s|tools/check-rule-routes\.sh|tools/check-route-rules.sh|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

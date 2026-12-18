@@ -88,7 +88,7 @@ case_prompt_workerNamesTheDecisionField() {
   assert_contains "$(cat "$prompt")" 'LOOP-MEASURED:' "and what was measured instead, with how it was taken"
 }
 case_prompt_workerGradesItsOwnDiffBeforeItReports() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/prompts/worker.md tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
   local d p prompt text
   d=$(scratch); p=$(new_project)
   run_one_item "$p" "$d" >/dev/null || fail "the run failed"
@@ -101,6 +101,15 @@ case_prompt_workerGradesItsOwnDiffBeforeItReports() {
   assert_contains "$text" 'artifact your change cites' "and every artifact the change cites, where it says it is"
   assert_contains "$text" 'owning guideline section phase C named' "and the owning guideline section phase C named"
   assert_contains "$text" 'A review finding is blocking or it is not' "all four are the review contract's own words, not a second rule"
+  assert_contains "$text" "the gate's own scope map" "and selects the deterministic pass with the gate's own scope map"
+  assert_contains "$text" 'tools/check-doc-routes.sh' "and names the doc-routes check"
+  assert_contains "$text" 'tools/check-rule-routes.sh' "and the rule-routes check"
+  assert_contains "$text" 'tools/check-openspec-hygiene.sh' "and the openspec-hygiene check"
+  assert_contains "$text" 'tools/check-todo-references.sh' "and the todo-references check"
+  assert_contains "$text" 'tools/check-case-names.sh' "and the case-names check"
+  assert_contains "$text" 'driver#noEngineFileExceedsItsBound' "and the bound case for every engine file the diff grows"
+  assert_contains "$text" 'names its own repair' "and says each check names its own repair"
+  assert_contains "$text" 'closes nothing, waives nothing and re-runs no suite' "and that the pass is not a second gate"
 }
 case_prompt_workerTreatsARecordedDecisionAsSettled() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json

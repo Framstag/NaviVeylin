@@ -228,6 +228,16 @@ it over:
 4. **The owning guideline section phase C named.** It carries the edit this diff owes, or the change states why it
    owes none — and a `design.md` that asserts no section owns the rule is a claim this item proves or withdraws.
 
+**Run the deterministic checks the gate's own scope map selects for your diff first.** The gate's own scope map is
+its plan (`{{GATE_CMD}} --plan --base {{BASE}}`), and the structural checks it names for a delta are seconds each and
+answerable before the gate's minutes: `tools/check-doc-routes.sh`, `tools/check-rule-routes.sh`,
+`tools/check-openspec-hygiene.sh`, `tools/check-todo-references.sh`, `tools/check-case-names.sh`, and the bound case
+`driver#noEngineFileExceedsItsBound` for every engine file the diff grows. Run every one the plan names and repair
+what it refuses before you print the line that ends this session; each names its own repair — a routing row, a
+shortened requirement, a raised bound with its reason. This pass closes nothing, waives nothing and re-runs no suite:
+it runs the checks the gate's own scope map selects and prints their refusals, so an edge a minute would have named
+is not met at the end of a gate.
+
 A finding you make here is not a reason to stop. Fix it, or — when it is outside this item — name it as a `NOTE:`
 in your report, so the reviewer meets it already named rather than paying a round to find it.
 

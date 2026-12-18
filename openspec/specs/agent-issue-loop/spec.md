@@ -8097,6 +8097,7 @@ command the value names, once each.
 - **THEN** the measurement keeps that command rather than refusing it as one no pair of the profile owes, because the
   pre-flight owes every pair and not the delta's
 - **Case**: `gate#theBaseRedOwesEveryCompiledCommand`
+
 ### Requirement: A step that is stopped rather than running is named before its bound
 
 A gate SHALL name, on its console and in its log, a step whose process group holds a process that is alive but not
@@ -8126,3 +8127,21 @@ The worker's eligibility gate SHALL decide whether a change is wider than one ch
   the epic the children are filed under — so a later run refiles the item as those children instead of paying for
   the same refusal again
 - **Case**: `prompt#theTooWideRowCountsTheSurfaceBeforeTheVerdict`
+
+### Requirement: The change child runs the deterministic checks its gate's scope map selects
+
+The change child SHALL run the deterministic structural checks its gate's own scope map selects — the doc-routes,
+rule-routes, openspec-hygiene, todo-references and case-names checks, and `driver#noEngineFileExceedsItsBound` for
+every engine file the diff grows — before it prints its diff-ready line, and SHALL repair what they refuse; each
+names its own repair, and the pass closes nothing, waives nothing and re-runs no suite.
+
+#### Scenario: The rendered prompt carries the deterministic pass the gate's scope map selects
+
+- **WHEN** the worker prompt is rendered for an item
+- **THEN** it names the gate's own scope map and the deterministic structural checks it selects —
+  `tools/check-doc-routes.sh`, `tools/check-rule-routes.sh`, `tools/check-openspec-hygiene.sh`,
+  `tools/check-todo-references.sh`, `tools/check-case-names.sh`, and `driver#noEngineFileExceedsItsBound` for every
+  engine file the diff grows
+- **AND** it says each check names its own repair and that the pass closes nothing, waives nothing and re-runs no
+  suite
+- **Case**: `prompt#workerGradesItsOwnDiffBeforeItReports`

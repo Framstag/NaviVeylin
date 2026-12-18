@@ -106,6 +106,13 @@ says — because the writer holds the diff before the reviewer does and the find
 #812; measured: of the 165 round-1 reports the loop's item archive holds, 103 refuse, and those three classes are
 what their 141 blocking findings say).
 
+Before those prose predicates, the same block has the child run the deterministic checks the gate's own scope map
+(`tools/loop/gate.sh --plan`) selects for its delta — `tools/check-doc-routes.sh`, `tools/check-rule-routes.sh`,
+`tools/check-openspec-hygiene.sh`, `tools/check-todo-references.sh`, `tools/check-case-names.sh`, and
+`driver#noEngineFileExceedsItsBound` for every engine file the diff grows. Each answers in seconds and names its own
+repair, against a gate that takes minutes; the pass closes nothing, waives nothing and re-runs no suite (issue
+#1433).
+
 The gate is where a gated item's **first** child ends, the child before it writes the change's archive, and the
 second one records the gate's result. Measured on the
 archive (`python3 tools/loop-spend.py`, 2026-11-02, 213 items / 524 sessions / 30 795 turns): of the 274 sessions

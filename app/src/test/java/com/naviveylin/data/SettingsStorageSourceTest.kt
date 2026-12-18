@@ -106,6 +106,27 @@ class SettingsStorageSourceTest {
         assertFalse("the diagnostics line carries no coordinate", coordinateShape.containsMatchIn(line))
     }
 
+    /**
+     * The pure selection, called twice, must write two lines and no more (issue #1447). The case that counts the
+     * stored-value fallback reddens on CI with two identical lines in the same millisecond, and the file's order
+     * puts both before that case's own marker — so the question is whether the subject logged twice or the sink
+     * wrote one entry twice. This case takes the storage path out of the question: two calls, two lines.
+     */
+    @Test
+    fun theSelectionLogsOnceForEachCall() = runTest {
+        val settings = AppSettings().copy(
+            mapSourceKind = MapSourceKind.REPOSITORY.name,
+            mapRepositoryUrl = "   "
+        )
+        val before = logFile.takeIf { it.isFile }?.readLines().orEmpty().size
+        assertEquals(MapSource.BuiltInProvider, settings.selectedMapSource())
+        assertEquals(MapSource.BuiltInProvider, settings.selectedMapSource())
+        assertTrue(DiagnosticsLog.awaitDrained())
+        val added = logFile.readLines().drop(before)
+            .filter { it.contains("repository source without a base URL") }
+        assertEquals("two calls of the selection write two lines: $added", 2, added.size)
+    }
+
     @Test
     fun repositorySourceWithoutAUrlFallsBackToBuiltIn() = runTest {
         val storage = SettingsStorage(ApplicationProvider.getApplicationContext())

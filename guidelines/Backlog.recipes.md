@@ -1435,6 +1435,14 @@ gates (issue #915, `phase#aResultOverTheBoundIsCutAndNamed`). What gives way whe
 decision about the answer's shape and not a case's to make.
 
 
+**A structural check is measured over the merge the request will build.** A step whose subject is a comparison
+between two files — the figures a routing row states against the sections it names, the rule-routes table against
+the guidelines, an engine file's length against its recorded bound — SHALL run over a trial merge of the base
+branch's current commit into a throwaway copy of the item's worktree, never the item's own tree alone (issue
+#1434). A base that has moved since the item's base is the tree CI merges; a check green on the branch and red on
+the request is one the gate did not measure. The profile names those commands in `LOOP_GATE_MERGED_STEPS`; the
+trial merge costs one merge and is discarded with the gate, and the suites are never merged.
+
 ## §7d Refusals, records and the landing
 
 What it does with a child that never started: a status alone cannot tell a child whose argv the environment

@@ -323,6 +323,7 @@ loop_run_shell_case() {
     'gate#aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement') fn=case_gate_aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement ;;
     'gate#aCompiledPathAsksTheCommandItsTreeOwns') fn=case_gate_aCompiledPathAsksTheCommandItsTreeOwns ;;
     'gate#theBaseRedOwesEveryCompiledCommand') fn=case_gate_theBaseRedOwesEveryCompiledCommand ;;
+    'gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase') fn=case_gate_aStructuralCheckMeasuresTheMergeWithTheMovedBase ;;
     'gate#aFailingSuiteIsReadFromTheSameStream') fn=case_gate_aFailingSuiteIsReadFromTheSameStream ;;
     'gate#aFailingSuiteWithNoSummaryInventsNoTest') fn=case_gate_aFailingSuiteWithNoSummaryInventsNoTest ;;
     'gate#aCompiledStepsTallyIsNotHidden') fn=case_gate_aCompiledStepsTallyIsNotHidden ;;

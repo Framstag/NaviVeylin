@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/sensors/tests/sensor-selftest.sh" tests="118" failures="0" errors="0" time="134" run="3763788">
+  <system-out>PASS sensors#aLandedBranchClosesItsRow PASS sensors#aBranchNamingNoItemIsFiledAsUnattributed sensor-selftest: all 118 cases passed (JDK 21, offline, no token)</system-out>
+</testsuite>

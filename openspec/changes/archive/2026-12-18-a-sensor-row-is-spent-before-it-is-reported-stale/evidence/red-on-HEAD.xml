@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="sensor-selftest (HEAD without the fix)" tests="2" failures="2" errors="0" timestamp="2026-12-18T18:46:25Z">
+  <system-out>  the unmeasured row is measured and the run succeeds: sensors: run: unknown argument --unmeasured: expected '0', got '2'
+FAIL run#unmeasuredSelectsTheRowsWithNoRecord
+exit=1
+  the report is gated on the build record, like the rows it counts: 'if: steps.record.outputs.ready == 'true'' not found in:         if: always()
+        env:
+          GH_TOKEN: ${{ secrets.SENSORS_TOKEN }}
+        run: bash tools/sensors/report.sh
+FAIL workflow#theReportIsGatedOnTheRecord
+exit=1</system-out>
+</testsuite>

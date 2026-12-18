@@ -189,6 +189,16 @@ jobs:
       # an allowlisted author, and the token's scope is the one `guidelines/Backlog.md` §9 states — Issues
       # read and write, plus Pull requests read for the row that lists pull requests.
       #
+      # The selector that spends a row's first exercise on demand (issue #1467): the scheduled tick reports an
+      # unmeasured row and leaves it unspent for its cadence minute, so a dispatch that asked to write selects
+      # every row with no measurement on record at once. Gated on the record like the row steps (the recorded
+      # answer A on the item), so a commit whose build artifact has not arrived still writes nothing.
+      - name: Spend the unmeasured rows' first exercise
+        if: steps.record.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' && inputs.apply == true
+        env:
+          GH_TOKEN: ${{ secrets.SENSORS_TOKEN }}
+        run: bash tools/sensors/run.sh --unmeasured "$SENSORS_MODE"
+
       # The rows are run in two steps, because a red build's record is partial by construction: it cannot
       # carry the coverage summary, the package or the timing record, so the rows that *measure the build*
       # are attempted for a record a build completed successfully and for nothing else — otherwise every one
@@ -242,13 +252,14 @@ jobs:
           SENSORS_SINCE: ${{ steps.record.outputs.since }}
         run: bash tools/sensors/run.sh --due --since "$SENSORS_SINCE" --rows sonar-reliability,sonar-maintainability,sonar-duplication "$SENSORS_MODE"
 
-      # `if: always()` so a red build still reports, and the report's own exit is the step's: 10 means a row
-      # measured nothing — no measurement on record, or one older than its stale days — so a bound nothing has
-      # exercised is a red run rather than a line in a log. A `workflow_dispatch` with `inputs.apply=true` spends
-      # the acknowledgement: it records the first measurement for every due row, which is the only thing that clears
-      # this red without a fix (issue #1355).
+      # Gated on the record like the rows and `always()` so a red build still reports, and the report's own
+      # exit is the step's: 10 means a row measured nothing — no measurement on record, or one older than its
+      # stale days — so a bound nothing has exercised is a red run rather than a line in a log. A tick whose
+      # commit has no build artifact skips every row, so it skips the report too instead of counting rows it
+      # could not select as stale. A `workflow_dispatch` with `inputs.apply=true` selects every row with no
+      # measurement on record (`--unmeasured`) and records its first measurement (issues #1355, #1467).
       - name: Report the rows
-        if: always()
+        if: always() && steps.record.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ secrets.SENSORS_TOKEN }}
         run: bash tools/sensors/report.sh

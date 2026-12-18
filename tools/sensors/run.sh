@@ -2,13 +2,17 @@
 # run.sh — the runner: select the rows whose cadence is due, run each, interpret its verdict, and
 # dispatch to the three verbs.
 #
-#   run.sh [--due] [--within <minutes>] [--since <time>] [--rows <id,id>] [--only <id>] [--apply] [--json] [--input <file>] [--now <time>]
+#   run.sh [--due] [--within <minutes>] [--since <time>] [--rows <id,id>] [--only <id>] [--unmeasured] [--apply] [--json] [--input <file>] [--now <time>]
 #          [--registry <file>] [--profile <file>]
 #
 # `--rows <id,id>` (repeatable) restricts the candidates to the rows it names — a pipeline step runs one
 # family of rows this way; each row's own cadence still decides whether it runs, so the flag is combined
 # with `--due`. An id the registry does not declare is refused before any row runs. `--only <id>` is the
 # same restriction for one id, and `--only` alone runs it whatever its cadence says.
+#
+# `--unmeasured` selects the rows with no measurement on record whatever their cadence says, so one dispatch
+# that asked to write spends every row's first exercise instead of waiting for each row's cadence minute
+# (issue #1467). It is combined with `--rows` and `--only` as a filter.
 #
 # `--within <minutes>` is the width of the window `--due` selects over, in minutes, ending at this tick's
 # own minute: a row is due when its cron matches any minute in it, so a tick GitHub fires late still
@@ -54,9 +58,10 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=tools/sensors/lib.sh
 source "$here/lib.sh"
 
-usage() { sed -n '2,42p' "$0"; }
+usage() { sed -n '2,46p' "$0"; }
 
 due=0
+unmeasured=0
 only_id=""
 rows_ids=""
 within=1
@@ -72,6 +77,7 @@ while [ $# -gt 0 ]; do
     --within) need_value "$@"; within="${2:-}"; shift 2 ;;
     --since) need_value "$@"; since_arg="${2:-}"; shift 2 ;;
     --only) need_value "$@"; only_id="${2:-}"; shift 2 ;;
+    --unmeasured) unmeasured=1; shift ;;
     --rows) need_value "$@"; rows_ids="${rows_ids:+$rows_ids,}${2:-}"; shift 2 ;;
     --dry-run) SENSORS_DRY_RUN=1; shift ;;
     --apply) SENSORS_DRY_RUN=0; shift ;;
@@ -139,9 +145,13 @@ while IFS= read -r row; do
   if [ -n "$rows_list" ]; then
     printf '%s\n' $rows_list | grep -Fxq -- "$id" || continue
   fi
-  if [ -n "$only_id" ]; then
-    [ "$id" = "$only_id" ] || continue
-  elif [ "$due" -eq 1 ]; then
+  if [ -n "$only_id" ] && [ "$id" != "$only_id" ]; then
+    continue
+  fi
+  if [ "$unmeasured" -eq 1 ]; then
+    issues=$(sensors_issues_of_row "$id")
+    [ -z "$(sensors_last_marker "$issues")" ] || continue
+  elif [ -z "$only_id" ] && [ "$due" -eq 1 ]; then
     # The cadence answers 0 (due), 1 (not due) or 2 (cannot tell). A "cannot tell" is not a "not due": folded into
     # one, an unreadable cadence skipped its row, the run printed `no rows selected at …` and ended green — a bound
     # that measures nothing, reported as a healthy run (issue #666's class, `run#anUnreadableCadenceIsNotASilentSkip`).

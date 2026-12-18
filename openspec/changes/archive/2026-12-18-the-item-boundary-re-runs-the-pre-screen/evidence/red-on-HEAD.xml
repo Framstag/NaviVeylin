@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own summary — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case run#anItemAnsweredMidRunIsWorkedByTheSameRun" tests="1" failures="1" errors="0" timestamp="2026-12-18T20:35:11Z">
+  <testcase classname="run" name="anItemAnsweredMidRunIsWorkedByTheSameRun">
+    <failure message="the item answered mid-run is worked by the same run before the queue head that was already waiting: expected '21 22', got '21 24'">On base 7c0e540683da the boundary re-ran the pre-screen only when the queue was empty, so the second item worked was #24; red-on-HEAD.log.</failure>
+  </testcase>
+</testsuite>

@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 573 records (labels: 1471.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.6LLVk8
+RED    1471.1  run#anItemAnsweredMidRunIsWorkedByTheSameRun   (the boundary call that re-reads the tracker before the next item is picked (issue #1471)) [20125 ms]
+       2026-12-18T20:38:03Z — case log line 1: the item answered mid-run is worked by the same run before the queue head that was already waiting: expected '21 22', got '21 24'
+restore 1471.1 run#anItemAnsweredMidRunIsWorkedByTheSameRun green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 20.1 s, green 22.9 s, total 43.1 s

@@ -1,0 +1,5 @@
+run#anItemAnsweredMidRunIsWorkedByTheSameRun|   the item answered mid-run is worked by the same run before the queue head that was already waiting: expected '21 22', got '21 24'
+--- run#anItemAnsweredMidRunIsWorkedByTheSameRun[0] (exit 1)
+  the item answered mid-run is worked by the same run before the queue head that was already waiting: expected '21 22', got '21 24'
+FAIL run#anItemAnsweredMidRunIsWorkedByTheSameRun
+loop-selftest: 1 of 1 cases failed

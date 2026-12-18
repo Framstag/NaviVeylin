@@ -590,6 +590,23 @@ if [ "$checkout_ref" != "$(loop_base_ref)" ]; then
   exit "$LOOP_REFUSE"
 fi
 
+# 4a. a base that carries commits its remote's base branch does not is a base that exists in this clone alone
+#     (issue #1441): the next reset, checkout -B or tidy-up ends those landings with no record. The pre-flight
+#     refuses it before the pre-screen and before every item, naming the commits and the publish command; the
+#     comparison reads the remote-tracking ref and takes no fetch, and a repository with no remote answers as it
+#     did before the check existed.
+base_unpublished=$(loop_base_unpublished_commits)
+if [ -n "$base_unpublished" ]; then
+  base_unpublished_count=0
+  while IFS= read -r _unpublished_line; do
+    base_unpublished_count=$((base_unpublished_count + 1))
+  done <<< "$base_unpublished"
+  loop_emit base-unpublished count="$base_unpublished_count" remote="origin/$(loop_base_ref)" \
+    commits="$base_unpublished" base="$(loop_base_ref)"
+  stop_run "the base carries $base_unpublished_count commit(s) origin/$(loop_base_ref) does not — an unpublished landing; publish it with git push origin $(loop_base_ref) or drop it deliberately, then start the run"
+  exit "$LOOP_REFUSE"
+fi
+
 # 4b. the base-red measurement is the gate's, not the run's (issue #944). The run used to take one pre-flight here, over
 #     the profile's whole step set, before it worked anything (issue #921): measured 2026-11-16 on `gate.sh --base-red`
 #     that cost 1 772 s of step time, of which 1 540 s were five steps and 1 251 s were steps no item of the night would

@@ -92,6 +92,7 @@ landing_difference	leftovers.sh	close-arm.sh
 last_line	evidence.sh	child.sh review-arm.sh run.sh
 leftover_patch	run.sh	child.sh leftovers.sh
 loop_base_ref	lib.sh	close-arm.sh gate.sh labels.sh leftovers.sh loop-clean.sh run.sh state.sh worktree.sh
+loop_base_unpublished_commits	lib.sh	run.sh state.sh
 loop_bound_under_ceiling	lib.sh	gate.sh
 loop_bytes_of	lib.sh	loop-clean.sh worktree.sh
 loop_change_archive_dir	lib.sh	child.sh evidence.sh run.sh

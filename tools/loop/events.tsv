@@ -80,6 +80,7 @@ stop-unauthorised	detail:text	%s\nstop: the identity this run acts as is not aut
 refuse-tree-on-branch	ref:ident	refusing to start: the project tree is on %s, and the landing step merges into it\n
 refuse-switch-to-base	base:ident	the base branch is %s — switch this tree to it and run again:\n
 refuse-switch-command	root:path+base:ident	  git -C %s switch %s\n
+base-unpublished	count:num+remote:ident+commits:text+base:ident	LOOP-STOP: the base carries %s commit(s) %s does not — a landing that was not published:\n%s\npublish it (git push origin %s) or drop it deliberately, then start the run\n
 base-red-off	-	base-red: off (LOOP_BASE_RED=off) — a step red on this run's base will be charged to the item that carries it\n
 base-red-measured	-	base-red: measured by the gate that first needs a step — no pre-flight runs at the start\n
 leftover-kept	issue:num+patch:path	keeping the work #%s left after this run recorded it: %s\n

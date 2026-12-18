@@ -1666,7 +1666,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2392\t#run.sh\t2391\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2409\t#run.sh\t2408\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1893,6 +1893,12 @@ MUTATIONS=(
   # 1433.1 — the worker's self-grading block names the deterministic checks the gate's own scope map selects
   # (issue #1433): without the rule-routes check named, the case must notice the missing structural pass.
   '1433.1@-@tools/loop/prompts/worker.md@prompt#workerGradesItsOwnDiffBeforeItReports@the named rule-routes check in the deterministic self-check pass (issue #1433)@s|tools/check-rule-routes\.sh|tools/check-route-rules.sh|'
+  # 1441.1 — the pre-flight refuses a base that carries commits its remote's base branch does not (issue #1441):
+  # without the comparison a base ahead of origin/<base> starts items instead of stopping the run.
+  '1441.1@-@tools/loop/run.sh@run#theBaseAheadOfItsRemoteIsRefused@the pre-flight comparison of the base against origin/<base> (issue #1441)@s|^base_unpublished=.*$|base_unpublished=""|'
+  # 1441.2 — the report marks a landing the remote's base branch does not carry (issue #1441): printing the count
+  # without the comparison marks a landing the remote carries as unpublished too.
+  '1441.2@-@tools/loop/state.sh@land#anUnpublishedLandingIsNamed@the comparison that decides whether a landing is unpublished (issue #1441)@s|^    if \[ -n "$(loop_base_unpublished_commits "$sha" 2>/dev/null)" \]; then$|    if true; then|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

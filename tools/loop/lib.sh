@@ -674,6 +674,18 @@ loop_landed_on_base() { # <ref> → 0 the base branch carries it, 1 it does not,
   return 1
 }
 
+# The commits a rev carries that its remote's base branch does not (issue #1441): the one comparison the run's
+# pre-flight takes on the base and its report takes on each landing's commit. It reads the remote-tracking ref and
+# takes no fetch, so an offline clone answers as it did before; a repository with no such ref prints nothing.
+loop_base_unpublished_commits() { # [<rev>] → "  <sha> <subject>" per commit origin/<base> does not carry
+  local rev="${1:-}" base_ref remote_ref
+  base_ref=$(loop_base_ref)
+  remote_ref="origin/$base_ref"
+  git -C "$LOOP_ROOT" rev-parse --verify --quiet "$remote_ref^{commit}" >/dev/null 2>&1 || return 0
+  [ -n "$rev" ] || rev="$base_ref"
+  git -C "$LOOP_ROOT" log --abbrev=9 --format='  %h %s' "$remote_ref..$rev" 2>/dev/null
+}
+
 # The ceiling of whatever started this invocation, in seconds (issue #692): `LOOP_CALL_CEILING_SECONDS` in the
 # configuration, which a caller sets at the call site. Every bound this project applies is a recorded value — 900 s
 # for a case, 1 800 s for a gate step, 2 700 s for a child — and the harness a child runs under ends one tool call at

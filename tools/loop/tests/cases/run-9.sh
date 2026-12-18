@@ -19,6 +19,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies'
   printf '%s\n' 'run#aLandedItemIsTheForgesMerge'
   printf '%s\n' 'run#theForgeMergesTheVerifiedPullRequest'
+  printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -421,4 +422,43 @@ case_run_theForgeMergesTheVerifiedPullRequest() {
   branch=$(jq -r '.items[0].merged.branch' "$(state_file "$p")")
   assert_eq "$(git -C "$p" rev-parse main)" "$(jq -r '.items[0].merged.sha' "$(state_file "$p")")" \
     "the local landing is still the commit the closure reports, and $branch is the branch it consumed"
+}
+
+# A base that carries commits its remote's base branch does not is a base that exists in this clone alone: the next
+# reset, checkout -B or tidy-up drops it with no record (issue #1441). The pre-flight refuses it before any item and
+# names the commits and the publish command; a base level with its remote starts as it always did.
+case_run_theBaseAheadOfItsRemoteIsRefused() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/events.tsv tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/report.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/issues/tests/fixtures/gh tools/pi-child-events.sh tools/tooling.json
+  local d p out status f sha record
+  d=$(scratch); p=$(new_project)
+  stub_success "$d"
+  printf 'an unpublished landing\n' > "$p/tools/landed-by-hand.txt"
+  git -C "$p" add tools/landed-by-hand.txt
+  git -C "$p" commit -qm 'fix: a-landing-never-published (#959)'
+  sha=$(git -C "$p" rev-parse --short=9 HEAD)
+  out=$( cd "$p" && bash "$LOOP_ENGINE/run.sh" --items 1 --minutes 90 2>&1 ); status=$?
+  f=$(state_file "$p")
+  assert_eq "5" "$status" "a run whose base is ahead of its remote is refused"
+  assert_contains "$out" "the base carries 1 commit(s) origin/main does not" \
+    "the refusal names the base, its remote and the count it carries: $out"
+  assert_contains "$out" "$sha" "the refusal names the commit the remote does not carry: $out"
+  assert_contains "$out" "a-landing-never-published (#959)" "and its subject: $out"
+  assert_contains "$out" "git push origin main" "the publish command is named: $out"
+  assert_contains "$out" "then start the run" "and the alternative it leaves its owner: $out"
+  assert_not_contains "$out" "loop: pre-screen" "the pre-screen was not paid for"
+  assert_contains "$(jq -r '.run.stop.reason // ""' "$f")" "unpublished" \
+    "the stop reason records why: $(jq -r '.run.stop.reason // ""' "$f")"
+  assert_eq "0" "$(jq -r '.queue | length' "$f")" "no queue was built"
+  assert_eq "0" "$(jq -r '.items | length' "$f")" "and no item was recorded for the refusal"
+  assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"
+  record="$(dirname "$f")/run-events.jsonl"
+  assert_eq "1" "$(jq -s '[.[] | select(.kind == "base-unpublished")] | length' "$record")" \
+    "the record carries the refusal as its own event"
+  # A base level with its remote starts as it always did: publish it and run the first item.
+  git -C "$p" push -q origin main || fail "could not publish the base"
+  run_one_item "$p" "$d" --review off >/dev/null || fail "a run on a base level with its remote failed"
+  f=$(state_file "$p")
+  assert_eq "1" "$(jq -r '.items | length' "$f")" "a base level with its remote works its first item"
+  assert_eq "closed" "$(jq -r '.items[0].verdict // ""' "$f")" "and the item closes as it did before"
+  return 0
 }

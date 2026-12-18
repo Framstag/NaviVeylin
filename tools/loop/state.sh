@@ -1576,10 +1576,21 @@ cmd_report() {
   # configuration that records no key, which is what a ported project's is — flags nothing, so the column prints
   # `-` for every row exactly as a row that reported no spend does; report.sh's run-level line says which of the
   # two it is, and nothing here decides an item's outcome from it.
-  local tokens_warn
+  local tokens_warn unpublished_issues="" issue sha
   tokens_warn=$(loop_conf_value LOOP_ITEM_TOKENS_WARN)
   case "$tokens_warn" in ''|*[!0-9]*) tokens_warn=0 ;; esac
-  jq -r --argjson over "$tokens_warn" "$(bound_class_jq)"'
+  # A landing's commit the remote's base branch does not carry is named unpublished beside its row and counted
+  # (issue #1441), read against the remote-tracking ref the pre-flight reads and taking no fetch.
+  while IFS=$'\t' read -r issue sha; do
+    [ -n "$issue" ] || continue
+    if [ -n "$(loop_base_unpublished_commits "$sha" 2>/dev/null)" ]; then
+      unpublished_issues="${unpublished_issues:+$unpublished_issues$'\n'}$issue"
+    fi
+  done < <(jq -r '.items[]
+    | select((.merged.branch // "") != "") | select((.merged.sha // "") != "")
+    | [(.issue | tostring), .merged.sha] | @tsv' "$STATE_FILE" 2>/dev/null)
+  jq -r --argjson over "$tokens_warn" --arg unpublished "$unpublished_issues" "$(bound_class_jq)"'
+    ($unpublished | split("\n") | map(select(length > 0))) as $unpub |
     # `of which adopted` joins the line after `cut`, which is the last figure it already had (issue #1065):
     # the closures a run adopted are closures, so `closed` still counts them and the phrase splits them out
     # without moving a figure a case already reads.
@@ -1666,8 +1677,11 @@ cmd_report() {
     "",
     "merged finished attempts: " + (
       [.items[] | select((.merged.branch // "") != "")
-        | "#\(.issue) \(.merged.branch) · commits \(.merged.commits) · evidence \(.merged.evidence)"]
-      | if length == 0 then "none" else join(" | ") end),
+        | . as $item
+        | "#\(.issue) \(.merged.branch) · commits \(.merged.commits) · evidence \(.merged.evidence)" +
+          (if ($unpub | index($item.issue | tostring)) != null then " · unpublished" else "" end)]
+      | if length == 0 then "none"
+        else join(" | ") + (if ($unpub | length) > 0 then " · of which unpublished: \($unpub | length)" else "" end) end),
     (if (.excluded | length) == 0 then "no exclusions" else "excluded: \([.excluded[] | "#\(.issue) \(.verdict)\(if (.mechanism // "") == "" then "" else " (\(.mechanism))" end)"] | join(" · "))" end)
   ' "$STATE_FILE"
 }

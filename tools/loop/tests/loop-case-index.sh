@@ -729,6 +729,8 @@ loop_run_shell_case() {
     'run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies') fn=case_run_thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies ;;
     'run#aLandedItemIsTheForgesMerge') fn=case_run_aLandedItemIsTheForgesMerge ;;
     'run#theForgeMergesTheVerifiedPullRequest') fn=case_run_theForgeMergesTheVerifiedPullRequest ;;
+    'run#theBaseAheadOfItsRemoteIsRefused') fn=case_run_theBaseAheadOfItsRemoteIsRefused ;;
+    'land#anUnpublishedLandingIsNamed') fn=case_land_anUnpublishedLandingIsNamed ;;
     'run#theRecordedZeroKeepsTheContextBoundOff') fn=case_run_theRecordedZeroKeepsTheContextBoundOff ;;
     'state#aQuotaWindowIsAHoldNotAStop') fn=case_state_aQuotaWindowIsAHoldNotAStop ;;
     'run#theQuotaSwitchIsExplicit') fn=case_run_theQuotaSwitchIsExplicit ;;

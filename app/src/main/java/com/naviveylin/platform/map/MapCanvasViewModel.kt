@@ -549,6 +549,7 @@ class MapCanvasViewModel @Inject constructor(
  * collectors were started in, which is the order they first subscribed in.
  */
 init {
+    onCreatedForTest?.invoke(this)
     wireStartup()
     wireDrivingModeVotes()
     wireBasemapReload()
@@ -636,6 +637,15 @@ override fun onCleared() {
 }
 
     companion object {
+        /**
+         * Test seam: invoked with every ViewModel constructed while a JUnit rule owns
+         * `Dispatchers.Main`, so the rule's teardown can join `viewModelScope` before it restores
+         * Main (spec `unit-test-suite-runtime` — A finished case's ViewModel is joined before Main
+         * is restored). Null in production, so no instance is retained.
+         */
+        @VisibleForTesting
+        internal var onCreatedForTest: ((MapCanvasViewModel) -> Unit)? = null
+
         /**
          * Re-center button visibility. In the driving modes the viewport is no
          * longer auto-driven when the drive preset is suspended (FREE_DRIVE), or

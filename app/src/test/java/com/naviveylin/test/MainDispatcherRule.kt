@@ -1,5 +1,6 @@
 package com.naviveylin.test
 
+import com.naviveylin.platform.map.MapCanvasViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -31,14 +32,17 @@ class MainDispatcherRule(
 ) : TestWatcher() {
 
     override fun starting(description: Description) {
+        MapCanvasViewModel.onCreatedForTest = ViewModelUnderTestRegistry::track
         Dispatchers.setMain(dispatcher)
     }
 
     override fun finished(description: Description) {
-        // Cancel and join the engines of the finished case, completing the work they queued on this rule's
-        // scheduler *before* Main is restored — `resetMain()` on the same thread would otherwise overlap a
-        // dispatch that a real thread of the previous case is still issuing.
+        // Cancel and join the engines and ViewModels of the finished case, completing the work they queued on
+        // this rule's scheduler *before* Main is restored — `resetMain()` on the same thread would otherwise
+        // overlap a dispatch that a real thread of the previous case is still issuing.
         EngineUnderTestRegistry.shutdownAll { dispatcher.scheduler.advanceUntilIdle() }
+        ViewModelUnderTestRegistry.shutdownAll { dispatcher.scheduler.advanceUntilIdle() }
+        MapCanvasViewModel.onCreatedForTest = null
         Dispatchers.resetMain()
     }
 }

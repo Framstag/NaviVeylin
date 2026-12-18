@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.follow.SpeedZoomTable
 import com.naviveylin.data.ViewportStorage
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.first
@@ -371,6 +372,30 @@ internal fun MapCanvasViewModel.cancelScopeForTest() {
     rendererScope?.cancel()
     mapRenderer?.shutdown()
     viewModelScope.cancel()
+}
+
+/**
+ * Test hook: stop the ViewModel's scope, re-running [drainScheduler] until it is complete within
+ * [timeoutMs], and answer whether it stopped. A `cancel()` alone returns at once while a coroutine
+ * suspended on `Dispatchers.Main` completes only when its resumption runs; a resumption that lands
+ * after `Dispatchers.resetMain()` is the `Dispatchers.Main is used concurrently with setting it`
+ * failure of the next case (spec `unit-test-suite-runtime` — A finished case's ViewModel is joined
+ * before Main is restored).
+ */
+@VisibleForTesting
+internal fun MapCanvasViewModel.shutdownForTest(drainScheduler: () -> Unit = {}, timeoutMs: Long = 1_000): Boolean {
+    rendererScope?.cancel()
+    mapRenderer?.shutdown()
+    viewModelScope.cancel()
+    val job = viewModelScope.coroutineContext[Job] ?: return true
+    val deadline = System.nanoTime() + timeoutMs * 1_000_000L
+    while (!job.isCompleted) {
+        drainScheduler()
+        if (job.isCompleted) break
+        if (System.nanoTime() >= deadline) break
+        Thread.sleep(2)
+    }
+    return job.isCompleted
 }
 
 /**

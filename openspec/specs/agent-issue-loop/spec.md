@@ -1926,9 +1926,10 @@ on HEAD because the capability is absent. A feature SHALL NOT be refused merely 
 
 ### Requirement: One run at a time holds the repository
 
-One run at a time SHALL hold a repository: the lock that keeps one run per repository SHALL be taken before
-the run writes anything, a run that finds a live lock SHALL be refused without writing state, branch or
-label, and a lock whose owner is no longer running SHALL be taken over and announced.
+One run at a time SHALL hold a **slot** of a repository (`LOOP_SLOTS` slots, slot 1 by default): the lock that
+keeps one run per slot SHALL be taken before the run writes anything, a run that finds a live lock in its own slot
+SHALL be refused without writing state, branch or label, and a lock whose owner is no longer running SHALL be taken
+over and announced. A run's state and its kept runs SHALL be the slot's own.
 
 #### Scenario: A second run is refused before it writes anything
 
@@ -1944,6 +1945,13 @@ label, and a lock whose owner is no longer running SHALL be taken over and annou
 - **THEN** it takes the lock over, says so in one line naming the process that is gone, and starts — a run
   that was killed leaves no tombstone that refuses every run after it
 - **Case**: `state#aDeadOwnersLockIsTakenOver`
+
+#### Scenario: A second slot's run is not refused by the first's lock
+
+- **WHEN** a run holds slot 1's lock and a second run starts in slot 2
+- **THEN** the second run takes slot 2's own lock and keeps its own state beside slot 1's instead of replacing it
+- **AND** a second run in slot 1 is still refused with the exit and the message a person relies on
+- **Case**: `state#aSecondSlotsRunIsNotRefusedByTheFirstsLock`
 
 ### Requirement: A branch the loop made is removed when its work is in the base
 

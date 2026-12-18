@@ -63,6 +63,10 @@ if [ -n "$slot" ]; then
   slots=$(loop_conf_value LOOP_SLOTS)
   case "$slots" in ''|*[!0-9]*|0) slots=1 ;; esac
   [ "$slot" -le "$slots" ] || loop_die "slot $slot is above LOOP_SLOTS=$slots — raise the key or use a slot it names"
+  # The slot reaches every `state.sh` call this script makes (issue #1402): `state_base`, `record-change-copy` and
+  # `record-resume` all resolve their state from `LOOP_SLOT`, so a slot's tree is read against the slot's own state
+  # and never the first slot's.
+  loop_slot_set "$slot"
   [ "$slot" -eq 1 ] || worktree="$LOOP_ROOT/.pi/worktrees/item-$slot"
 fi
 

@@ -2234,9 +2234,12 @@ naming a file whose tracked path the body already carries leaves the item settle
 item repaired from the doubled-directory form ends in), while a title citing a file the tree does not hold is
 reported, because the citation is unaccounted for wherever it stands (#226).
 
-What it does when another run is already working: the lock that keeps one run per repository is taken **before**
+What it does when another run is already working: the lock that keeps one run per **slot** is taken **before**
 the run writes anything — before the state it would replace, before the pre-screen's queue and before the
-adoption path can merge a branch. A run that finds a live lock is refused and writes nothing, so the live
+adoption path can merge a branch. The slot is the run's whole identity, so slot `n` locks `lock-<n>`, keeps
+`run-<n>.json` beside its `runs-<n>/` archive and works in `.pi/worktrees/item-<n>` (#1402): a run waiting on its
+gate no longer idles the repository, and the refusal that remains is the one that matters — two runs in the same
+slot. A run that finds a live lock is refused and writes nothing, so the live
 run's record, its queue and its branches stay its own; a lock whose owner is not running any more is taken over
 and the takeover is announced, because a run killed with a signal no trap can catch leaves its lock behind, and
 a tombstone would refuse every run after it. The state names the process that wrote it, so the report tells a

@@ -485,6 +485,13 @@ the refusals it records and the leftovers it reports — is `guidelines/Backlog.
 anchor below. Each anchor names a section number this document carries, so a citation of `§7` still resolves and a
 reader lands on the phase they need. A tier-B item's prepared change reaches the child as its `ITEM_CHANGE` block (§7a).
 
+**The item boundary re-reads the tracker.** Between two items the run re-runs the pre-screen and replaces its queue
+with the new reading (`tools/loop/run.sh`, `tools/loop/prescreen-arm.sh`), so an item answered, filed or unblocked
+while the run is going is worked by it; the item just finished is in the run's record and the queue writer drops it,
+and a boundary keeps the queue it holds when its reading cannot be taken. The pre-screen's measured per-boundary cost,
+1m45s (105 s), is recorded beside `LOOP_ITEM_FLOOR_MINUTES` in `tools/loop/loop.conf`, and a boundary whose remaining
+time cannot pay it is not started.
+
 Two files describe the engine before a person edits it, and both are declarations the loop's suite reads:
 `tools/loop/layout.tsv` carries one row per script under `tools/loop/` — its line bound, the order the entry sources
 it at, the functions it owns and the event kinds it prints — and `tools/loop/shared.tsv` carries one row per name one

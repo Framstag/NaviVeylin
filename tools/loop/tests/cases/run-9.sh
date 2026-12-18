@@ -19,6 +19,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies'
   printf '%s\n' 'run#aLandedItemIsTheForgesMerge'
   printf '%s\n' 'run#theForgeMergesTheVerifiedPullRequest'
+  printf '%s\n' 'run#anItemAnsweredMidRunIsWorkedByTheSameRun'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -421,4 +422,36 @@ case_run_theForgeMergesTheVerifiedPullRequest() {
   branch=$(jq -r '.items[0].merged.branch' "$(state_file "$p")")
   assert_eq "$(git -C "$p" rev-parse main)" "$(jq -r '.items[0].merged.sha' "$(state_file "$p")")" \
     "the local landing is still the commit the closure reports, and $branch is the branch it consumed"
+}
+case_run_anItemAnsweredMidRunIsWorkedByTheSameRun() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/prescreen.sh tools/loop/prescreen-arm.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  local d p stub_dir out status
+  d=$(scratch); p=$(new_project)
+  stub_dir="$d/stub"; mkdir -p "$stub_dir"
+  # #21 and #24 are eligible at the start; #22 is a decision left on hold. The boundary after #21 finds #24 still
+  # queued, so the item answered during #21's work is offered only if the boundary re-reads the tracker.
+  jq '[ .[0],
+        (.[1] | .labels = [{name:"class/bug"},{name:"category/car"},{name:"status/on-hold"},{name:"agent/needs-decision"},{name:"agent/eligible"}]),
+        (.[0] | .number = 24 | .title = "§24 A bug") ]' \
+    "$(scenario two)/issues.json" > "$stub_dir/issues.json" || fail "could not write the issue fixture"
+  export GH_STUB_DIR="$stub_dir"
+  stub_per_item_worker "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' '
+    if [ "$n" -eq 1 ]; then
+      jq "map(if .number == 22 then .labels |= (map(if .name == \"status/on-hold\" then {name:\"status/open\"} else . end) | map(select(.name != \"agent/needs-decision\"))) else . end)" \
+        "$GH_STUB_DIR/issues.json" > "$GH_STUB_DIR/issues.json.tmp" &&
+        mv "$GH_STUB_DIR/issues.json.tmp" "$GH_STUB_DIR/issues.json"
+    fi
+    change="openspec/changes/archive/2026-01-01-fix-item$n"
+    mkdir -p "$change/evidence" app/build/test-results/loop-gate
+    printf "archived\n" > "$change/proposal.md"
+    printf "<testsuite tests=\"1\" failures=\"0\"></testsuite>\n" > app/build/test-results/loop-gate/TEST-demo.xml
+    cp app/build/test-results/loop-gate/TEST-demo.xml "$change/evidence/TEST-demo.xml"
+    printf "the fix for item %s\n" "$n" > "item$n-fix.txt"
+  '
+  out=$(run_loop "$p" --items 2 --minutes 90 --review off 2>&1); status=$?
+  assert_eq "0" "$status" "the run ends on its own stop: $out"
+  assert_eq "2" "$(grep -c '^prompt: worker-prompt.md$' "$PI_STUB_LOG" || true)" \
+    "the run works the second item it was budgeted for: $out"
+  assert_eq "21 22" "$(jq -r '[.items[].issue] | join(" ")' "$(state_file "$p")")" \
+    "the item answered mid-run is worked by the same run before the queue head that was already waiting"
 }

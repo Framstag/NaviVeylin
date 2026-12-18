@@ -771,7 +771,7 @@ MUTATIONS=(
   '68.1@-@tools/loop/core/Budget.java@state#floorIsDerivedFromTheFinishedItemsWallTimes@the floor following the cheapest measured item rather than the most expensive one (issue #674, moved to the core by #908)@s|seconds < cheapestSeconds|seconds > cheapestSeconds|'
   '68.3@-@tools/loop/state.sh@run#treeOfACapEndedChildIsKeptAsAPatch@the patch path the item'"'"'s record carries, so the report can name the work an ended child left (issue #674)@s|leftover:(if \$lo == "" then null else \$lo end)|leftover:null|'
   '68.4@-@tools/loop/review-arm.sh@run#reviewerEndedAtTheRunsDeadlineIsNotADecision@the reviewer'"'"'s own `LOOP-DEADLINE` read, so the clock the run ended the round with is read as the turn bound run_child wrote beside it, and the reason names the wrong bound (issue #674)@s|^ *reviewer_deadline=.*LOOP-DEADLINE.*$|      reviewer_deadline=""|'
-  '68.5@-@tools/loop/run.sh@run#reviewerEndedAtTheRunsDeadlineIsNotADecision@the guard that leaves the queue alone after a deadline cut, so the pass re-excludes the cut item and the report names a decision for it (issue #674)@s|^    \[ "\$deadline_cut" -eq 0 \] && \[ "\$bound_cut" -eq 0 \]; then$|    [ 0 -eq 0 ]; then|'
+  '68.5@-@tools/loop/run.sh@run#reviewerEndedAtTheRunsDeadlineIsNotADecision@the guard that leaves the queue alone after a deadline cut, so the pass re-excludes the cut item and the report names a decision for it (issue #674)@s|^  if \[ "\$deadline_cut" -eq 0 \] && \[ "\$bound_cut" -eq 0 \]; then$|  if true; then|'
 
   # 69.x — the pre-screen asks the item's text where its fix lands, and the answer is the author's own claim: a
   # line beginning `The fix lands in the submodule` (#314). Measured 2026-10-26 on the adoption run: the path in a
@@ -910,7 +910,7 @@ MUTATIONS=(
   # after a cut, which would re-exclude the item whose branch the cut child had just made.
   '80.1@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the result a round the run ended at a bound records, so it is a block its owner owes an answer to (issue #785)@s|--result cut --verdict cut|--result blocked --verdict blocked|'
   '80.2@-@tools/loop/child.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the cut written on the branch, so the round the run ended is read as one nobody answered and the branch as a question only a person can answer (issues #785, #262)@s|^  bash .*record-review-round .*"\$1" cut >&2.*$|  : # the mutation leaves the round announced and unanswered|'
-  '80.3@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the guard that skips the queue second pass after a bound cut an item the run just worked (issue #785)@s|^    \[ "\$deadline_cut" -eq 0 \] && \[ "\$bound_cut" -eq 0 \]; then$|    [ 0 -eq 0 ]; then|'
+  '80.3@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the guard that skips the queue second pass after a bound cut an item the run just worked (issue #785)@s|^  if \[ "\$deadline_cut" -eq 0 \] && \[ "\$bound_cut" -eq 0 \]; then$|  if true; then|'
   # 81.x — a block the run's own bound caused is no refusal (issue #786): the mechanism itself (81.1) and the streak
   # `next` stops a run on (81.2). The third site — the escalation such a block no longer writes — is gone with the
   # guard 68.6 used to own: a bound-ended item leaves a `cut` and never reaches the block arm (issue #790), and
@@ -1666,7 +1666,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2408\t#run.sh\t2407\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2415\t#run.sh\t2414\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1897,6 +1897,9 @@ MUTATIONS=(
   # so a run waiting on its gate is a repository that does nothing and the case that holds the change is the only
   # thing that notices; the refusal a person relies on — a second run in the same slot — stays green either way.
   '1402.1@-@tools/loop/state.sh@state#aSecondSlotsRunIsNotRefusedByTheFirstsLock@the lock that keeps one run per slot@s|^  \[ "\${LOOP_SLOT:-1}" -eq 1 \] \|\| LOCK_FILE="\$LOCK_FILE-\$LOOP_SLOT"$|  : # the mutation keeps one lock per repository|'
+  # 1471.1 — the item boundary re-runs the pre-screen (issue #1471): without the call the next pick reads the queue
+  # written at the run's start, so the item answered during the first item waits for the next run.
+  '1471.1@-@tools/loop/run.sh@run#anItemAnsweredMidRunIsWorkedByTheSameRun@the boundary call that re-reads the tracker before the next item is picked (issue #1471)@s|^      pre_screen "\$stage_dir/prescreen-boundary\.log" >&2 \|\| true$|      : # the mutation skips the boundary pre-screen|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

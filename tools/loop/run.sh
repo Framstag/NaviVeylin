@@ -1026,18 +1026,7 @@ retry_log_answer_empty=""
 
 # ── the item loop ───────────────────────────────────────────────────────────────────────────────
 
-queue_passes=1
 while true; do
-  if [ "$(jq -r '.queue | length' "$LOOP_STATE_FILE")" -eq 0 ] && [ "$queue_passes" -lt 2 ] &&
-    [ "$deadline_cut" -eq 0 ] && [ "$bound_cut" -eq 0 ]; then
-    # A queue that emptied mid-run gets one more pass, never a third (SKILL.md, "Pre-screen the backlog") — but not
-    # after the run's own deadline ended a child, nor after its own bound ended a review round of the item it last
-    # worked (issue #785): the pass can admit nothing the run could work either way, and its verdict on the item whose
-    # branch the cut child had just made reads as a decision about that item.
-    queue_passes=$((queue_passes + 1))
-    bash "$LOOP_DIR/prescreen.sh" >&2 || true
-    escalate_prescreen_decisions
-  fi
   next_status=0
   if [ -n "${retry_issue:-}" ]; then
     next_out="$retry_issue"
@@ -2399,6 +2388,24 @@ $decision_recommend"
         --sha "${publish_refused_sha:-}" --remote "${publish_refused_remote:-}" \
         >/dev/null || loop_note "the refusal of $publish_ref could not be recorded in the run's state"
     done
+  fi
+  # The item boundary re-reads the tracker (issue #1471): every item that ends offers the next one the reading taken
+  # now rather than the queue written at the run's start, so an item answered, filed or unblocked during the run is
+  # worked by it. `prescreen-arm.sh`'s `pre_screen` performs the call and `state.sh queue` replaces `.queue` with the
+  # new reading; the item the run has just recorded is in `.items[]` and the queue writer drops it, so the boundary
+  # can never offer the item that just ended. The pre-screen's recorded per-boundary cost is paid before the floor
+  # rule reads the remaining time, so a run whose remaining time cannot pay it does not start a boundary. The two
+  # cuts keep the old guard (issue #785): after the run's own deadline or a bound ended the last child, its item is
+  # not re-read by the pass.
+  boundary_cost=$(loop_conf_value LOOP_PRESCREEN_BOUNDARY_SECONDS 2>/dev/null | head -1)
+  case "$boundary_cost" in ''|*[!0-9]*) boundary_cost=0 ;; esac
+  boundary_deadline_epoch=$(jq -r '.run.deadlineEpoch // 0' "$LOOP_STATE_FILE" 2>/dev/null || printf 0)
+  case "$boundary_deadline_epoch" in ''|*[!0-9]*) boundary_deadline_epoch=0 ;; esac
+  if [ "$deadline_cut" -eq 0 ] && [ "$bound_cut" -eq 0 ]; then
+    if [ "$boundary_deadline_epoch" -le 0 ] || [ $(( boundary_deadline_epoch - $(date +%s) )) -ge "$boundary_cost" ]; then
+      pre_screen "$stage_dir/prescreen-boundary.log" >&2 || true
+      escalate_prescreen_decisions
+    fi
   fi
 done
 

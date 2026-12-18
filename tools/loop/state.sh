@@ -32,10 +32,13 @@
 #
 # Usage:
 #   state.sh init --items N --minutes M [--review on|off] [--may-close yes|no]
-#                 [--max-decisions N] [--max-review-rounds N] [--base <sha>]
+#                 [--max-decisions N] [--max-review-rounds N] [--base <sha>] [--slot N]
+#     `--slot N` names which slot's run the call is about (issue #1402): slot 1 is the `run.json` a single run has
+#     always written, slot N>1 the same names with `-N`. Every command takes it, so `show --slot 2` is how a person
+#     reads the second slot's record.
 #     `--base` defaults to the base branch's commit (`LOOP_BASE_REF`, `main` when unset), never the project
 #     tree's checked-out commit.
-#   state.sh show
+#   state.sh show [--slot N]
 #   state.sh get <jq-path>              # e.g. `get run.base`
 #   state.sh set-base <commit>          # a finished attempt merged onto the base advances it
 #   state.sh base-red --from <file> [--base <sha>]
@@ -108,7 +111,7 @@
 #                         # an admissible branch the tree, the base or the replay refused: the item's mechanism
 #                         # `unmergeable` beside the pre-screen's exclusion, and no decision written for it
 #   state.sh report
-#   state.sh lock | unlock
+#   state.sh lock | unlock [--slot N]
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -133,6 +136,10 @@ state_resolve() {
   # Resolved once per script: `loop_resolve` also loads `loop.conf`, and a second call would be a
   # second read of the configuration that produced the first answer.
   [ -n "$LOOP_ROOT" ] && return 0
+  # `--slot` is read by the dispatcher before this call and names the run this call is about; `loop_resolve`
+  # derives the state file, its events file and the tree from `LOOP_SLOT`, so the flag reaches all three through
+  # one key instead of a path this script rebuilds for itself (issue #1402).
+  loop_slot_set "$SLOT"
   loop_resolve
   loop_roles_load
   STATE_FILE="$LOOP_STATE_FILE"
@@ -142,6 +149,11 @@ state_resolve() {
   case "$STREAK_STOP" in ''|*[!0-9]*|0) STREAK_STOP=2 ;; esac
   STATE_DIR=$(dirname "$STATE_FILE")
   LOCK_FILE="$STATE_DIR/lock"
+  # One lock per slot, not one per repository (issue #1402): a run waiting on its gate is a repository that does
+  # nothing only while the wait holds the *slot's* lock, so slot n>1 takes `lock-<n>` and the refusal that
+  # survives is the one that matters — a second run in the same slot. Slot 1 keeps `lock`, the name every case,
+  # every guideline and every reader already names.
+  [ "${LOOP_SLOT:-1}" -eq 1 ] || LOCK_FILE="$LOCK_FILE-$LOOP_SLOT"
   # Where `init` keeps the state it replaces. Empty means `runs/` beside the state file — derived from the
   # state, never a project path, because the engine knows no project (D16). A recorded value is relative to
   # the project root unless it is absolute.
@@ -151,6 +163,10 @@ state_resolve() {
     /*) ;;
     *) RUNS_DIR="$LOOP_ROOT/$RUNS_DIR" ;;
   esac
+  # A slot's kept runs are its own directory (issue #1402): two runs write `runs/` at the same moment, and a
+  # state archived under a start time that is already there is a finished run a reader cannot tell from the other
+  # slot's. Slot 1 keeps `runs/`, which is the archive every report of a single run reads.
+  [ "${LOOP_SLOT:-1}" -eq 1 ] || RUNS_DIR="$RUNS_DIR-$LOOP_SLOT"
 }
 
 need_jq() {
@@ -1697,11 +1713,11 @@ cmd_lock() {
     holder=$(cat "$LOCK_FILE/owner" 2>/dev/null || printf 'an unknown process')
     holder_pid=$(printf '%s' "$holder" | tr -cd '0-9')
     if [ -n "$holder_pid" ] && kill -0 "$holder_pid" 2>/dev/null; then
-      loop_note "another run holds $LOCK_FILE (owner $holder) — one run per repository"
+      loop_note "another run holds $LOCK_FILE (owner $holder) — one run per slot"
       exit "$LOOP_REFUSE"
     fi
     rm -rf "$LOCK_FILE" 2>/dev/null || true
-    mkdir "$LOCK_FILE" 2>/dev/null || { loop_note "another run holds $LOCK_FILE — one run per repository"; exit "$LOOP_REFUSE"; }
+    mkdir "$LOCK_FILE" 2>/dev/null || { loop_note "another run holds $LOCK_FILE — one run per slot"; exit "$LOOP_REFUSE"; }
     printf 'took over the lock %s: its owner %s is not running any more\n' "$LOCK_FILE" "$holder" >&2
   fi
   printf '%s\n' "$owner" > "$LOCK_FILE/owner"
@@ -1729,8 +1745,26 @@ cmd_unlock() {
   rm -rf "$LOCK_FILE"
 }
 
+# `--slot <n>` names which slot's run this call is about (issue #1402), and it is read here, once, before the
+# state is resolved, so every command takes it without its own parser growing a case for it — the same idiom
+# `worktree.sh` uses for its tree. Two runs of this engine side by side are two slots; a slot above the ceiling the
+# project records is refused rather than silently created, which is the check `worktree.sh --slot` already makes.
+SLOT="${LOOP_SLOT:-1}"
+slot_args=()
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --slot) [ $# -ge 2 ] || loop_die "--slot needs a number"; SLOT="${2:-}"; shift 2 ;;
+    *) slot_args+=("$1"); shift ;;
+  esac
+done
+set -- ${slot_args[@]+"${slot_args[@]}"}
+
+case "$SLOT" in ''|*[!0-9]*|0) loop_die "--slot takes a number from 1, not '$SLOT'" ;; esac
 need_jq
 state_resolve
+slots=$(loop_conf_value LOOP_SLOTS)
+case "$slots" in ''|*[!0-9]*|0) slots=1 ;; esac
+[ "$SLOT" -le "$slots" ] || loop_die "slot $SLOT is above LOOP_SLOTS=$slots — raise the key or use a slot it names"
 cmd="${1:-}"; shift || true
 case "$cmd" in
   init) cmd_init "$@" ;;

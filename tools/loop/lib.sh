@@ -56,6 +56,11 @@ LOOP_CONF_PATH=""
 # empty string here would drop the environment's answer.
 LOOP_STATE_FILE="${LOOP_STATE_FILE:-}"
 LOOP_WORKTREE="${LOOP_WORKTREE:-}"
+# Which slot this process acts for (issue #1402): slot 1 keeps the names a single run has always written —
+# `run.json`, `run-events.jsonl`, `.pi/worktrees/loop` — and slot n>1 appends `-<n>` to its state and kept runs and
+# uses `.pi/worktrees/item-<n>` as its tree. Set through `loop_slot_set` below so this file is its one owner and a
+# child inherits the slot its parent resolved.
+LOOP_SLOT="${LOOP_SLOT:-1}"
 # Where the loop's tooling puts throwaway trees: the self-test creates one per run here, and
 # `loop-clean.sh` removes the ones a killed suite left behind — the same name, read from this one
 # definition, is what tells the loop's trees from another suite's. `LOOP_TMP_DIR` (loop.conf) moves it;
@@ -150,6 +155,13 @@ loop_note() {
   printf '%s\n' "$*" >&2
 }
 
+loop_slot_set() { # <slot> → the one assignment of LOOP_SLOT, validated and exported to every child
+  local slot="${1:-}"
+  case "$slot" in ''|*[!0-9]*|0) loop_die "slot takes a number from 1, not '$slot'" ;; esac
+  LOOP_SLOT="$slot"
+  export LOOP_SLOT
+}
+
 # The two ways the run shows a value it did not compose: `relay` prints what another process printed (a `worktree.sh`
 # or `issues` answer the caller reads as text — a refusal, a start, a restore), and `loop_indent` prints a captured
 # value's lines two spaces in, the list a refusal names under its own line. Neither composes a fact: the fact is the
@@ -217,6 +229,22 @@ loop_resolve() {
   # A relative override is relative to the project, not to whatever the caller's cwd happened to be.
   case "$LOOP_STATE_FILE" in /*) ;; *) LOOP_STATE_FILE="$LOOP_ROOT/$LOOP_STATE_FILE" ;; esac
   case "$LOOP_WORKTREE" in /*) ;; *) LOOP_WORKTREE="$LOOP_ROOT/$LOOP_WORKTREE" ;; esac
+  # Which slot this run is (issue #1402). The engine holds more than one item at a time as two runs of itself side
+  # by side, and each needs its own state file and its own tree: one state file for two runs is two writers on one
+  # queue, and one checkout for two items is two writers in one tree — measured 2026-12-15, when a deleted kept
+  # tree ended a run mid-item. Slot 1 keeps the names a single run has always written — `run.json`, its
+  # `run-events.jsonl`, `.pi/worktrees/loop` — so a reader that names no slot reads exactly what it read before;
+  # slot n>1 carries the same names with `-<n>` appended, which is the convention `worktree.sh --slot` already
+  # uses for its tree. The suffix is applied once: a child inherits its slot's resolved path, so a resolved value
+  # that already carries the suffix is left as it stands.
+  case "$LOOP_SLOT" in ''|*[!0-9]*|0) loop_die "LOOP_SLOT takes a number from 1, not '$LOOP_SLOT'" ;; esac
+  if [ "$LOOP_SLOT" -gt 1 ]; then
+    case "$LOOP_STATE_FILE" in
+      *-"$LOOP_SLOT".json) ;;
+      *) LOOP_STATE_FILE="${LOOP_STATE_FILE%.json}-$LOOP_SLOT.json" ;;
+    esac
+    LOOP_WORKTREE="$LOOP_ROOT/.pi/worktrees/item-$LOOP_SLOT"
+  fi
   # The run's own record sits beside the state file, one file for every run of this project: `run.json` → `run-events.jsonl`. Its path is
   # derived from the state file's, so the two cannot drift into different directories, and `LOOP_RUN_EVENTS`
   # overrides it for a caller that reports on a record an earlier run left elsewhere.

@@ -260,13 +260,13 @@ MUTATIONS=(
   '17.1@-@tools/loop/prescreen.sh@prescreen#itemAwaitingADecisionIsNotQueued@the clause that leaves an item awaiting a decision to its owner@s|^  if \[ "$verdict" = "$queued_verdict" \] && \[ "$awaiting_decision" -eq 1 \]; then$|  if false; then|'
   '17.2@-@tools/loop/run.sh@run#awaitingDecisionIsNotEscalatedAgain@the run not re-escalating an item that already carries the escalation label@s|^    \| select(.*alreadyEscalated.*$|    \| select(true)|'
   '18.1@-@tools/loop/worktree.sh@worktree#refusesABranchWhoseReviewFailed@adoption deciding on the verdict the reviewer left on the branch@s|^  case "\$review_state" in$|  case "" in|'
-  '18.2@-@tools/loop/run.sh@run#recordsAFailedReviewOnTheBranch@the run committing the reviewer verdict onto the item branch@s|^        bash "\$LOOP_DIR/worktree.sh" record-review-failure .*$|        : # the verdict is recorded nowhere but this run|'
+  '18.2@-@tools/loop/run.sh@run#recordsAFailedReviewOnTheBranch@the run committing the reviewer verdict onto the item branch@s|^        loop_worktree record-review-failure .*$|        : # the verdict is recorded nowhere but this run|'
   # 18.3/18.4 — a round whose reviewer never answered must not read like a pass (issue #262): the run announces
   # the round on the branch before the reviewer starts, and adoption refuses an announcement that holds no
   # answer. The two halves are separate invariants: without 18.4 nothing is announced at all, and the branch
   # carries neither a request nor an answer of the round that is running.
   '18.3@-@tools/loop/worktree.sh@worktree#refusesABranchWhoseReviewRoundNeverAnswered@adoption refusing a round that was announced and never answered@s|review-unanswered|adoptable|'
-  '18.4@-@tools/loop/run.sh@run#announcesAndRecordsTheReviewRound@the run announcing the review round on the item branch before its reviewer starts@s|^        bash "\$LOOP_DIR/worktree.sh" record-review-round .*requested .*$|        : # the round is announced nowhere but this run|'
+  '18.4@-@tools/loop/run.sh@run#announcesAndRecordsTheReviewRound@the run announcing the review round on the item branch before its reviewer starts@s|^        loop_worktree record-review-round .*requested .*$|        : # the round is announced nowhere but this run|'
   '25.1@-@tools/loop/lib.sh@worktree#keepsSourcesNotBuildOutput@the symlink refusal that keeps the cleanup inside a kept worktree@s|^  if \[ -L "$target" \]; then$|  if false; then|'
   '25.2@-@tools/loop/loop-clean.sh@clean#reportsWithoutApplyAndRemovesWithIt@the age gate that keeps a scratch tree a live suite may be writing into@s|^  if \[ -z "$(find "$dir" -maxdepth 0 -mmin +"$stale_minutes" 2>/dev/null)" \]; then$|  if false; then|'
   '19.1@-@tools/loop/run.sh@run#reviewBudgetIsARecordedValue@the round budget coming from the recorded value instead of a literal@s|^    round_cap="$max_review_rounds"$|    round_cap=2|'
@@ -1666,7 +1666,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2392\t#run.sh\t2391\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2408\t#run.sh\t2407\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1814,7 +1814,7 @@ MUTATIONS=(
   # cleared, so the retried start meets a clean tree and a stop leaves the next start one; the mutation drops the
   # discard, which leaves exactly the dirt the six staged paths of 2026-12-06 refused every round with.
   '1237.1@-@tools/loop/run.sh@run#aRoundThatAnsweredNothingTwiceLeavesACleanTree@the discard that clears the work a round answered nothing over, so no later start is refused for the run-s own dirt@s|^      if ! discard_kept_worktree answer-empty-discard|      if false \&\& ! discard_kept_worktree answer-empty-discard|'
-  '1264.1@-@tools/loop/run.sh@run#aRefusedEndItemCommitIsNamedByTheRun@the status read of the run-s own commit, so a commit a project-s hook refused is named and its tree read as uncommitted@s#^    end_item_out=\$(bash "\$LOOP_DIR/worktree.sh" end-item "\$issue" "\$slug" 2>&1) || end_item_status=\$?$#    bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" >/dev/null 2>\&1 || true#'
+  '1264.1@-@tools/loop/run.sh@run#aRefusedEndItemCommitIsNamedByTheRun@the status read of the run-s own commit, so a commit a project-s hook refused is named and its tree read as uncommitted@s#^    end_item_out=\$(loop_worktree end-item "\$issue" "\$slug" 2>&1) || end_item_status=\$?$#    loop_worktree end-item "$issue" "$slug" >/dev/null 2>\&1 || true#'
   '1228.1@-@tools/loop/child.sh@run#theEmptyAnswerArmIsTheChildsOwnBody@the name the retry row is read against, so the row names a phase the file no longer defines (issue #1228)@s|^empty_answer_phase|empty_answer_stage|'
   '1229.1@-@tools/loop/run.sh@run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies@the entry entering the round before the gate, so the arm the case says is entered once is entered nowhere@s|^    pre_gate_round$|    :|'
   '1236.1@-@tools/loop/gate.sh@gate#aBaseThatMovedDuringTheGateIsStillMeasured@the detached worktree that stands at a base no tree stands at, so the measurement is skipped and the base red stays with the item@s|^  git -C "\$LOOP_ROOT" worktree add --detach "\$tmp" "\$base" >/dev/null 2>&1 \|\| return 1$|  return 1|'
@@ -1893,6 +1893,10 @@ MUTATIONS=(
   # 1433.1 — the worker's self-grading block names the deterministic checks the gate's own scope map selects
   # (issue #1433): without the rule-routes check named, the case must notice the missing structural pass.
   '1433.1@-@tools/loop/prompts/worker.md@prompt#workerGradesItsOwnDiffBeforeItReports@the named rule-routes check in the deterministic self-check pass (issue #1433)@s|tools/check-rule-routes\.sh|tools/check-route-rules.sh|'
+  # 1402.1 — the lock is per slot, not per repository (issue #1402). Without the write, slot 2's lock is slot 1's,
+  # so a run waiting on its gate is a repository that does nothing and the case that holds the change is the only
+  # thing that notices; the refusal a person relies on — a second run in the same slot — stays green either way.
+  '1402.1@-@tools/loop/state.sh@state#aSecondSlotsRunIsNotRefusedByTheFirstsLock@the lock that keeps one run per slot@s|^  \[ "\${LOOP_SLOT:-1}" -eq 1 \] \|\| LOCK_FILE="\$LOCK_FILE-\$LOOP_SLOT"$|  : # the mutation keeps one lock per repository|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

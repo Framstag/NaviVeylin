@@ -30,7 +30,7 @@
 #               [--open-pr yes|no]
 #               [--max-decisions N] [--max-review-rounds N] [--review-read-only on|off]
 #               [--pre-gate-review on|off] [--strict-outside-write yes|no] [--dry-run] [--no-quota]
-#               [--clean-worktree] [--reset-worktree] [--base <sha>]
+#               [--clean-worktree] [--reset-worktree] [--base <sha>] [--slot N]
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -73,6 +73,10 @@ clean_worktree=0
 reset_worktree=0
 base=""
 no_quota=0
+# Which slot this run holds (issue #1402). Two runs of this engine may exist side by side, one per slot, and the
+# slot is the run's whole identity: its state file, its lock, its tree and its kept runs. Absent, the slot is the
+# one a run has always had, and inherited, it is the slot this process was already started in.
+slot=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --items) need_value "$@"; items="${2:-}"; shift 2 ;;
@@ -87,6 +91,7 @@ while [ $# -gt 0 ]; do
     --pre-gate-review) need_value "$@"; pre_gate="${2:-}"; shift 2 ;;
     --strict-outside-write) need_value "$@"; strict_outside_write="${2:-}"; shift 2 ;;
     --base) need_value "$@"; base="${2:-}"; shift 2 ;;
+    --slot) need_value "$@"; slot="${2:-}"; shift 2 ;;
     --dry-run) dry_run=1; shift ;;
     --no-quota) no_quota=1; shift ;;
     --clean-worktree) clean_worktree=1; shift ;;
@@ -96,8 +101,19 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# The slot is resolved before the state: `--slot` overrides the slot this process inherited, and `LOOP_SLOT` is
+# what `lib.sh` derives the state, its events file and the tree from (issue #1402), so it is exported before that
+# resolution runs. A slot above the ceiling the project records is refused here rather than creating a third run
+# nothing accounts for, and the ceiling is a configuration value the resolution has to have loaded first.
+loop_slot_set "${slot:-${LOOP_SLOT:-1}}"
 loop_resolve
 loop_roles_load
+slots=$(loop_conf_value LOOP_SLOTS)
+case "$slots" in ''|*[!0-9]*|0) slots=1 ;; esac
+[ "$LOOP_SLOT" -le "$slots" ] || loop_die "slot $LOOP_SLOT is above LOOP_SLOTS=$slots — raise the key or use a slot it names"
+# worktree.sh is asked about this run's own tree (issue #1402): the slot a run is given is the tree it acts on, so
+# every call passes it — a slot-2 run that read slot 1's tree would commit its items into another run's checkout.
+loop_worktree() { bash "$LOOP_DIR/worktree.sh" "$@" --slot "$LOOP_SLOT"; }
 # The resolved paths go to every child, so all of them agree on which run and which project they belong to.
 export LOOP_STATE_FILE="$LOOP_STATE_FILE" LOOP_WORKTREE="$LOOP_WORKTREE"
 # The profile stays with the process that read it, because the child works in another tree and reads the profile
@@ -689,7 +705,7 @@ fi
 #     the pin was two unpublished commits ahead of the module's remote, and 69 seconds in, with 600 minutes left,
 #     the run stopped under no item. `worktree.sh` owns the rule and the repair it names; this step only pays it at
 #     the start rather than after the queue is built.
-pin_out=$(bash "$LOOP_DIR/worktree.sh" check-module-pin "$base" 2>&1) || {
+pin_out=$(loop_worktree check-module-pin "$base" 2>&1) || {
   relay "$pin_out"
   stop_run "the base records a submodule pin no clone this host holds: $(printf '%s' "$pin_out" | head -1)"
   bash "$LOOP_DIR/report.sh"
@@ -1379,7 +1395,7 @@ while true; do
   # the child's timeout or the run's deadline ended, nor a phase the gate arm above already asked twice and named as
   # the item's failure (#810): that reading is the phase's verdict, not this class's. With nothing left to spend the
   # arm stays out of the way, so a run whose budget is off keeps the outcome the item's own evidence earns.
-  head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
+  head_now=$(loop_worktree head 2>/dev/null)
   if [ -e "$final_report" ] && [ ! -s "$final_report" ] && [ -z "$verdict_claim" ] && [ -z "$timeout_claim" ] &&
     [ -z "$deadline_claim" ] && [ -z "$phase_failure" ] && [ "$head_now" != "$base" ]; then
     if [ "$retry_spent_answer_empty" -eq 0 ] && [ "$retry_spent_child_start" -lt "$retry_max" ]; then
@@ -1482,7 +1498,7 @@ while true; do
   # the run's statement about a child that finished, so a child the run ended gets none: the branch stays at the
   # base, the item is blocked with the transcript, and the tree is kept exactly as the child left it — nothing is
   # discarded without `--reset-worktree` (issue #173), and the next start refuses it and names it.
-  head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
+  head_now=$(loop_worktree head 2>/dev/null)
   cut_tree_uncommitted=0
   cut_delivery=0
   cut_gate_ran=0
@@ -1502,9 +1518,9 @@ while true; do
     # The status is read (`|| end_item_status=$?`) and so is the one line the commit refused with, because the arm that
     # follows decides on it: the work stays where `end-item` left it — nothing is discarded because a hook is the
     # project's (issue #173) — and the item's own note names the refusal instead of the absence of a commit.
-    end_item_out=$(bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" 2>&1) || end_item_status=$?
+    end_item_out=$(loop_worktree end-item "$issue" "$slug" 2>&1) || end_item_status=$?
     end_item_words=$(printf '%s\n' "$end_item_out" | tail -1)
-    head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
+    head_now=$(loop_worktree head 2>/dev/null)
     if [ "$end_item_status" -eq 0 ]; then
       progress commit "end-item returned — HEAD ${head_now:0:12} (base ${base:0:12})"
     else
@@ -1875,7 +1891,7 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       # that read exactly like a passed one, and the next run adopted it. A round that cannot be announced stays
       # a round the run holds, and the warning names what a later run will read instead.
       if [ -n "$change" ]; then
-        bash "$LOOP_DIR/worktree.sh" record-review-round "$issue" "$change" "$round" requested >&2 ||
+        loop_worktree record-review-round "$issue" "$change" "$round" requested >&2 ||
           loop_emit review-announce-unrecorded round="$round" change="$change" --stderr
       fi
       # The round's child, its retry and the restart are `review-arm.sh`'s body (issue #1292); the entry reads the
@@ -2017,7 +2033,7 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
         blocked_reason="the run ended the rework worker of the refusing round (its wall-clock or the run's own deadline), so its tree is not committed — ${round2_timeout:-the child exceeded its wall clock}"
         break
       fi
-      bash "$LOOP_DIR/worktree.sh" end-item "$issue" "$slug" >/dev/null 2>&1 || true
+      loop_worktree end-item "$issue" "$slug" >/dev/null 2>&1 || true
       write_review_diff "$diff_base" "$item_dir/review-$((round + 1)).diff"
       round=$((round + 1))
     done
@@ -2031,7 +2047,7 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       # no review marker and `worktree.sh` is not asked to write one. The round's announcement is already on the
       # branch (#262), so the refusal answers a round a later run can see was asked.
       if [ -n "$change" ]; then
-        bash "$LOOP_DIR/worktree.sh" record-review-failure "$issue" "$change" "$review_rounds" >&2 ||
+        loop_worktree record-review-failure "$issue" "$change" "$review_rounds" >&2 ||
           loop_emit review-failed-unrecorded --stderr
       fi
     fi
@@ -2042,7 +2058,7 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   # whose tree moved is a change, and closing it as mis-diagnosed would be a closure on evidence the reviewer
   # never saw (a reviewer's refusal is exactly the case where the report is the whole claim).
   if [ "$outcome" = "falsified" ]; then
-    head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
+    head_now=$(loop_worktree head 2>/dev/null)
     if [ "$head_now" != "$base" ]; then
       step_classify contradicted falsified-claim
     fi

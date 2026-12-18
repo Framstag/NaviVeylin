@@ -119,6 +119,7 @@ loop_run_shell_case() {
     'state#secondRunRefusesWithExit5') fn=case_state_secondRunRefusesWithExit5 ;;
     'state#aRefusedRunLeavesTheLiveStateAlone') fn=case_state_aRefusedRunLeavesTheLiveStateAlone ;;
     'state#aDeadOwnersLockIsTakenOver') fn=case_state_aDeadOwnersLockIsTakenOver ;;
+    'state#aSecondSlotsRunIsNotRefusedByTheFirstsLock') fn=case_state_aSecondSlotsRunIsNotRefusedByTheFirstsLock ;;
     'state#twoItemsKeepTheirOwnStepAndLock') fn=case_state_twoItemsKeepTheirOwnStepAndLock ;;
     'state#initKeepsTheStateItReplaces') fn=case_state_initKeepsTheStateItReplaces ;;
     'state#initAnnouncesARunWithoutAStop') fn=case_state_initAnnouncesARunWithoutAStop ;;

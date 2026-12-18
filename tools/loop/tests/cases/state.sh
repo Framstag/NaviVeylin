@@ -16,6 +16,7 @@ loop_shell_cases() {
   printf '%s\n' 'state#secondRunRefusesWithExit5'
   printf '%s\n' 'state#aRefusedRunLeavesTheLiveStateAlone'
   printf '%s\n' 'state#aDeadOwnersLockIsTakenOver'
+  printf '%s\n' 'state#aSecondSlotsRunIsNotRefusedByTheFirstsLock'
   printf '%s\n' 'state#twoItemsKeepTheirOwnStepAndLock'
   printf '%s\n' 'state#initKeepsTheStateItReplaces'
   printf '%s\n' 'state#initAnnouncesARunWithoutAStop'
@@ -410,6 +411,28 @@ case_state_floorWithNoHistoryIsTheConfiguredMinimum() {
   assert_eq "3" "$status" "an item with no wall time leaves the floor at the minimum"
   assert_contains "$out" "$conf_floor min floor" "an absent wall time is not a measurement"
   assert_contains "$out" "no finished item records a wall time" "the absence is named, not silently ignored"
+}
+case_state_aSecondSlotsRunIsNotRefusedByTheFirstsLock() {
+  # files: tools/loop/lib.sh tools/loop/state.sh
+  # The lock is per slot, not per repository (issue #1402). A run that holds a slot while it waits on its gate used
+  # to idle every other item in the project, because the one lock it took was the repository's; the refusal that
+  # was worth keeping is the one that matters — two runs in the same slot are two writers on one queue.
+  local p out status
+  p=$(new_project)
+  init_state "$p" 3 30
+  # `$$` is a live process, so the lease cannot be taken over and a second run in slot 1 is the refusal it was.
+  run_state "$p" lock --owner "$$" >/dev/null || fail "slot 1's first lock was refused"
+  run_state "$p" lock --owner "$$" --slot 2 >/dev/null ||
+    fail "the second slot's lock was refused by the first slot's — one slot still idles the whole repository"
+  out=$(run_state "$p" lock --owner "$$" 2>&1); status=$?
+  assert_eq "5" "$status" "a second run in slot 1 is still refused"
+  assert_contains "$out" "another run holds" "the refusal names the lock"
+  [ -f "$p/.pi/issue-loop/lock/owner" ] || fail "slot 1's lock is not the lock a single run has always written"
+  [ -f "$p/.pi/issue-loop/lock-2/owner" ] || fail "the second slot keeps no lock of its own"
+  # The state each lock guards is the slot's own: two runs are two queues, two deadlines and two records.
+  run_state "$p" init --items 3 --minutes 30 --slot 2 >/dev/null || fail "the second slot's init was refused"
+  [ -f "$p/.pi/issue-loop/run.json" ] || fail "slot 1 keeps no run.json"
+  [ -f "$p/.pi/issue-loop/run-2.json" ] || fail "the second slot wrote no state of its own"
 }
 case_state_secondRunRefusesWithExit5() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json

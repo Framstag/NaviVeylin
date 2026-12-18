@@ -85,6 +85,8 @@ case_worktree_aSecondSlotHasItsOwnTree() {
   local p w2 out
   p=$(new_project)
   init_state "$p" 1 90
+  # Slot 2 is a run of its own with its own state (issue #1402), so its worktree reads run-2.json rather than slot 1's.
+  run_state "$p" init --items 1 --minutes 90 --slot 2 >/dev/null || fail "slot 2 state init failed"
   # Slot 1 is the tree the engine has always held; slot 2 is a tree of its own (issue #1402), because two items in one
   # checkout are two writers — the gate, the worker and the landing all touch the same tree.
   run_worktree "$p" create --branch loop-one >/dev/null || fail "worktree create for slot 1 failed"

@@ -239,6 +239,10 @@ loop_run_shell_case() {
     'prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot') fn=case_prescreen_aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot ;;
     'prescreen#aContainerCutAtABoundTakesNoFurtherSlot') fn=case_prescreen_aContainerCutAtABoundTakesNoFurtherSlot ;;
     'prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible') fn=case_prescreen_thePreScreenArmEndsTheRunWhenNothingIsEligible ;;
+    'prescreen#aLowerBandIsWorkedBeforeAHigherOne') fn=case_prescreen_aLowerBandIsWorkedBeforeAHigherOne ;;
+    'prescreen#theLadderBreaksATieInsideABand') fn=case_prescreen_theLadderBreaksATieInsideABand ;;
+    'prescreen#anUnscoredItemWaitsBehindTheScoredOnes') fn=case_prescreen_anUnscoredItemWaitsBehindTheScoredOnes ;;
+    'prescreen#thePinOutranksTheBand') fn=case_prescreen_thePinOutranksTheBand ;;
     'worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody') fn=case_worktree_theWorktreeAndTheItemStartAreTheArmsOwnBody ;;
     'prompt#thePackageCarriesTheChange') fn=case_prompt_thePackageCarriesTheChange ;;
     'prompt#aTierAItemSaysSo') fn=case_prompt_aTierAItemSaysSo ;;

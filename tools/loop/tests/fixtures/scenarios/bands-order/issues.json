@@ -1,0 +1,28 @@
+[
+  {
+    "number": 51,
+    "title": "§51 A p3 harness bug — the ladder's leading category",
+    "body": "no citation at all",
+    "author": { "login": "Framstag" },
+    "labels": [
+      { "name": "class/bug" },
+      { "name": "category/build-and-harness" },
+      { "name": "status/open" },
+      { "name": "agent/eligible" },
+      { "name": "prio/p3" }
+    ]
+  },
+  {
+    "number": 52,
+    "title": "§52 A p1 app bug — the lower band the queue should lead with",
+    "body": "no citation at all",
+    "author": { "login": "Framstag" },
+    "labels": [
+      { "name": "class/bug" },
+      { "name": "category/car" },
+      { "name": "status/open" },
+      { "name": "agent/eligible" },
+      { "name": "prio/p1" }
+    ]
+  }
+]

@@ -287,7 +287,7 @@ MUTATIONS=(
   '21.1@-@tools/loop/prescreen.sh@prescreen#aHoldWithNoDecisionIsNotADecision@a hold with no recorded decision reported as a hold rather than as a decision@s|^      verdict="$held_verdict"$|      verdict="$decision_verdict"|'
   '21.2@-@tools/loop/labels.sh@labels#holdCarriesItsReason@the reason a hold writes travelling with the state as a comment@s|^    comment_only=1$|    comment_only=0|'
   '21.3@-@tools/loop/run.sh@run#staleSkipAsksItsQuestion@the escalation a stale skip owes instead of a bare hold nobody can answer@s|^        \|\| \[ "\$skip_verdict" = "falsified" \] \|\| \[ "\$skip_verdict" = "stale" \]; then$|        \|\| [ "$skip_verdict" = "falsified" ]; then|'
-  '22.1@-@tools/loop/prescreen.sh@prescreen#harnessItemsLeadTheQueue@the category lead ranking a leading defect ahead of every other item@s#^  | ($lead + $tail) as $ranked$#  | (($lead + $tail) | sort_by([class_rank($worked), .issue])) as $ranked#'
+  '22.1@-@tools/loop/prescreen.sh@prescreen#harnessItemsLeadTheQueue@the category lead ranking a leading defect ahead of every other item@s#^    | ($lead + $tail);$#    | (($lead + $tail) | sort_by([class_rank($worked), .issue]));#'
   # The pin is the queue's one per-item override (capability `loop-queue-pin`): without the lift a pinned item keeps
   # the rank the class and category keys give it, so a pinned harness improvement sits at the tail the interval puts
   # it in and the case sees no rank 1. One expression, because the whole of the pin is that one select.

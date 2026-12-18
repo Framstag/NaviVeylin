@@ -1,0 +1,41 @@
+[
+  {
+    "number": 53,
+    "title": "§53 A p2 app bug — the class order's first class inside the category",
+    "body": "no citation at all",
+    "author": { "login": "Framstag" },
+    "labels": [
+      { "name": "class/bug" },
+      { "name": "category/car" },
+      { "name": "status/open" },
+      { "name": "agent/eligible" },
+      { "name": "prio/p2" }
+    ]
+  },
+  {
+    "number": 54,
+    "title": "§54 A p2 app improvement — the class order's second class inside the category",
+    "body": "no citation at all",
+    "author": { "login": "Framstag" },
+    "labels": [
+      { "name": "class/improvement" },
+      { "name": "category/car" },
+      { "name": "status/open" },
+      { "name": "agent/eligible" },
+      { "name": "prio/p2" }
+    ]
+  },
+  {
+    "number": 55,
+    "title": "§55 A p2 harness bug — the ladder's leading category",
+    "body": "no citation at all",
+    "author": { "login": "Framstag" },
+    "labels": [
+      { "name": "class/bug" },
+      { "name": "category/build-and-harness" },
+      { "name": "status/open" },
+      { "name": "agent/eligible" },
+      { "name": "prio/p2" }
+    ]
+  }
+]

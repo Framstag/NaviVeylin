@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own summary — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case state#aSecondSlotsRunIsNotRefusedByTheFirstsLock" tests="1" failures="1" errors="0" timestamp="2026-12-18T14:51:46Z">
+  <testcase classname="state" name="aSecondSlotsRunIsNotRefusedByTheFirstsLock">
+    <failure message="the second slot's lock was refused by the first slot's — one slot still idles the whole repository (loop: lock: unknown argument --slot)">state.sh in cmd_lock rejects --slot on HEAD: tools/loop/state.sh has no slot option yet, so slot 2's lock is refused before any lock file is written.</failure>
+  </testcase>
+</testsuite>

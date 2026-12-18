@@ -1,0 +1,7 @@
+state#aSecondSlotsRunIsNotRefusedByTheFirstsLock| loop: lock: unknown argument --slot
+state#aSecondSlotsRunIsNotRefusedByTheFirstsLock|   the second slot's lock was refused by the first slot's — one slot still idles the whole repository
+--- state#aSecondSlotsRunIsNotRefusedByTheFirstsLock[0] (exit 1)
+loop: lock: unknown argument --slot
+  the second slot's lock was refused by the first slot's — one slot still idles the whole repository
+FAIL state#aSecondSlotsRunIsNotRefusedByTheFirstsLock
+loop-selftest: 1 of 1 cases failed

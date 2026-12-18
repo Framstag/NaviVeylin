@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own summary — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case (focused)" tests="9" failures="0" errors="0" timestamp="2026-12-18T15:00:59Z">
+  <testcase classname="state" name="aSecondSlotsRunIsNotRefusedByTheFirstsLock"/>
+  <testcase classname="worktree" name="aSecondSlotHasItsOwnTree"/>
+  <testcase classname="driver" name="noEngineFileExceedsItsBound"/>
+  <testcase classname="driver" name="anOwnedFunctionIsInItsOwnersFile"/>
+  <testcase classname="driver" name="theSharedNamesAreDeclared"/>
+  <testcase classname="driver" name="aNameAssignedTwiceIsRefused"/>
+  <testcase classname="driver" name="anUndeclaredReadIsRefused"/>
+  <testcase classname="driver" name="everyCaseDeclaresTheFilesItCanReach"/>
+  <testcase classname="mutation" name="everyDeclaredRecordApplies"/>
+</testsuite>

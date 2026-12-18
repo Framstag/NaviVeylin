@@ -1,0 +1,20 @@
+== state#aSecondSlotsRunIsNotRefusedByTheFirstsLock
+PASS state#aSecondSlotsRunIsNotRefusedByTheFirstsLock
+== worktree#aSecondSlotHasItsOwnTree
+worktree#aSecondSlotHasItsOwnTree| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-one')
+worktree#aSecondSlotHasItsOwnTree| HEAD ist jetzt bei e403e02 init
+PASS worktree#aSecondSlotHasItsOwnTree
+== driver#noEngineFileExceedsItsBound
+PASS driver#noEngineFileExceedsItsBound
+== driver#anOwnedFunctionIsInItsOwnersFile
+PASS driver#anOwnedFunctionIsInItsOwnersFile
+== driver#theSharedNamesAreDeclared
+PASS driver#theSharedNamesAreDeclared
+== driver#aNameAssignedTwiceIsRefused
+PASS driver#aNameAssignedTwiceIsRefused
+== driver#anUndeclaredReadIsRefused
+PASS driver#anUndeclaredReadIsRefused
+== driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+== mutation#everyDeclaredRecordApplies
+PASS mutation#everyDeclaredRecordApplies

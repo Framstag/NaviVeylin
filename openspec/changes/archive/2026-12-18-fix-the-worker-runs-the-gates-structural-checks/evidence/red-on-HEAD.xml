@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own summary — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case prompt#workerGradesItsOwnDiffBeforeItReports" tests="1" failures="1" errors="0" timestamp="2026-12-18T10:34:51Z">
+  <testcase classname="prompt" name="workerGradesItsOwnDiffBeforeItReports">
+    <failure message="and selects the deterministic pass with the gate's own scope map: 'the gate's own scope map' not found in: # Worker — one item, phases A–D">On base 1e87db98d the rendered worker prompt's self-grading block lists only the four prose predicates and names no deterministic check; the case fails its first new assertion and ends `loop-selftest: 1 of 1 cases failed`.</failure>
+  </testcase>
+</testsuite>

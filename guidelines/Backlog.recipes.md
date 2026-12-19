@@ -1871,6 +1871,14 @@ the pre-screen at the item boundary and its exit status (issue #1472). Measured 
 as an empty queue and ended the run politely on `queue empty`. The guard is
 `run#aBoundaryWithoutAReadingKeepsItsQueue`; its mutation is `tools/loop/tests/loop-mutations.sh` 1472.1.
 
+**An item whose change request is waiting on its required check is a record, not a second attempt** (issue #1485).
+When the forge answers that a required check is still running, the close arm records `landed: request-open` with the
+request's number and the check (`state.sh done --landing-state request-open --landing-request <n> --landing-check
+<name>`), leaves the item's in-progress mark and its branch in place — the closure is `skipped`, not `closed` — and
+the next pre-screen reads that record from the run's state and offers the request with the verdict `request-open`
+instead of queueing the item for a child again, the request number travelling into the exclusion. The guard is
+`land#aRequestOpenItemIsNotWorkedAgain`; its mutation is `tools/loop/tests/loop-mutations.sh` 1485.1.
+
 ## §7e Leftovers, the report and the queue
 
 A publish the remote refused is a **leftover**, and the report names it. `push_branch` is the loop's only push and it

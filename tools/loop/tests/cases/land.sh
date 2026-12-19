@@ -7,6 +7,82 @@
 # so a row here is a row of the suite and never a second declaration of it.
 loop_shell_cases() {
   printf '%s\n' 'land#aPendingCheckIsNotTheItemsBlock'
+  printf '%s\n' 'land#aRequestOpenItemIsNotWorkedAgain'
+}
+
+case_land_aRequestOpenItemIsNotWorkedAgain() {
+  # files: tools/loop/close-arm.sh tools/loop/prescreen.sh tools/loop/state.sh tools/loop/state-item.sh tools/loop/state-queue.sh tools/loop/lib.sh tools/loop/loop.conf tools/loop/events.tsv tools/loop/layout.tsv tools/loop/tests/fixtures/scenarios/ tools/pi-child-events.sh tools/tooling.json
+  # An item whose change request is waiting on its required check keeps its in-progress mark and its branch,
+  # records `landed: request-open` with the request's number, and the pre-screen offers that request to the
+  # boundary instead of offering the item to a child again (issue #1485).
+  local d p out log
+  d=$(scratch); p=$(new_project)
+  log="$d/closure.log"
+  mkdir -p "$d/fake-engine"
+  {
+    printf '%s\n' '#!/usr/bin/env bash'
+    printf '%s\n' 'printf "%s\\n" "$*" >> "$FAKE_LOG"'
+    printf '%s\n' 'exit 0'
+  } > "$d/fake-engine/worktree.sh"
+  chmod +x "$d/fake-engine/worktree.sh"
+  cat > "$d/closure-probe.sh" <<'EOS'
+set -u
+here="$1"; root="$2"; log="$3"; fake="$4"
+LOOP_ROOT="$root"; LOOP_PROJECT_ROOT="$root"; LOOP_DIR="$here"
+source "$here/lib.sh" 2>/dev/null || true
+source "$here/close-arm.sh"
+loop_labels() { printf 'labels %s\n' "$*" >> "$log"; return 0; }
+loop_state() { printf 'state %s\n' "$*" >> "$log"; return 0; }
+loop_emit() { :; }
+child_usage_json() { printf '{}'; }
+score_landings() { :; }
+issue=41; change=fix-a-thing; item_dir="$root/item"; worktree="$root/item"; gate_xmls=""
+merged_branch=""; merged_commits=""; merged_sha=""
+root_cause="cause"; gate_field=""; worker_exit=0; review_rounds=1
+review_verdict=""; review_input_cut_scale=""; review_restart_line=""; route_divergence=""
+red_test="case"; events_file="$root/events.jsonl"; wall="1.0"
+gate_waived=""; gate_waived_suite=""; gate_attribution=""
+green_cut_note=""; review_notes_text=""
+may_close=yes; closure="no"
+landing_state=request-open; landing_request=9077; landing_check="Build debug APK (all ABIs)"
+close_write_closure >/dev/null
+printf 'closure=%s\n' "$closure" >> "$log"
+landing_write_decides=""; landing_write_note=""; landing_write_paths=""
+# close_merge leaves the branch alone when the request waits on its check.
+landing_difference() { :; }
+forge_merge_landing() { forge_merge_pending_check="Build debug APK (all ABIs)"; forge_landing="request-open"; return 2; }
+LOOP_DIR="$fake"
+close_merge 41 fix/issue-41-a 9077 >/dev/null 2>&1 || true
+printf 'landing=%s request=%s\n' "${landing_state:-}" "${landing_request:-}" >> "$log"
+EOS
+  : > "$log"
+  ( cd "$p" && FAKE_LOG="$log" bash "$d/closure-probe.sh" "$LOOP_PROJECT_ROOT/tools/loop" "$p" "$log" "$d/fake-engine" ) >/dev/null 2>&1 ||
+    fail "the close-arm probe could not run"
+  assert_eq "0" "$(grep -c '^labels ' "$log" || true)" \
+    "a waiting request keeps the item's in-progress mark — the closure writes no label transition"
+  assert_contains "$(cat "$log")" "--landing-state request-open --landing-request 9077" \
+    "the record carries landed: request-open with the request's number"
+  assert_eq "0" "$(grep -c 'release-branch' "$log" || true)" \
+    "the branch is kept for the forge to land when the check finishes"
+  assert_contains "$(cat "$log")" "landing=request-open request=9077" \
+    "the close arm names the request as the item's pending landing"
+
+  init_state "$p" 3 90
+  run_state "$p" done 21 --result done --verdict closed --change fix-a-thing \
+    --landing-state request-open --landing-request 9077 --landing-check "Build debug APK (all ABIs)" >/dev/null ||
+    fail "could not record the request-open item"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario two)
+  out=$(run_prescreen "$p" --json 2>"$p/prescreen.err") || fail "the pre-screen failed"
+  assert_eq "request-open" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "the pre-screen offers the waiting request instead of queueing the item for a child"
+  assert_eq "9077" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .request')" \
+    "and names the request's number"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .verdict')" \
+    "another eligible item is still offered to a child"
+  assert_eq "22" "$(jq -r '.queue[0].issue' "$(state_file "$p")")" \
+    "the waiting item is not in the queue again"
+  assert_eq "9077" "$(jq -r '.excluded[] | select(.issue == 21) | .request // ""' "$(state_file "$p")")" \
+    "the exclusion carries the request number to the boundary"
 }
 
 case_land_aPendingCheckIsNotTheItemsBlock() {

@@ -266,11 +266,18 @@ close_write_closure() { # reads the outcome, the change, the gate field, the mer
 **Review notes** (recorded, not blocking):
 $review_notes_text"
   fi
-  close_args=("$issue" --reason "$close_reason" --evidence "$evidence_paths")
-  # The commit the landing made, for the same reason (#715): `merged_sha` is the base re-read after the merge.
-  [ -z "$merged_sha" ] || close_args+=(--landed "$merged_sha")
-  if [ "$may_close" = "no" ]; then close_args+=(--no-close); fi
-  if loop_labels close "${close_args[@]}"; then closure="$(if [ "$may_close" = yes ]; then printf yes; else printf skipped; fi)"; fi
+  # A request waiting on its required check is not a closure: the item keeps its in-progress mark and its branch,
+  # and the record `done` writes below carries `landed: request-open` with the request's number for the pre-screen
+  # to offer to the boundary (issue #1485). Closing it here would unmark the work the forge has still to take.
+  if [ "${landing_state:-}" = "request-open" ]; then
+    closure="skipped"
+  else
+    close_args=("$issue" --reason "$close_reason" --evidence "$evidence_paths")
+    # The commit the landing made, for the same reason (#715): `merged_sha` is the base re-read after the merge.
+    [ -z "$merged_sha" ] || close_args+=(--landed "$merged_sha")
+    if [ "$may_close" = "no" ]; then close_args+=(--no-close); fi
+    if loop_labels close "${close_args[@]}"; then closure="$(if [ "$may_close" = yes ]; then printf yes; else printf skipped; fi)"; fi
+  fi
   # The waiver travels only when the child recorded one: `--gate-waived` is refused beside a gate that passed,
   # so an arm that always passed it would refuse every green close (issue #811).
   waived_args=()

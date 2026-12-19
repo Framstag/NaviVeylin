@@ -304,6 +304,16 @@ if [ -n "$LOOP_STATE_FILE" ] && [ -r "$LOOP_STATE_FILE" ]; then
 fi
 [ -n "$blocked_within_run" ] || blocked_within_run='[]'
 
+# The item this run recorded with its change request waiting (issue #1485), read once from the run's own record:
+# the item is offered to the boundary as the request it carries, not queued again for a child.
+request_open_within_run='[]'
+if [ -n "$LOOP_STATE_FILE" ] && [ -r "$LOOP_STATE_FILE" ]; then
+  request_open_within_run=$(jq -c '
+    [.items[]? | select((.landed.state // "") == "request-open")
+     | {issue: .issue, request: (.landed.request // null)}]' "$LOOP_STATE_FILE" 2>/dev/null) || request_open_within_run='[]'
+fi
+[ -n "$request_open_within_run" ] || request_open_within_run='[]'
+
 # The child a bound ended (#938), read once for the same reason and from the same record: an epic that spent this
 # run's slot and collected nothing from it takes no further one, and the children it still holds are the candidates
 # that would have spent it. `bound` is the one mechanism a cut carries (`state.sh done --result cut --stop-reason
@@ -416,6 +426,8 @@ while [ "$scan_index" -lt "$count" ]; do
   verdict="$queued_verdict"
   reason=""
   evidence=""
+  request_number=$(printf '%s' "$request_open_within_run" | \
+    jq -r --argjson i "$number" '[.[] | select(.issue == $i) | .request // empty] | .[0] // empty' 2>/dev/null || true)
   already_escalated=0
   # What makes this item its owner's rather than the run's, named as it actually is: the label an earlier
   # escalation wrote, the hold it left, or both. An item that merely carries a person's hold must not be
@@ -437,7 +449,15 @@ while [ "$scan_index" -lt "$count" ]; do
   # the work and are selected on their own labels. The verdict is the engine's own word — like `unreadable`, it is
   # not a profile role, because it names no judgement about a value of the project's vocabulary but about the
   # tracker's shape (`guidelines/Backlog.md` §3, capability `issue-backlog`).
-  if [ -n "$container_type" ] && [ "$issue_type" = "$container_type" ]; then
+  # An item whose change request this run recorded open (`done --landing-state request-open`, issue #1485) is offered
+  # to the boundary as its request, not handed to a child again: its work is finished and its branch already carries
+  # it. The verdict is the engine's own word, like `unreadable` and `container` — the run's record says it, not the
+  # tracker.
+  if [ -n "$request_number" ]; then
+    verdict="request-open"
+    reason="the run recorded this item's change request #${request_number} as open — the request is offered to the boundary and the item is not worked again"
+    evidence="request #${request_number} (landed: request-open)"
+  elif [ -n "$container_type" ] && [ "$issue_type" = "$container_type" ]; then
     verdict="$container_verdict"
     reason="the item's issue type is '$issue_type', which this project declares a container — its children carry the work, so nothing is worked here"
   elif ! printf '%s\n' "$allowed_authors" | grep -qxF "$author"; then
@@ -801,7 +821,7 @@ the item is left open and no child was started: shape $changes_family/${named_ch
   record=$(jq -n --argjson issue "$number" --arg title "$title" --arg class "$class" \
     --arg category "$category" --arg status "$status" --arg author "$author" --arg band "$band" \
     --arg verdict "$verdict" --arg reason "$reason" --arg evidence "$evidence" \
-    --arg absent "$absent_citation" --arg parent "$parent" \
+    --arg absent "$absent_citation" --arg parent "$parent" --arg request "$request_number" \
     --argjson escalated "$([ "$already_escalated" -eq 1 ] && printf true || printf false)" \
     --argjson pinned "$([ "$pinned" -eq 1 ] && printf true || printf false)" \
     --argjson unpriced "$([ "$unpriced" -eq 1 ] && printf true || printf false)" '
@@ -810,6 +830,7 @@ the item is left open and no child was started: shape $changes_family/${named_ch
      verdict:$verdict, reason:$reason, evidence:$evidence, absentCitation:$absent, rank:null, alreadyEscalated:$escalated,
      pinned:$pinned, unpriced:$unpriced,
      parent:(if $parent == "" then null else ($parent | tonumber) end),
+     request:(if $request == "" then null else ($request | tonumber) end),
      gates:{oneRootCause:"pending", oneFix:"pending", falsifiable:"pending", oneCapability:"pending"}}')
   records=$(printf '%s' "$records" | jq -c --argjson r "$record" '. + [$r]')
 done

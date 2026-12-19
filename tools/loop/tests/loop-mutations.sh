@@ -132,7 +132,7 @@ MUTATIONS=(
   '9.4@-@tools/loop/run.sh@labels#trapRemovesInProgressOnSignal@the signal trap that removes the in-progress label@s|^      loop_labels unpick "$in_progress" >&2 \|\| true$|      : # the mutation keeps the in-progress label|'
   '9.5@-@tools/loop/run.sh@run#childClaimWithoutCommitIsBlocked@the run verifying instead of trusting the child@s|^  elif \[ "\$last_exit" -ne 0 \]; then|  elif false; then|;;s|^  elif \[ "\$verdict_claim" = "skipped" \]; then|  elif false; then|;;s|^  elif \[ "\$head_now" = "\$base" \]; then|  elif false; then|;;s|^  elif \[ -z "\$change" \]; then|  elif false; then|;;s|^  elif \[ -n "\$LOOP_GATE_CMD" \] && \[ -n "\$gate_claim" \] && \[ "\$gate_found" -eq 0 \]; then|  elif false; then|;;s|^  elif \[ "\$cited_evidence" -eq 1 \] && \[ "\$carried" -eq 0 \]; then|  elif false; then|'
   '9.6@-@tools/loop/run.sh@run#decisionCapRefusesToStart@the decision cap that stops a run@s|^if \[ "${open_decisions:-0}" -ge "$max_decisions" \]; then|if false; then|'
-  '9.7@-@tools/loop/close-arm.sh@run#mayCloseNoLeavesTheIssueOpen@the closure opt-out@s|^  if \[ "$may_close" = "no" \]; then close_args+=(--no-close); fi$|  : # the mutation closes anyway|'
+  '9.7@-@tools/loop/close-arm.sh@run#mayCloseNoLeavesTheIssueOpen@the closure opt-out@s|^    if \[ "$may_close" = "no" \]; then close_args+=(--no-close); fi$|    : # the mutation closes anyway|'
   '9.8@-@tools/loop/worktree.sh@worktree#oneBranchPerItemOffTheBase@one branch per item@s|switch -c "$branch" "$base"|switch -c "fix/loop-branch" "$base"|'
   # Records 9.9 and 12.2 (the second one below, in the 12.x block) anchor on the *head* of `run_child`'s
   # child-start line — the command and its directory — and not on its tail: the tail gained the child's own
@@ -1902,6 +1902,9 @@ MUTATIONS=(
   # without the record the guard case reads `queue empty` as a taken reading and an outage is indistinguishable
   # from an empty queue.
   '1472.1@-@tools/loop/prescreen-arm.sh@run#aBoundaryWithoutAReadingKeepsItsQueue@the record that the boundary pre-screen could not be read (issue #1472)@s|^  loop_state prescreen-failed "\$prescreen_status" >/dev/null 2>&1 \|\| true$|  : # the mutation drops the failure record|'
+  # 1485.1 — a waiting request keeps the item's in-progress mark and is offered to the boundary, not worked again
+  # (issue #1485): without the record read the pre-screen hands the item to a child again.
+  '1485.1@-@tools/loop/prescreen.sh@land#aRequestOpenItemIsNotWorkedAgain@the record that the pre-screen offers the waiting request instead of queueing the item (issue #1485)@s|^    verdict="request-open"$|    verdict="eligible"|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

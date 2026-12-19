@@ -1025,19 +1025,33 @@ retry_spent_answer_empty=0
 retry_log_answer_empty=""
 
 # ── the item loop ───────────────────────────────────────────────────────────────────────────────
-
-queue_passes=1
+#
+# The boundary re-reads the tracker (issue #1486): the pre-screen is the only thing that knows which items are
+# eligible, and a run used to pay it once — the queue it wrote in its first minute was the queue it worked for its
+# whole length. Measured 2026-12-18: a run started 13:22 kept the queue it wrote then, and the six items a person
+# labelled eligible at 12:2x, two answers written at 14:0x and one item filed at 13:44 all waited for the next run —
+# every restart that day was needed because the queue could not see what had changed since. So the boundary runs the
+# pre-screen again and `.queue` is the reading it takes; the pre-screen's own record of what it read, and the item's
+# record, are untouched by it.
+#
+# Three conditions keep the pass off, none of them the cost (what the pass costs, and whether the floor rule pays it,
+# is #1487): the run's first iteration, where the pass has just run; an item budget that is spent, where the pass can
+# admit nothing the run would work; and a run its own deadline or its review round's bound ended a child of, where the
+# pass's verdict on the item whose branch the cut child had just made reads as a decision about that item (#785). A
+# pass that cannot read the tracker costs the boundary and not the run: it leaves no queue worth keeping, so the run
+# continues on the queue it holds — the class a poll that cannot read already has (#1343).
+queue_passes=0
 while true; do
-  if [ "$(jq -r '.queue | length' "$LOOP_STATE_FILE")" -eq 0 ] && [ "$queue_passes" -lt 2 ] &&
-    [ "$deadline_cut" -eq 0 ] && [ "$bound_cut" -eq 0 ]; then
-    # A queue that emptied mid-run gets one more pass, never a third (SKILL.md, "Pre-screen the backlog") — but not
-    # after the run's own deadline ended a child, nor after its own bound ended a review round of the item it last
-    # worked (issue #785): the pass can admit nothing the run could work either way, and its verdict on the item whose
-    # branch the cut child had just made reads as a decision about that item.
-    queue_passes=$((queue_passes + 1))
-    bash "$LOOP_DIR/prescreen.sh" >&2 || true
-    escalate_prescreen_decisions
+  if [ "$queue_passes" -gt 0 ] && [ "$deadline_cut" -eq 0 ] && [ "$bound_cut" -eq 0 ]; then
+    read -r budget worked < <(jq -r '"\(.run.items // 0) \(.items | length)"' "$LOOP_STATE_FILE" 2>/dev/null)
+    case "${budget:-}" in ''|*[!0-9]*) budget=0 ;; esac
+    case "${worked:-}" in ''|*[!0-9]*) worked=0 ;; esac
+    if [ "$worked" -lt "$budget" ]; then
+      bash "$LOOP_DIR/prescreen.sh" >&2 || true
+      escalate_prescreen_decisions
+    fi
   fi
+  queue_passes=$((queue_passes + 1))
   next_status=0
   if [ -n "${retry_issue:-}" ]; then
     next_out="$retry_issue"

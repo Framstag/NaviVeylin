@@ -10,6 +10,7 @@
 # The declared set of this file alone: the driver reads `loop_shell_cases` immediately after this source.
 loop_shell_cases() {
   printf '%s\n' 'run#childClaimWithoutCommitIsBlocked'
+  printf '%s\n' 'run#anItemAnsweredMidRunIsWorkedByTheSameRun'
   printf '%s\n' 'run#aPersonMovedItemIsWorkedBeforeTheQueueHead'
   printf '%s\n' 'run#theTickPicksTheFirstReadyItem'
   printf '%s\n' 'run#aRoundThatAnsweredNothingTwiceLeavesACleanTree'
@@ -478,4 +479,58 @@ case_run_aRebaseMarksTheGateEvidenceStale() {
   assert_contains "$record" "gate-red.log" "the record names the red gate evidence it invalidated"
   assert_eq "archived-not-green" "$(run_worktree "$p" branch-state 25 "$red" 2>/dev/null | cut -f1)" \
     "the landing does not read the old red verdict either"
+}
+
+# The boundary re-reads the tracker (issue #1486). The pre-screen is the only thing that knows which items are
+# eligible, and a run used to pay it once: the queue it wrote in its first minute was the queue it worked for its whole
+# length. On 2026-12-18 a run started at 13:22 kept that queue, and the six items a person labelled eligible at 12:2x,
+# two answers written at 14:0x and one item filed at 13:44 all waited for the next run.
+#
+# The case holds two eligible items so the queue is **not** empty at the first boundary: the pass the run used to make
+# only on an empty queue cannot see the new item, and a run that never re-reads works #22 while the person's pinned
+# #77 waits. The item is appended by the first item's own worker, which is the only moment between the two readings.
+case_run_anItemAnsweredMidRunIsWorkedByTheSameRun() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/poll.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out f
+  d=$(scratch); p=$(new_project)
+  # The setup `run_one_item` makes, because this case asks for two items and that helper writes `--items 1`: the
+  # fixture is copied (the shared directory is never written), a bare remote stands beside it, and the stub forge
+  # merges the request the run opens.
+  mkdir -p "$d/fixture"
+  cp -r "$(scenario one)"/. "$d/fixture"/
+  : > "$d/fixture/forge-merge"
+  # A second eligible item, so the queue keeps a head at the first boundary.
+  jq -c '. as $all | ($all[0] | .number = 22 | .title = "§22 A second eligible bug") as $two | $all + [$two]' \
+    "$d/fixture/issues.json" > "$d/fixture/two.json" && mv "$d/fixture/two.json" "$d/fixture/issues.json"
+  export GH_STUB_DIR GH_STUB_REPO GH_STUB_RECORD
+  GH_STUB_DIR="$d/fixture"
+  GH_STUB_REPO="$p"
+  GH_STUB_RECORD="$d/gh.log"; : > "$GH_STUB_RECORD"
+  sed "s/^LOOP_PR_MERGE_METHOD=.*/LOOP_PR_MERGE_METHOD='--merge'/" "$LOOP_ENGINE/loop.conf" > "$d/run.conf" \
+    2>/dev/null && export LOOP_CONF="$d/run.conf"
+  stub_success "$d"
+  # The worker that files the item: the first item's worker appends a pinned, eligible #77 to the tracker the run is
+  # reading. It runs before the stub's own edits, so the item still closes the way every other case's does.
+  cat > "$d/worker-action.sh" <<ACTION
+#!/usr/bin/env bash
+case "\${1:-}" in
+  worker-tail*|worker-gate*) exit 0 ;;
+  worker*)
+    n=\$(cat "$d/items-worked" 2>/dev/null || printf 0)
+    n=\$((n + 1)); printf '%s\n' "\$n" > "$d/items-worked"
+    [ "\$n" -eq 1 ] || exit 0
+    jq -c '. as \$all | (\$all[0] | .number = 77 | .title = "§77 An item filed while the run was working"
+              | .labels = (\$all[0].labels + [{name:"agent/next-up"}])) as \$new | \$all + [\$new]' \\
+      "$d/fixture/issues.json" > "$d/fixture/new.json"
+    mv "$d/fixture/new.json" "$d/fixture/issues.json"
+    ;;
+esac
+ACTION
+  export PI_STUB_ACTION="$d/worker-action.sh"
+  out=$(run_loop "$p" --items 2 --minutes 90 2>&1) || fail "the run itself failed: $out"
+  f=$(state_file "$p")
+  assert_eq "2" "$(jq -r '.items | length' "$f")" "the run worked both items it had budget for"
+  assert_eq "1" "$(jq -r '[.items[].issue] | map(select(. == 77)) | length' "$f")" \
+    "the item filed mid-run was worked by the same run: $(jq -c '[.items[].issue]' "$f")"
+  assert_eq "21" "$(jq -r '.items[0].issue' "$f")" "the item the queue held first was worked first"
 }

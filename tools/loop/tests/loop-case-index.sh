@@ -397,6 +397,7 @@ loop_run_shell_case() {
     'prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle') fn=case_prompt_thePreGateRoundRefusesOnlyWhatTheGateCannotSettle ;;
     'prompt#theTooWideRowCountsTheSurfaceBeforeTheVerdict') fn=case_prompt_theTooWideRowCountsTheSurfaceBeforeTheVerdict ;;
     'run#oneItemOrderIsFixed') fn=case_run_oneItemOrderIsFixed ;;
+    'run#anItemAnsweredMidRunIsWorkedByTheSameRun') fn=case_run_anItemAnsweredMidRunIsWorkedByTheSameRun ;;
     'run#aPersonMovedItemIsWorkedBeforeTheQueueHead') fn=case_run_aPersonMovedItemIsWorkedBeforeTheQueueHead ;;
     'run#theTickPicksTheFirstReadyItem') fn=case_run_theTickPicksTheFirstReadyItem ;;
     'run#childClaimWithoutCommitIsBlocked') fn=case_run_childClaimWithoutCommitIsBlocked ;;

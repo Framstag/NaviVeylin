@@ -1757,6 +1757,14 @@ pre-screen excluded an item whose branch `branch-state` read `adoptable` the who
 on a project tree that was not clean, and the run escalated it after its owner had answered the only question
 it had — one of that run's ten decision slots.
 
+**A rebase invalidates the gate evidence it rewrites** (issue #1482, decision 2 of #1459). A branch's gate evidence is a
+measurement of the commits the gate read; `rebase-onto` rewrites those commits, so it writes
+`evidence/gate-evidence-stale.md` beside the archived change's evidence on the branch, naming the evidence files it
+invalidated, as a commit on the branch. `branch-state` and `adopt-item` read no verdict from evidence that carries that
+record — the branch reads `archived-not-green` and the landing refuses it — because CI on the new head is the validation
+the repair owes. The cases are `run#aRebaseMarksTheGateEvidenceStale` and
+`worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished`.
+
 The owner's answer outranks that record, and the pre-screen is what executes it (issue #847). `answer.sh
 --continue` takes `agent/needs-decision` and the hold off, and before this the branch rule read the refused branch
 again, wrote both back and posted a fresh escalation comment: an item whose branch carried a finished attempt and a

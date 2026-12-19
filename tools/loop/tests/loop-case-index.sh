@@ -807,6 +807,7 @@ loop_run_shell_case() {
     'driver#everyScriptASelfTestRunsIsExecutable') fn=case_driver_everyScriptASelfTestRunsIsExecutable ;;
     'driver#aRootUnderTheRecordedFloorIsRefused') fn=case_driver_aRootUnderTheRecordedFloorIsRefused ;;
     'driver#aCaseThatCouldNotWriteIsTheHostsFailure') fn=case_driver_aCaseThatCouldNotWriteIsTheHostsFailure ;;
+    'run#aRebaseMarksTheGateEvidenceStale') fn=case_run_aRebaseMarksTheGateEvidenceStale ;;
     'core#theAgentCommandChainIsOneAnswer') fn=case_core_theAgentCommandChainIsOneAnswer ;;
     'step#theInputRecordCarriesWhatTheArmsRead') fn=case_step_theInputRecordCarriesWhatTheArmsRead ;;
     'step#uncommittedAndRefusedAreFunctionsOfTheRecord') fn=case_step_uncommittedAndRefusedAreFunctionsOfTheRecord ;;

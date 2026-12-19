@@ -476,6 +476,14 @@ verification_record_green() { # <name> <content> → 0 when the record is a meas
   return 0
 }
 
+# A rebase rewrites the commits a gate read, so the evidence an archived change carries no longer describes the tree
+# the base receives (issue #1482). `rebase-onto` writes `evidence/gate-evidence-stale.md` beside that evidence and
+# commits it on the branch; both readers below refuse the old verdict when the record is there, and CI on the new head
+# is the validation the repair owes.
+carried_evidence_stale() { # <branch> <change> → 0 when a rebase recorded the change's evidence stale
+  gitr cat-file -e "$1:openspec/changes/archive/$2/evidence/gate-evidence-stale.md" 2>/dev/null
+}
+
 # The gate's own record travels with the change it measured (issue #979). The gate writes one tally per step, and its
 # own log beside them, under the directory the profile names (`LOOP_GATE_TALLY_DIR`) — the tree's build output, which
 # git ignores, which the next item's start clears and which the next gate overwrites. That directory is not the
@@ -602,6 +610,7 @@ carried_change() { # <issue> <branch> <base> → the one archived change the bra
 # red proof's other half rather than the gate (issue #1036).
 carried_verification() { # <branch> <base> <change> → the evidence it accepted, or nothing when it is not green
   local branch="$1" change="$3" files name accepted=""
+  carried_evidence_stale "$branch" "$change" && return 0
   files=$(gitr ls-tree -r --name-only "$branch" -- "openspec/changes/archive/$change/evidence" 2>/dev/null)
   while IFS= read -r name; do
     [ -n "$name" ] || continue
@@ -623,6 +632,7 @@ carried_verification() { # <branch> <base> <change> → the evidence it accepted
 # verified, because a red gate is *why* the verification is incomplete.
 carried_gate_red() { # <branch> <change> → the evidence stating a red gate, comma-separated, or nothing
   local branch="$1" change="$2" files name reds=""
+  carried_evidence_stale "$branch" "$change" && return 0
   files=$(gitr ls-tree -r --name-only "$branch" -- "openspec/changes/archive/$change/evidence" 2>/dev/null)
   while IFS= read -r name; do
     [ -n "$name" ] || continue
@@ -1311,6 +1321,46 @@ cmd_release_branch() { # <branch> [forge|local] — a forge landing removes the 
   printf 'released: branch %s removed (its work is in the base by patch)\n' "$branch"
 }
 
+# The record a rebase writes beside the gate evidence it invalidated (issue #1482): the rebased branch's own archived
+# change carries `evidence/gate-evidence-stale.md` naming every evidence file the gate read before the rewrite, and the
+# record is committed on the branch so a later run reads it from git rather than from the tree that was rebased.
+mark_rebased_evidence_stale() { # <issue> <branch> <base>
+  local issue="$1" branch="$2" base="$3" dirs dir files name wrote=0 who_name who_email
+  dirs=$(gitw diff --name-only --diff-filter=A "$base".."$branch" -- openspec/changes/archive 2>/dev/null |
+    awk -F/ 'NF > 4 {print $1"/"$2"/"$3"/"$4}' | sort -u)
+  while IFS= read -r dir; do
+    [ -n "$dir" ] || continue
+    files=""
+    while IFS= read -r name; do
+      [ -n "$name" ] || continue
+      [ "$name" = "gate-evidence-stale.md" ] && continue
+      files="$files${files:+$'\n'}$name"
+    done <<< "$(gitw ls-tree -r --name-only "$branch" -- "$dir/evidence" 2>/dev/null |
+      awk -F/ 'NF {print $NF}' | sort -u)"
+    [ -n "$files" ] || continue
+    mkdir -p "$worktree/$dir/evidence" || loop_die "rebase-onto: could not create $dir/evidence"
+    {
+      printf '# Gate evidence stale after rebase\n\n'
+      printf 'Branch `%s` was rebased onto `%s` after its gate ran. The rebase rewrote the commits the gate read,\n' \
+        "$branch" "$base"
+      printf 'so the gate evidence below no longer describes the tree the base receives. The landing must not read it\n'
+      printf 'as a verdict; CI on the new head validates the rebased branch.\n\n'
+      printf 'Gate evidence invalidated by the rebase:\n'
+      printf '%s\n' "$files" | sed 's/^/- /'
+    } > "$worktree/$dir/evidence/gate-evidence-stale.md" ||
+      loop_die "rebase-onto: could not write the stale evidence record for $dir"
+    gitw add -- "$dir/evidence/gate-evidence-stale.md" >&2 ||
+      loop_die "rebase-onto: could not stage the stale evidence record for $dir"
+    wrote=1
+  done <<< "$dirs"
+  if [ "$wrote" = 1 ]; then
+    IFS=$'\t' read -r who_name who_email <<< "$(loop_commit_identity)"
+    gitw -c user.name="$who_name" -c user.email="$who_email" \
+      commit -q -m "chore: the rebase marked the gate evidence stale (#$issue)" >&2 ||
+      loop_die "rebase-onto: could not commit the stale evidence record"
+  fi
+}
+
 cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the rebase conflicted
   local issue="$1" branch="$2" base="$3" behind ahead paths
   case "$issue" in ''|*[!0-9]*) loop_die "rebase-onto: usage: worktree.sh rebase-onto <issue> <branch> <base>" ;; esac
@@ -1333,6 +1383,7 @@ cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the re
     printf 'conflict %s %s %s\n' "$branch" "$base" "${paths:-a path git did not name}"
     return 1
   fi
+  mark_rebased_evidence_stale "$issue" "$branch" "$base"
   printf 'rebased %s %s %s\n' "$branch" "$behind" "${ahead:-0}"
   return 0
 }

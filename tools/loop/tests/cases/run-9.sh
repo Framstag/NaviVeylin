@@ -19,6 +19,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies'
   printf '%s\n' 'run#aLandedItemIsTheForgesMerge'
   printf '%s\n' 'run#theForgeMergesTheVerifiedPullRequest'
+  printf '%s\n' 'run#aRebaseMarksTheGateEvidenceStale'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -421,4 +422,60 @@ case_run_theForgeMergesTheVerifiedPullRequest() {
   branch=$(jq -r '.items[0].merged.branch' "$(state_file "$p")")
   assert_eq "$(git -C "$p" rev-parse main)" "$(jq -r '.items[0].merged.sha' "$(state_file "$p")")" \
     "the local landing is still the commit the closure reports, and $branch is the branch it consumed"
+}
+
+case_run_aRebaseMarksTheGateEvidenceStale() {
+  # files: tools/loop/worktree.sh tools/loop/leftovers.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # A rebase rewrites the commits a gate read, so the gate evidence the branch's archived change carries no longer
+  # describes the tree the base receives (issue #1482). The rebase writes that record onto the branch and names the
+  # evidence it invalidated; the landing reads no verdict from that evidence any more.
+  local p w branch red out record
+  p=$(new_project); w="$p/.pi/worktrees/loop"
+  branch=fix/issue-24-a-rebased-branch
+  red=fix/issue-25-a-rebased-red-branch
+  init_state "$p" 1 90
+  run_worktree "$p" create --branch loop-test >/dev/null || fail "the worktree could not be created"
+  git -C "$w" checkout -q -b "$branch" >/dev/null 2>&1 || fail "the item's branch could not be made"
+  mkdir -p "$w/openspec/changes/archive/2026-01-01-fix-a-rebased-branch/evidence"
+  printf 'archived\n' > "$w/openspec/changes/archive/2026-01-01-fix-a-rebased-branch/proposal.md"
+  printf '<testsuite name=\"demo\" tests=\"2\" failures=\"0\" errors=\"0\"></testsuite>\n' \
+    > "$w/openspec/changes/archive/2026-01-01-fix-a-rebased-branch/evidence/TEST-demo.xml"
+  printf 'the change\n' > "$w/demo.txt"
+  git -C "$w" add -A >/dev/null 2>&1
+  git -C "$w" -c user.name=t -c user.email=t@t commit -qm 'fix: the change (#24)' >/dev/null 2>&1 \
+    || fail "could not commit the item's change"
+  assert_eq "adoptable" "$(run_worktree "$p" branch-state 24 "$branch" 2>/dev/null | cut -f1)" \
+    "the branch is adoptable on the gate evidence before the base moves"
+  # A red gate record is the same fact with the other verdict.
+  git -C "$w" checkout -q -b "$red" main >/dev/null 2>&1 || fail "could not make the red branch"
+  mkdir -p "$w/openspec/changes/archive/2026-01-02-fix-a-red-branch/evidence"
+  printf 'archived\n' > "$w/openspec/changes/archive/2026-01-02-fix-a-red-branch/proposal.md"
+  printf 'LOOP-GATE: tests=5 failures=1 errors=0\n' \
+    > "$w/openspec/changes/archive/2026-01-02-fix-a-red-branch/evidence/gate-red.log"
+  printf 'the red change\n' > "$w/red.txt"
+  git -C "$w" add -A >/dev/null 2>&1
+  git -C "$w" -c user.name=t -c user.email=t@t commit -qm 'fix: the red change (#25)' >/dev/null 2>&1 \
+    || fail "could not commit the red change"
+  assert_eq "gate-red" "$(run_worktree "$p" branch-state 25 "$red" 2>/dev/null | cut -f1)" \
+    "the red branch names its red gate before the base moves"
+  # The base moves under both branches, which is what a boundary rebase repairs.
+  printf 'the base moved\n' > "$p/base.txt"
+  git -C "$p" add base.txt >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -qm 'the base moved' >/dev/null 2>&1
+  git -C "$w" checkout -q "$branch" >/dev/null 2>&1 || fail "the green branch could not be checked out for the rebase"
+  out=$(run_worktree "$p" rebase-onto 24 "$branch" main 2>&1)
+  assert_eq "0" "$?" "the branch behind the base is rebased: $out"
+  record=$(git -C "$p" show "$branch:openspec/changes/archive/2026-01-01-fix-a-rebased-branch/evidence/gate-evidence-stale.md" 2>&1) \
+    || fail "the rebase wrote no record on the branch: $record"
+  assert_contains "$record" "TEST-demo.xml" "the record names the evidence the rebase invalidated"
+  assert_eq "archived-not-green" "$(run_worktree "$p" branch-state 24 "$branch" 2>/dev/null | cut -f1)" \
+    "the landing does not read the old green verdict"
+  git -C "$w" checkout -q "$red" >/dev/null 2>&1 || fail "the red branch could not be checked out for the rebase"
+  out=$(run_worktree "$p" rebase-onto 25 "$red" main 2>&1)
+  assert_eq "0" "$?" "the red branch is rebased onto the moved base: $out"
+  record=$(git -C "$p" show "$red:openspec/changes/archive/2026-01-02-fix-a-red-branch/evidence/gate-evidence-stale.md" 2>&1) \
+    || fail "the rebase wrote no record for the red branch: $record"
+  assert_contains "$record" "gate-red.log" "the record names the red gate evidence it invalidated"
+  assert_eq "archived-not-green" "$(run_worktree "$p" branch-state 25 "$red" 2>/dev/null | cut -f1)" \
+    "the landing does not read the old red verdict either"
 }

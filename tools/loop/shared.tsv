@@ -19,6 +19,7 @@ body	phase.sh	poll.sh prescreen.sh
 bound_class_jq	lib.sh	report.sh state-readers.sh state-run.sh
 bound_key_value	evidence.sh	child.sh review-arm.sh run.sh
 bound_review_inputs	evidence.sh	child.sh run.sh
+boundary_record_conflicted_requests	close-arm.sh	run.sh
 cases	gate.sh	measure.sh
 change_answered	evidence.sh	child.sh run.sh
 child_agent_cmd_key	child.sh	run.sh

@@ -292,3 +292,23 @@ $review_notes_text"
   score_landings
 return 0
 }
+
+# ── the item boundary's conflicted standing requests (issue #1493) ────────────────────────────────────────────
+#
+# A request that the base moved under reads CONFLICTING, and at the item boundary nothing wrote it down: only the
+# close arm's own ask named it, for the item it had just closed. This pass reads the open requests once, after the
+# boundary's rebase offer, and records every request that still reads CONFLICTING with its number and head, so the
+# next reading and a person both see which request is stuck. A forge that cannot answer writes nothing.
+boundary_record_conflicted_requests() { # → 0, the boundary's conflicted requests recorded
+  local prs number head base mergeable issue
+  prs=$(gh pr list --limit 100 --json number,mergeable,headRefName,baseRefName 2>/dev/null) || return 0
+  printf '%s\n' "$prs" | jq -e 'type == "array"' >/dev/null 2>&1 || return 0
+  while IFS=$'\t' read -r number head base mergeable; do
+    [ -n "$number" ] && [ -n "$head" ] && [ -n "$base" ] || continue
+    [ "$mergeable" = "CONFLICTING" ] || continue
+    issue=$(printf '%s\n' "$head" | sed -n 's/[^0-9]*\([0-9][0-9]*\).*/\1/p')
+    [ -n "$issue" ] || issue="$number"
+    loop_emit pr-conflicted issue="$issue" number="$number" head="$head" base="$base" mergeable="$mergeable"
+  done < <(printf '%s\n' "$prs" | jq -r '.[] | [.number, (.headRefName // ""), (.baseRefName // ""), (.mergeable // "")] | @tsv' 2>/dev/null)
+  return 0
+}

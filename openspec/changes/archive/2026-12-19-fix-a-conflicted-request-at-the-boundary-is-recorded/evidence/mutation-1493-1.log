@@ -1,0 +1,6 @@
+RED    1493.1  run#aConflictedRequestAtTheBoundaryIsRecorded   (the boundary records a request that still reads CONFLICTING (issue #1493)) [20350 ms]
+       2026-12-19T16:25:59Z — case log line 1: the boundary records the conflicting request's number: expected '42', got ''
+restore 1493.1 run#aConflictedRequestAtTheBoundaryIsRecorded green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 20.3 s, green 21.6 s, total 42.0 s

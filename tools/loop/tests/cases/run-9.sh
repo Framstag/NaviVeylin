@@ -21,6 +21,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aLandedItemIsTheForgesMerge'
   printf '%s\n' 'run#theForgeMergesTheVerifiedPullRequest'
   printf '%s\n' 'run#aRebaseMarksTheGateEvidenceStale'
+  printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -533,4 +534,42 @@ ACTION
   assert_eq "1" "$(jq -r '[.items[].issue] | map(select(. == 77)) | length' "$f")" \
     "the item filed mid-run was worked by the same run: $(jq -c '[.items[].issue]' "$f")"
   assert_eq "21" "$(jq -r '.items[0].issue' "$f")" "the item the queue held first was worked first"
+}
+
+case_run_aBoundaryWithoutAReadingKeepsItsQueue() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/prescreen.sh tools/loop/prescreen-arm.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/loop/gate-arm.sh tools/loop/report-arm.sh tools/loop/close-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/events.tsv tools/loop/phases.tsv tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
+  local d p origin out status f reason
+  d=$(scratch); p=$(new_project); origin="$d/origin.git"
+  git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
+  git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base where a person left it"
+  export GH_STUB_DIR="$d/forge" GH_STUB_REPO="$p"
+  cp -R "$(scenario one)/." "$GH_STUB_DIR/" || fail "could not copy the scenario into the case's own stub dir"
+  : > "$GH_STUB_DIR/forge-merge"
+  # The start pre-screen reads the tracker; the reading at the item boundary is the one that cannot be taken. A
+  # wrapper answers `gh issue list` until the first item's worker has started, and refuses it from then on.
+  mkdir -p "$d/bin" || fail "could not make the wrapper directory"
+  printf '#!/usr/bin/env bash\nif [ -f "%s/list-fails" ] && [ "$1" = issue ] && [ "$2" = list ]; then\n  printf "the tracker did not answer\\n" >&2\n  exit 1\nfi\nexec "%s" "$@"\n' \
+    "$d" "$LOOP_ISSUE_FIXTURES/gh" > "$d/bin/gh" || fail "could not write the gh wrapper"
+  chmod +x "$d/bin/gh"
+  export PATH="$d/bin:$PATH"
+  if [ -z "${LOOP_CONF:-}" ] || [ "$LOOP_CONF" = "$LOOP_ENGINE/loop.conf" ]; then
+    sed "s/^LOOP_PR_MERGE_METHOD=.*/LOOP_PR_MERGE_METHOD='--merge'/" "$LOOP_ENGINE/loop.conf" > "$d/run.conf" \
+      2>/dev/null && export LOOP_CONF="$d/run.conf"
+  fi
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "touch '$d/list-fails'"
+  out="$d/run.txt"
+  run_loop "$p" --items 2 --minutes 90 --review off >"$out" 2>&1; status=$?
+  assert_eq "0" "$status" "the run ends on its own stop, not with a child's failure: $(cat "$out")"
+  f=$(state_file "$p")
+  [ -f "$d/list-fails" ] || fail "the first item's worker never started, so the boundary was never reached"
+  assert_eq "1" "$(jq -r '.items | length' "$f")" "the first item was worked and recorded before the boundary"
+  assert_eq "true" "$(jq -r '.run.prescreen.failed // false' "$f")" \
+    "the boundary reading's failure is recorded on the run"
+  assert_eq "2" "$(jq -r '.run.prescreen.status // 0' "$f")" "with the exit status the pre-screen ended on"
+  reason=$(jq -r '.run.stop.reason // ""' "$f")
+  assert_contains "$reason" "pre-screen at the item boundary" "the stop names the reading that failed"
+  assert_contains "$reason" "exit 2" "and the status it ended on"
+  assert_not_contains "$reason" "queue empty" "not the empty queue the failed reading would have read as no items"
+  assert_eq "0" "$(jq -r '.queue | length' "$f")" "the queue it held is kept, not replaced"
 }

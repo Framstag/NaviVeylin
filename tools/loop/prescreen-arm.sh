@@ -39,6 +39,20 @@ pre_screen() { # <the log the pre-screen's own output is kept in> → the pre-sc
   return "$prescreen_status"
 }
 
+pre_screen_boundary() { # <log> — the item boundary's reading: 0 when taken, the run stopped when it could not be
+  local log=$1 prescreen_status=0
+  pre_screen "$log" || prescreen_status=$?
+  case "$prescreen_status" in
+    # A taken reading that found nothing eligible is the pre-screen's own answer, not a failed reading.
+    0|"$LOOP_STOP") return 0 ;;
+  esac
+  # A reading that could not be taken is not an empty queue (issue #1472): the queue the run holds is kept, the
+  # failure and its status are recorded on the run, and the stop names the boundary rather than "queue empty".
+  loop_state prescreen-failed "$prescreen_status" >/dev/null 2>&1 || true
+  stop_run "the pre-screen at the item boundary ended with exit $prescreen_status — the reading could not be taken and the queue the run held is kept"
+  return 1
+}
+
 pre_screen_verdict() { # <the pre-screen's exit status> → the adoption, the base it moves, or the exit the run owes
   local prescreen_status=$1
   # A previous attempt's branch is decided by what it carries *before* it is escalated as a decision: a finished

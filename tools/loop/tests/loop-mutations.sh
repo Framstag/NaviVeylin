@@ -1898,6 +1898,10 @@ MUTATIONS=(
   # so a run waiting on its gate is a repository that does nothing and the case that holds the change is the only
   # thing that notices; the refusal a person relies on — a second run in the same slot — stays green either way.
   '1402.1@-@tools/loop/state-common.sh@state#aSecondSlotsRunIsNotRefusedByTheFirstsLock@the lock that keeps one run per slot@s|^  \[ "\${LOOP_SLOT:-1}" -eq 1 \] \|\| LOCK_FILE="\$LOCK_FILE-\$LOOP_SLOT"$|  : # the mutation keeps one lock per repository|'
+  # 1472.1 — a boundary whose pre-screen cannot be read records the failure and stops the run (issue #1472):
+  # without the record the guard case reads `queue empty` as a taken reading and an outage is indistinguishable
+  # from an empty queue.
+  '1472.1@-@tools/loop/prescreen-arm.sh@run#aBoundaryWithoutAReadingKeepsItsQueue@the record that the boundary pre-screen could not be read (issue #1472)@s|^  loop_state prescreen-failed "\$prescreen_status" >/dev/null 2>&1 \|\| true$|  : # the mutation drops the failure record|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

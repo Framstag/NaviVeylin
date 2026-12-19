@@ -1,0 +1,5 @@
+run#aBoundaryWithoutAReadingKeepsItsQueue|   the boundary reading's failure is recorded on the run: expected 'true', got 'false'
+--- run#aBoundaryWithoutAReadingKeepsItsQueue[0] (exit 1)
+  the boundary reading's failure is recorded on the run: expected 'true', got 'false'
+FAIL run#aBoundaryWithoutAReadingKeepsItsQueue
+loop-selftest: 1 of 1 cases failed

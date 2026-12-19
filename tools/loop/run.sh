@@ -1038,8 +1038,8 @@ retry_log_answer_empty=""
 # is #1487): the run's first iteration, where the pass has just run; an item budget that is spent, where the pass can
 # admit nothing the run would work; and a run its own deadline or its review round's bound ended a child of, where the
 # pass's verdict on the item whose branch the cut child had just made reads as a decision about that item (#785). A
-# pass that cannot read the tracker costs the boundary and not the run: it leaves no queue worth keeping, so the run
-# continues on the queue it holds — the class a poll that cannot read already has (#1343).
+# pass that cannot read the tracker is recorded on the run and ends it (issue #1472): the queue the run holds stays as
+# it is and the stop names the failed reading at the item boundary rather than an empty queue.
 queue_passes=0
 while true; do
   if [ "$queue_passes" -gt 0 ] && [ "$deadline_cut" -eq 0 ] && [ "$bound_cut" -eq 0 ]; then
@@ -1047,7 +1047,7 @@ while true; do
     case "${budget:-}" in ''|*[!0-9]*) budget=0 ;; esac
     case "${worked:-}" in ''|*[!0-9]*) worked=0 ;; esac
     if [ "$worked" -lt "$budget" ]; then
-      bash "$LOOP_DIR/prescreen.sh" >&2 || true
+      pre_screen_boundary "$prescreen_log" || break
       escalate_prescreen_decisions
     fi
   fi

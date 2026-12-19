@@ -68,6 +68,8 @@
 #                        # work in flight (LOOP_MAX_IN_FLIGHT); exit 3 and a sentence when nothing is ready or the
 #                        # bound is reached — what `run.sh` asks, and `next` stays as the budget's own reading
 #   state.sh queue                      # read the queue as JSON on stdin (prescreen writes it)
+#   state.sh prescreen-failed <status>  # the pre-screen at the item boundary could not be taken: its exit status is
+#                         # recorded on the run and the queue the run holds is left untouched (issue #1472)
 #   state.sh start <issue> --change <name>
 #   state.sh record-change-copy <issue> --change <name> --source <path> --files N --bytes N
 #                         # the change the item names, copied into its worktree at its start (`worktree.sh`)
@@ -152,6 +154,7 @@ case "$cmd" in
   next) cmd_next "$@" ;;
   tick) cmd_tick "$@" ;;
   queue) cmd_queue "$@" ;;
+  prescreen-failed) cmd_prescreen_failed "$@" ;;
   start) cmd_start "$@" ;;
   record-change-copy) cmd_record_change_copy "$@" ;;
   record-resume) cmd_record_resume "$@" ;;

@@ -1862,6 +1862,15 @@ tree (`tools/loop/census.sh`, before the census was committed in this change): `
 `no-case: 72`, `no-patron: 90`, `unheld: 2` — 2 of 94 is 2.1 %, below the change's 10 % stop rule.
 
 
+The pre-screen at the **item boundary** is a reading, not an answer, when it fails: `pre_screen_boundary`
+(`tools/loop/prescreen-arm.sh`) keeps the status the start's `pre_screen_verdict` does not see at a boundary, records
+a nonzero reading other than the nothing-eligible stop through `state.sh prescreen-failed <status>`
+(`.run.prescreen.failed` and `.run.prescreen.status`, never replacing `.queue`) and ends the run with a reason naming
+the pre-screen at the item boundary and its exit status (issue #1472). Measured on the base of that item:
+`tools/loop/run.sh:1038` discarded the status with `|| true`, so an outage the pre-screen refused with exit 2 read
+as an empty queue and ended the run politely on `queue empty`. The guard is
+`run#aBoundaryWithoutAReadingKeepsItsQueue`; its mutation is `tools/loop/tests/loop-mutations.sh` 1472.1.
+
 ## §7e Leftovers, the report and the queue
 
 A publish the remote refused is a **leftover**, and the report names it. `push_branch` is the loop's only push and it

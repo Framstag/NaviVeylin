@@ -330,6 +330,17 @@ cmd_stop() { # the condition that ended the run, as `next` names it
   printf 'state: stop recorded — %s\n' "$reason"
 }
 
+cmd_prescreen_failed() { # <status> — the item boundary's pre-screen could not be read; the queue stays as it is
+  require_state
+  [ $# -gt 0 ] || loop_die "prescreen-failed: usage: state.sh prescreen-failed <status>"
+  local status="$1"
+  case "$status" in ''|*[!0-9]*) loop_die "prescreen-failed: the status must be a non-negative integer" ;; esac
+  # Deliberately patches only `.run.prescreen`: a reading that failed never replaces `.queue`, because an outage that
+  # read as an empty queue would end the run politely and wrongly (issue #1472).
+  patch_state '.run.prescreen = {failed: true, status: $status, at: (now | todate)}' --argjson status "$status"
+  printf 'state: the pre-screen at the item boundary failed (exit %s) — the queue is kept\n' "$status"
+}
+
 # The wait a condition outside the run imposed, which `run.sh` sleeps through before it asks `next` again. The
 # deadline moves with it, because the budget is what the run may *spend* and a pause spends nothing: without this
 # a run whose provider resets in six hours would end at its own deadline while asleep and never resume. The wait is

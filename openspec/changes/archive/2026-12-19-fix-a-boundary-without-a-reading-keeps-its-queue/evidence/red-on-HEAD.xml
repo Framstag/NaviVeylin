@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#aBoundaryWithoutAReadingKeepsItsQueue" tests="1" failures="1" errors="0" time="14">
+  <properties>
+    <property name="run" value="2026-12-19T08:17:33Z"/>
+    <property name="base" value="72db74f11190efe5193521b15b711c7873e57a07"/>
+  </properties>
+  <testcase classname="run" name="aBoundaryWithoutAReadingKeepsItsQueue">
+    <failure message="the boundary reading's failure is recorded on the run: expected 'true', got 'false'"/>
+  </testcase>
+</testsuite>

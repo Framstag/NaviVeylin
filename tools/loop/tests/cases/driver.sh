@@ -1047,6 +1047,18 @@ case_driver_everyPrintOnlySiteIsConverted() {
   out=$(print_site_refusals "$LOOP_ENGINE")
   assert_eq "" "$out" "every line the run prints is an emit, a rendering one owns, or a value handed to a file or a caller"
 
+  # …and every kind an engine file emits is a row of the vocabulary, read here because the two halves are one rule: a
+  # site converted to `loop_emit` with a kind nobody declared stops the run on its first call (exit 3) instead of printing
+  # anything, and that is a whole run lost to a missing row. Measured 2026-12-19: #1499's `forge_merge_pending` emitted
+  # `forge-merge-pending`, the vocabulary held no such kind, and the run ended at 14:30:02 with no stop reason written.
+  out=$(grep -ohE 'loop_emit [a-z][a-z0-9-]*' "$LOOP_ENGINE"/*.sh 2>/dev/null | awk '{ print $2 }' | sort -u |
+    while IFS= read -r kind; do
+      [ -n "$kind" ] || continue
+      awk -F'\t' -v k="$kind" '$0 !~ /^#/ && $1 == k { found = 1 } END { exit found ? 0 : 1 }' "$LOOP_ENGINE/events.tsv" ||
+        printf '%s\n' "$kind"
+    done)
+  assert_eq "" "$out" "every kind an engine file emits is a row of the vocabulary"
+
   d=$(scratch)
   printf 'run-start\titems:num\tagent-issue-loop: items=%s\n' > "$d/events.tsv"
   printf 'one.sh\t10\t1\t-\t-\t-\n' > "$d/layout.tsv"

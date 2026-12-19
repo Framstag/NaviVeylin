@@ -143,5 +143,7 @@ pr-merged	issue:num+number:num+base:ident+commit:ident+landing:ident	run: item #
 pr-opened	issue:num+number:num+branch:ident+base:ident+checks:ident+mergeable:ident+open:num	run: item #%s opened pull request #%s: %s → %s — checks %s, mergeable %s, %s open
 pr-unreachable	issue:num+why:ident	run: item #%s has no pull request — the forge refused the write (%s)
 forge-merge-refused	issue:num+number:num+why:ident	run: item #%s asked the forge to land request #%s and it would not (%s) — the item keeps its branch, unlanded
+forge-merge-pending	issue:num+number:num+check:text	run: item #%s asked the forge to land request #%s and a required check has not finished (%s) — the request stays open and the branch is not released
+base-ci-red	reading:text+command:path	run: the base's CI answered %s through %s — the run stops instead of building on it (issue #1402)
 forge-merge-skipped	issue:num+why:ident	run: item #%s asked the forge to land no request (%s) — the item keeps its branch, unlanded
 \n

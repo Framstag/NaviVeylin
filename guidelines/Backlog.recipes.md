@@ -1871,6 +1871,15 @@ the pre-screen at the item boundary and its exit status (issue #1472). Measured 
 as an empty queue and ended the run politely on `queue empty`. The guard is
 `run#aBoundaryWithoutAReadingKeepsItsQueue`; its mutation is `tools/loop/tests/loop-mutations.sh` 1472.1.
 
+The open requests are the item boundary's **second reading** (issue #1491): `boundary_land_requests`
+(`tools/loop/close-arm.sh`) re-reads them and each request's `mergeable`/`checks` reading, lands a `MERGEABLE`
+request through the close's own `forge_merge_landing`, records a merge the base already carries through
+`forge_merge_recorded` (advancing the base and emitting `pr-merged` with `landing=forge`), and leaves a conflicted or
+waiting request alone; `run.sh` calls it before the tick so the ceiling counts only requests still in flight. Measured
+on the base of that item: `tools/loop/run.sh:1050` re-ran only the pre-screen and the tick read the snapshot count, so
+a request `MERGEABLE` between items kept the run stopped on the ceiling. The guard is
+`run#aBoundaryLandsWhatTheForgeWillTake`; its mutation is `tools/loop/tests/loop-mutations.sh` 1491.1.
+
 ## §7e Leftovers, the report and the queue
 
 A publish the remote refused is a **leftover**, and the report names it. `push_branch` is the loop's only push and it

@@ -232,6 +232,68 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
 }
 
 
+# ── the item boundary's open requests (issue #1491) ────────────────────────────────────────────────────────────
+#
+# The boundary re-reads the open requests and lands what the forge will take. A request that became MERGEABLE while
+# the run was between items used to keep counting against `LOOP_MAX_IN_FLIGHT` until an item's close landed it, so the
+# run stopped on a ceiling the forge could already clear. The boundary asks the close's own landing arm for each
+# request the forge will take, and records the merge a request already carries; a conflicted or waiting request is
+# left alone — its recording belongs to its own change.
+forge_merge_recorded() { # <issue> <number> <branch> → 0 when the base already carries the merge and the record says it
+  local issue="$1" number="$2" branch="${3:-}" base_ref commit tip project_root
+  base_ref=$(loop_base_ref)
+  commit=$(gh pr view "$number" --json mergeCommit --jq '.mergeCommit.oid' 2>/dev/null)
+  case "$commit" in ''|null|*[!0-9a-f]*) return 1 ;; esac
+  git -C "$LOOP_ROOT" fetch --quiet origin "+refs/heads/$base_ref:refs/remotes/origin/$base_ref" >/dev/null 2>&1 \
+    || return 1
+  tip=$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "origin/$base_ref" 2>/dev/null) || return 1
+  git -C "$LOOP_ROOT" merge-base --is-ancestor "$commit" "$tip" 2>/dev/null || return 1
+  # The base this run already records carries the merge: its item close already wrote the landing.
+  if [ -n "${base:-}" ] && git -C "$LOOP_ROOT" merge-base --is-ancestor "$commit" "$base" 2>/dev/null; then
+    return 0
+  fi
+  project_root=$(git -C "$worktree" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)
+  project_root=$(dirname "$project_root")
+  [ -n "$project_root" ] || project_root="$LOOP_ROOT"
+  git -C "$project_root" merge --ff-only --quiet "$tip" >/dev/null 2>&1 || return 1
+  base="$tip"
+  loop_state set-base "$tip" >/dev/null 2>&1 || true
+  loop_emit pr-merged issue="$issue" number="$number" base="$base_ref" commit="$commit" landing=forge
+  return 0
+}
+
+boundary_land_requests() { # the item boundary's re-read of the open requests
+  local prs number state head base_ref mergeable checks issue reading kv commit
+  prs=$(gh pr list --limit 100 --json number,headRefName,baseRefName,mergeable,statusCheckRollup,state 2>/dev/null) || return 0
+  [ -n "$prs" ] || return 0
+  printf '%s\n' "$prs" | jq -e . >/dev/null 2>&1 || return 0
+  while IFS=$'\t' read -r number head base_ref; do
+    [ -n "$number" ] || continue
+    # Only the loop's own item branches are its requests; a fixture or foreign head is not the run's to land.
+    case "$head" in fix/issue-[0-9]*-*) ;; *) continue ;; esac
+    [ -n "$base_ref" ] || base_ref=$(loop_base_ref)
+    state=$(gh pr view "$number" --json state --jq '.state // empty' 2>/dev/null)
+    checks=""
+    mergeable=""
+    reading=$(loop_forge_reading "$number")
+    for kv in $reading; do
+      case "$kv" in
+        checks=*) checks="${kv#checks=}" ;;
+        mergeable=*) mergeable="${kv#mergeable=}" ;;
+      esac
+    done
+    issue=$(printf '%s' "$head" | sed -n 's|^fix/issue-\([0-9][0-9]*\)-.*|\1|p')
+    [ -n "$issue" ] || issue=0
+    if [ "$state" = "MERGED" ]; then
+      forge_merge_recorded "$issue" "$number" "$head" || true
+      continue
+    fi
+    [ "$mergeable" = "MERGEABLE" ] || continue
+    case "$checks" in failing|pending) continue ;; esac
+    forge_merge_landing "$issue" "$number" "$head" || true
+  done < <(printf '%s\n' "$prs" | jq -r '.[] | [.number, (.headRefName // ""), (.baseRefName // "")] | @tsv')
+}
+
 # ── the closure a closed item leaves (issues #715, #811, #1140, #1085; #1300) ───────────────────────────────
 #
 # The closure names the evidence the item leaves (its own directory, the archived change, the gate XMLs, the merged

@@ -709,6 +709,7 @@ loop_run_shell_case() {
     'repeat#theHookWritesTheItemsLedger') fn=case_repeat_theHookWritesTheItemsLedger ;;
     'repeat#aPathUnderTheWorktreeIsOneKeyInTwoSpellings') fn=case_repeat_aPathUnderTheWorktreeIsOneKeyInTwoSpellings ;;
     'repeat#aShellRangeReadFeedsTheTally') fn=case_repeat_aShellRangeReadFeedsTheTally ;;
+    'repeat#aRangedReadOfUndeliveredLinesIsServed') fn=case_repeat_aRangedReadOfUndeliveredLinesIsServed ;;
     'run#childPastItsTurnBoundIsCut') fn=case_run_childPastItsTurnBoundIsCut ;;
     'run#childPastItsCheckBoundIsCut') fn=case_run_childPastItsCheckBoundIsCut ;;
     'run#aChildCheckSkipsTheGatesOwnSuite') fn=case_run_aChildCheckSkipsTheGatesOwnSuite ;;

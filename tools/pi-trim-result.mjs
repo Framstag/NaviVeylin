@@ -346,6 +346,18 @@ export function readPath(tool, input) {
   return typeof path === "string" && path ? readKey(path) : "";
 }
 
+/** The `lines:N-M` range a read tool call names, or null when the call asks for the whole file (issue #1478). */
+export function readRange(tool, input) {
+  if (!READ_TOOLS.includes(tool) || !input) return null;
+  const mode = typeof input.mode === "string" ? input.mode.trim() : "";
+  const match = /^lines:(\d+)-(\d+)$/.exec(mode);
+  if (!match) return null;
+  const from = Number.parseInt(match[1], 10);
+  const to = Number.parseInt(match[2], 10);
+  if (!(from > 0) || !(to >= from)) return null;
+  return { from, to };
+}
+
 /** The one script that reads a range of a named file, and takes nothing else: a `sed -n` whose quiet arm carries the
  * range and whose next word is the file. Every other character would make the word a program rather than a path. */
 const SED_RANGE = /(?:^|[|;&(]\s*|\s)sed\s+(?:-[a-zA-Z]*n[a-zA-Z]*|--quiet)\s+(['"]?)(\d+)\s*,\s*(\d+)p\1\s+(?:--\s+)?(['"]?)([^\s'"]+)\4(?=\s|$|[|;&)])/;
@@ -383,6 +395,42 @@ export function resultLines(text) {
   return text.endsWith("\n") ? Math.max(lines.length - 1, 1) : lines.length;
 }
 
+/** The lines of the content a result delivered, without the trim notice appended to it (issue #1478). */
+function deliveredContentLines(text) {
+  const marker = "\n[LOOP-TRIMMED: ";
+  const at = text.indexOf(marker);
+  return resultLines(at >= 0 ? text.slice(0, at) : text);
+}
+
+/** Whether every line of `range` is covered by the intervals already delivered to this child (issue #1478). */
+function rangesCovered(ranges, range) {
+  if (!Array.isArray(ranges) || !range) return false;
+  let cursor = range.from;
+  const sorted = ranges.slice().sort((a, b) => a[0] - b[0]);
+  for (const [from, to] of sorted) {
+    if (to < cursor) continue;
+    if (from > cursor) return false;
+    cursor = to + 1;
+    if (cursor > range.to) return true;
+  }
+  return cursor > range.to;
+}
+
+/** Remember that the child now holds the lines `from`..`to` of a path (issue #1478). */
+function addDeliveredRange(entry, from, to) {
+  if (!(to >= from)) return;
+  if (!Array.isArray(entry.ranges)) entry.ranges = [];
+  entry.ranges.push([from, to]);
+  entry.ranges.sort((a, b) => a[0] - b[0]);
+  const merged = [];
+  for (const range of entry.ranges) {
+    const last = merged[merged.length - 1];
+    if (last && range[0] <= last[1] + 1) last[1] = Math.max(last[1], range[1]);
+    else merged.push([range[0], range[1]]);
+  }
+  entry.ranges = merged;
+}
+
 /** Whether the text the child is handed is one of the rules' notices rather than content it can read. */
 export function isRefusalNotice(text) {
   return text.startsWith("[LOOP-ALREADY-READ") || text.startsWith("[LOOP-REPEAT-READ");
@@ -394,7 +442,7 @@ export function isRefusalNotice(text) {
  * learned one has learned the other.
  */
 export function repeatReadNotice(path, lines, turn, size, count = 0, bound = 0) {
-  const head = `[LOOP-REPEAT-READ: ${path} was handed over whole at turn ${turn} as lines:1-${lines} (${size} characters)`;
+  const head = `[LOOP-REPEAT-READ: ${path} was handed over at turn ${turn} as lines:1-${lines} (${size} characters)`;
   const again = `read a range of it instead (ctx_read mode="lines:1-${lines}")`;
   // A read past the count bound carries the two facts a child that keeps asking needs (issue #989): how many times it has
   // asked, and the turn the result it should quote instead is already in. The wording of the unbounded line is the one the
@@ -435,14 +483,20 @@ export function repeatReadResult(text, read, tool = "?", record = "") {
     // read's: the range a range read stored names lines the child holds and a size it never saw, and a notice built from
     // them would send it to read a range of a file it was not handed (issue #1009).
     const first = !entry;
-    const whole = !read.shell;
+    const ranged = Boolean(read.range);
+    const whole = !read.shell && !ranged;
     if (first || (entry.range && whole)) {
       entry = whole
-        ? { turn: read.turn, lines: resultLines(text), size: text.length, handed: false }
-        : { turn: read.turn, lines: read.shell.to, size: text.length, handed: false, range: true };
+        ? { turn: read.turn, lines: resultLines(text), size: text.length, handed: false, ranges: [] }
+        : ranged
+          ? { turn: read.turn, lines: read.range.to, size: text.length, handed: false, ranges: [] }
+          : { turn: read.turn, lines: read.shell.to, size: text.length, handed: false, range: true };
       read.child.set(key, entry);
     }
     if (first) return { text, entry, refused: false };
+    // A ranged read of lines this child was never handed is not a repeat of what it holds (issue #1478): it is served
+    // without a count or a record, and its delivered lines join the entry's tally.
+    if (ranged && entry.handed && !rangesCovered(entry.ranges, read.range)) return { text, entry, refused: false };
     // Every read of the path past the first is counted (issue #989): the count is the per-session bound beside the
     // character bound, and a child that will not accept the notice is what it exists for — #943 asked for one log 2 372
     // times, and the characters the rule withheld were paid for again as turns.
@@ -583,7 +637,19 @@ export function trimContent(content, bound, tool, record, read) {
     // A path this child now holds text of is what its next read of that path is a repeat of (issue #925). A delivery one
     // of the rules replaced is no delivery: the child holds a notice and not the lines the notice would name. A range read
     // holds lines of the file and not the file, so its entry never becomes one a refusal may point a range at (issue #1009).
-    if (step.entry && !step.entry.range) step.entry.handed = step.entry.handed || !isRefusalNotice(text);
+    // What the entry names is the text the child actually holds, after the bound cut it, and the delivered range rather
+    // than the raw file's line count and size (issue #1478).
+    if (step.entry && !step.entry.range && !isRefusalNotice(text)) {
+      const delivered = deliveredContentLines(text);
+      if (read && read.range) {
+        addDeliveredRange(step.entry, read.range.from, Math.min(read.range.to, read.range.from + delivered - 1));
+      } else if (read && !read.shell) {
+        step.entry.lines = delivered;
+        step.entry.size = text.length;
+        step.entry.ranges = [[1, delivered]];
+      }
+      step.entry.handed = true;
+    }
     if (text !== block.text) changed = true;
     return text === block.text ? block : { ...block, text };
   });
@@ -679,7 +745,8 @@ export default function (pi) {
       const bound = recordedBound(process.env.LOOP_TOOL_RESULT_MAX_CHARS);
       const record = process.env.LOOP_TOOL_RESULT_TRIM_RECORD || "";
       const tool = event.toolName || "?";
-      const read = { path: readPath(tool, event.input), shell: shellRangeRead(tool, event.input), ledger, child,
+      const read = { path: readPath(tool, event.input), shell: shellRangeRead(tool, event.input),
+        range: readRange(tool, event.input), ledger, child,
         turn: turn || 1, session, arm: recordedRepeatArm(process.env.LOOP_REPEAT_READ),
         refusals: recordedRepeatRefusals(process.env.LOOP_REPEAT_READ_REFUSALS) };
       const content = bound ? trimContent(event.content, bound, tool, record, read) : null;

@@ -287,11 +287,15 @@ that file into `metrics.repeatReads`, which the report prints in the `reads:` li
 figure: `dupReads` counts a repeat one **session** had and `repeatReads` one a **child** was handed, so they differ where
 a child other than the first reads a path. The arm is `LOOP_REPEAT_READ` in the configuration's project block, read by
 the adapter and never sourced (D16): `refuse`, the recorded value since #976, answers it with
-`[LOOP-REPEAT-READ: <path> … lines:1-N (size characters) … ctx_read mode="lines:1-N"]` and no text at all, while
+`[LOOP-REPEAT-READ: <path> … lines:1-N (size characters) … ctx_read mode="lines:1-N"]` and no text at all — the
+range and size being what the child was actually handed, after the bound cut it, and not the raw file's (issue
+#1478) — while
 `measure` serves the read and counts it, and a word the rule does not declare — or none — is `measure`, so a
 configuration nobody wrote cannot break a child. A read of
-a path the child was **never handed**, the item's ledger having withheld it, is served under either arm, because a
-refusal naming lines the child does not hold would send it to read what it cannot. The figure keeps the report's two
+a path the child was **never handed**, the item's ledger having withheld it, or a ranged read
+(`ctx_read mode="lines:N-M"`) of lines the child does not hold, is served under either arm, because a refusal naming
+lines the child does not hold would send it to read what it cannot. `repeat#aRangedReadOfUndeliveredLinesIsServed`
+proves the delivered notice and the served range, with mutation records `1478.1`–`1478.2`. The figure keeps the report's two
 kinds of dash apart the way `dupReads` does: a record that was read and holds no second read is `0`, and a state written
 before the field existed has no key. `repeat#aRepeatReadIsCountedAndTheRefusalArmWithholdsIt` drives both arms through
 the hook, the only place two reads meet one process, `adapter#theChildIsStartedWithTheRepeatReadArm` the export and its

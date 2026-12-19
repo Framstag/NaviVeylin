@@ -1502,6 +1502,12 @@ MUTATIONS=(
   '925.9@-@tools/loop/state-common.sh@report#theRuleRecordsTheSecondReadsItCounted@the anchor that keeps a replaced repeat out of the count, so the volume a repeat withheld is counted as a read the rule made (issue #925)@s|^  n=\$(grep -c '\''^LOOP-TOOL-RESULT-REPEAT-READ: '\'' "\$file" 2>/dev/null) \|\| true$|  n=$(grep -c '\''LOOP-TOOL-RESULT-REPEAT'\'' "$file" 2>/dev/null) \|\| true|'
   '925.10@-@tools/loop/state-readers.sh@report#theRuleRecordsTheSecondReadsItCounted@the null a record that was never read keeps, so an item whose directory holds no record records a counted zero and the report names a run that counted none (issue #925)@s|repeats_json=null|repeats_json=0|'
   '925.11@-@tools/loop/report.sh@report#theRuleRecordsTheSecondReadsItCounted@the clause that says the figure is the count of the rule, so the trend prints a number naming neither the rule nor what it counted (issue #925)@s|counted by the repeat-read rule|taken as given|'
+  # 1478.x — a ranged read of lines the child was never handed is served, and the refusal names the range and size the
+  # child actually holds after the bound cut it, not the raw file (issue #1478). The first record drops the guard that
+  # serves the undelivered range, so the range the child asks for is refused; the second quotes the raw file's lines in
+  # the notice, so the pointer sends the child to re-read what it cannot.
+  '1478.1@-@../pi-trim-result.mjs@repeat#aRangedReadOfUndeliveredLinesIsServed@the guard that serves a ranged read of lines the child does not hold, so the refusal names lines the child never received (issue #1478)@s|^    if (ranged && entry.handed && !rangesCovered(entry.ranges, read.range)) return { text, entry, refused: false };$|    if (false) return { text, entry, refused: false };|'
+  '1478.2@-@../pi-trim-result.mjs@repeat#aRangedReadOfUndeliveredLinesIsServed@the delivered line count the refusal cites, so the notice names the raw file lines rather than the range the child holds (issue #1478)@s|^        step.entry.lines = delivered;$|        step.entry.lines = resultLines(block.text);|'
   # 976.1 — the arm the configuration records is the one that withholds (issue #976). The two arms and the adapter's
   # export were already there (#925); what the tree recorded was `measure`, and the archive's own number held at a median
   # of 66 % of an item's file reads being a second read. The record rewrites the one line back to `measure`, which is

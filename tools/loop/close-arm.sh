@@ -52,7 +52,7 @@ close_merge() { # <issue> <branch> [number] → lands through the forge; sets $m
     # record names it, and the branch is not released — the forge will take it when its own check finishes.
     forge_landing="request-open"
     loop_state step A --name landing-pending --status ok \
-      --note "request #$number is open and waits on ${forge_merge_pending_check:-a required check}" >/dev/null 2>&1 || true
+      --note "landed: request-open — request #$number is open and waits on ${forge_merge_pending_check:-a required check}" >/dev/null 2>&1 || true
     return 0
   fi
   if [ "$landing_rc" -ne 0 ]; then

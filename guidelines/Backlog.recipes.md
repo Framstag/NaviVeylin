@@ -1981,6 +1981,16 @@ already carries the base is skipped) and a dry run skips it and writes nothing. 
 `run#aConflictingStandingRequestIsRebasedAtTheBoundary` with `prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked`;
 its mutation is `tools/loop/tests/loop-mutations.sh` 1497.1.
 
+A request that the base moved under reads `CONFLICTING` at the item boundary, and nothing wrote it down there
+before `boundary_record_conflicted_requests` (issue #1493): `close-arm.sh` reads the open requests once at the item
+boundary, after the pre-screen (and after the rebase offer the sibling child adds), and emits `pr-conflicted` with the
+request's number, head, base and `mergeable` reading for each one that still reads `CONFLICTING`; a mergeable request
+is left alone. `run.sh` calls it after `pre_screen_boundary` so the next reading and a person both see which request
+is stuck. Measured on the base of that item: only the close arm's own ask named a conflict
+(`tools/loop/close-arm.sh:171`, `forge-merge-refused`), so a standing conflicting request stayed absent from the
+run's record. The guard is `run#aConflictedRequestAtTheBoundaryIsRecorded`; its mutation is
+`tools/loop/tests/loop-mutations.sh` 1493.1.
+
 ## §7e Leftovers, the report and the queue
 
 A publish the remote refused is a **leftover**, and the report names it. `push_branch` is the loop's only push and it

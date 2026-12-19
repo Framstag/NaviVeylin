@@ -1930,6 +1930,9 @@ MUTATIONS=(
   # without the record the guard case reads `queue empty` as a taken reading and an outage is indistinguishable
   # from an empty queue.
   '1472.1@-@tools/loop/prescreen-arm.sh@run#aBoundaryWithoutAReadingKeepsItsQueue@the record that the boundary pre-screen could not be read (issue #1472)@s|^  loop_state prescreen-failed "\$prescreen_status" >/dev/null 2>&1 \|\| true$|  : # the mutation drops the failure record|'
+  # 1493.1 — the item boundary records a request that still reads CONFLICTING (issue #1493): without the call the
+  # request is never written to the run's record and the guard finds no `pr-conflicted` event for #42.
+  '1493.1@-@tools/loop/run.sh@run#aConflictedRequestAtTheBoundaryIsRecorded@the boundary records a request that still reads CONFLICTING (issue #1493)@s|^      boundary_record_conflicted_requests$|      : # the mutation drops the boundary conflict record|'
   # 1485.1 — a waiting request keeps the item's in-progress mark and is offered to the boundary, not worked again
   # (issue #1485): without the record read the pre-screen hands the item to a child again.
   '1485.1@-@tools/loop/prescreen.sh@land#aRequestOpenItemIsNotWorkedAgain@the record that the pre-screen offers the waiting request instead of queueing the item (issue #1485)@s|^    verdict="request-open"$|    verdict="eligible"|'

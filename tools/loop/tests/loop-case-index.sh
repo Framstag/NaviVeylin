@@ -845,6 +845,7 @@ loop_run_shell_case() {
     'driver#aCaseThatCouldNotWriteIsTheHostsFailure') fn=case_driver_aCaseThatCouldNotWriteIsTheHostsFailure ;;
     'run#aRebaseMarksTheGateEvidenceStale') fn=case_run_aRebaseMarksTheGateEvidenceStale ;;
     'run#aBoundaryWithoutAReadingKeepsItsQueue') fn=case_run_aBoundaryWithoutAReadingKeepsItsQueue ;;
+    'run#aConflictedRequestAtTheBoundaryIsRecorded') fn=case_run_aConflictedRequestAtTheBoundaryIsRecorded ;;
     'run#theStartNamesTheBoundaryThatOfferedIt') fn=case_run_theStartNamesTheBoundaryThatOfferedIt ;;
 
 

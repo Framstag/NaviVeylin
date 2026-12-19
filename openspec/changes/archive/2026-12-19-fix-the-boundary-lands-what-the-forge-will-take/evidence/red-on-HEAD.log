@@ -1,0 +1,25 @@
+run#aBoundaryLandsWhatTheForgeWillTake|   the boundary asked the forge to land the standing request: 'pr merge 42' not found in: gh issue edit 21 --add-label agent/in-progress
+run#aBoundaryLandsWhatTheForgeWillTake| gh pr create --head fix/issue-21-an-eligible-bug-whose-cited-path-still-e --base main --title loop:\ fix/issue-21-an-eligible-bug-whose-cited-path-still-e --body Item\ #21\,\ produced\ by\ the\ agent\ loop.\ The\ run\'s\ own\ record\ is\ the\ jsonl\ beside\ its\ state\ file.
+run#aBoundaryLandsWhatTheForgeWillTake| gh pr merge 41 --merge
+run#aBoundaryLandsWhatTheForgeWillTake| gh issue edit 21 --add-label status/fixed-by --remove-label agent/in-progress --remove-label status/open
+run#aBoundaryLandsWhatTheForgeWillTake| gh issue comment 21 --body $'the fixture has exactly one cause\n\nEvidence: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.IyQe9U/cases/0/tree/case.vWbigx/repo/.pi/issue-loop/items/21, /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.IyQe9U/cases/0/tree/case.vWbigx/repo/.pi/worktrees/loop/openspec/changes/archive/2026-01-01-fix-demo, /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.IyQe9U/cases/0/tree/case.vWbigx/repo/.pi/worktrees/loop/app/build/test-results/loop-gate/TEST-demo.xml, merged fix/issue-21-an-eligible-bug-whose-cited-path-still-e (commits 6a79f2c,7baf1a5) onto the base'
+run#aBoundaryLandsWhatTheForgeWillTake| gh issue edit 21 --add-label status/fixed-by --remove-label status/open
+run#aBoundaryLandsWhatTheForgeWillTake| gh issue close 21 --reason completed
+run#aBoundaryLandsWhatTheForgeWillTake| gh issue edit 22 --add-label agent/in-progress
+run#aBoundaryLandsWhatTheForgeWillTake| gh issue edit 22 --remove-label agent/in-progress
+run#aBoundaryLandsWhatTheForgeWillTake| gh issue edit 22 --add-label agent/needs-decision --add-label status/on-hold --remove-label status/open
+run#aBoundaryLandsWhatTheForgeWillTake| gh issue comment 22 --body $'reported success but the tree is still at the base commit — nothing was committed\n\n**The decision:** retry the item, or abandon it — reported success but the tree is still at the base commit — nothing was committed. The reason above is the run\'s finding, not a\nquestion the item asked; a retry costs another attempt, and an abandonment removes it from the loop.\n\n<!-- recommend: continue -->\n\nEvidence: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.IyQe9U/cases/0/tree/case.vWbigx/repo/.pi/issue-loop/items/22, branch fix/issue-22-a-second-eligible-bug'
+--- run#aBoundaryLandsWhatTheForgeWillTake[0] (exit 1)
+  the boundary asked the forge to land the standing request: 'pr merge 42' not found in: gh issue edit 21 --add-label agent/in-progress
+gh pr create --head fix/issue-21-an-eligible-bug-whose-cited-path-still-e --base main --title loop:\ fix/issue-21-an-eligible-bug-whose-cited-path-still-e --body Item\ #21\,\ produced\ by\ the\ agent\ loop.\ The\ run\'s\ own\ record\ is\ the\ jsonl\ beside\ its\ state\ file.
+gh pr merge 41 --merge
+gh issue edit 21 --add-label status/fixed-by --remove-label agent/in-progress --remove-label status/open
+gh issue comment 21 --body $'the fixture has exactly one cause\n\nEvidence: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.IyQe9U/cases/0/tree/case.vWbigx/repo/.pi/issue-loop/items/21, /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.IyQe9U/cases/0/tree/case.vWbigx/repo/.pi/worktrees/loop/openspec/changes/archive/2026-01-01-fix-demo, /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.IyQe9U/cases/0/tree/case.vWbigx/repo/.pi/worktrees/loop/app/build/test-results/loop-gate/TEST-demo.xml, merged fix/issue-21-an-eligible-bug-whose-cited-path-still-e (commits 6a79f2c,7baf1a5) onto the base'
+gh issue edit 21 --add-label status/fixed-by --remove-label status/open
+gh issue close 21 --reason completed
+gh issue edit 22 --add-label agent/in-progress
+gh issue edit 22 --remove-label agent/in-progress
+gh issue edit 22 --add-label agent/needs-decision --add-label status/on-hold --remove-label status/open
+gh issue comment 22 --body $'reported success but the tree is still at the base commit — nothing was committed\n\n**The decision:** retry the item, or abandon it — reported success but the tree is still at the base commit — nothing was committed. The reason above is the run\'s finding, not a\nquestion the item asked; a retry costs another attempt, and an abandonment removes it from the loop.\n\n<!-- recommend: continue -->\n\nEvidence: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.IyQe9U/cases/0/tree/case.vWbigx/repo/.pi/issue-loop/items/22, branch fix/issue-22-a-second-eligible-bug'
+FAIL run#aBoundaryLandsWhatTheForgeWillTake
+loop-selftest: 1 of 1 cases failed

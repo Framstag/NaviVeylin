@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 575 records (labels: 1491.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.Ote6d8
+RED    1491.1  run#aBoundaryLandsWhatTheForgeWillTake   (the boundary re-reads the open requests and lands what the forge will take (issue #1491)) [20824 ms]
+       2026-12-19T15:50:13Z — case log line 1: the boundary asked the forge to land the standing request: 'pr merge 42' not found in: gh issue edit 21 --add-label agent/in-progress
+restore 1491.1 run#aBoundaryLandsWhatTheForgeWillTake green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 20.8 s, green 21.8 s, total 42.7 s

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#aBoundaryLandsWhatTheForgeWillTake" tests="1" failures="1" errors="0" time="21">
+  <properties>
+    <property name="run" value="2026-12-19T15:40:19Z"/>
+    <property name="base" value="0e50bfa9a56e73264426e65375be601815309571"/>
+  </properties>
+  <testcase classname="run" name="aBoundaryLandsWhatTheForgeWillTake">
+    <failure message="the boundary asked the forge to land the standing request: 'pr merge 42' not found"/>
+  </testcase>
+</testsuite>

@@ -22,6 +22,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#theForgeMergesTheVerifiedPullRequest'
   printf '%s\n' 'run#aRebaseMarksTheGateEvidenceStale'
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
+  printf '%s\n' 'run#aConflictedRequestAtTheBoundaryIsRecorded'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -572,4 +573,47 @@ case_run_aBoundaryWithoutAReadingKeepsItsQueue() {
   assert_contains "$reason" "exit 2" "and the status it ended on"
   assert_not_contains "$reason" "queue empty" "not the empty queue the failed reading would have read as no items"
   assert_eq "0" "$(jq -r '.queue | length' "$f")" "the queue it held is kept, not replaced"
+}
+
+case_run_aConflictedRequestAtTheBoundaryIsRecorded() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/prescreen.sh tools/loop/prescreen-arm.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/loop/state-item.sh tools/loop/state-common.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/loop/gate-arm.sh tools/loop/report-arm.sh tools/loop/close-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/events.tsv tools/loop/phases.tsv tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
+  # A standing request the base moved under reads CONFLICTING at the item boundary. The boundary records it with its
+  # number and head, and leaves a mergeable request alone.
+  local d p origin out status f record
+  d=$(scratch); p=$(new_project); origin="$d/origin.git"
+  git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
+  git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base"
+  mkdir -p "$d/fixture"
+  cp -R "$(scenario one)/." "$d/fixture/"
+  cat > "$d/fixture/prs.json" <<'PRS'
+[
+  {"number":41,"state":"OPEN","headRefName":"fix/issue-21-demo","baseRefName":"main","mergeable":"MERGEABLE","statusCheckRollup":[{"name":"gate","conclusion":"SUCCESS"}]},
+  {"number":42,"state":"OPEN","headRefName":"fix/issue-99-standing","baseRefName":"main","mergeable":"CONFLICTING","statusCheckRollup":[{"name":"gate","conclusion":"SUCCESS"}]}
+]
+PRS
+  jq -c '. as $all | ($all[0] | .number = 22 | .title = "§22 A second eligible bug") as $two | $all + [$two]' \
+    "$d/fixture/issues.json" > "$d/fixture/two.json" && mv "$d/fixture/two.json" "$d/fixture/issues.json"
+  export GH_STUB_DIR="$d/fixture" GH_STUB_REPO="$p" GH_STUB_RECORD="$d/gh.log"
+  : > "$GH_STUB_RECORD"
+  if [ -z "${LOOP_CONF:-}" ] || [ "$LOOP_CONF" = "$LOOP_ENGINE/loop.conf" ]; then
+    sed "s/^LOOP_PR_MERGE_METHOD=.*/LOOP_PR_MERGE_METHOD='--merge'/" "$LOOP_ENGINE/loop.conf" > "$d/run.conf" \
+      2>/dev/null || fail "could not write the loop configuration"
+    export LOOP_CONF="$d/run.conf"
+  fi
+  stub_success "$d"
+  out="$d/run.txt"
+  run_loop "$p" --items 2 --minutes 90 --review off --push yes >"$out" 2>&1; status=$?
+  f=$(state_file "$p")
+  record="$(dirname "$f")/run-events.jsonl"
+  assert_eq "2" "$(jq -r '.items | length' "$f")" "the boundary let the run work the second item: $(cat "$out")"
+  assert_eq "42" "$(jq -r 'select(.kind == "pr-conflicted") | .number' "$record" | tail -1)" \
+    "the boundary records the conflicting request's number"
+  assert_eq "fix/issue-99-standing" "$(jq -r 'select(.kind == "pr-conflicted") | .head' "$record" | tail -1)" \
+    "the boundary records the conflicting request's head"
+  assert_eq "CONFLICTING" "$(jq -r 'select(.kind == "pr-conflicted") | .mergeable' "$record" | tail -1)" \
+    "the record names the state the boundary read"
+  assert_eq "" "$(jq -r 'select(.kind == "pr-conflicted" and .number == 41) | .number' "$record")" \
+    "the mergeable request is not recorded as conflicted"
+  assert_eq "0" "$status" "the run ended on its own budget rather than the conflicted request"
 }

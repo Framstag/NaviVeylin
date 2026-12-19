@@ -1048,6 +1048,7 @@ while true; do
     case "${worked:-}" in ''|*[!0-9]*) worked=0 ;; esac
     if [ "$worked" -lt "$budget" ]; then
       pre_screen_boundary "$prescreen_log" || break
+      boundary_record_conflicted_requests
       escalate_prescreen_decisions
     fi
   fi

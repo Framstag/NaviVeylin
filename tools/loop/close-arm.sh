@@ -49,8 +49,13 @@ close_merge() { # <issue> <branch> [number] → lands through the forge; sets $m
   landing_rc=$?
   if [ "$landing_rc" -eq 2 ]; then
     # A required check is still running (#1499): the closure the item earned stands, the request stays open and the
-    # record names it, and the branch is not released — the forge will take it when its own check finishes.
+    # record names it, and the branch is not released — the forge will take it when its own check finishes. The three
+    # fields the closure writes are set here and read by `close_write_closure` (#1500), so the boundary's re-read
+    # selects on `landed.state` instead of parsing the note's sentence.
     forge_landing="request-open"
+    landing_state="request-open"
+    landing_request="$number"
+    landing_check="${forge_merge_pending_check:-}"
     loop_state step A --name landing-pending --status ok \
       --note "landed: request-open — request #$number is open and waits on ${forge_merge_pending_check:-a required check}" >/dev/null 2>&1 || true
     return 0
@@ -271,7 +276,12 @@ $review_notes_text"
   waived_args=()
   [ -z "$gate_waived" ] || waived_args+=(--gate-waived "$gate_waived")
   [ -z "$gate_waived_suite" ] || waived_args+=(--gate-waived-suite "$gate_waived_suite")
+  # The pending landing the arm above recorded travels into the item's own entry (#1500): a step is a line in a log and
+  # the boundary selects on the item's record.
+  landing_args=()
+  [ -z "${landing_state:-}" ] || landing_args+=(--landing-state "$landing_state" --landing-request "$landing_request" --landing-check "${landing_check:-}")
   loop_state done "$issue" --result done --verdict closed --change "$change" \
+    ${landing_args[@]+"${landing_args[@]}"} \
     --wall "$wall" --pi-exit "$worker_exit" --rounds "$review_rounds" --gate "$gate_field" \
     ${waived_args[@]+"${waived_args[@]}"} ${attribution_args[@]+"${attribution_args[@]}"} \
     --closed "$closure" --root-cause "$root_cause" --red-test "$red_test" \

@@ -27,6 +27,7 @@ loop_shell_cases() {
   printf '%s\n' 'state#anAdoptionRefusalIsRecordedBesideTheExclusion'
   printf '%s\n' 'state#anAdoptedClosureIsRecordedAsOne'
   printf '%s\n' 'state#defaultsComeFromLoopConf'
+  printf '%s\n' 'state#aPendingLandingIsWrittenOnTheItem'
   printf '%s\n' 'state#theRecordNamesTheBoundsItsNumbersWereMeasuredAgainst'
   printf '%s\n' 'state#projectKeysAreReadFromLoopConf'
   printf '%s\n' 'state#agentCommandIsTheOnlyIndirection'
@@ -1397,4 +1398,38 @@ case_state_aCutRecordsTheFilesItsPatchCarries() {
     "and a path that does not resolve records no count either"
   assert_eq "bound" "$(jq -r '.items[] | select(.issue == 21) | .stopReason' "$(state_file "$p")")" \
     "the count is added to the mechanism the cut already carried, not in its place"
+}
+
+# The landing a still-running required check leaves is a field of the item's own record (#1500), not a sentence in a
+# step's note: the boundary's re-read selects on it (#1486, #1488, #1489). Three parts, and the shape a state written
+# before the field existed keeps — no key — is what a reader tells apart from `null`, which is a landing this arm
+# recorded as not pending.
+case_state_aPendingLandingIsWrittenOnTheItem() {
+  # files: tools/loop/state.sh tools/loop/close-arm.sh tools/pi-child-events.sh tools/tooling.json
+  local p f out
+  p=$(new_project)
+  init_state "$p" 2 90
+  run_state "$p" done 41 --result done --verdict closed --change "fix-a-thing" \
+    --landing-state request-open --landing-request 9077 --landing-check "Build debug APK (all ABIs)" >/dev/null ||
+    fail "a closure recording its pending landing was refused"
+  f=$(state_file "$p")
+  assert_eq "request-open" "$(jq -r '.items[] | select(.issue == 41) | .landed.state' "$f")" \
+    "a pending landing records its state word on the item"
+  assert_eq "9077" "$(jq -r '.items[] | select(.issue == 41) | .landed.request' "$f")" \
+    "and the request's number beside it"
+  assert_eq "Build debug APK (all ABIs)" "$(jq -r '.items[] | select(.issue == 41) | .landed.check' "$f")" \
+    "and the check that has not finished, which is why the forge has not taken the request"
+  # A landing that is not pending writes the key as null — the item landed, or was blocked, and neither is a state
+  # word — so a record made today has one shape and a reader needs no `has` test to tell the shapes apart.
+  run_state "$p" done 42 --result done --verdict closed --change "fix-another-thing" >/dev/null ||
+    fail "an ordinary closure was refused"
+  assert_eq "null" "$(jq -r '.items[] | select(.issue == 42) | .landed | tostring' "$f")" \
+    "an ordinary closure records the key as null"
+  # A state word beside no request is refused: the record would name a landing nothing can be read from.
+  out=$(run_state "$p" done 43 --result done --verdict closed --change "fix-a-third-thing" \
+    --landing-state request-open 2>&1) && fail "a pending landing with no request was accepted"
+  assert_contains "$out" "--landing-request" "and the refusal names the field it wants"
+  out=$(run_state "$p" done 44 --result done --verdict closed --change "fix-a-fourth-thing" \
+    --landing-state merged --landing-request 12 2>&1) && fail "a state word outside the vocabulary was accepted"
+  assert_contains "$out" "must be request-open" "and the second refusal names the one word it takes"
 }

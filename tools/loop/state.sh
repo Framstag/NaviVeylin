@@ -956,7 +956,7 @@ cmd_step() {
 
 cmd_done() {
   require_state
-  local issue="" result="" verdict="" change="" note="" wall="" pi_exit="" rounds="" gate="" gate_waived="" gate_waived_suite="" gate_attribution="" closed="" root_cause="" red_test="" decision_label="" leftover="" label_failures="" merged_branch="" merged_commits="" merged_evidence="" merged_sha="" adopted="" merge_refused_branch="" events="" stop_reason="" review_verdict="" review_input="" review_restart="" route_divergence="" bound_key="" bound_value="" round_bound="" round_bound_key="" round_bound_value="" cut_gate="" cut_gate_result=""
+  local issue="" result="" verdict="" change="" note="" wall="" pi_exit="" rounds="" gate="" landing_state="" landing_request="" landing_check="" gate_waived="" gate_waived_suite="" gate_attribution="" closed="" root_cause="" red_test="" decision_label="" leftover="" label_failures="" merged_branch="" merged_commits="" merged_evidence="" merged_sha="" adopted="" merge_refused_branch="" events="" stop_reason="" review_verdict="" review_input="" review_restart="" route_divergence="" bound_key="" bound_value="" round_bound="" round_bound_key="" round_bound_value="" cut_gate="" cut_gate_result=""
   # A landing that was refused names its branch and the paths its refusal read (issue #883), read as the array the
   # report counts: the branch alone is the shape of a refusal that named no path (a base that moved, a branch this
   # tree does not hold), and no path is accepted without it.
@@ -1010,6 +1010,12 @@ cmd_done() {
       # after its `onto the base:`. The report prints the action from this record, so it no longer parses the
       # branch and the paths back out of the block's note.
       --merge-refused-branch) need_value "$@"; merge_refused_branch="${2:-}"; shift 2 ;;
+      # The landing a pending required check left (issue #1500): the state word, the request's number and the check's
+      # name. Three fields and not prose, because the boundary's re-read selects on them (#1486, #1488, #1489) and a
+      # sentence in the note would have to be parsed back out.
+      --landing-state) need_value "$@"; landing_state="${2:-}"; shift 2 ;;
+      --landing-request) need_value "$@"; landing_request="${2:-}"; shift 2 ;;
+      --landing-check) need_value "$@"; landing_check="${2:-}"; shift 2 ;;
       --merge-refused-path) need_value "$@"; merge_refused_paths[${#merge_refused_paths[@]}]="${2:-}"; shift 2 ;;
       --*) loop_die "done: unknown argument $1" ;;
       *) [ -z "$issue" ] || loop_die "done: issue given twice"; issue="$1"; shift ;;
@@ -1238,6 +1244,20 @@ cmd_done() {
       jq -Rsc --arg b "$merge_refused_branch" '{branch:$b, paths:(split("\n") | map(select(length > 0)))}') ||
       loop_die "done: --merge-refused-branch could not be recorded"
   fi
+  # The landing a still-running required check left (issue #1500) is one value with three parts, `null` when the
+  # item was landed or blocked: `request-open` says the request is the forge's to take, and the check is why it has not.
+  # A state word beside no request is refused — the record would name a landing nothing can be read from.
+  local landing="null"
+  if [ -n "$landing_state" ]; then
+    case "$landing_state" in
+      request-open) ;;
+      *) loop_die "done: --landing-state must be request-open, and this one is $landing_state" ;;
+    esac
+    case "$landing_request" in ''|*[!0-9]*) loop_die "done: --landing-state request-open needs --landing-request <number>" ;; esac
+    landing=$(jq -cn --arg s "$landing_state" --argjson n "$landing_request" --arg c "$landing_check" \
+      '{state:$s, request:$n, check:(if $c == "" then null else $c end)}') ||
+      loop_die "done: the pending landing could not be recorded"
+  fi
   # What the item spent is read from the event stream its children wrote, and recorded beside the wall time so
   # the report has one source. The sums are the item's — every child of it appended to the same file — and a
   # figure nothing reported stays null, which the report prints as `-` (issue #211).
@@ -1269,6 +1289,7 @@ cmd_done() {
                   # the fact from the prose — this key is the fact.
                   adopted:(if $adopted == "" then null else true end),
                   mergeRefused:$mr,
+                  landed:$ld,
                   metrics:{wallSeconds:$wall, piExit:$piExit, reviewRounds:$rounds,
                            reviewVerdict:(if $rv == "" then null else $rv end),
                            reviewInput:(if $ri == "" then null else $ri end),
@@ -1301,6 +1322,7 @@ cmd_done() {
           | .cutGate = (if $cg == "" then .cutGate
                        else {result:(if $cgr == "" then null else $cgr end), log:$cg} end)
           | .adopted = (if $adopted == "" then .adopted else true end)
+          | .landed = (if $ld == null then .landed else $ld end)
           | .metrics.routeDivergence = (if $rdx == "" then (.metrics.routeDivergence // null) else $rdx end)
           | .escalatedLabel = (if $dl == "" then .escalatedLabel else $dl end)
           | .labelFailures = (((.labelFailures // []) + ($lf | split(" ") | map(select(length > 0)))) | unique)
@@ -1323,7 +1345,7 @@ cmd_done() {
     --arg gw "$gate_waived" --arg gws "$gate_waived_suite" --arg ga "$gate_attribution" \
     --argjson usage "$usage" \
     --arg mb "$merged_branch" --arg mc "$merged_commits" --arg me "$merged_evidence" \
-    --arg ms "$merged_sha" --arg adopted "$adopted" --argjson mr "$merge_refused"
+    --arg ms "$merged_sha" --arg adopted "$adopted" --argjson mr "$merge_refused" --argjson ld "$landing"
   printf 'recorded %s (#%s %s)\n' "$result" "$issue" "$verdict"
 }
 

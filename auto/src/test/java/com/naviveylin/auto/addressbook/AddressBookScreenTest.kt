@@ -22,15 +22,14 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.fail
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -146,27 +145,26 @@ class AddressBookScreenTest {
      * renderable. The bound is a backstop, not the assertion (spec `unit-test-suite-runtime` — A case
      * awaits the state it needs, not a proxy of it).
      */
-    private fun TestScope.awaitLoaded(screen: AddressBookScreen, timeoutMs: Long = 5_000): SearchTemplate {
-        val loaded = runBlocking {
-            withTimeoutOrNull(timeoutMs) {
-                while (true) {
-                    advanceUntilIdle()
-                    val template = screen.onGetTemplate()
-                    if (!template.isLoading) {
-                        // The capacity answer resumes on the screen's own dispatcher: pump the turn it is
-                        // queued on before the template is read, so the rows reflect the host's answer.
-                        advanceUntilIdle()
-                        yield()
-                        advanceUntilIdle()
-                        return@withTimeoutOrNull screen.onGetTemplate()
-                    }
-                    yield()
-                }
-                @Suppress("UNREACHABLE_CODE") null
+    private suspend fun TestScope.awaitLoaded(screen: AddressBookScreen, turns: Int = 200): SearchTemplate {
+        // Bounded by scheduler turns, not by a wall clock. The previous shape — `runBlocking { withTimeoutOrNull(5_000) {
+        // … } }` — measured **real** time from inside a `runTest` whose own clock the test controls, so a loaded CI
+        // runner decided the outcome: on 2026-12-19 this case failed on `main` at 07:27 and passed on the re-run of the
+        // identical commit at 09:19. `advanceUntilIdle` already drives the screen's own queued work, and a bounded
+        // number of turns fails with a sentence instead of racing a timeout.
+        repeat(turns) {
+            advanceUntilIdle()
+            if (!screen.onGetTemplate().isLoading) {
+                // The capacity answer resumes on the screen's own dispatcher: pump the turn it is
+                // queued on before the template is read, so the rows reflect the host's answer.
+                advanceUntilIdle()
+                yield()
+                advanceUntilIdle()
+                return screen.onGetTemplate()
             }
+            yield()
         }
-        assertNotNull("the address book list did not load within $timeoutMs ms", loaded)
-        return loaded!!
+        fail("the address book list did not load within $turns scheduler turns")
+        error("unreachable: fail() returned")
     }
 
     // --- The row capacity (spec: car-list-row-limit — A car list never presents more rows than the

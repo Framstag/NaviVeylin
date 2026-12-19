@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 576 records (labels: 1488.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.QRVIfZ
+RED    1488.1  run#theStartNamesTheBoundaryThatOfferedIt   (the start copies the pre-screen boundary onto the current item and its live entry (issue #1488)) [1412 ms]
+       2026-12-19T17:23:28Z — case log line 1: the start records the boundary the item was offered at on .current: expected 'prescreen-1797701008-1239624', got ''
+restore 1488.1 run#theStartNamesTheBoundaryThatOfferedIt green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 1.4 s, green 1.8 s, total 3.3 s

@@ -131,7 +131,10 @@ cmd_show() {
   jq -r --arg gone "$gone_stop" "$(bound_class_jq)"'
     (.run) as $r
     | "agent-issue-loop — " + (if .current == null then "no item in progress"
-                              else "#\(.current.issue) \(.current.change) · phase \(.current.phase)" end),
+                              else ("#\(.current.issue) \(.current.change) · phase \(.current.phase)"
+                                + (if ((.current.boundary // null) != null and ((.current.boundary.id // "") != ""))
+                                   then " · offered by reading \(.current.boundary.id) at \(.current.boundary.at // "-")"
+                                   else "" end)) end),
       "budget   \($r.items) items / \($r.minutes) min · \($r.items - (.items | length)) left · deadline \($r.deadlineAt) · \((($r.deadlineEpoch - now) / 60 | floor)) min left\(if $r.deadlineEpoch <= now then " · EXPIRED" else "" end)",
       "flags    review \($r.review) · review rounds \($r.maxReviewRounds // "?") · may-close \($r.mayClose) · max-decisions \($r.maxDecisions) · base \($r.base)",
       "bounds   result bound \($r.toolResultMaxChars // "?") · context warn \($r.itemContextWarn // "?") · context max \($r.itemContextMax // "?") · worker prompt \($r.workerPromptMaxBytes // "?")",

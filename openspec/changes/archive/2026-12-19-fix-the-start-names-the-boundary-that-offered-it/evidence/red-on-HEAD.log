@@ -1,0 +1,5 @@
+run#theStartNamesTheBoundaryThatOfferedIt|   the queue write records the pre-screen pass's own identifier: got empty
+--- run#theStartNamesTheBoundaryThatOfferedIt[0] (exit 1)
+  the queue write records the pre-screen pass's own identifier: got empty
+FAIL run#theStartNamesTheBoundaryThatOfferedIt
+loop-selftest: 1 of 1 cases failed

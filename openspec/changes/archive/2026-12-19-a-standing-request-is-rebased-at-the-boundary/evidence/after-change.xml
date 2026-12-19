@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#aConflictingStandingRequestIsRebasedAtTheBoundary" tests="1" failures="0" errors="0" time="10">
+  <properties>
+    <property name="run" value="2026-12-19T20:25:19Z"/>
+    <property name="base" value="220f852b7f8ea8d55a06ba5c840f15f0edeb7872"/>
+  </properties>
+  <testcase classname="run" name="aConflictingStandingRequestIsRebasedAtTheBoundary">
+  </testcase>
+</testsuite>

@@ -1,0 +1,4 @@
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked| HEAD ist jetzt bei ba1da68 init
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked| run: item #21 rebased fix/issue-21-an-attempt onto main before publishing it — 1 commit(s) behind, 1 ahead: rebased
+PASS prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked

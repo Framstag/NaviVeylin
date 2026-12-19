@@ -1,0 +1,5 @@
+run#aConflictingStandingRequestIsRebasedAtTheBoundary|   the boundary offered the conflicting standing request to the rebase: expected 'rebased', got ''
+--- run#aConflictingStandingRequestIsRebasedAtTheBoundary[0] (exit 1)
+  the boundary offered the conflicting standing request to the rebase: expected 'rebased', got ''
+FAIL run#aConflictingStandingRequestIsRebasedAtTheBoundary
+loop-selftest: 1 of 1 cases failed

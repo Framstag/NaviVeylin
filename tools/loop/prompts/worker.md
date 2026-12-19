@@ -69,6 +69,13 @@ carries that marker, or that ends before the file's last line, is the file's hea
 `ctx_read`'s `offset` and `limit` until the last line arrives, and quote, cite or edit only a window that arrived whole
 (issue #818).
 
+**Read the function, not the file.** An engine file here is three thousand lines and one of them is the function you
+change: `ctx_read mode="signatures"` gives the shape, `ctx_grep` gives the site, and a range read gives the body. The
+whole-file read is the expensive one — it is paid at every turn it stays in the window, and six items in one night ended
+at the context bound having changed one or two files (`#1474`, `#1475`, `#1479`, `#1481`, `#1484`, `#1471`). Batch the
+lookups a question needs into one turn: several `ctx_read` and `ctx_grep` calls in one message cost one turn, and a turn
+is what the run counts.
+
 ## The route, and one turn for the independent calls
 
 `AGENTS.md` in the project root is the document map: it routes a change to the rule's owning section under

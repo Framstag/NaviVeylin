@@ -185,9 +185,11 @@ cmd_queue() {
   # escalate on its second reading what it recorded as work on its first.
   excluded=$(printf '%s' "$json" | jq -c --arg queued "$(loop_role queuedVerdict)" --argjson kept "${kept:-[]}" '[
     .[] | select((.verdict // $queued) != $queued)
+    | . as $r
     | {issue, class, verdict, reason, evidence, alreadyEscalated: (.alreadyEscalated // false), parent}
     | . as $e | ($kept | map(select(.issue == $e.issue)) | .[0] // {}) as $d
-    | $e + (if ($d | has("mechanism")) then {mechanism: $d.mechanism, adoptionRefusal: ($d.adoptionRefusal // "")} else {} end)]')
+    | $e + (if ($d | has("mechanism")) then {mechanism: $d.mechanism, adoptionRefusal: ($d.adoptionRefusal // "")} else {} end)
+    | (if ($r.request // null) != null then . + {request: $r.request} else . end)]')
   # An item this run has already recorded is never queued again: the pre-screen reads the tracker, and a
   # second pass over the same tracker would hand back the item the run has just finished with.
   patch_state '

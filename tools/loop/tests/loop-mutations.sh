@@ -126,7 +126,7 @@ fi
 # `fifo` is `-` for a mutation that needs no blocked child; where it is a name, the harness creates a fifo and
 # releases each child a moment after it starts, so the wrapper has a window in which to write (mutation 9.3).
 MUTATIONS=(
-  '9.1@-@tools/loop/state.sh@state#secondRunRefusesWithExit5@the lock that keeps one run per repository@s|^  if ! mkdir "$LOCK_FILE" 2>/dev/null; then|  if false; then|'
+  '9.1@-@tools/loop/state-run.sh@state#secondRunRefusesWithExit5@the lock that keeps one run per repository@s|^  if ! mkdir "$LOCK_FILE" 2>/dev/null; then|  if false; then|'
   '9.2@-@tools/loop/worktree.sh@worktree#refusesWhenMainAdvanced@the stale-base refusal@s|^  if \[ "$current" != "$base" \]; then|  if false; then|'
   '9.3@writes@tools/loop/child.sh@labels#writesOnlyBetweenChildren@one writer per tree: the child runs while the wrapper writes state@s|^  run_child "$item_dir/worker-prompt.md" "$worker_report"$|  ( cd "$worktree" \&\& $LOOP_AGENT_CMD "$item_dir/worker-prompt.md" ) > "$worker_report" 2>\&1 \&\n  worker_pid=$!\n  ( while kill -0 "$worker_pid" 2>/dev/null; do bash "$LOOP_DIR/state.sh" step A --name during-child --status running >/dev/null 2>\&1; sleep 0.02; done ) \&\n  wait "$worker_pid"|'
   '9.4@-@tools/loop/run.sh@labels#trapRemovesInProgressOnSignal@the signal trap that removes the in-progress label@s|^      loop_labels unpick "$in_progress" >&2 \|\| true$|      : # the mutation keeps the in-progress label|'
@@ -242,7 +242,7 @@ MUTATIONS=(
     # 13.6 was the lock telling a live run'"'"'s tree from a previous run'"'"'s leftovers. The lock is taken before the
   # kept worktree is read now, so a live run is refused at the lock and never reaches that check; the invariant
   # the record still owns is the refusal itself: a live owner'"'"'s lock is a refusal, not a takeover.
-  '13.6@-@tools/loop/state.sh@state#secondRunRefusesWithExit5@the refusal of a live owner'"'"'s lock@s|^      exit "\$LOOP_REFUSE"$|      exit 0 # the mutation accepts a live owner'"'"'s lock|'
+  '13.6@-@tools/loop/state-run.sh@state#secondRunRefusesWithExit5@the refusal of a live owner'"'"'s lock@s|^      exit "\$LOOP_REFUSE"$|      exit 0 # the mutation accepts a live owner'"'"'s lock|'
   '13.7@-@tools/loop/report-arm.sh@worktree#keepsByDefaultAndRemovesOnRequest@the end-of-run form honoured wherever the run ends@s|^  if \[ "$clean_worktree" -eq 1 \]; then$|  if false; then|'
   '12.8@-@tools/loop/run.sh@run#aSkipClearsTheInProgressMark@the skip exit path clearing the in-progress mark@s|^      loop_labels unpick "$issue" >&2 \|\| true   # the exit path clears the mark$|      : # the mutation keeps the mark|'
   '14.1@-@tools/loop/report.sh@report#escalatedSkipNamesTheLabelWritten@the decision list read from the label the escalation recorded, not the verdict@s|(\.escalatedLabel // "") != ""|(.verdict == $d)|'
@@ -435,7 +435,7 @@ MUTATIONS=(
   # that run's unfinished item into main and closed it, and was refused at the lock two minutes into a
   # 240-minute budget). One mutation per invariant: the order, the liveness, the report's wording.
   '41.1@-@tools/loop/run.sh@state#aRefusedRunLeavesTheLiveStateAlone@the lock taken before the run writes anything@s|^loop_state lock --owner "\$\$" \|\| exit \$?$|: # the mutation takes no lock at all|'
-  '41.2@-@tools/loop/state.sh@state#aDeadOwnersLockIsTakenOver@the liveness of the lock'"'"'s owner@s|^    if \[ -n "\$holder_pid" \] && kill -0 "\$holder_pid" 2>/dev/null; then$|    if true; then|'
+  '41.2@-@tools/loop/state-run.sh@state#aDeadOwnersLockIsTakenOver@the liveness of the lock'"'"'s owner@s|^    if \[ -n "\$holder_pid" \] && kill -0 "\$holder_pid" 2>/dev/null; then$|    if true; then|'
   '41.3@-@tools/loop/report.sh@report#aKilledRunIsNotALiveRun@the report telling a run whose process is gone from one that is going@s|^if \[ "\$owner_pid" -gt 0 \] && \[ -z "\$stop_reason" \] && ! kill -0 "\$owner_pid" 2>/dev/null; then$|if false; then|'
   # 42.x — the branches the loop made (measured 2026-10-22: 43 of 53 local branches were already in the
   # base and nothing removed them). One mutation per invariant: the worktree's release, the deletion, the
@@ -591,7 +591,7 @@ MUTATIONS=(
   # `init` recorded that branch's `a0ca0f35` while `main` was `a0a15fe0`, 12 commits ahead since before the run
   # opened; the first `start-item` refused it as a stale base and the run ended with 0 items and 0 steps, the whole
   # pre-screen (3 min) being its only work. The mutation puts the `HEAD` read back in the place of the base branch.
-  '56.1@-@tools/loop/state.sh@state#recordsTheBaseBranchNotTheCheckout@the base recorded from the base branch instead of the commit the checkout has@s|--verify --quiet "\$(loop_base_ref)"|HEAD|'
+  '56.1@-@tools/loop/state-run.sh@state#recordsTheBaseBranchNotTheCheckout@the base recorded from the base branch instead of the commit the checkout has@s|--verify --quiet "\$(loop_base_ref)"|HEAD|'
   # 56.2 — the run refuses a project tree that is not checked out on the base branch, because the landing step
   # merges into that tree (issue #301's review). Without the guard the measured state reaches the merge: the item
   # is blocked after its budget, or — on a fast-forwardable checkout — closed with its work never on the base.
@@ -611,7 +611,7 @@ MUTATIONS=(
   # 57.2 — the base a run records is a commit the base *branch* carries, never just a commit `rev-parse` resolves
   # (issue #308). Without the ancestry test the record takes whatever the run computed, which is how an absorbed
   # merge read as an advance and the closure named a base that never carried the fix.
-  '57.2@-@tools/loop/state.sh@state#setBaseRefusesACommitTheBaseBranchDoesNotCarry@the ancestry of a recorded base against the base branch@s|^  git -C "\$LOOP_ROOT" merge-base --is-ancestor "\$sha" "\$branch" 2>/dev/null \|\|$|  true \|\||'
+  '57.2@-@tools/loop/state-run.sh@state#setBaseRefusesACommitTheBaseBranchDoesNotCarry@the ancestry of a recorded base against the base branch@s|^  git -C "\$LOOP_ROOT" merge-base --is-ancestor "\$sha" "\$branch" 2>/dev/null \|\|$|  true \|\||'
   # 58.1–58.5 — an item blocked by a mechanism records which one stopped it (issue #280, the decision recorded on
   # it: keep both stop rules and make their spend attributable). Measured 2026-10-23 over the archive: 10 refusing
   # rounds cost 198.8 M tokens and 1 unmergeable attempt 22.9 M, both recorded as the one word `blocked`, so the
@@ -626,9 +626,9 @@ MUTATIONS=(
   # dropped a finished item. The record removes the reading, so the landing refuses a difference it cannot place
   # again — the arm that decides by what it was handed is the whole invariant.
   '862.1@-@tools/loop/worktree.sh@worktree#theLandingDecidesByTheReadingItIsHanded@the reading the landing is handed left out, so a difference the run placed in nothing refuses the merge again (issue #862)@s|^  if \[ "\$landing_decides" = "no" \]; then$|  if false; then|'
-  '58.3@-@tools/loop/state.sh@state#aBlockedItemNamesTheMechanismThatStoppedIt@the mechanism written into the item record (issue #280)@s|^                  stopReason:(if \$sr == "" then null else \$sr end),$|                  stopReason:null,|'
-  '58.4@-@tools/loop/state.sh@report#wallTimeAndReasonInTheTable@the mechanism printed in a column of its own, beside the spend (issue #280)@s|if \$sc == "" then "-"|if true then "-"|'
-  '58.5@-@tools/loop/state.sh@report#wallTimeAndReasonInTheTable@`-` in the stop column of a row no mechanism stopped (issue #280)@s|if \$sc == "" then "-"|if false then "-"|'
+  '58.3@-@tools/loop/state-item.sh@state#aBlockedItemNamesTheMechanismThatStoppedIt@the mechanism written into the item record (issue #280)@s|^                  stopReason:(if \$sr == "" then null else \$sr end),$|                  stopReason:null,|'
+  '58.4@-@tools/loop/state-readers.sh@report#wallTimeAndReasonInTheTable@the mechanism printed in a column of its own, beside the spend (issue #280)@s|if \$sc == "" then "-"|if true then "-"|'
+  '58.5@-@tools/loop/state-readers.sh@report#wallTimeAndReasonInTheTable@`-` in the stop column of a row no mechanism stopped (issue #280)@s|if \$sc == "" then "-"|if false then "-"|'
   # 59.x — the self-test's cases run in a bounded pool, and what a case leaves behind ends with it (issue #260).
   # Measured 2026-10-22: 163 cases strictly one after another, 723 s, though every case already owned a throwaway
   # repository, a scratch tree and a process group of its own. One record per invariant: 59.1 bounds the pool to one
@@ -729,7 +729,7 @@ MUTATIONS=(
   # A warning, never a stop: the mutation that matters is the one that makes the flag never fire, not one that
   # changes an outcome, because no outcome is derived from it.
   '65.1@-@tools/loop/report.sh@report#anItemOverTheTokenBoundIsFlagged@the run-level line that names the items above the recorded band (issue #662)@s|^if \[ "\$item_tokens_warn" -gt 0 \]; then$|if false; then|'
-  '65.2@-@tools/loop/state.sh@report#anItemOverTheTokenBoundIsFlagged@the table column that says how far above the band an item is (issue #662)@s|if \$over > 0 and \$tot != null and \$tot > \$over|if false|'
+  '65.2@-@tools/loop/state-readers.sh@report#anItemOverTheTokenBoundIsFlagged@the table column that says how far above the band an item is (issue #662)@s|if \$over > 0 and \$tot != null and \$tot > \$over|if false|'
 
   # 66.x — the child is started without the project's context files, and its own phase prompt carries the routing
   # that was in them (issue #661). Measured over the archive (2026-10-27): the system prompt of every child opened
@@ -769,7 +769,7 @@ MUTATIONS=(
   # two causes it excused (the run's own deadline, and a bound) leave a `cut` above the block arm, so the item they
   # excused is recorded by the result the record 82.1 mutates.
   '68.1@-@tools/loop/core/Budget.java@state#floorIsDerivedFromTheFinishedItemsWallTimes@the floor following the cheapest measured item rather than the most expensive one (issue #674, moved to the core by #908)@s|seconds < cheapestSeconds|seconds > cheapestSeconds|'
-  '68.3@-@tools/loop/state.sh@run#treeOfACapEndedChildIsKeptAsAPatch@the patch path the item'"'"'s record carries, so the report can name the work an ended child left (issue #674)@s|leftover:(if \$lo == "" then null else \$lo end)|leftover:null|'
+  '68.3@-@tools/loop/state-item.sh@run#treeOfACapEndedChildIsKeptAsAPatch@the patch path the item'"'"'s record carries, so the report can name the work an ended child left (issue #674)@s|leftover:(if \$lo == "" then null else \$lo end)|leftover:null|'
   '68.4@-@tools/loop/review-arm.sh@run#reviewerEndedAtTheRunsDeadlineIsNotADecision@the reviewer'"'"'s own `LOOP-DEADLINE` read, so the clock the run ended the round with is read as the turn bound run_child wrote beside it, and the reason names the wrong bound (issue #674)@s|^ *reviewer_deadline=.*LOOP-DEADLINE.*$|      reviewer_deadline=""|'
   '68.5@-@tools/loop/run.sh@run#reviewerEndedAtTheRunsDeadlineIsNotADecision@the guard that leaves the queue alone after a deadline cut, so the pass re-excludes the cut item and the report names a decision for it (issue #674)@s|^  if \[ "\$queue_passes" -gt 0 \] && \[ "\$deadline_cut" -eq 0 \] && \[ "\$bound_cut" -eq 0 \]; then$|  if [ "$queue_passes" -gt 0 ]; then|'
 
@@ -880,7 +880,7 @@ MUTATIONS=(
   # (the trend floor and the table column) and one in the state (the counts the ratio is derived from), each with
   # the case `report#anItemBelowTheCallsPerTurnFloorIsNamed`.
   '78.1@-@tools/loop/report.sh@report#anItemBelowTheCallsPerTurnFloorIsNamed@the trend naming the items below the recorded calls-per-turn floor, so a chain of single-call turns is never flagged (issue #757)@s|select(\.r < \$floor)|select(false)|'
-  '78.2@-@tools/loop/state.sh@report#anItemBelowTheCallsPerTurnFloorIsNamed@the table column that prints the per-item calls per turn (issue #757)@s|if \$calls == null or \$turns == null or \$turns == 0 then "-"|if true then "-"|'
+  '78.2@-@tools/loop/state-readers.sh@report#anItemBelowTheCallsPerTurnFloorIsNamed@the table column that prints the per-item calls per turn (issue #757)@s|if \$calls == null or \$turns == null or \$turns == 0 then "-"|if true then "-"|'
   '78.3@-@tools/loop/core/Spend.java@report#anItemBelowTheCallsPerTurnFloorIsNamed@the calls an item event stream records, so the ratio has nothing to be derived from (issue #757)@s#field(out, "calls", turnEnds > 0 ? calls : null);#field(out, "calls", null);#'
   '78.4@-@tools/loop/report.sh@report#anItemBelowTheCallsPerTurnFloorIsNamed@the dash a state written before the two counts existed prints, replaced by a reason that names a run of items answering without a tool (issue #757)@s|select(.metrics.tokens != null)|select(false)|'
 
@@ -1040,7 +1040,7 @@ MUTATIONS=(
   # another `LOOP_TOOL_RESULT_MAX_CHARS` — the one experiment #791's 200 104-token cut asks for — left a record whose
   # figures nobody could read back as that bound's. The record writes the value it read from the configuration; the
   # mutation writes a number no configuration holds.
-  '95.1@-@tools/loop/state.sh@state#theRecordNamesTheBoundsItsNumbersWereMeasuredAgainst@the character bound the run recorded for every tool result it cut, so a run at another bound is a record a reader can tell apart (issue #815)@s|--argjson toolResultMaxChars "\$tool_result_max"|--argjson toolResultMaxChars 0|'
+  '95.1@-@tools/loop/state-run.sh@state#theRecordNamesTheBoundsItsNumbersWereMeasuredAgainst@the character bound the run recorded for every tool result it cut, so a run at another bound is a record a reader can tell apart (issue #815)@s|--argjson toolResultMaxChars "\$tool_result_max"|--argjson toolResultMaxChars 0|'
 
   # 96.x — a run reports the reads its sessions repeated (issue #814). The worker prompt has stated the rule since
   # #246 and nothing counted it: #798 repeated 49 of 79 file reads and #791 30 of 55, and no report line could be
@@ -1102,8 +1102,8 @@ MUTATIONS=(
   # so the same flake was diagnosed twice in one run and counted zero times. The refusal is what makes the clause a
   # field rather than a sentence, the write is what the report counts, and the run is what carries the child's clause
   # into the record; one case each.
-  '98.1@-@tools/loop/state.sh@state#aCloseOverARedGateWithoutAWaiverIsRefused@the refusal of a close over a red tally that records no waiver, so the judgement lives in a transcript and the item reads `closed` with `errors=1` (issue #811)@s|^  elif \[ "\$result" = done \] && .*$|  elif false; then|'
-  '98.2@-@tools/loop/state.sh@state#aCloseOverARedGateRecordsWhyItWasWaived@the clause a close over a red gate was waived with, so a report can count the waiver instead of trusting prose (issue #811)@s|^                           gateWaived:(if \$gw == "" then null else \$gw end),$|                           gateWaived:null,|'
+  '98.1@-@tools/loop/state-item.sh@state#aCloseOverARedGateWithoutAWaiverIsRefused@the refusal of a close over a red tally that records no waiver, so the judgement lives in a transcript and the item reads `closed` with `errors=1` (issue #811)@s|^  elif \[ "\$result" = done \] && .*$|  elif false; then|'
+  '98.2@-@tools/loop/state-item.sh@state#aCloseOverARedGateRecordsWhyItWasWaived@the clause a close over a red gate was waived with, so a report can count the waiver instead of trusting prose (issue #811)@s|^                           gateWaived:(if \$gw == "" then null else \$gw end),$|                           gateWaived:null,|'
   '98.3@-@tools/loop/run.sh@run#aCloseOverARedGateIsWaivedOrBlocked@the clause the closing child recorded, so the run blocks an item it was handed a waiver for and the record never says why the red was taken (issue #811)@s|^  gate_waived=\$(report_field "\$final_report" LOOP-GATE-WAIVED)$|  gate_waived=""|'
   # 99.x — the closure's claim read against the base branch (issue #715). Measured 2026-10-30: six branches carried
   # work the base did not have and five of them belonged to items the tracker showed `CLOSED status/fixed-by`, because
@@ -1185,15 +1185,15 @@ MUTATIONS=(
   # one that half belongs to — the count is still read and the item still named, and only the figure read out of it is
   # gone.
   '265.1@-@tools/loop/report.sh@report#theBoundRateIsNamed@the share the rate line prints, so the run'"'"'s own bound reads as the zero it did not measure (issue #809)@s|^  tenths=\$(( (hits \* 1000 + all / 2) / all ))$|  tenths=0|'
-  '265.2@-@tools/loop/state.sh@state#aCutRecordsTheFilesItsPatchCarries@the count of files the kept patch carries, so what a bound ended is named and never priced (issue #809)@s%^                  leftoverFiles:.*tonumber.*$%                  leftoverFiles:null,%'
+  '265.2@-@tools/loop/state-item.sh@state#aCutRecordsTheFilesItsPatchCarries@the count of files the kept patch carries, so what a bound ended is named and never priced (issue #809)@s%^                  leftoverFiles:.*tonumber.*$%                  leftoverFiles:null,%'
   # quota-hold.x — the quota a run waits on instead of ending on. The records for the change that added the hold
   # (2026-11-08), labelled by the change rather than by a tracker item: the wait is turned into a status of the
   # run (6), the check that could not be made stays no refusal, an empty key stays no question, the wait moves the
   # deadline with it, and the run pauses on the status instead of reading it as a stop.
-  'quota-hold.1@-@tools/loop/state.sh@state#aQuotaWindowIsAHoldNotAStop@the hold a reader returns becoming the run paused status, not one of its stops@s|^          exit "\$LOOP_HOLD"$|          exit "$LOOP_STOP"|'
-  'quota-hold.2@-@tools/loop/state.sh@state#aQuotaCheckThatCannotBeMadeIsNotARefusal@the reading that could not be made staying no refusal@s|^          loop_note "state: the quota check|          exit "$LOOP_HOLD" # the mutation holds on a reader that failed|'
-  'quota-hold.3@-@tools/loop/state.sh@state#noQuotaCommandAsksNothing@an empty key meaning no question at all@s|^    quota_cmd=\$(loop_conf_value LOOP_QUOTA_CMD)$|    quota_cmd="\${quota_cmd:-bash .pi/quota-stub.sh}"|'
-  'quota-hold.4@-@tools/loop/state.sh@state#aHoldMovesTheDeadlineWithIt@the wait moving the deadline with it, so a pause is not spent budget@s|.run.deadlineEpoch += \$seconds|.run.deadlineEpoch += 0|'
+  'quota-hold.1@-@tools/loop/state-queue.sh@state#aQuotaWindowIsAHoldNotAStop@the hold a reader returns becoming the run paused status, not one of its stops@s|^          exit "\$LOOP_HOLD"$|          exit "$LOOP_STOP"|'
+  'quota-hold.2@-@tools/loop/state-queue.sh@state#aQuotaCheckThatCannotBeMadeIsNotARefusal@the reading that could not be made staying no refusal@s|^          loop_note "state: the quota check|          exit "$LOOP_HOLD" # the mutation holds on a reader that failed|'
+  'quota-hold.3@-@tools/loop/state-queue.sh@state#noQuotaCommandAsksNothing@an empty key meaning no question at all@s|^    quota_cmd=\$(loop_conf_value LOOP_QUOTA_CMD)$|    quota_cmd="\${quota_cmd:-bash .pi/quota-stub.sh}"|'
+  'quota-hold.4@-@tools/loop/state-run.sh@state#aHoldMovesTheDeadlineWithIt@the wait moving the deadline with it, so a pause is not spent budget@s|.run.deadlineEpoch += \$seconds|.run.deadlineEpoch += 0|'
   'quota-hold.5@-@tools/loop/run.sh@run#aQuotaHoldPausesTheRunAndResumesIt@the run pausing on a hold instead of ending on it@s|^  if \[ "\$next_status" -eq "\$LOOP_HOLD" \]; then$|  if false; then|'
   'quota-hold.6@-@tools/loop/report.sh@report#theSpendIsWorkNotWaiting@the spend figure excluding the wait, so a paused run reports work rather than clock@s|\$(date +%s) - run_epoch ) / 60 - paused_min|$(date +%s) - run_epoch ) / 60|'
   'quota-hold.7@-@tools/loop/run.sh@run#theQuotaSwitchIsExplicit@the flag emptying the reader key for one run, so a person can start a run whose provider the reader does not answer for@s|^  export LOOP_QUOTA_CMD=""$|  : # the mutation keeps the reader armed|'
@@ -1223,7 +1223,7 @@ MUTATIONS=(
   # item rather than a footnote.
   '266.1@-@tools/loop/worktree.sh@run#aBoundEndedItemsKeptWorkIsResumedByTheNextStart@the start reading the patch a bound-ended child left, so the item is worked from zero and the kept work is read by nobody (issue #754)@s#^  \[ -s "\$patch" \] [|][|] return 1$#  return 1#'
   '266.2@-@tools/loop/worktree.sh@run#aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase@the record of a patch that does not apply, so the item starts from the base and nothing says why it did (issue #754)@s#^  record_resume "\$item" "\$patch" no-apply$#  : #'
-  '266.3@-@tools/loop/state.sh@run#aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase@the reading that puts the resume the start found into the item note, so the record is written and no reader of the item finds it (issue #754)@s#^  \[ -z "\${resume_note:-}" \] [|][|] note=.*$#  :#'
+  '266.3@-@tools/loop/state-item.sh@run#aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase@the reading that puts the resume the start found into the item note, so the record is written and no reader of the item finds it (issue #754)@s#^  \[ -z "\${resume_note:-}" \] [|][|] note=.*$#  :#'
   # 267.x — a rotation keeps the records the spend is computed from (issue #840). Keeping the newest half of the lines
   # dropped the oldest half, and the oldest half is where `turn_end` and `tool_execution_end` live: nine of fifteen
   # streams in the run of 2026-11-09T21:42:41Z rotated and dropped 1 697 `turn_end` records against 1 372 recorded
@@ -1240,11 +1240,11 @@ MUTATIONS=(
   # 972.1 — the per-item table names the model the item worker ran in (issue #972). The mutation takes the column
   # back out: the row carries no model, so two items of one run are read as one budget and the row a reader compares
   # against another is priced without the model that spent it.
-  '972.1@-@tools/loop/state.sh@report#theItemTableNamesTheSessionModel@the model the item worker ran in named on its row, so two items of one run are compared by cost alone and a role that crossed models reads as one budget (issue #972)@s# \\($roundcol) | \\($modelcol) |") end),# \\($roundcol) |") end),#'
+  '972.1@-@tools/loop/state-readers.sh@report#theItemTableNamesTheSessionModel@the model the item worker ran in named on its row, so two items of one run are compared by cost alone and a role that crossed models reads as one budget (issue #972)@s# \\($roundcol) | \\($modelcol) |") end),# \\($roundcol) |") end),#'
   # 972.2 — the same column read for a state that records no model. The mutation takes the column out, so the cell
   # the case reads is absent rather than `-`: a state written before the field existed would print nothing where the
   # report spells an unmeasured figure.
-  '972.2@-@tools/loop/state.sh@report#aStateWithNoModelPrintsADash@the dash a state with no recorded model prints, so a state written before the field existed carries an empty cell where the report spells a figure it did not measure (issue #972)@s# \\($roundcol) | \\($modelcol) |") end),# \\($roundcol) |") end),#'
+  '972.2@-@tools/loop/state-readers.sh@report#aStateWithNoModelPrintsADash@the dash a state with no recorded model prints, so a state written before the field existed carries an empty cell where the report spells a figure it did not measure (issue #972)@s# \\($roundcol) | \\($modelcol) |") end),# \\($roundcol) |") end),#'
   # 268.1 — a truncated spend says so (issue #841). The rotation #840 leaves on a stream whose records alone outgrow
   # the bound is recorded, and the report names the items whose figures are a lower bound with the figure each
   # dropped: a line that counts them and names none tells a reader a figure is short and not which, which is the
@@ -1377,7 +1377,7 @@ MUTATIONS=(
   # beside the waiver fields (`853.2`), and the log `tools/loop/gate.sh` writes for it (`853.3`). Each mutation empties
   # exactly one of them, so the case that fails is the one that half belongs to.
   '853.1@-@tools/loop/gate-arm.sh@run#aRedGateIsAttributedToTheTreeThatFailsIt@the attribution a red tally is recorded with, so every red gate reads as one verdict and the case the delta wrote is asked of the base tree (issue #853)@s|^    gate_attribution=\$(attribute_red_gate "\$gate_field" "\$gate_tally_dir" "\$worktree" "\$base")$|  gate_attribution=""|'
-  '853.2@-@tools/loop/state.sh@run#aRedGateIsAttributedToTheTreeThatFailsIt@the field the record carries beside the tally and beside the waiver, so no run names which tree failed the case its gate named (issue #853)@s|^                           gateAttribution:(if \$ga == "" then null else \$ga end),$|                           gateAttribution:null,|'
+  '853.2@-@tools/loop/state-item.sh@run#aRedGateIsAttributedToTheTreeThatFailsIt@the field the record carries beside the tally and beside the waiver, so no run names which tree failed the case its gate named (issue #853)@s|^                           gateAttribution:(if \$ga == "" then null else \$ga end),$|                           gateAttribution:null,|'
   '853.3@-@tools/loop/gate.sh@gate#aRedGateWritesTheLogItIsAttributedFrom@the log written beside the tallies, so the one source a red gate is attributed from does not exist and every red reads `unattributable` (issue #853)@s|^  gate_log="\$tally_root/gate.log"$|  gate_log=""|'
   # 863.1 — an item a merge refused is an action of its own (issue #863). The record carries `stopReason:
   # unmergeable` and its refusal, and the report printed the item's decision line and no branch, no count and no
@@ -1429,7 +1429,7 @@ MUTATIONS=(
   # front of (`861.2`), and the state backstop a caller that is not `run.sh` meets (`861.3`) — three halves of one rule.
   '861.1@-@tools/loop/evidence.sh@run#aFlakedCaseIsOffTheBlockedPath@the second look a red case is attributed by, so a case that fails again in the item own worktree is recorded as a flake and the item closes over the delta own red (issue #861)@s|^  ( cd "\$root" && timeout "\$bound" bash -c "\$rerun" ) >/dev/null 2>&1$|  : "\$root" "\$rerun" "\$bound"|'
   '861.2@-@tools/loop/gate-arm.sh@run#aFlakedCaseIsOffTheBlockedPath@the exception a flaked answer stands in the waiver place with, so the close over a red tally the second look did not reproduce is refused again and the item blocks (issue #861)@s|^    && \[ "\$gate_attribution" != "flaked" \]; then$|    && true; then|'
-  '861.3@-@tools/loop/state.sh@run#aFlakedCaseIsOffTheBlockedPath@the same exception in the state backstop, so a caller that is not run.sh reads two rules for one close and refuses the record the run just made (issue #861)@s|^  elif \[ "\$result" = done \] && \[ "\$(gate_tally_state "\$gate")" = red \] && \[ "\$gate_attribution" != flaked \]; then$|  elif [ "$result" = done ] && [ "$(gate_tally_state "$gate")" = red ]; then|'
+  '861.3@-@tools/loop/state-item.sh@run#aFlakedCaseIsOffTheBlockedPath@the same exception in the state backstop, so a caller that is not run.sh reads two rules for one close and refuses the record the run just made (issue #861)@s|^  elif \[ "\$result" = done \] && \[ "\$(gate_tally_state "\$gate")" = red \] && \[ "\$gate_attribution" != flaked \]; then$|  elif [ "$result" = done ] && [ "$(gate_tally_state "$gate")" = red ]; then|'
   # 918.x — a round the run%ss bound ended is restarted in this run, in a fresh session on the input the cap already
   # bounded and with what the cut round had written (issue #918). One record per half: the guard that decides whether a
   # restart is started at all (`918.1`, and it is the same guard before the gate and after it), the findings the
@@ -1498,9 +1498,9 @@ MUTATIONS=(
   '925.5@-@../pi-trim-result.mjs@repeat#aRepeatReadIsCountedAndTheRefusalArmWithholdsIt@the arm the record line names, so a counted read and a withheld one leave the same line and no reader can tell which arm answered it (issue #925)@s|turn=\${turn} arm=\${arm}|turn=\${turn} arm=measure|'
   '925.6@-@../pi-child-events.sh@adapter#theChildIsStartedWithTheRepeatReadArm@the export of the recorded arm, so the child applies a value the adapter chose and a configuration that records refuse is counted and served (issue #925)@s|^export LOOP_REPEAT_READ="\$repeat_arm"$|export LOOP_REPEAT_READ="measure"|'
   '925.7@-@../pi-child-events.sh@adapter#theChildIsStartedWithTheRepeatReadArm@the fallback a word this rule does not declare takes, so a key nobody wrote hands the child the arm that withholds and a run is broken by its own configuration (issue #925)@s|\*) repeat_arm=measure|*) repeat_arm=refuse|'
-  '925.8@-@tools/loop/state.sh@report#theRuleRecordsTheSecondReadsItCounted@the record the count is read from, so an item that repeated two paths records that it repeated none (issue #925)@s|^    repeats_json=\$(repeat_reads "\$(dirname "\$events")/tool-result-trims.log")$|    repeats_json=$(repeat_reads "$(dirname "$events")/item.log")|'
-  '925.9@-@tools/loop/state.sh@report#theRuleRecordsTheSecondReadsItCounted@the anchor that keeps a replaced repeat out of the count, so the volume a repeat withheld is counted as a read the rule made (issue #925)@s|^  n=\$(grep -c '\''^LOOP-TOOL-RESULT-REPEAT-READ: '\'' "\$file" 2>/dev/null) \|\| true$|  n=$(grep -c '\''LOOP-TOOL-RESULT-REPEAT'\'' "$file" 2>/dev/null) \|\| true|'
-  '925.10@-@tools/loop/state.sh@report#theRuleRecordsTheSecondReadsItCounted@the null a record that was never read keeps, so an item whose directory holds no record records a counted zero and the report names a run that counted none (issue #925)@s|repeats_json=null|repeats_json=0|'
+  '925.8@-@tools/loop/state-readers.sh@report#theRuleRecordsTheSecondReadsItCounted@the record the count is read from, so an item that repeated two paths records that it repeated none (issue #925)@s|^    repeats_json=\$(repeat_reads "\$(dirname "\$events")/tool-result-trims.log")$|    repeats_json=$(repeat_reads "$(dirname "$events")/item.log")|'
+  '925.9@-@tools/loop/state-common.sh@report#theRuleRecordsTheSecondReadsItCounted@the anchor that keeps a replaced repeat out of the count, so the volume a repeat withheld is counted as a read the rule made (issue #925)@s|^  n=\$(grep -c '\''^LOOP-TOOL-RESULT-REPEAT-READ: '\'' "\$file" 2>/dev/null) \|\| true$|  n=$(grep -c '\''LOOP-TOOL-RESULT-REPEAT'\'' "$file" 2>/dev/null) \|\| true|'
+  '925.10@-@tools/loop/state-readers.sh@report#theRuleRecordsTheSecondReadsItCounted@the null a record that was never read keeps, so an item whose directory holds no record records a counted zero and the report names a run that counted none (issue #925)@s|repeats_json=null|repeats_json=0|'
   '925.11@-@tools/loop/report.sh@report#theRuleRecordsTheSecondReadsItCounted@the clause that says the figure is the count of the rule, so the trend prints a number naming neither the rule nor what it counted (issue #925)@s|counted by the repeat-read rule|taken as given|'
   # 976.1 — the arm the configuration records is the one that withholds (issue #976). The two arms and the adapter's
   # export were already there (#925); what the tree recorded was `measure`, and the archive's own number held at a median
@@ -1540,7 +1540,7 @@ MUTATIONS=(
   # the refused landing from the refusal the run wrote.
   '883.1@-@tools/loop/report.sh@report#theTrendBlockNamesTheGateShareAndTheOutsideWindow@the window read as the clock since the run started instead of the stop the state recorded, so a run reports a span no record holds and the figure dates itself from the moment the report ran (issue #883)@s|--argjson window "\${window_secs:-null}"|--argjson window "$(( $(date +%s) - ${run_epoch:-0} ))"|'
   '883.2@-@tools/loop/report.sh@report#theRefusedLandingIsReadFromTheRecord@the refused landing read back out of the note the block quoted rather than the refusal the run recorded, so the branch and the paths a caller is handed are a second reading of prose (issue #883)@s|^  if \[ "$refusal_kind" = record \]; then$|  if false; then|'
-  '883.3@-@tools/loop/state.sh@report#theRefusedLandingIsReadFromTheRecord@the arm that writes a refusal the run handed to its item, so the branch and the paths a block was given are recorded as no refusal at all and the report re-derives them from the note (issue #883)@s|^  if \[ -n "$merge_refused_branch" \]; then$|  if false; then|'
+  '883.3@-@tools/loop/state-item.sh@report#theRefusedLandingIsReadFromTheRecord@the arm that writes a refusal the run handed to its item, so the branch and the paths a block was given are recorded as no refusal at all and the report re-derives them from the note (issue #883)@s|^  if \[ -n "$merge_refused_branch" \]; then$|  if false; then|'
   # 883.4 and 58.2 stood here and were removed with the run-level refusal case (issue #1124): that case measured a
   # refusal whose paths were still standing in the project's tree, and the round now takes them back
   # before it ends (#1098), so the refusal it drove no longer exists. The refusal itself is measured where it is
@@ -1553,8 +1553,8 @@ MUTATIONS=(
   # later edit can drop the field while every other figure the record carries stays intact — which is exactly the
   # shape the issue measured, where six children of one epic recorded `skipped` and no field said so.
   '920.1@-@tools/loop/prescreen.sh@prescreen#theScreenRecordsTheItemsEpic@the epic the screen writes beside the class, so the tracker'"'"'s parent link is read and thrown away and the queue holds no epic for any child (issue #920)@s#^     parent:(if \$parent == "" then null else (\$parent | tonumber) end),$#     parent:null,#'
-  '920.2@-@tools/loop/state.sh@prescreen#theScreenRecordsTheItemsEpic@the queue projection that keeps the epic beside the class, so a screen that records it still hands the run a queue without one and the item'"'"'s own record cannot name its epic (issue #920)@s#rank, gates, pinned, parent}#rank, gates, pinned}#'
-  '920.3@-@tools/loop/state.sh@prescreen#theScreenRecordsTheItemsEpic@the field the writer copies out of the queue into the item'"'"'s record, so the epic is in the queue and in no record the report can group by (issue #920)@s#parent:(if \$p == "" then null else (\$p | tonumber) end)#parent:null#'
+  '920.2@-@tools/loop/state-queue.sh@prescreen#theScreenRecordsTheItemsEpic@the queue projection that keeps the epic beside the class, so a screen that records it still hands the run a queue without one and the item'"'"'s own record cannot name its epic (issue #920)@s#rank, gates, pinned, parent}#rank, gates, pinned}#'
+  '920.3@-@tools/loop/state-item.sh@prescreen#theScreenRecordsTheItemsEpic@the field the writer copies out of the queue into the item'"'"'s record, so the epic is in the queue and in no record the report can group by (issue #920)@s#parent:(if \$p == "" then null else (\$p | tonumber) end)#parent:null#'
   '920.4@-@tools/loop/report.sh@report#theRunGroupsItsItemsByEpic@the grouping the line is, replaced by a group per item, so a run of six children of one epic prints six groups of one and the epic'"'"'s spend is never summed (issue #920)@s#(\$kids | group_by(.parent)#(\$kids | group_by(.issue)#'
   # 921.1 — a red the run's base already carried is not the item's (issue #921). Five items of the run of
   # 2026-11-14T17:40:09Z (`#867`, `#868`, `#878`, `#881`, `#883`) went red at a step no change of theirs touched, and the
@@ -1774,8 +1774,8 @@ MUTATIONS=(
   # 1065.2 and 1065.3 — the state's own two readers of the same fact (issue #1065): the count its `show` and its run
   # report print beside `cut N`, and the outcome column that says `adopted`. Each is read from the recorded field, so
   # dropping either leaves an adoption reaching the reader as an authored closure the run spent nothing on.
-  '1065.2@-@tools/loop/state.sh@report#anAdoptedClosureSaysSo@the split the live show and the run report count beside cut N, so an adoption is counted as an authored closure and the run shape reads as if it had spent on it (issue #1065)@s|· of which adopted|· adopted|'
-  '1065.3@-@tools/loop/state.sh@report#anAdoptedClosureSaysSo@the outcome column that says an adopted closure is one, so the row says a spent closure where the run spent nothing (issue #1065)@s|then "adopted" else|then .result else|'
+  '1065.2@-@tools/loop/state-readers.sh@report#anAdoptedClosureSaysSo@the split the live show and the run report count beside cut N, so an adoption is counted as an authored closure and the run shape reads as if it had spent on it (issue #1065)@s|· of which adopted|· adopted|'
+  '1065.3@-@tools/loop/state-readers.sh@report#anAdoptedClosureSaysSo@the outcome column that says an adopted closure is one, so the row says a spent closure where the run spent nothing (issue #1065)@s|then "adopted" else|then .result else|'
   # 1140.1 — the arm that reads a bound-ended review round on a green gate as the item's delivery. Without it the
   # round the run's own bound ended is recorded `cut` and the item stays open although its gate passed and its branch
   # is ready to land — the shape three items of one afternoon were landed and closed by hand from (#1137, #1131, #1129).
@@ -1786,8 +1786,8 @@ MUTATIONS=(
   # the join arm a second account travels through, and the flag the one writer both adoption paths go through passes.
   # The ids are that requirement's number rather than this item's because the records falsify issue #1064's hunks and
   # add no rule of their own; `state#anAdoptedClosureIsRecordedAsOne` is the case each of them must move.
-  '1064.1@-@tools/loop/state.sh@state#anAdoptedClosureIsRecordedAsOne@the key a new record is built with, so an adopted closure reaches the record as no fact at all and the case reads it as one the run worked (issue #1068)@s|^                  adopted:(if \$adopted == "" then null else true end),$|                  adopted:null,|'
-  '1064.2@-@tools/loop/state.sh@state#anAdoptedClosureIsRecordedAsOne@the join arm a second account travels through, so the adoption a record holds is lost the moment the item is recorded again (issue #1068)@s#^          | \.adopted = (if \$adopted == "" then \.adopted else true end)$#          | .adopted = .adopted#'
+  '1064.1@-@tools/loop/state-item.sh@state#anAdoptedClosureIsRecordedAsOne@the key a new record is built with, so an adopted closure reaches the record as no fact at all and the case reads it as one the run worked (issue #1068)@s|^                  adopted:(if \$adopted == "" then null else true end),$|                  adopted:null,|'
+  '1064.2@-@tools/loop/state-item.sh@state#anAdoptedClosureIsRecordedAsOne@the join arm a second account travels through, so the adoption a record holds is lost the moment the item is recorded again (issue #1068)@s#^          | \.adopted = (if \$adopted == "" then \.adopted else true end)$#          | .adopted = .adopted#'
   '1064.3@-@tools/loop/leftovers.sh@state#anAdoptedClosureIsRecordedAsOne@the flag the one writer both adoption paths go through passes, so a landed branch is recorded as a closure the run worked (issue #1068)@s|--merged-sha "\$base" --adopted yes|--merged-sha "\$base"|'
   # 1183.x — the phase table's three structural cases, one record each. The table is a declaration the suite reads in
   # both directions, so a row is what a case owns: the count and the owner (`everyEngineScriptIsInTheTable`), the body
@@ -1842,7 +1842,7 @@ MUTATIONS=(
   '1240.2@-@tools/loop/evidence.sh@run#aReportNamingNoOutcomeWritesNoMarker@the guard that makes a fifth value write no marker, so any word a child writes becomes a recommendation@s,^    continue|device|park|retire) printf,    *) printf,'
   '1182.1@-@tools/loop/lib.sh@run#theItemsStateIsOneCommentEditedInPlace@the id the first answer carried is recorded, so every later transition edits that comment instead of posting another@s,^  bash "\$LOOP_DIR/state.sh" roll-comment "\$item_no" --id "\$id".*$,  :,'
   '883.4@-@tools/loop/leftovers.sh@run#aRefusedLandingIsRecordedWithItsBranchAndPaths@the branch the refusal asked to land is recorded, so the report can name which work the base would not take@s,^    merge_refused_branch="\$branch"$,    :,'
-  '1168.1@-@tools/loop/state.sh@state#twoItemsKeepTheirOwnStepAndLock@the entry an item gets is keyed by its issue, so the start of a second item adds a row instead of overwriting the first@s,^    | .live = ((.live // ..) | map(select(.issue != .*$,    | .live = [.current],'
+  '1168.1@-@tools/loop/state-item.sh@state#twoItemsKeepTheirOwnStepAndLock@the entry an item gets is keyed by its issue, so the start of a second item adds a row instead of overwriting the first@s,^    | .live = ((.live // ..) | map(select(.issue != .*$,    | .live = [.current],'
   '1224.1@-@../pi-child-events.sh@adapter#theChildIsHandedItsPromptText@the form that makes the agent include the prompt text, so the child gets a bare path and spends its first read on its own instructions@s,^prompt_arg="@,prompt_arg=",'
   '1308.1@-@tools/loop/evidence.sh@run#childOutlastingTheWallClockIsCut@the arm that names the clock as the bound the child was ended at, so the item records a cut nobody can attribute@s,^        \[ -z "\$value" \] \|\| key=LOOP_CHILD_MAX_SECONDS$,        :,'
   '1309.1@-@tools/loop/child.sh@run#anEmptyAnswerOverACommitIsTheChangePhasesFailure@the post-mortem a silent child leaves, so its cut can be read afterwards at all@s,^  if \[ "\$worker_exit" -eq 0 \] && \[ ! -s "\${worker_report:-/dev/null}" \]; then$,  if false; then,'
@@ -1897,7 +1897,7 @@ MUTATIONS=(
   # 1402.1 — the lock is per slot, not per repository (issue #1402). Without the write, slot 2's lock is slot 1's,
   # so a run waiting on its gate is a repository that does nothing and the case that holds the change is the only
   # thing that notices; the refusal a person relies on — a second run in the same slot — stays green either way.
-  '1402.1@-@tools/loop/state.sh@state#aSecondSlotsRunIsNotRefusedByTheFirstsLock@the lock that keeps one run per slot@s|^  \[ "\${LOOP_SLOT:-1}" -eq 1 \] \|\| LOCK_FILE="\$LOCK_FILE-\$LOOP_SLOT"$|  : # the mutation keeps one lock per repository|'
+  '1402.1@-@tools/loop/state-common.sh@state#aSecondSlotsRunIsNotRefusedByTheFirstsLock@the lock that keeps one run per slot@s|^  \[ "\${LOOP_SLOT:-1}" -eq 1 \] \|\| LOCK_FILE="\$LOCK_FILE-\$LOOP_SLOT"$|  : # the mutation keeps one lock per repository|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

@@ -2513,19 +2513,26 @@ layout_order_refusals() { # <engine dir> → one line per defect in the source o
   # One position per file: two rows claiming the same one is not an order.
   prev=$(printf '%s\n' "$declared" | cut -f1 | uniq -d | tr '\n' ' ')
   for order in $prev; do printf 'layout.tsv: two files claim order %s\n' "$order"; done
-  # The entry sources the declared order, and nothing else.
+  ordered=$(printf '%s\n' "$declared" | cut -f2 | tr '\n' ' '); ordered=${ordered% }
+  # The entry's chain is the **head** of the declared order (issue #1503). Until the engine had a second entry the two
+  # were the same list, and the order was checked by asking whether `run.sh` sourced it whole; `state.sh` now sources a
+  # block of its own (its five families) after the entry's ten, so the head is what `run.sh` sources and the rest is a
+  # second entry's, and a row no script sources at all is the row that lies about the chain.
   entry=$(engine_sources "$dir/run.sh" | tr '\n' ' ')
-  want=$(printf '%s\n' "$declared" | cut -f2 | tr '\n' ' ')
   entry=${entry% }
+  want=$(printf '%s\n' "$ordered" | tr ' ' '\n' | head -"$(printf '%s\n' "$entry" | wc -w)" | tr '\n' ' ')
   want=${want% }
   [ "$entry" = "$want" ] \
     || printf 'layout.tsv: run.sh sources "%s" and the table declares "%s"\n' "$entry" "$want"
-  # Every other script sources a declared file, and in the declared order.
+  # Every other script sources a declared file, and in the declared order — and every ordered row is sourced by a
+  # script, so a block of the order nobody reads is refused here rather than standing as a chain of its own.
+  sourced=""
   for f in "$dir"/*.sh; do
     [ -e "$f" ] || continue
     case "${f##*/}" in run.sh) continue ;; esac
     prev=0
     for target in $(engine_sources "$f"); do
+      sourced="$sourced $target"
       order=$(printf '%s\n' "$declared" | awk -F'\t' -v t="$target" '$2 == t { print $1 }')
       if [ -z "$order" ]; then
         printf 'layout.tsv: %s sources %s, which the table gives no order\n' "${f##*/}" "$target"
@@ -2535,6 +2542,14 @@ layout_order_refusals() { # <engine dir> → one line per defect in the source o
         || printf 'layout.tsv: %s sources %s (order %s) after order %s\n' "${f##*/}" "$target" "$order" "$prev"
       prev=$order
     done
+  done
+  sourced="$sourced $(engine_sources "$dir/run.sh" | tr '\n' ' ')"
+  for order in $ordered; do
+    case " $sourced " in
+      *" $order "*) ;;
+      *) printf 'layout.tsv: %s carries order %s and no script sources it\n' "$order" \
+           "$(printf '%s\n' "$declared" | awk -F'\t' -v t="$order" '$2 == t { print $1 }')" ;;
+    esac
   done
 }
 
@@ -2730,10 +2745,11 @@ print_site_refusals() { # <engine dir> → one line per line the run's five file
     return 0
   fi
   declared=$(print_declared_names "$dir")
-  # The five files the run is made of: the four `layout.tsv` orders, which is the order the entry sources, and the
-  # entry itself. A print site in one of them is a line the run makes visible, so the record owes an event for it.
-  files=$(printf '%s\n%s\n' \
-    "$(layout_rows "$dir" | awk -F'\t' '$3 ~ /^[0-9]+$/ { print $3 "\t" $1 }' | sort -n | cut -f2)" run.sh)
+  # The files the run is made of: the chain the entry sources, and the entry itself. A print site in one of them is a
+  # line the run makes visible, so the record owes an event for it. The chain and not every ordered row (issue #1503):
+  # the engine has a second entry since the state's verbs were split, `state.sh` is a command a caller runs and its
+  # answers are a CLI's, and a rule written for the run must not be widened onto it by an order number.
+  files=$(printf '%s\n%s\n' "$(engine_sources "$dir/run.sh")" run.sh)
   for f in $files; do
     awk -v DECL="$declared" -v F="$f" "$(print_site_awk)" "$dir/$f" 2>/dev/null
   done

@@ -1050,7 +1050,9 @@ case_driver_everyPrintOnlySiteIsConverted() {
   d=$(scratch)
   printf 'run-start\titems:num\tagent-issue-loop: items=%s\n' > "$d/events.tsv"
   printf 'one.sh\t10\t1\t-\t-\t-\n' > "$d/layout.tsv"
-  : > "$d/run.sh"
+  # The entry sources the chain, so the chain is what the rule reads (issue #1503): a row with an order is not scanned
+  # for itself, it is scanned because `run.sh` sources it.
+  printf 'source "$here/one.sh"\n' > "$d/run.sh"
   printf 'one() {\n  printf \047the run started with %%s items\\n\047 3\n}\n' > "$d/one.sh"
   out=$(print_site_refusals "$d")
   assert_contains "$out" "one.sh:2" \
@@ -1362,6 +1364,25 @@ case_driver_theSourceOrderIsDeclared() {
   out=$(layout_order_refusals "$d")
   assert_contains "$out" 'run.sh sources "b.sh a.sh" and the table declares "a.sh b.sh"' \
     "an entry that sources them in another order is refused: $out"
+
+  # A second entry, which is what the state's split gave the engine (issue #1503): the order is one list with the
+  # entry's chain at its head and a later block a second script sources. A block nobody sources, and a hole in the
+  # head, are the two ways that shape can be wrong, so both are refused here.
+  printf 'source "$here/a.sh"\nsource "$here/b.sh"\n' > "$d/run.sh"
+  printf 'source "$here/a.sh"\nsource "$here/c.sh"\n' > "$d/second.sh"
+  printf 'c_fn() { :; }\n' > "$d/c.sh"
+  printf 'run.sh\t10\t-\t-\n\na.sh\t10\t1\t-\n\nb.sh\t10\t2\t-\n\nc.sh\t10\t3\t-\n' > "$d/layout.tsv"
+  out=$(layout_order_refusals "$d")
+  assert_eq "" "$out" "a second entry sourcing a later block of the order is accepted"
+  printf 'source "$here/a.sh"\n' > "$d/second.sh"
+  out=$(layout_order_refusals "$d")
+  assert_contains "$out" 'c.sh carries order 3 and no script sources it' \
+    "an ordered row no script sources is refused, by name: $out"
+  printf 'source "$here/a.sh"\nsource "$here/c.sh"\n' > "$d/second.sh"
+  printf 'source "$here/b.sh"\n' > "$d/run.sh"
+  out=$(layout_order_refusals "$d")
+  assert_contains "$out" 'run.sh sources "b.sh" and the table declares "a.sh"' \
+    "a hole in the entry's own head is refused: $out"
 
   # `order` is a position among the entry's own phase lines and not a line number, so it is read against the sites
   # themselves (issue #1183): the row at position i carries order i and the name the entry prints at site i.

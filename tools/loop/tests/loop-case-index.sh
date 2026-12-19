@@ -75,6 +75,7 @@ LOOP_SHELL_CASES=(
   'driver#everyScriptASelfTestRunsIsExecutable'
   'driver#aRootUnderTheRecordedFloorIsRefused'
   'driver#aCaseThatCouldNotWriteIsTheHostsFailure'
+  'report#theReadVolumeOfAnItemIsPrinted'
 )
 
 # The rows of the groups a move took out of the file the suite began in (issue #1129). Each cases file the profile
@@ -740,6 +741,7 @@ loop_run_shell_case() {
     'state#aQuotaWindowIsAHoldNotAStop') fn=case_state_aQuotaWindowIsAHoldNotAStop ;;
     'run#theQuotaSwitchIsExplicit') fn=case_run_theQuotaSwitchIsExplicit ;;
     'report#theSpendIsWorkNotWaiting') fn=case_report_theSpendIsWorkNotWaiting ;;
+    'report#theReadVolumeOfAnItemIsPrinted') fn=case_report_theReadVolumeOfAnItemIsPrinted ;;
     'state#aQuotaCheckThatCannotBeMadeIsNotARefusal') fn=case_state_aQuotaCheckThatCannotBeMadeIsNotARefusal ;;
     'state#noQuotaCommandAsksNothing') fn=case_state_noQuotaCommandAsksNothing ;;
     'state#aHoldMovesTheDeadlineWithIt') fn=case_state_aHoldMovesTheDeadlineWithIt ;;

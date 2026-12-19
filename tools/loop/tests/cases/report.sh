@@ -2401,3 +2401,48 @@ JSONL
     "$(printf '%s' "$row" | awk -F'|' '{print NF-2}')" \
     "and the row fills the column the header names"
 }
+
+# What an item spent its reading on is a line of the report (issue #1502). The report names what an item cost in clock,
+# tools, tokens, calls and context, and nothing said what the spend was *on*: a child that opens `run.sh` and
+# `state.sh` has spent ~75 000 of a 250 000-token window before it reasons, and six items of the night of 2026-12-18
+# ended `too-wide` having changed one or two files. So the volume is printed per item, with the files that answered the
+# most of it, and a state written before the figure existed says so rather than printing a zero.
+case_report_theReadVolumeOfAnItemIsPrinted() {
+  # files: tools/loop/report.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p sf out line
+  p=$(new_project); sf=$(state_file "$p")
+  init_state "$p" 2 90
+  run_state "$p" done 21 --result done --verdict closed --change "fix-a-thing" >/dev/null ||
+    fail "the closure was refused"
+  # The figure the stream records, planted as the fold writes it: 214 933 characters over three paths, beside the
+  # token count a state that recorded any spend carries (the two keys together are what tells a state written before
+  # the volume existed apart from one that was read and holds none).
+  jq '(.items = [ .items[] | if .issue == 21 then
+        .metrics.tokens = 1000
+        | .metrics.readChars = 214933
+        | .metrics.readFiles = [{path:"tools/loop/run.sh", chars:175000},
+                                {path:"tools/loop/state.sh", chars:39000},
+                                {path:"tools/loop/child.sh", chars:900}]
+        else . end ])' "$sf" > "$sf.tmp" && mv "$sf.tmp" "$sf" || fail "could not plant the read volume"
+  out=$(run_report "$p" 2>/dev/null) || fail "the report failed"
+  line=$(printf '%s\n' "$out" | sed -n '/^  volume: /,+1p')
+  [ -n "$line" ] || fail "the report prints no read volume: $out"
+  assert_contains "$line" "214933 chars (~53733 tok) over 1 item" \
+    "the volume is the characters every read answered, with the estimate the report's own convention makes"
+  assert_contains "$line" "#21 214933 chars" "and the item it was spent by"
+  assert_contains "$line" "run.sh 175000" "the file that answered the most is named first"
+  assert_contains "$line" "state.sh 39000" "beside the second"
+  assert_contains "$line" "child.sh 900" "and the third, so the line names what a child could not afford"
+  # A state written before the figure existed says so, and one that was read and holds none does not: the two must not
+  # print the same words, or a reader cannot tell "nobody read a file" from "this state is older than the question".
+  jq '(.items = [ .items[] | del(.metrics.readChars, .metrics.readFiles) ])' "$sf" > "$sf.tmp" && mv "$sf.tmp" "$sf" ||
+    fail "could not remove the figure"
+  out=$(run_report "$p" 2>/dev/null) || fail "the report failed on a state older than the figure"
+  assert_contains "$out" "the read volume is unrecorded — this state predates the figure" \
+    "a state written before the field says so rather than printing a figure nobody measured"
+  jq '(.items = [ .items[] | .metrics.readChars = null | .metrics.readFiles = null ])' "$sf" > "$sf.tmp" &&
+    mv "$sf.tmp" "$sf" || fail "could not clear the figure"
+  out=$(run_report "$p" 2>/dev/null) || fail "the report failed on a state with no read"
+  assert_contains "$out" "volume: no item recorded a file read" \
+    "and a state that was read and holds none says that, which is a different sentence"
+}

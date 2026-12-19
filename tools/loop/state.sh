@@ -1308,6 +1308,7 @@ cmd_done() {
                            closed:$closed, rootCause:$rc, redTest:$rt,
                            tools:$usage.tools, calls:$usage.calls, turns:$usage.turns,
                            reads:$usage.reads, dupReads:$usage.dupReads, dupChars:$usage.dupChars,
+                           readChars:$usage.readChars, readFiles:$usage.readFiles,
                            withheld:$usage.withheld,
                            repeatReads:$usage.repeatReads,
                            tokens:$usage.tokens, cost:$usage.cost,
@@ -1563,7 +1564,7 @@ child_usage_json() { # child_usage_json <events-file> → {tools,calls,turns,tok
   fi
   case "$blob" in
     '{'*) printf '%s' "$blob" ;;
-    *) printf '%s' '{"tools":null,"calls":null,"turns":null,"tokens":null,"cost":null,"context":null,"phases":null,"roles":null,"roleModels":null,"afterGate":null,"gateRepeat":null,"reads":null,"dupReads":null,"dupChars":null,"withheld":null,"repeatReads":null,"streamRotation":null}' ;;
+    *) printf '%s' '{"tools":null,"calls":null,"turns":null,"tokens":null,"cost":null,"context":null,"phases":null,"roles":null,"roleModels":null,"afterGate":null,"gateRepeat":null,"reads":null,"dupReads":null,"dupChars":null,"readChars":null,"readFiles":null,"withheld":null,"repeatReads":null,"streamRotation":null}' ;;
   esac
 }
 

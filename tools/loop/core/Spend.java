@@ -276,6 +276,12 @@ final class Spend {
         long dupReads = 0;
         long dupChars = 0;
         long reads = 0;
+        // What the item's own reading cost (issue #1502): the bytes every read answered and the paths that answered the
+        // most of them. `dupChars` says what was paid twice; this says what was paid at all, which is the figure a
+        // child that opened `run.sh`, `state.sh` and `child.sh` cannot show anywhere else — the three are ~101 000
+        // tokens, 40 % of a 250 000 window, spent before the child reasons about the item.
+        long readChars = 0;
+        Map<String, Long> pathChars = new LinkedHashMap<>();
         // The walk the expression makes: the session counter advances on a `session` record and a read is priced when
         // its `tool_execution_end` arrives. The path a call named is collected over the whole stream first — from its
         // `tool_execution_start` or, for a harness that reports the call only in the turn, from its `toolCall` block —
@@ -336,6 +342,10 @@ final class Spend {
             }
             reads++;
             long chars = resultChars(event);
+            readChars += chars;
+            if (chars > 0) {
+                pathChars.merge(p, chars, Long::sum);
+            }
             String key = s + "|" + p;
             Integer already = seen.get(key);
             if (already != null && already > 0) {
@@ -431,6 +441,8 @@ final class Spend {
         field(out, "reads", reads > 0 ? reads : null);
         field(out, "dupReads", reads > 0 ? dupReads : null);
         field(out, "dupChars", reads > 0 ? dupChars : null);
+        field(out, "readChars", reads > 0 ? readChars : null);
+        field(out, "readFiles", reads > 0 ? readFilesOf(pathChars) : null);
         field(out, "withheld", request.withheld);
         field(out, "repeatReads", request.repeats);
         field(out, "phases", (modelMs + gateMs + otherMs) == 0 ? null : phasesOf(modelMs, gateMs, otherMs));
@@ -785,6 +797,21 @@ final class Spend {
         out.put("total", total);
         out.put("sessions", sessions);
         return out;
+    }
+
+    // The files a reading spent its characters on (issue #1502): the three that answered the most, largest first, with
+    // the share each is of the whole. Three and not all of them, because the line exists to name the file a child could
+    // not afford — a tree's tail of one-line files is what `readChars` already totals.
+    private static Object readFilesOf(Map<String, Long> pathChars) {
+        List<Map<String, Object>> all = new ArrayList<>();
+        for (Map.Entry<String, Long> entry : pathChars.entrySet()) {
+            Map<String, Object> one = new LinkedHashMap<>();
+            one.put("path", entry.getKey());
+            one.put("chars", entry.getValue());
+            all.add(one);
+        }
+        all.sort((a, b) -> Long.compare((Long) b.get("chars"), (Long) a.get("chars")));
+        return all.size() <= 3 ? all : new ArrayList<>(all.subList(0, 3));
     }
 
     private static Object repeatOf(long calls, long ms) {

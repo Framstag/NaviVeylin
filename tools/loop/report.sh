@@ -885,6 +885,27 @@ trend=$(jq -r --argjson floor "$calls_floor" --argjson window "${window_secs:-nu
           end
       end ) as $readsbase
   | "\($readsbase) · \($rrline)" as $readsline
+  # What each item spent its reading on (issue #1502). `reads` says how many times a child opened a file and `dupReads`
+  # how many of those were a second read; neither says how much text came back, which is the spend a child that opens
+  # `run.sh` (2 408 lines, ~43 700 tok) and `state.sh` (~31 400) pays before it reasons about its item — the three
+  # biggest engine files are ~101 000 tokens, 40 % of the 250 000-token stop, and six items of the night of
+  # 2026-12-18 ended `too-wide` having changed one or two files. The figure is the stream own: every tool result
+  # records what it answered, so this is a sum over a stream the report already opens and not a second measurement.
+  # The token count is the report own convention (`chars / 4`), named as an estimate because it is one.
+  | ([.items[] | select(.metrics.readChars != null)
+      | {i: .issue, c: .metrics.readChars, f: (.metrics.readFiles // [])}]) as $rv
+  | ( if ($rv | length) == 0 then
+        if ([.items[] | select((.metrics | has("readChars")) | not)] | length) > 0
+           and ([.items[] | select(.metrics.tokens != null or (.metrics.calls // null) != null)] | length) > 0
+          then "the read volume is unrecorded — this state predates the figure"
+          else "no item recorded a file read" end
+      else ([$rv[].c] | add) as $tc
+        | "\($tc) chars (~\((($tc / 4) | floor)) tok) over \($rv | length) item\(if ($rv | length) == 1 then "" else "s" end)"
+          + ([$rv[]
+              | "\n      #\(.i) \(.c) chars (~\(((.c / 4) | floor)) tok)"
+                + (if (.f | length) == 0 then " · it named no path"
+                   else " · " + ([.f[] | "\(.path | split("/") | last) \(.chars)"] | join(", ")) end)] | join(""))
+      end ) as $readvolume
   # Where the clock and the tokens went (issue #759). Each figure is a sum over the items whose state holds it, so
   # the line names how many items it is over — a rate over 3 items and one over 227 are not the same claim. A bucket
   # nobody spent time in is left out of the phase line rather than printed as `0 s`, because a zero there reads as a
@@ -1091,7 +1112,7 @@ trend=$(jq -r --argjson floor "$calls_floor" --argjson window "${window_secs:-nu
   | ( if ($retried | length) == 0 then "0 of \(.items | length) items were asked their change child twice"
       else "\($retried | length) of \(.items | length) items were asked their change child twice · \($retried | map("#\(.)") | join(" · "))"
       end ) as $retriedline
-  | "  review: \($review)\n  waived: \($waivedline)\n  attributed: \($attributionline)\n  retried: \($retriedline)\n  wall:   \($wall)\n  calls:  \($callline)\n  reads:  \($readsline)\n  phases: \($phaseline)\n  gate share: \($gateshare)\n  outside items: \($outside)\n  roles:  \($roleline)\n  after the first gate: \($gateline)\n  truncated: \($truncline)"
+  | "  review: \($review)\n  waived: \($waivedline)\n  attributed: \($attributionline)\n  retried: \($retriedline)\n  wall:   \($wall)\n  calls:  \($callline)\n  reads:  \($readsline)\n  volume: \($readvolume)\n  phases: \($phaseline)\n  gate share: \($gateshare)\n  outside items: \($outside)\n  roles:  \($roleline)\n  after the first gate: \($gateline)\n  truncated: \($truncline)"
 ' "$state_file")
 printf '\n'
 printf "trend — this run's own items; no rate is green or red in one run:\n"

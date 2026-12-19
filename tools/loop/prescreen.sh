@@ -51,6 +51,10 @@ done
 limit_args=(); [ -z "$limit" ] || limit_args=(--limit "$limit")  # the caller's window, or the counted set (#1095)
 
 loop_resolve
+# The reading's own boundary (issue #1488): this pass's identifier and the moment it started reading travel with the
+# queue write, so a start can name which reading offered its item after a later pass replaces the queue.
+prescreen_id="prescreen-$(date +%s)-$$"
+prescreen_read_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 loop_roles_load
 profile=$(loop_profile)
 separator=$(loop_compat_profile_value namespaceSeparator)
@@ -900,7 +904,7 @@ eligible_count=$(printf '%s' "$records" | jq --arg queued "$queued_verdict" '[.[
 excluded_count=$(printf '%s' "$records" | jq --arg queued "$queued_verdict" '[.[] | select(.verdict != $queued)] | length')
 
 # The queue, the exclusions and the per-item gate fields are one write, because they are one answer.
-printf '%s' "$records" | loop_state queue >/dev/null
+printf '%s' "$records" | loop_state queue --boundary-id "$prescreen_id" --read-at "$prescreen_read_at" >/dev/null
 
 # The refusal labels, applied after the queue: a tracker write that fails is reported and does not stop a
 # run, because the verdict, its reason and its evidence are already in the run's own state and report.

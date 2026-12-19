@@ -1871,6 +1871,15 @@ the pre-screen at the item boundary and its exit status (issue #1472). Measured 
 as an empty queue and ended the run politely on `queue empty`. The guard is
 `run#aBoundaryWithoutAReadingKeepsItsQueue`; its mutation is `tools/loop/tests/loop-mutations.sh` 1472.1.
 
+The boundary a pre-screen pass offers an item at is recorded with the reading itself (issue #1488):
+`state.sh queue --boundary-id <id> --read-at <iso>` writes `.run.prescreen = {id, at}` beside `.queue` (the
+fallback id and moment come from the write when a caller names neither), and `prescreen.sh` supplies its own pass
+identifier and the moment it started reading. `state.sh start` copies that boundary onto `.current.boundary` and
+the item's `.live[]` entry, and `state.sh show` prints it as ` · offered by reading <id> at <at>` beside the
+current item, so a later pre-screen pass that replaces the queue does not change which reading the item in flight
+names. The guard is `run#theStartNamesTheBoundaryThatOfferedIt`; its mutation is
+`tools/loop/tests/loop-mutations.sh` 1488.1.
+
 ## §7e Leftovers, the report and the queue
 
 A publish the remote refused is a **leftover**, and the report names it. `push_branch` is the loop's only push and it

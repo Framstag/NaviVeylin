@@ -164,7 +164,14 @@ cmd_next_head() {
 
 cmd_queue() {
   require_state
-  local json
+  local json boundary_id="" read_at=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --boundary-id) need_value "$@"; boundary_id="${2:-}"; shift 2 ;;
+      --read-at) need_value "$@"; read_at="${2:-}"; shift 2 ;;
+      *) loop_die "queue: unknown argument $1" ;;
+    esac
+  done
   json=$(cat)
   printf '%s' "$json" | jq -e 'type == "array"' >/dev/null 2>&1 \
     || loop_die "queue: the queue must be a JSON array"
@@ -188,12 +195,19 @@ cmd_queue() {
     | {issue, class, verdict, reason, evidence, alreadyEscalated: (.alreadyEscalated // false), parent}
     | . as $e | ($kept | map(select(.issue == $e.issue)) | .[0] // {}) as $d
     | $e + (if ($d | has("mechanism")) then {mechanism: $d.mechanism, adoptionRefusal: ($d.adoptionRefusal // "")} else {} end)]')
+  # The reading's own boundary (issue #1488): one identifier and the moment it read, so a start can record which
+  # pre-screen pass offered its item after a later pass replaces the queue. A caller that names neither gets the
+  # write's own timestamp and process as its boundary.
+  [ -n "$boundary_id" ] || boundary_id="prescreen-$(now_epoch)-$$"
+  [ -n "$read_at" ] || read_at=$(iso_utc "$(now_epoch)")
   # An item this run has already recorded is never queued again: the pre-screen reads the tracker, and a
   # second pass over the same tracker would hand back the item the run has just finished with.
   patch_state '
     ([.items[].issue] | unique) as $handled
     | .queue = ($q | map(select(.issue as $i | ($handled | index($i)) | not)))
-    | .excluded = $e' --argjson q "$queue" --argjson e "$excluded"
+    | .excluded = $e
+    | .run.prescreen = {id: $id, at: $at}' --argjson q "$queue" --argjson e "$excluded" \
+    --arg id "$boundary_id" --arg at "$read_at"
   printf 'queue: %s candidate(s), %s excluded\n' \
     "$(jq -r '.queue | length' "$STATE_FILE")" "$(jq -r '.excluded | length' "$STATE_FILE")"
 }

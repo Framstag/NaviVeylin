@@ -1,0 +1,5 @@
+land#aRequestOpenItemIsNotWorkedAgain|   a waiting request keeps the item's in-progress mark — the closure writes no label transition: expected '0', got '1'
+--- land#aRequestOpenItemIsNotWorkedAgain[0] (exit 1)
+  a waiting request keeps the item's in-progress mark — the closure writes no label transition: expected '0', got '1'
+FAIL land#aRequestOpenItemIsNotWorkedAgain
+loop-selftest: 1 of 1 cases failed

@@ -45,7 +45,17 @@ close_merge() { # <issue> <branch> [number] → lands through the forge; sets $m
   if [ -n "$difference" ]; then
     loop_state step A --name outside-write-landing --status ok --note "$difference" >/dev/null 2>&1 || true
   fi
-  if ! forge_merge_landing "$issue" "$number" "$branch"; then
+  forge_merge_landing "$issue" "$number" "$branch"
+  landing_rc=$?
+  if [ "$landing_rc" -eq 2 ]; then
+    # A required check is still running (#1499): the closure the item earned stands, the request stays open and the
+    # record names it, and the branch is not released — the forge will take it when its own check finishes.
+    forge_landing="request-open"
+    loop_state step A --name landing-pending --status ok \
+      --note "request #$number is open and waits on ${forge_merge_pending_check:-a required check}" >/dev/null 2>&1 || true
+    return 0
+  fi
+  if [ "$landing_rc" -ne 0 ]; then
     step_classify unmergeable close-merge branch="$branch"
     return 0
   fi
@@ -86,7 +96,7 @@ forge_merge_ready() { # <number> <deadline_ms> <wait_s> → 0 the forge has answ
   done
 }
 
-forge_merge_asked() { # <number> <method> → 0 the forge took it, 1 it would not
+forge_merge_asked() { # <number> <method> → 0 the forge took it, 1 it would not, 2 a required check is still running
   local number="$1" method="$2" wait_s deadline_ms
   wait_s=$(loop_conf_value LOOP_PR_MERGE_WAIT_SECONDS)
   case "$wait_s" in ''|*[!0-9]*) wait_s=0 ;; esac
@@ -96,11 +106,37 @@ forge_merge_asked() { # <number> <method> → 0 the forge took it, 1 it would no
     [ "$wait_s" -gt 0 ] || true
   }
   while :; do
+    # A required check that is still running is not the item's block (#1499). The forge refuses a merge while one is
+    # pending exactly as it refuses a conflicting base, and the arm read both as `merge-refused`: on 2026-12-18 four
+    # items ended blocked with their work finished and a request open (`#1427`, `#1432`, `#1467`, `#1443`), and
+    # `#1468` — later merged by hand — read `BLOCKED` with every loop check green and only the APK build running.
+    # The pending state is answered as its own outcome so the caller can record it instead of the item's verdict.
+    if forge_merge_pending "$number"; then
+      forge_merge_pending_check=$forge_pending_check
+      return 2
+    fi
     gh pr merge "$number" "$method" >/dev/null 2>&1 && return 0
     [ "$wait_s" -gt 0 ] || return 1
     [ "$(loop_now_ms)" -lt "$deadline_ms" ] || return 1
     sleep 15
   done
+}
+
+# The third state the forge answers with (#1498, #1499): `BLOCKED` while a **required** check has not finished. It is not
+# a refusal — nothing about the work is wrong — and it is not `UNKNOWN`, which is a field the forge has not computed
+# (#1419). The reading is the request's own roll-up: a check whose `conclusion` is empty is still running, and one that
+# failed is a refusal the caller keeps. `forge_pending_check` names the first still-running check, for the record.
+forge_merge_pending() { # <number> → 0 a required check is still running (sets $forge_pending_check), 1 it is not
+  local number="$1" state pending
+  forge_pending_check=""
+  state=$(gh pr view "$number" --json mergeStateStatus --jq '.mergeStateStatus' 2>/dev/null)
+  [ "$state" = "BLOCKED" ] || return 1
+  pending=$(gh pr view "$number" --json statusCheckRollup \
+    --jq '[.statusCheckRollup[]? | select((.conclusion // "") == "" or .conclusion == "PENDING") | .name] | join(",")' \
+    2>/dev/null)
+  [ -n "$pending" ] || return 1
+  forge_pending_check="$pending"
+  return 0
 }
 
 forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the forge's merge (sets $merged_*); 1 it does not
@@ -116,14 +152,25 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
   esac
   base_ref=$(loop_base_ref)
   method="${LOOP_PR_MERGE_METHOD:---squash}"
-  if ! forge_merge_asked "$number" "$method"; then
-    loop_emit forge-merge-refused issue="$issue" number="$number" why=merge-refused
-    # The record a refused landing leaves (issue #883), now that the forge is the only arm that can refuse one: the
-    # branch the base would not take, and no paths — a forge refuses a request, it does not name a porcelain's.
-    merge_refused_branch="$branch"
-    merge_refused_paths=()
-    return 1
-  fi
+  forge_merge_asked "$number" "$method"
+  case $? in
+    0) : ;;
+    2)
+      # The work is finished and its request is open; the forge's own check is what has not finished. Nothing about the
+      # item is wrong, so it is neither landed nor blocked: the record carries the request and the check (#1499).
+      forge_landing="request-open"
+      loop_emit forge-merge-pending issue="$issue" number="$number" check="${forge_merge_pending_check:-}"
+      return 2
+      ;;
+    *)
+      loop_emit forge-merge-refused issue="$issue" number="$number" why=merge-refused
+      # The record a refused landing leaves (issue #883), now that the forge is the only arm that can refuse one: the
+      # branch the base would not take, and no paths — a forge refuses a request, it does not name a porcelain's.
+      merge_refused_branch="$branch"
+      merge_refused_paths=()
+      return 1
+      ;;
+  esac
   commit=$(gh pr view "$number" --json mergeCommit --jq '.mergeCommit.oid' 2>/dev/null)
   if [ -z "$commit" ] || [ "$commit" = "null" ]; then
     loop_emit forge-merge-refused issue="$issue" number="$number" why=no-commit

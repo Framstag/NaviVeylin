@@ -8300,6 +8300,7 @@ current item, so that a later queue replacement does not change which reading th
   item rather than the later reading
 - **Case**: `run#theStartNamesTheBoundaryThatOfferedIt`
 
+<<<<<<< HEAD
 ### Requirement: A conflicting standing request is rebased at the boundary
 
 The run SHALL list the owner's open pull requests at each item boundary, before the in-flight ceiling is read, and
@@ -8334,6 +8335,7 @@ rather than parked as a question. A dry run SHALL skip the pass and write nothin
 - **AND** the item is queued as work and no `agent/needs-decision` label is written
 - **AND** a dry run leaves the branch unrebased
 - **Case**: `prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked`
+<<<<<<< HEAD
 
 ### Requirement: A chain of single-call turns carries a batch nudge in the request
 
@@ -8388,3 +8390,22 @@ template and with nothing a run's own tree chooses.
 - **AND** a slot directory whose name is not its own zero-padded number is refused by name, so a driver that goes back
   to naming the slot in the width of its number is a red case and not a bound that moves with the host's core count
 - **Case**: `driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot`
+=======
+=======
+### Requirement: A structural check is measured over the merge the request will build
+
+The gate SHALL measure a structural step — one whose subject is two files compared — over a trial merge of the base
+branch's current commit into a throwaway copy of the item worktree, name those commands in
+`LOOP_GATE_MERGED_STEPS` as `;`-separated commands, report `LOOP-GATE-MERGE: <command>` before measuring one, run it
+in the merged copy, and discard the copy before exit so no trial worktree is left behind.
+
+#### Scenario: A structural check that is green on the item tree is red over the moved base
+
+- **WHEN** the item's worktree is green and the base branch has moved a file the structural check compares with
+  another file
+- **THEN** the gate measures the profile's merged step over a trial merge that carries the moved base, reports
+  `LOOP-GATE-MERGE: <command>` and the failing case the merged tree fails on, exits red, and leaves no merged worktree
+  behind
+- **Case**: `gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase`
+>>>>>>> 7fd7606e4 (fix: the-gate-measures-the-item-s-tree-and-no (#1434))
+>>>>>>> 77d106da3 (fix: the-gate-measures-the-item-s-tree-and-no (#1434))

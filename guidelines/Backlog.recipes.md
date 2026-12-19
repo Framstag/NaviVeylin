@@ -1888,6 +1888,15 @@ current item, so a later pre-screen pass that replaces the queue does not change
 names. The guard is `run#theStartNamesTheBoundaryThatOfferedIt`; its mutation is
 `tools/loop/tests/loop-mutations.sh` 1488.1.
 
+The boundary offers a conflicting standing request to the rebase before the ceiling is read (issue #1497, folded from
+#1483). `rebase_conflicting_requests` (`tools/loop/leftovers.sh`) lists the owner's open requests and offers each
+request the forge answers `CONFLICTING` to `rebase_onto_base`; `run.sh` calls it before `poll.sh` and `loop_state
+tick`, and `prescreen.sh` calls it under the write guard before its branch-state read, so a branch the base moved
+under is repaired rather than parked as the owner's question. The pass is idempotent per boundary (a branch that
+already carries the base is skipped) and a dry run skips it and writes nothing. The guard is
+`run#aConflictingStandingRequestIsRebasedAtTheBoundary` with `prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked`;
+its mutation is `tools/loop/tests/loop-mutations.sh` 1497.1.
+
 ## §7e Leftovers, the report and the queue
 
 A publish the remote refused is a **leftover**, and the report names it. `push_branch` is the loop's only push and it

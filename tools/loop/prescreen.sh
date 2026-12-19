@@ -32,6 +32,8 @@ set -uo pipefail
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=tools/loop/lib.sh
 source "$here/lib.sh"
+# shellcheck source=tools/loop/leftovers.sh
+source "$here/leftovers.sh"
 
 json=0
 sensor=1
@@ -291,6 +293,14 @@ branch_question_answered() { # <issue> <branch> <head> → the question the answ
 }
 
 # ── selection ────────────────────────────────────────────────────────────────────────────────────
+
+# The boundary pass runs before the branch question is asked (issue #1459/#1483/#1497): a standing request the
+# base moved under is offered to the rebase here, so the re-read of branch-state answers a state the run may work
+# and the owner's question is asked only when that second read still says the branch's commit is the run's to leave
+# alone. A dry run writes nothing and skips the pass.
+if [ "$write" -eq 1 ]; then
+  rebase_conflicting_requests >&2
+fi
 
 candidates_json=$(loop_issue_tool list.sh --eligible-only --json ${limit_args[@]+"${limit_args[@]}"} 2>/dev/null) ||
   loop_die "prescreen: the issue tooling could not list eligible items"

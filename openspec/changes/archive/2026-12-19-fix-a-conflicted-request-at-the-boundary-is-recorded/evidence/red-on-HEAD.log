@@ -1,0 +1,5 @@
+run#aConflictedRequestAtTheBoundaryIsRecorded|   the boundary records the conflicting request's number: expected '42', got ''
+--- run#aConflictedRequestAtTheBoundaryIsRecorded[0] (exit 1)
+  the boundary records the conflicting request's number: expected '42', got ''
+FAIL run#aConflictedRequestAtTheBoundaryIsRecorded
+loop-selftest: 1 of 1 cases failed

@@ -1905,6 +1905,9 @@ MUTATIONS=(
   # 1485.1 — a waiting request keeps the item's in-progress mark and is offered to the boundary, not worked again
   # (issue #1485): without the record read the pre-screen hands the item to a child again.
   '1485.1@-@tools/loop/prescreen.sh@land#aRequestOpenItemIsNotWorkedAgain@the record that the pre-screen offers the waiting request instead of queueing the item (issue #1485)@s|^    verdict="request-open"$|    verdict="eligible"|'
+  # 1488.1 — a start copies the pre-screen boundary that offered its item onto the current item and its live entry
+  # (issue #1488): without the copy the show cannot name which reading offered the item after a later queue pass.
+  '1488.1@-@tools/loop/state-item.sh@run#theStartNamesTheBoundaryThatOfferedIt@the start copies the pre-screen boundary onto the current item and its live entry (issue #1488)@s|boundary:\$boundary|boundary:null|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

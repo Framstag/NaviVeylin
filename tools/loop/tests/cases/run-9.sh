@@ -22,6 +22,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#theForgeMergesTheVerifiedPullRequest'
   printf '%s\n' 'run#aRebaseMarksTheGateEvidenceStale'
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
+  printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -572,4 +573,34 @@ case_run_aBoundaryWithoutAReadingKeepsItsQueue() {
   assert_contains "$reason" "exit 2" "and the status it ended on"
   assert_not_contains "$reason" "queue empty" "not the empty queue the failed reading would have read as no items"
   assert_eq "0" "$(jq -r '.queue | length' "$f")" "the queue it held is kept, not replaced"
+}
+
+case_run_theStartNamesTheBoundaryThatOfferedIt() {
+  # files: tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out f pass_one pass_one_at pass_two
+  p=$(new_project)
+  init_state "$p" 2 90
+  printf '%s' '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2}]' \
+    | run_state "$p" queue >/dev/null || fail "queue pass one failed"
+  f=$(state_file "$p")
+  pass_one=$(jq -r '.run.prescreen.id // ""' "$f")
+  [ -n "$pass_one" ] || fail "the queue write records the pre-screen pass's own identifier: got empty"
+  pass_one_at=$(jq -r '.run.prescreen.at // ""' "$f")
+  [ -n "$pass_one_at" ] || fail "the queue write records the moment it read: got empty"
+  run_state "$p" start 21 --change fix-demo >/dev/null || fail "start failed"
+  assert_eq "$pass_one" "$(jq -r '.current.boundary.id // ""' "$f")" \
+    "the start records the boundary the item was offered at on .current"
+  assert_eq "$pass_one_at" "$(jq -r '.current.boundary.at // ""' "$f")" \
+    "with the moment the offering reading read"
+  assert_eq "$pass_one" "$(jq -r '.live[] | select(.issue == 21) | .boundary.id // ""' "$f")" \
+    "and the item's own live entry carries it"
+  # A later reading replaces the queue; the start still names the reading that offered the item.
+  printf '%s' '[{"issue":22,"class":"bug","verdict":"eligible","rank":1}]' \
+    | run_state "$p" queue >/dev/null || fail "queue pass two failed"
+  pass_two=$(jq -r '.run.prescreen.id // ""' "$f")
+  [ "$pass_two" != "$pass_one" ] || fail "the later reading is a boundary of its own"
+  out=$(run_state "$p" show) || fail "show failed"
+  assert_contains "$out" "$pass_one" "show names the reading that offered the item in flight"
+  assert_contains "$out" "$pass_one_at" "show prints the moment that reading offered it"
+  assert_not_contains "$out" "$pass_two" "it does not print the later reading that replaced the queue"
 }

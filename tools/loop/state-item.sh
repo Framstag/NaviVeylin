@@ -28,9 +28,10 @@ cmd_start() {
   # reads it — but the record no longer *has* one item: an entry is keyed by its issue, so a second item's start adds a
   # row instead of overwriting the first, and the shape stops forbidding what the scheduler will need.
   patch_state '. as $root
-    | .current = {issue:$i, change:$c, phase:"A"}
+    | ((.run.prescreen // {}) | if (.id // "") != "" then {id: .id, at: (.at // null)} else null end) as $boundary
+    | .current = {issue:$i, change:$c, phase:"A", boundary:$boundary}
     | .live = ((.live // []) | map(select(.issue != $i)) + [{issue:$i, change:$c, step:"start", since:$at,
-        lock:{owner:($root.run.startedAt // ""), pid:$pid}}])
+        lock:{owner:($root.run.startedAt // ""), pid:$pid}, boundary:$boundary}])
     | .steps += [{issue:$i, phase:"A", name:"start", status:"ok", note:"", at:$at}]' \
     --argjson i "$issue" --arg c "$change" --arg at "$(iso_utc "$(now_epoch)")" --argjson pid "$PPID"
   printf 'started #%s %s — phase A\n' "$issue" "$change"

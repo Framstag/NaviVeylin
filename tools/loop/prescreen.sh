@@ -254,6 +254,25 @@ previous_attempt_branch_of() { # <issue> → the branch that carries work the ru
   done < <(git -C "$LOOP_ROOT" for-each-ref --format='%(refname:short)' "refs/heads/fix/issue-$1-*" 2>/dev/null)
 }
 
+# The work an item has already begun (issue #1541): a kept branch that carries commits the base does not is work a
+# start from nothing pays for a second time — measured 2026-12-20, 22 open items held a finished change whose branch no
+# longer took the base while the run worked items nobody had started. The question is the branch rule's own, asked of
+# `worktree.sh branch-state` exactly as the record below asks it, so the queue cannot disagree with the verdict about
+# what a branch carries; `landed` and `absent` are the two answers that mean the branch holds nothing of the item's.
+begun_branch_of() { # <issue> → the branch whose work the base does not carry, or nothing
+  [ -n "$run_base" ] || return 0
+  local branch state
+  while IFS= read -r branch; do
+    [ -n "$branch" ] || continue
+    state=$(bash "$LOOP_DIR/worktree.sh" branch-state "$1" "$branch" 2>/dev/null | cut -f1)
+    case "$state" in
+      ''|landed|absent) continue ;;
+    esac
+    printf '%s\n' "$branch"
+    return 0
+  done < <(git -C "$LOOP_ROOT" for-each-ref --format='%(refname:short)' "refs/heads/fix/issue-$1-*" 2>/dev/null)
+}
+
 # The question a person has already answered about this branch (#847). The answer `tools/issues/answer.sh` records
 # carries the question it answers on a marker line, and the branch rule's question names the attempt it is about —
 # the branch and the head commit it carries — so an answer whose marker names *this* attempt is the owner speaking
@@ -818,6 +837,11 @@ the item is left open and no child was started: shape $changes_family/${named_ch
     evidence="$submodule_path"
   fi
 
+  # The work an item has already begun is ranked like a pin and never like a verdict (issue #1541): it leads an item
+  # nobody has started, and it excludes nothing, changes no verdict and writes no label.
+  begun=0
+  if [ "$verdict" = "$queued_verdict" ] && [ -n "$(begun_branch_of "$number")" ]; then begun=1; fi
+
   # The refusal leaves its trace in the tracker (expectation of #163). Only the verdicts the item cannot
   # escape by itself are written: `in-flight` clears when the other change closes, `needs-device` and
   # `needs-decision` already have a label write of their own (`labels.sh`), and the author's own label is
@@ -848,11 +872,12 @@ the item is left open and no child was started: shape $changes_family/${named_ch
     --arg absent "$absent_citation" --arg parent "$parent" --arg request "$request_number" \
     --argjson escalated "$([ "$already_escalated" -eq 1 ] && printf true || printf false)" \
     --argjson pinned "$([ "$pinned" -eq 1 ] && printf true || printf false)" \
+    --argjson begun "$([ "$begun" -eq 1 ] && printf true || printf false)" \
     --argjson unpriced "$([ "$unpriced" -eq 1 ] && printf true || printf false)" '
     {issue:$issue, title:$title, class:$class, category:$category, status:$status, author:$author,
      band:(if $band == "" then null else $band end),
      verdict:$verdict, reason:$reason, evidence:$evidence, absentCitation:$absent, rank:null, alreadyEscalated:$escalated,
-     pinned:$pinned, unpriced:$unpriced,
+     pinned:$pinned, begun:$begun, unpriced:$unpriced,
      parent:(if $parent == "" then null else ($parent | tonumber) end),
      request:(if $request == "" then null else ($request | tonumber) end),
      gates:{oneRootCause:"pending", oneFix:"pending", falsifiable:"pending", oneCapability:"pending"}}')
@@ -929,8 +954,12 @@ ranked=$(printf '%s' "$records" | jq -c --argjson worked "$(printf '%s\n' "$work
   # The per-item override a person writes lifts its item ahead of every other (capability `loop-queue-pin`): the
   # pinned items lead, in the class and issue order every other stream keeps, and the rest keep their own relative
   # order. A pin lifts; it excludes nothing and changes no verdict, label or count.
+  # Finishing begun work outranks starting new work (issue #1541): an item whose kept branch carries commits the base
+  # does not comes after the pins and ahead of the rank, because a start from nothing pays again for what the branch
+  # already holds. The pin still wins, and begun excludes nothing either.
   | (($ranked | map(select(.pinned)) | sort_by([class_rank($worked), .issue]))
-     + ($ranked | map(select(.pinned | not)))) as $order
+     + ($ranked | map(select(.pinned | not) | select(.begun == true)) | sort_by([class_rank($worked), .issue]))
+     + ($ranked | map(select(.pinned | not) | select(.begun != true)))) as $order
   | reduce range(0; ($order | length)) as $i ($all;
       . as $records | ($order[$i].issue) as $id
       | map(if .issue == $id then .rank = ($i + 1) else . end))

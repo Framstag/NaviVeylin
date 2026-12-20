@@ -55,6 +55,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#anAheadBranchIsWorkNotAQuestion'
   printf '%s\n' 'prescreen#anAnsweredBranchIsWorkNotADecision'
   printf '%s\n' 'prescreen#anAnswerSurvivesARebasedHead'
+  printf '%s\n' 'prescreen#begunWorkLeadsTheQueue'
   printf '%s\n' 'prescreen#anAnswerToAnotherAttemptDoesNotReworkTheBranch'
   printf '%s\n' 'prescreen#theScreenRecordsTheItemsEpic'
   printf '%s\n' 'prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot'
@@ -1453,4 +1454,41 @@ case_prescreen_anAnswerSurvivesARebasedHead() {
   if [ -n "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .reason' | grep -F "$question" || true)" ]; then
     fail "the question was asked a second time after the pass rewrote the head it names"
   fi
+}
+
+case_prescreen_begunWorkLeadsTheQueue() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  # Finishing begun work outranks starting new work (issue #1541). Measured 2026-12-20: the run worked items nobody had
+  # started while 22 open items held a finished change on a branch the base no longer took. The begun item leads the
+  # rank and nothing else about it changes: the branch rule still queues it as work, and a pin still wins over it.
+  local p out base branch f queue_head
+  p=$(new_project)
+  init_state "$p" 5 90
+  base=$(git -C "$p" rev-parse --abbrev-ref HEAD)
+  # The work one item has already begun: its own kept branch, one commit the base does not carry.
+  branch="fix/issue-25-the-work-already-begun"
+  git -C "$p" checkout -q -b "$branch" "$base"
+  printf 'begun\n' > "$p/begun.txt"
+  git -C "$p" add begun.txt >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the work already begun (#25)" >/dev/null 2>&1 ||
+    fail "could not commit the begun work"
+  git -C "$p" checkout -q "$base"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
+  export GH_STUB_RECORD="$p/gh.log"; : > "$GH_STUB_RECORD"
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "25 21 22 23 24" \
+    "$(printf '%s' "$out" | jq -r '[.[] | select(.verdict == "eligible") | .issue] | join(" ")')" \
+    "the item whose branch carries work leads the queue, and the rest keep the order they had"
+  f=$(state_file "$p")
+  queue_head=$(jq -r '.queue[0].issue' "$f")
+  assert_eq "25" "$queue_head" \
+    "so the head of the queue — the record state.sh next reads — is the begun item"
+  assert_eq "true" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 25) | .begun')" \
+    "the record says the item has begun"
+  assert_eq "false" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .begun')" \
+    "and an item nobody has started has not"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 25) | .verdict')" \
+    "begun work is still work: the leading item is queued, not made a decision"
+  assert_eq "5" "$(printf '%s' "$out" | jq -r '[.[] | select(.verdict == "eligible")] | length')" \
+    "and it excludes nothing: the begun item is one of the same five"
 }

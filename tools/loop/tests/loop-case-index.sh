@@ -247,6 +247,7 @@ loop_run_shell_case() {
     'prescreen#theLadderBreaksATieInsideABand') fn=case_prescreen_theLadderBreaksATieInsideABand ;;
     'prescreen#anUnscoredItemWaitsBehindTheScoredOnes') fn=case_prescreen_anUnscoredItemWaitsBehindTheScoredOnes ;;
     'prescreen#thePinOutranksTheBand') fn=case_prescreen_thePinOutranksTheBand ;;
+    'prescreen#begunWorkLeadsTheQueue') fn=case_prescreen_begunWorkLeadsTheQueue ;;
     'worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody') fn=case_worktree_theWorktreeAndTheItemStartAreTheArmsOwnBody ;;
     'prompt#thePackageCarriesTheChange') fn=case_prompt_thePackageCarriesTheChange ;;
     'prompt#aTierAItemSaysSo') fn=case_prompt_aTierAItemSaysSo ;;

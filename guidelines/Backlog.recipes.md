@@ -1923,6 +1923,13 @@ the next pre-screen reads that record from the run's state and offers the reques
 instead of queueing the item for a child again, the request number travelling into the exclusion. The guard is
 `land#aRequestOpenItemIsNotWorkedAgain`; its mutation is `tools/loop/tests/loop-mutations.sh` 1485.1.
 
+A request recorded open is answered again rather than left for a person (issue #1507): at each boundary and at the
+run's end the arm asks the forge again for every item whose record carries `landed: request-open`, records
+`pr-merged` (closing the item, releasing its branch and naming the merge commit) or `forge-merge-refused` with the
+reason, and counts a still-pending pass; after `LOOP_REQUEST_OPEN_MAX_PASSES` passes it is not asked again and the
+report names it with its request number. The guard is `land#aRequestRecordedOpenIsAskedAgain`; its mutation is
+`tools/loop/tests/loop-mutations.sh` 1507.1.
+
 The boundary a pre-screen pass offers an item at is recorded with the reading itself (issue #1488):
 `state.sh queue --boundary-id <id> --read-at <iso>` writes `.run.prescreen = {id, at}` beside `.queue` (the
 fallback id and moment come from the write when a caller names neither), and `prescreen.sh` supplies its own pass

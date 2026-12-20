@@ -46,7 +46,7 @@ deadline_epoch	report.sh	child.sh
 decision_agent	run.sh	leftovers.sh
 delivery_commit	worktree-arm.sh	run.sh
 discard_kept_worktree	leftovers.sh	run.sh worktree-arm.sh
-dry_run	run.sh	leftovers.sh prescreen-arm.sh report-arm.sh worktree-arm.sh
+dry_run	run.sh	close-arm.sh leftovers.sh prescreen-arm.sh report-arm.sh worktree-arm.sh
 empty_answer_phase	child.sh	run.sh
 empty_answer_prep	child.sh	run.sh
 end_run	run.sh	prescreen-arm.sh
@@ -252,3 +252,4 @@ worktree_is_dirty	leftovers.sh	run.sh
 worktree_phase	worktree-arm.sh	run.sh
 write_review_diff	evidence.sh	child.sh run.sh
 write_state	state-common.sh	state-run.sh
+resume_request_open_landings	close-arm.sh	run.sh

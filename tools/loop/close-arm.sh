@@ -67,6 +67,7 @@ close_merge() { # <issue> <branch> [number] → lands through the forge; sets $m
     landing_state="request-open"
     landing_request="$number"
     landing_check="${forge_merge_pending_check:-}"
+    landing_branch="$branch"
     loop_state step A --name landing-pending --status ok \
       --note "landed: request-open — request #$number is open and waits on ${forge_merge_pending_check:-a required check}" >/dev/null 2>&1 || true
     return 0
@@ -159,6 +160,7 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
 #   $forge_landing is `forge` on success and `local` on every refusal, which is the word the report prints.
   local issue="$1" number="$2" branch="${3:-}" base_ref method commit
   forge_landing="local"
+  forge_merge_reason=""
   case "$number" in
     ''|*[!0-9]*)
       # Nothing to ask the forge about: a run that was not asked for a request, or one whose opening left no number.
@@ -180,6 +182,7 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
       ;;
     *)
       loop_emit forge-merge-refused issue="$issue" number="$number" why=merge-refused
+      forge_merge_reason="merge-refused"
       # The record a refused landing leaves (issue #883), now that the forge is the only arm that can refuse one: the
       # branch the base would not take, and no paths — a forge refuses a request, it does not name a porcelain's.
       merge_refused_branch="$branch"
@@ -190,16 +193,19 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
   commit=$(gh pr view "$number" --json mergeCommit --jq '.mergeCommit.oid' 2>/dev/null)
   if [ -z "$commit" ] || [ "$commit" = "null" ]; then
     loop_emit forge-merge-refused issue="$issue" number="$number" why=no-commit
+    forge_merge_reason="no-commit"
     return 1
   fi
   # The base is fetched into its remote-tracking ref by an explicit refspec: `git fetch origin <branch>` answers in
   # `FETCH_HEAD` alone, and the ref this compares is the one the branch's name maps to.
   if ! git -C "$LOOP_ROOT" fetch --quiet origin "+refs/heads/$base_ref:refs/remotes/origin/$base_ref" >/dev/null 2>&1; then
     loop_emit forge-merge-refused issue="$issue" number="$number" why=fetch-refused
+    forge_merge_reason="fetch-refused"
     return 1
   fi
   if [ "$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "origin/$base_ref" 2>/dev/null)" != "$commit" ]; then
     loop_emit pr-merged issue="$issue" number="$number" base="$base_ref" commit="$commit" landing=local
+    forge_merge_reason="base-mismatch"
     return 1
   fi
   forge_landing="forge"
@@ -230,6 +236,7 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
     # The forge merged, and this tree could not follow it: the run's base and the forge's disagree, so the item is not
     # closed on work the tree it will build on does not carry — the class a landing it cannot take has always had.
     loop_emit pr-merged issue="$issue" number="$number" base="$base_ref" commit="$commit" landing=local
+    forge_merge_reason="base-not-fast-forwarded"
     return 1
   fi
   # The base the next item is cut from, and the one every later prompt names: `base` is a global and deliberately not
@@ -239,6 +246,63 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
   base="$commit"
   loop_state set-base "$commit" >/dev/null 2>&1 || true
   loop_emit pr-merged issue="$issue" number="$number" base="$base_ref" commit="$commit" landing=forge
+  return 0
+}
+
+# A request the close arm recorded open is answered again (issue #1507): the pending landing belongs to the forge,
+# and the run's record must not leave it for a person. Every item whose `landed.state` is `request-open` is asked
+# again through `forge_merge_landing`, which records `pr-merged` or `forge-merge-refused`, and a still-pending
+# answer counts one pass; after `LOOP_REQUEST_OPEN_MAX_PASSES` passes the request is not asked again and the report
+# names it.
+resume_request_open_landings() { # answers every recorded-open request again and records its outcome
+  [ "${dry_run:-0}" -eq 0 ] || return 0
+  local max_passes issue request check branch passes root_cause change rc
+  max_passes=$(loop_conf_value LOOP_REQUEST_OPEN_MAX_PASSES)
+  case "$max_passes" in ''|*[!0-9]*) max_passes=3 ;; esac
+  [ -n "${LOOP_STATE_FILE:-}" ] && [ -r "$LOOP_STATE_FILE" ] || return 0
+  while IFS=$'\x1f' read -r issue request check branch passes root_cause change; do
+    [ -n "$issue" ] || continue
+    case "$request" in ''|*[!0-9]*) continue ;; esac
+    case "$passes" in ''|*[!0-9]*) passes=0 ;; esac
+    [ "$passes" -lt "$max_passes" ] || continue
+    if [ -z "$branch" ]; then
+      branch=$(gh pr view "$request" --json headRefName --jq '.headRefName' 2>/dev/null || true)
+    fi
+    forge_merge_landing "$issue" "$request" "$branch"
+    rc=$?
+    if [ "$rc" -eq 0 ]; then
+      local closure="skipped" close_args=()
+      close_args=("$issue" --reason "${root_cause:-closed by the run}" \
+        --evidence "request #$request landed as ${merged_sha:-} by the resumed close arm${change:+, change $change}")
+      [ -z "${merged_sha:-}" ] || close_args+=(--landed "$merged_sha")
+      [ "${may_close:-yes}" = yes ] || close_args+=(--no-close)
+      if loop_labels close "${close_args[@]}" >&2; then
+        if [ "${may_close:-yes}" = yes ]; then closure="yes"; fi
+      fi
+      bash "$LOOP_DIR/worktree.sh" release-branch "$branch" "${forge_landing:-forge}" >&2 || true
+      loop_state landing-result "$issue" --state pr-merged --request "$request" \
+        --check "$check" --branch "$branch" --passes 0 --commit "${merged_sha:-}" --closed "$closure" \
+        --merged-branch "${merged_branch:-}" --merged-commits "${merged_commits:-}" \
+        --merged-evidence "request #$request landed as ${merged_sha:-} by the resumed close arm" >/dev/null 2>&1 || true
+      loop_emit item-closed issue="$issue" result=closed branch="${merged_branch:-$branch}" rounds=0 || true
+    elif [ "$rc" -eq 2 ]; then
+      passes=$((passes + 1))
+      [ -z "${forge_merge_pending_check:-}" ] || check="$forge_merge_pending_check"
+      loop_state landing-result "$issue" --state request-open --request "$request" \
+        --check "$check" --branch "$branch" --passes "$passes" >/dev/null 2>&1 || true
+    else
+      loop_state landing-result "$issue" --state forge-merge-refused --request "$request" \
+        --check "$check" --branch "$branch" --passes 0 --reason "${forge_merge_reason:-merge-refused}" \
+        >/dev/null 2>&1 || true
+    fi
+  done < <(jq -r '
+    .items[]? | select((.landed.state // "") == "request-open")
+    | [((.issue // "") | tostring), ((.landed.request // "") | tostring),
+       ((.landed.check // "") | tostring | gsub("[\t\r\n]"; " ")),
+       ((.landed.branch // "") | tostring | gsub("[\t\r\n]"; " ")),
+       ((.landed.passes // 0) | tostring),
+       ((.metrics.rootCause // "") | tostring | gsub("[\t\r\n]"; " ")),
+       ((.change // "") | tostring | gsub("[\t\r\n]"; " "))] | join("\u001f")' "$LOOP_STATE_FILE" 2>/dev/null)
   return 0
 }
 
@@ -437,7 +501,7 @@ $review_notes_text"
   # The pending landing the arm above recorded travels into the item's own entry (#1500): a step is a line in a log and
   # the boundary selects on the item's record.
   landing_args=()
-  [ -z "${landing_state:-}" ] || landing_args+=(--landing-state "$landing_state" --landing-request "$landing_request" --landing-check "${landing_check:-}")
+  [ -z "${landing_state:-}" ] || landing_args+=(--landing-state "$landing_state" --landing-request "$landing_request" --landing-check "${landing_check:-}" --landing-branch "${landing_branch:-}")
   loop_state done "$issue" --result done --verdict closed --change "$change" \
     ${landing_args[@]+"${landing_args[@]}"} \
     --wall "$wall" --pi-exit "$worker_exit" --rounds "$review_rounds" --gate "$gate_field" \

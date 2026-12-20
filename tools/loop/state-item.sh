@@ -179,7 +179,7 @@ cmd_step() {
 
 cmd_done() {
   require_state
-  local issue="" result="" verdict="" change="" note="" wall="" pi_exit="" rounds="" gate="" landing_state="" landing_request="" landing_check="" gate_waived="" gate_waived_suite="" gate_attribution="" closed="" root_cause="" red_test="" decision_label="" leftover="" label_failures="" merged_branch="" merged_commits="" merged_evidence="" merged_sha="" adopted="" merge_refused_branch="" events="" stop_reason="" review_verdict="" review_input="" review_restart="" route_divergence="" bound_key="" bound_value="" round_bound="" round_bound_key="" round_bound_value="" cut_gate="" cut_gate_result=""
+  local issue="" result="" verdict="" change="" note="" wall="" pi_exit="" rounds="" gate="" landing_state="" landing_request="" landing_check="" landing_branch="" gate_waived="" gate_waived_suite="" gate_attribution="" closed="" root_cause="" red_test="" decision_label="" leftover="" label_failures="" merged_branch="" merged_commits="" merged_evidence="" merged_sha="" adopted="" merge_refused_branch="" events="" stop_reason="" review_verdict="" review_input="" review_restart="" route_divergence="" bound_key="" bound_value="" round_bound="" round_bound_key="" round_bound_value="" cut_gate="" cut_gate_result=""
   # A landing that was refused names its branch and the paths its refusal read (issue #883), read as the array the
   # report counts: the branch alone is the shape of a refusal that named no path (a base that moved, a branch this
   # tree does not hold), and no path is accepted without it.
@@ -239,6 +239,7 @@ cmd_done() {
       --landing-state) need_value "$@"; landing_state="${2:-}"; shift 2 ;;
       --landing-request) need_value "$@"; landing_request="${2:-}"; shift 2 ;;
       --landing-check) need_value "$@"; landing_check="${2:-}"; shift 2 ;;
+      --landing-branch) need_value "$@"; landing_branch="${2:-}"; shift 2 ;;
       --merge-refused-path) need_value "$@"; merge_refused_paths[${#merge_refused_paths[@]}]="${2:-}"; shift 2 ;;
       --*) loop_die "done: unknown argument $1" ;;
       *) [ -z "$issue" ] || loop_die "done: issue given twice"; issue="$1"; shift ;;
@@ -478,7 +479,9 @@ cmd_done() {
     esac
     case "$landing_request" in ''|*[!0-9]*) loop_die "done: --landing-state request-open needs --landing-request <number>" ;; esac
     landing=$(jq -cn --arg s "$landing_state" --argjson n "$landing_request" --arg c "$landing_check" \
-      '{state:$s, request:$n, check:(if $c == "" then null else $c end)}') ||
+      --arg b "$landing_branch" \
+      '{state:$s, request:$n, check:(if $c == "" then null else $c end),
+        branch:(if $b == "" then null else $b end)}') ||
       loop_die "done: the pending landing could not be recorded"
   fi
   # What the item spent is read from the event stream its children wrote, and recorded beside the wall time so
@@ -586,6 +589,57 @@ cmd_done() {
 #     unscored and prints the reason, because a `false` written from an absent answer reads as a measurement;
 #   * **the read cannot fail the item**: this runs on an item the run has already landed, so a network fault is
 #     recorded, never raised, and the command's own status is 0 whether it read a run or not.
+# The outcome of answering a recorded-open request again (issue #1507): the arm updates the landing's state and
+# pass count in place instead of writing a second closure, so the item's original closure facts stay beside it.
+cmd_landing_result() {
+  require_state
+  local issue="" state="" request="" check="" branch="" passes="" commit="" reason="" closed=""
+  local merged_branch="" merged_commits="" merged_evidence="" merged_sha="" landing merged
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --state) need_value "$@"; state="${2:-}"; shift 2 ;;
+      --request) need_value "$@"; request="${2:-}"; shift 2 ;;
+      --check) need_value "$@"; check="${2:-}"; shift 2 ;;
+      --branch) need_value "$@"; branch="${2:-}"; shift 2 ;;
+      --passes) need_value "$@"; passes="${2:-}"; shift 2 ;;
+      --commit) need_value "$@"; commit="${2:-}"; shift 2 ;;
+      --reason) need_value "$@"; reason="${2:-}"; shift 2 ;;
+      --closed) need_value "$@"; closed="${2:-}"; shift 2 ;;
+      --merged-branch) need_value "$@"; merged_branch="${2:-}"; shift 2 ;;
+      --merged-commits) need_value "$@"; merged_commits="${2:-}"; shift 2 ;;
+      --merged-evidence) need_value "$@"; merged_evidence="${2:-}"; shift 2 ;;
+      --merged-sha) need_value "$@"; merged_sha="${2:-}"; shift 2 ;;
+      --*) loop_die "landing-result: unknown argument $1" ;;
+      *) [ -z "$issue" ] || loop_die "landing-result: issue given twice"; issue="$1"; shift ;;
+    esac
+  done
+  case "$issue" in ''|*[!0-9]*) loop_die "landing-result: usage: state.sh landing-result <issue> --state request-open|pr-merged|forge-merge-refused --request <n>" ;; esac
+  case "$state" in request-open|pr-merged|forge-merge-refused) ;; *) loop_die "landing-result: --state must be request-open, pr-merged or forge-merge-refused" ;; esac
+  case "$request" in ''|*[!0-9]*) loop_die "landing-result: --request needs the request's number" ;; esac
+  case "$passes" in '') passes=0 ;; *[!0-9]*) loop_die "landing-result: --passes must be a number" ;; esac
+  landing=$(jq -cn --arg s "$state" --argjson n "$request" --arg c "$check" --arg b "$branch" \
+    --argjson p "$passes" --arg commit "$commit" --arg why "$reason" \
+    '{state:$s, request:$n, check:(if $c == "" then null else $c end),
+      branch:(if $b == "" then null else $b end), passes:$p,
+      commit:(if $commit == "" then null else $commit end),
+      reason:(if $why == "" then null else $why end)}') ||
+    loop_die "landing-result: the landing could not be recorded"
+  merged="null"
+  if [ "$state" = pr-merged ] && { [ -n "$merged_branch" ] || [ -n "$merged_sha" ]; }; then
+    merged=$(jq -cn --arg b "$merged_branch" --arg c "$merged_commits" --arg e "$merged_evidence" \
+      --arg s "${merged_sha:-$commit}" \
+      '{branch:$b, commits:$c, evidence:$e, sha:(if $s == "" then null else $s end)}') ||
+      loop_die "landing-result: the merge could not be recorded"
+  fi
+  patch_state '
+    .items |= map(if .issue == $i then
+      .landed = $ld
+      | (if $m != null then .merged = $m else . end)
+      | (if $closed != "" then .closed = $closed else . end)
+    else . end)' --argjson i "$issue" --argjson ld "$landing" --argjson m "$merged" --arg closed "$closed"
+  printf 'landing #%s %s\n' "$issue" "$state"
+}
+
 cmd_adoption_refused() {
   require_state
   local issue="${1:-}" reason=""

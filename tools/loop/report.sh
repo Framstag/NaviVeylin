@@ -573,6 +573,11 @@ printf '\nskipped: %s\n' "$(jq -r '[.items[] | select(.result == "skipped") | "#
 # change `falsified-items-close-in-the-loop`).
 printf 'mis-diagnosed: %s\n' "$(jq -r '[.items[] | select(.result == "falsified") | "#\(.issue) \(.metrics.rootCause // "")"] | if length == 0 then "none" else join(" · ") end' "$state_file")"
 printf 'excluded before any work: %s\n' "$(jq -r '[.excluded[] | "#\(.issue) \(.verdict)\(if (.mechanism // "") == "" then "" else " (\(.mechanism))" end)"] | if length == 0 then "none" else join(" · ") end' "$state_file")"
+# A request the close arm recorded open is answered again at each boundary and at the run's end (issue #1507): what
+# is still waiting after its configured passes is named here rather than asked for ever.
+request_open_max=$(loop_conf_value LOOP_REQUEST_OPEN_MAX_PASSES)
+case "$request_open_max" in ''|*[!0-9]*) request_open_max=3 ;; esac
+printf 'requests waiting: %s\n' "$(jq -r --argjson max "$request_open_max" '[.items[] | select((.landed.state // "") == "request-open") | "#\(.issue) request #\(.landed.request) (passes \(.landed.passes // 0) of \($max)\(if (.landed.passes // 0) >= $max then ", not asked again" else "" end))"] | if length == 0 then "none" else join(" · ") end' "$state_file")"
 # The items a bound cut are named apart from the blocks, in the reader's own language: a phase the run ended at
 # its own bound asked nobody a question, so the line says which phase was cut and what the next run resumes
 # (issues #785, #790). The row reads the item's own `result` and nothing else — the mechanism vocabulary is what

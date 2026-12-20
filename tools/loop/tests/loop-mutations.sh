@@ -1960,7 +1960,11 @@ MUTATIONS=(
   # 1496.1 — the sweep closes only an item whose *every* naming ref is in the base (issue #1496): without the
   # containment test per ref, a branch a rebase reset closes an item whose remote still carries the attempt.
   '1496.1@-@tools/loop/close-arm.sh@land#aSettledItemIsClosedInsteadOfWorkedAgain@the settled sweep counts every ref that names the item (issue #1496)@s|^        if git -C "\$LOOP_ROOT" merge-base --is-ancestor "\$br" "\$base" 2>/dev/null; then$|        if true; then|'
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2609\t#run.sh\t2608\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2611\t#run.sh\t2610\t#'
+  '1494.1@-@tools/loop/loop.conf@run#aConflictedRequestIsNotCounted@the count excluding requests recorded as conflicting (issue #1494)@s|^LOOP_OPEN_PRS_CMD=.*$|LOOP_OPEN_PRS_CMD="gh pr list --limit 100 --json number --jq length"|'
+  # 1507.1 — a request recorded open is answered again (issue #1507): without the selection the arm asks no
+  # recorded-open request of the forge and the resume case reads no ask.
+  '1507.1@-@tools/loop/close-arm.sh@land#aRequestRecordedOpenIsAskedAgain@the arm that answers a recorded-open request again (issue #1507)@s|== "request-open")|== "pr-merged")|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

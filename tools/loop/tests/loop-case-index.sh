@@ -849,6 +849,7 @@ loop_run_shell_case() {
     'land#aDirtyLandingTreeIsNotAHandBack') fn=case_land_aDirtyLandingTreeIsNotAHandBack ;;
     'land#aRequestOpenItemIsNotWorkedAgain') fn=case_land_aRequestOpenItemIsNotWorkedAgain ;;
     'land#aReplayRefusalSetsTheBranchAside') fn=case_land_aReplayRefusalSetsTheBranchAside ;;
+    'land#aRequestRecordedOpenIsAskedAgain') fn=case_land_aRequestRecordedOpenIsAskedAgain ;;
     'leftovers#aCleanRequestIsLanded') fn=case_leftovers_aCleanRequestIsLanded ;;
     'leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure') fn=case_leftovers_anAdoptionTheBaseDidNotTakeRefusesTheClosure ;;
     'land#aSettledItemIsClosedInsteadOfWorkedAgain') fn=case_land_aSettledItemIsClosedInsteadOfWorkedAgain ;;

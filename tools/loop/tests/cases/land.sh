@@ -10,6 +10,7 @@ loop_shell_cases() {
   printf '%s\n' 'land#aDirtyLandingTreeIsNotAHandBack'
   printf '%s\n' 'land#aRequestOpenItemIsNotWorkedAgain'
   printf '%s\n' 'land#aReplayRefusalSetsTheBranchAside'
+  printf '%s\n' 'land#aRequestRecordedOpenIsAskedAgain'
   printf '%s\n' 'leftovers#aCleanRequestIsLanded'
   printf '%s\n' 'leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure'
   printf '%s\n' 'land#aSettledItemIsClosedInsteadOfWorkedAgain'
@@ -483,4 +484,73 @@ EOS
   if grep -q '^labels close 66' "$log"; then fail "an item with a leftover the base does not carry was closed"; fi
   if grep -q '^labels close 99' "$log"; then fail "the item the run is working was closed"; fi
   assert_eq "$head_before" "$(git -C "$p" rev-parse main)" "and the sweep writes nothing to the tree"
+case_land_aRequestRecordedOpenIsAskedAgain() {
+  # files: tools/loop/close-arm.sh tools/loop/state.sh tools/loop/state-item.sh tools/loop/state-common.sh tools/loop/state-readers.sh tools/loop/lib.sh tools/loop/leftovers.sh tools/loop/evidence.sh tools/loop/loop.conf tools/loop/events.tsv tools/loop/layout.tsv tools/loop/report.sh tools/loop/worktree.sh tools/loop/shared.tsv tools/loop/tests/loop-case-index.sh tools/loop/tests/loop-cases.sh tools/tooling.json
+  # A request the run recorded as landed: request-open is answered again at the boundary (issue #1507):
+  # a request the forge now takes records pr-merged and closes the item, a still-pending one counts its pass and
+  # stops being asked after LOOP_REQUEST_OPEN_MAX_PASSES, where the report names it.
+  local d p out log
+  d=$(scratch); p=$(new_project); log="$d/arm.log"
+  init_state "$p" 2 90
+  run_state "$p" done 21 --result done --verdict closed --change fix-a-thing \
+    --landing-state request-open --landing-request 9077 --landing-check "Build debug APK (all ABIs)" \
+    --root-cause "the pending landing" >/dev/null || fail "could not record the first waiting request"
+  run_state "$p" done 22 --result done --verdict closed --change fix-b-thing \
+    --landing-state request-open --landing-request 9078 --landing-check "Offline gates" \
+    --root-cause "the second pending landing" >/dev/null || fail "could not record the second waiting request"
+  mkdir -p "$d/bin"
+  {
+    printf '%s\n' '#!/usr/bin/env bash'
+    printf '%s\n' 'case "$*" in'
+    printf '%s\n' '  *headRefName*) printf "fix/issue-21-demo\\n" ;;'
+    printf '%s\n' '  *) printf "{}\\n" ;;'
+    printf '%s\n' 'esac'
+  } > "$d/bin/gh"
+  chmod +x "$d/bin/gh"
+  cat > "$d/arm-probe.sh" <<'EOS'
+set -u
+engine="$1"; root="$2"; log="$3"
+LOOP_ROOT="$root"; LOOP_PROJECT_ROOT="$root"; LOOP_DIR="$engine"
+LOOP_STATE_FILE="$root/.pi/issue-loop/run.json"
+source "$engine/lib.sh"
+source "$engine/close-arm.sh"
+dry_run=0; may_close=yes; worktree="$root"
+loop_conf_value() { printf '3\n'; }
+loop_labels() { printf 'labels %s\n' "$*" >> "$log"; return 0; }
+loop_emit() { printf 'emit %s\n' "$*" >> "$log"; }
+forge_merge_landing() {
+  printf 'asked %s %s %s\n' "$1" "$2" "$3" >> "$log"
+  case "$1" in
+    21) forge_landing=forge; merged_branch="$3"; merged_sha="abc123"; merged_commits="abc123"; return 0 ;;
+    22) forge_merge_pending_check="Offline gates"; forge_landing=request-open; return 2 ;;
+  esac
+  return 1
+}
+
+
+resume_request_open_landings
+resume_request_open_landings
+resume_request_open_landings
+resume_request_open_landings
+EOS
+  : > "$log"
+  ( cd "$p" && LOG="$log" PATH="$d/bin:$PATH" bash "$d/arm-probe.sh" "$LOOP_ENGINE" "$p" "$log" ) >/dev/null 2>&1 ||
+    fail "the request-open resume arm could not run"
+  assert_contains "$(cat "$log")" "asked 21 9077 fix/issue-21-demo" \
+    "a request recorded open is asked of the forge again"
+  assert_eq "pr-merged" "$(jq -r '.items[] | select(.issue == 21) | .landed.state' "$(state_file "$p")")" \
+    "the arm records the outcome the forge answered"
+  assert_eq "abc123" "$(jq -r '.items[] | select(.issue == 21) | .merged.sha' "$(state_file "$p")")" \
+    "and the merge commit the forge named"
+  assert_contains "$(cat "$log")" "labels close 21" \
+    "a request the forge took closes the item"
+  assert_eq "3" "$(jq -r '.items[] | select(.issue == 22) | .landed.passes' "$(state_file "$p")")" \
+    "a request still pending counts its passes"
+  assert_eq "3" "$(grep -c '^asked 22 ' "$log" || true)" \
+    "and stops being asked after the configured passes"
+  out=$(run_report "$p" 2>/dev/null) || fail "the report failed"
+  assert_contains "$out" "#22 request #9078" \
+    "a request still pending after its passes is named in the report"
+  assert_contains "$out" "not asked again" \
+    "and the report says it is no longer asked"
 }

@@ -1369,7 +1369,13 @@ cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the re
   # The rebase runs on the item's own worktree, through `gitw`: the branch lives there, and the base lives in the
   # project tree, so a bare `git` here would rewrite the wrong checkout's HEAD. A standing branch is not the branch
   # the worktree happened to leave checked out, so the rebase checks it out first and restores the previous head.
-  gitw rev-parse --verify --quiet "refs/heads/$branch" >/dev/null || { printf 'absent %s\n' "$branch"; return 0; }
+  # The branch a standing request points at may exist only on the remote: the cleanup that removes landed branches takes
+  # the local ref with it, so a boundary pass then answered `absent` for every one of them and repaired none (#1544).
+  # The fetch is this arm's own; a branch the remote does not hold either stays `absent`, which is the honest reading.
+  if ! gitw rev-parse --verify --quiet "refs/heads/$branch" >/dev/null 2>&1; then
+    gitw fetch --quiet origin "+refs/heads/$branch:refs/heads/$branch" >/dev/null 2>&1 ||
+      { printf 'absent %s\n' "$branch"; return 0; }
+  fi
   start_head=$(gitw symbolic-ref --quiet --short HEAD 2>/dev/null) || start_head=""
   if [ "$start_head" != "$branch" ]; then
     if ! gitw checkout -q "$branch" >/dev/null 2>&1; then

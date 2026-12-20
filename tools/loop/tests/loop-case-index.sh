@@ -814,6 +814,7 @@ loop_run_shell_case() {
     'run#aRebaseMarksTheGateEvidenceStale') fn=case_run_aRebaseMarksTheGateEvidenceStale ;;
     'run#aBoundaryWithoutAReadingKeepsItsQueue') fn=case_run_aBoundaryWithoutAReadingKeepsItsQueue ;;
     'run#theStartNamesTheBoundaryThatOfferedIt') fn=case_run_theStartNamesTheBoundaryThatOfferedIt ;;
+    'run#aPreGateRoundIsNotEndedByItsChecks') fn=case_run_aPreGateRoundIsNotEndedByItsChecks ;;
     'core#theAgentCommandChainIsOneAnswer') fn=case_core_theAgentCommandChainIsOneAnswer ;;
     'step#theInputRecordCarriesWhatTheArmsRead') fn=case_step_theInputRecordCarriesWhatTheArmsRead ;;
     'step#uncommittedAndRefusedAreFunctionsOfTheRecord') fn=case_step_uncommittedAndRefusedAreFunctionsOfTheRecord ;;

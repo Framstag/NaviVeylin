@@ -53,10 +53,27 @@ child_turn_bound() { # child_turn_bound <role> → the turns that role may spend
 }
 
 # The checks a child may spend, read like every other bound instead of inline in the run's prelude (issue #1134): the
-# key is one global and it carries no role, so the role is the empty one and the core's plain-default arm answers it
-# without a role of its own. `0` and an absent key are both no bound, the rule the profile follows everywhere (D16).
-child_checks_bound() {
-  loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "" --prefix LOOP_CHILD_CHECKS_MAX --fallback 0 --value
+# shared key carries no role, and since issue #990 a role may record its own beside it, the way its turns are. A role
+# whose key is recorded wins — including a recorded `0`, which bounds nothing — and an absent key inherits the shared
+# `LOOP_CHILD_CHECKS_MAX`; `0` and an absent key are both no bound, the rule the profile follows everywhere (D16).
+child_checks_bound() { # child_checks_bound <role> → the checks that role's child may run; 0 = no bound
+  local shared
+  shared=$(loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "" --prefix LOOP_CHILD_CHECKS_MAX --fallback 0 --value)
+  if [ -z "${1:-}" ]; then
+    printf '%s\n' "$shared"
+    return 0
+  fi
+  loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "$1" --prefix LOOP_CHILD_CHECKS_MAX --fallback "$shared" --value
+}
+
+child_checks_bound_key() { # child_checks_bound_key <role> → the check-bound key that fired for this role
+  local answer
+  answer=$(loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "${1:-}" --prefix LOOP_CHILD_CHECKS_MAX --fallback 0)
+  if [ "$(printf '%s' "$answer" | jq -r '.fired // false' 2>/dev/null)" = true ]; then
+    printf '%s' "$(printf '%s' "$answer" | jq -r '.key')"
+  else
+    printf '%s' "LOOP_CHILD_CHECKS_MAX"
+  fi
 }
 
 # What the item's key above cannot say: the phases it bounds are not one population. Measured on 2026-11-10 over the
@@ -277,7 +294,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
   # resolved at the directory the process starts in, and every path the child is handed — the work package,
   # its evidence directory, the change root its prompt names — lies inside the project. The tree it is told
   # to change is still the worktree, by the path in its prompt.
-  local before after rc phase child_cmd role role_key role_cmd turns_max turns_base stop hb started interval poll cap child timed_out=0 sweep status_file ended_by deadline_epoch now last_second hb_base next elapsed turns ctx_lines=0 ctx_max=0 ctx_warned=0 ctx_has_work=0 ctx_read ctx_new ctx_prev ctx_anchor ctx_bound ctx_bound_key checks_max checks_seen=0 checks_done=0 chk_new chk_read chk_done
+  local before after rc phase child_cmd role role_key role_cmd turns_max turns_base stop hb started interval poll cap child timed_out=0 sweep status_file ended_by deadline_epoch now last_second hb_base next elapsed turns ctx_lines=0 ctx_max=0 ctx_warned=0 ctx_has_work=0 ctx_read ctx_new ctx_prev ctx_anchor ctx_bound ctx_bound_key checks_max checks_key checks_seen=0 checks_done=0 chk_new chk_read chk_done
   # The patch the child this call ends left its work in, and nothing from the child before it: `keep_leftovers`
   # sets it, and the item's record must name the patch of the child that just ended (issue #674).
   leftover_patch=""
@@ -300,9 +317,10 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
   if [ -n "$(printf '%s' "$role_cmd" | tr -d '[:space:]')" ]; then child_cmd="$role_cmd"; fi
   # …and the turns this role may spend, read from its own key rather than from one count the whole item shares (#784).
   turns_max=$(child_turn_bound "$role")
-  # …and the checks of the gate's own work this child may start by hand (issue #882). One bound for every role: what
-  # a child iterates on is the case its own diagnosis named, and that count is the same work in every phase.
-  checks_max=$(child_checks_bound)
+  # …and the checks of the gate's own work this child may start by hand (issue #882), read from this role's key where
+  # the profile records one and from the shared `LOOP_CHILD_CHECKS_MAX` where it does not (issue #990): the pre-gate
+  # round runs no check, so its recorded `0` disarms the bound while the change children keep the shared one.
+  checks_max=$(child_checks_bound "$role")
   # …and the context this role's child may reach, read from its own key where the profile records one and from the
   # item's where it does not. The key is kept beside the value because the transcript a person reads must name the
   # bound that fired, exactly as the turn bound's line names its own key.
@@ -639,8 +657,9 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
       # by hand are the gate's own work, and past the recorded number a further one is not a measurement. The line
       # names the bound, its key and the count that reached it, as the turn bound's line does — the calls themselves
       # are in this transcript's stream, which is where the gate's own refusal cannot point.
-      printf 'LOOP-TIMEOUT: the child reached the recorded check bound of %s checks (LOOP_CHILD_CHECKS_MAX) after %s check(s) — the run ended it and everything it started; those checks are the gate\047s own work and the gate runs them once\n' \
-        "$checks_max" "$checks_seen" >> "$2"
+      checks_key=$(child_checks_bound_key "$role")
+      printf 'LOOP-TIMEOUT: the child reached the recorded check bound of %s checks (%s) after %s check(s) — the run ended it and everything it started; those checks are the gate\047s own work and the gate runs them once\n' \
+        "$checks_max" "$checks_key" "$checks_seen" >> "$2"
     elif [ "$ended_by" = context ]; then
       # The reading the bound took, in the transcript the item is blocked on (issue #760), for the reason the turn
       # bound's line carries its count: a person reading the blocked item must not have to re-derive from an exit

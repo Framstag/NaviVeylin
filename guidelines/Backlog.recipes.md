@@ -547,6 +547,16 @@ amended it by hand at 05:05 (#271). Measured 2026-10-19: an item's
 worker phase ran 83 minutes inside a single wait, and the deadline, read only at the top of the loop, never
 fired (#203).
 
+The checks a child runs by hand are bounded beside its turns, and the bound is the **role's** as well as the shared
+default: `LOOP_CHILD_CHECKS_MAX_<ROLE>` is read where the profile records one and `LOOP_CHILD_CHECKS_MAX` answers
+every role whose own key is absent, both through `loop_core bounds`, and a recorded `0` bounds nothing. The round
+before the gate records `LOOP_CHILD_CHECKS_MAX_REVIEWER_PRE_GATE=0` in `loop.conf`: its prompt forbids the gate, a
+suite and a case, so a bound measured over the change children ended it at its 41st counted call and handed the item
+back `cut` instead of read (issue #990). The run header prints `child-check-bounds=` naming each role's effective
+bound in `agent-roles=` order beside `child-checks-max=` for the shared value, and a child ended at its check bound
+names the key that fired in its `LOOP-TIMEOUT` line. Guarded by `run#aPreGateRoundIsNotEndedByItsChecks` and
+mutation `990.1`.
+
 …and the wait that ends on the child's own record reads **one condition that is not a bound** (issue #795): the
 record is written by the run's own subshell, so a `kill -0` on that pid is the only reading that tells a child still
 working from a child whose writer was killed before it wrote one. It is taken only while the record is absent, and used

@@ -23,6 +23,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aRebaseMarksTheGateEvidenceStale'
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
+  printf '%s\n' 'run#aPreGateRoundIsNotEndedByItsChecks'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -603,4 +604,52 @@ case_run_theStartNamesTheBoundaryThatOfferedIt() {
   assert_contains "$out" "$pass_one" "show names the reading that offered the item in flight"
   assert_contains "$out" "$pass_one_at" "show prints the moment that reading offered it"
   assert_not_contains "$out" "$pass_two" "it does not print the later reading that replaced the queue"
+}
+case_run_aPreGateRoundIsNotEndedByItsChecks() {
+  # files: tools/loop/tests/fixtures/ tools/loop/loop.conf tools/loop/prompts/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out state fixture extra i
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  # The round before the gate is not a change child: the checks it runs by hand are not the gate's work the
+  # shared `LOOP_CHILD_CHECKS_MAX=40` bounds, and at 41 it must neither be ended by that count nor leave the item
+  # `cut`. The fixture records 41 calls a child would start one of the gate's own programs with, then holds the child
+  # two seconds so a run that enforces the shared bound has more than one poll to end it (issue #990).
+  fixture="$d/checks.jsonl"
+  : > "$fixture"
+  for i in $(seq 1 41); do
+    printf '{"type":"turn_end","message":{"role":"assistant","content":[{"type":"toolCall","id":"c%s","name":"bash","arguments":{"command":"tools/loop/tests/loop-selftest.sh --case run#childStartsInTheProjectRoot"}}]}}\n' \
+      "$i" >> "$fixture"
+  done
+  extra=$(cat <<EOF
+case "\$1" in
+  reviewer-pre-gate-prompt*)
+    cat $(printf '%q' "$fixture") >> "\${LOOP_CHILD_EVENTS:-}"
+    sleep 2
+    ;;
+esac
+EOF
+)
+  stub_write "$d" "$STUB_CHANGE_REPORT" 'VERDICT: PASS' "$extra"
+  # The gate child ends the item on its own block: the pre-gate round's verdict reached it and the item is not cut.
+  printf 'LOOP-VERDICT: blocked\nLOOP-ROOT-CAUSE: the gate child could not settle the evidence pointer\nLOOP-GATE: tests=1 failures=0 (fixture)\n' \
+    > "$d/gate-report.txt"
+  export PI_STUB_REPORT_GATE="$d/gate-report.txt"
+  out=$(run_loop "$p" --items 1 --minutes 90 --review on 2>&1) || fail "the run itself failed: $out"
+  state=$(state_file "$p")
+  assert_contains "$out" "reviewer-pre-gate:0" \
+    "the run header names the pre-gate round's own check bound"
+  assert_eq "1" "$(grep -c '^prompt: reviewer-pre-gate-prompt.md$' "$PI_STUB_LOG" || true)" \
+    "the round that recorded 41 checks ran once"
+  assert_eq "0" "$(grep -c '^prompt: reviewer-pre-gate-prompt-restart.md$' "$PI_STUB_LOG" || true)" \
+    "the round was not ended at the shared check bound and restarted"
+  assert_eq "1" "$(grep -c '^prompt: worker-gate-prompt.md$' "$PI_STUB_LOG" || true)" \
+    "its verdict reached the gate child, which was started"
+  assert_eq "ok" "$(jq -r '[.steps[] | select(.name == "pre-gate-review")] | .[0].status // ""' "$state")" \
+    "the pre-gate round is recorded ok on its own verdict"
+  assert_contains "$(jq -r '[.steps[] | select(.name == "pre-gate-review")] | .[0].note // ""' "$state")" "no blocking finding" \
+    "and its verdict was read, not cut"
+  assert_eq "blocked" "$(jq -r '.items[0].result' "$state")" \
+    "the item is not cut by the checks the round recorded"
+  assert_eq "child-blocked" "$(jq -r '.items[0].stopReason // ""' "$state")" \
+    "the item ends on the gate child's own block"
 }

@@ -200,8 +200,10 @@ child_max=$(child_cap)
 # ends a child cannot disagree about the bound they apply: every role `agent_roles` below can name, in that order,
 # the rework round included — a bound the header does not print is one a run cannot be audited for (issue #842).
 child_turn_bounds=""
+child_check_bounds=""
 for role in worker worker-gate worker-tail worker-rework reviewer reviewer-pre-gate; do
   child_turn_bounds="${child_turn_bounds:+$child_turn_bounds,}$role:$(child_turn_bound "$role")"
+  child_check_bounds="${child_check_bounds:+$child_check_bounds,}$role:$(child_checks_bound "$role")"
 done
 
 # How many of the gate's own checks one child may start by hand (issue #882). `LOOP_GATE_RUNS_MAX` bounds the gate's
@@ -215,7 +217,7 @@ done
 # the reader that produced it, and neither shadowing nor a second name can drift from the other.
 # The variable is named away from the reader because a name assigned by one file and called by another is two
 # kinds of name at once, which the engine's own declaration check reads as neither (`shared.tsv`).
-checks_bound=$(child_checks_bound)
+checks_bound=$(child_checks_bound "")
 # A bound priced in what a turn costs, not in how many turns there are (issue #760). The turn bound above counts
 # turns, and a turn is a unit of shape rather than of cost: every turn re-reads the whole conversation, so the same
 # turn count costs 40 k or 240 k depending on how far the context has grown — over this project's archive (227 items,
@@ -338,7 +340,7 @@ loop_emit run-start items="$items" minutes="$minutes" review="$review" pre_gate=
   may_close="$may_close" push="$push" max_decisions="$max_decisions" \
   max_review_rounds="$max_review_rounds" read_only="$read_only" \
   strict_outside_write="$strict_outside_write" child_max="$child_max" \
-  child_turns="$child_turn_bounds" child_checks="$checks_bound" \
+  child_turns="$child_turn_bounds" child_checks="$checks_bound" child_check_bounds="$child_check_bounds" \
   item_context_warn="$item_context_warn" item_context_max="$item_context_max" \
   item_context_bounds="$child_context_bounds" min_free_mib="$min_free_mib" \
   free_mib="${free_mib:-unknown}" dry_run="$dry_run" reset_worktree="$reset_worktree" \

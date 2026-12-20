@@ -1666,7 +1666,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2422\t#run.sh\t2421\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2424\t#run.sh\t2423\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1908,6 +1908,9 @@ MUTATIONS=(
   # 1488.1 — a start copies the pre-screen boundary that offered its item onto the current item and its live entry
   # (issue #1488): without the copy the show cannot name which reading offered the item after a later queue pass.
   '1488.1@-@tools/loop/state-item.sh@run#theStartNamesTheBoundaryThatOfferedIt@the start copies the pre-screen boundary onto the current item and its live entry (issue #1488)@s|boundary:\$boundary|boundary:null|'
+  # 990.1 — the check bound is the role's where the profile records one (issue #990): without the role read the
+  # pre-gate round is bound by the shared `LOOP_CHILD_CHECKS_MAX=40` and the case sees it cut at 41 checks.
+  '990.1@-@tools/loop/child.sh@run#aPreGateRoundIsNotEndedByItsChecks@the role-specific check bound, so the pre-gate round falls back to the shared LOOP_CHILD_CHECKS_MAX and is cut at 41 checks instead of read (issue #990)@s#^  loop_core bounds --profile "\${LOOP_CONF_PATH:-\$LOOP_CONF}" --role "\$1" --prefix LOOP_CHILD_CHECKS_MAX --fallback "\$shared" --value$#  printf '\''%s'\'' "\$shared"#'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

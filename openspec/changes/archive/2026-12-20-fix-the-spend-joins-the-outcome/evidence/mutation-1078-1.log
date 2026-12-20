@@ -1,0 +1,14 @@
+=== mutation 1078-1: loop-spend.py o['attempts'] += 1 -> += 0
+loop-spend-selftest
+  FAIL spend#theOutcomeJoinsTheFreshShare
+         expected: 1 2 400 10000 4 | 1 1 100 10000 1 | 1 2 400 10000 4
+         actual:   1 0 400 10000 4 | 1 0 100 10000 1 | 1 0 400 10000 4
+
+loop-spend-selftest: 1 of 1 cases failed
+exit=1
+=== restored
+loop-spend-selftest
+  ok   spend#theOutcomeJoinsTheFreshShare
+
+loop-spend-selftest: all 1 cases passed
+exit=0

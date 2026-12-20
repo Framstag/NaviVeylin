@@ -1,0 +1,11 @@
+items n=304 done=35.2% mean_fresh_share=4.897%
+pearson r(fresh share, done) = -0.002
+median=2.77% below n=152 mean=1.96% done=36.8%
+above n=152 mean=7.83% done=33.6%
+gap=3.3 points; one standard error=5.5 points; z=0.6
+per item done       n=107 mean_fresh_share=4.9% mean_attempts=2.10
+per item blocked    n= 83 mean_fresh_share=5.5% mean_attempts=1.86
+per item cut        n= 39 mean_fresh_share=4.8% mean_attempts=2.23
+per item skipped    n= 65 mean_fresh_share=4.5% mean_attempts=1.65
+per item unknown    n=  3 mean_fresh_share=2.0% mean_attempts=0.00
+per item falsified  n=  7 mean_fresh_share=3.4% mean_attempts=1.00

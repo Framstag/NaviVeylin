@@ -2,6 +2,7 @@ package com.naviveylin.service
 
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
+import com.naviveylin.core.guidance.CarCompactLabels
 import com.naviveylin.core.guidance.ManoeuvreLabels
 import com.naviveylin.core.guidance.exitOrdinal
 import com.naviveylin.core.guidance.manoeuvreFromStep
@@ -41,9 +42,8 @@ data class NavigationNotificationContent(
  * the maneuver instruction leads and the destination name does not (the phone
  * notification keeps its destination-first roles).
  *
- * @param title primary car text — the maneuver instruction in the wording of
- *   the on-screen next-turn display, or the neutral fallback while no maneuver
- *   is known yet
+ * @param title primary car text — the compact car wording (the target the icon cannot draw, or
+ *   the neutral fallback while no maneuver is known yet)
  * @param text secondary car text — distance to the maneuver (to the
  *   destination while no maneuver is known) plus the arrival time
  * @param turnType turn type for the car large icon; null when no maneuver is
@@ -80,7 +80,6 @@ object NavigationNotificationContentFormatter {
 
     /** Arrival time placeholder when no ETA is known. */
     private const val ETA_UNKNOWN = "--:--"
-
     /**
      * Whether the host-visible notification content changed since [previous], i.e.
      * whether a re-post is justified (spec: car-host-fault-isolation — Bounded
@@ -158,34 +157,30 @@ object NavigationNotificationContentFormatter {
             formatDistanceCompact(state.remainingDistance, locale)
         }
         val manoeuvre = step?.let(::manoeuvreFromStep)
-        val secondary = resolver.get(R.string.nav_hint_distance_eta, distance, eta)
-        // The hint's primary text stays the manoeuvre alone. A motorway enter or change that carries
-        // a signposted destination joins it to the secondary text, worded by the same `:core`
-        // function the overlay and the car's instruction panel read, so the hint cannot drift from
-        // them (spec: `auto-navigation-hints` — The car hint names the signposted destination).
-        // Every other hint keeps exactly the text it shows today.
-        val target = if (manoeuvre != null && ManoeuvreLabels.carriesDestination(manoeuvre)) {
-            ManoeuvreLabels.leadsOnto(resolver, manoeuvre)
+        // The secondary text carries the distance and a known arrival time only; the signposted
+        // destination lives in the title now, worded by the car-compact helper (spec:
+        // `auto-navigation-hints` — The car hint names the signposted destination).
+        val secondary = if (state.etaMillis > 0) {
+            resolver.get(R.string.nav_hint_distance_eta, distance, eta)
         } else {
-            null
+            distance
         }
         return CarHintContent(
             title = stepText(step, resolver),
-            text = if (target.isNullOrBlank()) secondary else "$secondary · $target",
+            text = secondary,
             turnType = step?.let(::turnTypeFor),
             roundaboutExitNumber = step?.exitOrdinal ?: 0
         )
     }
 
     /**
-     * The manoeuvre in the wording of the on-screen next-turn display: the localized short
-     * description of the step's own manoeuvre, and the neutral text while no manoeuvre is known.
-     * The native layer publishes no text, so there is nothing to fall back to
-     * (spec: `turn-instruction-localization`).
+     * The manoeuvre in the car-compact wording: the target the icon cannot draw, and the neutral
+     * text while no manoeuvre is known. The native layer publishes no text, so there is nothing to
+     * fall back to (spec: `auto-navigation-hints`, `turn-instruction-localization`).
      */
     private fun stepText(step: RouteStep?, resolver: StringResolver): String {
         if (step == null) return resolver.get(R.string.nav_hint_neutral)
-        return ManoeuvreLabels.short(resolver, manoeuvreFromStep(step))
+        return CarCompactLabels.cue(resolver, manoeuvreFromStep(step))
             .takeIf { it.isNotBlank() }
             ?: resolver.get(R.string.nav_hint_neutral)
     }

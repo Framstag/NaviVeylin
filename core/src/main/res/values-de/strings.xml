@@ -37,6 +37,11 @@
     <!-- Der Ort, an dem die Route auf dem Weg bis zum Manöver vorbeifährt (spez:
          auto-navigation-hints — An instruction names what the manoeuvre passes). -->
     <string name="nav_passing">vorbei an %1$s</string>
+    <!-- Auto-kompakte Wortwahl (spez: auto/navigation-view — The car step keeps only what its icon cannot
+         say): das Symbol zeichnet Richtung und Ausfahrtnummer, Ziele tragen einen einfachen Pfeil. -->
+    <string name="nav_car_passing">an %1$s vorbei</string>
+    <string name="nav_car_destination">→ %1$s</string>
+    <string name="nav_car_target_destination">%1$s → %2$s</string>
 
     <!-- Car-screen hint fallback while no maneuver is known yet (rerouting, before the first instruction). -->
     <string name="nav_hint_neutral">Navigation aktiv</string>

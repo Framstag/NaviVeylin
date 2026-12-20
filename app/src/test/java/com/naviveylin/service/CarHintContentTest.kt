@@ -43,7 +43,10 @@ class CarHintContentTest {
                 ManoeuvreLabel.LEAVE_MOTORWAY -> "Leave motorway"
                 ManoeuvreLabel.KEEP_ONTO -> "Keep onto ${args[0]}"
                 ManoeuvreLabel.ENTER_ONTO -> "Enter ${args[0]}"
-                ManoeuvreLabel.TURN_INTO -> "Turn into ${args[0]}"
+                ManoeuvreLabel.TURN_INTO -> "${args[0]} into ${args[1]}"
+                ManoeuvreLabel.CAR_PASSING -> "pass ${args[0]}"
+                ManoeuvreLabel.CAR_DESTINATION -> "→ ${args[0]}"
+                ManoeuvreLabel.CAR_TARGET_DESTINATION -> "${args[0]} → ${args[1]}"
                 else -> error("no wording for $label")
             }
         }
@@ -80,10 +83,11 @@ class CarHintContentTest {
     }
 
     @Test
-    fun aMotorwayLeavesSecondaryTextCarriesTheSignpostedDestination() {
-        // The exit's sign is what tells two exits of one junction apart, and the hint words it through
-        // the same gate the overlay and the car's target street use (spec: `auto-navigation-hints` —
-        // The car hint names the signposted destination).
+    fun aMotorwayLeavesTitleCarriesTheSignpostedDestination() {
+        // The exit's sign is what tells two exits of one junction apart; the icon already draws the
+        // direction, so the title carries only the destination and the secondary text keeps distance
+        // and arrival time (spec: `auto-navigation-hints` — The car hint names the signposted
+        // destination).
         val state = NavigationState(
             isNavigating = true,
             nextStep = motorwayLeave(),
@@ -94,8 +98,8 @@ class CarHintContentTest {
             state, resolver, etaClock = { "14:32" }, locale = Locale.US
         )
 
-        assertEquals("Leave motorway", hint?.title)
-        assertEquals("450 m · 14:32 · towards Essen-Zentrum", hint?.text)
+        assertEquals("→ Essen-Zentrum", hint?.title)
+        assertEquals("450 m · 14:32", hint?.text)
     }
 
     @Test
@@ -112,7 +116,7 @@ class CarHintContentTest {
             state, resolver, etaClock = { "14:32" }, locale = Locale.US
         )
 
-        assertEquals("Turn left", hint?.title)
+        assertEquals("Hauptstrasse", hint?.title)
         assertEquals("250 m · 14:32", hint?.text)
         assertEquals(TurnType.LEFT, hint?.turnType)
     }
@@ -138,10 +142,11 @@ class CarHintContentTest {
     }
 
     @Test
-    fun aMotorwayChangesSecondaryTextCarriesTheSignpostedDestination() {
-        // The hint's primary text stays the manoeuvre; the destination joins the secondary text so a
-        // motorway fork stops reading as two identical "Keep right" hints (spec:
-        // `auto-navigation-hints` — The car hint names the signposted destination).
+    fun aMotorwayChangesTitleCarriesTheSignpostedDestination() {
+        // The hint's primary title carries the motorway and the signposted destination with an arrow;
+        // the direction the icon already draws is dropped, so a motorway fork no longer reads as two
+        // identical "Keep right" hints (spec: `auto-navigation-hints` — The car hint names the
+        // signposted destination).
         val state = NavigationState(
             isNavigating = true,
             nextStep = motorwayChange(destination = "München"),
@@ -152,13 +157,14 @@ class CarHintContentTest {
             state, resolver, etaClock = { "14:32" }, locale = Locale.US
         )
 
-        assertEquals("Keep right", hint?.title)
-        assertEquals("450 m · 14:32 · A8 towards München", hint?.text)
+        assertEquals("A8 → München", hint?.title)
+        assertEquals("450 m · 14:32", hint?.text)
     }
 
     @Test
-    fun aMotorwayChangeWithoutADestinationKeepsTodaysSecondaryText() {
-        // Every other hint is byte-identical to what it showed before the clause existed.
+    fun aMotorwayChangeWithoutADestinationNamesTheMotorwayReference() {
+        // With no signposted destination record the title is the motorway reference alone, and the
+        // secondary text stays distance and arrival time.
         val state = NavigationState(
             isNavigating = true,
             nextStep = motorwayChange(destination = null),
@@ -169,7 +175,7 @@ class CarHintContentTest {
             state, resolver, etaClock = { "14:32" }, locale = Locale.US
         )
 
-        assertEquals("Keep right", hint?.title)
+        assertEquals("A8", hint?.title)
         assertEquals("450 m · 14:32", hint?.text)
     }
 
@@ -187,7 +193,7 @@ class CarHintContentTest {
         )
 
         assertEquals("Navigation active", hint?.title)
-        assertEquals("500 m · --:--", hint?.text)
+        assertEquals("500 m", hint?.text)
         assertNull("no maneuver, no icon", hint?.turnType)
     }
 
@@ -220,24 +226,74 @@ class CarHintContentTest {
     }
 
     @Test
-    fun carTitleMatchesOnScreenNextTurnText() {
-        // The car hint and the phone overlay word a manoeuvre from the same builder, so the two
-        // cannot disagree — that is what the retired text comparison used to check by hand
-        // (spec: `turn-instruction-localization` — one wording for both variants).
+    fun thePhoneWordingIsUnchangedWhileTheCarTitleIsCompact() {
+        // The phone wording stays byte-identical; only the car's compact title drops the direction
+        // the icon draws (spec: `turn-instruction-localization` — Shared resources for phone and
+        // Auto; `auto-navigation-view` — The car step keeps only what its icon cannot say).
         val cases = listOf(
-            instruction(),
-            instruction(turnType = TurnType.RIGHT, streetName = "Ringstrasse"),
-            instruction(turnType = TurnType.START, streetName = "")
+            Triple(instruction(), "Turn left into Hauptstrasse", "Hauptstrasse"),
+            Triple(instruction(turnType = TurnType.RIGHT, streetName = "Ringstrasse"), "Turn right into Ringstrasse", "Ringstrasse"),
+            Triple(instruction(turnType = TurnType.START, streetName = ""), "Start", "Start")
         )
 
-        for (case in cases) {
+        for ((case, phone, car) in cases) {
             val state = NavigationState(isNavigating = true, nextStep = case)
             val carTitle = NavigationNotificationContentFormatter.carHint(
                 state, resolver, etaClock = { "14:32" }, locale = Locale.US
             )?.title
-            val onScreen = ManoeuvreLabels.short(resolver, manoeuvreFromStep(case))
+            val onScreen = ManoeuvreLabels.description(resolver, manoeuvreFromStep(case))
 
-            assertEquals("car hint title must equal the on-screen next-turn text", onScreen, carTitle)
+            assertEquals("phone wording stays unchanged", phone, onScreen)
+            assertEquals("car title is the compact target", car, carTitle)
         }
+    }
+
+    @Test
+    fun theCarHintTitleIsTheCompactTargetAndNotTheDirection() {
+        val state = NavigationState(
+            isNavigating = true,
+            nextStep = instruction(),
+            etaMillis = 1_700_000_000_000L
+        )
+
+        val hint = NavigationNotificationContentFormatter.carHint(
+            state, resolver, etaClock = { "14:32" }, locale = Locale.US
+        )
+
+        assertEquals("Hauptstrasse", hint?.title)
+        assertEquals("250 m · 14:32", hint?.text)
+    }
+
+    @Test
+    fun aMotorwayDestinationIsWordedInThePrimaryTitleWithAnArrow() {
+        val state = NavigationState(
+            isNavigating = true,
+            nextStep = motorwayChange(destination = "München"),
+            etaMillis = 1_700_000_000_000L
+        )
+
+        val hint = NavigationNotificationContentFormatter.carHint(
+            state, resolver, etaClock = { "14:32" }, locale = Locale.US
+        )
+
+        assertEquals("A8 → München", hint?.title)
+        assertEquals("450 m · 14:32", hint?.text)
+    }
+
+    @Test
+    fun theSecondaryTextOmitsAnUnknownArrivalTime() {
+        val state = NavigationState(
+            isNavigating = true,
+            isRerouting = true,
+            remainingDistance = 500.0,
+            etaMillis = 0L
+        )
+
+        val hint = NavigationNotificationContentFormatter.carHint(
+            state, resolver, etaClock = { "14:32" }, locale = Locale.US
+        )
+
+        assertEquals("Navigation active", hint?.title)
+        assertEquals("500 m", hint?.text)
     }
 }

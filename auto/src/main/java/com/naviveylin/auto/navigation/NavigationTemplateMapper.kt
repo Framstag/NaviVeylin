@@ -16,6 +16,7 @@ import com.framstag.libosmscout.client.LaneTurn
 import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.TurnType
 import com.naviveylin.auto.R
+import com.naviveylin.core.guidance.CarCompactLabels
 import com.naviveylin.core.guidance.ManoeuvreLabels
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.guidance.StringResolver
@@ -124,10 +125,9 @@ object NavigationTemplateMapper {
 
     /**
      * Build a host [Step] for [instruction] (spec: auto/navigation-view). The
-     * step carries the maneuver (type icon), the whole localised instruction as cue and its target
-     * as road (spec: turn-instruction-localization, auto/navigation-view);
-     * [lanes] are attached to the step (with the [lanesImage] strip, which the
-     * host requires alongside lane data).
+     * step carries the maneuver (type icon), the car-compact wording as cue and the same target as
+     * road (spec: turn-instruction-localization, auto/navigation-view); [lanes] are attached to the
+     * step (with the [lanesImage] strip, which the host requires alongside lane data).
      */
     fun stepForStep(
         step: RouteStep,
@@ -152,23 +152,16 @@ object NavigationTemplateMapper {
         val maneuver = builder.build()
         val stepBuilder = Step.Builder()
             .setManeuver(maneuver)
-            // The cue carries the WHOLE instruction: the manoeuvre and the thing it leads onto, the
-            // two strings the phone overlay draws as its two lines, and — when the route carries one —
-            // the place it passes, the phone's third line. It has to — the routing card
-            // draws the cue, while the road field below is documented as primarily for vehicle
-            // clusters and heads-up displays, so a host may omit it and the signposted destination
-            // would reach no text the driver reads (spec: `auto/navigation-view` — The instruction
-            // cue carries the whole instruction; spec: `auto-navigation-hints` — An instruction names
-            // what the manoeuvre passes).
-            .setCue(
-                listOfNotNull(
-                    ManoeuvreLabels.description(resolver, manoeuvre),
-                    ManoeuvreLabels.passing(resolver, passedPlace)
-                ).joinToString(" ")
-            )
-        // Kept for the displays that do draw a road line; it says what the cue's second half says,
-        // which is the price of both surfaces reading one wording function.
-        ManoeuvreLabels.leadsOnto(resolver, manoeuvre)?.let { stepBuilder.setRoad(it) }
+            // The cue carries the whole car-compact instruction: the icon already draws the direction
+            // and roundabout exit ordinal, so the cue keeps only what the icon cannot say — the target
+            // (with a signposted destination as `A8 → München`) and the place the leg passes. The
+            // routing card draws the cue while the road field is documented as primarily for vehicle
+            // clusters and heads-up displays, so the destination must reach the cue too (spec:
+            // `auto/navigation-view` — The car step keeps only what its icon cannot say; spec:
+            // `auto-navigation-hints` — An instruction names what the manoeuvre passes).
+            .setCue(CarCompactLabels.cue(resolver, manoeuvre, passedPlace))
+        // Kept for the displays that do draw a road line; it carries the same compact target as the cue.
+        CarCompactLabels.target(resolver, manoeuvre)?.let { stepBuilder.setRoad(it) }
         lanes.forEach { stepBuilder.addLane(it) }
         if (lanes.isNotEmpty()) {
             lanesImage?.let { stepBuilder.setLanesImage(it) }
@@ -315,8 +308,8 @@ object NavigationTemplateMapper {
     /**
      * Rows for the route description screen: one row per **driving decision** — the rows the shared
      * policy derives from the remaining steps (spec: auto/navigation-view — Route description screen;
-     * change `share-route-rows-in-core`) — titled by the row's own leg distance and its target street,
-     * with the manoeuvre's description as the row's text and the first row current.
+     * change `share-route-rows-in-core`) — titled by the row's own leg distance and its compact car
+     * target, with the compact car cue as the row's text and the first row current.
      *
      * Deriving here rather than listing the steps 1:1 keeps this list the phone list's row set: a
      * facts-only step earns no row and its leg joins the row above, and a row's distance is its own leg
@@ -330,12 +323,13 @@ object NavigationTemplateMapper {
                 if (roundDistanceMeters(row.distanceMeters) >= 1000) R.string.distance_unit_km else R.string.distance_unit_m,
                 formatDistanceNumber(row.distanceMeters)
             )
-            val target = manoeuvre.displayName?.takeIf { it.isNotBlank() }
+            val target = CarCompactLabels.target(resolver, manoeuvre)
+                ?.takeIf { it.isNotBlank() }
                 ?: ManoeuvreLabels.short(resolver, manoeuvre)
             RouteDescriptionRow(
                 turnType = turnTypeFor(manoeuvre),
                 title = carContext.getString(R.string.distance_target, distance, target),
-                text = ManoeuvreLabels.description(resolver, manoeuvre),
+                text = CarCompactLabels.cue(resolver, manoeuvre),
                 isCurrent = index == 0,
                 roundaboutExitNumber = manoeuvre.roundaboutExit ?: 0
             )

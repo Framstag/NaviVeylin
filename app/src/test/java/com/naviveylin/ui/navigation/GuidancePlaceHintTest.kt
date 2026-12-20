@@ -92,7 +92,7 @@ class GuidancePlaceHintTest {
             resolver = resolver,
             passedPlace = passedPlaceFrom(route, turn)
         ).cue.toString()
-        assertEquals("Turn left into Hauptstraße passing Bahnhof", cue)
+        assertEquals("Hauptstraße pass Bahnhof", cue)
 
         // The guard: the place is a fact, so it never becomes a manoeuvre nor a row of the list.
         assertTrue(isDataOnly(manoeuvreFromStep(route[0])))
@@ -115,6 +115,6 @@ class GuidancePlaceHintTest {
             resolver = resolver,
             passedPlace = passedPlaceFrom(bare, turn)
         ).cue.toString()
-        assertEquals("Turn left into Hauptstraße", cue)
+        assertEquals("Hauptstraße", cue)
     }
 }

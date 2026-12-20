@@ -202,4 +202,16 @@ class RouteDescriptionScreenTest {
             rows[0].title.contains(formatDistanceNumber(450.0))
         )
     }
+
+    @Test
+    fun `a route description row words the car-compact cue`() {
+        val state = navigating(
+            stepOf(350.0, 12.0, 350.0, TurnType.LEFT, "Bahnhofstraße", "", "")
+        )
+
+        val rows = NavigationTemplateMapper.routeDescriptionRows(testCarContext(), state)
+
+        assertEquals(1, rows.size)
+        assertEquals("Bahnhofstraße", rows[0].text)
+    }
 }

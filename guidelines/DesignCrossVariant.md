@@ -68,12 +68,21 @@ screen-observation seam, cross-variant parity and distribution.
 
 - **Every car guidance surface reads the step model** (change `route-steps-live-guidance`):
   `NavigationTemplateMapper` builds the host `Maneuver` from the step's manoeuvre kind and move
-  (`maneuverTypeForStep`, with the exit ordinal on the number-bearing type), the cue from
-  `ManeuverLabels.description` and the road from `ManeuverLabels.leadsOnto`, and the trip's step estimate from
-  `remainingMeters` / `remainingSeconds`. The cue carries the **whole** instruction — the manoeuvre and what it
-  leads onto — because the routing card draws the cue while `Step.road` is documented as primarily for vehicle
-  clusters and heads-up displays and may be omitted by the host; the road is still set, for the displays that draw
-  it, and a requirement may therefore never rest on the road alone. The
+  (`maneuverTypeForStep`, with the exit ordinal on the number-bearing type), the cue, rail-widget title and
+  route-description row text from the car-compact wording `CarCompactLabels.cue` / `target` (change
+  `the-car-step-keeps-only-what-its-icon-cannot-say`), and the trip's step estimate from
+  `remainingMeters` / `remainingSeconds`.
+- **Rule: the car step keeps only what its icon cannot say.** The manoeuvre icon already draws the direction
+  and the roundabout exit ordinal, so the car cue, the rail-widget primary title and the route-description
+  row text SHALL carry only the target (street, motorway reference, or a signposted destination as
+  `A8 → München`) and the place the leg passes (`Hauptstraße pass Markt`, German `Hauptstraße an Markt
+  vorbei`); a manoeuvre that names no target SHALL keep its short wording, so a roundabout exit without a
+  target still reads `Exit 3`. The cue carries the whole compact instruction — the target, and the passing
+  clause — because the routing card draws the cue while `Step.road` is documented as primarily for vehicle
+  clusters and heads-up displays and may be omitted by the host; the road is still set, for the displays that
+  draw it, and a requirement may therefore never rest on the road alone. The phone surfaces and
+  `ManoeuvreLabels` SHALL stay unchanged; this deviation from phone label parity is forced by the car host's
+  manoeuvre icon and is recorded under `guidelines/UI.md` §1. The
   roundabout exit number is supplied **both** to the host and as the app's own numbered glyph, because
   which of the two a given host draws is not observable from a test here. `ManeuverGlyphs.forStep` is
   the only icon entry point a car surface needs. The reversal this rule exists for, and why, is recorded in

@@ -92,6 +92,15 @@ enum class ManoeuvreLabel {
 
     /** "passing …" — the named place the route passes on the leg that ends here. */
     PASSING,
+
+    /** Car-compact: "pass …" — the car's passing clause without the phone's "…ing". */
+    CAR_PASSING,
+
+    /** Car-compact: "→ …" — a signposted destination with no target beside it. */
+    CAR_DESTINATION,
+
+    /** Car-compact: "… → …" — a target and its signposted destination. */
+    CAR_TARGET_DESTINATION,
 }
 
 /**

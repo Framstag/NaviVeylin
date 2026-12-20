@@ -50,4 +50,7 @@ internal val ManoeuvreLabel.stringRes: Int
         ManoeuvreLabel.KEEP_SHARP_RIGHT -> R.string.nav_keep_sharp_right
         ManoeuvreLabel.KEEP_STRAIGHT -> R.string.nav_keep_straight
         ManoeuvreLabel.PASSING -> R.string.nav_passing
+        ManoeuvreLabel.CAR_PASSING -> R.string.nav_car_passing
+        ManoeuvreLabel.CAR_DESTINATION -> R.string.nav_car_destination
+        ManoeuvreLabel.CAR_TARGET_DESTINATION -> R.string.nav_car_target_destination
     }

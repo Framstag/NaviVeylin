@@ -245,9 +245,9 @@ class NavigationTemplateMapperTest {
         )
         assertEquals(Maneuver.TYPE_TURN_NORMAL_LEFT, step.maneuver!!.type)
         assertEquals("Main St", step.road.toString())
-        // The cue is the two strings the phone draws, joined: the routing card draws no road line
-        // (spec: auto/navigation-view, the instruction cue carries the whole instruction).
-        assertEquals("Turn left into Main St", step.cue.toString())
+        // The cue carries the car-compact target because the icon already draws the direction
+        // (spec: auto/navigation-view — The car step keeps only what its icon cannot say).
+        assertEquals("Main St", step.cue.toString())
     }
 
     @Test
@@ -302,8 +302,8 @@ class NavigationTemplateMapperTest {
             motorwayLeaveStep(), testIcon, resolver = resolver
         )
 
-        assertEquals("Leave motorway towards Essen-Zentrum", step.cue.toString())
-        assertEquals("towards Essen-Zentrum", step.road.toString())
+        assertEquals("→ Essen-Zentrum", step.cue.toString())
+        assertEquals("→ Essen-Zentrum", step.road.toString())
     }
 
     @Test
@@ -315,8 +315,8 @@ class NavigationTemplateMapperTest {
             motorwayChangeStep(), testIcon, resolver = resolver
         )
 
-        assertEquals("Keep right onto A8 towards München", step.cue.toString())
-        assertEquals("A8 towards München", step.road.toString())
+        assertEquals("A8 → München", step.cue.toString())
+        assertEquals("A8 → München", step.road.toString())
     }
 
     @Test
@@ -326,7 +326,7 @@ class NavigationTemplateMapperTest {
             motorwayChangeStep(), testIcon, resolver = resolver
         )
 
-        assertEquals("A8 towards München", step.road.toString())
+        assertEquals("A8 → München", step.road.toString())
     }
 
     @Test
@@ -344,10 +344,10 @@ class NavigationTemplateMapperTest {
             state, { testIcon }, includeLanes = false, resolver = resolver
         )!!
 
-        assertEquals("A8 towards München", info.currentStep!!.road.toString())
-        assertEquals("A9 towards Nürnberg", info.nextStep!!.road.toString())
-        assertEquals("Keep right onto A8 towards München", info.currentStep!!.cue.toString())
-        assertEquals("Keep right onto A9 towards Nürnberg", info.nextStep!!.cue.toString())
+        assertEquals("A8 → München", info.currentStep!!.road.toString())
+        assertEquals("A9 → Nürnberg", info.nextStep!!.road.toString())
+        assertEquals("A8 → München", info.currentStep!!.cue.toString())
+        assertEquals("A9 → Nürnberg", info.nextStep!!.cue.toString())
     }
 
     @Test
@@ -356,7 +356,7 @@ class NavigationTemplateMapperTest {
             motorwayChangeStep(destination = null), testIcon, resolver = resolver
         )
 
-        assertEquals("Keep right onto A8", step.cue.toString())
+        assertEquals("A8", step.cue.toString())
         assertEquals("A8", step.road.toString())
     }
 
@@ -366,7 +366,7 @@ class NavigationTemplateMapperTest {
         val step = NavigationTemplateMapper.stepForStep(
             instr(350.0, TurnType.LEFT, "Hauptstraße"), testIcon, resolver = resolver
         )
-        assertEquals("Links abbiegen in Hauptstraße", step.cue.toString())
+        assertEquals("Hauptstraße", step.cue.toString())
         assertEquals("Hauptstraße", step.road.toString())
     }
 
@@ -474,8 +474,9 @@ class NavigationTemplateMapperTest {
             roundaboutLeave(exit = 3), testIcon, resolver = resolver
         )
 
+        // The cue drops the exit ordinal the icon already draws when the exit names a target.
         assertEquals(Maneuver.TYPE_ROUNDABOUT_ENTER_AND_EXIT_CW, step.maneuver!!.type)
-        assertEquals("Take exit 3 onto Bahnhofstraße", step.cue.toString())
+        assertEquals("Bahnhofstraße", step.cue.toString())
     }
 
     @Test
@@ -970,5 +971,43 @@ class NavigationTemplateMapperTest {
                 resolver = resolver
             )
         )
+    }
+
+    @Test
+    fun `the car cue keeps only the target street the icon cannot draw`() {
+        val step = NavigationTemplateMapper.stepForStep(
+            instr(350.0, TurnType.LEFT, "Hauptstraße"), testIcon, resolver = resolver
+        )
+
+        assertEquals("Hauptstraße", step.cue.toString())
+        assertEquals("Hauptstraße", step.road.toString())
+    }
+
+    @Test
+    fun `the car cue writes a motorway destination with an arrow`() {
+        val step = NavigationTemplateMapper.stepForStep(
+            motorwayChangeStep(), testIcon, resolver = resolver
+        )
+
+        assertEquals("A8 → München", step.cue.toString())
+        assertEquals("A8 → München", step.road.toString())
+    }
+
+    @Test
+    fun `the car cue drops the roundabout exit ordinal when the exit names a target`() {
+        val step = NavigationTemplateMapper.stepForStep(
+            roundaboutLeave(exit = 3), testIcon, resolver = resolver
+        )
+
+        assertEquals("Bahnhofstraße", step.cue.toString())
+    }
+
+    @Test
+    fun `the car cue keeps the exit ordinal when the exit names no target`() {
+        val step = NavigationTemplateMapper.stepForStep(
+            roundaboutLeave(exit = 3, street = ""), testIcon, resolver = resolver
+        )
+
+        assertEquals("Exit 3", step.cue.toString())
     }
 }

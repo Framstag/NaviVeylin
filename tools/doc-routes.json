@@ -477,7 +477,8 @@
         "Structure.md §4 \"the baseline is the only exemption.\"",
         "Structure.md §4 \"a green run prints what it verified.\"",
         "Structure.md §5 \"a change that edits a baselined file migrates it, or names why it does not.\"",
-        "Structure.md §1 \"a `shell` row in `:auto` is a staging state whose promotion is named.\""
+        "Structure.md §1 \"a `shell` row in `:auto` is a staging state whose promotion is named.\"",
+        "DesignCrossVariant.md §8a \"the car step keeps only what its icon cannot say.\""
       ]
     },
     {
@@ -1301,6 +1302,7 @@
         "DesignCrossVariant.md §8a \"every car screen builds its own scope through carScreenScope(name)\"",
         "DesignCrossVariant.md §8a \"host traffic is bounded while the car app is not visible\"",
         "DesignCrossVariant.md §8a \"a rejected trip update re-arms publishing\"",
+        "DesignCrossVariant.md §8a \"the car step keeps only what its icon cannot say.\"",
         "DesignCrossVariant.md §8b \"a car screen's shared-state observations are scoped to its started period\"",
         "DesignCrossVariant.md §8b \"cross-variant parity - same labels and visual hierarchy wherever the platform allows\"",
         "DesignCrossVariant.md §8b \"phone and AAOS are separate build flavors under one applicationId\"",

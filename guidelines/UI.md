@@ -62,10 +62,11 @@ Source: `DetailsResolver` in `:core` (specs `auto-destination-details`,
 - **Rule: one `DetailsData` bundle serves both UIs.** One `DetailsData` bundle (`DetailsResolver.resolve`) is consumed by both UIs —
   never re-derive per view; extend the resolver instead.
 - **Rule: the place a route passes is one `:core` value on both variants.** The named place a manoeuvre passes is selected
-  once from the route's published steps (`passedPlaceFrom`) and worded once (`ManoeuvreLabels.passing`); the phone's
-  third instruction line and the car's instruction cue render that one value, and neither re-derives it from the map. A
-  leg that passes no named place adds no clause (spec: `auto-navigation-hints` — An instruction names what the
-  manoeuvre passes).
+  once from the route's published steps (`passedPlaceFrom`) and worded per variant: `ManoeuvreLabels.passing` for the
+  phone's third instruction line and `CarCompactLabels.passing` (`pass …` / `an … vorbei`) for the car's cue, which
+  keeps only the target and the passing clause its icon cannot draw (see `DesignCrossVariant.md` §8a). Neither
+  re-derives it from the map. A leg that passes no named place adds no clause (spec: `auto-navigation-hints` — An
+  instruction names what the manoeuvre passes).
 - **Rule: the favorites browsing hierarchy is shared across surfaces.** Group level → that group's
   favorites on both surfaces, with the group row's count drawn from the same `favorite_count` wording the
   phone's group card uses (see `UIPhone.md` §12, "Favorites browsing hierarchy"). The one deliberate

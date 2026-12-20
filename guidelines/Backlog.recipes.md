@@ -1138,6 +1138,15 @@ once per step, leaving the bound to end it — the line names the fact, it is no
 clock. `gate#aStoppedStepIsNamedBeforeItsBound` is the case it owes, and it asserts both halves: one line, and the
 overrun still recorded.
 
+**What the spend was earned on.** `tools/loop-spend.py` reads each item's spend beside the outcome the run recorded
+for it — `result`, `verdict` and `attempts`, joined from `runs/*.json` and `run.json` by `read_outcomes`
+(`tools/loop-spend.py:247`) — and prints one `LOOP-SPEND-OUTCOME` line and one `Per outcome` row per result, where the
+fresh share is `(input + output) / (input + output + cacheRead)`: the tokens the cache did not serve, against all that
+the item billed. Over this archive's 304 items it buys no lever a price — the fresh share averages 4.9 % and
+correlates with an item ending `done` at r = −0.002 — because item difficulty dominates the variance, the archive's
+settings changed under the covariate and no arm was randomised
+(`docs/2026-12-20-fresh-share-quality-analysis.md`, which is what an arm experiment would have to beat).
+
 ## §7c The gate and its suite
 
 

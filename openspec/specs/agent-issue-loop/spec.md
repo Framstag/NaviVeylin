@@ -8347,41 +8347,6 @@ current item, so that a later queue replacement does not change which reading th
   item rather than the later reading
 - **Case**: `run#theStartNamesTheBoundaryThatOfferedIt`
 
-### Requirement: A conflicting standing request is rebased at the boundary
-
-The run SHALL list the owner's open pull requests at each item boundary, before the in-flight ceiling is read, and
-SHALL offer every request the forge answers `CONFLICTING` to `rebase_onto_base`. The pass SHALL be idempotent per
-boundary — a branch that already carries the base is not rebased again — and SHALL be skipped on a dry run. A branch
-whose rebase conflicts SHALL be left as it stood and its conflicting paths recorded.
-
-#### Scenario: A landing turns a request conflicting, and the next boundary repairs it
-
-- **WHEN** a standing request reads `CONFLICTING` because an item's landing moved the base under its branch
-- **THEN** the boundary records `pr-rebase … outcome=rebased` for that branch exactly once
-- **AND** the branch is rebased onto the moved base before the tick reads the ceiling
-- **Case**: `run#aConflictingStandingRequestIsRebasedAtTheBoundary`
-
-#### Scenario: A rebase that conflicts leaves the branch as it stood
-
-- **WHEN** `rebase_onto_base` returns `conflict` for a standing branch with the conflicting paths named
-- **THEN** the record names those paths with `outcome=conflict`
-- **AND** the branch is left exactly as it stood
-- **Case**: `run#aRebaseMarksTheGateEvidenceStale`
-
-### Requirement: The pre-screen asks the branch question only after the pass
-
-The pre-screen SHALL offer the owner's conflicting standing requests to `rebase_onto_base` before it reads
-`branch-state` for the owner's branch question, so a branch that was only behind the base is rebased and worked
-rather than parked as a question. A dry run SHALL skip the pass and write nothing.
-
-#### Scenario: A branch that was only behind the base is worked, not parked
-
-- **WHEN** a branch differs from the base only because the base moved, and the boundary pass rebases it
-- **THEN** the branch-state read answers a state the run may work
-- **AND** the item is queued as work and no `agent/needs-decision` label is written
-- **AND** a dry run leaves the branch unrebased
-- **Case**: `prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked`
-
 ### Requirement: A chain of single-call turns carries a batch nudge in the request
 
 After `LOOP_BATCH_NUDGE_TURNS` consecutive single-call assistant turns, a child's request SHALL append one line asking to batch independent reads, greps and sed calls, in the request only, never the stored transcript. A two-call turn SHALL break the chain; `0` or an absent key SHALL leave every request unchanged. Each such request SHALL append one `LOOP-BATCH-NUDGE` record line beside the event stream; the adapter SHALL read the key from `tools/loop/loop.conf`, handing `0` when absent.
@@ -8506,3 +8471,185 @@ tracker.
 - **THEN** the yield line reads `tokens per landed item -`, the dash a figure nobody measured carries, and never the
   `0` a sum of nothing would read as, because a dash means *not measured* and a zero means a measurement of nothing
 - **Case**: `report#aRunThatLandedNothingPricesNoLanding`
+### Requirement: An item's spend is read beside the outcome the run recorded
+
+`tools/loop-spend.py` SHALL read each item's `result`, `verdict` and `attempts` from the run's state records
+(`runs/*.json`, `run.json`) and join them onto the item's row, in `--json`'s `perItem` and `byOutcome` and in one
+`LOOP-SPEND-OUTCOME` line and table row per result, whose fresh share is
+`(input + output) / (input + output + cacheRead)`. An item no record names is `unknown` with `0` attempts.
+
+#### Scenario: The fresh share is printed against the outcome, on arithmetic the fixture fixes
+
+- **WHEN** two items sit under one loop directory — `500` with one turn of input 200, output 200 and cacheRead 9 600,
+  `501` with one turn of input 0, output 100 and cacheRead 9 900 — and the run records name `500` `done` and `501`
+  `blocked`
+- **THEN** the `done` row reads `items=1 fresh=400 billed=10000 share=4`, the `blocked` row reads
+  `items=1 fresh=100 billed=10000 share=1`, and `--json`'s `byOutcome.done` holds the same four figures
+- **Case**: `spend#theOutcomeJoinsTheFreshShare`
+
+#### Scenario: An item's attempts are the run records that carry its result
+
+- **WHEN** the records hold `500` once `blocked` and later `done`, and `501` once `blocked`
+- **THEN** `byOutcome.done.attempts` reads `2` and `byOutcome.blocked.attempts` reads `1`, so attempts are counted from
+  the run's records and not from the item's sessions or rounds
+- **Case**: `spend#anItemsAttemptsAreItsRunRecords`
+
+#### Scenario: The latest record answers the item
+
+- **WHEN** those two records both name `500` and the later one says `done` / `closed`
+- **THEN** `perItem`'s row for `500` reads `result=done verdict=closed`, so a reworked item is published as what it
+  ended as rather than as what it was at its first attempt
+- **Case**: `spend#theLatestRunRecordAnswersTheItem`
+### Requirement: A chain of single-call turns carries a batch nudge in the request
+
+After `LOOP_BATCH_NUDGE_TURNS` consecutive single-call assistant turns, a child's request SHALL append one line asking to batch independent reads, greps and sed calls, in the request only, never the stored transcript. A two-call turn SHALL break the chain; `0` or an absent key SHALL leave every request unchanged. Each such request SHALL append one `LOOP-BATCH-NUDGE` record line beside the event stream; the adapter SHALL read the key from `tools/loop/loop.conf`, handing `0` when absent.
+
+#### Scenario: Three single-call turns carry the nudge, and a two-call turn does not
+
+- **WHEN** a child's request is built from a transcript of three consecutive assistant turns that each carried one
+  tool call, and again from three turns that carry two tool calls, from a chain a two-call turn breaks, and with the
+  recorded key `0`
+- **THEN** the first request carries one appended line `[LOOP-BATCH-NUDGE: 3 single-call turns — batch independent
+  reads/greps/sed into one turn]`, the session's own transcript still holds its messages unchanged, each request that
+  carried the line appends one `LOOP-BATCH-NUDGE` record line, and the two-call, broken-chain and zero-key requests
+  carry no nudge and append no record line
+- **Case**: `repeat#aThirdSingleCallTurnAddsTheNudge`
+
+#### Scenario: The key the adapter hands is the one the project records
+
+- **WHEN** the adapter starts a child with the project's `tools/loop/loop.conf`, and again with a configuration that
+  records no `LOOP_BATCH_NUDGE_TURNS`
+- **THEN** the child's environment carries the number the project recorded for `LOOP_BATCH_NUDGE_TURNS`, and a
+  configuration that records no such key hands `0`
+- **Case**: `adapter#theChildIsStartedWithTheResultBound`
+
+### Requirement: A live change is committed with the item that planned it
+
+The run SHALL commit an item's change directory on the item's branch, in the same commit that first carries the item's
+work. `.gitignore` SHALL NOT ignore `openspec/changes/*/`; the archive stays tracked. The change's `.openspec.yaml`
+SHALL carry `x-issue: <N>` with the item's number at creation. After that first commit carries the change, the run
+SHALL remove the item's source copy in the project tree and SHALL name the deletion in the run's record.
+
+#### Scenario: The first commit carries the change
+
+- **WHEN** a run starts an item whose change exists only in the project tree
+- **THEN** the item's branch carries that change directory after its first commit
+- **AND** the change's `.openspec.yaml` names the item's number
+- **AND** the source copy in the project tree is removed after that commit, and the deletion is named in the run's
+  record
+- **Case**: `run#aCreatedChangeIsCommittedWithTheItem`
+
+### Requirement: The prompt's bound is measured where the pool cannot move it
+
+The shell suite SHALL give every case a scratch root whose path length does not depend on the pool slot, so that the
+figure `run#theWorkerPromptFitsItsBudget` reads against `LOOP_WORKER_PROMPT_MAX_BYTES` moves with the worker prompt's
+template and with nothing a run's own tree chooses.
+
+#### Scenario: A case's scratch root is the same length in every slot
+
+- **WHEN** a case runs in one slot of the suite's pool, and ten of the composed worker prompt's substitutions are
+  absolute paths under the scratch root that case's trees are built in
+- **THEN** the directory the driver names for that slot carries a fixed width, so the same case renders the prompt
+  with the same byte count in a one-digit slot and in a two-digit one
+- **AND** a slot directory whose name is not its own zero-padded number is refused by name, so a driver that goes back
+  to naming the slot in the width of its number is a red case and not a bound that moves with the host's core count
+- **Case**: `driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot`
+
+### Requirement: A structural check is measured over the merge the request will build
+
+The gate SHALL measure a structural step — one whose subject is two files compared — over a trial merge of the base
+branch's current commit into a throwaway copy of the item worktree, name those commands in
+`LOOP_GATE_MERGED_STEPS` as `;`-separated commands, report `LOOP-GATE-MERGE: <command>` before measuring one, run it
+in the merged copy, and discard the copy before exit so no trial worktree is left behind.
+
+#### Scenario: A structural check that is green on the item tree is red over the moved base
+
+- **WHEN** the item's worktree is green and the base branch has moved a file the structural check compares with
+  another file
+- **THEN** the gate measures the profile's merged step over a trial merge that carries the moved base, reports
+  `LOOP-GATE-MERGE: <command>` and the failing case the merged tree fails on, exits red, and leaves no merged worktree
+  behind
+- **Case**: `gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase`
+
+### Requirement: A base ahead of its remote base branch is refused before the pre-screen
+
+When the base branch the run will land on carries a commit its remote-tracking base branch does not have, the
+run SHALL refuse before the pre-screen is paid for, print the unpublished commits and `git push origin <base>`,
+and record the refusal in the run's stop reason, so no item is worked on a base a later reset would drop.
+
+#### Scenario: The base ahead of its remote is refused
+
+- **WHEN** the base branch carries a commit the remote's base branch does not have and a run starts
+- **THEN** the run is refused at exit 5 before the pre-screen, prints the unpublished commits and
+  `git push origin <base>`, records the refusal in the run's stop reason, and starts no item
+- **Case**: `run#theBaseAheadOfItsRemoteIsRefused`
+
+### Requirement: The change copy a start places is not dirt
+
+When a start names a change with `--change`, the dirty-tree guard in `start-item` SHALL read the worktree without
+the paths under `$LOOP_CHANGE_SOURCE_DIR/<change>` — the copy `copy_named_change` places there — and SHALL refuse
+on every other uncommitted path, naming only those paths. A retry of the same item SHALL therefore start on the tree
+its own first start made rather than refusing it as dirt.
+
+#### Scenario: The item's own change copy is not dirt
+
+- **WHEN** an item's first start copied its named change into the worktree and the same item is started again with
+  the same change
+- **THEN** the second start succeeds on the tree the first made, and a path written beside the copy still refuses
+  the start with exit 5, naming that path and none under the copied change
+- **Case**: `run#theItemsOwnChangeCopyIsNotDirt`
+
+### Requirement: The yield line prices a landing
+
+Every ending that prints the yield line — the report's three endings and the live `show`'s `progress` line — SHALL
+carry `tokens per landed item X` after `of which adopted M`, printed in Mtok: `X` the run's own items' tokens
+(`input`, `output`, `cacheRead`, `cacheWrite`) divided by `closed`, or `-` where the run landed nothing or reported no
+tokens. It SHALL be read from the state the report already reads, never a second record, a model's report or a
+tracker.
+
+#### Scenario: A run whose spend is known prices each landing
+
+- **WHEN** a state holds two items whose event streams report 1 000 000 tokens each, the first closed and the second
+  blocked, so the run printed `closed 1` and spent 2 000 000 tokens over its own items
+- **THEN** the yield line reads `… of which adopted 0 · tokens per landed item 2 Mtok`, the run's own items' tokens
+  (the same sum the item table's `tokens` column and the `by epic:` line use) divided by its one closure and not the
+  closed item's own spend
+- **THEN** the live `show`'s `progress` line carries the same clause beside the same counts, so the two readers of one
+  fact say the same thing
+- **Case**: `report#theYieldLinePricesALanding`
+
+#### Scenario: A run that landed nothing prices no landing
+
+- **WHEN** a run's items ended without a closure — one skipped — while their event streams report spend
+- **THEN** the yield line reads `tokens per landed item -`, the dash a figure nobody measured carries, and never the
+  `0` a sum of nothing would read as, because a dash means *not measured* and a zero means a measurement of nothing
+- **Case**: `report#aRunThatLandedNothingPricesNoLanding`
+### Requirement: An item's spend is read beside the outcome the run recorded
+
+`tools/loop-spend.py` SHALL read each item's `result`, `verdict` and `attempts` from the run's state records
+(`runs/*.json`, `run.json`) and join them onto the item's row, in `--json`'s `perItem` and `byOutcome` and in one
+`LOOP-SPEND-OUTCOME` line and table row per result, whose fresh share is
+`(input + output) / (input + output + cacheRead)`. An item no record names is `unknown` with `0` attempts.
+
+#### Scenario: The fresh share is printed against the outcome, on arithmetic the fixture fixes
+
+- **WHEN** two items sit under one loop directory — `500` with one turn of input 200, output 200 and cacheRead 9 600,
+  `501` with one turn of input 0, output 100 and cacheRead 9 900 — and the run records name `500` `done` and `501`
+  `blocked`
+- **THEN** the `done` row reads `items=1 fresh=400 billed=10000 share=4`, the `blocked` row reads
+  `items=1 fresh=100 billed=10000 share=1`, and `--json`'s `byOutcome.done` holds the same four figures
+- **Case**: `spend#theOutcomeJoinsTheFreshShare`
+
+#### Scenario: An item's attempts are the run records that carry its result
+
+- **WHEN** the records hold `500` once `blocked` and later `done`, and `501` once `blocked`
+- **THEN** `byOutcome.done.attempts` reads `2` and `byOutcome.blocked.attempts` reads `1`, so attempts are counted from
+  the run's records and not from the item's sessions or rounds
+- **Case**: `spend#anItemsAttemptsAreItsRunRecords`
+
+#### Scenario: The latest record answers the item
+
+- **WHEN** those two records both name `500` and the later one says `done` / `closed`
+- **THEN** `perItem`'s row for `500` reads `result=done verdict=closed`, so a reworked item is published as what it
+  ended as rather than as what it was at its first attempt
+- **Case**: `spend#theLatestRunRecordAnswersTheItem`

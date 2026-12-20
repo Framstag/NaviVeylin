@@ -1362,16 +1362,26 @@ mark_rebased_evidence_stale() { # <issue> <branch> <base>
 }
 
 cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the rebase conflicted
-  local issue="$1" branch="$2" base="$3" behind ahead paths
+  local issue="$1" branch="$2" base="$3" behind ahead paths start_head=""
   case "$issue" in ''|*[!0-9]*) loop_die "rebase-onto: usage: worktree.sh rebase-onto <issue> <branch> <base>" ;; esac
   [ -n "$branch" ] && [ -n "$base" ] || loop_die "rebase-onto: usage: worktree.sh rebase-onto <issue> <branch> <base>"
   [ -d "$worktree" ] || loop_die "rebase-onto: no worktree at $worktree"
   # The rebase runs on the item's own worktree, through `gitw`: the branch lives there, and the base lives in the
-  # project tree, so a bare `git` here would rewrite the wrong checkout's HEAD.
+  # project tree, so a bare `git` here would rewrite the wrong checkout's HEAD. A standing branch is not the branch
+  # the worktree happened to leave checked out, so the rebase checks it out first and restores the previous head.
   gitw rev-parse --verify --quiet "refs/heads/$branch" >/dev/null || { printf 'absent %s\n' "$branch"; return 0; }
+  start_head=$(gitw symbolic-ref --quiet --short HEAD 2>/dev/null) || start_head=""
+  if [ "$start_head" != "$branch" ]; then
+    if ! gitw checkout -q "$branch" >/dev/null 2>&1; then
+      paths=$(gitw diff --name-only --diff-filter=U 2>/dev/null | tr '\n' ' ')
+      printf 'conflict %s %s %s\n' "$branch" "$base" "${paths:-a path git did not name}"
+      return 1
+    fi
+  fi
   behind=$(gitw rev-list --count "$branch..$base" 2>/dev/null)
   ahead=$(gitw rev-list --count "$base..$branch" 2>/dev/null)
   if [ "${behind:-0}" = "0" ]; then
+    [ -z "$start_head" ] || [ "$start_head" = "$branch" ] || gitw checkout -q "$start_head" >/dev/null 2>&1 || true
     printf 'current %s %s %s\n' "$branch" "${behind:-0}" "${ahead:-0}"
     return 0
   fi
@@ -1380,10 +1390,12 @@ cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the re
   if ! gitw rebase "$base" >/dev/null 2>&1; then
     paths=$(gitw diff --name-only --diff-filter=U 2>/dev/null | tr '\n' ' ')
     gitw rebase --abort >/dev/null 2>&1
+    [ -z "$start_head" ] || [ "$start_head" = "$branch" ] || gitw checkout -q "$start_head" >/dev/null 2>&1 || true
     printf 'conflict %s %s %s\n' "$branch" "$base" "${paths:-a path git did not name}"
     return 1
   fi
   mark_rebased_evidence_stale "$issue" "$branch" "$base"
+  [ -z "$start_head" ] || [ "$start_head" = "$branch" ] || gitw checkout -q "$start_head" >/dev/null 2>&1 || true
   printf 'rebased %s %s %s\n' "$branch" "$behind" "${ahead:-0}"
   return 0
 }

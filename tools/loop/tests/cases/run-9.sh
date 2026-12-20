@@ -23,6 +23,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aRebaseMarksTheGateEvidenceStale'
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
+  printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -603,4 +604,57 @@ case_run_theStartNamesTheBoundaryThatOfferedIt() {
   assert_contains "$out" "$pass_one" "show names the reading that offered the item in flight"
   assert_contains "$out" "$pass_one_at" "show prints the moment that reading offered it"
   assert_not_contains "$out" "$pass_two" "it does not print the later reading that replaced the queue"
+}
+
+case_run_aConflictingStandingRequestIsRebasedAtTheBoundary() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/prescreen.sh tools/loop/prescreen-arm.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/loop/state-item.sh tools/loop/state-common.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/loop/gate-arm.sh tools/loop/report-arm.sh tools/loop/close-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/events.tsv tools/loop/phases.tsv tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
+  # A standing request the base moved under reads CONFLICTING at the item boundary. The boundary lists the owner's open
+  # requests and offers the conflicting one to `rebase_onto_base`, before the tick reads the in-flight ceiling, so the
+  # next boundary finds the branch current; a dry run offers nothing (issue #1497).
+  local d p origin out status f record standing before
+  d=$(scratch); p=$(new_project); origin="$d/origin.git"
+  git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
+  git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base"
+  # The standing request's own branch, behind the base the first item's landing will move.
+  standing=fix/issue-99-standing
+  git -C "$p" checkout -q -b "$standing" main >/dev/null 2>&1 || fail "could not make the standing branch"
+  printf 'standing\n' > "$p/standing.txt"
+  git -C "$p" add standing.txt >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -qm 'fix: a standing request (#99)' >/dev/null 2>&1 \
+    || fail "could not commit the standing request"
+  git -C "$p" push -q origin "$standing" >/dev/null 2>&1 || fail "could not push the standing branch"
+  git -C "$p" checkout -q main >/dev/null 2>&1 || fail "could not switch back to the base"
+  before=$(git -C "$p" rev-parse "$standing")
+  # The first item's own request (#41, the number the stub's pr create answers) and the standing #42.
+  mkdir -p "$d/fixture"
+  cp -R "$(scenario one)/." "$d/fixture/"
+  cat > "$d/fixture/prs.json" <<'PRS'
+[
+  {"number":41,"state":"OPEN","headRefName":"fix/issue-21-demo","baseRefName":"main","mergeable":"MERGEABLE","author":{"login":"Framstag"},"statusCheckRollup":[{"name":"gate","conclusion":"SUCCESS"}]},
+  {"number":42,"state":"OPEN","headRefName":"fix/issue-99-standing","baseRefName":"main","mergeable":"CONFLICTING","author":{"login":"Framstag"},"statusCheckRollup":[{"name":"gate","conclusion":"SUCCESS"}]}
+]
+PRS
+  jq -c '. as $all | ($all[0] | .number = 22 | .title = "§22 A second eligible bug") as $two | $all + [$two]' \
+    "$d/fixture/issues.json" > "$d/fixture/two.json" && mv "$d/fixture/two.json" "$d/fixture/issues.json"
+  export GH_STUB_DIR="$d/fixture" GH_STUB_REPO="$p" GH_STUB_RECORD="$d/gh.log"
+  : > "$GH_STUB_RECORD"
+  if [ -z "${LOOP_CONF:-}" ] || [ "$LOOP_CONF" = "$LOOP_ENGINE/loop.conf" ]; then
+    sed "s/^LOOP_PR_MERGE_METHOD=.*/LOOP_PR_MERGE_METHOD='--merge'/" "$LOOP_ENGINE/loop.conf" > "$d/run.conf" \
+      2>/dev/null || fail "could not write the loop configuration"
+    export LOOP_CONF="$d/run.conf"
+  fi
+  stub_success "$d"
+  out="$d/run.txt"
+  run_loop "$p" --items 2 --minutes 90 --review off --push yes >"$out" 2>&1; status=$?
+  f=$(state_file "$p")
+  record="$(dirname "$f")/run-events.jsonl"
+  assert_eq "0" "$status" "the run ended on its own budget: $(cat "$out")"
+  assert_eq "2" "$(jq -r '.items | length' "$f")" "the boundary let the run work the second item: $(cat "$out")"
+  assert_eq "rebased" "$(jq -r 'select(.kind == "pr-rebase" and .branch == "fix/issue-99-standing") | .outcome' "$record" | head -1)" \
+    "the boundary offered the conflicting standing request to the rebase"
+  assert_eq "1" "$(jq -r 'select(.kind == "pr-rebase" and .branch == "fix/issue-99-standing" and .outcome == "rebased") | .outcome' "$record" | wc -l | tr -d ' ')" \
+    "the boundary rebased the standing branch once"
+  git -C "$p" merge-base --is-ancestor main "$standing" || fail "the standing branch was not rebased onto the base"
+  [ "$before" != "$(git -C "$p" rev-parse "$standing")" ] || fail "the standing branch's commit was not rewritten"
 }

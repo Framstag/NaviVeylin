@@ -170,6 +170,7 @@ loop_run_shell_case() {
     'prescreen#anAnsweredBranchIsWorkNotADecision') fn=case_prescreen_anAnsweredBranchIsWorkNotADecision ;;
     'prescreen#anAnswerToAnotherAttemptDoesNotReworkTheBranch') fn=case_prescreen_anAnswerToAnotherAttemptDoesNotReworkTheBranch ;;
     'prescreen#landedBranchIsNotADecision') fn=case_prescreen_landedBranchIsNotADecision ;;
+    'prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked') fn=case_prescreen_aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked ;;
     'prescreen#itemAwaitingADecisionIsNotQueued') fn=case_prescreen_itemAwaitingADecisionIsNotQueued ;;
     'prescreen#aHoldWithNoDecisionIsNotADecision') fn=case_prescreen_aHoldWithNoDecisionIsNotADecision ;;
     'prescreen#aHoldForReshapingNamesItsShapingLabel') fn=case_prescreen_aHoldForReshapingNamesItsShapingLabel ;;
@@ -814,6 +815,7 @@ loop_run_shell_case() {
     'run#aRebaseMarksTheGateEvidenceStale') fn=case_run_aRebaseMarksTheGateEvidenceStale ;;
     'run#aBoundaryWithoutAReadingKeepsItsQueue') fn=case_run_aBoundaryWithoutAReadingKeepsItsQueue ;;
     'run#theStartNamesTheBoundaryThatOfferedIt') fn=case_run_theStartNamesTheBoundaryThatOfferedIt ;;
+    'run#aConflictingStandingRequestIsRebasedAtTheBoundary') fn=case_run_aConflictingStandingRequestIsRebasedAtTheBoundary ;;
     'core#theAgentCommandChainIsOneAnswer') fn=case_core_theAgentCommandChainIsOneAnswer ;;
     'step#theInputRecordCarriesWhatTheArmsRead') fn=case_step_theInputRecordCarriesWhatTheArmsRead ;;
     'step#uncommittedAndRefusedAreFunctionsOfTheRecord') fn=case_step_uncommittedAndRefusedAreFunctionsOfTheRecord ;;

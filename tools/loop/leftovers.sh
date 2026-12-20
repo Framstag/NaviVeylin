@@ -688,14 +688,44 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
     conflict*)
       loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="${behind:-0}" ahead="${ahead:-0}" \
         outcome=conflict
-      printf 'LOOP-PR-REBASE: %s does not take %s — %s. The branch was left as it stood.\n' \
-        "$branch" "$base" "$(printf '%s\n' "$reading" | cut -d' ' -f4-)" >> "$report"
+      if [ -n "${report:-}" ]; then
+        printf 'LOOP-PR-REBASE: %s does not take %s — %s. The branch was left as it stood.\n' \
+          "$branch" "$base" "$(printf '%s\n' "$reading" | cut -d' ' -f4-)" >> "$report"
+      fi
       return 1
       ;;
     rebased*) : ;;
     *) loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind=0 ahead=0 outcome=current; return 0 ;;
   esac
   loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="$behind" ahead="$ahead" outcome=rebased
+  return 0
+}
+
+# The boundary pass (issue #1459/#1497): before the ceiling is read, every open request of the owner's own that
+# the forge answers CONFLICTING is offered to `rebase_onto_base`, so the standing branch the base moved under is
+# repaired instead of sitting out the run until a person rebases it. The pass is idempotent: a branch that already
+# carries the base is skipped, and a dry run skips the pass at its callers. The forge unreachable writes nothing.
+rebase_conflicting_requests() { # → 0, the owner's conflicting standing requests offered to the rebase
+  local login prs number branch base mergeable issue repo
+  login=$(gh api user --jq .login 2>/dev/null) || return 0
+  [ -n "$login" ] || return 0
+  prs=$(gh pr list --limit 100 --json number,mergeable,headRefName,baseRefName,author 2>/dev/null) || return 0
+  printf '%s\n' "$prs" | jq -e 'type == "array"' >/dev/null 2>&1 || return 0
+  repo="${worktree:-$LOOP_WORKTREE}"
+  [ -d "$repo" ] || repo="$LOOP_ROOT"
+  while IFS=$'\t' read -r number branch base mergeable; do
+    [ -n "$number" ] && [ -n "$branch" ] && [ -n "$base" ] || continue
+    [ "$mergeable" = "CONFLICTING" ] || continue
+    issue=$(printf '%s\n' "$branch" | sed -n 's/[^0-9]*\([0-9][0-9]*\).*/\1/p')
+    [ -n "$issue" ] || issue="$number"
+    # A branch that already carries the base is not rebased a second time at the same boundary.
+    if git -C "$repo" merge-base --is-ancestor "$base" "refs/heads/$branch" 2>/dev/null; then continue; fi
+    rebase_onto_base "$issue" "$branch" "$base" || true
+  done < <(printf '%s\n' "$prs" | jq -r --arg login "$login" '
+    .[]
+    | select(.mergeable == "CONFLICTING")
+    | select((.author.login // "") == $login)
+    | [.number, .headRefName, .baseRefName, .mergeable] | @tsv' 2>/dev/null)
   return 0
 }
 

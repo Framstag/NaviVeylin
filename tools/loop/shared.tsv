@@ -182,6 +182,7 @@ project_state_diff	evidence.sh	leftovers.sh
 project_state	evidence.sh	child.sh leftovers.sh
 push_branch	leftovers.sh	run.sh
 read_err	prescreen.sh	worktree-arm.sh
+rebase_conflicting_requests	leftovers.sh	prescreen.sh run.sh
 read_only	run.sh	child.sh review-arm.sh
 reason	labels.sh	prescreen.sh report.sh state-readers.sh
 recommend_marker_of	evidence.sh	run.sh

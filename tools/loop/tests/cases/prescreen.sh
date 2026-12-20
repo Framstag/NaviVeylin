@@ -27,6 +27,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#aFinishedAttemptBranchIsADecision'
   printf '%s\n' 'prescreen#aBlockedAttemptBranchIsWork'
   printf '%s\n' 'prescreen#landedBranchIsNotADecision'
+  printf '%s\n' 'prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked'
   printf '%s\n' 'prescreen#itemAwaitingADecisionIsNotQueued'
   printf '%s\n' 'prescreen#aHoldWithNoDecisionIsNotADecision'
   printf '%s\n' 'prescreen#aHoldForReshapingNamesItsShapingLabel'
@@ -1338,4 +1339,68 @@ case_prescreen_thePinOutranksTheBand() {
     "the pinned item takes rank 1 over the item with the lower band"
   assert_eq "p0" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 59) | .band')" \
     "the item behind the pin keeps its band in its record"
+}
+case_prescreen_aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/leftovers.sh tools/loop/worktree.sh tools/loop/lib.sh tools/loop/state.sh tools/loop/loop.conf tools/loop/events.tsv tools/loop/layout.tsv tools/loop/shared.tsv tools/issues/tests/fixtures/gh tools/pi-child-events.sh tools/tooling.json
+  # The branch was only behind the base: the boundary pass offers it to the rebase before the branch-state question is
+  # asked, so the second read answers a state the run may work and no question is filed. A dry run skips the pass and
+  # writes nothing.
+  local d p origin base branch out state p2 base2 branch2
+  d=$(scratch); p=$(new_project); origin="$d/origin.git"
+  git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
+  base=$(git -C "$p" rev-parse HEAD)
+  branch="fix/issue-21-an-attempt"
+  git -C "$p" checkout -q -b "$branch" "$base" || fail "could not make the attempt branch"
+  printf 'the attempt\n' > "$p/attempt.txt"
+  git -C "$p" add attempt.txt >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid \
+    commit -qm 'fix: the attempt (#21)' >/dev/null 2>&1 || fail "could not commit the attempt"
+  git -C "$p" push -q --set-upstream origin "$branch" >/dev/null 2>&1 || fail "could not publish the attempt"
+  git -C "$p" fetch -q origin >/dev/null 2>&1 || true
+  git -C "$p" checkout -q main || fail "could not return to the base"
+  init_state "$p" 3 90
+  run_worktree "$p" create --branch loop-test >/dev/null || fail "the worktree could not be created"
+  printf 'the base moved\n' > "$p/moved.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid \
+    commit -qm 'chore: the base moved on' >/dev/null 2>&1 || fail "could not move the base"
+  export GH_STUB_DIR="$d/gh" GH_STUB_REPO="$p" GH_STUB_RECORD="$d/gh.log"
+  mkdir -p "$GH_STUB_DIR"; : > "$GH_STUB_RECORD"
+  cp -R "$(scenario six)/." "$GH_STUB_DIR/" || fail "could not copy the fixture"
+  printf 'owner\n' > "$GH_STUB_DIR/login.txt"
+  printf '%s\n' "[{\"number\":41,\"state\":\"OPEN\",\"headRefName\":\"$branch\",\"baseRefName\":\"main\",\"mergeable\":\"CONFLICTING\",\"author\":{\"login\":\"owner\"},\"statusCheckRollup\":[]}]" \
+    > "$GH_STUB_DIR/prs.json"
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed: $out"
+  git -C "$p" merge-base --is-ancestor main "$branch" \
+    || fail "the boundary pass did not rebase the branch that was only behind the base"
+  state=$(run_worktree "$p" branch-state 21 "$branch" 2>/dev/null | cut -f1)
+  assert_eq "unfinished" "$state" "the second read answers a state the run may work"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "the item is queued as work"
+  assert_eq "0" "$(grep -c 'agent/needs-decision' "$GH_STUB_RECORD" || true)" \
+    "no decision label is written for it"
+  # A dry run writes nothing and skips the pass: the branch stays behind the base the dry run left it at.
+  p2=$(new_project); base2=$(git -C "$p2" rev-parse HEAD); branch2="fix/issue-21-an-attempt"
+  git -C "$p2" checkout -q -b "$branch2" "$base2" || fail "could not make the dry-run attempt branch"
+  printf 'the attempt\n' > "$p2/attempt.txt"
+  git -C "$p2" add attempt.txt >/dev/null 2>&1
+  git -C "$p2" -c user.name=selftest -c user.email=selftest@example.invalid \
+    commit -qm 'fix: the attempt (#21)' >/dev/null 2>&1 || fail "could not commit the dry-run attempt"
+  git -C "$p2" checkout -q main || fail "could not return to the dry-run base"
+  printf 'the base moved\n' > "$p2/moved.txt"
+  git -C "$p2" add -A >/dev/null 2>&1
+  git -C "$p2" -c user.name=selftest -c user.email=selftest@example.invalid \
+    commit -qm 'chore: the base moved on' >/dev/null 2>&1 || fail "could not move the dry-run base"
+  init_state "$p2" 3 90
+  export GH_STUB_DIR="$d/gh-dry" GH_STUB_REPO="$p2" GH_STUB_RECORD="$d/gh-dry.log"
+  mkdir -p "$GH_STUB_DIR"; : > "$GH_STUB_RECORD"
+  cp -R "$(scenario six)/." "$GH_STUB_DIR/" || fail "could not copy the dry-run fixture"
+  printf 'owner\n' > "$GH_STUB_DIR/login.txt"
+  printf '%s\n' "[{\"number\":41,\"state\":\"OPEN\",\"headRefName\":\"$branch2\",\"baseRefName\":\"main\",\"mergeable\":\"CONFLICTING\",\"author\":{\"login\":\"owner\"},\"statusCheckRollup\":[]}]" \
+    > "$GH_STUB_DIR/prs.json"
+  run_prescreen "$p2" --json --dry-run >/dev/null 2>&1 || fail "the dry-run pre-screen failed"
+  if git -C "$p2" merge-base --is-ancestor main "$branch2" 2>/dev/null; then
+    fail "a dry run rebased the branch"
+  fi
 }

@@ -718,6 +718,11 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
       ;;
     rebased*)
       loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="$behind" ahead="$ahead" outcome=rebased
+      # A standing request this pass rebased is published below and keeps its local ref: the rebase rewrote the head
+      # the request reads, and the branch is the only evidence of what it was rebased onto until the forge answers
+      # again. Measured 2026-12-20: the drop took `fix/issue-21-an-attempt` after its own rebase and publish, so
+      # `prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked` read `Not a valid object name` (issue #1579).
+      rebased_here=1
       # The rebase rewrote history, so it is published with the force this pass leases itself. `push_branch` is not
       # used: it attempts one push per ref per run (issue #1351) and a second call returns without sending, which left
       # a rebased branch unpublished and its remote head stale (issue #1545).
@@ -727,7 +732,7 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
       ;;
     *) loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind=0 ahead=0 outcome=current ;;
   esac
-  drop_fetched
+  [ -n "${rebased_here:-}" ] || drop_fetched
   return "$rc"
 }
 

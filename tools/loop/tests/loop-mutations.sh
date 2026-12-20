@@ -1915,6 +1915,9 @@ MUTATIONS=(
   # 1488.1 — a start copies the pre-screen boundary that offered its item onto the current item and its live entry
   # (issue #1488): without the copy the show cannot name which reading offered the item after a later queue pass.
   '1488.1@-@tools/loop/state-item.sh@run#theStartNamesTheBoundaryThatOfferedIt@the start copies the pre-screen boundary onto the current item and its live entry (issue #1488)@s|boundary:\$boundary|boundary:null|'
+  # 1494.1 — a conflicting request is not counted against the in-flight ceiling (issue #1494): restoring the unfiltered
+  # count makes the guard case stop at the ceiling of three instead of starting item 21.
+  '1494.1@-@tools/loop/loop.conf@run#aConflictedRequestIsNotCounted@the count excluding requests recorded as conflicting (issue #1494)@s|^LOOP_OPEN_PRS_CMD=.*$|LOOP_OPEN_PRS_CMD="gh pr list --limit 100 --json number --jq length"|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine
@@ -2366,3 +2369,6 @@ printf 'loop-mutations: %s record(s), %s green run(s) of %s queued — red %s s,
 [ "$failed" -eq 0 ] || exit 1
 [ "$not_noticed" -eq 0 ] || exit 1
 exit 0
+  # 1487.1 — the floor rule's first step refuses a boundary pre-screen below the floor plus the recorded boundary
+  # cost (issue #1487): without the comparison a run near its deadline pays for a reading it cannot use.
+  '1487.1@-@tools/loop/core/Budget.java@run#aBoundaryIsNotPaidBelowTheItemFloor@the boundary floor check that refuses a pre-screen below the floor plus its recorded cost (issue #1487)@s|if (minutesLeft < f.minutes + request.boundaryMinutes) {|if (false) {|'

@@ -682,7 +682,9 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
   # The ref is remembered here and dropped on every arm below.
   had_ref=$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "refs/heads/$branch" 2>/dev/null || true)
   drop_fetched() {
-    [ -n "$had_ref" ] || [ -z "$branch" ] || git -C "$LOOP_ROOT" branch -D "$branch" >/dev/null 2>&1 || true
+    # The ref is dropped whatever it was: a branch this tree rebased locally and did not publish is not work the item
+    # may be refused for, and the remote copy is the one a request reads (issues #1545, #1574).
+    [ -z "$branch" ] || git -C "$LOOP_ROOT" branch -D "$branch" >/dev/null 2>&1 || true
   }
   reading=$(bash "$LOOP_DIR/worktree.sh" rebase-onto "$issue" "$branch" "$base" 2>/dev/null)
   # Every arm carries the two counts in the same columns but the conflict arm carries the base and then the paths
@@ -711,10 +713,12 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
       ;;
     rebased*)
       loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="$behind" ahead="$ahead" outcome=rebased
-      # The rebase rewrote history, so it is published with the force the publish verb already leases (issue #1177):
-      # a standing request whose rebase never reaches the forge keeps reading `CONFLICTING`, and the pass repairs it
-      # again at every boundary.
-      push_branch "$branch" >&2 || true
+      # The rebase rewrote history, so it is published with the force this pass leases itself. `push_branch` is not
+      # used: it attempts one push per ref per run (issue #1351) and a second call returns without sending, which left
+      # a rebased branch unpublished and its remote head stale (issue #1545).
+      local lease=""
+      git -C "$LOOP_ROOT" rev-parse --verify --quiet "refs/remotes/origin/$branch" >/dev/null 2>&1 && lease="--force-with-lease"
+      git -C "$LOOP_ROOT" push $lease --set-upstream origin "$branch" >&2 || true
       ;;
     *) loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind=0 ahead=0 outcome=current ;;
   esac

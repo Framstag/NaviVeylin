@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.service.NavigationNotificationBuilderTest" tests="16" skipped="0" failures="0" errors="0" timestamp="2026-12-20T11:45:08.923Z" hostname="dingens" time="1.11">
+  <properties/>
+  <testcase name="phoneChannelStaysSilent" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.142"/>
+  <testcase name="the car hint carries the manoeuvre's own roundabout exit number" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.087"/>
+  <testcase name="carTapTargetIsAbsentWhenTheCallerHasNone" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.33"/>
+  <testcase name="carContentUsesCarTextRolesAndManeuverIcon" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.048"/>
+  <testcase name="carHintOffersEndNavigationAction" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.042"/>
+  <testcase name="freeDrivingNotificationIsNotExtended" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.041"/>
+  <testcase name="a car hint for a roundabout exit without an ordinal keeps the plain arrow" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.044"/>
+  <testcase name="railWidgetTapUsesTheCarTapTarget" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.047"/>
+  <testcase name="automotiveAddsACarRepresentableChannel" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.033"/>
+  <testcase name="noChannelRequestsHeadsUpImportance" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.033"/>
+  <testcase name="phoneStopActionCarriesAnIcon" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.042"/>
+  <testcase name="the car hint icon shows the roundabout exit number" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.037"/>
+  <testcase name="phoneContentKeepsDestinationFirst" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.047"/>
+  <testcase name="phoneTapTargetStaysThePhoneActivity" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.04"/>
+  <testcase name="noHeadsUpOverrideIsRequested" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.035"/>
+  <testcase name="navigationNotificationIsExtendedForTheCar" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="0.039"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

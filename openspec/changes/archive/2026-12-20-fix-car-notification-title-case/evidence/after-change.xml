@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.service.NavigationNotificationBuilderTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-20T11:40:13.212Z" hostname="dingens" time="8.816">
+  <properties/>
+  <testcase name="carContentUsesCarTextRolesAndManeuverIcon" classname="com.naviveylin.service.NavigationNotificationBuilderTest" time="8.03"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,14 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=3057405d2c6ff5a9f7e456bae25094f7be928d1d paths=1 insertions=1 deletions=1
+LOOP-MEASURE-PATH app/src/test/java/com/naviveylin/service/NavigationNotificationBuilderTest.kt
+LOOP-MEASURE-CHECK ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+LOOP-MEASURE-CHECK ./gradlew :app:assembleMobileDebug --no-build-cache
+LOOP-MEASURE-CHECK tools/check-compose-sandbox-rule.sh
+LOOP-MEASURE-CHECK tools/tests/check-compose-sandbox-rule-selftest.sh
+LOOP-MEASURE-SUITE cases=717 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE fix-car-notification-title-case scenarios=7 cases=7 unnamed=0
+LOOP-MEASURE-TALLY openspec/changes/fix-car-notification-title-case/evidence/after-change.xml tests=1 failures=0
+LOOP-MEASURE-TALLY openspec/changes/fix-car-notification-title-case/evidence/red-on-HEAD.xml tests=1 failures=1
+LOOP-MEASURE-SURFACE surface: 1 assertion site changed over 1 file, 0 cases added, 0 fixtures realigned — `tools/look.sh
+LOOP-MEASURE-END

@@ -83,6 +83,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#theCloseMergeIsTheArmsBody'
   printf '%s\n' 'driver#theClosureIsTheArmsBody'
   printf '%s\n' 'driver#theRunsReportIsTheArmsBody'
+  printf '%s\n' 'driver#theBoundaryCaseDeclaresTheFilesItGuards'
 }
 
 case_driver_aCaseThatAsksForNoCoreCompilesNothing() {
@@ -2927,4 +2928,19 @@ case_driver_theRunsReportIsTheArmsBody() {
   assert_eq "report-arm.sh run.sh" \
     "$(awk -F'\t' '$1 == "run_report_arm" { print $2 " " $3 }' "$LOOP_ENGINE/shared.tsv")" \
     "and the declaration names the file that assigns it and the one that reads it"
+}
+
+case_driver_theBoundaryCaseDeclaresTheFilesItGuards() {
+  # files: tools/loop/tests/loop-selftest.sh tools/loop/state-item.sh tools/loop/state-queue.sh tools/loop/state-run.sh
+  local files f
+  files=$(bash "$LOOP_PROJECT_ROOT/tools/loop/tests/loop-selftest.sh" --case-files 2>&1) \
+    || fail "the suite could not print the declared file set: $files"
+  files=$(printf '%s\n' "$files" | awk -F'\t' '$1 == "run#theStartNamesTheBoundaryThatOfferedIt" { print $2 }')
+  [ -n "$files" ] || fail "the suite declares no case run#theStartNamesTheBoundaryThatOfferedIt"
+  for f in tools/loop/state-item.sh tools/loop/state-queue.sh tools/loop/state-run.sh; do
+    case " $files " in
+      *" $f "*) ;;
+      *) fail "the boundary case must declare $f, which its change grew: got $files" ;;
+    esac
+  done
 }

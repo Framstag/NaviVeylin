@@ -577,7 +577,7 @@ case_run_aBoundaryWithoutAReadingKeepsItsQueue() {
 }
 
 case_run_theStartNamesTheBoundaryThatOfferedIt() {
-  # files: tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # files: tools/loop/state.sh tools/loop/state-common.sh tools/loop/state-item.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/pi-child-events.sh tools/tooling.json
   local p out f pass_one pass_one_at pass_two
   p=$(new_project)
   init_state "$p" 2 90

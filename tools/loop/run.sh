@@ -535,7 +535,10 @@ on_exit() {
       # The item was inside the gate its cut started on the kept work, so its record names that gate's log and the
       # bound the run's own end stands to it (issue #1266) — the result `gate_the_kept_work` would have recorded had
       # the run lived to read it, in place of the null an item with no gate result carries.
-      ended_args=(--result blocked --note "interrupted by a signal")
+      # The class the arm observed travels with the record (issue #1555): the child the run's own group `TERM` ended
+      # exited non-zero short of any bound, which is `child-failed` — the one block class the vocabulary already names
+      # for it — so the item stops reading `-` in every table that classifies by `stopReason`.
+      ended_args=(--result blocked --note "interrupted by a signal" --stop-reason child-failed)
       if [ -n "$cut_gate_log" ]; then
         ended_args+=(--cut-gate "$cut_gate_log" --cut-gate-result bound)
       fi

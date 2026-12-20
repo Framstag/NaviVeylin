@@ -24,6 +24,7 @@ loop_shell_cases() {
   printf '%s\n' 'state#baseBranchIsAConfigurationKey'
   printf '%s\n' 'state#setBaseRefusesACommitTheBaseBranchDoesNotCarry'
   printf '%s\n' 'state#aBlockedItemNamesTheMechanismThatStoppedIt'
+  printf '%s\n' 'state#aBlockedItemCarriesItsReason'
   printf '%s\n' 'state#anAdoptionRefusalIsRecordedBesideTheExclusion'
   printf '%s\n' 'state#anAdoptedClosureIsRecordedAsOne'
   printf '%s\n' 'state#defaultsComeFromLoopConf'
@@ -959,6 +960,45 @@ EOF
   assert_eq "2" "$(grep -c '^worker-tail-prompt.md PROJECT-CMD$' "$d/agent.log" || true)" \
     "while the tail's own key still wins over the class key of the role it belongs to"
 }
+case_state_aBlockedItemCarriesItsReason() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  # A block states why the item ended where the readers look for it (issue #1555). The run's signal trap recorded the
+  # item `blocked` with its note alone, so `stopReason` stayed null and the state's own table printed `-` for an item
+  # the run had ended itself: four of the five blocks of the 2026-12-20 run read `-`, and the note was the only place
+  # the cause was written. The class is the one that arm observed — the child the run's group `TERM` ended exited
+  # non-zero short of a bound — so no word is invented for it.
+  local d p block first f report
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_success "$d"
+  block="$d/fifo"; mkfifo "$block"; export PI_STUB_WAIT="$block"
+  core_ensure
+  ( cd "$p" && exec bash "$LOOP_ENGINE/run.sh" --items 1 --minutes 90 --review off ) > "$d/run.log" 2>&1 &
+  first=$!
+  # The fifo is held read-write before anything can end the child, exactly as `labels#trapRemovesInProgressOnSignal`
+  # holds it: the run's trap ends the child within a fraction of a second of the signal (issue #259).
+  exec 8<> "$block"
+  wait_for_stub_child "$block.ready" || true
+  if [ ! -f "$block.ready" ]; then
+    printf '\n' >&8
+    wait "$first"
+    fail "the run never reached its child"
+  fi
+  kill -TERM "$first"
+  sleep 0.2
+  printf '\n' >&8
+  wait "$first"
+  unset PI_STUB_WAIT
+  exec 8>&-
+
+  f=$(state_file "$p")
+  assert_eq "blocked" "$(jq -r '.items[0].result' "$f")" "the item the signal interrupted is recorded blocked"
+  assert_eq "child-failed" "$(jq -r '.items[0].stopReason // ""' "$f")" \
+    "and it carries the class its arm observed: the child the run ended exited non-zero short of a bound"
+  report=$(run_report "$p" 2>/dev/null || true)
+  assert_contains "$report" "child-failed" "so the state's own table names why the item ended instead of printing -"
+}
+
 case_state_aBlockedItemNamesTheMechanismThatStoppedIt() {
   # files: tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
   local p f out status

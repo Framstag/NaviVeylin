@@ -1,0 +1,44 @@
+== run#aConflictingStandingRequestIsRebasedAtTheBoundary
+PASS run#aConflictingStandingRequestIsRebasedAtTheBoundary
+exit=0
+== run#aDeclarationConflictIsRebasedInTheWorktree
+run#aDeclarationConflictIsRebasedInTheWorktree| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+run#aDeclarationConflictIsRebasedInTheWorktree| HEAD ist jetzt bei 023f1f3 init
+PASS run#aDeclarationConflictIsRebasedInTheWorktree
+exit=0
+== prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked| HEAD ist jetzt bei a11eae1 init
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked| run: item #21 rebased fix/issue-21-an-attempt onto main before publishing it — 1 commit(s) behind, 1 ahead: rebased
+PASS prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked
+exit=0
+== run#aRebaseMarksTheGateEvidenceStale
+run#aRebaseMarksTheGateEvidenceStale| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+run#aRebaseMarksTheGateEvidenceStale| HEAD ist jetzt bei 23eb9d3 init
+PASS run#aRebaseMarksTheGateEvidenceStale
+exit=0
+== worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished
+worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished| HEAD ist jetzt bei a8a2ca7 init
+PASS worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished
+exit=0
+== worktree#noPushWithoutTheFlag
+worktree#noPushWithoutTheFlag| the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
+worktree#noPushWithoutTheFlag| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261220-165946')
+worktree#noPushWithoutTheFlag| HEAD ist jetzt bei 666a380 init
+worktree#noPushWithoutTheFlag| stub gh: recorded `gh issue edit`
+worktree#noPushWithoutTheFlag| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (70035b6)
+worktree#noPushWithoutTheFlag| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (7d63d05)
+worktree#noPushWithoutTheFlag| stub gh: recorded `gh issue edit`
+worktree#noPushWithoutTheFlag| unpick #21
+worktree#noPushWithoutTheFlag| stub gh: recorded `gh issue edit`
+worktree#noPushWithoutTheFlag| commented on #21 (left open)
+worktree#noPushWithoutTheFlag| escalate #21
+PASS worktree#noPushWithoutTheFlag
+exit=0
+== driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+exit=0
+== driver#noEngineFileExceedsItsBound
+PASS driver#noEngineFileExceedsItsBound
+exit=0

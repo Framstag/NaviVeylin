@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run" tests="2" failures="2" errors="0" time="30">
+  <properties>
+    <property name="run" value="2026-12-20T16:55:07Z"/>
+    <property name="base" value="a70155fe34a5e662e8f0f97ed83f5265d6f802fc"/>
+  </properties>
+  <testcase classname="run" name="aConflictingStandingRequestIsRebasedAtTheBoundary">
+    <failure message="the boundary published the rebased standing branch: expected '7705091c22498b658621079ce646335f31e06fa9', got 'bbbfa2d6d800fede755b914bbcf6d20f7183f413'"/>
+  </testcase>
+  <testcase classname="run" name="aDeclarationConflictIsRebasedInTheWorktree">
+    <failure message="the rebased branch carries no conflict markers: '&lt;&lt;&lt;&lt;&lt;&lt;&lt;' should not appear in: &lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD"/>
+  </testcase>
+</testsuite>

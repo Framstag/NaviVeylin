@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 582 records (labels: 1490.2)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.BWt9ra
+RED    1490.2  run#aDeclarationConflictIsRebasedInTheWorktree   (the declaration rule writing into the worktree rather than the caller tree, so the resolved file is left in the project tree and the branch carries the conflict markers) [1156 ms]
+       2026-12-20T16:56:41Z — case log line 3: the rebased branch carries no conflict markers: '<<<<<<<' should not appear in: <<<<<<< HEAD
+restore 1490.2 run#aDeclarationConflictIsRebasedInTheWorktree green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 1.1 s, green 1.1 s, total 2.4 s

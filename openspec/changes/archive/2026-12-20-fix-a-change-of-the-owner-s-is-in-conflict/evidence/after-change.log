@@ -1,0 +1,8 @@
+== run#aConflictingStandingRequestIsRebasedAtTheBoundary
+PASS run#aConflictingStandingRequestIsRebasedAtTheBoundary
+exit=0
+== run#aDeclarationConflictIsRebasedInTheWorktree
+run#aDeclarationConflictIsRebasedInTheWorktree| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+run#aDeclarationConflictIsRebasedInTheWorktree| HEAD ist jetzt bei eab4cd9 init
+PASS run#aDeclarationConflictIsRebasedInTheWorktree
+exit=0

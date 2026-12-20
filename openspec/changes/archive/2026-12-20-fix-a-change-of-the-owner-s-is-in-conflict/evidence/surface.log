@@ -1,0 +1,39 @@
+$ tools/look.sh "rebase_onto_base|resolve_declaration_conflicts" --path tools/loop
+LOOK: 10 matches in 5 files of /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop for 'rebase_onto_base|resolve_declaration_conflicts'
+LOOK-FILE: tools/loop/layout.tsv 1
+LOOK-FILE: tools/loop/worktree.sh 3
+LOOK-FILE: tools/loop/leftovers.sh 4
+LOOK-FILE: tools/loop/tests/cases/run-9.sh 1
+LOOK-FILE: tools/loop/tests/loop-mutations.sh 1
+tools/loop/layout.tsv:26:leftovers.sh	779	3	what the run keeps, adopts, merges and discards: the kept worktree, the landed branch, the markers and the retry; the bound raised for #1142's conditional restore append (+3 lines), and #1152's write-bit repair added to the owners, and to 745 by #1349's `pr_number` recorded where the request's number is parsed, raised to 765 by #1497's boundary rebase offer, raised to 779 by #1490's forge-head rebase publish	adopt_finished_attempt landing_difference merge_committed_branch score_landings adopt_finished_exclusions keep_leftovers gate_the_kept_work worktree_is_dirty owner_of_marker own_leftovers_of recorded_here recorded_leftovers_of submodule_only_dirt place_submodule_pin retry_start_item restore_write_bits discard_kept_worktree restore_project_difference push_branch outside_write_patch_of open_pull_request rebase_onto_base rebase_conflicting_requests	note
+tools/loop/worktree.sh:1373:resolve_declaration_conflicts() {
+tools/loop/worktree.sh:1469:    if resolve_declaration_conflicts; then
+tools/loop/worktree.sh:1473:          resolve_declaration_conflicts || break
+tools/loop/leftovers.sh:677:rebase_onto_base() { # <issue> <branch> <base> [forge] → 0 rebased, already current or absent; 1 the rebase conflicted
+tools/loop/leftovers.sh:719:# the forge answers CONFLICTING is offered to `rebase_onto_base`, so the standing branch the base moved under is
+tools/loop/leftovers.sh:737:    rebase_onto_base "$issue" "$branch" "$base" forge || true
+tools/loop/leftovers.sh:755:  rebase_onto_base "$issue" "$branch" "$base"
+[LOOK-BOUND: cut at 2000 characters — narrow the pattern, or ask for --files]
+
+$ tools/look.sh "aConflictingStandingRequestIsRebasedAtTheBoundary|aDeclarationConflictIsRebasedInTheWorktree"
+LOOK: 39 matches in 18 files of /home/tim/projects/NaviVeylin/.pi/worktrees/loop for 'aConflictingStandingRequestIsRebasedAtTheBoundary|aDeclarationConflictIsRebasedInTheWorktree'
+LOOK-FILE: tools/loop/tests/cases/run-9.sh 4
+LOOK-FILE: tools/loop/tests/loop-mutations.sh 3
+LOOK-FILE: tools/loop/tests/loop-case-index.sh 2
+LOOK-FILE: guidelines/Backlog.recipes.md 2
+LOOK-FILE: openspec/specs/agent-issue-loop/spec.md 1
+LOOK-FILE: openspec/changes/archive/2026-12-19-a-standing-request-is-rebased-at-the-boundary/proposal.md 1
+LOOK-FILE: openspec/changes/archive/2026-12-19-a-standing-request-is-rebased-at-the-boundary/specs/agent-issue-loop/spec.md 1
+LOOK-FILE: openspec/changes/archive/2026-12-19-a-standing-request-is-rebased-at-the-boundary/evidence/red-on-HEAD.xml 2
+LOOK-FILE: openspec/changes/archive/2026-12-19-a-standing-request-is-rebased-at-the-boundary/evidence/mutation-1497-1.log 2
+LOOK-FILE: openspec/changes/archive/2026-12-19-a-standing-request-is-rebased-at-the-boundary/evidence/after-change.log 1
+LOOK-FILE: openspec/changes/archive/2026-12-19-a-standing-request-is-rebased-at-the-boundary/evidence/red-on-HEAD.log 3
+LOOK-FILE: openspec/changes/archive/2026-12-19-a-standing-request-is-rebased-at-the-boundary/evidence/after-change.xml 2
+LOOK-FILE: openspec/changes/archive/2026-12-19-a-standing-request-is-rebased-at-the-boundary/tasks.md 4
+LOOK-FILE: openspec/changes/fix-a-change-of-the-owner-s-is-in-conflict/proposal.md 3
+LOOK-FILE: openspec/changes/fix-a-change-of-the-owner-s-is-in-conflict/specs/agent-issue-loop/spec.md 2
+LOOK-FILE: openspec/changes/fix-a-change-of-the-owner-s-is-in-conflict/evidence/red-on-HEAD.xml 2
+LOOK-FILE: openspec/changes/fix-a-change-of-the-owner-s-is-in-conflict/evidence/after-change.xml 2
+LOOK-FILE: openspec/changes/fix-a-change-of-the-owner-s-is-in-conflict/tasks.md 2
+tools/loop/tests/cases/run-9.sh:26:  printf '%s\n' 'run#aConflictingStandingRequestIsRebas
+[LOOK-BOUND: cut at 2000 characters — narrow the pattern, or ask for --files]

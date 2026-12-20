@@ -1,0 +1,28 @@
+== run#aConflictingStandingRequestIsRebasedAtTheBoundary
+run#aConflictingStandingRequestIsRebasedAtTheBoundary|   the boundary published the rebased standing branch: expected '7705091c22498b658621079ce646335f31e06fa9', got 'bbbfa2d6d800fede755b914bbcf6d20f7183f413'
+--- run#aConflictingStandingRequestIsRebasedAtTheBoundary[0] (exit 1)
+  the boundary published the rebased standing branch: expected '7705091c22498b658621079ce646335f31e06fa9', got 'bbbfa2d6d800fede755b914bbcf6d20f7183f413'
+FAIL run#aConflictingStandingRequestIsRebasedAtTheBoundary
+loop-selftest: 1 of 1 cases failed
+exit=1
+== run#aDeclarationConflictIsRebasedInTheWorktree
+run#aDeclarationConflictIsRebasedInTheWorktree| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+run#aDeclarationConflictIsRebasedInTheWorktree| HEAD ist jetzt bei 398b064 init
+run#aDeclarationConflictIsRebasedInTheWorktree|   the rebased branch carries no conflict markers: '<<<<<<<' should not appear in: <<<<<<< HEAD
+run#aDeclarationConflictIsRebasedInTheWorktree| foo	30
+run#aDeclarationConflictIsRebasedInTheWorktree| =======
+run#aDeclarationConflictIsRebasedInTheWorktree| foo	20
+run#aDeclarationConflictIsRebasedInTheWorktree| bar	5
+run#aDeclarationConflictIsRebasedInTheWorktree| >>>>>>> 179995c (fix: the rows (#24))
+--- run#aDeclarationConflictIsRebasedInTheWorktree[0] (exit 1)
+Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+HEAD ist jetzt bei 398b064 init
+  the rebased branch carries no conflict markers: '<<<<<<<' should not appear in: <<<<<<< HEAD
+foo	30
+=======
+foo	20
+bar	5
+>>>>>>> 179995c (fix: the rows (#24))
+FAIL run#aDeclarationConflictIsRebasedInTheWorktree
+loop-selftest: 1 of 1 cases failed
+exit=1

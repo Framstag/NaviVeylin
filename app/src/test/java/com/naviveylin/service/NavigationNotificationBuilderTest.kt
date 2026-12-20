@@ -80,7 +80,7 @@ class NavigationNotificationBuilderTest {
     fun carContentUsesCarTextRolesAndManeuverIcon() {
         val extender = CarAppExtender(buildNavigationNotification())
 
-        assertEquals("Turn left", extender.contentTitle)
+        assertEquals("Hauptstrasse", extender.contentTitle)
         assertEquals("250 m · 14:32", extender.contentText)
         assertNotNull("maneuver arrow as car large icon", extender.largeIcon)
     }

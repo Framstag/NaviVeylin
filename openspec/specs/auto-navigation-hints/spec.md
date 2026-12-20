@@ -76,6 +76,13 @@ roles.
   when the manoeuvre names no target)
 - **Case**: `app: CarHintContentTest` "instructionIsThePrimaryCarText"
 
+#### Scenario: The car notification title carries the compact cue
+
+- **WHEN** the car notification is built for a navigating state whose next step is a left turn onto the
+  street `Hauptstrasse`
+- **THEN** the car extender's title is the car-compact cue `Hauptstrasse`, not the phone wording `Turn left`
+- **Case**: `app: NavigationNotificationBuilderTest` "carContentUsesCarTextRolesAndManeuverIcon"
+
 #### Scenario: Distance and arrival time as secondary text
 
 - **WHEN** the car hint is rendered while navigating

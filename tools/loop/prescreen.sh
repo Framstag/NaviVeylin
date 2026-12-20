@@ -51,6 +51,9 @@ while [ $# -gt 0 ]; do
 done
 
 limit_args=(); [ -z "$limit" ] || limit_args=(--limit "$limit")  # the caller's window, or the counted set (#1095)
+# The run's publish flag reaches the boundary pass through the environment (issue #1490): a rebased standing branch
+# is pushed only when the run was asked to publish, and a standalone pre-screen pushes nothing.
+push="${LOOP_PUSH:-no}"
 
 loop_resolve
 # The reading's own boundary (issue #1488): this pass's identifier and the moment it started reading travel with the

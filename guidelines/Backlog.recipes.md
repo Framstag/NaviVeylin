@@ -1905,7 +1905,7 @@ tick`, and `prescreen.sh` calls it under the write guard before its branch-state
 under is repaired rather than parked as the owner's question. The pass is idempotent per boundary (a branch that
 already carries the base is skipped) and a dry run skips it and writes nothing. The guard is
 `run#aConflictingStandingRequestIsRebasedAtTheBoundary` with `prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked`;
-its mutation is `tools/loop/tests/loop-mutations.sh` 1497.1.
+its mutation is `tools/loop/tests/loop-mutations.sh` 1497.1. The rebase takes the head the forge holds for the branch rather than a local ref that may carry an unpublished rewrite, and when the run was asked to publish it pushes the rebased head back so the request stops conflicting on the forge (issue #1490); the mutation is 1490.1. A conflict confined to `tools/loop/layout.tsv` or the declaration files (`openspec/specs/*/spec.md`, `tools/loop/tests/**`) is resolved by its written rule inside the worktree, leaving the caller's project tree untouched, and any other path still leaves the branch as it stood; the guard is `run#aDeclarationConflictIsRebasedInTheWorktree` and its mutation is 1490.2.
 
 ## §7e Leftovers, the report and the queue
 

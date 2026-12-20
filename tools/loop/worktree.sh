@@ -1384,7 +1384,7 @@ resolve_declaration_conflicts() {
         awk -F'\t' 'NR==FNR { if (NF>=2) m[$1]=$2+0; next }
                     { if (NF>=2 && ($1 in m) && (m[$1] > $2+0)) $2=m[$1]; print }' \
           OFS='\t' "$tmp/ours" "$tmp/theirs" >"$tmp/merged" 2>/dev/null || { rm -rf "$tmp"; return 1; }
-        cat "$tmp/merged" >"$f"
+        cat "$tmp/merged" >"$worktree/$f"
         ;;
       openspec/specs/*|tools/loop/tests/*)
         gitw show ":1:$f" >"$tmp/base" 2>/dev/null || { rm -rf "$tmp"; return 1; }
@@ -1393,7 +1393,7 @@ resolve_declaration_conflicts() {
         grep -Fx -v -f "$tmp/base" "$tmp/ours" >"$tmp/ours.new" 2>/dev/null || : >"$tmp/ours.new"
         cat "$tmp/base" "$tmp/ours.new" >"$tmp/seen"
         grep -Fx -v -f "$tmp/seen" "$tmp/theirs" >"$tmp/theirs.new" 2>/dev/null || : >"$tmp/theirs.new"
-        cat "$tmp/base" "$tmp/ours.new" "$tmp/theirs.new" >"$f"
+        cat "$tmp/base" "$tmp/ours.new" "$tmp/theirs.new" >"$worktree/$f"
         ;;
       *) ok=0 ;;
     esac
@@ -1404,8 +1404,8 @@ resolve_declaration_conflicts() {
   [ "$ok" -eq 1 ]
 }
 
-cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the rebase conflicted
-  local issue="$1" branch="$2" base="$3" behind ahead paths start_head=""
+cmd_rebase_onto() { # <issue> <branch> <base> [forge] → 0 current or rebased; 1 the rebase conflicted
+  local issue="$1" branch="$2" base="$3" source="${4:-local}" behind ahead paths start_head="" remote_head=""
   case "$issue" in ''|*[!0-9]*) loop_die "rebase-onto: usage: worktree.sh rebase-onto <issue> <branch> <base>" ;; esac
   [ -n "$branch" ] && [ -n "$base" ] || loop_die "rebase-onto: usage: worktree.sh rebase-onto <issue> <branch> <base>"
   [ -d "$worktree" ] || loop_die "rebase-onto: no worktree at $worktree"
@@ -1415,13 +1415,27 @@ cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the re
   # The branch a standing request points at may exist only on the remote: the cleanup that removes landed branches takes
   # the local ref with it, so a boundary pass then answered `absent` for every one of them and repaired none (#1544).
   # The fetch is this arm's own; a branch the remote does not hold either stays `absent`, which is the honest reading.
+  # A standing request's head is the one the forge holds (issue #1490): the local ref may carry a rewrite an earlier
+  # boundary made and never published, and rebasing that would publish work the request does not carry. When the
+  # remote holds the branch, its head is fetched and the local ref is reset to it before the rebase.
+  if [ "$source" = forge ] && gitw fetch --quiet origin "+refs/heads/$branch:refs/remotes/origin/$branch" >/dev/null 2>&1; then
+    remote_head=$(gitw rev-parse --verify --quiet "refs/remotes/origin/$branch" 2>/dev/null) || remote_head=""
+  fi
   if ! gitw rev-parse --verify --quiet "refs/heads/$branch" >/dev/null 2>&1; then
-    gitw fetch --quiet origin "+refs/heads/$branch:refs/heads/$branch" >/dev/null 2>&1 ||
-      { printf 'absent %s\n' "$branch"; return 0; }
+    if [ -z "$remote_head" ]; then
+      gitw fetch --quiet origin "+refs/heads/$branch:refs/heads/$branch" >/dev/null 2>&1 ||
+        { printf 'absent %s\n' "$branch"; return 0; }
+    fi
   fi
   start_head=$(gitw symbolic-ref --quiet --short HEAD 2>/dev/null) || start_head=""
   if [ "$start_head" != "$branch" ]; then
-    if ! gitw checkout -q "$branch" >/dev/null 2>&1; then
+    if [ -n "$remote_head" ]; then
+      if ! gitw checkout -q -B "$branch" "$remote_head" >/dev/null 2>&1; then
+        paths=$(gitw diff --name-only --diff-filter=U 2>/dev/null | tr '\n' ' ')
+        printf 'conflict %s %s %s %s %s\n' "$branch" "$base" 0 0 "${paths:-a path git did not name}"
+        return 1
+      fi
+    elif ! gitw checkout -q "$branch" >/dev/null 2>&1; then
       paths=$(gitw diff --name-only --diff-filter=U 2>/dev/null | tr '\n' ' ')
       # The counts are carried on every arm, in the same two columns, so a caller never has to ask which shape it
       # holds: `absent <branch> 0 0`, `current <branch> <behind> <ahead>`, `rebased <branch> <behind> <ahead>`, and
@@ -1429,6 +1443,15 @@ cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the re
       printf 'conflict %s %s %s %s %s\n' "$branch" "$base" 0 0 "${paths:-a path git did not name}"
       return 1
     fi
+  elif [ -n "$remote_head" ] && [ "$(gitw rev-parse --verify --quiet "refs/heads/$branch" 2>/dev/null)" != "$remote_head" ]; then
+    if [ -n "$(gitw status --porcelain 2>/dev/null)" ]; then
+      printf 'conflict %s %s 0 0 %s\n' "$branch" "$base" "the worktree carries uncommitted work"
+      return 1
+    fi
+    gitw reset --hard -q "$remote_head" >/dev/null 2>&1 || {
+      printf 'conflict %s %s 0 0 %s\n' "$branch" "$base" "a path git did not name"
+      return 1
+    }
   fi
   behind=$(gitw rev-list --count "$branch..$base" 2>/dev/null)
   ahead=$(gitw rev-list --count "$base..$branch" 2>/dev/null)

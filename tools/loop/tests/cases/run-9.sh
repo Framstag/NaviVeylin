@@ -24,6 +24,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
   printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
+  printf '%s\n' 'run#aDeclarationConflictIsRebasedInTheWorktree'
   printf '%s\n' 'run#aConflictedRequestIsNotCounted'
 }
 
@@ -627,6 +628,16 @@ case_run_aConflictingStandingRequestIsRebasedAtTheBoundary() {
   git -C "$p" push -q origin "$standing" >/dev/null 2>&1 || fail "could not push the standing branch"
   git -C "$p" checkout -q main >/dev/null 2>&1 || fail "could not switch back to the base"
   before=$(git -C "$p" rev-parse "$standing")
+  # A local rewrite the remote never received — the shape a previous boundary's unpushed rebase leaves — is not
+  # the head the boundary publishes: the forge's branch is the source of the repair (issue #1490).
+  git -C "$p" checkout -q "$standing" >/dev/null 2>&1 || fail "could not check out the standing branch"
+  printf 'stale\n' > "$p/stale.txt"
+  git -C "$p" add stale.txt >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -qm 'the local rewrite' >/dev/null 2>&1 \
+    || fail "could not commit the local rewrite"
+  diverged=$(git -C "$p" rev-parse "$standing")
+  [ "$before" != "$diverged" ] || fail "the local rewrite did not diverge"
+  git -C "$p" checkout -q main >/dev/null 2>&1 || fail "could not switch back to the base"
   # The first item's own request (#41, the number the stub's pr create answers) and the standing #42.
   mkdir -p "$d/fixture"
   cp -R "$(scenario one)/." "$d/fixture/"
@@ -658,6 +669,49 @@ PRS
     "the boundary rebased the standing branch once"
   git -C "$p" merge-base --is-ancestor main "$standing" || fail "the standing branch was not rebased onto the base"
   [ "$before" != "$(git -C "$p" rev-parse "$standing")" ] || fail "the standing branch's commit was not rewritten"
+  origin_head=$(git -C "$origin" rev-parse "refs/heads/$standing")
+  assert_eq "$(git -C "$p" rev-parse "$standing")" "$origin_head" \
+    "the boundary published the rebased standing branch"
+  git -C "$origin" merge-base --is-ancestor main "$standing" || fail "the published branch does not contain the moved base"
+  assert_not_contains "$(git -C "$origin" log --format=%s "$standing")" 'the local rewrite' \
+    "the rewrite the remote never received was not published"
+}
+
+case_run_aDeclarationConflictIsRebasedInTheWorktree() {
+  # files: tools/loop/worktree.sh tools/loop/leftovers.sh tools/loop/state.sh tools/loop/layout.tsv tools/pi-child-events.sh tools/tooling.json
+  # A rebase conflict in a declaration file is resolved by its rule inside the worktree (issue #1490): the caller's
+  # project tree is left as it stood and the rebased branch carries the resolved file, not conflict markers.
+  local p w branch out
+  p=$(new_project); w="$p/.pi/worktrees/loop"
+  branch=fix/issue-24-a-declaration-conflict
+  init_state "$p" 1 90
+  run_worktree "$p" create --branch loop-test >/dev/null || fail "the worktree could not be created"
+  mkdir -p "$p/tools/loop" "$p/openspec/specs/demo"
+  printf 'foo\t10\n' > "$p/tools/loop/layout.tsv"
+  printf '# Demo\n\n- a rule\n' > "$p/openspec/specs/demo/spec.md"
+  git -C "$p" add tools/loop/layout.tsv openspec/specs/demo/spec.md >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -qm 'a row' >/dev/null 2>&1 || fail "could not commit the base row"
+  git -C "$w" checkout -q -b "$branch" main >/dev/null 2>&1 || fail "could not make the declaration branch"
+  printf 'foo\t20\nbar\t5\n' > "$w/tools/loop/layout.tsv"
+  printf '# Demo\n\n- a rule\n- branch requirement\n' > "$w/openspec/specs/demo/spec.md"
+  git -C "$w" add tools/loop/layout.tsv openspec/specs/demo/spec.md >/dev/null 2>&1
+  git -C "$w" -c user.name=t -c user.email=t@t commit -qm 'fix: the rows (#24)' >/dev/null 2>&1 \
+    || fail "could not commit the declaration conflict"
+  printf 'foo\t30\n' > "$p/tools/loop/layout.tsv"
+  printf '# Demo\n\n- a rule\n- base requirement\n' > "$p/openspec/specs/demo/spec.md"
+  git -C "$p" add tools/loop/layout.tsv openspec/specs/demo/spec.md >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -qm 'the base raised the row' >/dev/null 2>&1 \
+    || fail "could not move the base"
+  out=$(run_worktree "$p" rebase-onto 24 "$branch" main 2>&1)
+  assert_eq "0" "$?" "the declaration conflict is resolved: $out"
+  assert_not_contains "$(git -C "$p" show "$branch:tools/loop/layout.tsv")" '<<<<<<<' \
+    "the rebased branch carries no conflict markers"
+  assert_eq "" "$(git -C "$p" status --porcelain)" "the caller's project tree was not written"
+  assert_eq "$(printf 'foo\t30\nbar\t5\n')" "$(git -C "$p" show "$branch:tools/loop/layout.tsv")" \
+    "the rule keeps the larger bound and the branch's rows"
+  assert_eq "$(printf '# Demo\n\n- a rule\n- base requirement\n- branch requirement\n')" \
+    "$(git -C "$p" show "$branch:openspec/specs/demo/spec.md")" \
+    "the declaration union keeps both sides' appended requirement"
 }
 
 case_run_aConflictedRequestIsNotCounted() {

@@ -674,9 +674,10 @@ push_branch() { # push_branch <branch>
 # conflicting paths are named, the branch is left exactly as it stood, and the caller publishes it anyway. The
 # landing is this tree's own merge (`close_merge`), so a conflict costs the change request's mergeability and never
 # the item — which is what the report line is for.
-rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or absent; 1 the rebase conflicted
-  local issue="$1" branch="$2" base="$3" reading behind ahead
-  reading=$(bash "$LOOP_DIR/worktree.sh" rebase-onto "$issue" "$branch" "$base" 2>/dev/null)
+rebase_onto_base() { # <issue> <branch> <base> [forge] → 0 rebased, already current or absent; 1 the rebase conflicted
+  local issue="$1" branch="$2" base="$3" source="${4:-local}" reading behind ahead worktree
+  worktree="${worktree:-$LOOP_WORKTREE}"
+  reading=$(bash "$LOOP_DIR/worktree.sh" rebase-onto "$issue" "$branch" "$base" "$source" 2>/dev/null)
   # Every arm carries the two counts in the same columns but the conflict arm carries the base and then the paths
   # between them (`worktree.sh`'s rebase-onto says so at its printf), so the parse is per arm and never positional by
   # accident: a count is a whole number and a word that reached a `num` field is the emitter refusing the event.
@@ -705,6 +706,12 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
     *) loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind=0 ahead=0 outcome=current; return 0 ;;
   esac
   loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="$behind" ahead="$ahead" outcome=rebased
+  # The repair is only a repair on the forge once the rebased head is published (issue #1490): the boundary pass
+  # updates the existing request's branch when the run was asked to publish, and a run asked for no push still pushes
+  # nothing.
+  if [ "$source" = forge ] && [ "${push:-no}" = yes ]; then
+    push_branch "$branch" || true
+  fi
   return 0
 }
 
@@ -727,7 +734,7 @@ rebase_conflicting_requests() { # → 0, the owner's conflicting standing reques
     [ -n "$issue" ] || issue="$number"
     # A branch that already carries the base is not rebased a second time at the same boundary.
     if git -C "$repo" merge-base --is-ancestor "$base" "refs/heads/$branch" 2>/dev/null; then continue; fi
-    rebase_onto_base "$issue" "$branch" "$base" || true
+    rebase_onto_base "$issue" "$branch" "$base" forge || true
   done < <(printf '%s\n' "$prs" | jq -r --arg login "$login" '
     .[]
     | select(.mergeable == "CONFLICTING")

@@ -34,7 +34,7 @@ pre_screen() { # <the log the pre-screen's own output is kept in> → the pre-sc
   prescreen_status=0
   (
     set -o pipefail
-    bash "$LOOP_DIR/prescreen.sh" "${prescreen_args[@]}" 2>&1 | tee "$log"
+    LOOP_PUSH="${push:-no}" bash "$LOOP_DIR/prescreen.sh" "${prescreen_args[@]}" 2>&1 | tee "$log"
   ) || prescreen_status=$?
   return "$prescreen_status"
 }

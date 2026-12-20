@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Transcribed from the runner's own output — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
-<testsuite name="tools/loop/tests/loop-selftest.sh --case run#aConflictedRequestIsNotCounted" tests="1" failures="1" errors="0" timestamp="2026-12-20T10:57:51Z">
-  <testcase classname="run" name="aConflictedRequestIsNotCounted">
-    <failure message="the tick refused a count below the ceiling: 3 pull requests awaiting a merge, the ceiling is 3 (LOOP_MAX_IN_FLIGHT) — nothing else starts until one of them lands: expected '0', got '3'">The unfiltered LOOP_OPEN_PRS_CMD counts the CONFLICTING request, so the tick stops at the ceiling of 3 instead of starting item 21.</failure>
-  </testcase>
-</testsuite>

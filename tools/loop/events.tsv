@@ -80,6 +80,8 @@ stop-unauthorised	detail:text	%s\nstop: the identity this run acts as is not aut
 refuse-tree-on-branch	ref:ident	refusing to start: the project tree is on %s, and the landing step merges into it\n
 refuse-switch-to-base	base:ident	the base branch is %s — switch this tree to it and run again:\n
 refuse-switch-command	root:path+base:ident	  git -C %s switch %s\n
+refuse-base-ahead	base:ident+ahead:num+remote:ident	refusing to start: the base branch %s is %s commit(s) ahead of %s — the remote does not hold them\n
+refuse-publish-command	base:ident	  git push origin %s\n
 base-red-off	-	base-red: off (LOOP_BASE_RED=off) — a step red on this run's base will be charged to the item that carries it\n
 base-red-measured	-	base-red: measured by the gate that first needs a step — no pre-flight runs at the start\n
 leftover-kept	issue:num+patch:path	keeping the work #%s left after this run recorded it: %s\n

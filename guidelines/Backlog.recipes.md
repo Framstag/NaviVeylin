@@ -1732,6 +1732,13 @@ run recorded — and is refused with `not-on-base` unless the base branch carrie
 question *before* it writes `status/fixed-by`, because a refusal that arrives at the closure leaves the item
 settled on a fix the tree does not have and the pre-screen never revisits a settled item. A closure that names no
 commit asserts no landing (a person's not-planned retirement, a check's metric closure) and is untouched.
+The same pre-flight compares the **base branch with its remote-tracking base branch** before the pre-screen is paid
+for: a base branch that carries a commit `origin/<base branch>` does not have is refused at exit 5, before any
+item and before any adoption, with the unpublished commits and `git push origin <base branch>` printed and
+recorded in the stop reason `report.sh` prints. Without the reading a base carrying a landing the remote never
+received is worked on as though it were current, and any later `git reset`, `git checkout -B` or tidy-up drops
+the landing while the tracker still says the work landed (issue #1463). The check reads the remote-tracking ref
+only when it exists, so a project with no such ref is not refused for a comparison it cannot take.
 The same pre-flight reads that tree's **uncommitted work**, because every merge the landing step makes lands there
 and refuses dirt: a run whose project tree carries a modified, staged or untracked path git does not ignore is
 refused at exit 5 before the pre-screen, before any item and before any adoption, with the paths printed and

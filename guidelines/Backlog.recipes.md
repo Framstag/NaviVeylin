@@ -1127,6 +1127,12 @@ once per step, leaving the bound to end it — the line names the fact, it is no
 clock. `gate#aStoppedStepIsNamedBeforeItsBound` is the case it owes, and it asserts both halves: one line, and the
 overrun still recorded.
 
+**What the in-flight ceiling counts.** `LOOP_MAX_IN_FLIGHT` counts the open pull requests that are not recorded as
+conflicting: a request the forge reports as `CONFLICTING` is excluded, because it cannot be landed as it stands,
+while a request the forge has not computed yet (`UNKNOWN`) still counts, because an unknown state is not a conflict.
+The count is the project's own `LOOP_OPEN_PRS_CMD`, so the engine keeps reading one integer and no portable file
+learns the forge's vocabulary (issue #1494).
+
 ## §7c The gate and its suite
 
 

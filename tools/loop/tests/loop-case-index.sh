@@ -114,6 +114,7 @@ loop_run_shell_case() {
     'state#initAndShowRoundTrips') fn=case_state_initAndShowRoundTrips ;;
     'state#nextHonoursEveryStopCondition') fn=case_state_nextHonoursEveryStopCondition ;;
     'state#aBlockAtTheRunsBoundIsNoRefusal') fn=case_state_aBlockAtTheRunsBoundIsNoRefusal ;;
+    'state#anUnreadableTrackerIsNoRefusal') fn=case_state_anUnreadableTrackerIsNoRefusal ;;
     'state#theStreakIsTheRecordedCount') fn=case_state_theStreakIsTheRecordedCount ;;
     'state#floorIsDerivedFromTheFinishedItemsWallTimes') fn=case_state_floorIsDerivedFromTheFinishedItemsWallTimes ;;
     'state#floorWithNoHistoryIsTheConfiguredMinimum') fn=case_state_floorWithNoHistoryIsTheConfiguredMinimum ;;

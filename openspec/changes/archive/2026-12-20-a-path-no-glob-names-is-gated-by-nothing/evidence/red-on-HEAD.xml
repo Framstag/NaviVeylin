@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="gate#aPathNoGlobNamesIsRedNotGreen" tests="1" failures="1" errors="0" time="2">
+  <properties>
+    <property name="run" value="2026-12-20T02:47:24Z"/>
+    <property name="base" value="220f852b7f8ea8d55a06ba5c840f15f0edeb7872"/>
+  </properties>
+  <testcase classname="gate" name="aPathNoGlobNamesIsRedNotGreen">
+    <failure message="a path no glob names owes the census that names it: LOOP-GATE: nothing owed — no path this profile gates changed since 258eafddd58e9dba73cde3ad4ff4e196e63fe071"/>
+  </testcase>
+</testsuite>

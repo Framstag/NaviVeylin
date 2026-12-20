@@ -1,0 +1,1 @@
+LOOP-GATE-COVERAGE: tracked=17640 named=17460 allowlisted=180 unnamed=0

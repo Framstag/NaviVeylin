@@ -18,32 +18,44 @@ The system SHALL detect when multiple search results share the same `label` valu
 - **THEN** the system SHALL NOT apply duplicate grouping
 
 ### Requirement: Disambiguation fields on duplicate results
+
 When a search result belongs to a duplicate group, the result item SHALL display additional fields to distinguish it from other group members.
 
 #### Scenario: Name shown for duplicate
+
 - **WHEN** a result is in a duplicate group
 - **AND** the result has `name = "Aldi"`
 - **THEN** the result item SHALL display "Aldi" as a distinguishing detail
+- **Case**: `core: ResultRowTextTest.Duplicate results keep the object's own name`
 
 #### Scenario: Object type shown for duplicate
+
 - **WHEN** a result is in a duplicate group
-- **AND** the result has `objectTypeName = "restaurant"`
-- **THEN** the result item SHALL display "restaurant" as a distinguishing detail
+- **AND** the result has `objectTypeName = "amenity_restaurant"` and `objectTypeDescription = "Restaurant"`
+- **THEN** the result item SHALL display "Restaurant" as a distinguishing detail
+- **AND** it SHALL NOT display the technical type name `amenity_restaurant`
+- **Case**: `core: ResultRowTextTest.aDuplicateRowNamesTheTypeByItsDescription`
 
 #### Scenario: Postal area shown for duplicate
+
 - **WHEN** a result is in a duplicate group
 - **AND** the result has `postalArea = "44139"`
 - **THEN** the result item SHALL display "44139" as a distinguishing detail
+- **Case**: `core: ResultRowTextTest.Duplicate results show disambiguation fields`
 
 #### Scenario: Region tail shown for duplicate
+
 - **WHEN** a result is in a duplicate group
 - **AND** the result has `region = ["Dortmund", "NRW", "DE"]`
 - **THEN** the result item SHALL display the most specific region component ("Dortmund") as a distinguishing detail
+- **Case**: `core: ResultRowTextTest.Result shows label and region`
 
 #### Scenario: Multiple fields combined
+
 - **WHEN** a result is in a duplicate group
-- **AND** the result has `name = "Aldi"`, `objectTypeName = "restaurant"`, `postalArea = "44139"`, and `region = ["Dortmund", "NRW", "DE"]`
-- **THEN** the result item SHALL display all available distinguishing fields, formatted as: "Aldi · restaurant · 44139 · Dortmund"
+- **AND** the result has `name = "Aldi"`, `objectTypeDescription = "Restaurant"`, `postalArea = "44139"`, and `region = ["Dortmund", "NRW", "DE"]`
+- **THEN** the result item SHALL display all available distinguishing fields, formatted as: "Aldi · Restaurant · 44139 · Dortmund"
+- **Case**: `core: ResultRowTextTest.aDuplicateRowKeepsTheObjectsOwnNameAndItsTypesDescription`
 
 ### Requirement: Single-result items unchanged
 Search results that are NOT part of a duplicate group SHALL display exactly as before (label + adminRegionHierarchy only).

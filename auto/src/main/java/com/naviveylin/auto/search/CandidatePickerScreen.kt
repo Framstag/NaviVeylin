@@ -13,6 +13,7 @@ import androidx.car.app.model.Template
 import com.framstag.libosmscout.client.ObjectDescription
 import com.naviveylin.auto.host.enableBackNavigation
 import com.naviveylin.auto.host.carScreenTemplate
+import com.naviveylin.core.search.candidateTypeLabel
 
 /**
  * Candidate picker for Android Auto (spec: auto-map-destination-picker).
@@ -74,6 +75,6 @@ internal fun candidateName(candidate: ObjectDescription): String =
         it.sectionKey == "General" && it.labelKey == "Name"
     }?.value?.takeIf { it.isNotBlank() } ?: "(unnamed)"
 
-/** OSM type of a candidate (e.g. "building"), or null when unknown. */
-internal fun candidateType(candidate: ObjectDescription): String? =
-    candidate.objectTypeName?.takeIf { it.isNotBlank() }
+/** OSM type of a candidate as its row states it — the description, with the technical name as the
+ *  fallback (spec: `i18n-l10n` — An object type is shown by its description, in the device language). */
+internal fun candidateType(candidate: ObjectDescription): String? = candidateTypeLabel(candidate)

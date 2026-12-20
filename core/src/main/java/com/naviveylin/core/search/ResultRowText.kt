@@ -47,10 +47,11 @@ fun rowTitle(entry: LocationEntry): String {
  * Detail line of a result row, or `null` when the row has nothing to add.
  *
  * A row whose label repeats among the results shows what tells it apart:
- * [LocationEntry.name] when it differs from the label, [LocationEntry.objectTypeName]
- * and [LocationEntry.postalArea] — the admin region name is not repeated, because the
- * title carries it (spec: `location-search` — Duplicate results show disambiguation
- * fields).
+ * [LocationEntry.name] when it differs from the label, the object type's description
+ * ([LocationEntry.objectTypeDescription], the technical name as the fallback — see
+ * [typeLabel]) and [LocationEntry.postalArea] — the admin region name is not repeated,
+ * because the title carries it (spec: `location-search` — Duplicate results show
+ * disambiguation fields).
  *
  * [resolvedAddress] is the address `street houseNumber` the caller resolved at the
  * entry's position; it joins the line whenever it is present, which is what puts a
@@ -65,7 +66,7 @@ fun rowDetail(entry: LocationEntry, isDuplicate: Boolean, resolvedAddress: Strin
         if (name.isNotEmpty() && name != entry.label.orEmpty()) {
             parts.add(name)
         }
-        entry.objectTypeName?.trim()?.takeIf { it.isNotEmpty() }?.let { parts.add(it) }
+        typeLabel(entry.objectTypeDescription, entry.objectTypeName)?.let { parts.add(it) }
     }
     resolvedAddress?.trim()?.takeIf { it.isNotEmpty() }?.let { parts.add(it) }
     if (isDuplicate) {

@@ -14,7 +14,12 @@ import org.junit.Test
  */
 class CandidatePickerScreenTest {
 
-    private fun candidate(name: String, type: String, offset: Long): ObjectDescription {
+    private fun candidate(
+        name: String,
+        type: String,
+        offset: Long,
+        description: String? = null
+    ): ObjectDescription {
         val entries = mutableListOf<DescriptionEntry>()
         if (name.isNotEmpty()) {
             entries.add(DescriptionEntry().apply {
@@ -28,7 +33,7 @@ class CandidatePickerScreenTest {
             labelKey = "Type"
             value = type
         })
-        return ObjectDescription(entries, Double.NaN, Double.NaN, "area", type, offset)
+        return ObjectDescription(entries, Double.NaN, Double.NaN, "area", type, description, offset)
     }
 
     @Test
@@ -39,6 +44,16 @@ class CandidatePickerScreenTest {
     @Test
     fun candidateNameFallsBackToUnnamed() {
         assertEquals("(unnamed)", candidateName(candidate("", "building", 2L)))
+    }
+
+    @Test
+    fun candidateTypeFromObjectTypeDescription() {
+        // The description the stylesheet carries for the device language is the row's type text
+        // (spec: `i18n-l10n` — An object type is shown by its description, in the device language).
+        assertEquals(
+            "Hotel",
+            candidateType(candidate("Hotel Central", "tourism_hotel", 1L, description = "Hotel"))
+        )
     }
 
     @Test

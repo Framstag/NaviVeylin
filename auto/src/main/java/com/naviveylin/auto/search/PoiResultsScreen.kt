@@ -25,6 +25,7 @@ import com.naviveylin.core.search.SearchRequestClient
 import com.naviveylin.core.search.SearchSlots
 import com.naviveylin.core.search.filterPoiEntries
 import com.naviveylin.core.search.poiDisplayLabel
+import com.naviveylin.core.search.poiTypeLabel
 import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -307,7 +308,7 @@ class PoiResultsScreen(
                     } else {
                         ""
                     }
-                    val text = listOf(poi.objectType ?: "", distance)
+                    val text = listOf(poiTypeLabel(poi) ?: "", distance)
                         .filter { it.isNotBlank() }
                         .joinToString(" · ")
 

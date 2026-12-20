@@ -275,6 +275,14 @@ Source: spec `i18n-l10n` (change `i18n-l10n-support`).
   `fix-remaining-untranslated-strings`). Any wording both surfaces show SHALL have
   exactly one resource home (e.g. `:core`'s `nav_hint_neutral`, used by the car
   hint and the phone notification).
+- **Rule: a shown object type is its description, not its identifier.** A result, POI or candidate row
+  states the type through `core/.../search/TypeLabel.kt`, which returns the description the client resolved
+  for the device language; the technical type name is only the fallback for a database that carries no
+  description in that language and none in English. The client is built with the device language as its
+  description language (`configureClient`, `app/.../di/MapDownloadModule.kt`), because the builder's default
+  is English — the singleton keeps the language it was built with across a locale change without a process
+  death. (spec: `i18n-l10n` — An object type is shown by its description, in the device language; change
+  `fix-a-row-states-its-types-localized-name`.)
 - **Rule: numbers are locale-aware through the shared helpers.** Use the shared helpers in
   `core/.../DistanceFormat.kt` — `formatDistanceNumber(meters, locale)` returns
   the numeric part only (German comma decimals), `distanceUsesKilometers`

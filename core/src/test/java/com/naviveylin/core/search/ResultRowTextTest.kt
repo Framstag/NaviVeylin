@@ -65,6 +65,37 @@ class ResultRowTextTest {
     }
 
     @Test
+    fun aDuplicateRowNamesTheTypeByItsDescription() {
+        val e = entry("Rosenweg 20", arrayOf("Dortmund"))
+        e.objectTypeName = "amenity_restaurant"
+        e.objectTypeDescription = "Restaurant"
+        e.postalArea = "44139"
+
+        // The stylesheet's description is the display text; the identifier is only the fallback.
+        assertEquals("Restaurant · 44139", rowDetail(e, isDuplicate = true, resolvedAddress = null))
+    }
+
+    @Test
+    fun aDuplicateRowFallsBackToTheTypeName() {
+        val e = entry("Rosenweg 20", arrayOf("Dortmund"))
+        e.objectTypeName = "amenity_restaurant"
+        e.postalArea = "44139"
+
+        assertEquals("amenity_restaurant · 44139", rowDetail(e, isDuplicate = true, resolvedAddress = null))
+    }
+
+    @Test
+    fun aDuplicateRowKeepsTheObjectsOwnNameAndItsTypesDescription() {
+        val e = entry("Hauptstraße 20", arrayOf("Witten"))
+        e.name = "Aldi"
+        e.objectTypeName = "amenity_restaurant"
+        e.objectTypeDescription = "Restaurant"
+        e.postalArea = "44139"
+
+        assertEquals("Aldi · Restaurant · 44139", rowDetail(e, isDuplicate = true, resolvedAddress = null))
+    }
+
+    @Test
     fun `Duplicate results keep the object's own name`() {
         val e = entry("Hauptstraße 20", arrayOf("Witten"))
         e.name = "Aldi"

@@ -76,6 +76,7 @@ object MapDownloadModule {
             stylesheetsDir = stylesheetsDir,
             iconsDir = iconsDir,
             physicalDpi = physicalDpi,
+            descriptionLanguage = context.resources.configuration.locales[0].language,
             basemapLookupDir = basemapLookupDir
         )
 
@@ -162,6 +163,7 @@ internal fun configureClient(
     stylesheetsDir: String,
     iconsDir: String,
     physicalDpi: Double,
+    descriptionLanguage: String,
     basemapLookupDir: String?
 ): OSMScoutClientBuilder {
     builder
@@ -171,6 +173,11 @@ internal fun configureClient(
         .withStyleSheetDirectory(stylesheetsDir)
         .withIconDirectory(iconsDir)
         .withBasemapStyleSheet(BASEMAP_STYLE_SHEET)
+        // The types a row shows are described per language by the stylesheet, and the builder's
+        // default is English: without this the German phone reads "hotel" where the map data
+        // carries "Hotel" (spec: `i18n-l10n` — An object type is shown by its description, in the
+        // device language).
+        .withDescriptionLanguage(descriptionLanguage)
 
     for (poiType in CUSTOM_POI_TYPES) {
         builder.withCustomPoiType(poiType)

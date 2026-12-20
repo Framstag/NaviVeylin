@@ -1065,8 +1065,10 @@ while true; do
     # reading, and the tick takes that set beside the queue it already has. A poll that cannot read costs the order
     # and not the run — the tick then answers exactly as it did before, and the refusal is one line (`#1343`).
     # Before the ceiling is read, the standing requests the base moved under are offered to the rebase (issue
-    # #1497): the tick below reads the open-request count, so a conflicting request is repaired first.
+    # #1497): the tick below reads the open-request count, so a conflicting request is repaired first — and a request
+    # the forge already calls CLEAN is landed here rather than left to a later item that never comes (issue #1553).
     [ "$dry_run" -ne 0 ] || rebase_conflicting_requests
+    [ "$dry_run" -ne 0 ] || land_clean_requests
     moved=$(bash "$LOOP_DIR/poll.sh" 2>/dev/null | cut -f1 | paste -sd, -)
     next_out=$(loop_state tick --moved "$moved") || next_status=$?
   fi

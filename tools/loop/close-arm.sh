@@ -232,6 +232,61 @@ forge_merge_landing() { # <issue> <number> <branch> → 0 the base carries the f
 }
 
 
+# The boundary lands what the forge has already judged (issue #1553). A request reading CLEAN is the forge's own
+# statement that the head is mergeable **and carries the base** — a branch behind it reads BEHIND, and one held by a
+# required check reads BLOCKED — so there is nothing left for the run to work out and everything to lose by waiting.
+# Measured 2026-12-20: request #1550 read CLEAN at 14:14 and was still unmerged at 15:06, across three boundary passes,
+# because the boundary's rebase pass (`leftovers.sh`) acts on `CONFLICTING` alone and both landing paths (`close_merge`,
+# the adoption) are local: neither looks at a request the forge has already judged. The landing is this file's own
+# (`forge_merge_landing`: the profile's method, the merge commit the forge answers, the base fetched and advanced
+# here), and the closure is the one the tracker reads, carrying that commit as its evidence.
+land_clean_request() { # <issue> <number> <branch> → 0 landed and the item closed, 1 this arm did not land it
+  local issue="$1" number="$2" branch="${3:-}" close_args=()
+  forge_merge_landing "$issue" "$number" "$branch"
+  case "$?" in
+    0) ;;
+    *)
+      # A refusal, and a required check the forge has not finished, are both "not ours to land yet": the request stays
+      # open exactly as it stood and the next boundary reads it again. Nothing is written on the item either way.
+      return 1
+      ;;
+  esac
+  close_args=("$issue" --reason "the boundary landed the item's standing request" \
+    --evidence "request #$number merged as $merged_sha${branch:+ on $branch}${merged_commits:+ (commits $merged_commits)}" \
+    --landed "$merged_sha")
+  # `--may-close no` keeps the item open and still posts the comment, the rule every closure keeps (D8).
+  [ "$may_close" != "no" ] || close_args+=(--no-close)
+  loop_labels close "${close_args[@]}" >&2 ||
+    loop_note "landing: request #$number is merged as $merged_sha but #$issue was not closed on the tracker"
+  loop_state step A --name landing-clean --status ok \
+    --note "request #$number ($branch) merged as $merged_sha, and #$issue closed on it" >/dev/null 2>&1 || true
+  return 0
+}
+
+# The pass itself: the owner's own open requests, one read, each one the forge calls CLEAN landed. A request authored
+# by someone else, or one the forge has not finished judging, is left exactly as it stands; `state` is read rather
+# than assumed, because a request this arm has already landed answers MERGED and is not landed a second time.
+land_clean_requests() { # → 0, the owner's clean standing requests landed and their items closed
+  local login prs number branch issue
+  login=$(gh api user --jq .login 2>/dev/null) || return 0
+  [ -n "$login" ] || return 0
+  prs=$(gh pr list --limit 100 --json number,state,mergeStateStatus,headRefName,author 2>/dev/null) || return 0
+  printf '%s\n' "$prs" | jq -e 'type == "array"' >/dev/null 2>&1 || return 0
+  while IFS=$'\t' read -r number branch; do
+    [ -n "$number" ] && [ -n "$branch" ] || continue
+    issue=$(printf '%s\n' "$branch" | sed -n 's/[^0-9]*\([0-9][0-9]*\).*/\1/p')
+    [ -n "$issue" ] || issue="$number"
+    land_clean_request "$issue" "$number" "$branch" || true
+  done < <(printf '%s\n' "$prs" | jq -r --arg login "$login" '
+    .[]
+    | select((.state // "OPEN") == "OPEN")
+    | select(.mergeStateStatus == "CLEAN")
+    | select((.author.login // "") == $login)
+    | [.number, .headRefName] | @tsv' 2>/dev/null)
+  return 0
+}
+
+
 # ── the closure a closed item leaves (issues #715, #811, #1140, #1085; #1300) ───────────────────────────────
 #
 # The closure names the evidence the item leaves (its own directory, the archived change, the gate XMLs, the merged

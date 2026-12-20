@@ -8,6 +8,63 @@
 loop_shell_cases() {
   printf '%s\n' 'land#aPendingCheckIsNotTheItemsBlock'
   printf '%s\n' 'land#aRequestOpenItemIsNotWorkedAgain'
+  printf '%s\n' 'leftovers#aCleanRequestIsLanded'
+}
+
+case_leftovers_aCleanRequestIsLanded() {
+  # files: tools/loop/close-arm.sh tools/loop/leftovers.sh tools/loop/evidence.sh tools/loop/lib.sh tools/loop/loop.conf tools/loop/events.tsv tools/loop/layout.tsv tools/loop/run.sh tools/loop/shared.tsv tools/tooling.json
+  # The boundary lands what the forge has already judged (issue #1553). Request #1550 read CLEAN at 14:14 and was still
+  # unmerged at 15:06, across three boundary passes: `rebase_conflicting_requests` acted on `CONFLICTING` alone and both
+  # landing paths are local, so the one state that needs no work was the one state no arm handled. The arm hands the
+  # clean request to the close arm's own landing and closes the item with the merge commit as its evidence; a request
+  # the forge has not finished judging, and one somebody else authored, are left exactly as they stand.
+  local d p log out
+  d=$(scratch); p=$(new_project); log="$d/boundary.log"; : > "$log"
+  cat > "$d/probe.sh" <<'EOS'
+set -u
+here="$1"; root="$2"; log="$3"
+LOOP_ROOT="$root"; LOOP_PROJECT_ROOT="$root"; LOOP_DIR="$here"
+may_close=""
+source "$here/lib.sh" 2>/dev/null || true
+source "$here/close-arm.sh"
+loop_labels() { printf 'labels %s\n' "$*" >> "$log"; return 0; }
+loop_state() { printf 'state %s\n' "$*" >> "$log"; return 0; }
+loop_note() { printf 'note %s\n' "$*" >> "$log"; }
+loop_emit() { :; }
+# The forge, as the pass reads it: one request the forge calls clean, one it still holds on a required check, one the
+# base has moved under, one somebody else opened, and one this arm has already landed.
+gh() {
+  case "$*" in
+    "api user --jq .login") printf 'Framstag\n' ;;
+    "pr list "*)
+      printf '%s\n' '[{"number":9077,"state":"OPEN","mergeStateStatus":"CLEAN","headRefName":"fix/issue-42-the-clean-one","author":{"login":"Framstag"}},' \
+        '{"number":9078,"state":"OPEN","mergeStateStatus":"BLOCKED","headRefName":"fix/issue-43-a-check-still-running","author":{"login":"Framstag"}},' \
+        '{"number":9079,"state":"OPEN","mergeStateStatus":"CLEAN","headRefName":"fix/issue-44-somebody-elses","author":{"login":"someone"}},' \
+        '{"number":9080,"state":"OPEN","mergeStateStatus":"BEHIND","headRefName":"fix/issue-45-behind-the-base","author":{"login":"Framstag"}},' \
+        '{"number":9081,"state":"MERGED","mergeStateStatus":"CLEAN","headRefName":"fix/issue-46-already-landed","author":{"login":"Framstag"}}]' ;;
+    *) return 1 ;;
+  esac
+}
+# The close arm's landing, as the boundary hands the request to it: this case owns what the pass decides and which
+# request it decides it about, and the merge mechanics have their own cases (`land#aPendingCheckIsNotTheItemsBlock`).
+forge_merge_landing() {
+  printf 'landing %s %s %s\n' "$1" "$2" "${3:-}" >> "$log"
+  merged_branch="$3"; merged_sha="1111222233334444555566667777888899990000"; merged_commits="abc1234"
+  return 0
+}
+land_clean_requests
+EOS
+  out=$(bash "$d/probe.sh" "$LOOP_PROJECT_ROOT/tools/loop" "$p" "$log" 2>&1) || fail "the boundary pass could not run: $out"
+  assert_eq "landing 42 9077 fix/issue-42-the-clean-one" "$(grep '^landing ' "$log" | head -1)" \
+    "the request the forge calls clean is handed to the landing, with the item its branch names"
+  assert_eq "1" "$(grep -c '^landing ' "$log" || true)" \
+    "and it is the only one: a held check, a base the branch lacks, another author's request and an already-merged one are left as they stand"
+  assert_contains "$(cat "$log")" "--landed 1111222233334444555566667777888899990000" \
+    "the item is closed on the commit the forge's merge made"
+  assert_contains "$(cat "$log")" "--evidence request #9077 merged as 1111222233334444555566667777888899990000 on fix/issue-42-the-clean-one" \
+    "and the closure's evidence is that merge commit"
+  assert_contains "$(cat "$log")" "step A --name landing-clean" \
+    "the run's own record names the landing the boundary made"
 }
 
 case_land_aRequestOpenItemIsNotWorkedAgain() {

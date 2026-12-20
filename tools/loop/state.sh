@@ -161,6 +161,7 @@ case "$cmd" in
   publish-refused) cmd_publish_refused "$@" ;;
   step) cmd_step "$@" ;;
   done) cmd_done "$@" ;;
+  landing-result) cmd_landing_result "$@" ;;
   adoption-refused) cmd_adoption_refused "$@" ;;
   rework-owed) cmd_rework_owed "$@" ;;
   rework-started) cmd_rework_started "$@" ;;

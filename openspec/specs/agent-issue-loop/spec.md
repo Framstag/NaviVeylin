@@ -8658,15 +8658,11 @@ run starts the item again. The classes that name a finding about the item — `o
 - **WHEN** a report claims a gate result the tally does not hold
 - **THEN** the item ends `cut` with `unverified`, not a block, and no decision label is written
 - **Case**: `run#claimedGateWithoutEvidenceIsACut`
-
 ### Requirement: A request still reading CONFLICTING at the item boundary is recorded
-
 At every item boundary the run SHALL read the open requests and SHALL record each request that still reads
 `CONFLICTING` with its number, head branch, base and the `mergeable` reading, leaving a mergeable request
 unrecorded as conflicted.
-
 #### Scenario: A conflicted request at the boundary is recorded with its number and head
-
 - **WHEN** an open request reads `CONFLICTING` when the run reaches the item boundary
 - **THEN** the run records a `pr-conflicted` event naming its number, head branch and base, and leaves a request that
   reads `MERGEABLE` without such a record
@@ -8685,3 +8681,22 @@ that names none SHALL keep serving every device item as before.
 - **THEN** the car item keeps its device verdict and spends no child, and the verification item — a category the
   profile names none a surface for — is offered by the very same answer
 - **Case**: `prescreen#aDeviceWithoutTheItemsSurfaceIsNoWork`
+
+### Requirement: A recorded-open request is answered again until it lands or its passes run out
+The run SHALL ask the forge again for every item whose record carries `landed.state == "request-open"`, record
+the outcome as `pr-merged` (closing the item and releasing its branch) or `forge-merge-refused` with the reason,
+and stop asking a request that is still pending after `LOOP_REQUEST_OPEN_MAX_PASSES` passes, naming it in the
+report instead.
+#### Scenario: A recorded-open request is asked again and its outcome recorded
+- **WHEN** the run reaches a boundary or its end with an item whose record carries `landed: request-open` and a
+  request number, and the forge now answers the merge
+- **THEN** the arm asks the forge again, records `pr-merged` with the merge commit, closes the item and releases
+  its branch
+- **AND** a request whose forge answer is still the pending check increments its passes, and a refused ask records
+  `forge-merge-refused` with the reason
+- **Case**: `land#aRequestRecordedOpenIsAskedAgain`
+#### Scenario: A request still pending after its passes is named rather than asked forever
+- **WHEN** a recorded-open request is still pending after `LOOP_REQUEST_OPEN_MAX_PASSES` passes
+- **THEN** the arm does not ask the forge for it again, and the report prints it with its request number and that
+  it is not asked again
+- **Case**: `land#aRequestRecordedOpenIsAskedAgain`

@@ -5603,11 +5603,10 @@ one regression removes in silence.
 
 ### Requirement: A second read of a path a child was handed is counted, and the arm decides its answer
 
-A second read of a path a child was handed SHALL be counted, and answered by the arm `LOOP_REPEAT_READ` the project
-records: `measure` SHALL serve it, `refuse` SHALL answer it with one line naming the path and the earlier result's
-range instead of the text. An absent or undeclared value SHALL be `measure` and a path the child was never handed
-SHALL be served. The count SHALL be recorded as `metrics.repeatReads`, printed beside the repeats a session made,
-whichever arm answers.
+A second read of a held path SHALL be counted and answered by `LOOP_REPEAT_READ`: `measure` SHALL serve it, `refuse`
+SHALL answer one line naming the path and the range and size delivered after a bound cut. A ranged read of lines not
+held SHALL be served and join the held ranges; a whole read SHALL still be refused. A path never handed is served;
+an absent value is `measure`. The count SHALL be `metrics.repeatReads`.
 
 #### Scenario: A second read is counted under either arm, and the refusal arm withholds the text
 
@@ -5646,6 +5645,15 @@ whichever arm answers.
   the rule counted none, and says `the repeat-read count is unrecorded — this state predates the figure` for a state
   holding no such key rather than naming a run that counted none
 - **Case**: `report#theRuleRecordsTheSecondReadsItCounted`
+
+#### Scenario: A ranged read of lines the child was never handed is served
+
+- **WHEN** one process reads a path whole, the bound cuts the delivery to its first lines, the same whole read is
+  asked again, then a ranged read names lines beyond the delivered range, then a whole read is asked again
+- **THEN** the ranged read of undelivered lines is served with its lines and is not answered with a repeat-read
+  refusal, the whole read's refusal names the delivered range and size and not the raw file's line count and size
+  and points at the delivered range, and the whole read after the served range is still refused
+- **Case**: `repeat#aRangedReadOfUndeliveredLinesIsServed`
 
 ### Requirement: A step red on the run's base is subtracted from the item's tally and named
 

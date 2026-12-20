@@ -17,6 +17,7 @@ loop_shell_cases() {
   printf '%s\n' 'repeat#theHookWritesTheItemsLedger'
   printf '%s\n' 'repeat#aPathUnderTheWorktreeIsOneKeyInTwoSpellings'
   printf '%s\n' 'repeat#aShellRangeReadFeedsTheTally'
+  printf '%s\n' 'repeat#aRangedReadOfUndeliveredLinesIsServed'
 }
 
 case_repeat_aRepeatReadIsNamedNotHandedOverAgain() {
@@ -472,5 +473,76 @@ case_repeat_aShellRangeReadFeedsTheTally() {
     || fail "the extension exited non-zero with an item ledger named: $(head -3 "$d/whole3.txt")"
   assert_not_contains "$(cat "$d/ledger.tsv" 2>/dev/null || true)" "$d/section.md" \
     "a shell range read writes no line to the item's ledger — the item does not hold that text"
+  return 0
+}
+case_repeat_aRangedReadOfUndeliveredLinesIsServed() {
+  # files: tools/loop/tests/loop-cases.sh tools/pi-trim-result.mjs
+  local d file out1 out2 out3 out4 harness record size raw
+  [ -f "$LOOP_PROJECT_ROOT/tools/pi-trim-result.mjs" ] \
+    || fail "nothing knows what a session already read: tools/pi-trim-result.mjs is not in the tree (issue #1478)"
+  d=$(scratch)
+  file="$d/section.md"
+  {
+    printf 'LINE01-abcdefgh\n'
+    printf 'LINE02-abcdefgh\n'
+    printf 'LINE03-abcdefgh\n'
+    printf 'LINE04-abcdefgh\n'
+    printf 'LINE05-abcdefgh\n'
+    printf 'LINE06-abcdefgh\n'
+    printf 'LINE07-abcdefgh\n'
+    printf 'LINE08-abcdefgh\n'
+    printf 'LINE09-abcdefgh\n'
+    printf 'LINE10-abcdefgh\n'
+    printf 'LINE11-abcdefgh\n'
+    printf 'LINE12-abcdefgh\n'
+  } > "$file"
+  harness="$d/hook.mjs"
+  # One child, the reads of the issue: a whole read the bound cuts at line 6, the same whole read again, then a ranged
+  # read of lines 7-12 the child was never handed, then a whole read again.
+  {
+    printf '%s\n' 'import { readFileSync, writeFileSync } from "node:fs";'
+    printf '%s\n' 'import { pathToFileURL } from "node:url";'
+    printf '%s\n' 'const [, , file, extension, out1, out2, out3, out4] = process.argv;'
+    printf '%s\n' 'const ext = (await import(pathToFileURL(extension).href)).default;'
+    printf '%s\n' 'const handlers = new Map();'
+    printf '%s\n' 'ext({ on: (name, fn) => { handlers.set(name, fn); } });'
+    printf '%s\n' 'const raw = readFileSync(file, "utf8");'
+    printf '%s\n' 'const range = raw.split("\n").slice(6, 12).join("\n") + "\n";'
+    printf '%s\n' 'async function read(input, text) {'
+    printf '%s\n' '  await handlers.get("turn_start")();'
+    printf '%s\n' '  const out = await handlers.get("tool_result")({ toolName: "ctx_read", input, content: [{ type: "text", text }] });'
+    printf '%s\n' '  const blocks = out && out.content ? out.content : [{ type: "text", text }];'
+    printf '%s\n' '  return blocks.map((b) => b.text).join("");'
+    printf '%s\n' '}'
+    printf '%s\n' 'writeFileSync(out1, await read({ path: file }, raw));'
+    printf '%s\n' 'writeFileSync(out2, await read({ path: file }, raw));'
+    printf '%s\n' 'writeFileSync(out3, await read({ path: file, mode: "lines:7-12" }, range));'
+    printf '%s\n' 'writeFileSync(out4, await read({ path: file }, raw));'
+  } > "$harness"
+  out1="$d/first.txt"; out2="$d/second.txt"; out3="$d/ranged.txt"; out4="$d/fourth.txt"
+  record="$d/record.log"
+  LOOP_REPEAT_READ=refuse LOOP_REPEAT_READ_REFUSALS=0 LOOP_TOOL_RESULT_MAX_CHARS=96 \
+    LOOP_TOOL_RESULT_TRIM_RECORD="$record" \
+    node "$harness" "$file" "$LOOP_PROJECT_ROOT/tools/pi-trim-result.mjs" "$out1" "$out2" "$out3" "$out4" \
+    || fail "the extension exited non-zero on the ranged read: $(head -3 "$out3")"
+  size=$(wc -m < "$out1" | tr -d ' ')
+  raw=$(wc -c < "$file" | tr -d ' ')
+  assert_contains "$(cat "$out1")" 'LINE06-abcdefgh' "the bound keeps the first six lines of the whole read"
+  assert_contains "$(cat "$out3")" 'LINE07-abcdefgh' \
+    "a ranged read of lines the child was never handed is served"
+  assert_contains "$(cat "$out3")" 'LINE12-abcdefgh' "to the last line the range names"
+  assert_not_contains "$(cat "$out3")" 'LOOP-REPEAT-READ' \
+    "and is not answered with the refusal the delivered range earned"
+  assert_contains "$(cat "$out2")" '[LOOP-REPEAT-READ' "a whole read of a held path is still refused"
+  assert_not_contains "$(cat "$out2")" 'LINE01' "with none of the text"
+  assert_contains "$(cat "$out2")" 'as lines:1-6' \
+    "naming the delivered range and not the raw line count of the file"
+  assert_not_contains "$(cat "$out2")" 'lines:1-12' "which is the raw file's, not the range the child holds"
+  assert_contains "$(cat "$out2")" "$size characters" "and the delivered size, not the whole file's"
+  assert_not_contains "$(cat "$out2")" "$raw characters" "which is the size the child was never handed"
+  assert_contains "$(cat "$out2")" 'ctx_read mode="lines:1-6"' \
+    "and pointing at the range the child can actually read"
+  assert_contains "$(cat "$out4")" '[LOOP-REPEAT-READ' \
+    "a whole read after the served range is still refused, because the path is held"
   return 0
 }

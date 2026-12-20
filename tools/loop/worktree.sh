@@ -1361,6 +1361,49 @@ mark_rebased_evidence_stale() { # <issue> <branch> <base>
   fi
 }
 
+# A rebase conflict in a declaration file is not a conflict of intent (#1544): the two sides appended to the same
+# table, or raised the same row's bound. Three families have a written rule, and this resolves them:
+#
+#   tools/loop/layout.tsv                 a row keeps the larger of the two bounds; the branch's row set wins
+#   openspec/specs/*/spec.md, tools/loop/tests/**   the union: what the base already had, then the branch's new lines,
+#                                        then the base's new lines — every block stays in the order its side had it
+#
+# Any other path answers no rule, and one such path refuses the whole resolution: the branch is left as it stood, which
+# is exactly what happened before this arm existed.
+resolve_declaration_conflicts() {
+  local f ok=1 tmp
+  tmp=$(mktemp -d 2>/dev/null) || return 1
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    case "$f" in
+      tools/loop/layout.tsv)
+        # `:2` is what the branch is being rebased onto and `:3` the commit being replayed: the branch's rows are the
+        # result, and a bound the base raised is not lowered by a branch that predates it.
+        gitw show ":3:$f" >"$tmp/theirs" 2>/dev/null || { rm -rf "$tmp"; return 1; }
+        gitw show ":2:$f" >"$tmp/ours" 2>/dev/null || { rm -rf "$tmp"; return 1; }
+        awk -F'\t' 'NR==FNR { if (NF>=2) m[$1]=$2+0; next }
+                    { if (NF>=2 && ($1 in m) && (m[$1] > $2+0)) $2=m[$1]; print }' \
+          OFS='\t' "$tmp/ours" "$tmp/theirs" >"$tmp/merged" 2>/dev/null || { rm -rf "$tmp"; return 1; }
+        cat "$tmp/merged" >"$f"
+        ;;
+      openspec/specs/*|tools/loop/tests/*)
+        gitw show ":1:$f" >"$tmp/base" 2>/dev/null || { rm -rf "$tmp"; return 1; }
+        gitw show ":2:$f" >"$tmp/ours" 2>/dev/null || { rm -rf "$tmp"; return 1; }
+        gitw show ":3:$f" >"$tmp/theirs" 2>/dev/null || { rm -rf "$tmp"; return 1; }
+        grep -Fx -v -f "$tmp/base" "$tmp/ours" >"$tmp/ours.new" 2>/dev/null || : >"$tmp/ours.new"
+        cat "$tmp/base" "$tmp/ours.new" >"$tmp/seen"
+        grep -Fx -v -f "$tmp/seen" "$tmp/theirs" >"$tmp/theirs.new" 2>/dev/null || : >"$tmp/theirs.new"
+        cat "$tmp/base" "$tmp/ours.new" "$tmp/theirs.new" >"$f"
+        ;;
+      *) ok=0 ;;
+    esac
+    [ "$ok" -eq 1 ] || break
+    gitw add -- "$f" >/dev/null 2>&1 || ok=0
+  done < <(gitw diff --name-only --diff-filter=U 2>/dev/null)
+  rm -rf "$tmp"
+  [ "$ok" -eq 1 ]
+}
+
 cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the rebase conflicted
   local issue="$1" branch="$2" base="$3" behind ahead paths start_head=""
   case "$issue" in ''|*[!0-9]*) loop_die "rebase-onto: usage: worktree.sh rebase-onto <issue> <branch> <base>" ;; esac
@@ -1397,6 +1440,25 @@ cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the re
   # A worktree carrying uncommitted work cannot be rebased, and it is not this verb's job to decide what to do with
   # that work: git refuses, the refusal is the conflict arm, and the branch is left exactly as it stood.
   if ! gitw rebase "$base" >/dev/null 2>&1; then
+    # A conflict in a declaration file is not a conflict of intent (#1544): both sides appended to the same table, or
+    # raised the same row's bound, and the rule that resolves it is written down. Where every path answers that rule
+    # the rebase is continued; where one path does not, the branch is left as it stood, exactly as before.
+    if resolve_declaration_conflicts; then
+      GIT_EDITOR=true gitw rebase --continue >/dev/null 2>&1
+      while [ -d "$(gitw rev-parse --git-path rebase-merge 2>/dev/null)" ] || [ -d "$(gitw rev-parse --git-path rebase-apply 2>/dev/null)" ]; do
+        if gitw diff --name-only --diff-filter=U 2>/dev/null | grep -q .; then
+          resolve_declaration_conflicts || break
+        fi
+        GIT_EDITOR=true gitw rebase --continue >/dev/null 2>&1 || break
+      done
+      if ! gitw diff --name-only --diff-filter=U 2>/dev/null | grep -q . &&
+         [ ! -d "$(gitw rev-parse --git-path rebase-merge 2>/dev/null)" ]; then
+        mark_rebased_evidence_stale "$issue" "$branch" "$base"
+        [ -z "$start_head" ] || [ "$start_head" = "$branch" ] || gitw checkout -q "$start_head" >/dev/null 2>&1 || true
+        printf 'rebased %s %s %s\n' "$branch" "${behind:-0}" "${ahead:-0}"
+        return 0
+      fi
+    fi
     paths=$(gitw diff --name-only --diff-filter=U 2>/dev/null | tr '\n' ' ')
     gitw rebase --abort >/dev/null 2>&1
     [ -z "$start_head" ] || [ "$start_head" = "$branch" ] || gitw checkout -q "$start_head" >/dev/null 2>&1 || true

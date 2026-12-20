@@ -1,0 +1,5 @@
+run#theBaseAheadOfItsRemoteIsRefused|   a run whose base is ahead of its remote's base branch is refused: expected '5', got '0'
+--- run#theBaseAheadOfItsRemoteIsRefused[0] (exit 1)
+  a run whose base is ahead of its remote's base branch is refused: expected '5', got '0'
+FAIL run#theBaseAheadOfItsRemoteIsRefused
+loop-selftest: 1 of 1 cases failed

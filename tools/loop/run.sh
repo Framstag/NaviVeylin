@@ -2127,10 +2127,17 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       # posts (a reason, then the evidence), with the settled state a decision not to act records. With closure
       # disabled the same comment is posted and the item stays open, and no decision label is written either
       # way: the run already answered the item it would have asked about.
+      # The empty item tree is not the whole of the evidence (issue #992): a child that answered `falsified` after
+      # writing the caller's own tree by absolute path leaves the branch at the base and the work in the project
+      # tree, and the run holds that reading (`worker_write_note`, the pre-gate walk above). It is a difference
+      # nobody could place — a placed one ended the item at `run.sh:1136` — so the verdict stays a falsification and
+      # only the sentence moves: the same clause the three empty-tree arms append, and nothing when the item's
+      # record carries no reading.
+      falsified_write_clause="$(item_outside_write_clause)"
       falsified_reason="mis-diagnosed: the named cause does not hold — $falsified_mechanism
 
 **Measured:** $falsified_measurement"
-      falsified_evidence="$item_dir, $worktree unchanged at $base, review round $review_rounds"
+      falsified_evidence="$item_dir, $worktree unchanged at $base, review round $review_rounds$falsified_write_clause"
       loop_labels unpick "$issue" >&2 || true
       closure="skipped"
       if [ "$may_close" = yes ]; then
@@ -2144,7 +2151,7 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
         --wall "$wall" --pi-exit "$worker_exit" --rounds "$review_rounds" --closed "$closure" \
         --gate "$gate_field" \
         --root-cause "$falsified_mechanism" --red-test "$falsified_measurement" \
-        --events "$events_file" --note "the premise does not hold" --review-verdict "$review_verdict" \
+        --events "$events_file" --note "the premise does not hold$falsified_write_clause" --review-verdict "$review_verdict" \
         --route-divergence "$route_divergence" \
         --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null
       ;;

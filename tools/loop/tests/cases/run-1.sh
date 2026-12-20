@@ -439,6 +439,10 @@ case_run_falsifiedSkipClosesWithItsMeasurement() {
   assert_contains "$log" "issue close" "the item is closed"
   assert_contains "$log" "12-17 ms" "the closure carries the measurement"
   assert_contains "$log" "mis-diagnosed" "and names the reason: the named cause does not hold"
+  assert_not_contains "$log" "caller's tree" \
+    "a falsification with no reading carries no clause about the caller's tree in its closure"
+  assert_eq "the premise does not hold" "$(jq -r '.items[0].note' "$(state_file "$p")")" \
+    "and its note is the arm's own sentence with no clause about the caller's tree"
   assert_not_contains "$log" "--add-label agent/needs-decision" "no decision label is written"
   # A falsification reports no gate line, so the run starts no tail child (issue #744): the item's one measurement is
   # the whole of its work, and a second child would have an archive to write that this item never made.

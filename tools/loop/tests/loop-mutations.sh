@@ -347,6 +347,10 @@ MUTATIONS=(
   # The claim is read again after the review (openspec task 1.4): without the re-read, a falsification whose
   # tree moved during a corrective round is still closed as mis-diagnosed.
   '30.2@-@tools/loop/run.sh@run#falsificationWithAChangedTreeIsBlocked@the second read of the tree after the review of a falsification@s|^    if \[ "\$head_now" != "\$base" \]; then$|    if false; then|'
+  # A falsification over a tree at the base still names the difference the run recorded in the caller's own tree
+  # (issue #992): without the reading, a child that wrote the project tree by absolute path is closed as
+  # mis-diagnosed with no path in its record, and the work is named nowhere.
+  '992.1@-@tools/loop/run.sh@run#aFalsifiedAnswerNamesTheOutsideWrite@the reading a falsified note and closure carry, so the record of a falsified item names no path again (issue #992)@s|^      falsified_write_clause="\$(item_outside_write_clause)"$|      falsified_write_clause=""|'
   # Without the retry, an answer cut on its way to the file is read as a refusal again: the round buys a second
   # worker and the item is blocked and escalated although every scenario in the report passed (issue #224).
   '31.1@-@tools/loop/review-arm.sh@run#aCutReportIsRetriedInsteadOfRefused@the retry of a report that arrived cut on its way to the file (issue #224)@s|^ *if \[ -z "$reviewer_deadline" \] && \[ -z "$(report_field "$reviewer_report" LOOP-TIMEOUT)" \] &&$|      if false \&\&|'

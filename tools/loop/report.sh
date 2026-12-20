@@ -1117,17 +1117,39 @@ trend=$(jq -r --argjson floor "$calls_floor" --argjson window "${window_secs:-nu
 printf '\n'
 printf "trend — this run's own items; no rate is green or red in one run:\n"
 printf '%s\n' "$trend"
-landings=$(jq -r '
-  [ .items[] | select((.merged.branch // "") != "") ] as $l
+# A landing whose commit the base's remote-tracking branch does not carry is not a landing (issue #1464): the
+# record already holds `merged.sha`, so the comparison costs one ancestry read per landing and nothing new is
+# measured. A sha the tree cannot resolve, a record with no sha, or a tree with no remote-tracking ref is left
+# to the line's existing reading, and the report never fails on the comparison.
+landing_remote_ref="refs/remotes/origin/$(loop_base_ref)"
+unpublished_rows=""
+if git -C "$LOOP_ROOT" rev-parse --verify --quiet "$landing_remote_ref" >/dev/null 2>&1; then
+  while IFS=$'\t' read -r issue branch sha; do
+    [ -n "$sha" ] || continue
+    git -C "$LOOP_ROOT" rev-parse --verify --quiet "${sha}^{commit}" >/dev/null 2>&1 || continue
+    if ! git -C "$LOOP_ROOT" merge-base --is-ancestor "${sha}^{commit}" "$landing_remote_ref" >/dev/null 2>&1; then
+      unpublished_rows="$unpublished_rows$issue"$'\t'"$branch"$'\t'"$sha"$'\n'
+    fi
+  done < <(jq -r '.items[] | select((.merged.branch // "") != "" and (.merged.sha // "") != "") | [.issue, .merged.branch, .merged.sha] | @tsv' "$state_file")
+fi
+unpublished=$(printf '%s' "$unpublished_rows" | jq -R -s 'split("\n") | map(select(length > 0) | split("\t") | {issue: .[0], branch: .[1], sha: .[2]})')
+landings=$(jq -r --argjson unpublished "$unpublished" '
+  ([ $unpublished[] | .issue ]) as $unpub_issues
+  | [ .items[] | select((.merged.branch // "") != "") ] as $all
+  | [ $all[] | select((.issue | tostring) as $i | ($unpub_issues | index($i)) == null) ] as $l
   | ([ $l[] | select(.landedReddenedMain != null) ]) as $scored
   | ([ $l[] | select(.landedReddenedMain == true) ] | length) as $red
   | ([ $l[] | select((.merged.sha // "") != "" and .landedReddenedMain == null) ] | length) as $unscored
   | ([ $l[] | select((.merged.sha // "") == "" and .landedReddenedMain == null) ] | length) as $noCommit
   | ( if $unscored > 0 then " · \($unscored) unscored" else "" end ) as $u
   | ( if $noCommit > 0 then " · \($noCommit) records no commit" else "" end ) as $n
-  | if ($l | length) == 0 then "- · no item of this run landed"
-    elif ($scored | length) == 0 then "- · no landing is scored yet\($u)\($n)"
-    else "\($red) of \($scored | length) reddened main\($u)\($n)" end
+  | ( if ($unpublished | length) > 0 then
+        " · \($unpublished | length) unpublished (\($unpublished | map("#\(.issue) \(.branch) \(.sha[0:9])") | join(", ")))"
+      else "" end ) as $p
+  | if ($all | length) == 0 then "- · no item of this run landed"
+    elif ($l | length) == 0 then "- · no landing is published\($p)"
+    elif ($scored | length) == 0 then "- · no landing is scored yet\($u)\($n)\($p)"
+    else "\($red) of \($scored | length) reddened main\($u)\($n)\($p)" end
 ' "$state_file")
 printf '  landings: %s\n' "$landings"
 

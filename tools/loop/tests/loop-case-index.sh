@@ -824,6 +824,8 @@ loop_run_shell_case() {
     'block#theClassifierWritesTheVerdictItsClassReturns') fn=case_block_theClassifierWritesTheVerdictItsClassReturns ;;
     'land#aPendingCheckIsNotTheItemsBlock') fn=case_land_aPendingCheckIsNotTheItemsBlock ;;
     'land#aRequestOpenItemIsNotWorkedAgain') fn=case_land_aRequestOpenItemIsNotWorkedAgain ;;
+    'land#anUnpublishedLandingIsNamed') fn=case_land_anUnpublishedLandingIsNamed ;;
+    'land#aPublishedLandingIsCounted') fn=case_land_aPublishedLandingIsCounted ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

@@ -8,6 +8,8 @@
 loop_shell_cases() {
   printf '%s\n' 'land#aPendingCheckIsNotTheItemsBlock'
   printf '%s\n' 'land#aRequestOpenItemIsNotWorkedAgain'
+  printf '%s\n' 'land#anUnpublishedLandingIsNamed'
+  printf '%s\n' 'land#aPublishedLandingIsCounted'
 }
 
 case_land_aRequestOpenItemIsNotWorkedAgain() {
@@ -123,4 +125,70 @@ case_land_aPendingCheckIsNotTheItemsBlock() {
     "a request whose merge state is BLOCKED by a running check is read as pending, and the check is named"
   assert_contains "$out" "asked=2" "and the ask answers the pending state as its own outcome, not as a refusal"
   assert_eq "" "$(cat "$d/merge.log")" "so no merge is asked of the forge while that check is running"
+}
+
+case_land_anUnpublishedLandingIsNamed() {
+  # files: tools/loop/report.sh tools/loop/lib.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # A landing whose commit the base's remote-tracking branch never received is named as unpublished instead of
+  # counted as a landing (issue #1464), and a closure whose record carries no landing commit is left as a record
+  # with no commit — no unpublished figure and no failure (recorded decision, 2026-12-18).
+  local p sf out line unpublished
+  p=$(new_project)
+  init_state "$p" 2 90
+  printf '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2}]' |
+    run_state "$p" queue >/dev/null || fail "the queue was refused"
+  # A commit on the local base branch that origin/main never received: the state a reset drops silently.
+  printf 'the unpublished landing\n' > "$p/landing.txt"
+  git -C "$p" add landing.txt >/dev/null 2>&1
+  git -C "$p" commit -qm 'fix: the unpublished landing (#21)' >/dev/null 2>&1 ||
+    fail "could not commit the unpublished landing"
+  unpublished=$(git -C "$p" rev-parse HEAD)
+  run_state "$p" done 21 --result done --verdict closed --wall 41 --rounds 1 \
+    --merged-branch fix/issue-21-unpublished --merged-commits 1111111 --merged-sha "$unpublished" >/dev/null ||
+    fail "the unpublished landing was refused"
+  # The second closure records a branch and its commits but no landing commit: the record cannot be judged.
+  run_state "$p" done 22 --result done --verdict closed --wall 42 --rounds 1 \
+    --merged-branch fix/issue-22-no-commit --merged-commits 2222222 >/dev/null ||
+    fail "the closure with no commit was refused"
+  sf=$(state_file "$p")
+  # The publication score the report already holds: false is what the old line counted as a landing.
+  jq '(.items[] | select(.issue == 21) | .landedReddenedMain) = false' "$sf" > "$sf.tmp" &&
+    mv "$sf.tmp" "$sf" || fail "could not record the publication score"
+  out=$(run_report "$p" 2>&1) || fail "the report failed on a state with an unpublished landing"
+  line=$(printf '%s\n' "$out" | sed -n '/^  landings:/p')
+  [ -n "$line" ] || fail "the report printed no landings line"
+  assert_contains "$line" "1 unpublished" \
+    "a landing the remote never received is named as unpublished"
+  assert_contains "$line" "fix/issue-21-unpublished" "the unpublished landing's branch is named"
+  assert_contains "$line" "${unpublished:0:9}" "and the commit the remote lacks is named"
+  assert_contains "$line" "1 records no commit" \
+    "a closure whose record carries no landing commit stays a record with no commit"
+  assert_not_contains "$line" "2 unpublished" \
+    "and an absent merged.sha is no unpublished figure"
+  assert_not_contains "$line" "reddened main" \
+    "the unpublished landing is not counted as a landing in the figure"
+}
+
+case_land_aPublishedLandingIsCounted() {
+  # files: tools/loop/report.sh tools/loop/lib.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # A landing commit that origin/main carries is counted as a landing and is not named unpublished (issue #1464).
+  local p sf out line published
+  p=$(new_project)
+  init_state "$p" 1 90
+  printf '[{"issue":21,"class":"bug","verdict":"eligible","rank":1}]' |
+    run_state "$p" queue >/dev/null || fail "the queue was refused"
+  published=$(git -C "$p" rev-parse HEAD)
+  run_state "$p" done 21 --result done --verdict closed --wall 41 --rounds 1 \
+    --merged-branch fix/issue-21-published --merged-commits 1111111 --merged-sha "$published" >/dev/null ||
+    fail "the published landing was refused"
+  sf=$(state_file "$p")
+  jq '(.items[] | select(.issue == 21) | .landedReddenedMain) = false' "$sf" > "$sf.tmp" &&
+    mv "$sf.tmp" "$sf" || fail "could not record the publication score"
+  out=$(run_report "$p" 2>&1) || fail "the report failed on a state with a published landing"
+  line=$(printf '%s\n' "$out" | sed -n '/^  landings:/p')
+  [ -n "$line" ] || fail "the report printed no landings line"
+  assert_contains "$line" "0 of 1 reddened main" \
+    "a landing commit the remote's base branch carries stays counted as a landing"
+  assert_not_contains "$line" "unpublished" \
+    "and it is not named unpublished"
 }

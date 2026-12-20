@@ -1899,6 +1899,15 @@ because the refusal used to be one stderr line and a dropped event: two runs clo
 carried (`! [rejected] fix/issue-1006-… (non-fast-forward)`, issue #1027), so a reader comparing a closure's sha with
 the remote had no sentence that explained the difference.
 
+The report's landings figure compares each landing's recorded `merged.sha` with the base's remote-tracking branch
+(`refs/remotes/origin/<base>`) before it counts it: a commit `origin/<base>` does not carry is not counted as a
+landing and is named on the `landings:` line as unpublished, with its item, branch and commit, because the count is
+the one line a person reads to decide whether the base is trustworthy (issue #1464). The comparison reads the
+remote-tracking ref only when it exists, leaves a closure whose record carries no `merged.sha` as a record with no
+commit — no unpublished figure and no failure — and never fails the report. The cases are
+`land#anUnpublishedLandingIsNamed` and `land#aPublishedLandingIsCounted`; the mutations are
+`tools/loop/tests/loop-mutations.sh` 1464.1 and 1464.2.
+
 The report reads the scratch root its own invocation resolves **and** the root the kept worktree resolves, because a
 suite creates its trees under the root of the tree it runs in and the gate runs the suite inside the worktree. When
 `--worktree` names this tree the two are one directory spelled two ways, so it is scanned once — compared as written

@@ -1908,6 +1908,12 @@ MUTATIONS=(
   # 1488.1 — a start copies the pre-screen boundary that offered its item onto the current item and its live entry
   # (issue #1488): without the copy the show cannot name which reading offered the item after a later queue pass.
   '1488.1@-@tools/loop/state-item.sh@run#theStartNamesTheBoundaryThatOfferedIt@the start copies the pre-screen boundary onto the current item and its live entry (issue #1488)@s|boundary:\$boundary|boundary:null|'
+  # 1464.1 — a landing commit the base's remote-tracking branch does not carry is named unpublished instead of
+  # counted as landed (issue #1464): without the comparison the report keeps counting it as a landing.
+  '1464.1@-@tools/loop/report.sh@land#anUnpublishedLandingIsNamed@the comparison of a landing commit with the base remote-tracking branch, so a landing origin/main never received is counted as landed (issue #1464)@s|^    if ! git -C "\$LOOP_ROOT" merge-base --is-ancestor .* then$|    if false; then|'
+  # 1464.2 — the ancestry test's direction, so a landing origin/main carries is named unpublished instead of counted
+  # (issue #1464).
+  '1464.2@-@tools/loop/report.sh@land#aPublishedLandingIsCounted@the ancestry test direction, so a landing origin/main carries is named unpublished instead of counted (issue #1464)@s|^    if ! git -C "\$LOOP_ROOT" merge-base --is-ancestor |    if git -C "$LOOP_ROOT" merge-base --is-ancestor |'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

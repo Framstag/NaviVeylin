@@ -2,6 +2,8 @@
 
 # The run's report counts a landing the remote never received as landed, so a reset base keeps a closure that cites work it does not hold
 
+- LOOP-ROUTE: guidelines/Backlog.recipes.md §7e
+
 ## Why
 
 - **Observed** ✗: the run's report counts a closure's landing commit as a landing without comparing it with the base's remote-tracking branch, so `report.sh` printed two landings for work `origin/main` never received.
@@ -20,5 +22,22 @@
 The work this item names, as its record states it. The artifacts beside this file were rebuilt from the item after the
 2026-12-18 emptying (issue #1466); the item's body is the authority for the detail they summarise.
 
-surface: the reading the item's record names — `gh issue view 1464 --json body` and
-`bash tools/check-change-readiness.sh openspec/changes/a-landing-the-remote-lacks-is-named`.
+surface: 2 cases added (`land#anUnpublishedLandingIsNamed`, `land#aPublishedLandingIsCounted`), 1 engine comparison in `tools/loop/report.sh`, 2 dispatcher arms, 2 mutation records added, 3 layout bounds restated, 1 guideline paragraph — `tools/look.sh 'anUnpublishedLandingIsNamed|aPublishedLandingIsCounted'` (34 matches in 13 files)
+
+## Phase A evidence
+
+- **Root cause.** The report's landings figure (`tools/loop/report.sh:1136`) read the recorded `merged.sha`
+  without comparing it with the base's remote-tracking branch (`refs/remotes/origin/<base>`), so a landing commit
+  `origin/main` never received was counted as a landing; the comparison now sits at `tools/loop/report.sh:1124`.
+- **Owning capability and guideline.** `openspec/specs/agent-issue-loop/spec.md`;
+  `guidelines/Backlog.recipes.md` section 7e "Leftovers, the report and the queue".
+- **Red test.** `land#anUnpublishedLandingIsNamed` fails on base
+  `220f852b7f8ea8d55a06ba5c840f15f0edeb7872` with `a landing the remote never received is named as unpublished:
+  '1 unpublished' not found in:   landings: 0 of 1 reddened main · 1 records no commit` — XML `tests="1"
+  failures="1"` (`2026-12-20T01:24:41Z`), `evidence/red-on-HEAD.log` and `evidence/red-on-HEAD.xml`.
+- **After the fix.** `evidence/after-change.log` / `evidence/after-change.xml` (XML `tests="2" failures="0"`,
+  `2026-12-20T01:24:55Z`) and the revert-check `evidence/mutation-1464.log` (records 1464.1 and 1464.2: red when the
+  comparison or its direction is mutated, restored green, not-noticed 0, restore-failures 0).
+- **Recorded decision.** When the state carries no landing commit, there is no unpublished figure and the report
+  does not fail: an absent `merged.sha` is a closure the record cannot judge (`land#anUnpublishedLandingIsNamed`
+  asserts `1 records no commit` and no unpublished figure for it).

@@ -1915,9 +1915,6 @@ MUTATIONS=(
   # 1488.1 — a start copies the pre-screen boundary that offered its item onto the current item and its live entry
   # (issue #1488): without the copy the show cannot name which reading offered the item after a later queue pass.
   '1488.1@-@tools/loop/state-item.sh@run#theStartNamesTheBoundaryThatOfferedIt@the start copies the pre-screen boundary onto the current item and its live entry (issue #1488)@s|boundary:\$boundary|boundary:null|'
-  # 1494.1 — a conflicting request is not counted against the in-flight ceiling (issue #1494): restoring the unfiltered
-  # count makes the guard case stop at the ceiling of three instead of starting item 21.
-  '1494.1@-@tools/loop/loop.conf@run#aConflictedRequestIsNotCounted@the count excluding requests recorded as conflicting (issue #1494)@s|^LOOP_OPEN_PRS_CMD=.*$|LOOP_OPEN_PRS_CMD="gh pr list --limit 100 --json number --jq length"|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

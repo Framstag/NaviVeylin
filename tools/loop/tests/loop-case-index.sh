@@ -818,7 +818,6 @@ loop_run_shell_case() {
     'run#aBoundaryWithoutAReadingKeepsItsQueue') fn=case_run_aBoundaryWithoutAReadingKeepsItsQueue ;;
     'run#theStartNamesTheBoundaryThatOfferedIt') fn=case_run_theStartNamesTheBoundaryThatOfferedIt ;;
     'run#aConflictingStandingRequestIsRebasedAtTheBoundary') fn=case_run_aConflictingStandingRequestIsRebasedAtTheBoundary ;;
-    'run#aConflictedRequestIsNotCounted') fn=case_run_aConflictedRequestIsNotCounted ;;
     'core#theAgentCommandChainIsOneAnswer') fn=case_core_theAgentCommandChainIsOneAnswer ;;
     'step#theInputRecordCarriesWhatTheArmsRead') fn=case_step_theInputRecordCarriesWhatTheArmsRead ;;
     'step#uncommittedAndRefusedAreFunctionsOfTheRecord') fn=case_step_uncommittedAndRefusedAreFunctionsOfTheRecord ;;

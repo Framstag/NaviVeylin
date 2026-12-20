@@ -263,7 +263,7 @@ previous_attempt_branch_of() { # <issue> → the branch that carries work the ru
 # The fallback is the answer path's own (issue #196): an answer written before the marker existed has no question
 # of its own, so the nearest earlier comment that is not itself an answer is the one it answered.
 branch_question_answered() { # <issue> <branch> <head> → the question the answer quotes, or nothing
-  local issue="$1" branch="$2" head="$3" comments first answers asked="" q answer=""
+  local issue="$1" branch="$2" head="$3" comments first answers asked="" q answer="" answered_head=""
   [ -n "$head" ] || return 0
   comments=$(loop_issue_json "$issue" --comments 2>/dev/null) || return 0
   [ -n "$comments" ] || return 0
@@ -276,7 +276,17 @@ branch_question_answered() { # <issue> <branch> <head> → the question the answ
         [ -n "$q" ] || q="$asked"
         case "$q" in
           *"$branch"*"head $head"*) answer="$q" ;;
-          *"$branch"*"head "*) ;;          # another attempt's question: this one still stands
+          *"$branch"*"head "*)
+            # An answer bound to another head of this same branch is still this branch's answer when that head is an
+            # ancestor of the current one: every item boundary rebases a standing branch, which rewrites its head, and an
+            # answer that expires on the pass's own rewrite is the same question asked for ever (issue #1575). Measured
+            # 2026-12-20: the same fifteen branches were answered at 10:00, at 19:57 and again at 20:27.
+            answered_head=$(printf '%s' "$q" | sed -n 's/.*head \([0-9a-f]\{7,\}\).*/\1/p' | head -1)
+            if [ -n "$answered_head" ] &&
+               git -C "$LOOP_ROOT" merge-base --is-ancestor "$answered_head" "$head" 2>/dev/null; then
+              answer="$q"
+            fi
+            ;;
           *"$branch"*) answer="$q" ;;     # recorded before a question named its attempt
         esac
         ;;

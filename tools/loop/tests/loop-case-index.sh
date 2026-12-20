@@ -168,6 +168,7 @@ loop_run_shell_case() {
     'prescreen#aReworkCutBranchIsWork') fn=case_prescreen_aReworkCutBranchIsWork ;;
     'prescreen#anAheadBranchIsWorkNotAQuestion') fn=case_prescreen_anAheadBranchIsWorkNotAQuestion ;;
     'prescreen#anAnsweredBranchIsWorkNotADecision') fn=case_prescreen_anAnsweredBranchIsWorkNotADecision ;;
+    'prescreen#anAnswerSurvivesARebasedHead') fn=case_prescreen_anAnswerSurvivesARebasedHead ;;
     'prescreen#anAnswerToAnotherAttemptDoesNotReworkTheBranch') fn=case_prescreen_anAnswerToAnotherAttemptDoesNotReworkTheBranch ;;
     'prescreen#landedBranchIsNotADecision') fn=case_prescreen_landedBranchIsNotADecision ;;
     'prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked') fn=case_prescreen_aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked ;;

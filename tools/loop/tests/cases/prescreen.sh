@@ -54,6 +54,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#aReworkCutBranchIsWork'
   printf '%s\n' 'prescreen#anAheadBranchIsWorkNotAQuestion'
   printf '%s\n' 'prescreen#anAnsweredBranchIsWorkNotADecision'
+  printf '%s\n' 'prescreen#anAnswerSurvivesARebasedHead'
   printf '%s\n' 'prescreen#anAnswerToAnotherAttemptDoesNotReworkTheBranch'
   printf '%s\n' 'prescreen#theScreenRecordsTheItemsEpic'
   printf '%s\n' 'prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot'
@@ -1402,5 +1403,54 @@ case_prescreen_aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked() {
   run_prescreen "$p2" --json --dry-run >/dev/null 2>&1 || fail "the dry-run pre-screen failed"
   if git -C "$p2" merge-base --is-ancestor main "$branch2" 2>/dev/null; then
     fail "a dry run rebased the branch"
+  fi
+}
+
+case_prescreen_anAnswerSurvivesARebasedHead() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/worktree.sh tools
+  local d p s base branch head answered question out leftover
+  d=$(scratch); p=$(new_project)
+  init_state "$p" 3 90
+  base=$(git -C "$p" rev-parse HEAD)
+  branch="fix/issue-21-a-rebased-attempt"
+  git -C "$p" checkout -q -b "$branch" "$base"
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-rebased/evidence"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-rebased/proposal.md"
+  printf '<testsuite tests="2" failures="0" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-rebased/evidence/TEST-rebased.xml"
+  printf 'The reviewer refused this change in review round 1.\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-rebased/evidence/review-failed-round-1.md"
+  printf 'the previous attempt\n' > "$p/attempt.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the previous attempt (#21)" ||
+    fail "could not commit the previous attempt"
+  # The head the question was asked about, before the boundary pass rebased the branch onto a moved base.
+  answered=$(git -C "$p" rev-parse --short=12 "refs/heads/$branch")
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -q --allow-empty \
+    -m "fix: the pass rebased this branch onto a moved base (#21)" ||
+    fail "could not rebase the branch in the fixture"
+  head=$(git -C "$p" rev-parse --short=12 "refs/heads/$branch")
+  [ "$answered" != "$head" ] || fail "the fixture's rebase did not move the head"
+  git -C "$p" checkout -q main
+  question="branch $branch carries a commit the run's base does not — a previous attempt's work is on it (head $answered)"
+  s="$d/scenario"
+  cp -r "$(scenario six)" "$s"
+  jq --arg q "$question" --arg b "$branch" '
+    map(if .number == 21 then . + {comments: [
+      {author: {login: "Framstag"}, createdAt: "2026-12-20T19:50:00Z", body: ($q + "\n\nEvidence: " + $b)},
+      {author: {login: "Framstag"}, createdAt: "2026-12-20T19:57:00Z",
+       body: ("Decision: continue from the branch\n<!-- answers: " + $q + " -->")}
+    ]} else . end)' "$s/issues.json" > "$s/issues.json.tmp" && mv "$s/issues.json.tmp" "$s/issues.json" ||
+    fail "this case could not record the answer on its item"
+  export GH_STUB_DIR="$s"
+  export GH_STUB_RECORD="$p/gh.log"; : > "$GH_STUB_RECORD"
+
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "an answer bound to a head the pass has since rewritten is still this branch's answer (issue #1575)"
+  leftover=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/loop/leftover/issue-21-*')
+  [ -n "$leftover" ] || fail "the answered attempt was not kept: $(git -C "$p" branch --list 'fix/issue-21-*')"
+  if [ -n "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .reason' | grep -F "$question" || true)" ]; then
+    fail "the question was asked a second time after the pass rewrote the head it names"
   fi
 }

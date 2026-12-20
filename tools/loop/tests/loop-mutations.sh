@@ -523,6 +523,7 @@ MUTATIONS=(
   '50.2@-@tools/loop/gate.sh@gate#aModuleResourceOwesTheBuild@the matcher reading an anchored pattern as a pattern@s|\*) set -f|\*) true|'
   '945.1@-@tools/loop/gate.sh@gate#aCompiledPathAsksTheCommandItsTreeOwns@the pair matcher letting the first pair claim every path instead of the pair whose glob matches, so a delta in the shared tree asks the flavour task and never the whole-repository command (issue #945)@s|case "\$p" in \$glob) printf|case "$p" in *) printf|'
   '945.2@-@tools/loop/gate.sh@gate#theBaseRedOwesEveryCompiledCommand@the pre-flight consulting the delta paths instead of the pairs the profile names, so a compiled command no delta of this tree touches is owed by nothing (issue #945)@s|^    if \[ -n "\$every" \]; then$|    if [ -z "$every" ]; then|'
+  '1313.1@-@tools/loop/gate.sh@gate#aCompiledDeltaSpanningModulesAsksTheWholeCommand@the span fallback treating a multi-pair delta as one tree, so a delta spanning two modules asks one module task instead of the whole command (issue #1313)@s|if \[ "\$count" -eq 1 \]; then|if [ "$count" -ge 1 ]; then|'
   # 51.1 — a tally's name is never a dotfile (issue #278). The profile's own command starts `./`, and a name taken
   # straight from the command keeps that leading `.`, so the one tally that records the build is hidden from a plain
   # `ls` and from a `*.xml` glob — the round-3 reviewer of #273 counted five files where the directory held six.

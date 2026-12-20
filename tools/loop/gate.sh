@@ -371,28 +371,49 @@ compiled_pair() { # <path> → the command this compiled path owes
 }
 
 owe_compiled() { # [every] → the compiled step this delta owes, one entry per distinct command
-  local every=${1:-} glob cmd p
+  local every=${1:-} glob cmd p i n count=0 idxs=" " matched_path=""
+  local -a pair_globs=() pair_cmds=()
   if compiled_is_pair_list; then
+    while IFS='|' read -r glob cmd; do
+      [ -n "${glob:-}" ] && [ -n "${cmd:-}" ] || continue
+      pair_globs+=("$glob")
+      pair_cmds+=("${cmd//\{base\}/$base}")
+    done < <(printf '%s\n' "$compiled_cmd" | tr ';' '\n')
+    n=${#pair_globs[@]}
     if [ -n "$every" ]; then
-      while IFS='|' read -r glob cmd; do
-        [ -n "${glob:-}" ] && [ -n "${cmd:-}" ] || continue
-        cmd=${cmd//\{base\}/$base}
+      for ((i=0; i<n; i++)); do
+        cmd=${pair_cmds[$i]}
         case "$owed" in *$'compiled\t'"$cmd"$'\n'*) continue ;; esac
         owed="$owed"$'compiled\t'"$cmd"$'\n'
-      done < <(printf '%s\n' "$compiled_cmd" | tr ';' '\n')
+      done
       return 0
     fi
     [ -n "$compiled_patterns" ] || return 0
+    [ "$n" -gt 0 ] || return 0
     # One command per path, and a path owes the FIRST pair whose glob matches it — which is what makes the profile's
-    # order the priority and one flavour's source set ask one flavour's task. Two paths under the same pair name the
-    # same command once.
+    # order the priority and one flavour's source set ask one flavour's task. A delta whose paths match more than one
+    # pair (two modules, or a narrow tree beside a build file only the `*` pair claims) owes the LAST pair's command,
+    # the profile's whole-tree fallback, so it asks the whole build and not half of it (issue #1313).
     while IFS= read -r p; do
       [ -n "$p" ] || continue
       matches "$compiled_patterns" "$p" || continue
-      cmd=$(compiled_pair "$p") || continue
-      case "$owed" in *$'compiled\t'"$cmd"$'\n'*) continue ;; esac
-      owed="$owed"$'compiled\t'"$cmd"$'\n'
+      for ((i=0; i<n; i++)); do
+        # shellcheck disable=SC2254 # the glob is the point: a pattern from the profile, not a literal
+        case "$p" in ${pair_globs[$i]})
+          case "$idxs" in *" $i "*) ;; *) idxs="$idxs$i " ;; esac
+          [ -n "$matched_path" ] || matched_path=$p
+          break ;;
+        esac
+      done
     done <<< "$paths"
+    for ((i=0; i<n; i++)); do case "$idxs" in *" $i "*) count=$((count + 1)) ;; esac; done
+    [ "$count" -gt 0 ] || return 0
+    if [ "$count" -eq 1 ]; then
+      cmd=$(compiled_pair "$matched_path") || return 0
+    else
+      cmd=${pair_cmds[$((n - 1))]}
+    fi
+    case "$owed" in *$'compiled\t'"$cmd"$'\n'*) ;; *) owed="$owed"$'compiled\t'"$cmd"$'\n' ;; esac
     return 0
   fi
   # The meaning this row had before the pair list existed: one command, owed by every path the compiled patterns make

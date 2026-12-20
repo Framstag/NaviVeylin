@@ -59,6 +59,8 @@ loop_shell_cases() {
   printf '%s\n' 'gate#aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement'
   printf '%s\n' 'gate#aCompiledPathAsksTheCommandItsTreeOwns'
   printf '%s\n' 'gate#theBaseRedOwesEveryCompiledCommand'
+  printf '%s\n' 'gate#aCompiledPackageMoveAsksOnlyItsModule'
+  printf '%s\n' 'gate#aCompiledDeltaSpanningModulesAsksTheWholeCommand'
 }
 
 case_gate_theDeltaSelectsTheSuitesItTouches() {
@@ -2473,4 +2475,59 @@ case_gate_theBaseRedOwesEveryCompiledCommand() {
   assert_not_contains "$out" 'names a command no pair of this profile owes' \
     "the pre-flight owes every compiled command the profile names: $out"
   [ "$rc" -eq 0 ] || fail "the pre-flight narrowed to the second pair's command did not complete: rc=$rc $out"
+}
+case_gate_aCompiledPackageMoveAsksOnlyItsModule() {
+  # files: tools/loop/gate.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p conf plan base
+  d=$(scratch); p=$(new_project)
+  conf="$d/gate.conf"
+  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
+  # A package move inside one module's source tree is compiled by that module alone (issue #1313).
+  mkdir -p "$p/app/src/main/java/com/naviveylin/feature/map"
+  printf 'package com.naviveylin.feature.map\n' > "$p/app/src/main/java/com/naviveylin/feature/map/PackageMove.kt"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'a package move' >/dev/null 2>&1
+  base=$(git -C "$p" rev-parse HEAD~1)
+  plan=$( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --plan --base "$base" 2>&1 )
+  assert_contains "$plan" './gradlew :app:testMobileDebugUnitTest -PforceTests -PjvmTestsOnly --no-build-cache' \
+    "a compiled package move asks its module's task: $plan"
+  assert_not_contains "$plan" './gradlew test -PforceTests -PjvmTestsOnly --no-build-cache' \
+    "and not the whole unit suite: $plan"
+
+  mkdir -p "$p/architecture/src/main/kotlin/com/naviveylin/architecture"
+  printf 'class PackageMove\n' > "$p/architecture/src/main/kotlin/com/naviveylin/architecture/PackageMove.kt"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'the structure check tree' >/dev/null 2>&1
+  base=$(git -C "$p" rev-parse HEAD~1)
+  plan=$( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --plan --base "$base" 2>&1 )
+  assert_contains "$plan" './gradlew :architecture:test -PforceTests --no-build-cache' \
+    "a structure-check tree asks its own task: $plan"
+  assert_not_contains "$plan" './gradlew test -PforceTests -PjvmTestsOnly --no-build-cache' \
+    "and not the whole unit suite: $plan"
+}
+case_gate_aCompiledDeltaSpanningModulesAsksTheWholeCommand() {
+  # files: tools/loop/gate.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p conf plan base
+  d=$(scratch); p=$(new_project)
+  conf="$d/gate.conf"
+  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
+  # Two modules in one delta are the whole-repository command, never one module's task alone (issue #1313).
+  mkdir -p "$p/auto/src/main/java/com/naviveylin/auto" "$p/core/src/main/java/com/naviveylin/core"
+  printf 'class AutoMove\n' > "$p/auto/src/main/java/com/naviveylin/auto/PackageMove.kt"
+  printf 'class CoreMove\n' > "$p/core/src/main/java/com/naviveylin/core/PackageMove.kt"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'two modules' >/dev/null 2>&1
+  base=$(git -C "$p" rev-parse HEAD~1)
+  plan=$( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --plan --base "$base" 2>&1 )
+  assert_contains "$plan" './gradlew test -PforceTests -PjvmTestsOnly --no-build-cache' \
+    "a delta spanning two modules asks the whole command: $plan"
+  assert_not_contains "$plan" ':auto:testDebugUnitTest' "and not one module's task: $plan"
+  assert_not_contains "$plan" ':core:testDebugUnitTest' "and not the other module's task: $plan"
+
+  printf 'class CoreMove2\n' > "$p/core/src/main/java/com/naviveylin/core/Another.kt"
+  mkdir -p "$p/app"
+  printf '// build\n' > "$p/app/build.gradle.kts"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'a module and a build file' >/dev/null 2>&1
+  base=$(git -C "$p" rev-parse HEAD~1)
+  plan=$( cd "$p" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --plan --base "$base" 2>&1 )
+  assert_contains "$plan" './gradlew test -PforceTests -PjvmTestsOnly --no-build-cache' \
+    "a module path beside a build file asks the whole command: $plan"
+  assert_not_contains "$plan" ':core:testDebugUnitTest' "and not the module's task alone: $plan"
 }

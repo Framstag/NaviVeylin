@@ -98,14 +98,16 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   pass it; the invocation that packages must not, and is refused by name.
 - **Rule: the compiled step may be written one command per tree** (change
   `fix-a-compiled-delta-asks-only-the-flavour-it-touched`, spec `agent-issue-loop` — "A compiled path owes the command
-  the profile names for its own tree"): `loop.conf`'s `LOOP_GATE_COMPILED_CMD` may be written as a `;`-separated list of
-  `<glob>|<command>` pairs read the way `LOOP_GATE_SUITES` is, and a compiled path owes the **first** pair whose glob
-  matches, so the profile's order is the priority and a delta that touches one flavour's own source set asks that
-  flavour's task instead of the build of every flavour. `app/src/automotive` is the one compiled tree of this project
-  that belongs to a single variant; `app/src/main` and `app/src/test` are compiled into both, so the last pair is `*`
-  and asks the whole-repository command `LOOP_GATE_COMPILED_CMD` still names. The pre-flight (`--base-red`) owes every
-  pair, because a record keyed by the whole-repository command would never be subtracted from an item gate that ran a
-  flavour's task, and that task's red would then be charged to the item.
+  the profile names for its own tree"; extended by `fix-a-compiled-delta-asks-only-its-module`, issue #1313):
+  `loop.conf`'s `LOOP_GATE_COMPILED_CMD` may be written as a `;`-separated list of `<glob>|<command>` pairs read the way
+  `LOOP_GATE_SUITES` is, and a compiled path owes the **first** pair whose glob matches, so the profile's order is the
+  priority and a delta that touches one tree asks that tree's task instead of the build of every flavour. This
+  project's profile narrows a package move inside one module to `:architecture:test`, `:auto:testDebugUnitTest`,
+  `:core:testDebugUnitTest`, `:app:testAutomotiveDebugUnitTest` or `:app:testMobileDebugUnitTest`; a delta whose
+  compiled paths match more than one pair — two modules, or a module tree beside a build file only the `*` pair
+  claims — owes the **last** pair's command, the whole-repository command `LOOP_GATE_COMPILED_CMD` still names. The
+  pre-flight (`--base-red`) owes every pair, because a record keyed by the whole-repository command would never be
+  subtracted from an item gate that ran a module's task, and that task's red would then be charged to the item.
 
 (The measured savings, the stage tallies and the configuration failure are `guidelines/BuildEvidence.why.md`
 §4b.)

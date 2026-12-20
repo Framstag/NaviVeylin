@@ -682,9 +682,14 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
   # The ref is remembered here and dropped on every arm below.
   had_ref=$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "refs/heads/$branch" 2>/dev/null || true)
   drop_fetched() {
-    # The ref is dropped whatever it was: a branch this tree rebased locally and did not publish is not work the item
-    # may be refused for, and the remote copy is the one a request reads (issues #1545, #1574).
-    [ -z "$branch" ] || git -C "$LOOP_ROOT" branch -D "$branch" >/dev/null 2>&1 || true
+    # The ref is dropped whatever it was — a branch this tree rebased locally and did not publish is not work the item
+    # may be refused for, and the remote copy is the one a request reads (issues #1545, #1574) — **except** when the
+    # remote holds no copy: then this tree is the only place the work exists, and a drop would destroy it. Measured
+    # 2026-12-20: two kept branches (`fix/issue-1432-…`, `fix/issue-1472-…`) are local-only.
+    [ -z "$branch" ] && return 0
+    if git -C "$LOOP_ROOT" ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null 2>&1; then
+      git -C "$LOOP_ROOT" branch -D "$branch" >/dev/null 2>&1 || true
+    fi
   }
   reading=$(bash "$LOOP_DIR/worktree.sh" rebase-onto "$issue" "$branch" "$base" 2>/dev/null)
   # Every arm carries the two counts in the same columns but the conflict arm carries the base and then the paths

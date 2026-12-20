@@ -52,6 +52,7 @@ ISSUES_SHELL_CASES=(
   'create#aTierAIsFiled'
   'create#aTierBIsFiled'
   'create#aSensorFindingIsExemptFromTheShape'
+  'create#anUnshapedFindingIsExemptFromTheShape'
   'update#refusesUnknownLabel'
   'update#reportsAnUnreachableTrackerInsteadOfARefusal'
   'close#requiresReasonAndEvidence'
@@ -188,6 +189,7 @@ ISSUES_SHELL_CASES=(
   'classify#refusesAnOutOfVocabularyProposal'
   'classify#reportsAnOutOfVocabularyCategoryWithoutWriting'
   'classify#writesOnlyClassAndCategory'
+  'classify#doesNotProposeTheUnshapedClass'
   'list#prioSelector'
   'list#unrankedSelector'
   'list#eligibleOnlyIgnoresTheBand'
@@ -267,6 +269,7 @@ issues_run_shell_case() {
     'create#aTierAIsFiled') case_create_aTierAIsFiled ;;
     'create#aTierBIsFiled') case_create_aTierBIsFiled ;;
     'create#aSensorFindingIsExemptFromTheShape') case_create_aSensorFindingIsExemptFromTheShape ;;
+    'create#anUnshapedFindingIsExemptFromTheShape') case_create_anUnshapedFindingIsExemptFromTheShape ;;
     'update#refusesUnknownLabel') case_update_refusesUnknownLabel ;;
     'update#reportsAnUnreachableTrackerInsteadOfARefusal') case_update_reportsAnUnreachableTrackerInsteadOfARefusal ;;
     'close#requiresReasonAndEvidence') case_close_requiresReasonAndEvidence ;;
@@ -404,6 +407,7 @@ issues_run_shell_case() {
     'classify#refusesAnOutOfVocabularyProposal') case_classify_refusesAnOutOfVocabularyProposal ;;
     'classify#reportsAnOutOfVocabularyCategoryWithoutWriting') case_classify_reportsAnOutOfVocabularyCategoryWithoutWriting ;;
     'classify#writesOnlyClassAndCategory') case_classify_writesOnlyClassAndCategory ;;
+    'classify#doesNotProposeTheUnshapedClass') case_classify_doesNotProposeTheUnshapedClass ;;
     'list#prioSelector') case_list_prioSelector ;;
     'list#unrankedSelector') case_list_unrankedSelector ;;
     'list#eligibleOnlyIgnoresTheBand') case_list_eligibleOnlyIgnoresTheBand ;;
@@ -3949,6 +3953,28 @@ case_classify_refusesAnOutOfVocabularyProposal() {
   return 0
 }
 
+case_classify_doesNotProposeTheUnshapedClass() {
+  local dir log out status profile plan
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  metadata_issues 1 | jq '.[0].labels = [{name: "status/open"}]' > "$dir/issues.json"
+  export GH_STUB_DIR="$dir" GH_STUB_RECORD="$log"
+  profile="$dir/tooling.json"
+  jq '.namespaces.class += ["idea"] | .roles.classifyClasses = ["bug", "improvement", "feature"]' \
+    "$(profile_path)" > "$profile" || fail "could not write the classify profile"
+  out=$(bash "$ISSUES_ENGINE/classify.sh" --json --plan "$dir/plan.txt" --profile "$profile") ||
+    fail "the plan run failed: $out"
+  plan=$(cat "$dir/plan.txt")
+  assert_contains "$plan" "bug improvement feature" "the plan names the classes the pass may propose"
+  assert_not_contains "$plan" "idea" "and never lists the unshaped class"
+  printf '%s\n' '[{"issue": 1, "class": "idea", "category": "ui", "rationale": "x"}]' > "$dir/proposals.json"
+  out=$(bash "$ISSUES_ENGINE/classify.sh" --proposals "$dir/proposals.json" --write --profile "$profile" 2>&1)
+  status=$?
+  assert_eq "3" "$status" "a proposal of the unshaped class is refused: $out"
+  assert_contains "$out" "label-opaque" "with the vocabulary refusal"
+  [ ! -s "$log" ] || fail "the unshaped class was written: $(cat "$log")"
+  return 0
+}
+
 case_classify_reportsAnOutOfVocabularyCategoryWithoutWriting() {
   local dir log out status
   dir=$(scratch); log="$dir/calls.log"; : > "$log"
@@ -4626,6 +4652,38 @@ case_create_aSensorFindingIsExemptFromTheShape() {
   case "$line" in
     *"tier: "*) fail "an exempt finding carries a tier marker it has no claim to: $line" ;;
   esac
+}
+
+# An unshaped class names an idea, not work: it carries neither a cause nor a change, so the finding is filed
+# with the exemption recorded on the item rather than refused the shape it does not have
+# (`backlog-source-of-truth`, the shape requirement).
+case_create_anUnshapedFindingIsExemptFromTheShape() {
+  local dir log out finding profile status
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  printf '[]\n' > "$dir/issues.json"
+  export GH_STUB_DIR="$dir" GH_STUB_RECORD="$log"
+  profile="$dir/tooling.json"
+  jq '.namespaces.class += ["idea"] | .roles.unshapedClass = "idea"' "$(profile_path)" > "$profile" ||
+    fail "could not write the unshaped profile"
+  finding=$(jq -n '{sourceId: "941", title: "a wild dream", class: "idea", category: "ui",
+                    claim: "a thing worth doing", anchor: "a", body: "b", labels: ["class/idea", "category/ui"]}')
+  out=$(printf '%s' "$finding" | run_tool create.sh --profile "$profile" --json) ||
+    fail "the unshaped idea was refused the shape exemption: $out"
+  assert_eq "exempt" "$(jq -r '.shape' <<< "$out")" "the finding reports the exemption"
+  local line
+  line=$(grep 'issue create' "$log" | head -1)
+  assert_contains "$line" "exempt: unshaped class idea" "the item names what exempted it in its body record"
+  case "$line" in
+    *"tier: "*) fail "an unshaped idea carries a tier marker it has no claim to: $line" ;;
+  esac
+  : > "$log"
+  profile="$dir/plain.json"
+  jq '.namespaces.class += ["idea"] | .roles.unshapedClass = ""' "$(profile_path)" > "$profile" ||
+    fail "could not write the two-shape profile"
+  out=$(printf '%s' "$finding" | run_tool create.sh --profile "$profile" 2>&1); status=$?
+  assert_eq "3" "$status" "with no unshaped class declared the two-shape rule stands: $out"
+  assert_contains "$out" "shape-missing" "and the refusal is the shape one"
+  [ ! -s "$log" ] || fail "a shape-less finding was created without the exemption: $(cat "$log")"
 }
 
 # The reconciler's findings are historical records, so they carry neither shape: the exemption is declared on the

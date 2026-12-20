@@ -13,6 +13,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#anUnpricedItemIsWorkedAndNamed'
   printf '%s\n' 'prescreen#theReadsWindowIsTheProfilesOwn'
   printf '%s\n' 'prescreen#aRefusedClassStillStopsTheScreen'
+  printf '%s\n' 'prescreen#anIdeaIsNotWorkAndWritesNoRefusal'
   printf '%s\n' 'prescreen#theRefusedVerdictNamesNoClassValue'
   printf '%s\n' 'prescreen#missingPathIsReportedNotRefused'
   printf '%s\n' 'prescreen#doesNotClaimJudgementGates'
@@ -173,6 +174,28 @@ case_prescreen_aRefusedClassStillStopsTheScreen() {
   out=$(run_prescreen "$p" --json) || fail "the pre-screen failed on a refused class"
   assert_eq "class-refused" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 25) | .verdict')" "the refused class is dropped"
   assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 25) | .reason')" "class/feature" "the refusal names the class"
+}
+case_prescreen_anIdeaIsNotWorkAndWritesNoRefusal() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out d
+  p=$(new_project); d=$(scratch)
+  init_state "$p" 3 90
+  cp -r "$(scenario six)" "$d/fixture" || fail "could not copy the fixture"
+  jq 'map(if .number == 24 then .labels = [{name: "class/idea"}, {name: "category/ui"}, {name: "status/open"}, {name: "agent/eligible"}] else . end)' \
+    "$d/fixture/issues.json" > "$d/fixture/issues.new" &&
+    mv "$d/fixture/issues.new" "$d/fixture/issues.json" || fail "could not make an idea"
+  jq '.namespaces.class += ["idea"] | .roles.unshapedClass = "idea"' "$p/tools/tooling.json" > "$p/tools/tooling.json.new" &&
+    mv "$p/tools/tooling.json.new" "$p/tools/tooling.json" || fail "could not declare the unshaped class"
+  export GH_STUB_DIR="$d/fixture" GH_STUB_RECORD="$p/gh.log"; : > "$GH_STUB_RECORD"
+  out=$(run_prescreen "$p" --json 2>"$p/prescreen.err") || fail "the pre-screen failed on an idea: $(tr '\n' ' ' < "$p/prescreen.err")"
+  assert_eq "unshaped" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 24) | .verdict')" \
+    "an idea is neither work nor a refusal"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 24) | .reason')" "class/idea" \
+    "the recorded verdict names the class"
+  assert_eq "0" "$(grep -c 'issue edit 24' "$GH_STUB_RECORD" || true)" \
+    "an idea writes no refusal label to the tracker"
+  assert_not_contains "$(jq -r '.queue[].issue' "$(state_file "$p")")" "24" \
+    "an idea is not in the queue the run works from"
 }
 case_prescreen_theRefusedVerdictNamesNoClassValue() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json

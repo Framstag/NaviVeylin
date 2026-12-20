@@ -1305,7 +1305,7 @@ LOOP_ROLE_KEYS="queuedVerdict heldVerdict workedClasses firstCategories firstCat
 # `blockedVerdict` joins them: it names the verdict a candidate gets when the tracker holds it blocked, or when
 # this run recorded the item its change depends on blocked (#919, #913). A profile that omits the key blocks
 # nothing, so a project that has not adopted the tracker's dependency edges behaves exactly as before.
-LOOP_OPTIONAL_ROLE_KEYS="shapingAgent shapingVerdicts nextUpAgent containerType blockedVerdict"
+LOOP_OPTIONAL_ROLE_KEYS="shapingAgent shapingVerdicts nextUpAgent containerType blockedVerdict unshapedClass classifyClasses"
 loop_roles_load() { # called outside `$( )`: a half-adapted profile must stop the script, not a subshell
   [ -n "$LOOP_ROLES" ] && return 0
   LOOP_ROLES=$(jq -c '.roles // empty' "$(loop_profile)") || LOOP_ROLES=""

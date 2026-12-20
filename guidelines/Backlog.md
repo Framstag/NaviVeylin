@@ -450,7 +450,12 @@ change left open already answered — makes it tier B. Neither is refused; both 
 work takes is not the writer's decision. The shape lands in the item's body record as `tier`, with `change` for
 tier B, and a tier-B item's answers are commented on it, in the form `tools/issues/answer.sh` records, before any
 state label moves. Two callers are exempt and say so on the item (`exempt`): the check registry, whose failing case
-is its cause, and the reconciler, whose findings are historical records. The requirements are the capability
+is its cause, and the reconciler, whose findings are historical records. A third exemption is the profile's own:
+a shape-less finding whose class is `roles.unshapedClass` — an idea, a thing worth doing that nobody has yet
+decided *how* to do — is filed with its exemption recorded on the item, is never proposed by the classify pass
+whose `roles.classifyClasses` leaves it out, and is left out of the pre-screen with the verdict `unshaped`
+(neither refused nor settled, and no refusal label written). A project that declares no unshaped class keeps the
+two-shape rule unchanged. The requirements are the capability
 `backlog-source-of-truth`; the writer is `tools/issues/create.sh` and the session's verb is the `file-finding` skill.
 
 Three facts about a tier-B change, because the run has to carry it: the change is **committed nowhere** while it is

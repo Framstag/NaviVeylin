@@ -116,6 +116,7 @@ next_up_agent=$(loop_role nextUpAgent)
 next_up_label=""
 [ -z "$next_up_agent" ] || next_up_label="agent${separator}${next_up_agent}"
 refused_classes="$(loop_role refusedClasses)"
+unshaped_class=$(loop_role unshapedClass)
 inflight_status=$(loop_role inFlightStatus)
 device_status=$(loop_role deviceStatus)
 device_agent=$(loop_role deviceAgent)
@@ -468,6 +469,11 @@ while [ "$scan_index" -lt "$count" ]; do
     # The label alone would be self-served: the author term of the gate is the other half (change 1, D2).
     verdict="author-not-allowlisted"
     reason="author '$author' is not on the profile's allowlist"
+  elif [ -n "$unshaped_class" ] && [ "$class" = "$unshaped_class" ]; then
+    # An unshaped class names an idea, not work: it carries neither a cause nor a change, so the screen leaves
+    # it out without borrowing a refusal label — it is neither refused nor settled.
+    verdict="unshaped"
+    reason="class${separator}${class} is an unshaped idea, not work — it carries neither a cause nor a change"
   elif is_refused_class "$class"; then
     # The verdict names the judgement, not a value of the profile's class namespace (issue #1030): the class that
     # was refused is what the reason names, and a verdict spelling `feature` logged a refused improvement as a

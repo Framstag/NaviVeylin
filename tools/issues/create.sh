@@ -88,6 +88,7 @@ done
 issues_resolve "$profile_arg"
 profile="$ISSUES_PROFILE"
 separator=$(issues_profile_value namespaceSeparator)
+unshaped_class=$(issues_profile_value roles.unshapedClass 2>/dev/null | head -1)
 
 issues_preflight "$profile"
 
@@ -177,6 +178,10 @@ elif [ "$import_path" -eq 1 ] && [ "$cause_type" = "absent" ] && [ -z "$change" 
   # shapes — so the exemption is declared here too, and the item says who filed it (design D4).
   [ -n "$source_id" ] || issues_die "create: --import needs the finding's sourceId — an imported item with no source identity is not reconcilable"
   shape="exempt"; exempt_reason="import ${source_id}"
+elif [ -n "$unshaped_class" ] && [ "$clazz" = "$unshaped_class" ] && [ "$cause_type" = "absent" ] && [ -z "$change" ]; then
+  # An unshaped class names an idea, not work: it states neither a cause nor a change, so the item records the
+  # exemption instead of claiming a shape it does not have.
+  shape="exempt"; exempt_reason="unshaped class ${clazz}"
 elif [ "$cause_type" != "absent" ] && [ -n "$change" ]; then
   issues_refuse "shape-ambiguous" \
     "the finding carries both a cause and a change — a proven fix and a planned change are different work, and the item may carry only the one it will be worked as; drop one of them"
@@ -520,7 +525,7 @@ fi
 case "$shape" in
   a) shape_line="filed as tier a — the cause ${cause_file}:${cause_line} and the case '$cause_case'" ;;
   b) shape_line="filed as tier b — the change '$change', ${decisions} recorded decision(s)" ;;
-  *) shape_line="filed as an exempt finding — exempt from the shape: ${exempt_reason} is its cause" ;;
+  *) shape_line="filed as an exempt finding — exempt from the shape: ${exempt_reason}" ;;
 esac
 
 if [ "$json" -eq 1 ]; then

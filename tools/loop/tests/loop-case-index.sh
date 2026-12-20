@@ -152,6 +152,7 @@ loop_run_shell_case() {
     'prescreen#anUnpricedItemIsWorkedAndNamed') fn=case_prescreen_anUnpricedItemIsWorkedAndNamed ;;
     'prescreen#theReadsWindowIsTheProfilesOwn') fn=case_prescreen_theReadsWindowIsTheProfilesOwn ;;
     'prescreen#aRefusedClassStillStopsTheScreen') fn=case_prescreen_aRefusedClassStillStopsTheScreen ;;
+    'prescreen#anIdeaIsNotWorkAndWritesNoRefusal') fn=case_prescreen_anIdeaIsNotWorkAndWritesNoRefusal ;;
     'prescreen#theRefusedVerdictNamesNoClassValue') fn=case_prescreen_theRefusedVerdictNamesNoClassValue ;;
     'prescreen#missingPathIsReportedNotRefused') fn=case_prescreen_missingPathIsReportedNotRefused ;;
     'prescreen#doesNotClaimJudgementGates') fn=case_prescreen_doesNotClaimJudgementGates ;;

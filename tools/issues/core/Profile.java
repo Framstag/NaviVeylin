@@ -231,6 +231,17 @@ public final class Profile {
                         // caller refuses with `gate-not-configured`).
                         Object value = Json.path(profile.root, "checks", args[1].substring("checks.".length()));
                         System.out.println(value == null ? "" : String.valueOf(value));
+                    } else if (args[1].startsWith("roles.")) {
+                        // A role names a vocabulary value or a list of them, read the same way a namespace's
+                        // values are; a missing key prints the empty line, which a caller reads as "none".
+                        Object value = Json.path(profile.root, "roles", args[1].substring("roles.".length()));
+                        if (value instanceof List<?> list) {
+                            for (Object item : list) {
+                                System.out.println(item);
+                            }
+                        } else {
+                            System.out.println(value == null ? "" : String.valueOf(value));
+                        }
                     } else {
                         System.err.println("Profile: unknown section " + args[1]);
                         System.exit(2);

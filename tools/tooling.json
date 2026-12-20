@@ -15,7 +15,7 @@
   "reservedLabels": ["agent/eligible"],
   "namespaceSeparator": "/",
   "namespaces": {
-    "class": ["bug", "improvement", "feature"],
+    "class": ["bug", "improvement", "feature", "idea"],
     "category": [
       "build-and-harness",
       "car",
@@ -58,6 +58,8 @@
     "firstCategoryEvery": 4,
     "proposeClass": "feature",
     "refusedClasses": [],
+    "unshapedClass": "idea",
+    "classifyClasses": ["bug", "improvement", "feature"],
     "inFlightStatus": "in-flight",
     "deviceStatus": "open-device",
     "holdStatus": "on-hold",

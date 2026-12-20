@@ -677,8 +677,15 @@ push_branch() { # push_branch <branch>
 rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or absent; 1 the rebase conflicted
   local issue="$1" branch="$2" base="$3" reading behind ahead
   reading=$(bash "$LOOP_DIR/worktree.sh" rebase-onto "$issue" "$branch" "$base" 2>/dev/null)
-  behind=$(printf '%s\n' "$reading" | awk '{print $3}')
-  ahead=$(printf '%s\n' "$reading" | awk '{print $4}')
+  # Every arm carries the two counts in the same columns but the conflict arm carries the base and then the paths
+  # between them (`worktree.sh`'s rebase-onto says so at its printf), so the parse is per arm and never positional by
+  # accident: a count is a whole number and a word that reached a `num` field is the emitter refusing the event.
+  case "$reading" in
+    conflict*) behind=$(printf '%s\n' "$reading" | awk '{print $4}'); ahead=$(printf '%s\n' "$reading" | awk '{print $5}') ;;
+    *) behind=$(printf '%s\n' "$reading" | awk '{print $3}'); ahead=$(printf '%s\n' "$reading" | awk '{print $4}') ;;
+  esac
+  case "${behind:-}" in ''|*[!0-9]*) behind=0 ;; esac
+  case "${ahead:-}" in ''|*[!0-9]*) ahead=0 ;; esac
   case "$reading" in
     absent*|current*)
       loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="${behind:-0}" ahead="${ahead:-0}" \
@@ -690,7 +697,7 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
         outcome=conflict
       if [ -n "${report:-}" ]; then
         printf 'LOOP-PR-REBASE: %s does not take %s — %s. The branch was left as it stood.\n' \
-          "$branch" "$base" "$(printf '%s\n' "$reading" | cut -d' ' -f4-)" >> "$report"
+          "$branch" "$base" "$(printf '%s\n' "$reading" | cut -d' ' -f6-)" >> "$report"
       fi
       return 1
       ;;

@@ -1374,7 +1374,10 @@ cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the re
   if [ "$start_head" != "$branch" ]; then
     if ! gitw checkout -q "$branch" >/dev/null 2>&1; then
       paths=$(gitw diff --name-only --diff-filter=U 2>/dev/null | tr '\n' ' ')
-      printf 'conflict %s %s %s\n' "$branch" "$base" "${paths:-a path git did not name}"
+      # The counts are carried on every arm, in the same two columns, so a caller never has to ask which shape it
+      # holds: `absent <branch> 0 0`, `current <branch> <behind> <ahead>`, `rebased <branch> <behind> <ahead>`, and
+      # here `conflict <branch> <base> <behind> <ahead> <paths>` — the base stays in its column for the message.
+      printf 'conflict %s %s %s %s %s\n' "$branch" "$base" 0 0 "${paths:-a path git did not name}"
       return 1
     fi
   fi
@@ -1391,7 +1394,7 @@ cmd_rebase_onto() { # <issue> <branch> <base> → 0 current or rebased; 1 the re
     paths=$(gitw diff --name-only --diff-filter=U 2>/dev/null | tr '\n' ' ')
     gitw rebase --abort >/dev/null 2>&1
     [ -z "$start_head" ] || [ "$start_head" = "$branch" ] || gitw checkout -q "$start_head" >/dev/null 2>&1 || true
-    printf 'conflict %s %s %s\n' "$branch" "$base" "${paths:-a path git did not name}"
+    printf 'conflict %s %s %s %s %s\n' "$branch" "$base" "${behind:-0}" "${ahead:-0}" "${paths:-a path git did not name}"
     return 1
   fi
   mark_rebased_evidence_stale "$issue" "$branch" "$base"

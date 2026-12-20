@@ -1,0 +1,11 @@
+loop-mutations: selected 2 of 578 records (labels: 29.4 29.5)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.ezMWSz
+RED    29.4  run#aRunFaultBlockAsksNoQuestion   (the block arm reading the class before it escalates (issue #961)) [15522 ms]
+       2026-12-20T03:11:41Z — case log line 1: a block whose class is the run's own child ends the item as a cut: expected 'cut', got 'blocked'
+RED    29.5  state#aCutNamesTheRunFaultThatEndedIt   (the refusal beside a cut (issue #961)) [2558 ms]
+       2026-12-20T03:11:44Z — case log line 1: a class that names a finding about the item is refused beside a cut: expected '2', got '0'
+restore 29.4 run#aRunFaultBlockAsksNoQuestion green again
+restore 29.5 state#aCutNamesTheRunFaultThatEndedIt green again
+
+red-when-mutated: 2 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 2 record(s), 2 green run(s) of 2 queued — red 18.0 s, green 16.1 s, total 34.2 s

@@ -1,0 +1,7 @@
+2026-12-20T10:57:51Z
+run#aConflictedRequestIsNotCounted|   the tick refused a count below the ceiling: 3 pull requests awaiting a merge, the ceiling is 3 (LOOP_MAX_IN_FLIGHT) — nothing else starts until one of them lands: expected '0', got '3'
+--- run#aConflictedRequestIsNotCounted[0] (exit 1)
+  the tick refused a count below the ceiling: 3 pull requests awaiting a merge, the ceiling is 3 (LOOP_MAX_IN_FLIGHT) — nothing else starts until one of them lands: expected '0', got '3'
+FAIL run#aConflictedRequestIsNotCounted
+loop-selftest: 1 of 1 cases failed
+exit=1

@@ -1,0 +1,29 @@
+$ tools/look.sh LOOP_OPEN_PRS_CMD --path tools/loop
+LOOK: 5 matches in 4 files of /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop for 'LOOP_OPEN_PRS_CMD'
+LOOK-FILE: tools/loop/state-queue.sh 2
+LOOK-FILE: tools/loop/loop.conf 1
+LOOK-FILE: tools/loop/core/Tick.java 1
+LOOK-FILE: tools/loop/tests/loop-mutations.sh 1
+tools/loop/state-queue.sh:42:# The open pull requests the forge holds, as a count (`LOOP_OPEN_PRS_CMD`). A count that cannot be read is **zero** and
+tools/loop/state-queue.sh:47:  cmd=$(loop_conf_value LOOP_OPEN_PRS_CMD)
+tools/loop/loop.conf:45:LOOP_OPEN_PRS_CMD='gh pr list --limit 100 --json number,mergeable --jq [.[]|select(.mergeable!="CONFLICTING")]|length'
+tools/loop/core/Tick.java:31: * {@code LOOP_OPEN_PRS_CMD}) and reads the ceiling out of the profile, and both arrive as figures — the forge is not
+tools/loop/tests/loop-mutations.sh:1920:  '1494.1@-@tools/loop/loop.conf@run#aConflictedRequestIsNotCounted@the count excluding requests recorded as conflicting (issue #1494)@s|^LOOP_OPEN_PRS_CMD=.*$|LOOP_OPEN_PRS_CMD="gh pr list --limit 100 --json number --jq length"|'
+$ tools/look.sh LOOP_MAX_IN_FLIGHT --path tools/loop
+LOOK: 10 matches in 6 files of /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop for 'LOOP_MAX_IN_FLIGHT'
+LOOK-FILE: tools/loop/state-queue.sh 2
+LOOK-FILE: tools/loop/close-arm.sh 1
+LOOK-FILE: tools/loop/state.sh 1
+LOOK-FILE: tools/loop/loop.conf 2
+LOOK-FILE: tools/loop/core/Tick.java 2
+LOOK-FILE: tools/loop/tests/cases/run-9.sh 2
+tools/loop/state-queue.sh:66:# `LOOP_MAX_IN_FLIGHT` and `--open-prs` to what `loop_open_prs` reads, and a case that owns neither passes both.
+tools/loop/state-queue.sh:80:  case "$in_flight_max" in ''|*[!0-9]*) in_flight_max=$(loop_conf_value LOOP_MAX_IN_FLIGHT) ;; esac
+tools/loop/close-arm.sh:84:# checks say. Two runs of 2026-12-16 stopped on `LOOP_MAX_IN_FLIGHT` with four requests that were `MERGEABLE` a second
+tools/loop/state.sh:68:#                        # work in flight (LOOP_MAX_IN_FLIGHT); exit 3 and a sentence when nothing is ready or the
+tools/loop/loop.conf:41:LOOP_MAX_IN_FLIGHT=20
+tools/loop/loop.conf:65:# second they were opened, four items were recorded `unmergeable`, and the four saturating `LOOP_MAX_IN_FLIGHT`
+tools/loop/core/Tick.java:15: * ({@code LOOP_MAX_IN_FLIGHT} over the open pull requests).
+tools/loop/core/Tick.java:196:                            + " (LOOP_MAX_IN_FLIGHT) — nothing else starts until one of them lands",
+tools/loop/tests/cases/run-9.sh:320:  assert_contains "$out" "LOOP_MAX_IN_FLIGHT" "and names the figure it compared"
+tools/loop/tests/cases/run-9.sh:686:  assert_contains "$out" "LOOP_MAX_IN_FLIGHT" "and names the figure it compared"

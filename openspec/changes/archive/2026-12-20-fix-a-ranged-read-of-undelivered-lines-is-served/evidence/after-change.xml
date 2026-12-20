@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="repeat" tests="11" failures="0" errors="0" time="3">
+  <properties>
+    <property name="run" value="2026-12-20T07:56:59Z"/>
+    <property name="base" value="ac3e1348bf349bf2f771263468813a4927f022b1"/>
+  </properties>
+  <testcase classname="repeat" name="aBrokenLedgerLeavesTheResultAsReturned"/>
+  <testcase classname="repeat" name="theHookWritesTheItemsLedger"/>
+  <testcase classname="repeat" name="aRepeatReadIsNamedNotHandedOverAgain"/>
+  <testcase classname="repeat" name="aRepeatReadIsCountedAndTheRefusalArmWithholdsIt"/>
+  <testcase classname="repeat" name="theRecordedZeroKeepsTheRepeatRuleOff"/>
+  <testcase classname="repeat" name="aPathUnderTheWorktreeIsOneKeyInTwoSpellings"/>
+  <testcase classname="repeat" name="aRepeatIsRecordedAsWhatItWithheld"/>
+  <testcase classname="repeat" name="anItemsLedgerSpansItsChildren"/>
+  <testcase classname="repeat" name="aShellRangeReadFeedsTheTally"/>
+  <testcase classname="repeat" name="aVerificationReadIsBoundedNotHandedOverWhole"/>
+  <testcase classname="repeat" name="aRangedReadOfUndeliveredLinesIsServed"/>
+</testsuite>

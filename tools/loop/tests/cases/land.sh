@@ -7,6 +7,7 @@
 # so a row here is a row of the suite and never a second declaration of it.
 loop_shell_cases() {
   printf '%s\n' 'land#aPendingCheckIsNotTheItemsBlock'
+  printf '%s\n' 'land#aDirtyLandingTreeIsNotAHandBack'
   printf '%s\n' 'land#aRequestOpenItemIsNotWorkedAgain'
   printf '%s\n' 'leftovers#aCleanRequestIsLanded'
 }
@@ -180,4 +181,53 @@ case_land_aPendingCheckIsNotTheItemsBlock() {
     "a request whose merge state is BLOCKED by a running check is read as pending, and the check is named"
   assert_contains "$out" "asked=2" "and the ask answers the pending state as its own outcome, not as a refusal"
   assert_eq "" "$(cat "$d/merge.log")" "so no merge is asked of the forge while that check is running"
+}
+
+case_land_aDirtyLandingTreeIsNotAHandBack() {
+  # files: tools/loop/close-arm.sh tools/loop/lib.sh tools/loop/loop.conf tools/loop/events.tsv
+  # A landing that refuses over the project tree's own dirt is not a question for the owner (issues #1576, #1574).
+  # Measured 2026-12-20 three times in one evening — #1511, #1491 and #1496 — each with its branch published and its
+  # own request open, and each recorded `blocked unmergeable` with a decision label, because `close_merge` had one
+  # answer for every refusal `worktree.sh landing-difference` made. The item keeps its work as a cut with the class
+  # and the refusal's text; the next pass takes the landing once the tree is clean. A refusal the forge makes, and
+  # any other, is still a block.
+  local d out
+  d=$(scratch); mkdir -p "$d/loop"
+  cp "$LOOP_PROJECT_ROOT/tools/loop/lib.sh" "$LOOP_PROJECT_ROOT/tools/loop/loop.conf" \
+     "$LOOP_PROJECT_ROOT/tools/loop/events.tsv" "$LOOP_PROJECT_ROOT/tools/loop/close-arm.sh" "$d/loop/" \
+    || fail "could not copy the close arm into the probe"
+  {
+    printf '%s\n' '#!/usr/bin/env bash'
+    printf '%s\n' 'case "${DIRT_MODE:-dirty}" in'
+    printf '%s\n' '  dirty) printf "loop-refuse: the project tree is not clean — refusing to merge onto the base:\n M openspec/specs/x/spec.md\n" ; exit 1 ;;'
+    printf '%s\n' '  *) printf "loop-refuse: the forge will not take it\n" ; exit 1 ;;'
+    printf '%s\n' 'esac'
+  } > "$d/loop/worktree.sh"
+  out=$(bash -c '
+    set -u
+    here="$1"
+    LOOP_DIR="$here"
+    LOOP_PROJECT_ROOT="$2"
+    source "$here/lib.sh" 2>/dev/null || true
+    loop_conf_value() { sed -n "s/^$1=//p" "$here/loop.conf" | head -1; }
+    loop_now_ms() { date +%s000; }
+    loop_emit() { :; }
+    loop_state() { :; }
+    relay() { :; }
+    step_classify() { outcome="blocked"; stop_reason="$1"; blocked_reason="classified"; }
+    source "$here/close-arm.sh"
+    landing_write_decides=""; landing_write_note=""; landing_write_paths=""
+    outcome="done"; stop_reason=""; blocked_reason=""
+    DIRT_MODE=dirty close_merge 41 fix/issue-41-a 9077
+    printf "dirty outcome=%s class=%s reason=%s\n" "$outcome" "${stop_reason:-none}" "${blocked_reason#the landing refused over}"
+    outcome="done"; stop_reason=""; blocked_reason=""
+    DIRT_MODE=forge close_merge 41 fix/issue-41-a 9077
+    printf "forge outcome=%s class=%s\n" "$outcome" "${stop_reason:-none}"
+  ' _ "$d/loop" "$LOOP_PROJECT_ROOT" 2>&1) || fail "the arm could not be read: $out"
+  assert_contains "$out" "dirty outcome=cut class=unmergeable" \
+    "a landing refused over the tree's own dirt leaves the item work, not a decision"
+  assert_contains "$out" "reason= the project tree's own dirt" \
+    "and the refusal's own text is kept beside it"
+  assert_contains "$out" "forge outcome=blocked class=unmergeable" \
+    "a refusal the forge itself makes is still the item's block"
 }

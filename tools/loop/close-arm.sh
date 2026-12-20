@@ -37,6 +37,17 @@ close_merge() { # <issue> <branch> [number] → lands through the forge; sets $m
   [ -z "$landing_write_paths" ] || diff_args+=(--outside-write-recorded "$landing_write_paths")
   if ! difference=$(bash "$LOOP_DIR/worktree.sh" landing-difference "$issue" ${diff_args[@]+"${diff_args[@]}"} 2>&1); then
     relay --stderr "$difference"
+    # A refusal whose only cause is this tree's own dirt is not the forge's answer (issues #1576, #1574): the item's branch
+    # is published, so a later pass takes the landing once the tree is clean, and the answer a person would give
+    # ("continue") is what that pass does by itself. Recorded as a cut with the class and the refusal's text, never as a
+    # block: a block is a decision slot, and three published branches spent one on 2026-12-20 that way — #1511, #1491 and
+    # #1496, each with its own request open. Every other refusal stays `unmergeable` and stays a block.
+    case "$difference" in
+      *"the project tree is not clean"*)
+        outcome="cut"; stop_reason="unmergeable"
+        blocked_reason="the landing refused over the project tree's own dirt — $(printf '%s\n' "$difference" | sed -n '2p' | cut -c1-120)"
+        return 0 ;;
+    esac
     step_classify unmergeable close-merge branch="$branch"
     return 0
   fi

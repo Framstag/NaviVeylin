@@ -675,10 +675,18 @@ push_branch() { # push_branch <branch>
 # landing is this tree's own merge (`close_merge`), so a conflict costs the change request's mergeability and never
 # the item — which is what the report line is for.
 rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or absent; 1 the rebase conflicted
-  local issue="$1" branch="$2" base="$3" reading behind ahead
+  local issue="$1" branch="$2" base="$3" reading behind ahead had_ref rc
+  # A branch the pass fetches is not a previous attempt (issue #1545): `rebase-onto` fetches it into `refs/heads/` to
+  # check it out, and the start of the item whose branch that is would then refuse it as `a previous attempt's work is
+  # on it` — the repair the boundary makes becoming the refusal that stops the next item, and the mail the owner reads.
+  # The ref is remembered here and dropped on every arm below.
+  had_ref=$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "refs/heads/$branch" 2>/dev/null || true)
+  drop_fetched() {
+    [ -n "$had_ref" ] || [ -z "$branch" ] || git -C "$LOOP_ROOT" branch -D "$branch" >/dev/null 2>&1 || true
+  }
   reading=$(bash "$LOOP_DIR/worktree.sh" rebase-onto "$issue" "$branch" "$base" 2>/dev/null)
   # Every arm carries the two counts in the same columns but the conflict arm carries the base and then the paths
-  # between them (`worktree.sh`'s rebase-onto says so at its printf), so the parse is per arm and never positional by
+  # between them (`worktree.sh`'s rebase-onto says at its printf), so the parse is per arm and never positional by
   # accident: a count is a whole number and a word that reached a `num` field is the emitter refusing the event.
   case "$reading" in
     conflict*) behind=$(printf '%s\n' "$reading" | awk '{print $4}'); ahead=$(printf '%s\n' "$reading" | awk '{print $5}') ;;
@@ -686,11 +694,11 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
   esac
   case "${behind:-}" in ''|*[!0-9]*) behind=0 ;; esac
   case "${ahead:-}" in ''|*[!0-9]*) ahead=0 ;; esac
+  rc=0
   case "$reading" in
     absent*|current*)
       loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="${behind:-0}" ahead="${ahead:-0}" \
         outcome=current
-      return 0
       ;;
     conflict*)
       loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="${behind:-0}" ahead="${ahead:-0}" \
@@ -699,13 +707,19 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
         printf 'LOOP-PR-REBASE: %s does not take %s — %s. The branch was left as it stood.\n' \
           "$branch" "$base" "$(printf '%s\n' "$reading" | cut -d' ' -f6-)" >> "$report"
       fi
-      return 1
+      rc=1
       ;;
-    rebased*) : ;;
-    *) loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind=0 ahead=0 outcome=current; return 0 ;;
+    rebased*)
+      loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="$behind" ahead="$ahead" outcome=rebased
+      # The rebase rewrote history, so it is published with the force the publish verb already leases (issue #1177):
+      # a standing request whose rebase never reaches the forge keeps reading `CONFLICTING`, and the pass repairs it
+      # again at every boundary.
+      push_branch "$branch" >&2 || true
+      ;;
+    *) loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind=0 ahead=0 outcome=current ;;
   esac
-  loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="$behind" ahead="$ahead" outcome=rebased
-  return 0
+  drop_fetched
+  return "$rc"
 }
 
 # The boundary pass (issue #1459/#1497): before the ceiling is read, every open request of the owner's own that

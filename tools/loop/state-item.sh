@@ -628,15 +628,36 @@ cmd_rework_owed() {
   # The attempts this branch already cost (#1584): a conflict a worker could not resolve comes back at every boundary
   # pass, and an unbounded retry spends a whole item cycle each time. The counter is per branch: the same branch
   # recorded again is one more attempt, a different branch is a fresh attempt at 1 (the item rebuilt its work).
-  local prev_branch prev_attempts attempts
+  local prev_branch prev_attempts prev_started attempts
   prev_branch=$(jq -r --argjson i "$issue" '[(.excluded // [])[] | select(.issue == $i) | select((.mechanism // "") == "conflict-rework") | .branch // ""] | .[0] // ""' "$STATE_FILE" 2>/dev/null || true)
   prev_attempts=$(jq -r --argjson i "$issue" '[(.excluded // [])[] | select(.issue == $i) | select((.mechanism // "") == "conflict-rework") | (.attempts // 0)] | .[0] // 0' "$STATE_FILE" 2>/dev/null || true)
+  # The count is a count of **worker turns**, not of boundary passes (#1588): a pass that looks at the same conflict
+  # again is the same attempt observed twice, and incrementing on that alone exhausted the bound on four branches
+  # nobody had worked — measured 2026-12-21, when #1495 read "reworked 2 times" with one worker turn never taken.
+  # `rework-started` is what the start writes when it hands the branch to a worker; only that moves the count.
+  prev_started=$(jq -r --argjson i "$issue" '[(.excluded // [])[] | select(.issue == $i) | select((.mechanism // "") == "conflict-rework") | (.started // false)] | .[0] // false' "$STATE_FILE" 2>/dev/null || true)
   case "$prev_attempts" in ''|*[!0-9]*) prev_attempts=0 ;; esac
-  if [ "$prev_branch" = "$branch" ]; then attempts=$((prev_attempts + 1)); else attempts=1; fi
-  patch_state '(.excluded = ((.excluded // []) | map(select(.issue != $i)) + [{issue: $i, mechanism: "conflict-rework", branch: $b, paths: $p, attempts: $a}]))' \
+  if [ "$prev_branch" = "$branch" ] && [ "$prev_started" = "true" ]; then attempts=$((prev_attempts + 1)); else attempts=1; fi
+  patch_state '(.excluded = ((.excluded // []) | map(select(.issue != $i)) + [{issue: $i, mechanism: "conflict-rework", branch: $b, paths: $p, attempts: $a, started: false}]))' \
     --argjson i "$issue" --arg b "$branch" --arg p "$paths" --argjson a "$attempts"
   printf 'rework owed: #%s continues on %s — the base refused its landing over: %s (attempt %s)\n' \
     "$issue" "$branch" "${paths:-its own paths}" "$attempts"
+}
+
+# The marker the start writes when it hands a conflicting branch to a worker (#1588): the bound counts worker turns, so
+# one turn is one attempt — a boundary pass that re-observes the same conflict is not a second one.
+cmd_rework_started() {
+  require_state
+  local issue=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --*) loop_die "rework-started: unknown argument $1" ;;
+      *) if [ -z "$issue" ]; then issue="$1"; shift; else loop_die "rework-started: usage: state.sh rework-started <issue>"; fi ;;
+    esac
+  done
+  case "$issue" in ''|*[!0-9]*) loop_die "rework-started: usage: state.sh rework-started <issue>" ;; esac
+  patch_state '(.excluded = ((.excluded // []) | map(if .issue == $i and (.mechanism // "") == "conflict-rework" then .started = true else . end)))' \
+    --argjson i "$issue"
 }
 
 # The table answers the run's questions on its own (#208, #211): which items were handled and how each ended —

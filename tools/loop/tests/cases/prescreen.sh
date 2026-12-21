@@ -1516,11 +1516,17 @@ case_prescreen_aReworkStopsAtItsBound() {
   # The same branch recorded twice is two attempts: the count is the branch's, not the record's.
   run_state "$p" rework-owed 22 --branch fix/issue-22-the-work --paths "tools/loop/run.sh" >/dev/null ||
     fail "the first record could not be written"
+  # A boundary pass that re-observes the same conflict is the same attempt (#1588): only a worker turn moves the count.
   run_state "$p" rework-owed 22 --branch fix/issue-22-the-work --paths "tools/loop/run.sh" >/dev/null ||
     fail "the second record could not be written"
   f=$(state_file "$p")
+  assert_eq "1" "$(jq -r '.excluded[] | select(.issue == 22) | .attempts' "$f")" \
+    "a second observation of the same conflict is not a second attempt"
+  run_state "$p" rework-started 22 >/dev/null || fail "the start's marker could not be written"
+  run_state "$p" rework-owed 22 --branch fix/issue-22-the-work --paths "tools/loop/run.sh" >/dev/null ||
+    fail "the record after the worker turn could not be written"
   assert_eq "2" "$(jq -r '.excluded[] | select(.issue == 22) | .attempts' "$f")" \
-    "a second boundary over the same branch is the second attempt"
+    "a worker turn that the base refused again is the second attempt"
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
   out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
   assert_eq "needs-decision" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .verdict')" \

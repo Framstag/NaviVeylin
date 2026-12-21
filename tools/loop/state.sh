@@ -163,6 +163,7 @@ case "$cmd" in
   done) cmd_done "$@" ;;
   adoption-refused) cmd_adoption_refused "$@" ;;
   rework-owed) cmd_rework_owed "$@" ;;
+  rework-started) cmd_rework_started "$@" ;;
   score-landings) cmd_score_landings ;;
   set-base) cmd_set_base "$@" ;;
   base-red) cmd_base_red "$@" ;;

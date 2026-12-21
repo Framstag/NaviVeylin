@@ -109,6 +109,8 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
   item_rework=$(jq -r --argjson i "$issue" '[(.excluded // [])[] | select(.issue == $i) | select((.mechanism // "") == "conflict-rework") | .branch] | .[0] // ""' "${LOOP_STATE_FILE:-/dev/null}" 2>/dev/null || true)
   if [ -n "$item_rework" ]; then
     attempt_args=(--attempt "$item_rework")
+    # The bound counts worker turns (#1588): this is the one place a turn is taken, so the record learns it here.
+    loop_state rework-started "$issue" >/dev/null 2>&1 || true
   else
     attempt_args=()
   fi

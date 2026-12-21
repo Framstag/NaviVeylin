@@ -1964,7 +1964,7 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
         "ISSUE=$issue" "CHANGE_ROOT=$worktree" "WORK_PACKAGE=$package" "EVIDENCE_DIR=$item_dir" \
         "SCRATCH_DIR=$scratch_dir" \
         "BASE=$base" "GATE_CMD=$LOOP_GATE_CMD" "MEASURE_CMD=$measure_cmd" "WORKER_SKILLS=$LOOP_WORKER_SKILLS" \
-        "CLASS=$class" "PROPOSE_CLASS=$propose_class"
+        "CLASS=$class" "PROPOSE_CLASS=$propose_class" "REWORK_BRIEF=$(rework_brief)"
       # The reference is the item's one copy, rendered beside the item's own prompt above: the rework round is the
       # same item reading the same rules, so it is handed that file rather than a second rendering of it (issue #1082).
       printf '\n## The reviewer refused this change; change exactly these things\n\n%s\n\n## The report these findings were read from\n\n%s\n' \

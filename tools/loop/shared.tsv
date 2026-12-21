@@ -76,8 +76,8 @@ item_outside_write_clause	evidence.sh	child.sh run.sh
 item_start_phase	worktree-arm.sh	run.sh
 keep_leftovers	leftovers.sh	child.sh run.sh worktree-arm.sh
 keep_replaced_state	state-common.sh	state-run.sh
-landing_difference	leftovers.sh	close-arm.sh
 land_clean_requests	close-arm.sh	run.sh
+landing_difference	leftovers.sh	close-arm.sh
 last_line	evidence.sh	child.sh review-arm.sh run.sh
 leftover_patch	run.sh	child.sh leftovers.sh
 LOCK_FILE	state-common.sh	state-run.sh
@@ -174,8 +174,8 @@ path_count	measure.sh	report.sh
 place_submodule_pin	leftovers.sh	run.sh worktree-arm.sh
 pre_gate_round	child.sh	run.sh
 pre_gate	run.sh	child.sh
-pre_screen	prescreen-arm.sh	run.sh
 pre_screen_boundary	prescreen-arm.sh	run.sh
+pre_screen	prescreen-arm.sh	run.sh
 pre_screen_verdict	prescreen-arm.sh	run.sh
 progress	lib.sh	child.sh leftovers.sh review-arm.sh run.sh
 project_state_differs	lib.sh	child.sh evidence.sh leftovers.sh
@@ -183,9 +183,9 @@ project_state_diff	evidence.sh	leftovers.sh
 project_state	evidence.sh	child.sh leftovers.sh
 push_branch	leftovers.sh	run.sh
 read_err	prescreen.sh	worktree-arm.sh
-rebase_conflicting_requests	leftovers.sh	prescreen.sh run.sh
 read_only	run.sh	child.sh review-arm.sh
 reason	labels.sh	prescreen.sh report.sh state-readers.sh
+rebase_conflicting_requests	leftovers.sh	prescreen.sh run.sh
 recommend_marker_of	evidence.sh	run.sh
 record_cut_round	child.sh	review-arm.sh
 record_dir	run.sh	leftovers.sh
@@ -222,6 +222,7 @@ review_restart_scope	evidence.sh	child.sh review-arm.sh
 review_round_child	review-arm.sh	run.sh
 review_verdict_of	review-arm.sh	run.sh
 review_write_guards	review-arm.sh	run.sh
+rework_brief	child.sh	run.sh
 round_findings_not_in	evidence.sh	review-arm.sh
 run_child	child.sh	review-arm.sh run.sh
 run_report_arm	report-arm.sh	run.sh

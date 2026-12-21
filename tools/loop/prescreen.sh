@@ -690,7 +690,7 @@ the item is left open and no child was started: shape $changes_family/${named_ch
   # escalated *and* whose branch carries a finished attempt is the one #176 exists to adopt, and the branch is
   # the evidence `adopt_finished_exclusions` reads. An escalated item whose branch is unadoptable records the
   # branch too — `adopt-item` refuses it on its own inputs and the refusal is printed.
-  if [ "$verdict" = "$queued_verdict" ]; then
+  if [ "$verdict" = "$queued_verdict" ] && [ -z "$rework_branch" ]; then
     attempt_branch=$(previous_attempt_branch_of "$number")
     if [ -n "$attempt_branch" ]; then
       # A branch this run cannot classify is treated as the owner's, never as work: the failure mode of a

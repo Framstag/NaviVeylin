@@ -1465,6 +1465,18 @@ case_prescreen_aConflictingRequestIsOfferedAsRework() {
   local p out f
   p=$(new_project)
   init_state "$p" 5 90
+  # The branch the record names exists and carries the attempt's archived change, which is what the branch rule reads:
+  # without the rework's branch, that rule would hand the item back to its owner as a finished attempt.
+  git -C "$p" checkout -q -b fix/issue-22-the-work
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-attempted"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-attempted/proposal.md"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the attempt (#22)" >/dev/null 2>&1 ||
+    fail "could not commit the attempt"
+  git -C "$p" checkout -q -
+  run_state "$p" init --items 5 --minutes 90 --base "$(git -C "$p" rev-parse main)" >/dev/null 2>&1 || true
+  # The record is written after `init`, which resets the state file: a record written before it would be wiped and the
+  # case would then assert nothing but the default verdict.
   run_state "$p" rework-owed 22 \
     --branch fix/issue-22-the-work --paths "tools/loop/run.sh tools/loop/layout.tsv" >/dev/null ||
     fail "the boundary's record could not be written"

@@ -179,7 +179,7 @@ cmd_queue() {
   # them is the run's own output, and an exclusion reported only to a console would be lost (D6).
   local queue excluded kept
   # What an exclusion of this run already carries, so a second pre-screen does not erase the run's own record.
-  kept=$(jq -c '[.excluded[] | select(has("mechanism")) | {issue, mechanism, adoptionRefusal}]' "$STATE_FILE" 2>/dev/null || printf '[]')
+  kept=$(jq -c '[.excluded[] | select(has("mechanism")) | {issue, mechanism, adoptionRefusal, branch, paths}]' "$STATE_FILE" 2>/dev/null || printf '[]')
   # The epic an item belongs to is written beside its class and never read back from the tracker (issue #920): the
   # report groups a run's items by it, and the report reads the state alone. `parent` is the screen's own field, so a
   # record written before it existed, or a tracker whose items carry no parent, keeps `null` here.
@@ -195,7 +195,7 @@ cmd_queue() {
     | . as $r
     | {issue, class, verdict, reason, evidence, alreadyEscalated: (.alreadyEscalated // false), parent}
     | . as $e | ($kept | map(select(.issue == $e.issue)) | .[0] // {}) as $d
-    | $e + (if ($d | has("mechanism")) then {mechanism: $d.mechanism, adoptionRefusal: ($d.adoptionRefusal // "")} else {} end)
+    | $e + (if ($d | has("mechanism")) then {mechanism: $d.mechanism, adoptionRefusal: ($d.adoptionRefusal // ""), branch: ($d.branch // null), paths: ($d.paths // null)} else {} end)
     | (if ($r.request // null) != null then . + {request: $r.request} else . end)]')
   # The reading's own boundary (issue #1488): one identifier and the moment it read, so a start can record which
   # pre-screen pass offered its item after a later pass replaces the queue. A caller that names neither gets the

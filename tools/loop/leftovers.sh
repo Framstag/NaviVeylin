@@ -480,6 +480,18 @@ retry_start_item() { # → 0 when the retried start succeeded; its output is lef
     start_after_discard=1
     return 0
   fi
+  # A retry that meets the item's own attempt continues it (#1588): the branch carries the item's work, the screen
+  # ranked that work first, and handing it to a person is how a run ends with a branch nobody works and an item nobody
+  # can start. The retry is the same start with the attempt named; a refusal for anything else stays a refusal.
+  case "$start_out" in
+    *"carries commits the base does not"*)
+      if start_out=$(bash "$LOOP_DIR/worktree.sh" start-item "$issue" "$slug" --change "${item_change:-}" \
+          --attempt "fix/issue-$issue-$slug" 2>&1); then
+        start_after_discard=1
+        return 0
+      fi
+      ;;
+  esac
   relay "$start_out"
   retry_refusal=$(printf '%s' "$start_out" | head -1)
   return 1

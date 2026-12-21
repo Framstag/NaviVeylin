@@ -13,7 +13,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin'
   printf '%s\n' 'run#aPinNoCloneHoldsIsRefusedBeforeThePrescreen'
   printf '%s\n' 'run#theStartAfterTheRunsOwnEndedChildIsNotRefused'
-  printf '%s\n' 'run#aRetriedStartStopsWithItsOwnReason'
+  printf '%s\n' 'run#aRetriedStartContinuesTheAttemptItFound'
   printf '%s\n' 'run#aSkipClearsTheInProgressMark'
   printf '%s\n' 'run#staleSkipAsksItsQuestion'
   printf '%s\n' 'run#staleSkipKeepsTheWorkersQuestion'
@@ -226,7 +226,7 @@ case_run_theStartAfterTheRunsOwnEndedChildIsNotRefused() {
   assert_not_contains "$reason" "the worktree is not clean" "the stop is a count of items, not the tree: $reason"
   assert_contains "$reason" "item cap reached (2/2)" "and both items were worked: $reason"
 }
-case_run_aRetriedStartStopsWithItsOwnReason() {
+case_run_aRetriedStartContinuesTheAttemptItFound() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/loop/state.sh tools/loop/lib.sh tools/pi-child-events.sh tools/tooling.json
   local d p conf out reason tree patch
   d=$(scratch); p=$(new_project)
@@ -235,9 +235,10 @@ case_run_aRetriedStartStopsWithItsOwnReason() {
   conf_with_child_cap 2 "$conf"
   grep -qx 'LOOP_CHILD_MAX_SECONDS=2' "$conf" || fail "this case could not shorten the child cap in loop.conf"
   # The first child writes dirt, then a finished-looking attempt of the *second* item on that item's own branch, and
-  # then outlasts the cap. The second item's first start is refused for the dirt; the discard clears it; the retry is
-  # refused for the branch the first child made — a reason the dirt arm must not speak for.
-  stub_per_item_worker "$d" 'VERDICT: PASS' 'VERDICT: PASS' "
+  # then outlasts the cap. The second item's first start is refused for the dirt; the discard clears it; the retry then
+  # continues the attempt the first child left on that item's own branch (#1588) instead of escalating it, so the run
+  # works that item rather than handing its own branch to a person.
+  stub_per_item_worker "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "
     if [ \"\$n\" -eq 1 ]; then
       printf 'half-applied\n' > half-applied.txt
       current=\$(git rev-parse --abbrev-ref HEAD)
@@ -257,13 +258,15 @@ case_run_aRetriedStartStopsWithItsOwnReason() {
   [ -f "$patch" ] || fail "the work the cap-ended child left was not kept as a patch"
   assert_contains "$(cat "$patch")" "half-applied.txt" \
     "the record the discard relied on is still the one the cap left, not a header over a tree that was discarded"
-  assert_contains "$reason" "carries commits the base does not" \
-    "the stop reason is the refusal the retry answered with: $reason"
+  assert_contains "$out" "picked #22" \
+    "the item whose branch carries its own attempt is worked, not handed to a person: $out"
+  assert_not_contains "$reason" "carries commits the base does not" \
+    "and the run does not end on that refusal: $reason"
   assert_not_contains "$reason" "the worktree is not clean" \
     "and not the dirt it was retried over, which the run itself removed: $reason"
   assert_not_contains "$reason" "the leftovers are #21's" "so it does not speak for another item's tree either: $reason"
-  assert_eq "1" "$(grep -c '^prompt: worker-prompt.md$' "$PI_STUB_LOG" || true)" \
-    "the second item never started, so its refusal is not recorded as work: $out"
+  assert_eq "2" "$(grep -c '^prompt: worker-prompt.md$' "$PI_STUB_LOG" || true)" \
+    "the second item is worked, which is what the escalation cost the run before: $out"
   assert_eq "" "$(git -C "$tree" status --porcelain)" "the tree the run discarded is the one it leaves behind"
 }
 case_run_aSkipClearsTheInProgressMark() {

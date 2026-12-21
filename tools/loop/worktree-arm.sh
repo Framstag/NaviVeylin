@@ -134,15 +134,29 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
           in_progress=""
           return 1
         fi
-        escalated_label=""
-        if loop_labels escalate "$issue" --reason "a previous attempt's branch carries work the base does not" \
-          --evidence "branch fix/issue-$issue-$slug" >&2; then
-          escalated_label="$decision_label"
+        # An attempt of the item's own whose verification is not green is still the item's own work (#1588): the screen
+        # ranked it first because that branch carries work the base does not, so escalating it here makes the run offer
+        # work it then cannot start — the shape that stopped three runs on #1530 while its branch stood ready. Started
+        # again on that branch instead: the tree becomes the attempt's head, and the worker's first turn is to make it
+        # landable. Nothing is decided for the owner and no label is written. A start that still refuses falls through
+        # to the escalation below, because a branch the run cannot stand on is the owner's after all.
+        if retried_out=$(bash "$LOOP_DIR/worktree.sh" start-item "$issue" "$slug" --change "${item_change:-}" \
+            --attempt "fix/issue-$issue-$slug" 2>&1); then
+          relay "$retried_out"
+          start_out="$retried_out"
+        else
+          relay "$retried_out"
+          start_out="$retried_out"
+          escalated_label=""
+          if loop_labels escalate "$issue" --reason "a previous attempt's branch carries work the base does not" \
+            --evidence "branch fix/issue-$issue-$slug" >&2; then
+            escalated_label="$decision_label"
+          fi
+          loop_state done "$issue" --result blocked --verdict blocked --note "$start_out" \
+            --decision-label "$escalated_label" >/dev/null
+          in_progress=""
+          return 1
         fi
-        loop_state done "$issue" --result blocked --verdict blocked --note "$start_out" \
-          --decision-label "$escalated_label" >/dev/null
-        in_progress=""
-        return 1
         ;;
       *"not clean"*)
         # The dirt is the *previous* item's unfinished work, not this candidate's failure (#284). The run used to

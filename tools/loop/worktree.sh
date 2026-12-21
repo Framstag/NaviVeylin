@@ -246,9 +246,10 @@ check_checkout() {
 }
 
 # The change an item's body records, copied into the item's worktree whole (design D1 of
-# `loop-consumes-a-prepared-change`): the run cuts every worktree from the base and an unarchived change is
-# gitignored, so the plan a person wrote and gated reaches the worker only if the run puts it there. The directory
-# family is the project's (`LOOP_CHANGE_SOURCE_DIR`), never a literal here.
+# `loop-consumes-a-prepared-change`): the run cuts every worktree from the base, and a change a person wrote in the
+# project tree is not in that base until an item's first commit carries it (issue #1455), so the plan reaches the
+# worker only if the run puts it there. The directory family is the project's (`LOOP_CHANGE_SOURCE_DIR`), never a
+# literal here.
 #
 # What is copied is the change directory and nothing else: the walk never follows a symlink (a link below the change
 # is skipped, not recreated, so the worktree cannot reach out of itself through it) and no other path of the project
@@ -262,7 +263,7 @@ copy_named_change() { # <issue> <change> — refuses when the tree holds no such
   src="$LOOP_ROOT/$rel"
   dest="$worktree/$rel"
   if [ ! -d "$src" ]; then
-    loop_refuse "the change '$change' that #$issue names is not in the tree — looked for $rel: the worktree is cut from the base and an unarchived change is gitignored, so the run copies it in, and an absent source is a refusal rather than an empty directory"
+    loop_refuse "the change '$change' that #$issue names is not in the tree — looked for $rel: the worktree is cut from the base and a new change lives only in the project tree until its first commit, so the run copies it in, and an absent source is a refusal rather than an empty directory"
   fi
   mkdir -p "$dest" || loop_die "start-item: could not create $rel in the worktree"
   while IFS= read -r -d '' entry; do
@@ -274,6 +275,13 @@ copy_named_change() { # <issue> <change> — refuses when the tree holds no such
       cp -p -- "$entry" "$dest/${entry#"$src"/}" ||
       loop_die "start-item: could not copy ${entry#"$src"/} into the worktree"
   done < <(find "$src" -mindepth 1 -print0 2>/dev/null)
+  # The change names the item it answers (issue #1455): the number is not new information at creation time — the item
+  # has it — and a change that names no issue is the husk the hygiene check refuses. A field already written is left
+  # alone.
+  if [ -f "$dest/.openspec.yaml" ] && ! grep -qE '^x-issue:' "$dest/.openspec.yaml"; then
+    printf '\nx-issue: %s\n' "$issue" >> "$dest/.openspec.yaml" ||
+      loop_die "start-item: could not write x-issue into $rel/.openspec.yaml"
+  fi
   files=$(find "$dest" -type f 2>/dev/null | wc -l | tr -d ' ')
   bytes=$(loop_bytes_of "$dest")
   if [ -f "$LOOP_STATE_FILE" ]; then
@@ -396,8 +404,9 @@ cmd_start_item() {
   [ -z "$dirty" ] || loop_refuse "the worktree is not clean — refusing to start #$issue:
 $dirty"
   # The prepared change is copied in *before* the branch is cut and before any child exists: the worktree is cut from
-  # the base and an unarchived change is gitignored, so nothing else would carry it, and an item whose change the
-  # tree does not hold is refused here rather than handed a worker an empty directory.
+  # the base and a new change lives only in the project tree until its first commit (issue #1455), so nothing else
+  # would carry it, and an item whose change the tree does not hold is refused here rather than handed a worker an
+  # empty directory.
   [ -z "$change" ] || copy_named_change "$issue" "$change"
   # An earlier run's branch for the same item, decided by what it *carries* (#228, #232):
   #   · nothing of its own — every patch is already in the base's history (`loop_unlanded_commits` is empty,
@@ -558,6 +567,24 @@ cmd_end_item() {
     gitw -c user.name="$who_name" -c user.email="$who_email" commit -q -m "fix: $slug (#$issue)" >&2 ||
       loop_die "end-item: could not commit the fix"
     committed="fix"
+  fi
+  # The item's source copy is the run's to remove once the branch carries it (issue #1455): the copy is committed with
+  # the item's first work, and a source left standing in the project tree is a second, divergent copy the pre-screen
+  # would read as another live change. It is removed only when HEAD carries it, and the removal is named in the run's
+  # record.
+  local source family
+  source=""
+  if [ -f "$LOOP_STATE_FILE" ]; then
+    source=$(bash "$LOOP_DIR/state.sh" get ".changeCopies[\"$issue\"].source" 2>/dev/null | tr -d '"' || true)
+  fi
+  family=$(loop_conf_value LOOP_CHANGE_SOURCE_DIR)
+  family="${family:-openspec/changes}"
+  case "$source" in "$family"/*) ;; *) source="" ;; esac
+  if [ -n "$source" ] && [ -d "$LOOP_ROOT/$source" ] && [ -n "${LOOP_RUN_EVENTS:-}" ] &&
+     gitw cat-file -e "HEAD:$source" 2>/dev/null; then
+    rm -rf -- "$LOOP_ROOT/$source" ||
+      loop_die "end-item: could not remove the source copy $source"
+    loop_emit change-source-removed issue="$issue" source="$source"
   fi
   gitw add -A >&2
   if ! gitw diff --cached --quiet; then

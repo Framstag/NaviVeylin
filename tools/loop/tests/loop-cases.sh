@@ -420,12 +420,11 @@ tier_b_change() { # <project> <change name> [ready|unready]
   local p="$1" name="$2" ready="${3:-ready}"
   cp "$LOOP_PROJECT_ROOT/tools/check-change-readiness.sh" "$p/tools/check-change-readiness.sh" ||
     fail "could not copy the readiness checker into the project"
-  # The checker is tracked and an *unarchived* change is ignored, exactly as this project has it: the merge that
-  # lands an item refuses a dirty project tree, and an unarchived change is invisible to git by design.
-  printf 'openspec/changes/*/\n!openspec/changes/archive/\n' >> "$p/.gitignore"
+  # The checker is tracked and the live change is **not** ignored (issue #1455): a change is committed with the item's
+  # first work, so the fixture project carries the rule this project carries.
   git -C "$p" add .gitignore tools/check-change-readiness.sh >/dev/null 2>&1 &&
     git -C "$p" -c user.email=selftest@example.invalid -c user.name=selftest \
-      commit -qm 'the readiness checker, and the changes directory ignored' >/dev/null 2>&1 ||
+      commit -qm 'the readiness checker for the prepared change' >/dev/null 2>&1 ||
     fail "could not commit the project's readiness checker"
   mkdir -p "$p/openspec/changes/$name/specs/demo" "$p/openspec/changes/$name/evidence" ||
     fail "could not create the prepared change"

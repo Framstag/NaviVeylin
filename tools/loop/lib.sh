@@ -742,11 +742,11 @@ loop_bound_under_ceiling() { # <bound> → that bound, or the ceiling when the c
 # tree and the run commits it before the diff a reviewer reads is written.
 #
 # ── the change a tree carries, under the one name it has before and after its archive ──────────────────────────
-# A change is worked under `<LOOP_CHANGE_SOURCE_DIR>/<name>/`, which this project's `.gitignore` leaves out
-# (`openspec/changes/*/`, with `!openspec/changes/archive/`), and it is finished under
-# `<LOOP_CHANGE_SOURCE_DIR>/archive/<date>-<name>/`, which git does see (issue #837). The archive's move is a
-# rename and not a correction, so a digest the gate names has to read the same after it: `loop_change_path` strips
-# the profile's date prefix and the derivation below hashes a change's own files under that one name.
+# A change is worked under `<LOOP_CHANGE_SOURCE_DIR>/<name>/`, which the item's branch carries once the run commits it
+# with the item's first work (issue #1455), and it is finished under `<LOOP_CHANGE_SOURCE_DIR>/archive/<date>-<name>/`.
+# The archive's move is a rename and not a correction, so a digest the gate names has to read the same after it:
+# `loop_change_path` strips the profile's date prefix and the derivation below hashes a change's own files under that
+# one name.
 loop_change_family() { # → the profile's change family, or this loop's own default
   local family
   family=$(loop_conf_value LOOP_CHANGE_SOURCE_DIR)
@@ -892,12 +892,13 @@ loop_tree_identity() {
   # `.` anchors the pathspec to the tree's root, which is the scope `git diff … -- .` has in `run.sh`, and the pathspec
   # is the one the round's diff is built with: a path that diff does not carry is not the change this digest names.
   if [ -n "$exclude" ]; then scope=(. "$exclude"); fi
-  # A change being worked is gitignored (`.gitignore`'s `openspec/changes/*/`), so neither listing above carries its
-  # files at all while its archived self carries every one of them: the archive's move alone moved this digest, and
-  # a change directory repaired after the gate moved it again (issue #837). The family's own files are therefore
-  # enumerated whether git tracks them or not, as the working tree holds them, with the archive's subtree left to the
-  # listings above (a path it carries is renamed by `loop_change_path`) and the evidence exclusion re-applied: a gate
-  # writes its own `evidence/` after it has named its tree.
+  # A change being worked may be untracked in the project tree (the source copy stands there until the run removes it
+  # after the item's first commit, issue #1455), so neither listing above carries its files at all while its archived
+  # self carries every one of them: the archive's move alone moved this digest, and a change directory repaired after the
+  # gate moved it again (issue #837). The family's own files are therefore enumerated whether git tracks them or not, as
+  # the working tree holds them, with the archive's subtree left to the listings above (a path it carries is renamed by
+  # `loop_change_path`) and the evidence exclusion re-applied: a gate writes its own `evidence/` after it has named its
+  # tree.
   family=$(loop_change_family)
   prefix=$(loop_conf_value LOOP_CHANGE_ARCHIVE_PREFIX)
   ignored=(-- "$family" ":(exclude)$family/archive/**")
@@ -1393,9 +1394,16 @@ loop_write_ignore() { # → the patterns, one per line
 }
 
 loop_is_ignorable_write() { # <path> → 0 when no child of the run could have written it
-  local path pattern
+  local path pattern family
   path="${1%/}"
   [ -n "$path" ] || return 1
+  # A live change is the run's own artifact, not a child's write (issue #1455): once the family stopped being ignored the
+  # source directory the run copies an item's change from stands untracked in the project tree until the run removes it
+  # after the item's first commit, so neither the run's start nor a landing may refuse that tree for it.
+  family=$(loop_change_family)
+  if [ -n "$family" ]; then
+    case "$path" in "$family"|"$family"/*) return 0 ;; esac
+  fi
   while IFS= read -r pattern; do
     [ -n "$pattern" ] || continue
     case "$path" in $pattern) return 0 ;; esac

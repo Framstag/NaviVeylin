@@ -415,7 +415,7 @@ case_adapter_theChildIsStartedWithoutContextFiles() {
 }
 case_adapter_theChildIsStartedWithTheResultBound() {
   # files: tools/loop/tests/loop-cases.sh tools/loop/loop.conf tools/loop/ tools/pi-child-events.sh tools/pi-trim-result.mjs
-  local d prompt recorder got ext line next recorded handed recorded_age
+  local d prompt recorder got ext line next recorded handed recorded_age recorded_nudge
   [ -f "$LOOP_PROJECT_ROOT/tools/pi-child-events.sh" ] || return 0
   ext="$LOOP_PROJECT_ROOT/tools/pi-trim-result.mjs"
   [ -f "$ext" ] \
@@ -429,6 +429,7 @@ case_adapter_theChildIsStartedWithTheResultBound() {
     printf '%s\n' 'for a in "$@"; do printf "%s\n" "$a"; done > "$RECORD"'
     printf '%s\n' 'printf "%s\n" "$LOOP_TOOL_RESULT_MAX_CHARS" > "$RECORD.bound"'
     printf '%s\n' 'printf "%s\n" "$LOOP_TOOL_RESULT_AGE_TURNS" > "$RECORD.age"'
+    printf '%s\n' 'printf "%s\n" "$LOOP_BATCH_NUDGE_TURNS" > "$RECORD.nudge"'
     printf '%s\n' 'printf "%s\n" "${LOOP_TOOL_RESULT_TRIM_RECORD:-}" > "$RECORD.record"'
   } > "$recorder"
   # The stream is unset explicitly: the suite may itself run inside a child whose run exported one, and a "started by
@@ -458,17 +459,27 @@ case_adapter_theChildIsStartedWithTheResultBound() {
   [ -n "$recorded_age" ] || fail "the project records no LOOP_TOOL_RESULT_AGE_TURNS in tools/loop/loop.conf"
   assert_eq "$recorded_age" "$(cat "$d/argv.txt.age" 2>/dev/null || true)" \
     "the age the child is handed is the number the project recorded"
+  # …and how many consecutive single-call turns before the batch nudge (issue #1477) is the number the project recorded,
+  # read from the same file by the same adapter: a child started with a different bound would nudge turns the run did
+  # not ask it to.
+  recorded_nudge=$(sed -n 's/^LOOP_BATCH_NUDGE_TURNS=["]\{0,1\}\([0-9][0-9]*\)["]\{0,1\}[[:space:]]*$/\1/p' \
+    "$LOOP_PROJECT_ROOT/tools/loop/loop.conf" | tail -1)
+  [ -n "$recorded_nudge" ] || fail "the project records no LOOP_BATCH_NUDGE_TURNS in tools/loop/loop.conf"
+  assert_eq "$recorded_nudge" "$(cat "$d/argv.txt.nudge" 2>/dev/null || true)" \
+    "the batch-nudge bound the child is handed is the number the project recorded"
   # …and a configuration that records no age hands `0`, the arm that leaves every request as the session holds it: no
   # child may lose a result by a key nobody wrote.
   mkdir -p "$d/tools/loop"
   cp "$LOOP_PROJECT_ROOT/tools/pi-child-events.sh" "$d/tools/" \
     || fail "the adapter's own file is not in the tree: tools/pi-child-events.sh cannot be copied"
-  sed '/^LOOP_TOOL_RESULT_AGE_TURNS=/d' "$LOOP_PROJECT_ROOT/tools/loop/loop.conf" > "$d/tools/loop/loop.conf"
-  env -u LOOP_CHILD_EVENTS -u LOOP_TOOL_RESULT_TRIM_RECORD -u LOOP_TOOL_RESULT_AGE_TURNS RECORD="$d/noage.txt" \
+  sed -e '/^LOOP_TOOL_RESULT_AGE_TURNS=/d' -e '/^LOOP_BATCH_NUDGE_TURNS=/d' "$LOOP_PROJECT_ROOT/tools/loop/loop.conf" > "$d/tools/loop/loop.conf"
+  env -u LOOP_CHILD_EVENTS -u LOOP_TOOL_RESULT_TRIM_RECORD -u LOOP_TOOL_RESULT_AGE_TURNS -u LOOP_BATCH_NUDGE_TURNS RECORD="$d/noage.txt" \
     bash "$d/tools/pi-child-events.sh" bash "$recorder" "$prompt" </dev/null >"$d/out-noage" 2>&1 \
     || fail "the adapter exited non-zero against a configuration that records no age: $(head -3 "$d/out-noage")"
   assert_eq "0" "$(cat "$d/noage.txt.age" 2>/dev/null || true)" \
     "a configuration that records no age hands the child 0, the arm that cannot drop a result"
+  assert_eq "0" "$(cat "$d/noage.txt.nudge" 2>/dev/null || true)" \
+    "a configuration that records no nudge hands the child 0, the arm that leaves every request as it stands"
   assert_eq "" "$(cat "$d/argv.txt.record" 2>/dev/null || true)" \
     "a child started by hand, with no event stream, names no record file and writes nothing into the project"
   RECORD="$d/events-argv.txt" LOOP_CHILD_EVENTS="$d/events.jsonl" \

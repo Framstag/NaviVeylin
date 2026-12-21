@@ -18,6 +18,7 @@ loop_shell_cases() {
   printf '%s\n' 'repeat#aPathUnderTheWorktreeIsOneKeyInTwoSpellings'
   printf '%s\n' 'repeat#aShellRangeReadFeedsTheTally'
   printf '%s\n' 'repeat#aRangedReadOfUndeliveredLinesIsServed'
+  printf '%s\n' 'repeat#aThirdSingleCallTurnAddsTheNudge'
 }
 
 case_repeat_aRepeatReadIsNamedNotHandedOverAgain() {
@@ -544,5 +545,75 @@ case_repeat_aRangedReadOfUndeliveredLinesIsServed() {
     "and pointing at the range the child can actually read"
   assert_contains "$(cat "$out4")" '[LOOP-REPEAT-READ' \
     "a whole read after the served range is still refused, because the path is held"
+  return 0
+}
+case_repeat_aThirdSingleCallTurnAddsTheNudge() {
+  # files: tools/loop/tests/loop-cases.sh tools/pi-trim-result.mjs
+  local d ext harness record out three doubled broken off
+  ext="$LOOP_PROJECT_ROOT/tools/pi-trim-result.mjs"
+  [ -f "$ext" ] \
+    || fail "nothing nudges a chain of single-call turns: tools/pi-trim-result.mjs is not in the tree (issue #1477)"
+  d=$(scratch)
+  record="$d/nudges.log"
+  harness="$d/nudge.mjs"
+  # The extension driven the way a child's next request is built: the context hook is handed a copy of the session's
+  # messages — one transcript of three assistant turns whose calls each carried one tool call, one of three turns whose
+  # calls each carried two, and one whose single-call chain a two-call turn breaks. The first is asked twice, so two
+  # firings must leave two record lines.
+  {
+    printf '%s\n' 'import { existsSync, readFileSync } from "node:fs";'
+    printf '%s\n' 'import { pathToFileURL } from "node:url";'
+    printf '%s\n' 'const [, , extension, record] = process.argv;'
+    printf '%s\n' 'const ext = (await import(pathToFileURL(extension).href)).default;'
+    printf '%s\n' 'const handlers = new Map();'
+    printf '%s\n' 'ext({ on: (name, fn) => { handlers.set(name, fn); } });'
+    printf '%s\n' 'const turn = (calls) => ({ role: "assistant", content: [{ type: "text", text: "turn" }, ...Array.from({ length: calls }, (_, i) => ({ type: "toolCall", id: "c" + i, name: "ctx_read", arguments: {} }))] });'
+    printf '%s\n' 'const transcript = (calls) => [{ role: "user", content: [{ type: "text", text: "work" }] }, ...calls.map((n, i) => [turn(n), { role: "toolResult", toolCallId: "c0", toolName: "ctx_read", content: [{ type: "text", text: "result" }] }]).flat()];'
+    printf '%s\n' 'const line = (m) => (m && m.content && m.content[0] && m.content[0].text) || "";'
+    printf '%s\n' 'const ask = async (messages) => {'
+    printf '%s\n' '  const before = JSON.stringify(messages);'
+    printf '%s\n' '  const answer = await handlers.get("context")({ messages });'
+    printf '%s\n' '  return { out: answer && answer.messages ? answer.messages : messages, length: (answer && answer.messages ? answer.messages.length : messages.length) - messages.length, kept: JSON.stringify(messages) === before };'
+    printf '%s\n' '};'
+    printf '%s\n' 'const three = transcript([1, 1, 1]);'
+    printf '%s\n' 'const first = await ask(three);'
+    printf '%s\n' 'const second = await ask(three);'
+    printf '%s\n' 'const doubled = await ask(transcript([2, 2, 2]));'
+    printf '%s\n' 'const broken = await ask(transcript([1, 2, 1, 1]));'
+    printf '%s\n' 'process.stdout.write(`THREE: ${first.out.map(line).join("\\n")}\n`);'
+    printf '%s\n' 'process.stdout.write(`LENGTH: ${first.length}\n`);'
+    printf '%s\n' 'process.stdout.write(`TRANSCRIPT: ${first.kept && second.kept ? "kept" : "changed"}\n`);'
+    printf '%s\n' 'process.stdout.write(`DOUBLED: ${doubled.out.map(line).join("\\n")}\n`);'
+    printf '%s\n' 'process.stdout.write(`BROKEN: ${broken.out.map(line).join("\\n")}\n`);'
+    printf '%s\n' 'const text = existsSync(record) ? readFileSync(record, "utf8") : "";'
+    printf '%s\n' 'process.stdout.write(`RECORD: ${text}\n`);'
+  } > "$harness"
+  LOOP_TOOL_RESULT_MAX_CHARS=8000 LOOP_BATCH_NUDGE_TURNS=3 LOOP_TOOL_RESULT_TRIM_RECORD="$record" \
+    node "$harness" "$ext" "$record" > "$d/out.txt" 2>&1 \
+    || fail "the extension exited non-zero on the batch nudge: $(head -3 "$d/out.txt")"
+  three=$(grep -m1 '^THREE:' "$d/out.txt" || true)
+  assert_contains "$three" '[LOOP-BATCH-NUDGE: 3 single-call turns — batch independent reads/greps/sed into one turn]' \
+    "three consecutive single-call turns append the batch nudge line to the request"
+  assert_eq "1" "$(sed -n 's/^LENGTH: //p' "$d/out.txt" | head -1)" \
+    "the nudge is one line appended to the request"
+  assert_contains "$(cat "$d/out.txt")" 'TRANSCRIPT: kept' \
+    "the session's own messages keep no nudge, so the transcript is changed only in the request"
+  doubled=$(grep -m1 '^DOUBLED:' "$d/out.txt" || true)
+  assert_not_contains "$doubled" 'LOOP-BATCH-NUDGE' \
+    "three turns that each carry two calls carry no nudge"
+  broken=$(grep -m1 '^BROKEN:' "$d/out.txt" || true)
+  assert_not_contains "$broken" 'LOOP-BATCH-NUDGE' \
+    "a two-call turn breaks the chain, so the two single-call turns after it carry no nudge"
+  assert_eq "2" "$(grep -c '^LOOP-BATCH-NUDGE: 3 single-call turns$' "$record" 2>/dev/null || true)" \
+    "each firing appends one record line, so two requests are counted as two"
+  # `0` is the arm that leaves every request exactly as the session holds it: a project that records no nudge is not a
+  # child told to batch turns it did not make.
+  LOOP_TOOL_RESULT_MAX_CHARS=8000 LOOP_BATCH_NUDGE_TURNS=0 LOOP_TOOL_RESULT_TRIM_RECORD="$d/off.log" \
+    node "$harness" "$ext" "$d/off.log" > "$d/off.txt" 2>&1 \
+    || fail "the extension exited non-zero with the nudge rule off: $(head -3 "$d/off.txt")"
+  off=$(grep -m1 '^THREE:' "$d/off.txt" || true)
+  assert_not_contains "$off" 'LOOP-BATCH-NUDGE' "with the key 0 every request stands as the session holds it"
+  assert_eq "0" "$(cat "$d/off.log" 2>/dev/null | grep -c '^LOOP-BATCH-NUDGE: ' || true)" \
+    "and a request with no nudge appends no record line"
   return 0
 }

@@ -138,6 +138,16 @@ export function recordedAgeTurns(raw) {
 }
 
 /**
+ * The batch nudge bound as the recorded key states it (issue #1477): a positive whole number of consecutive
+ * single-call assistant turns, or 0 for "no nudge". A value this file does not understand is 0 — a project that
+ * records no key leaves every request exactly as the session holds it.
+ */
+export function recordedBatchNudgeTurns(raw) {
+  const n = Number.parseInt(String(raw ?? "").trim(), 10);
+  return Number.isFinite(n) && n > 0 ? n : 0;
+}
+
+/**
  * The count bound as the recorded key states it (issue #989): a positive whole number of repeats of one path in one
  * session, or 0 for "no count bound". A value this file does not understand is 0 — the rule the configuration did not
  * state is not one a child loses a read to.
@@ -204,6 +214,22 @@ export function ageNotice(tool, size, turn, age, path = "", lines = 0) {
     ? `read a range of it again (ctx_read mode="lines:1-${lines}")`
     : "call it again if it is still what you need";
   return `[LOOP-AGED-RESULT: ${what} was dropped from this request after ${age} turns — ${again}]\n`;
+}
+
+/**
+ * The one line a chain of single-call turns appends to the request (issue #1477): the count of consecutive turns and
+ * the batching instruction. It changes only the request, so the session's transcript never carries it.
+ */
+export function batchNudgeNotice(streak) {
+  return `[LOOP-BATCH-NUDGE: ${streak} single-call turns — batch independent reads/greps/sed into one turn]\n`;
+}
+
+/**
+ * One line of the trim record per firing of the batch nudge (issue #1477): the count of consecutive single-call turns
+ * that fired it, so a reader can count how often a child was nudged beside the stream that measured its calls.
+ */
+export function batchNudgeRecordLine(streak) {
+  return `LOOP-BATCH-NUDGE: ${streak} single-call turns\n`;
 }
 
 /**
@@ -717,6 +743,47 @@ export function ageMessages(messages, turns, record, ages) {
   return changed ? out : null;
 }
 
+/**
+ * The number of trailing consecutive assistant turns that each carried exactly one tool call (issue #1477). A turn
+ * with no call or two or more calls ends the chain: batching is the shape a single-call turn did not have, and an
+ * assistant message with no toolCall is not a single-call turn.
+ */
+export function singleCallStreak(messages) {
+  if (!Array.isArray(messages)) return 0;
+  let streak = 0;
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const message = messages[i];
+    if (!message || typeof message !== "object" || message.role !== "assistant") continue;
+    const content = Array.isArray(message.content) ? message.content : [];
+    const calls = content.filter((block) => block && block.type === "toolCall").length;
+    if (calls !== 1) break;
+    streak += 1;
+  }
+  return streak;
+}
+
+/**
+ * The batch nudge rule (issue #1477): when the last `turns` consecutive assistant turns each carried one tool call, the
+ * request carries one appended user message naming the chain and the batch instruction, or `null` when the chain is
+ * shorter. The messages array handed in is the session's and is never mutated: the caller gets a new array with one
+ * extra message, so the transcript an evidence check reads stays as it is. Each request that carries the line appends
+ * one `LOOP-BATCH-NUDGE` record line beside the child's stream.
+ */
+export function batchNudgeMessages(messages, turns, record) {
+  if (!(turns > 0) || !Array.isArray(messages)) return null;
+  const streak = singleCallStreak(messages);
+  if (streak < turns) return null;
+  if (record) {
+    try {
+      appendFileSync(record, batchNudgeRecordLine(streak));
+    } catch {
+      // A record that cannot be written is not a reason to withhold the line the request asked for.
+    }
+  }
+  const nudge = { role: "user", content: [{ type: "text", text: batchNudgeNotice(streak) }] };
+  return [...messages, nudge];
+}
+
 /** The extension factory: one hook, the bound the run recorded, and the ledger of what this item's children read. */
 export default function (pi) {
   // The ledger is the item's (issue #858): the adapter names the file beside the item's event stream, so the child
@@ -766,16 +833,23 @@ export default function (pi) {
       return undefined; // the result stands as the tool returned it
     }
   });
-  // The age rule (issue #1002): `context` is fired before each request over a copy of the messages, so a result older
-  // than the recorded number of turns leaves the request here and stays whole in the transcript the item's evidence
-  // reads. A hook this pi does not have costs the rule and never the child.
+  // The age and batch-nudge rules (issues #1002 and #1477): `context` is fired before each request over a copy of the
+  // messages, so a result older than the recorded age leaves the request and a chain of single-call turns carries the
+  // batch nudge here, while the transcript the item's evidence reads keeps its messages. Each rule runs on its own
+  // recorded key: the hook is active when either key is positive, and a hook this pi does not have costs the rules and
+  // never the child.
   try {
     pi.on("context", async (event) => {
       try {
         const turns = recordedAgeTurns(process.env.LOOP_TOOL_RESULT_AGE_TURNS);
-        if (!turns) return undefined;
+        const nudgeTurns = recordedBatchNudgeTurns(process.env.LOOP_BATCH_NUDGE_TURNS);
+        if (!turns && !nudgeTurns) return undefined;
         const record = process.env.LOOP_TOOL_RESULT_TRIM_RECORD || "";
-        const messages = ageMessages(event && event.messages, turns, record, ages);
+        const base = event && event.messages;
+        const aged = turns ? ageMessages(base, turns, record, ages) : null;
+        const request = aged || base;
+        const nudged = nudgeTurns ? batchNudgeMessages(request, nudgeTurns, record) : null;
+        const messages = nudged || aged;
         return messages ? { messages } : undefined;
       } catch {
         return undefined; // the request stands as the session holds it

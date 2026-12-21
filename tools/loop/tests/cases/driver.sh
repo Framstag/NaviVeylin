@@ -26,6 +26,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#aHunkOutsideEveryCaseBodyOwesEveryCase'
   printf '%s\n' 'driver#aHunkInEachOfTwoCasesFilesSelectsBothCases'
   printf '%s\n' 'driver#everyCaseDeclaresTheFilesItCanReach'
+  printf '%s\n' 'driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot'
   printf '%s\n' 'driver#aCaseWithNoSelectionRowIsRefused'
   printf '%s\n' 'driver#anArmTableInASecondFileIsCompared'
   printf '%s\n' 'driver#everyEngineScriptIsInTheTable'
@@ -2943,4 +2944,23 @@ case_driver_theBoundaryCaseDeclaresTheFilesItGuards() {
       *) fail "the boundary case must declare $f, which its change grew: got $files" ;;
     esac
   done
+}
+
+case_driver_aCasesScratchRootIsTheSameWidthWhateverTheSlot() {
+  # files: tools/loop/tests/loop-selftest.sh
+  # The composed worker prompt carries the case's own scratch root ten times (`tools/loop/child.sh` renders
+  # `CHANGE_ROOT`, `WORK_PACKAGE`, `EVIDENCE_DIR`, `SCRATCH_DIR` and `WORKER_REFERENCE` under it), so a slot
+  # directory one character longer renders a prompt ten bytes larger: the guard that reads that render against
+  # `LOOP_WORKER_PROMPT_MAX_BYTES` then reports where the work sits instead of how large the template is — the same
+  # tree passed the guard at 29 002 B on a one-digit slot and failed it at 29 012 B on a two-digit one (issue #1115).
+  # The slot's number is the one path segment the driver owns, so the driver names it in a fixed width.
+  local dir slot
+  dir=$(dirname "$LOOP_CASE_TMP")
+  slot=$(basename "$dir")
+  case "$slot" in
+    [0-9][0-9][0-9]) : ;;
+    *) fail "the case root names its slot '$slot', a name whose width moves with the pool slot: the composed prompt carries that path ten times, so a two-digit slot renders it 10 B larger than a one-digit one and the guard reads the pool instead of the template (issue #1115)" ;;
+  esac
+  assert_eq "$(printf '%03d' "$((10#$slot))")" "$slot" \
+    "and the name is the slot's own number, zero-padded, which is what gives every slot a path of the same length"
 }

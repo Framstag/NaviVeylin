@@ -1,0 +1,5 @@
+driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot|   the case root names its slot '0', a name whose width moves with the pool slot: the composed prompt carries that path ten times, so a two-digit slot renders it 10 B larger than a one-digit one and the guard reads the pool instead of the template (issue #1115)
+--- driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot[0] (exit 1)
+  the case root names its slot '0', a name whose width moves with the pool slot: the composed prompt carries that path ten times, so a two-digit slot renders it 10 B larger than a one-digit one and the guard reads the pool instead of the template (issue #1115)
+FAIL driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot
+loop-selftest: 1 of 1 cases failed

@@ -399,9 +399,21 @@ cmd_start_item() {
   [ -d "$worktree" ] || loop_die "start-item: no worktree at $worktree — run 'create' first"
   check_base
   # One writer per tree: a dirty tree is another item's unfinished work, and committing over it would
-  # attribute two changes to one branch.
-  local dirty
-  dirty=$(gitw status --porcelain)
+  # attribute two changes to one branch. The change copy this start itself places in the worktree is not
+  # dirt: a retry of the same item sees the directory `copy_named_change` copied, so the guard leaves the
+  # paths under it to the copy and names only the dirt beside it (issue #1532).
+  local dirty change_path="" entry path
+  if [ -n "$change" ]; then
+    change_path=$(loop_conf_value LOOP_CHANGE_SOURCE_DIR)
+    change_path="${change_path:-openspec/changes}/$change"
+  fi
+  dirty=$(gitw status --porcelain -uall | while IFS= read -r entry; do
+    path="${entry#???}"
+    if [ -n "$change_path" ]; then
+      case "$path" in "$change_path"|"$change_path"/*) continue ;; esac
+    fi
+    printf '%s\n' "$entry"
+  done)
   [ -z "$dirty" ] || loop_refuse "the worktree is not clean — refusing to start #$issue:
 $dirty"
   # The prepared change is copied in *before* the branch is cut and before any child exists: the worktree is cut from

@@ -1618,7 +1618,11 @@ is why the cases stage that shape rather than a worked item.
 
 What it does with a start the worktree refuses: a tree that is not clean is the *previous* item's unfinished work
 — `start-item` refuses it, because committing over it would attribute two changes to one branch — so the run
-attributes the refusal before it ends on it. The worktree's own branch marker names the item whose branch the tree
+attributes the refusal before it ends on it. The copy of the change that a start itself placed in the worktree
+(`copy_named_change`, `tools/loop/worktree.sh:257`) is not that dirt: when the start names a change with
+`--change`, the dirty-tree reading leaves the paths under `$LOOP_CHANGE_SOURCE_DIR/<change>` to the copy, so a
+retry of the same item does not refuse the tree the run itself made, and the refusal names only the paths beside
+it (issue #1532; case `run#theItemsOwnChangeCopyIsNotDirt`). The worktree's own branch marker names the item whose branch the tree
 is on, which is the reading the start-time pre-flight already makes, and that item is recorded `blocked` with the
 leftovers and escalated, exactly as that pre-flight records it; the stop reason names the item and the files it
 found, not the refusal's first line. The candidate that could not start is neither recorded nor escalated:

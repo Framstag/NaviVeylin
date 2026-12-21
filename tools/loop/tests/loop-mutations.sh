@@ -1933,18 +1933,24 @@ MUTATIONS=(
   # 1494.1 — a conflicting request is not counted against the in-flight ceiling (issue #1494): restoring the unfiltered
   # count makes the guard case stop at the ceiling of three instead of starting item 21.
   '1494.1@-@tools/loop/loop.conf@run#aConflictedRequestIsNotCounted@the count excluding requests recorded as conflicting (issue #1494)@s|^LOOP_OPEN_PRS_CMD=.*$|LOOP_OPEN_PRS_CMD="gh pr list --limit 100 --json number --jq length"|'
+<<<<<<< HEAD
   # 1516.1 — the bounded retry of the open pull requests read before a remote ref is kept (issue #1516): without the
   # retry the first failed read keeps every remote ref, and the case must notice.
   '1516.1@-@tools/loop/lib.sh@worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept@the bounded retry of the open pull requests read before a remote ref is kept (issue #1516)@s|^    \[ "\$attempt" -le "\$max" \] \|\| return 1$|    return 1|'
   # 1516.2 — an unreadable open-pull-request read keeps every remote ref and names the count (issue #1516): dropping
   # the unread mark lets the sweep delete a ref nobody could judge.
   '1516.2@-@tools/loop/worktree.sh@worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept@the unreadable open-pull-request read keeping every remote ref and naming the count (issue #1516)@s%pr_unread=1$%pr_unread=0%'
+=======
+<<<<<<< HEAD
+>>>>>>> 6a995ab01 (fix: the-dirty-tree-guard-reads-the-item-s-ow (#1532))
   # 1495.1 — the restore reads its paths from the project tree's own readings, not from the round's kept patch
   # (issue #1495): with the patch deciding again, the case reads ops.txt named back in place of round-wrote.txt.
   '1495.1@-@tools/loop/leftovers.sh@run#theRestoreReadsTheProjectTreeNotThePatch@the restore reading its paths from the project tree instead of the round'"'"'s kept patch (issue #1495)@s|^  paths=\$(printf .*loop_drop_ignorable_writes .*$|  paths=\$(sed -n '"'"'s#^diff --git a/.* b/##p'"'"' "$4")|'
-  # 1463.1 — a base branch ahead of its remote's base branch is refused before the pre-screen (issue #1463): without
-  # the reading the run works the items on a base the next reset drops, while the tracker still says the work landed.
-  '1463.1@-@tools/loop/run.sh@run#theBaseAheadOfItsRemoteIsRefused@the refusal of a base carrying commits the remote base branch lacks (issue #1463)@s|^if \[ "\$ahead_count" -gt 0 \]; then$|if false; then|'
+=======
+  # 1532.1 — the start excludes the change copy it placed in the worktree from the dirty-tree reading (issue #1532):
+  # without the exclusion a retry of the same item reads that copy as dirt and refuses the tree the run itself made.
+  '1532.1@-@tools/loop/worktree.sh@run#theItemsOwnChangeCopyIsNotDirt@the start excludes the change copy it copied from the dirty-tree guard (issue #1532)@s|^    path="${entry#???}"$|    path="$entry"|'
+>>>>>>> 833953685 (fix: the-dirty-tree-guard-reads-the-item-s-ow (#1532))
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

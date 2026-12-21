@@ -123,6 +123,14 @@ age_turns=$(sed -n 's/^LOOP_TOOL_RESULT_AGE_TURNS=["]\{0,1\}\([0-9][0-9]*\)["]\{
   "$here/loop/loop.conf" 2>/dev/null | tail -1)
 export LOOP_TOOL_RESULT_AGE_TURNS="${age_turns:-0}"
 
+# …and how many consecutive single-call assistant turns a child may run before its request carries a batch nudge
+# (issue #1477). The key is the adapter's beside the age key, for the same reason (D16): a positive whole number of
+# turns is handed over as it is recorded, and `0` — the value a project that records no key or a value this file does
+# not understand is handed — leaves every request as the session holds it.
+nudge_turns=$(sed -n 's/^LOOP_BATCH_NUDGE_TURNS=["]\{0,1\}\([0-9][0-9]*\)["]\{0,1\}[[:space:]]*$/\1/p' \
+  "$here/loop/loop.conf" 2>/dev/null | tail -1)
+export LOOP_BATCH_NUDGE_TURNS="${nudge_turns:-0}"
+
 if [ $# -lt 2 ]; then
   printf 'pi-child-events: usage: %s <command> [args…] <prompt-file>\n' "$(basename "$0")" >&2
   exit 2

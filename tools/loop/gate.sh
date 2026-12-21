@@ -863,7 +863,7 @@ st_named_stopped=(); st_state_at=()
 # made the whole leg red at every base the run recorded, all six in `.pi/issue-loop/base-red.log`, 859–944 s each (#980):
 # one leg that no clean tree is green at. `LOOP_CHILD_EVENTS` is cleared with them: the stream is the item's child's,
 # and a step that wrote into it would put its own lines in the record a later reader attributes the item by.
-item_session_vars=(LOOP_TOOL_RESULT_MAX_CHARS LOOP_TOOL_RESULT_AGE_TURNS LOOP_REPEAT_READ LOOP_REPEAT_READ_REFUSALS \
+item_session_vars=(LOOP_TOOL_RESULT_MAX_CHARS LOOP_TOOL_RESULT_AGE_TURNS LOOP_BATCH_NUDGE_TURNS LOOP_REPEAT_READ LOOP_REPEAT_READ_REFUSALS \
   LOOP_CHILD_SESSION \
   LOOP_TOOL_RESULT_TRIM_RECORD LOOP_TOOL_RESULT_LEDGER LOOP_CHILD_EVENTS LOOP_BASE_RED)
 

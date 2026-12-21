@@ -227,6 +227,16 @@ session advances every turn, so the prefix is re-established once per request ra
 project that records no key is handed, and `trim#aResultOlderThanTheAgeIsStubbedAndNamed` still holds the rule the
 engine supports for a project that records a positive number.
 
+The prompt asked for batching too and the archive still paid 1.27 calls per turn (issue #1477): 56 159 of 69 676
+tool-calling assistant turns carried one call and 14.3 % two. So the same `context` hook carries a fourth rule over the
+same copy of the messages: after `LOOP_BATCH_NUDGE_TURNS` consecutive single-call assistant turns it appends one
+`[LOOP-BATCH-NUDGE: <n> single-call turns — batch independent reads/greps/sed into one turn]` line to the request as
+one message and writes `LOOP-BATCH-NUDGE: <n> single-call turns` to the trim record beside the child's stream, once per
+firing, leaving the transcript unchanged; a turn with two calls breaks the chain and `0`/an absent key leaves every
+request as it stands. `tools/loop/loop.conf` records **3**; `tools/pi-child-events.sh` exports it and
+`tools/loop/gate.sh` clears it from a gate step's session like the age key. Guard:
+`repeat#aThirdSingleCallTurnAddsTheNudge` with mutation `1477.1`.
+
 That count used to be readable only offline, in the archive's own streams (issue #814): the item's record now carries
 it, so a report says whether the rule holds without `tools/loop-spend.py` being run first. `state.sh done` counts —
 per session, from the stream it already opens — the file reads whose path the **session** had already read

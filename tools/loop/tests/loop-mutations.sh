@@ -1697,6 +1697,10 @@ MUTATIONS=(
   # result is stubbed the turn it arrives instead of after the recorded number of turns, and
   # `trim#aResultOlderThanTheAgeIsStubbedAndNamed` is what must notice.
   '1002.1@-@../pi-trim-result.mjs@trim#aResultOlderThanTheAgeIsStubbedAndNamed@the comparison that keeps a young result in the request, so every result is stubbed the turn it arrives and a child that has just been handed a section reads a line about it (issue #1002)@s|      if (age < turns) return message;|      if (false) return message;|'
+  # 1477.1 — the fourth request rule: three consecutive single-call assistant turns carry a batch nudge line, and a
+  # two-call turn breaks the chain (issue #1477). The record removes the threshold comparison, so any transcript is
+  # nudged, including the two-call and broken-chain requests, and `repeat#aThirdSingleCallTurnAddsTheNudge` must notice.
+  '1477.1@-@../pi-trim-result.mjs@repeat#aThirdSingleCallTurnAddsTheNudge@the threshold that keeps a short or broken single-call chain from being nudged, so a two-call turn is answered with the batch nudge and the record line the case counts is written too (issue #1477)@s|  if (streak < turns) return null;|  if (false) return null;|'
   # 1009.1 — the key a read is measured by: the read tool's path and a shell range read are one entry under the
   # worktree's root, so a path typed absolutely and the same path typed relatively collide (issue #1009). The record
   # undoes the normalisation, so the two spellings are two keys again and the case that reads the file twice must notice.

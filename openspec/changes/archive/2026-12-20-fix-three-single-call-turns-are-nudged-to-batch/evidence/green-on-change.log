@@ -1,0 +1,4 @@
+PASS repeat#aThirdSingleCallTurnAddsTheNudge
+PASS adapter#theChildIsStartedWithTheResultBound
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#noEngineFileExceedsItsBound

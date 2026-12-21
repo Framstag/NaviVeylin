@@ -625,7 +625,7 @@ cmd_rework_owed() {
   done
   case "$issue" in ''|*[!0-9]*) loop_die "rework-owed: usage: state.sh rework-owed <issue> --branch B --paths P" ;; esac
   [ -n "$branch" ] || loop_die "rework-owed: --branch is required — the attempt is continued on the branch it names"
-  patch_state '(.excluded = ((.excluded // []) | map(select(.issue != $i)) + [{issue: $i, verdict: "rework", mechanism: "conflict-rework", branch: $b, paths: $p}]))' \
+  patch_state '(.excluded = ((.excluded // []) | map(select(.issue != $i)) + [{issue: $i, mechanism: "conflict-rework", branch: $b, paths: $p}]))' \
     --argjson i "$issue" --arg b "$branch" --arg p "$paths"
   printf 'rework owed: #%s continues on %s — the base refused its landing over: %s\n' "$issue" "$branch" "${paths:-its own paths}"
 }

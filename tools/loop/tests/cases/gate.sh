@@ -59,6 +59,7 @@ loop_shell_cases() {
   printf '%s\n' 'gate#aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement'
   printf '%s\n' 'gate#aCompiledPathAsksTheCommandItsTreeOwns'
   printf '%s\n' 'gate#theBaseRedOwesEveryCompiledCommand'
+  printf '%s\n' 'gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase'
 }
 
 case_gate_theDeltaSelectsTheSuitesItTouches() {
@@ -2473,4 +2474,58 @@ case_gate_theBaseRedOwesEveryCompiledCommand() {
   assert_not_contains "$out" 'names a command no pair of this profile owes' \
     "the pre-flight owes every compiled command the profile names: $out"
   [ "$rc" -eq 0 ] || fail "the pre-flight narrowed to the second pair's command did not complete: rc=$rc $out"
+}
+case_gate_aStructuralCheckMeasuresTheMergeWithTheMovedBase() {
+  # files: tools/loop/gate.sh tools/loop/lib.sh tools/loop/loop.conf
+  local d p conf base wt out rc
+  d=$(scratch); p=$(new_project)
+  conf="$d/gate.conf"
+  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
+  {
+    printf 'LOOP_GATE_COMPILED_CMD=""\n'
+    printf 'LOOP_GATE_COMPILED_PATTERNS=""\n'
+    printf 'LOOP_GATE_FIRST_STEPS=""\n'
+    printf 'LOOP_GATE_SUITES="notes/*|./check-pair"\n'
+    printf 'LOOP_GATE_MERGED_STEPS="./check-pair"\n'
+    printf 'LOOP_GATE_TALLY_DIR="%s/tally"\n' "$d"
+    printf 'LOOP_GATE_POOL_JOBS=1\n'
+    printf 'LOOP_GATE_STEP_MAX_SECONDS=30\n'
+  } >> "$conf"
+  cat > "$p/check-pair" <<'CHECK'
+if [ "$(cat notes/source.txt)" = "$(cat notes/stated.txt)" ]; then
+  printf 'notes: all 1 cases passed\n'
+  exit 0
+fi
+printf 'FAIL notes#theTwoFilesAgree\n'
+printf 'notes: 1 of 1 cases failed\n'
+exit 1
+CHECK
+  chmod +x "$p/check-pair"
+  mkdir -p "$p/notes"
+  printf '9.1\n' > "$p/notes/source.txt"
+  printf '9.1\n' > "$p/notes/stated.txt"
+  printf 'the base note\n' > "$p/notes/note.md"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'the base' >/dev/null 2>&1 \
+    || fail "could not commit the base in the throwaway repository"
+  base=$(git -C "$p" rev-parse HEAD)
+  wt="$d/wt"
+  git -C "$p" worktree add -q "$wt" -b item "$base" >/dev/null 2>&1 \
+    || fail "could not create the item's worktree"
+  # The item changes a file its check's glob owns, and the base branch moves another file the same check compares:
+  # the item tree is green, the merge the request will build is red.
+  printf 'the item note\n' > "$wt/notes/note.md"
+  printf '9.7\n' > "$p/notes/source.txt"
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'the base moved' >/dev/null 2>&1 \
+    || fail "could not commit the moved base in the throwaway repository"
+  out=$( cd "$wt" && LOOP_CONF="$conf" bash "$LOOP_ENGINE/gate.sh" --base "$base" 2>&1 )
+  rc=$?
+  assert_eq "1" "$rc" "the structural check is measured over the merge with the moved base, so the mismatch is red: $out"
+  assert_contains "$out" 'LOOP-GATE-MERGE: ./check-pair' \
+    "the gate says which step it measured over the merge: $out"
+  assert_contains "$out" 'notes#theTwoFilesAgree' \
+    "and the case the merged tree fails on is the gate's own failure: $out"
+  case "$(git -C "$p" worktree list --porcelain)" in
+    *merged-tree*) fail "the trial merge left its worktree behind: $(git -C "$p" worktree list --porcelain)" ;;
+  esac
+  return 0
 }

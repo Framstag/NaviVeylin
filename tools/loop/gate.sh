@@ -18,6 +18,10 @@
 #   LOOP_GATE_SUITES             `<glob>|<command>` pairs, `;`-separated: the suites a path pulls in
 #   LOOP_GATE_FIRST_STEPS        the same shape, read before the build and before every suite: a step that
 #                                refuses a delta in seconds is not left to the end of the gate
+#   LOOP_GATE_MERGED_STEPS       `;`-separated commands whose subject is a comparison between files: each owed step
+#                                is measured over a trial merge of the base branch into a throwaway copy of the item
+#                                worktree, because CI judges the merge request and not the item tree alone (issue
+#                                #1434)
 #   LOOP_GATE_POOL_JOBS          how many of the suites that follow may be in flight at once: the first steps and
 #                                the build run alone, and `1` is the serial gate (issue #801)
 #
@@ -116,6 +120,7 @@ compiled_patterns=$(loop_conf_value LOOP_GATE_COMPILED_PATTERNS)
 package_cmd=$(loop_conf_value LOOP_GATE_PACKAGE_CMD)
 first_steps=$(loop_conf_value LOOP_GATE_FIRST_STEPS)
 suites=$(loop_conf_value LOOP_GATE_SUITES)
+merged_steps=$(loop_conf_value LOOP_GATE_MERGED_STEPS)
 tally_root=$(loop_conf_value LOOP_GATE_TALLY_DIR)
 # The pre-flight writes no tally: it is not the item's measurement, so it holds no lock and leaves no carrier of a
 # step it measured on the base (issue #921).
@@ -289,6 +294,18 @@ if [ -z "$base" ]; then
   fi
 fi
 [ -n "$base" ] || loop_die "gate: cannot resolve a base to compare against — pass --base <sha>"
+# The base branch's current commit is the tree the request will merge into, not only the commit the run recorded:
+# a base that moved while the item was worked is what CI merges, and the trial merge below must carry it (issue
+# #1434). A branch that is absent or is not ahead of the resolved base leaves the base as it stands.
+merged_base="$base"
+if [ -n "$merged_steps" ]; then
+  merged_base_ref=$(loop_base_ref)
+  merged_base_tip=$(git rev-parse --verify --quiet "refs/heads/$merged_base_ref^{commit}" 2>/dev/null || true)
+  if [ -n "$merged_base_tip" ] && [ "$merged_base_tip" != "$base" ] &&
+    git merge-base --is-ancestor "$base" "$merged_base_tip" 2>/dev/null; then
+    merged_base="$merged_base_tip"
+  fi
+fi
 # Which of the five sources answered is on the console of a measuring gate, so a log that ends without a verdict still
 # says which commit the delta was measured from and a stale one is visible in the line rather than in the seconds.
 [ "$plan" -eq 1 ] || say "LOOP-GATE-BASE: $base (from $base_source)"
@@ -318,6 +335,17 @@ matches() { # <space-separated globs> <path>
     case "$2" in $glob) [ "$was_f" -eq 1 ] || set +f; return 0 ;; esac
   done
   [ "$was_f" -eq 1 ] || set +f
+  return 1
+}
+
+is_merged_step() { # <command> → 0 when the profile measures this step over a trial merge of the base
+  local cmd=$1 entry
+  [ -n "$merged_steps" ] || return 1
+  while IFS=';' read -r entry; do
+    [ -n "${entry:-}" ] || continue
+    entry=${entry//\{base\}/$base}
+    [ "$entry" = "$cmd" ] && return 0
+  done <<< "$merged_steps"
   return 1
 }
 
@@ -633,6 +661,7 @@ gate_end_steps() {
 gate_end_on_exit() {
   gate_end_steps
   gate_release_tally
+  cleanup_merged_tree
   rm -rf "$gate_tmp"
 }
 trap gate_end_on_exit EXIT
@@ -742,6 +771,62 @@ release_base_tree() { # remove the detached worktree `base_tree` made, when it m
   base_tree_temp=""
   return 0
 }
+# A trial merge of the base branch's current commit into a throwaway copy of the item worktree (issue #1434): a
+# structural check that compares two files can pass on the item's tree and fail once the base it will merge with
+# has moved. The copy is a detached worktree at HEAD, carries the item's uncommitted work, and merges the base
+# branch's current commit with `--no-commit`; the gate removes it when it ends and never leaves it in the worktree
+# list.
+cleanup_merged_tree() {
+  [ -n "${merged_tree:-}" ] || return 0
+  git -C "$LOOP_ROOT" worktree remove --force "$merged_tree" >/dev/null 2>&1 ||
+    git -C "$LOOP_ROOT" worktree prune >/dev/null 2>&1 || true
+  rm -rf "$merged_tree" 2>/dev/null || true
+  merged_tree=""
+  merged_tree_ready=0
+  return 0
+}
+prepare_merged_tree() { # → 0 when the trial merge tree is ready; merged_tree_error names a refusal
+  local item_head patch f
+  merged_tree_error=""
+  if [ "${merged_tree_ready:-0}" -eq 1 ]; then return 0; fi
+  [ -n "${merged_base:-}" ] || merged_base="$base"
+  merged_tree="$gate_tmp/merged-tree"
+  item_head=$(git rev-parse --verify --quiet 'HEAD^{commit}' 2>/dev/null) || {
+    merged_tree_error="the item's HEAD could not be resolved"
+    cleanup_merged_tree
+    return 1
+  }
+  rm -rf "$merged_tree" 2>/dev/null || true
+  git -C "$LOOP_ROOT" worktree add --detach --force "$merged_tree" "$item_head" >/dev/null 2>&1 || {
+    merged_tree_error="a detached worktree at the item's HEAD could not be created"
+    cleanup_merged_tree
+    return 1
+  }
+  patch="$gate_tmp/merged-item.patch"
+  if ! git -C "$LOOP_ROOT" diff --binary HEAD > "$patch" 2>/dev/null; then
+    merged_tree_error="the item's uncommitted changes could not be read"
+    cleanup_merged_tree
+    return 1
+  fi
+  if [ -s "$patch" ] && ! git -C "$merged_tree" apply --binary "$patch" >/dev/null 2>&1; then
+    merged_tree_error="the item's uncommitted changes could not be applied to the trial merge tree"
+    cleanup_merged_tree
+    return 1
+  fi
+  while IFS= read -r -d '' f; do
+    mkdir -p "$merged_tree/$(dirname "$f")" 2>/dev/null || true
+    cp -a "$LOOP_ROOT/$f" "$merged_tree/$f" 2>/dev/null || true
+  done < <(git -C "$LOOP_ROOT" ls-files --others --exclude-standard -z 2>/dev/null || true)
+  if ! git -C "$merged_tree" -c user.name=loop -c user.email=loop@localhost \
+      merge --no-commit --no-ff "$merged_base" >/dev/null 2>&1; then
+    git -C "$merged_tree" merge --abort >/dev/null 2>&1 || true
+    merged_tree_error="the trial merge of ${merged_base:0:12} into the item conflicts"
+    cleanup_merged_tree
+    return 1
+  fi
+  merged_tree_ready=1
+  return 0
+}
 # The record is written from the measurement's own output, and `state.sh base-red-step` merges it: the record a run
 # already holds stays, one step wider, and `run.baseRedBase` names the commit this measurement was taken on. A step the
 # base is green at records nothing (its absence is what the gate already reads as "the base carried no red here"), and
@@ -843,7 +928,7 @@ fi
 # whether this wave already named it as a step that is stopped rather than running, and when its group was last
 # looked at for that (issue #948).
 st_cmd=(); st_pid=(); st_stream=(); st_status=(); st_started=(); st_ended=(); st_overran=(); st_announced=(); st_followed=()
-st_named_stopped=(); st_state_at=()
+st_named_stopped=(); st_state_at=(); st_dir=(); st_prefail_msg=()
 
 # ── the environment a step is measured in (issue #980) ─────────────────────────────────────────────────────────
 # A step is a project command, never a child of the item's session: the facts `tools/pi-child-events.sh` hands a
@@ -868,7 +953,9 @@ item_session_vars=(LOOP_TOOL_RESULT_MAX_CHARS LOOP_TOOL_RESULT_AGE_TURNS LOOP_BA
   LOOP_TOOL_RESULT_TRIM_RECORD LOOP_TOOL_RESULT_LEDGER LOOP_CHILD_EVENTS LOOP_BASE_RED)
 
 start_step() { # <slot> <command> → the step is running, its own files written and its own clock started
-  local i=$1 cmd=$2 stream status_file
+  local i=$1 cmd=$2 stream status_file dir prefail
+  dir=${st_dir[i]:-}
+  prefail=${st_prefail_msg[i]:-}
   st_cmd[i]=$cmd
   stream="$gate_tmp/step-$i.out"
   status_file="$gate_tmp/step-$i.status"
@@ -893,6 +980,15 @@ start_step() { # <slot> <command> → the step is running, its own files written
   # step because a stopped child prints nothing.
   set -m
   ( unset "${item_session_vars[@]}"
+    if [ -n "$prefail" ]; then
+      printf '%s\n' "$prefail"
+      printf '1\n' > "$status_file"
+      exit 0
+    fi
+    if [ -n "$dir" ] && ! cd "$dir"; then
+      printf '1\n' > "$status_file"
+      exit 0
+    fi
     $cmd; printf '%s\n' "$?" > "$status_file" ) >"$stream" 2>&1 < /dev/null &
   st_pid[i]=$!
   set +m
@@ -1148,10 +1244,29 @@ run_wave() { # <slot> … → the steps started together, waited for, then each 
   for slot in "$@"; do finish_step "$slot"; done
 }
 
+# A structural step whose subject is two files compared with each other is measured over the merge the request will
+# build, never the item's own tree alone (issue #1434): the profile names those commands in `LOOP_GATE_MERGED_STEPS`,
+# and one trial merge of the base branch's current commit into a throwaway copy of the item worktree holds them.
+run_merged_wave() { # <slot> → one step measured over a trial merge of the moved base
+  local slot=$1 cmd="${owed_cmd[$1]}"
+  say "LOOP-GATE-MERGE: $cmd"
+  if prepare_merged_tree; then
+    st_dir[slot]="$merged_tree"
+  else
+    st_prefail_msg[slot]="LOOP-GATE-MERGE-FAILED: $cmd — ${merged_tree_error:-the trial merge tree could not be prepared}"
+  fi
+  run_wave "$slot"
+}
+
 # The owed list is walked in the order the profile gave it, and the kind of the list that owed a step decides the
 # wave: a first step and the build run alone, and a run of adjacent suites runs up to `LOOP_GATE_POOL_JOBS` at once.
 slot_next=0
 while [ "$slot_next" -lt "${#owed_cmd[@]}" ]; do
+  if is_merged_step "${owed_cmd[slot_next]}"; then
+    run_merged_wave "$slot_next"
+    slot_next=$((slot_next + 1))
+    continue
+  fi
   if [ "${owed_kind[slot_next]}" != "suite" ] || [ "$pool_jobs" -le 1 ]; then
     run_wave "$slot_next"
     slot_next=$((slot_next + 1))
@@ -1160,7 +1275,8 @@ while [ "$slot_next" -lt "${#owed_cmd[@]}" ]; do
   wave_slots=()
   last=$slot_next
   j=$slot_next
-  while [ "$j" -lt "${#owed_cmd[@]}" ] && [ "${#wave_slots[@]}" -lt "$pool_jobs" ] && [ "${owed_kind[j]}" = "suite" ]; do
+  while [ "$j" -lt "${#owed_cmd[@]}" ] && [ "${#wave_slots[@]}" -lt "$pool_jobs" ] && [ "${owed_kind[j]}" = "suite" ] &&
+    ! is_merged_step "${owed_cmd[j]}"; do
     wave_slots+=("$j")
     last=$j
     j=$((j + 1))

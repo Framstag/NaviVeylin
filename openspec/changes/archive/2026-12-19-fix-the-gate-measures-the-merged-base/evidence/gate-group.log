@@ -1,0 +1,75 @@
+loop-selftest: set estimated: 52 of 53 case(s) carry no figure, counted at the dearest case of their group — projection 7.42 s at 4 worker(s), ceiling 3000 s (gate#theMapCoversEveryPipelineStep, gate#theCompiledStepPackagesWhatThePipelinePackages, gate#aPipelineCheckIsOwedByItsPaths, gate#aPathACheckReadsOwesThatStepsCommandSet, gate#anEnginePathOwesTheRecordCheck, gate#theSuitesOutputReachesTheConsoleWhileItRuns, gate#aStepEndsWithItsCommandNotWithItsWatchers, gate#aStepCannotReadTheCallersStdin, gate#aStepIsBoundedAndTheOverrunNamesIt, gate#aStoppedStepIsNamedBeforeItsBound, gate#aFailingSuiteIsReadFromTheSameStream, gate#aFailingSuiteWithNoSummaryInventsNoTest, gate#aCompiledStepsTallyIsNotHidden, gate#aTestFailureIsAFailureNotAnError, gate#aLoneAssertionErrorIsNotACase, gate#aRedGateWritesTheLogItIsAttributedFrom, gate#theSummaryNamesWhatEachSuiteCost, gate#independentStepsRunTogether, gate#aFailingSuitesTallyIsUnchangedByItsNeighbours, gate#aBaseRedStepIsSubtractedAndNamed, gate#aStepsUnnamedRedIsPairedByItsLine, gate#theBaseStateIsMeasuredWhenTheGateFirstNeedsIt, gate#aStepIsNotHandedTheItemsSession, gate#aPooledWavePrintsEachStepWholeWhenItEnds, gate#aCarrierAnotherRunWroteIsNotReadAsThisOnes, gate#aSecondGateRefusesWhileOneRuns, gate#anArchivedArtefactOwesNoBuild, gate#aModuleResourceOwesTheBuild, gate#theGateNamesTheProfileItRead, gate#theChildReadsTheProfileOfTheTreeItWorksIn, gate#aThirdFullRunInOneSessionIsRefused, gate#theGateAndTheRoundNameOneTree, gate#aMovedChangeNamesTheSameTree, gate#aRedGateRestoresTheChangeToItsUnarchivedName, gate#theGateCompletesTheChangeBeforeTheGate, gate#runsUnderTheWorktreeEnvironment, gate#theDeltaHandsASuiteTheBaseItMeasured, gate#theBaseIsReadFromTheRunNotFromTheRemote, gate#theDeclarationCaseIsOwedFirst, gate#aGreenLogNamesNoFailingCase, gate#aFailingCaseCarriesItsFactsAndItsRerun, gate#twoFailuresNameTheFirstAndCountTheRest, gate#aStepThatNamesNoCaseIsAttributedByItsStep, gate#theBlockStaysInsideTheRecordedBound, gate#theStepBoundIsClampedByTheCeilingTheCallerNamed, gate#aGateEndedAtItsBoundEndsTheStepGroups, gate#aBaseThatMovedDuringTheGateIsStillMeasured, gate#aBaseRedMeasurementIsNotPaidTwice, gate#aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement, gate#aCompiledPathAsksTheCommandItsTreeOwns, gate#theBaseRedOwesEveryCompiledCommand, gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase)
+PASS gate#theMapCoversEveryPipelineStep
+PASS gate#theCompiledStepPackagesWhatThePipelinePackages
+PASS gate#aPipelineCheckIsOwedByItsPaths
+PASS gate#theDeltaSelectsTheSuitesItTouches
+PASS gate#anEnginePathOwesTheRecordCheck
+PASS gate#aStepEndsWithItsCommandNotWithItsWatchers
+PASS gate#aStepCannotReadTheCallersStdin
+PASS gate#aPathACheckReadsOwesThatStepsCommandSet
+PASS gate#aFailingSuiteIsReadFromTheSameStream
+PASS gate#aFailingSuiteWithNoSummaryInventsNoTest
+PASS gate#aStepIsBoundedAndTheOverrunNamesIt
+PASS gate#aCompiledStepsTallyIsNotHidden
+PASS gate#aTestFailureIsAFailureNotAnError
+PASS gate#aLoneAssertionErrorIsNotACase
+PASS gate#theSuitesOutputReachesTheConsoleWhileItRuns
+PASS gate#aRedGateWritesTheLogItIsAttributedFrom
+PASS gate#aFailingSuitesTallyIsUnchangedByItsNeighbours
+PASS gate#theSummaryNamesWhatEachSuiteCost
+PASS gate#independentStepsRunTogether
+PASS gate#aStepsUnnamedRedIsPairedByItsLine
+PASS gate#aStepIsNotHandedTheItemsSession
+PASS gate#aBaseRedStepIsSubtractedAndNamed
+PASS gate#aCarrierAnotherRunWroteIsNotReadAsThisOnes
+PASS gate#aSecondGateRefusesWhileOneRuns
+PASS gate#anArchivedArtefactOwesNoBuild
+PASS gate#aModuleResourceOwesTheBuild
+PASS gate#theGateNamesTheProfileItRead
+PASS gate#theBaseStateIsMeasuredWhenTheGateFirstNeedsIt
+PASS gate#aThirdFullRunInOneSessionIsRefused
+PASS gate#aStoppedStepIsNamedBeforeItsBound
+PASS gate#aPooledWavePrintsEachStepWholeWhenItEnds
+PASS gate#aRedGateRestoresTheChangeToItsUnarchivedName
+PASS gate#theGateAndTheRoundNameOneTree
+PASS gate#aMovedChangeNamesTheSameTree
+PASS gate#theGateCompletesTheChangeBeforeTheGate
+PASS gate#theDeltaHandsASuiteTheBaseItMeasured
+PASS gate#theDeclarationCaseIsOwedFirst
+PASS gate#aGreenLogNamesNoFailingCase
+PASS gate#aFailingCaseCarriesItsFactsAndItsRerun
+PASS gate#twoFailuresNameTheFirstAndCountTheRest
+PASS gate#runsUnderTheWorktreeEnvironment
+PASS gate#aStepThatNamesNoCaseIsAttributedByItsStep
+PASS gate#theBlockStaysInsideTheRecordedBound
+PASS gate#theBaseIsReadFromTheRunNotFromTheRemote
+PASS gate#theStepBoundIsClampedByTheCeilingTheCallerNamed
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
+PASS gate#aBaseThatMovedDuringTheGateIsStillMeasured
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261218-131432')
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| HEAD ist jetzt bei a6fa979 an engine of its own
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS gate#aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement
+PASS gate#aGateEndedAtItsBoundEndsTheStepGroups
+PASS gate#aCompiledPathAsksTheCommandItsTreeOwns
+PASS gate#theBaseRedOwesEveryCompiledCommand
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| stub gh: recorded `gh issue edit`
+PASS gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase
+PASS gate#aBaseRedMeasurementIsNotPaidTwice
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (6f65df1)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (1a6a99d)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.p2y4kk/cases/0/tree/case.lXBEi7/origin.git
+gate#theChildReadsTheProfileOfTheTreeItWorksIn|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| HEAD ist jetzt bei 1a6a99d review: 2026-01-01-fix-demo round 1 passed (#21)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 1a6a99d).
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| stub gh: recorded `gh issue edit`
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| stub gh: recorded `gh issue edit`
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| closed #21 (completed)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn|   landing #21 6b5a2af9a5db681de9115f9115a346624c7678e1: unscored — the pipeline runs of this commit could not be read
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn|   #21 [bug/car] rank 1 — §21 An eligible bug whose cited path still exists
+PASS gate#theChildReadsTheProfileOfTheTreeItWorksIn
+loop-selftest: gate 53 cases 92.71 s
+loop-selftest: all 53 cases passed (JDK 21, offline, no token, no sandbox) — 38.89 s, selection: --group gate

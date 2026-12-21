@@ -837,6 +837,8 @@ loop_run_shell_case() {
     'land#aRequestOpenItemIsNotWorkedAgain') fn=case_land_aRequestOpenItemIsNotWorkedAgain ;;
     'leftovers#aCleanRequestIsLanded') fn=case_leftovers_aCleanRequestIsLanded ;;
     'prescreen#aConflictingRequestIsOfferedAsRework') fn=case_prescreen_aConflictingRequestIsOfferedAsRework ;;
+    'prescreen#aReworkStopsAtItsBound') fn=case_prescreen_aReworkStopsAtItsBound ;;
+    'prescreen#anItemOverALiveBranchesPathIsDeferred') fn=case_prescreen_anItemOverALiveBranchesPathIsDeferred ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

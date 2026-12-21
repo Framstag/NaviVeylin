@@ -187,6 +187,10 @@ case "$verdict" in
   clear-settled) remove_labels=("agent${separator}$(loop_role excludedSettledAgent)") ;;
   # A verdict that is no longer a refusal (the citation was repaired, the class changed) takes the label
   # the previous run wrote off, so a repair is not silently frozen.
+  defer)
+    # A deferral writes nothing (#1584): the item's own state is what the next pass reads — a branch that lands or closes
+    # releases it — and a hold or a refusal the item already carried is not this verdict's to remove.
+    ;;
   needs-device)
     # A device is a fact, not a judgement: the verdict is recorded and the work stays on the host (D15).
     add_labels=("$needs_device")
@@ -211,7 +215,7 @@ case "$verdict" in
     close_issue=1
     ;;
   *)
-    loop_die "labels: unknown verdict '$verdict' — pick, unpick, escalate, close, unspecifiable, too-wide, not-spec-shaped, needs-target, exclude-feature, exclude-settled, clear-stale, clear-feature, clear-settled, needs-device, needs-decision, needs-diagnosis"
+    loop_die "labels: unknown verdict '$verdict' — pick, unpick, escalate, close, unspecifiable, too-wide, not-spec-shaped, needs-target, exclude-feature, exclude-settled, clear-stale, clear-feature, clear-settled, defer, needs-device, needs-decision, needs-diagnosis"
     ;;
 esac
 

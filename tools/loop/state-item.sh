@@ -625,9 +625,18 @@ cmd_rework_owed() {
   done
   case "$issue" in ''|*[!0-9]*) loop_die "rework-owed: usage: state.sh rework-owed <issue> --branch B --paths P" ;; esac
   [ -n "$branch" ] || loop_die "rework-owed: --branch is required — the attempt is continued on the branch it names"
-  patch_state '(.excluded = ((.excluded // []) | map(select(.issue != $i)) + [{issue: $i, mechanism: "conflict-rework", branch: $b, paths: $p}]))' \
-    --argjson i "$issue" --arg b "$branch" --arg p "$paths"
-  printf 'rework owed: #%s continues on %s — the base refused its landing over: %s\n' "$issue" "$branch" "${paths:-its own paths}"
+  # The attempts this branch already cost (#1584): a conflict a worker could not resolve comes back at every boundary
+  # pass, and an unbounded retry spends a whole item cycle each time. The counter is per branch: the same branch
+  # recorded again is one more attempt, a different branch is a fresh attempt at 1 (the item rebuilt its work).
+  local prev_branch prev_attempts attempts
+  prev_branch=$(jq -r --argjson i "$issue" '[(.excluded // [])[] | select(.issue == $i) | select((.mechanism // "") == "conflict-rework") | .branch // ""] | .[0] // ""' "$STATE_FILE" 2>/dev/null || true)
+  prev_attempts=$(jq -r --argjson i "$issue" '[(.excluded // [])[] | select(.issue == $i) | select((.mechanism // "") == "conflict-rework") | (.attempts // 0)] | .[0] // 0' "$STATE_FILE" 2>/dev/null || true)
+  case "$prev_attempts" in ''|*[!0-9]*) prev_attempts=0 ;; esac
+  if [ "$prev_branch" = "$branch" ]; then attempts=$((prev_attempts + 1)); else attempts=1; fi
+  patch_state '(.excluded = ((.excluded // []) | map(select(.issue != $i)) + [{issue: $i, mechanism: "conflict-rework", branch: $b, paths: $p, attempts: $a}]))' \
+    --argjson i "$issue" --arg b "$branch" --arg p "$paths" --argjson a "$attempts"
+  printf 'rework owed: #%s continues on %s — the base refused its landing over: %s (attempt %s)\n' \
+    "$issue" "$branch" "${paths:-its own paths}" "$attempts"
 }
 
 # The table answers the run's questions on its own (#208, #211): which items were handled and how each ended —

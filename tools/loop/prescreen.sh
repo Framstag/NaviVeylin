@@ -141,6 +141,15 @@ container_verdict="container"
 # `0` disables the rule, which is what a project with no measurement behind it wants.
 reads_max=$(loop_conf_value LOOP_ITEM_READS_MAX)
 case "$reads_max" in ''|*[!0-9]*) reads_max=0 ;; esac
+# The attempts a conflicting request's branch is given before the run stops reworking it (#1584). A bound of `0` would
+# disable the drain's only terminating condition, so an unreadable value falls back to 2 — one attempt to resolve, one
+# to repair what the first attempt got wrong, then the owner's.
+rework_bound=$(loop_conf_value LOOP_REWORK_ATTEMPTS)
+case "$rework_bound" in ''|*[!0-9]*) rework_bound=2 ;; esac
+[ "$rework_bound" -ge 1 ] || rework_bound=2
+# The verdict a deferred item takes (#1584): a reservation defers, it does not park, so the word is the engine's own and
+# writes no label — the item's state belongs to its owner and to the branch that holds the path.
+deferred_verdict="defer"
 # The verdict is the profile's own shaping word for a too-wide item, read as a literal the profile actually names —
 # a role the profile does not carry falls back to the word `labels.sh` files under, and never invents a new one.
 too_wide_verdict=""
@@ -364,9 +373,31 @@ rework_within_run='[]'
 if [ -n "$LOOP_STATE_FILE" ] && [ -r "$LOOP_STATE_FILE" ]; then
   rework_within_run=$(jq -c '
     [(.excluded // [])[] | select((.mechanism // "") == "conflict-rework")
-     | {issue: .issue, branch: (.branch // ""), paths: (.paths // "")}]' "$LOOP_STATE_FILE" 2>/dev/null) || rework_within_run='[]'
+     | {issue: .issue, branch: (.branch // ""), paths: (.paths // ""), attempts: (.attempts // 1)}]' "$LOOP_STATE_FILE" 2>/dev/null) || rework_within_run='[]'
 fi
 [ -n "$rework_within_run" ] || rework_within_run='[]'
+
+# The paths a live change request already changes (#1584): an item whose own text names one of them is not offered while
+# that branch is live, because two items over one file cannot both land — the second is a rework before it is a request.
+# Read once per pass and never per item: one `git diff --name-only` for the whole live set, and the candidate's own
+# reading is a grep over the body this screen already holds. An empty set — a project with no open request, a forge that
+# could not answer — leaves every item screened exactly as before, because a reservation nothing can prove is no guard.
+hot_paths=""
+if [ "$write" -eq 1 ]; then
+  live_branches=$(gh pr list --limit 100 --json headRefName 2>/dev/null | jq -r '.[].headRefName // empty' 2>/dev/null || true)
+  # The base a live branch is read against: the remote's copy when the project has one, the local base otherwise — a
+  # fresh checkout that has pushed nothing has no `origin/main` and every live set would read as empty (#1584).
+  base_ref="origin/main"
+  git -C "$LOOP_ROOT" rev-parse --verify --quiet "${base_ref}" >/dev/null 2>&1 || base_ref="main"
+  for live_branch in $live_branches; do
+    [ -n "$live_branch" ] || continue
+    changed=$(git -C "$LOOP_ROOT" diff --name-only "${base_ref}...${live_branch}" 2>/dev/null || true)
+    [ -n "$changed" ] && hot_paths="${hot_paths}${changed}
+"
+  done
+  hot_paths=$(printf '%s' "$hot_paths" | sort -u)
+fi
+
 
 # The child a bound ended (#938), read once for the same reason and from the same record: an epic that spent this
 # run's slot and collected nothing from it takes no further one, and the children it still holds are the candidates
@@ -486,6 +517,20 @@ while [ "$scan_index" -lt "$count" ]; do
     jq -r --argjson i "$number" '[.[] | select(.issue == $i) | select(.branch != "") | .branch] | .[0] // empty' 2>/dev/null || true)
   rework_paths=$(printf '%s' "$rework_within_run" | \
     jq -r --argjson i "$number" '[.[] | select(.issue == $i) | .paths] | .[0] // empty' 2>/dev/null || true)
+  rework_attempts=$(printf '%s' "$rework_within_run" | \
+    jq -r --argjson i "$number" '[.[] | select(.issue == $i) | (.attempts // 1)] | .[0] // 0' 2>/dev/null || true)
+  case "$rework_attempts" in ''|*[!0-9]*) rework_attempts=0 ;; esac
+  # The reservation (#1584): the paths the item's own text names that a live change request already changes. The body
+  # is the one reading the screen already paid for, so this costs a grep beside it; the hot set was read once per
+  # pass. Empty on a pass with no live request, which leaves the item screened exactly as before.
+  reserved_paths=""
+  if [ -n "$hot_paths" ]; then
+    named_paths=$(printf '%s' "$issue" | jq -r '.body // ""' 2>/dev/null |
+      grep -oE '[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]*[A-Za-z0-9_.-]\.(sh|tsv|kt|java|py|md|json|ya?ml|cpp|h|gradle|kts)' 2>/dev/null | sort -u || true)
+    if [ -n "$named_paths" ]; then
+      reserved_paths=$(printf '%s\n' "$named_paths" | grep -Fxf <(printf '%s\n' "$hot_paths") 2>/dev/null | head -3 | paste -sd' ' - || true)
+    fi
+  fi
   already_escalated=0
   # What makes this item its owner's rather than the run's, named as it actually is: the label an earlier
   # escalation wrote, the hold it left, or both. An item that merely carries a person's hold must not be
@@ -511,7 +556,21 @@ while [ "$scan_index" -lt "$count" ]; do
   # to the boundary as its request, not handed to a child again: its work is finished and its branch already carries
   # it. The verdict is the engine's own word, like `unreadable` and `container` — the run's record says it, not the
   # tracker.
-  if [ -n "$rework_branch" ]; then
+  if [ -n "$rework_branch" ] && [ "$rework_attempts" -ge "$rework_bound" ]; then
+    # The bound (#1584): a conflict this branch already cost the run twice is not a third attempt. Each rework is a whole
+    # item cycle — a worker turn, a gate, a push — and a rebase that cannot be resolved comes back at every boundary
+    # pass, so an unbounded retry spends the run on one branch. The item goes to its owner with the paths named, as a
+    # question a person can answer, and the paths are what makes it answerable: "resolve by hand" or "abandon the
+    # attempt". A hold the item already carried is unchanged by this arm, and the pin still leads every other item.
+    verdict="$decision_verdict"
+    reason="the attempt on ${rework_branch} has already been reworked ${rework_attempts} times in this run — the conflict is not one a worker resolves, and the paths it refused over are named for a person"
+    evidence="branch ${rework_branch}${rework_paths:+ · ${rework_paths}} · ${rework_attempts} attempt(s), bound ${rework_bound}"
+    awaiting_decision=1
+    awaiting_why="${awaiting_why:+$awaiting_why / }${decision_label}"
+    awaiting_label=1
+    # The branch is not offered as work: this arm's whole point is that the item stops being offered as a rework.
+    rework_branch=""
+  elif [ -n "$rework_branch" ]; then
     # The item owns a request that no longer takes the base (#1586): the boundary recorded the branch and the paths, so
     # the item is offered as *work* that continues that attempt — not as the waiting request, whose check would never
     # finish, and not as the owner's decision, because "continue" is what this verdict already does by itself. A hold
@@ -529,6 +588,13 @@ while [ "$scan_index" -lt "$count" ]; do
     verdict="request-open"
     reason="the run recorded this item's change request #${request_number} as open — the request is offered to the boundary and the item is not worked again"
     evidence="request #${request_number} (landed: request-open)"
+  elif [ -n "$reserved_paths" ]; then
+    # A path this item names is one a live change request already changes (#1584): two items over one file cannot both
+    # land, so starting this one buys a second unmergeable request. It is deferred, never parked — the pin still leads,
+    # the labels are untouched, and the item is offered again the moment that branch lands or closes.
+    verdict="$deferred_verdict"
+    reason="the item names a path a live change request already changes — starting it would land a request the forge cannot take"
+    evidence="${reserved_paths}"
   elif [ -n "$container_type" ] && [ "$issue_type" = "$container_type" ]; then
     verdict="$container_verdict"
     reason="the item's issue type is '$issue_type', which this project declares a container — its children carry the work, so nothing is worked here"

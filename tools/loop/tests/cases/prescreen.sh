@@ -66,6 +66,8 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#anUnscoredItemWaitsBehindTheScoredOnes'
   printf '%s\n' 'prescreen#thePinOutranksTheBand'
   printf '%s\n' 'prescreen#aConflictingRequestIsOfferedAsRework'
+  printf '%s\n' 'prescreen#aReworkStopsAtItsBound'
+  printf '%s\n' 'prescreen#anItemOverALiveBranchesPathIsDeferred'
 }
 
 case_prescreen_ranksBugsFirstAndKeepsFeatures() {
@@ -1492,6 +1494,75 @@ case_prescreen_aConflictingRequestIsOfferedAsRework() {
     "the queue carries it to the start phase, which passes it to start-item"
   assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .reason')" \
     "no longer takes the base" "and the record says why it is work rather than a waiting request"
+}
+
+case_prescreen_aReworkStopsAtItsBound() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/state-item.sh tools/loop/labels.sh
+  # A conflict no worker resolves comes back at every boundary pass (#1584), and each rework is a whole item cycle.
+  # The bound is what makes the drain terminate: past `LOOP_REWORK_ATTEMPTS` the item is the owner's, with the paths
+  # named, instead of a third attempt nobody asked for.
+  local p out f
+  p=$(new_project)
+  git -C "$p" checkout -q -b fix/issue-22-the-work
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-attempted"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-attempted/proposal.md"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the attempt (#22)" >/dev/null 2>&1 ||
+    fail "could not commit the attempt"
+  git -C "$p" checkout -q -
+  run_state "$p" init --items 5 --minutes 90 --base "$(git -C "$p" rev-parse main)" >/dev/null 2>&1 || true
+  # The same branch recorded twice is two attempts: the count is the branch's, not the record's.
+  run_state "$p" rework-owed 22 --branch fix/issue-22-the-work --paths "tools/loop/run.sh" >/dev/null ||
+    fail "the first record could not be written"
+  run_state "$p" rework-owed 22 --branch fix/issue-22-the-work --paths "tools/loop/run.sh" >/dev/null ||
+    fail "the second record could not be written"
+  f=$(state_file "$p")
+  assert_eq "2" "$(jq -r '.excluded[] | select(.issue == 22) | .attempts' "$f")" \
+    "a second boundary over the same branch is the second attempt"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "needs-decision" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .verdict')" \
+    "past its bound the rework is the owner's, not a third attempt"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .evidence')" \
+    "tools/loop/run.sh" "and the paths it refused over are named for the person answering"
+  assert_eq "" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .rework // ""')" \
+    "and the item is no longer offered as a rework"
+}
+
+case_prescreen_anItemOverALiveBranchesPathIsDeferred() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/labels.sh
+  # Two items over one file cannot both land (#1584): the second is a rework before it is a request. An item whose own
+  # text names a path a live request already changes is deferred — never parked, because the branch that holds the
+  # path releases it the moment it lands or closes.
+  local p out d base branch
+  p=$(new_project)
+  base=$(git -C "$p" rev-parse HEAD)
+  branch="fix/issue-21-the-live-one"
+  git -C "$p" checkout -q -b "$branch" "$base"
+  printf 'the live change\n' > "$p/tools/tooling.json"
+  git -C "$p" add tools/tooling.json >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the live change (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the live change"
+  git -C "$p" push -q --set-upstream origin "$branch" >/dev/null 2>&1 || fail "could not publish the live change"
+  git -C "$p" checkout -q main || fail "could not return to the base"
+  git -C "$p" fetch -q origin >/dev/null 2>&1 || true
+  init_state "$p" 5 90
+  d=$(mktemp -d)
+  export GH_STUB_DIR="$d/gh" GH_STUB_REPO="$p" GH_STUB_RECORD="$d/gh.log"
+  mkdir -p "$GH_STUB_DIR"; : > "$GH_STUB_RECORD"
+  cp -R "$(scenario six)/." "$GH_STUB_DIR/" || fail "could not copy the fixture"
+  printf 'owner\n' > "$GH_STUB_DIR/login.txt"
+  printf '%s\n' "[{\"number\":41,\"state\":\"OPEN\",\"headRefName\":\"$branch\",\"baseRefName\":\"main\",\"mergeable\":\"BLOCKED\",\"author\":{\"login\":\"owner\"},\"statusCheckRollup\":[]}]" \
+    > "$GH_STUB_DIR/prs.json"
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed: $out"
+  # Issue 21's body names `tools/tooling.json` — the path the live branch changes.
+  assert_eq "defer" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "an item naming a path a live request changes is deferred"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .evidence')" \
+    "tools/tooling.json" "and the path that holds it is named"
+  assert_eq "0" "$(grep -c 'agent/needs-decision' "$GH_STUB_RECORD" || true)" \
+    "a deferral writes no decision label: the state is the owner's and the branch's"
+  rm -rf "$d"
 }
 
 case_prescreen_begunWorkLeadsTheQueue() {

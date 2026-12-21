@@ -3016,11 +3016,11 @@ A start refused because the worktree is not clean SHALL be retried, not ended, w
 
 #### Scenario: A retry refused for a reason of its own
 
-- **WHEN** the run discards the work its own ended child left and retries the start, and the retry is refused for
-  something other than the dirt — the branch it would start on carries commits the base does not, say
-- **THEN** the stop reason is that refusal's own, the dirt the run removed is not named, and the patch the discard
-  relied on still holds the work it held
-- **Case**: `run#aRetriedStartStopsWithItsOwnReason`
+- **WHEN** the run discards the work its own ended child left and retries the start, and the branch it would start on
+  carries commits the base does not
+- **THEN** the retry continues that attempt on the item's own branch, the dirt the run removed is not named, and the
+  patch the discard relied on still holds the work it held
+- **Case**: `run#aRetriedStartContinuesTheAttemptItFound`
 
 ### Requirement: Both clocks a run refuses by hold what one item's gate owes
 

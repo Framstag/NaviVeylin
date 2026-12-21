@@ -376,6 +376,15 @@ if [ -n "$LOOP_STATE_FILE" ] && [ -r "$LOOP_STATE_FILE" ]; then
      | {issue: .issue, branch: (.branch // ""), paths: (.paths // ""), attempts: (.attempts // 1)}]' "$LOOP_STATE_FILE" 2>/dev/null) || rework_within_run='[]'
 fi
 [ -n "$rework_within_run" ] || rework_within_run='[]'
+# A rework is a candidate the tracker may not offer (#1584): its own labels can still say `in-progress` because an
+# earlier run held it, and a closed item has no labels to say anything at all. The record this run wrote about its own
+# work is the authority for that work, so its items are screened where the tracker answers nothing — otherwise the
+# drain is armed and can never fire, which is what the 2026-12-21 pass did with all five of its records.
+rework_numbers=$(printf '%s' "$rework_within_run" | jq -c '[.[].issue]' 2>/dev/null || true)
+[ -n "$rework_numbers" ] || rework_numbers='[]'
+candidates_json=$(printf '%s' "$candidates_json" | jq -c --argjson extra "$rework_numbers" '
+  . as $c | ($c | map(.number)) as $have | $c + (($extra - $have) | map({number: .}))' 2>/dev/null) || true
+[ -n "$candidates_json" ] || candidates_json='[]'
 
 # The paths a live change request already changes (#1584): an item whose own text names one of them is not offered while
 # that branch is live, because two items over one file cannot both land — the second is a rework before it is a request.
@@ -1051,12 +1060,16 @@ ranked=$(printf '%s' "$records" | jq -c --argjson worked "$(printf '%s\n' "$work
   # The per-item override a person writes lifts its item ahead of every other (capability `loop-queue-pin`): the
   # pinned items lead, in the class and issue order every other stream keeps, and the rest keep their own relative
   # order. A pin lifts; it excludes nothing and changes no verdict, label or count.
+  # A rework leads everything but the pin (#1584, the owner rule of 2026-12-21): a request whose branch already carries
+  # the work is tried for its landing before anything new is started, because every fresh item over a live file set
+  # becomes one more branch the forge cannot take — the queue has to drain, not refill.
   # Finishing begun work outranks starting new work (issue #1541): an item whose kept branch carries commits the base
   # does not comes after the pins and ahead of the rank, because a start from nothing pays again for what the branch
   # already holds. The pin still wins, and begun excludes nothing either.
   | (($ranked | map(select(.pinned)) | sort_by([class_rank($worked), .issue]))
-     + ($ranked | map(select(.pinned | not) | select(.begun == true)) | sort_by([class_rank($worked), .issue]))
-     + ($ranked | map(select(.pinned | not) | select(.begun != true)))) as $order
+     + ($ranked | map(select(.pinned | not) | select((.rework // "") != "")) | sort_by(.issue))
+     + ($ranked | map(select(.pinned | not) | select((.rework // "") == "") | select(.begun == true)) | sort_by([class_rank($worked), .issue]))
+     + ($ranked | map(select(.pinned | not) | select((.rework // "") == "") | select(.begun != true)))) as $order
   | reduce range(0; ($order | length)) as $i ($all;
       . as $records | ($order[$i].issue) as $id
       | map(if .issue == $id then .rank = ($i + 1) else . end))

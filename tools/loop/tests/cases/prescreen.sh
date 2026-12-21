@@ -68,6 +68,8 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#aConflictingRequestIsOfferedAsRework'
   printf '%s\n' 'prescreen#aReworkStopsAtItsBound'
   printf '%s\n' 'prescreen#anItemOverALiveBranchesPathIsDeferred'
+  printf '%s\n' 'prescreen#aReworkTheTrackerWillNotOfferIsScreened'
+  printf '%s\n' 'prescreen#aReworkLeadsTheQueue'
 }
 
 case_prescreen_ranksBugsFirstAndKeepsFeatures() {
@@ -1563,6 +1565,64 @@ case_prescreen_anItemOverALiveBranchesPathIsDeferred() {
   assert_eq "0" "$(grep -c 'agent/needs-decision' "$GH_STUB_RECORD" || true)" \
     "a deferral writes no decision label: the state is the owner's and the branch's"
   rm -rf "$d"
+}
+
+case_prescreen_aReworkTheTrackerWillNotOfferIsScreened() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/state-item.sh
+  # The drain is armed and must be able to fire (#1584). A rework item whose own labels still say `in-flight` — an earlier
+  # run held it — is not a candidate the tracker offers, so the record this run wrote is the authority that puts it back
+  # on the screen. Measured 2026-12-21: five records, none screened, none worked.
+  local p out d
+  p=$(new_project)
+  git -C "$p" checkout -q -b fix/issue-26-the-work
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-attempted"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-attempted/proposal.md"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the attempt (#26)" >/dev/null 2>&1 ||
+    fail "could not commit the attempt"
+  git -C "$p" checkout -q -
+  run_state "$p" init --items 5 --minutes 90 --base "$(git -C "$p" rev-parse main)" >/dev/null 2>&1 || true
+  run_state "$p" rework-owed 26 --branch fix/issue-26-the-work --paths "tools/loop/run.sh" >/dev/null ||
+    fail "the boundary's record could not be written"
+  # The label an earlier run left: `agent/in-progress`, which the eligible-only list filters out — the shape the five
+  # records of 2026-12-21 had and the reason none of them was screened.
+  d=$(mktemp -d); cp -R "$(scenario six)/." "$d/" || fail "could not copy the fixture"
+  jq -c 'map(if .number == 26 then .labels = ((.labels // []) + ["agent/in-progress"]) else . end)' \
+    "$d/issues.json" > "$d/issues.json.new" && mv "$d/issues.json.new" "$d/issues.json" ||
+    fail "could not add the stale in-progress label"
+  export GH_STUB_DIR="$d"
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 26) | .verdict')" \
+    "the item the tracker refuses as in-flight is still screened, because the run's own record says it holds the work"
+  assert_eq "fix/issue-26-the-work" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 26) | .rework')" \
+    "and the branch it continues is the record's"
+}
+
+case_prescreen_aReworkLeadsTheQueue() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/state-item.sh
+  # Closing existing work before starting new work (#1584, the owner's rule): a request whose branch already carries the
+  # work leads the queue ahead of every fresh item, because each fresh item over a live file set is one more branch the
+  # forge cannot take. The pin still wins, and nothing is excluded by this.
+  local p out f
+  p=$(new_project)
+  git -C "$p" checkout -q -b fix/issue-22-the-work
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-attempted"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-attempted/proposal.md"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the attempt (#22)" >/dev/null 2>&1 ||
+    fail "could not commit the attempt"
+  git -C "$p" checkout -q -
+  run_state "$p" init --items 5 --minutes 90 --base "$(git -C "$p" rev-parse main)" >/dev/null 2>&1 || true
+  run_state "$p" rework-owed 22 --branch fix/issue-22-the-work --paths "tools/loop/run.sh" >/dev/null ||
+    fail "the boundary's record could not be written"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  f=$(state_file "$p")
+  assert_eq "22" "$(jq -r '.queue[0].issue' "$f")" \
+    "the rework leads the queue: existing work is landed before new work is started"
+  assert_eq "1" "$(jq -r '.queue[0].rank' "$f")" "and it holds rank 1"
+  assert_eq "5" "$(printf '%s' "$out" | jq '[.[] | select(.verdict == "eligible")] | length')" \
+    "the rest are still offered — leading excludes nothing"
 }
 
 case_prescreen_begunWorkLeadsTheQueue() {

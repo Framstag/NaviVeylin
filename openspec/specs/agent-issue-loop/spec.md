@@ -8357,6 +8357,7 @@ After `LOOP_BATCH_NUDGE_TURNS` consecutive single-call assistant turns, a child'
 - **THEN** the child's environment carries the number the project recorded for `LOOP_BATCH_NUDGE_TURNS`, and a
   configuration that records no such key hands `0`
 - **Case**: `adapter#theChildIsStartedWithTheResultBound`
+
 ### Requirement: A live change is committed with the item that planned it
 
 The run SHALL commit an item's change directory on the item's branch, in the same commit that first carries the item's
@@ -8388,3 +8389,19 @@ template and with nothing a run's own tree chooses.
 - **AND** a slot directory whose name is not its own zero-padded number is refused by name, so a driver that goes back
   to naming the slot in the width of its number is a red case and not a bound that moves with the host's core count
 - **Case**: `driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot`
+
+### Requirement: The run's six counts have one spelling
+
+The run's six counts — closed, adopted, mis-diagnosed, skipped, blocked and cut — SHALL be derived once, in the
+core (`tools/loop/core/Report.java`), from the state's recorded `result` and `adopted` fields. `report.sh`, the
+state's own report and its live `show` SHALL each print the counts the core answered rather than derive them
+again, and the core SHALL answer the six counts as one JSON document.
+
+#### Scenario: Every surface prints the core's six counts on a fixture run
+
+- **WHEN** the report, the state's own report and the live `show` are read over a state holding one authored
+  closure, one adopted closure, one falsified item, one skipped item, one blocked item and one cut item
+- **THEN** the core answers `{"adopted":1,"blocked":1,"closed":2,"cut":1,"misdiagnosed":1,"skipped":1}`, and each
+  surface prints `closed 2 · mis-diagnosed 1 · skipped 1 · blocked 1 · cut 1 · of which adopted 1` (the show
+  prefixed by `progress `)
+- **Case**: `report#theSixCountsHaveOneSpelling`

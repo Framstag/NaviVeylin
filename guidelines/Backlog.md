@@ -507,6 +507,8 @@ JVM supervises badly and dies badly inside the group the run kills. The core's c
 core case is never one that exists and does not run. Where a value crosses between two halves of the engine, it
 crosses as a typed value here; a rename then costs a compile instead of a full suite.
 
+The run's six counts — closed, adopted, mis-diagnosed, skipped, blocked and cut — have one derivation, in the core's `report --state <file> --counts` (`tools/loop/core/Report.java`): `report.sh`, the state's own report and its live `show` print the document it answers rather than re-deriving a count, and `report#theSixCountsHaveOneSpelling` holds them to it.
+
 The run's own record stands beside the state file: `loop_emit`, in `tools/loop/lib.sh`, appends one JSON object per
 fact to `$LOOP_RUN_EVENTS` (`run-events.jsonl`, in the state directory) and renders the human line from the same row
 of `tools/loop/events.tsv`. One file holds every run of this project: a run's facts are the rows after its

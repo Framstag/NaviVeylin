@@ -294,6 +294,57 @@ case_report_misdiagnosedIsCountedApart() {
     "a falsified item is not asked for a gate it never had"
 }
 
+# The run's six counts are one fact, and three readers print it (issue #1537): report.sh derived them in
+# six jq expressions, and the state's `show` and own report each re-derived the same six in a jq line of
+# their own. Nothing compared them, so a change in one spelling was invisible in the others. The core
+# derives them once (`tools/loop/core/Report.java`), and this case asserts each surface prints what the
+# core answered on a state carrying one of each outcome.
+case_report_theSixCountsHaveOneSpelling() {
+  # files: tools/loop/core/ tools/loop/report.sh tools/loop/state.sh tools/loop/state-run.sh tools/loop/state-readers.sh tools/loop/lib.sh tools/pi-child-events.sh tools/tooling.json
+  core_ensure
+  local p sf counts expected out srep show yield state_line show_line surface_counts closed misdiagnosed skipped blocked cut adopted
+  p=$(new_project); sf=$(state_file "$p")
+  init_state "$p" 6 90
+  printf '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2},{"issue":23,"class":"bug","verdict":"eligible","rank":3},{"issue":24,"class":"bug","verdict":"eligible","rank":4},{"issue":25,"class":"bug","verdict":"eligible","rank":5},{"issue":26,"class":"bug","verdict":"eligible","rank":6}]' |
+    run_state "$p" queue >/dev/null
+  run_state "$p" done 21 --result done --verdict closed --change fix-authored >/dev/null || fail "could not record the authored closure"
+  run_state "$p" done 22 --result done --verdict closed --change fix-adopted \
+    --merged-branch fix/issue-22-work --merged-commits 12abc34 \
+    --merged-evidence "the change's own tasks" --adopted yes >/dev/null || fail "could not record the adopted closure"
+  run_state "$p" done 23 --result falsified --verdict falsified \
+    --root-cause "the mechanism the item blamed" --red-test "the red case" >/dev/null || fail "could not record the falsified item"
+  run_state "$p" done 24 --result skipped --verdict needs-decision >/dev/null || fail "could not record the skip"
+  run_state "$p" done 25 --result blocked --verdict blocked >/dev/null || fail "could not record the block"
+  run_state "$p" done 26 --result cut --verdict cut --stop-reason bound >/dev/null || fail "could not record the cut"
+
+  counts=$(loop_core report --state "$sf" --counts) || fail "the core did not answer the six counts: $counts"
+  expected='{"adopted":1,"blocked":1,"closed":2,"cut":1,"misdiagnosed":1,"skipped":1}'
+  assert_eq "$expected" "$(printf '%s' "$counts" | jq -cS .)" "the core derives the six counts once: $counts"
+  closed=$(printf '%s' "$counts" | jq -r .closed)
+  misdiagnosed=$(printf '%s' "$counts" | jq -r .misdiagnosed)
+  skipped=$(printf '%s' "$counts" | jq -r .skipped)
+  blocked=$(printf '%s' "$counts" | jq -r .blocked)
+  cut=$(printf '%s' "$counts" | jq -r .cut)
+  adopted=$(printf '%s' "$counts" | jq -r .adopted)
+  surface_counts="closed $closed · mis-diagnosed $misdiagnosed · skipped $skipped · blocked $blocked · cut $cut · of which adopted $adopted"
+
+  out=$(run_report "$p") || fail "the report failed"
+  yield=$(printf '%s\n' "$out" | grep -m1 '^closed ' || true)
+  [ -n "$yield" ] || fail "no yield line in the report"
+  assert_contains "$yield" "$surface_counts" "the report prints the counts the core derived: $yield"
+
+  srep=$(run_state "$p" report) || fail "the state report failed"
+  state_line=$(printf '%s\n' "$srep" | grep -m1 '^closed ' || true)
+  [ -n "$state_line" ] || fail "no yield line in the state report"
+  assert_contains "$state_line" "$surface_counts" "the state report prints the counts the core derived: $state_line"
+
+  show=$(run_state "$p" show) || fail "the state show failed"
+  show_line=$(printf '%s\n' "$show" | grep -m1 '^progress ' || true)
+  [ -n "$show_line" ] || fail "no progress line in the state show"
+  assert_contains "$show_line" "progress $surface_counts" "the state show prints the counts the core derived: $show_line"
+  return 0
+}
+
 # A hold is not a decision, and it is not silence either (issue #1067). The round of 2026-11-24 worked #1064 and
 # #1021, each ended at the context ceiling, wrote `status/on-hold` + `agent/needs-shaping` and merged nothing — and
 # its owner-facing line read `decisions the owner owes: #908 · #905 · #903`, because that line is built from the

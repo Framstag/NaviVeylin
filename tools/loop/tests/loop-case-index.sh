@@ -19,6 +19,7 @@ LOOP_SHELL_CASES=(
   'report#failedReviewEscalationIsNamed'
   'report#aVerdictAloneIsNoEscalation'
   'report#misdiagnosedIsCountedApart'
+  'report#theSixCountsHaveOneSpelling'
   'report#archivedStateIsReported'
   'report#impossibleBudgetNamesAnotherRun'
   'report#aKilledRunIsNotALiveRun'
@@ -592,6 +593,7 @@ loop_run_shell_case() {
     'report#failedReviewEscalationIsNamed') fn=case_report_failedReviewEscalationIsNamed ;;
     'report#aVerdictAloneIsNoEscalation') fn=case_report_aVerdictAloneIsNoEscalation ;;
     'report#misdiagnosedIsCountedApart') fn=case_report_misdiagnosedIsCountedApart ;;
+    'report#theSixCountsHaveOneSpelling') fn=case_report_theSixCountsHaveOneSpelling ;;
     'report#archivedStateIsReported') fn=case_report_archivedStateIsReported ;;
     'report#impossibleBudgetNamesAnotherRun') fn=case_report_impossibleBudgetNamesAnotherRun ;;
     'report#aKilledRunIsNotALiveRun') fn=case_report_aKilledRunIsNotALiveRun ;;

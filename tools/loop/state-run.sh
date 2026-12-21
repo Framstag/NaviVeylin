@@ -121,14 +121,15 @@ cmd_show() {
   require_state
   # A run that wrote this state and is not running any more is not a run that is going: the state names the
   # process that wrote it, and the liveness of that process is what tells the two apart.
-  local gone_stop="" owner_pid
+  local gone_stop="" owner_pid counts
   owner_pid=$(jq -r '.run.ownerPid // 0' "$STATE_FILE" 2>/dev/null || printf 0)
+  counts=$(loop_core report --state "$STATE_FILE" --counts) || loop_die "state show: the core could not derive the six counts"
   case "$owner_pid" in ''|*[!0-9]*) owner_pid=0 ;; esac
   if [ "$owner_pid" -gt 0 ] && [ -z "$(jq -r '.run.stop.reason // ""' "$STATE_FILE" 2>/dev/null)" ] \
      && ! kill -0 "$owner_pid" 2>/dev/null; then
     gone_stop="the run that wrote this state is gone — its process (pid $owner_pid) is not running and it recorded no reason"
   fi
-  jq -r --arg gone "$gone_stop" "$(bound_class_jq)"'
+  jq -r --arg gone "$gone_stop" --argjson counts "$counts" "$(bound_class_jq)"'
     (.run) as $r
     | "agent-issue-loop — " + (if .current == null then "no item in progress"
                               else ("#\(.current.issue) \(.current.change) · phase \(.current.phase)"
@@ -143,7 +144,7 @@ cmd_show() {
       # (`adopted`, written by `done --adopted yes`) and this line says it, so a run that spent nothing on
       # half its closures does not print the same shape as one that spent on all of them. Nothing is derived
       # from the spend: an authored closure under a provider that streams no usage carries the same `-`.
-      "progress closed \(.items | map(select(.result == "done")) | length) · mis-diagnosed \(.items | map(select(.result == "falsified")) | length) · skipped \(.items | map(select(.result == "skipped")) | length) · blocked \(.items | map(select(.result == "blocked")) | length) · cut \(.items | map(select(.result == "cut")) | length) · of which adopted \(.items | map(select(.result == "done" and .adopted == true)) | length) of \($r.items)",
+      "progress closed \($counts.closed) · mis-diagnosed \($counts.misdiagnosed) · skipped \($counts.skipped) · blocked \($counts.blocked) · cut \($counts.cut) · of which adopted \($counts.adopted) of \($r.items)",
       "queue    \(.queue | length): \([.queue[].issue] | join(" "))",
       (if (($r.holds // []) | length) > 0 then "paused   \(((($r.holds | map(.seconds) | add) / 60) | floor)) min in \(($r.holds | length)) wait(s) — a pause moves the deadline, so it is not spent budget" else empty end),
       "excluded \(.excluded | length): \([.excluded[] | "#\(.issue) \(.reason)"] | join(" · "))",

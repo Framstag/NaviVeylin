@@ -55,14 +55,15 @@ cmd_report() {
   # configuration that records no key, which is what a ported project's is — flags nothing, so the column prints
   # `-` for every row exactly as a row that reported no spend does; report.sh's run-level line says which of the
   # two it is, and nothing here decides an item's outcome from it.
-  local tokens_warn
+  local tokens_warn counts
   tokens_warn=$(loop_conf_value LOOP_ITEM_TOKENS_WARN)
   case "$tokens_warn" in ''|*[!0-9]*) tokens_warn=0 ;; esac
-  jq -r --argjson over "$tokens_warn" "$(bound_class_jq)"'
+  counts=$(loop_core report --state "$STATE_FILE" --counts) || loop_die "state report: the core could not derive the six counts"
+  jq -r --argjson over "$tokens_warn" --argjson counts "$counts" "$(bound_class_jq)"'
     # `of which adopted` joins the line after `cut`, which is the last figure it already had (issue #1065):
     # the closures a run adopted are closures, so `closed` still counts them and the phrase splits them out
     # without moving a figure a case already reads.
-    "closed \(.items | map(select(.result == "done")) | length) · mis-diagnosed \(.items | map(select(.result == "falsified")) | length) · skipped \(.items | map(select(.result == "skipped")) | length) · blocked \(.items | map(select(.result == "blocked")) | length) · cut \(.items | map(select(.result == "cut")) | length) · of which adopted \(.items | map(select(.result == "done" and .adopted == true)) | length) of \(.run.items) items · budget \(.run.minutes) min",
+    "closed \($counts.closed) · mis-diagnosed \($counts.misdiagnosed) · skipped \($counts.skipped) · blocked \($counts.blocked) · cut \($counts.cut) · of which adopted \($counts.adopted) of \(.run.items) items · budget \(.run.minutes) min",
     "",
     "| issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round | model |",
     "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",

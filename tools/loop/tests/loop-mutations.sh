@@ -1954,6 +1954,9 @@ MUTATIONS=(
   # "was merged" (issue #1670): without the question the closure rests on the adoption report alone, and
   # the item and its request leave every queue on a claim the tree contradicts.
   '1670.1@-@tools/loop/leftovers.sh@leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure@an adoption the base did not take refuses the closure (issue #1670)@s|^  if \[ -n "\$unlanded" \]; then$|  if false; then|'
+  # 1531.1 — the leftover patch leaves out the change directory the run copied in (issue #1531): without the
+  # exclusion the patch carries every untracked path of the item's prepared change again.
+  '1531.1@-@tools/loop/leftovers.sh@run#thePatchCarriesOnlyWhatTheItemWrote@the copied-in change directory left out of the leftover patch (issue #1531)@s|^      if \[ -n "\$change" \]; then$|      if false; then|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

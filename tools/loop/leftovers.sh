@@ -242,13 +242,28 @@ adopt_finished_exclusions() {
 # repaired by hand from `git status` and a diff, because the run recorded that the tree was dirty and wrote the diff
 # nowhere, and the only repair it named was `--reset-worktree`.
 keep_leftovers() { # keep_leftovers <item> → sets $leftover_patch (+ the file it wrote)
-  local item="$1" dir patch path size named
+  local item="$1" dir patch path size named record_dir change left_out=0 family
   leftover_patch=""
   case "$item" in ''|*[!0-9]*) return 0 ;; esac
   [ -d "$LOOP_WORKTREE" ] || return 0
   patch=$(loop_leftover_patch_of "$item")
   dir=$(dirname "$patch")
   mkdir -p "$dir" 2>/dev/null || return 0
+  # The change directory the run copied into the worktree is the plan the item was handed, not its work (issue
+  # #1531): `copy_named_change` leaves it untracked beside the worker's files, and `keep_leftovers` names it in the
+  # header and leaves every path under it out of the patch.
+  change=""
+  if [ -f "${LOOP_STATE_FILE:-}" ]; then
+    change=$(jq -r --arg i "$item" '(.changeCopies // {})[$i].source // ""' "$LOOP_STATE_FILE" 2>/dev/null || true)
+  fi
+  if [ -z "$change" ] && [ -f "$dir/change-copy.json" ]; then
+    change=$(jq -r '.source // ""' "$dir/change-copy.json" 2>/dev/null || true)
+  fi
+  family=$(loop_conf_value LOOP_CHANGE_SOURCE_DIR)
+  family="${family:-openspec/changes}"
+  case "$change" in "$family"/*) ;; *) change="" ;; esac
+  record_dir="${LOOP_UNTRACKED_RECORD_DIR:-}"
+  record_dir="${record_dir%/}"
   {
     printf '# the work #%s left in %s\n' "$item" "$LOOP_WORKTREE"
     # `diff HEAD` and not `diff`: a refused `end-item` leaves the work **staged** — the commit is what failed — and
@@ -260,6 +275,9 @@ keep_leftovers() { # keep_leftovers <item> → sets $leftover_patch (+ the file 
     git -C "$LOOP_WORKTREE" diff HEAD --no-color 2>/dev/null || true
     while IFS= read -r path; do
       [ -n "$path" ] || continue
+      if [ -n "$change" ]; then
+        case "$path" in "$change"/*) left_out=$((left_out + 1)); continue ;; esac
+      fi
       size=$(wc -c < "$LOOP_WORKTREE/$path" 2>/dev/null || printf 0)
       if [ "$size" -gt 262144 ]; then
         printf '# %s: %s bytes, not copied\n' "$path" "$size"
@@ -271,6 +289,9 @@ keep_leftovers() { # keep_leftovers <item> → sets $leftover_patch (+ the file 
       printf "# ignored files under %s (the unarchived changes of this project):\n" "$record_dir"
       while IFS= read -r path; do
         [ -n "$path" ] || continue
+        if [ -n "$change" ]; then
+          case "$path" in "$change"/*) left_out=$((left_out + 1)); continue ;; esac
+        fi
         size=$(wc -c < "$LOOP_WORKTREE/$path" 2>/dev/null || printf 0)
         if [ "$size" -gt 262144 ]; then
           printf '# %s: %s bytes, not copied\n' "$path" "$size"
@@ -283,11 +304,17 @@ keep_leftovers() { # keep_leftovers <item> → sets $leftover_patch (+ the file 
     printf '# ignored paths not carried above (their contents are not in this patch):\n'
     while IFS= read -r path; do
       [ -n "$path" ] || continue
+      if [ -n "$change" ]; then
+        case "$path" in "$change"/*) left_out=$((left_out + 1)); continue ;; esac
+      fi
       if [ -n "$record_dir" ]; then case "$path" in "$record_dir"/*) continue ;; esac; fi
       if [ "$named" -lt 40 ]; then printf '# %s\n' "$path"; fi
       named=$((named + 1))
     done < <(git -C "$LOOP_WORKTREE" ls-files --others --ignored --exclude-standard 2>/dev/null)
     if [ "$named" -gt 40 ]; then printf '# … and %s more ignored path(s), not listed\n' "$((named - 40))"; fi
+    if [ -n "$change" ]; then
+      printf '# left out %s path(s) the item itself copied in: %s\n' "$left_out" "$change"
+    fi
   } > "$patch" 2>/dev/null || { rm -f "$patch"; return 0; }
   [ -s "$patch" ] || { rm -f "$patch"; return 0; }
   leftover_patch="$patch"

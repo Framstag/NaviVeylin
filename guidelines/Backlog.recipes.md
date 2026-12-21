@@ -1006,7 +1006,9 @@ child the cap or the deadline ended, and the start the worktree refused — writ
 `<item dir>/leftover-from-killed-run.patch` before the run moves on: the tracked diff against `HEAD` (staged and
 unstaged, because a refused `end-item` leaves its work staged), each untracked file, and the ignored files under
 `LOOP_UNTRACKED_RECORD_DIR` — every other ignored path is named in the patch's header instead of copied, and so is any
-file above the size bound. The tree is still kept exactly as the child left it: the patch is a record **beside** it,
+file above the size bound. The change directory the run copied into the item's worktree is not the item's work: the
+patch names that path in its header, states how many paths it left out, and never copies any path under it (issue
+#1531). The tree is still kept exactly as the child left it: the patch is a record **beside** it,
 never a replacement, and nothing is committed. The suite's slowest case is 9–15 s, and all 223 cases took 273 s on the
 same day.
 

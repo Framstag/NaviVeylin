@@ -565,7 +565,7 @@ while [ "$scan_index" -lt "$count" ]; do
   # to the boundary as its request, not handed to a child again: its work is finished and its branch already carries
   # it. The verdict is the engine's own word, like `unreadable` and `container` — the run's record says it, not the
   # tracker.
-  if [ -n "$rework_branch" ] && [ "$rework_attempts" -ge "$rework_bound" ]; then
+  if [ -n "$rework_branch" ] && [ "$gh_state" != "CLOSED" ] && [ "$rework_attempts" -ge "$rework_bound" ]; then
     # The bound (#1584): a conflict this branch already cost the run twice is not a third attempt. Each rework is a whole
     # item cycle — a worker turn, a gate, a push — and a rebase that cannot be resolved comes back at every boundary
     # pass, so an unbounded retry spends the run on one branch. The item goes to its owner with the paths named, as a
@@ -579,7 +579,7 @@ while [ "$scan_index" -lt "$count" ]; do
     awaiting_label=1
     # The branch is not offered as work: this arm's whole point is that the item stops being offered as a rework.
     rework_branch=""
-  elif [ -n "$rework_branch" ]; then
+  elif [ -n "$rework_branch" ] && [ "$gh_state" != "CLOSED" ]; then
     # The item owns a request that no longer takes the base (#1586): the boundary recorded the branch and the paths, so
     # the item is offered as *work* that continues that attempt — not as the waiting request, whose check would never
     # finish, and not as the owner's decision, because "continue" is what this verdict already does by itself. A hold

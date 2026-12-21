@@ -1596,12 +1596,21 @@ case_prescreen_aReworkTheTrackerWillNotOfferIsScreened() {
   jq -c 'map(if .number == 26 then .labels = ((.labels // []) + ["agent/in-progress"]) else . end)' \
     "$d/issues.json" > "$d/issues.json.new" && mv "$d/issues.json.new" "$d/issues.json" ||
     fail "could not add the stale in-progress label"
+  # A record can outlive the item it names (#1588): a closed item is settled, never work, however much of its branch is
+  # still around.
+  jq -c 'map(if .number == 25 then .state = "CLOSED" else . end)' \
+    "$d/issues.json" > "$d/issues.json.new" && mv "$d/issues.json.new" "$d/issues.json" ||
+    fail "could not close the fixture item"
+  run_state "$p" rework-owed 25 --branch fix/issue-25-the-work --paths "tools/loop/run.sh" >/dev/null ||
+    fail "the record for the closed item could not be written"
   export GH_STUB_DIR="$d"
   out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
   assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 26) | .verdict')" \
     "the item the tracker refuses as in-flight is still screened, because the run's own record says it holds the work"
   assert_eq "fix/issue-26-the-work" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 26) | .rework')" \
     "and the branch it continues is the record's"
+  assert_eq "settled" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 25) | .verdict')" \
+    "a closed item whose branch still has a record is settled, not work"
 }
 
 case_prescreen_aReworkLeadsTheQueue() {

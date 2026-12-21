@@ -357,7 +357,7 @@ if [ -n "$LOOP_STATE_FILE" ] && [ -r "$LOOP_STATE_FILE" ]; then
 fi
 [ -n "$request_open_within_run" ] || request_open_within_run='[]'
 
-# The rework this run's boundary pass recorded (issue #1585), read once from the same record: a request whose branch no
+# The rework this run's boundary pass recorded (issue #1586), read once from the same record: a request whose branch no
 # longer takes the base is not the owner's to rebase, it is the item's own work. The record carries the branch the
 # attempt is continued on, and the paths the rebase refused over are what the worker's brief quotes.
 rework_within_run='[]'
@@ -512,14 +512,14 @@ while [ "$scan_index" -lt "$count" ]; do
   # it. The verdict is the engine's own word, like `unreadable` and `container` — the run's record says it, not the
   # tracker.
   if [ -n "$rework_branch" ]; then
-    # The item owns a request that no longer takes the base (#1585): the boundary recorded the branch and the paths, so
+    # The item owns a request that no longer takes the base (#1586): the boundary recorded the branch and the paths, so
     # the item is offered as *work* that continues that attempt — not as the waiting request, whose check would never
     # finish, and not as the owner's decision, because "continue" is what this verdict already does by itself. A hold
     # the item carries still outranks it: the awaiting-decision clause below is the one that turns a verdict into the
     # owner's, and it runs after this arm exactly as it does for every other item.
     reason="the item's change request no longer takes the base — the attempt is continued on ${rework_branch} and the conflict is the worker's first turn"
     evidence="branch ${rework_branch}${rework_paths:+ · ${rework_paths}}"
-    # The decision label an earlier block wrote is superseded by a conflict the run can now read a path for (#1585):
+    # The decision label an earlier block wrote is superseded by a conflict the run can now read a path for (#1586):
     # the question that label asks is "continue or abandon", and continuing is exactly what this arm does. Keeping it
     # would leave every request the old behaviour escalated waiting for an answer nobody owes.
     awaiting_decision=0

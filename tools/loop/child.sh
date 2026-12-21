@@ -784,7 +784,7 @@ tail_after_gate() { # tail_after_gate <gate report> <tail prompt> <tail report> 
   return 0
 }
 
-# The sentence the worker reads about the branch it was handed (#1585): an item whose request no longer takes the base
+# The sentence the worker reads about the branch it was handed (#1586): an item whose request no longer takes the base
 # starts on that attempt's branch, and its first turn is the rebase. Every other item is told the branch takes the base,
 # so the prompt's line is always filled and never depends on a template being conditional.
 rework_brief() {

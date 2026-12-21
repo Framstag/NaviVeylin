@@ -446,7 +446,7 @@ $dirty"
       gitw switch -c "$branch" "$base" >&2 || loop_die "start-item: git switch failed"
       printf 'item #%s on branch %s (fresh — the previous attempt was set aside)\n' "$issue" "$branch"
     else
-      # A finished attempt whose request the forge will not take because the base moved under it (#1585): the branch
+      # A finished attempt whose request the forge will not take because the base moved under it (#1586): the branch
       # carries an archived change of its own, so starting over would discard the attempt's own verdict, and refusing
       # leaves it DIRTY for ever. Started on its own branch instead, and the worktree is that branch's head — the
       # worker's first turn is the rebase, briefed with the conflict the boundary already recorded. The flag is asked

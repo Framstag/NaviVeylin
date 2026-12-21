@@ -278,7 +278,7 @@ case_worktree_refusesABranchCarryingAPreviousAttempt() {
 }
 case_worktree_continuesAFinishedAttemptOnItsOwnBranch() {
   # files: tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
-  # A finished attempt whose request the forge will not take because the base moved under it (#1585): the branch's
+  # A finished attempt whose request the forge will not take because the base moved under it (#1586): the branch's
   # archived change is the attempt's verdict, so starting over would discard it and refusing leaves the request DIRTY
   # for ever. Asked for by the caller that read the refusal, the item starts *on its own branch* and the tree is that
   # branch's head — the worker's first turn is the rebase, not a fresh implementation.

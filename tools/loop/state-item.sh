@@ -608,7 +608,7 @@ cmd_adoption_refused() {
   printf 'adoption refused: #%s recorded as unmergeable — the item stays work, and no decision is written for it\n' "$issue"
 }
 
-# The rework an item owes because its request no longer takes the base (issue #1585): the boundary pass records the
+# The rework an item owes because its request no longer takes the base (issue #1586): the boundary pass records the
 # branch and the paths the rebase refused over, and the pre-screen reads that record as work instead of waiting for a
 # person to rebase by hand. It writes one exclusion per item, so a second boundary replaces the first record rather
 # than stacking two briefs, and it never writes a decision label: the item is work, not a question.

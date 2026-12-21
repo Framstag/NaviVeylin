@@ -1459,7 +1459,7 @@ case_prescreen_anAnswerSurvivesARebasedHead() {
 
 case_prescreen_aConflictingRequestIsOfferedAsRework() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/lib.sh
-  # A request that no longer takes the base is the item's own work (#1585). The boundary records the branch and the
+  # A request that no longer takes the base is the item's own work (#1586). The boundary records the branch and the
   # paths, and the pre-screen offers the item as work that continues that branch — not as the waiting request, whose
   # check would never finish, and not as the owner's decision, because continuing is what this verdict does by itself.
   local p out f

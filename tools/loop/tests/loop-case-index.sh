@@ -309,6 +309,7 @@ loop_run_shell_case() {
     'prompt#theGateChildClassifiesItsOwnDelta') fn=case_prompt_theGateChildClassifiesItsOwnDelta ;;
     'prompt#theClassificationArmIsBoundedToTheDelta') fn=case_prompt_theClassificationArmIsBoundedToTheDelta ;;
     'prompt#aValueArrivesAsTheTextItWasHanded') fn=case_prompt_aValueArrivesAsTheTextItWasHanded ;;
+    'prompt#theBookkeepingRulesAreInThePrompt') fn=case_prompt_theBookkeepingRulesAreInThePrompt ;;
     'run#preflightRefusalStopsBeforeAnyWork') fn=case_run_preflightRefusalStopsBeforeAnyWork ;;
     'run#aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen') fn=case_run_aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen ;;
     'run#aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn') fn=case_run_aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn ;;

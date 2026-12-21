@@ -33,6 +33,7 @@ loop_shell_cases() {
   printf '%s\n' 'prompt#theChangeChildCitesTheMeasureBlockAndRunsNoSuite'
   printf '%s\n' 'prompt#thePreGateRoundRefusesOnlyWhatTheGateCannotSettle'
   printf '%s\n' 'prompt#theTooWideRowCountsTheSurfaceBeforeTheVerdict'
+  printf '%s\n' 'prompt#theBookkeepingRulesAreInThePrompt'
 }
 
 case_prompt_workerNamesEveryPhaseAndSkill() {
@@ -730,4 +731,22 @@ case_prompt_theTooWideRowCountsTheSurfaceBeforeTheVerdict() {
     "and the record the skip carries, so a later reader reads a number rather than an estimate"
   assert_contains "$text" 'the epic the children are filed under' \
     "and the split the refusal proposes, which is what refiles the item as children (issue #959)"
+}
+case_prompt_theBookkeepingRulesAreInThePrompt() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/prompts/worker.md tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p prompt text
+  d=$(scratch); p=$(new_project)
+  run_one_item "$p" "$d" >/dev/null || fail "the run failed"
+  prompt="$p/.pi/issue-loop/items/21/worker-prompt.md"
+  [ -f "$prompt" ] || fail "the worker prompt was not rendered"
+  text=$(cat "$prompt")
+  assert_contains "$text" 'layout.tsv' "the prompt names the layout bound a grown engine file raises"
+  assert_contains "$text" 'raised in the same commit' "and that the row is raised in the same commit"
+  assert_contains "$text" 'a row raised without its reason is refused' \
+    "and that a raised row without its reason is refused (issue #1534)"
+  assert_contains "$text" 'tests/loop-case-index.sh' "the prompt names the arm a case owes in the case index"
+  assert_contains "$text" 'row in the cases file' "and the row a case owes in its cases file"
+  assert_contains "$text" 'shared.tsv' "the prompt names the shared-name declaration a moved name regenerates"
+  assert_contains "$text" 'layout_shared_awk' "and the command that regenerates it"
+  assert_contains "$text" 'rows' "with the rows mode that emits the declaration"
 }

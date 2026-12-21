@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git a4f676c0276b66cc2ffd2b05f81bb3b60cc06f76 --tier fast" tests="314" failures="0" errors="0" time="328" run="262989">
+  <system-out>loop-selftest: land 3 cases 6.17 s loop-selftest: leftovers 1 cases 0.46 s loop-selftest: all 314 cases passed (JDK 21, offline, no token, no sandbox) — 325.60 s, selection: --from-git a4f676c0276b66cc2ffd2b05f81bb3b60cc06f76</system-out>
+</testsuite>

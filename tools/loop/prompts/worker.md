@@ -216,6 +216,16 @@ would otherwise refuse the declaration arrives at the end of the gate, and the a
 recorded `blocked` with nothing archived (issue #792). Do not write a second reading of the declaration — the one
 case that reads it stays its only owner.
 
+## The engine's bookkeeping rules, before the gate
+
+Three rules decide most gate reds and are yours to keep:
+
+- A file grown past its `tools/loop/layout.tsv` bound needs its row raised in the same commit, with the reason beside
+  the number; a row raised without its reason is refused.
+- A case needs its arm in `tools/loop/tests/loop-case-index.sh` and its row in the cases file (`loop_shell_cases`).
+- A moved or new name two engine files share needs `tools/loop/shared.tsv` regenerated from
+  `layout_shared_awk <engine dir> rows`.
+
 ## Grade your own diff before you hand it over
 
 The reader who follows you refuses a diff on three predicates, and each one is answerable from the diff in your

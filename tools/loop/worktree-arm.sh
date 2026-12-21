@@ -103,7 +103,18 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
   changes_family=$(loop_conf_value LOOP_CHANGE_SOURCE_DIR)
   changes_family="${changes_family:-openspec/changes}"
 
-  if ! start_out=$(bash "$LOOP_DIR/worktree.sh" start-item "$issue" "$slug" --change "${item_change:-}" 2>&1); then
+  # The branch a rework continues (#1585): the pre-screen read it from this run's own record and put it in the queue
+  # row, so an item whose request no longer takes the base starts *on its own branch* instead of being refused for
+  # carrying an attempt — the attempt is the point, and the worker's first turn is the rebase.
+  item_rework=$(jq -r --argjson i "$issue" '(.queue[]? | select(.issue == $i) | .rework // "")' "$LOOP_STATE_FILE" 2>/dev/null || true)
+  if [ -n "$item_rework" ]; then
+    attempt_args=(--attempt "$item_rework")
+  else
+    attempt_args=()
+  fi
+
+  if ! start_out=$(bash "$LOOP_DIR/worktree.sh" start-item "$issue" "$slug" --change "${item_change:-}" \
+      ${attempt_args[@]+"${attempt_args[@]}"} 2>&1); then
     relay "$start_out"
     case "$start_out" in
       # The base moved: the base branch is not what this run recorded, so nothing may be branched off it. That is a

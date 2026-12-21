@@ -28,6 +28,7 @@ you get: everything else you need is in the tree.
 - change root: `{{CHANGE_ROOT}}` — the tree this item changes. Your working directory is the project, so
   `cd` into the change root and run every command there; the project's own tree is not yours to write.
 - prepared work package: `{{WORK_PACKAGE}}`
+- the branch you were handed: {{REWORK_BRIEF}}
 - evidence directory (write your evidence here): `{{EVIDENCE_DIR}}`
 - scratch directory (the one place beside your change your writes may land): `{{SCRATCH_DIR}}` — it exists before you
   start. A write with a **relative path** lands in the project's own tree, not in the change root, because your

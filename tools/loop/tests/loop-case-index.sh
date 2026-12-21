@@ -214,6 +214,7 @@ loop_run_shell_case() {
     'worktree#reusesABranchThatCarriesNoWorkOfItsOwn') fn=case_worktree_reusesABranchThatCarriesNoWorkOfItsOwn ;;
     'worktree#reusesABranchWhoseWorkAlreadyLanded') fn=case_worktree_reusesABranchWhoseWorkAlreadyLanded ;;
     'worktree#refusesABranchCarryingAPreviousAttempt') fn=case_worktree_refusesABranchCarryingAPreviousAttempt ;;
+    'worktree#continuesAFinishedAttemptOnItsOwnBranch') fn=case_worktree_continuesAFinishedAttemptOnItsOwnBranch ;;
     'worktree#setsAsideABlockedAttemptAndStartsFresh') fn=case_worktree_setsAsideABlockedAttemptAndStartsFresh ;;
     'worktree#setsAsideAReworkCutBranchAndStartsFresh') fn=case_worktree_setsAsideAReworkCutBranchAndStartsFresh ;;
     'worktree#doesNotAdoptAChangeCreditedToAnotherIssue') fn=case_worktree_doesNotAdoptAChangeCreditedToAnotherIssue ;;
@@ -835,6 +836,7 @@ loop_run_shell_case() {
     'land#aDirtyLandingTreeIsNotAHandBack') fn=case_land_aDirtyLandingTreeIsNotAHandBack ;;
     'land#aRequestOpenItemIsNotWorkedAgain') fn=case_land_aRequestOpenItemIsNotWorkedAgain ;;
     'leftovers#aCleanRequestIsLanded') fn=case_leftovers_aCleanRequestIsLanded ;;
+    'prescreen#aConflictingRequestIsOfferedAsRework') fn=case_prescreen_aConflictingRequestIsOfferedAsRework ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

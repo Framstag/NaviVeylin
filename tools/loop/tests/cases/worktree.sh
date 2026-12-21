@@ -26,6 +26,7 @@ loop_shell_cases() {
   printf '%s\n' 'worktree#reusesABranchThatCarriesNoWorkOfItsOwn'
   printf '%s\n' 'worktree#reusesABranchWhoseWorkAlreadyLanded'
   printf '%s\n' 'worktree#refusesABranchCarryingAPreviousAttempt'
+  printf '%s\n' 'worktree#continuesAFinishedAttemptOnItsOwnBranch'
   printf '%s\n' 'worktree#setsAsideABlockedAttemptAndStartsFresh'
   printf '%s\n' 'worktree#doesNotAdoptAChangeCreditedToAnotherIssue'
   printf '%s\n' 'worktree#refusesABranchWhoseReviewFailed'
@@ -274,6 +275,34 @@ case_worktree_refusesABranchCarryingAPreviousAttempt() {
   assert_contains "$out" "the previous attempt" "and names the commit it would throw away"
   assert_eq "$(git -C "$w" rev-parse fix/issue-21-demo)" "$(git -C "$p" rev-parse fix/issue-21-demo)" \
     "the branch is left where it was"
+}
+case_worktree_continuesAFinishedAttemptOnItsOwnBranch() {
+  # files: tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  # A finished attempt whose request the forge will not take because the base moved under it (#1585): the branch's
+  # archived change is the attempt's verdict, so starting over would discard it and refusing leaves the request DIRTY
+  # for ever. Asked for by the caller that read the refusal, the item starts *on its own branch* and the tree is that
+  # branch's head — the worker's first turn is the rebase, not a fresh implementation.
+  local p w out status attempt
+  p=$(new_project); w="$p/.pi/worktrees/loop"
+  init_state "$p" 1 90
+  run_worktree "$p" create --branch loop-test >/dev/null || fail "worktree create failed"
+  run_worktree "$p" start-item 21 demo >/dev/null || fail "the first item did not start"
+  mkdir -p "$w/openspec/changes/archive/2026-01-01-fix-attempted"
+  printf 'archived\n' > "$w/openspec/changes/archive/2026-01-01-fix-attempted/proposal.md"
+  printf 'the previous attempt\n' > "$w/attempt.txt"
+  git -C "$w" add -A >/dev/null 2>&1
+  git -C "$w" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the previous attempt (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the previous attempt"
+  attempt=$(git -C "$w" rev-parse HEAD)
+  out=$(run_worktree "$p" start-item 21 demo 2>&1); status=$?
+  assert_eq "5" "$status" "without the flag the finished attempt is still refused"
+  out=$(run_worktree "$p" start-item 21 demo --attempt fix/issue-21-demo 2>&1); status=$?
+  assert_eq "0" "$status" "asked for by name, the attempt is continued: $out"
+  assert_contains "$out" "rework" "the run says the start continues the attempt"
+  assert_eq "$attempt" "$(git -C "$w" rev-parse HEAD)" \
+    "the tree is the attempt's own head, so its first turn is the rebase"
+  assert_eq "$attempt" "$(git -C "$p" rev-parse fix/issue-21-demo)" \
+    "and the branch still carries the attempt's commit"
 }
 case_worktree_setsAsideABlockedAttemptAndStartsFresh() {
   # files: tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json

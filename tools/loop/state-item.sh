@@ -608,6 +608,28 @@ cmd_adoption_refused() {
   printf 'adoption refused: #%s recorded as unmergeable — the item stays work, and no decision is written for it\n' "$issue"
 }
 
+# The rework an item owes because its request no longer takes the base (issue #1585): the boundary pass records the
+# branch and the paths the rebase refused over, and the pre-screen reads that record as work instead of waiting for a
+# person to rebase by hand. It writes one exclusion per item, so a second boundary replaces the first record rather
+# than stacking two briefs, and it never writes a decision label: the item is work, not a question.
+cmd_rework_owed() {
+  require_state
+  local issue="" branch="" paths=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --branch) need_value "$@"; branch="${2:-}"; shift 2 ;;
+      --paths) need_value "$@"; paths="${2:-}"; shift 2 ;;
+      --*) loop_die "rework-owed: unknown argument $1" ;;
+      *) if [ -z "$issue" ]; then issue="$1"; shift; else loop_die "rework-owed: usage: state.sh rework-owed <issue> --branch B --paths P"; fi ;;
+    esac
+  done
+  case "$issue" in ''|*[!0-9]*) loop_die "rework-owed: usage: state.sh rework-owed <issue> --branch B --paths P" ;; esac
+  [ -n "$branch" ] || loop_die "rework-owed: --branch is required — the attempt is continued on the branch it names"
+  patch_state '(.excluded = ((.excluded // []) | map(select(.issue != $i)) + [{issue: $i, verdict: "rework", mechanism: "conflict-rework", branch: $b, paths: $p}]))' \
+    --argjson i "$issue" --arg b "$branch" --arg p "$paths"
+  printf 'rework owed: #%s continues on %s — the base refused its landing over: %s\n' "$issue" "$branch" "${paths:-its own paths}"
+}
+
 # The table answers the run's questions on its own (#208, #211): which items were handled and how each ended —
 # `outcome` plus the item's own recorded reason when that outcome is not a closure — what each one cost in
 # clock time (the wall time `done --wall` records) and in spend (the tools it called, the tokens it used and

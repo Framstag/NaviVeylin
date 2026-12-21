@@ -385,10 +385,11 @@ continue_from_leftover() { # <item> [checkpoint] → 0 applied, 1 no patch, 2 no
 }
 
 cmd_start_item() {
-  local issue="" slug="" change=""
+  local issue="" slug="" change="" attempt=""
   while [ $# -gt 0 ]; do
     case "$1" in
       --change) need_value "$@"; change="${2:-}"; shift 2 ;;
+      --attempt) need_value "$@"; attempt="${2:-}"; shift 2 ;;
       -*) loop_die "start-item: unknown argument $1" ;;
       *) if [ -z "$issue" ]; then issue="$1"; elif [ -z "$slug" ]; then slug="$1"; else loop_die "start-item: too many arguments"; fi; shift ;;
     esac
@@ -445,8 +446,19 @@ $dirty"
       gitw switch -c "$branch" "$base" >&2 || loop_die "start-item: git switch failed"
       printf 'item #%s on branch %s (fresh — the previous attempt was set aside)\n' "$issue" "$branch"
     else
-      loop_refuse "branch $branch already exists and carries commits the base does not — a previous attempt's work is on it:
+      # A finished attempt whose request the forge will not take because the base moved under it (#1585): the branch
+      # carries an archived change of its own, so starting over would discard the attempt's own verdict, and refusing
+      # leaves it DIRTY for ever. Started on its own branch instead, and the worktree is that branch's head — the
+      # worker's first turn is the rebase, briefed with the conflict the boundary already recorded. The flag is asked
+      # for by the caller that read the refusal, never inferred here: a start that silently continues an attempt is a
+      # start whose base nobody declared.
+      if [ "$attempt" = "$branch" ]; then
+        gitw switch "$branch" >&2 || loop_die "start-item: git switch failed"
+        printf 'item #%s on branch %s (rework — the attempt is continued on its own branch)\n' "$issue" "$branch"
+      else
+        loop_refuse "branch $branch already exists and carries commits the base does not — a previous attempt's work is on it:
 $(printf '%s\n' "$carried" | head -5)"
+      fi
     fi
   else
     gitw switch -c "$branch" "$base" >&2 || loop_die "start-item: git switch failed"

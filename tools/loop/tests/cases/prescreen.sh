@@ -65,6 +65,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#theLadderBreaksATieInsideABand'
   printf '%s\n' 'prescreen#anUnscoredItemWaitsBehindTheScoredOnes'
   printf '%s\n' 'prescreen#thePinOutranksTheBand'
+  printf '%s\n' 'prescreen#aConflictingRequestIsOfferedAsRework'
 }
 
 case_prescreen_ranksBugsFirstAndKeepsFeatures() {
@@ -1454,6 +1455,31 @@ case_prescreen_anAnswerSurvivesARebasedHead() {
   if [ -n "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .reason' | grep -F "$question" || true)" ]; then
     fail "the question was asked a second time after the pass rewrote the head it names"
   fi
+}
+
+case_prescreen_aConflictingRequestIsOfferedAsRework() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/lib.sh
+  # A request that no longer takes the base is the item's own work (#1585). The boundary records the branch and the
+  # paths, and the pre-screen offers the item as work that continues that branch — not as the waiting request, whose
+  # check would never finish, and not as the owner's decision, because continuing is what this verdict does by itself.
+  local p out f
+  p=$(new_project)
+  init_state "$p" 5 90
+  run_state "$p" rework-owed 22 \
+    --branch fix/issue-22-the-work --paths "tools/loop/run.sh tools/loop/layout.tsv" >/dev/null ||
+    fail "the boundary's record could not be written"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .verdict')" \
+    "a conflicting request is offered as work, not left for its owner"
+  assert_eq "fix/issue-22-the-work" \
+    "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .rework')" \
+    "and the record names the branch the attempt is continued on"
+  f=$(state_file "$p")
+  assert_eq "fix/issue-22-the-work" "$(jq -r '.queue[] | select(.issue == 22) | .rework' "$f")" \
+    "the queue carries it to the start phase, which passes it to start-item"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .reason')" \
+    "no longer takes the base" "and the record says why it is work rather than a waiting request"
 }
 
 case_prescreen_begunWorkLeadsTheQueue() {

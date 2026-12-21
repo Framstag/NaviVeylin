@@ -357,6 +357,17 @@ if [ -n "$LOOP_STATE_FILE" ] && [ -r "$LOOP_STATE_FILE" ]; then
 fi
 [ -n "$request_open_within_run" ] || request_open_within_run='[]'
 
+# The rework this run's boundary pass recorded (issue #1585), read once from the same record: a request whose branch no
+# longer takes the base is not the owner's to rebase, it is the item's own work. The record carries the branch the
+# attempt is continued on, and the paths the rebase refused over are what the worker's brief quotes.
+rework_within_run='[]'
+if [ -n "$LOOP_STATE_FILE" ] && [ -r "$LOOP_STATE_FILE" ]; then
+  rework_within_run=$(jq -c '
+    [(.excluded // [])[] | select((.mechanism // "") == "conflict-rework")
+     | {issue: .issue, branch: (.branch // ""), paths: (.paths // "")}]' "$LOOP_STATE_FILE" 2>/dev/null) || rework_within_run='[]'
+fi
+[ -n "$rework_within_run" ] || rework_within_run='[]'
+
 # The child a bound ended (#938), read once for the same reason and from the same record: an epic that spent this
 # run's slot and collected nothing from it takes no further one, and the children it still holds are the candidates
 # that would have spent it. `bound` is the one mechanism a cut carries (`state.sh done --result cut --stop-reason
@@ -471,6 +482,10 @@ while [ "$scan_index" -lt "$count" ]; do
   evidence=""
   request_number=$(printf '%s' "$request_open_within_run" | \
     jq -r --argjson i "$number" '[.[] | select(.issue == $i) | .request // empty] | .[0] // empty' 2>/dev/null || true)
+  rework_branch=$(printf '%s' "$rework_within_run" | \
+    jq -r --argjson i "$number" '[.[] | select(.issue == $i) | select(.branch != "") | .branch] | .[0] // empty' 2>/dev/null || true)
+  rework_paths=$(printf '%s' "$rework_within_run" | \
+    jq -r --argjson i "$number" '[.[] | select(.issue == $i) | .paths] | .[0] // empty' 2>/dev/null || true)
   already_escalated=0
   # What makes this item its owner's rather than the run's, named as it actually is: the label an earlier
   # escalation wrote, the hold it left, or both. An item that merely carries a person's hold must not be
@@ -496,7 +511,21 @@ while [ "$scan_index" -lt "$count" ]; do
   # to the boundary as its request, not handed to a child again: its work is finished and its branch already carries
   # it. The verdict is the engine's own word, like `unreadable` and `container` — the run's record says it, not the
   # tracker.
-  if [ -n "$request_number" ]; then
+  if [ -n "$rework_branch" ]; then
+    # The item owns a request that no longer takes the base (#1585): the boundary recorded the branch and the paths, so
+    # the item is offered as *work* that continues that attempt — not as the waiting request, whose check would never
+    # finish, and not as the owner's decision, because "continue" is what this verdict already does by itself. A hold
+    # the item carries still outranks it: the awaiting-decision clause below is the one that turns a verdict into the
+    # owner's, and it runs after this arm exactly as it does for every other item.
+    reason="the item's change request no longer takes the base — the attempt is continued on ${rework_branch} and the conflict is the worker's first turn"
+    evidence="branch ${rework_branch}${rework_paths:+ · ${rework_paths}}"
+    # The decision label an earlier block wrote is superseded by a conflict the run can now read a path for (#1585):
+    # the question that label asks is "continue or abandon", and continuing is exactly what this arm does. Keeping it
+    # would leave every request the old behaviour escalated waiting for an answer nobody owes.
+    awaiting_decision=0
+    awaiting_label=0
+    awaiting_why=""
+  elif [ -n "$request_number" ]; then
     verdict="request-open"
     reason="the run recorded this item's change request #${request_number} as open — the request is offered to the boundary and the item is not worked again"
     evidence="request #${request_number} (landed: request-open)"
@@ -870,6 +899,7 @@ the item is left open and no child was started: shape $changes_family/${named_ch
     --arg category "$category" --arg status "$status" --arg author "$author" --arg band "$band" \
     --arg verdict "$verdict" --arg reason "$reason" --arg evidence "$evidence" \
     --arg absent "$absent_citation" --arg parent "$parent" --arg request "$request_number" \
+    --arg rework "${rework_branch:-}" \
     --argjson escalated "$([ "$already_escalated" -eq 1 ] && printf true || printf false)" \
     --argjson pinned "$([ "$pinned" -eq 1 ] && printf true || printf false)" \
     --argjson begun "$([ "$begun" -eq 1 ] && printf true || printf false)" \
@@ -880,6 +910,7 @@ the item is left open and no child was started: shape $changes_family/${named_ch
      pinned:$pinned, begun:$begun, unpriced:$unpriced,
      parent:(if $parent == "" then null else ($parent | tonumber) end),
      request:(if $request == "" then null else ($request | tonumber) end),
+     rework:(if $rework == "" then null else $rework end),
      gates:{oneRootCause:"pending", oneFix:"pending", falsifiable:"pending", oneCapability:"pending"}}')
   records=$(printf '%s' "$records" | jq -c --argjson r "$record" '. + [$r]')
 done

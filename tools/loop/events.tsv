@@ -148,3 +148,4 @@ base-ci-red	reading:text+command:path	run: the base's CI answered %s through %s 
 forge-merge-skipped	issue:num+why:ident	run: item #%s asked the forge to land no request (%s) — the item keeps its branch, unlanded
 change-source-removed	issue:num+source:path	run: item #%s's change source %s was removed after its first commit carried it\n
 \n
+rework-unrecorded	issue:num	run: #%s — the conflict this boundary read could not be recorded as work, so the item is not offered a rework\n

@@ -784,6 +784,22 @@ tail_after_gate() { # tail_after_gate <gate report> <tail prompt> <tail report> 
   return 0
 }
 
+# The sentence the worker reads about the branch it was handed (#1585): an item whose request no longer takes the base
+# starts on that attempt's branch, and its first turn is the rebase. Every other item is told the branch takes the base,
+# so the prompt's line is always filled and never depends on a template being conditional.
+rework_brief() {
+  local branch paths
+  case "${issue:-}" in ''|*[!0-9]*)
+    cat "$LOOP_DIR/prompts/rework-none.md" 2>/dev/null || true; return 0 ;;
+  esac
+  branch=$(jq -r --argjson i "$issue" '(.queue[]? | select(.issue == $i) | .rework // "")' "${LOOP_STATE_FILE:-/dev/null}" 2>/dev/null || true)
+  [ -n "$branch" ] || { cat "$LOOP_DIR/prompts/rework-none.md" 2>/dev/null || true; return 0; }
+  paths=$(jq -r --argjson i "$issue" '[(.excluded // [])[] | select(.issue == $i) | select((.mechanism // "") == "conflict-rework") | .paths] | .[0] // ""' "${LOOP_STATE_FILE:-/dev/null}" 2>/dev/null || true)
+  sed -e "s|@BRANCH@|$branch|g" -e "s|@BASE@|${base:-the base}|g" -e "s|@PATHS@|${paths:-its own}|g" \
+    "$LOOP_DIR/prompts/rework-brief.md" 2>/dev/null || true
+  return 0
+}
+
 # The item arm's worker: the work package, the two prompts rendered beside it, the child and the step that records its
 # exit (issue #1226). `phases.tsv`'s row at order 4 has named `child.sh` since #1183, and the body stood in the entry
 # until this unit lifted it, the way the pre-screen and worktree arms were lifted before it (#1183, #1185).
@@ -842,7 +858,7 @@ worker_phase() { # worker_phase → the item's package, its two prompts, the chi
     "ISSUE=$issue" "CHANGE_ROOT=$worktree" "WORK_PACKAGE=$package" "EVIDENCE_DIR=$item_dir" \
     "SCRATCH_DIR=$scratch_dir" \
     "BASE=$base" "GATE_CMD=$LOOP_GATE_CMD" "MEASURE_CMD=$measure_cmd" "WORKER_SKILLS=$LOOP_WORKER_SKILLS" \
-    "CLASS=$class" "PROPOSE_CLASS=$propose_class"
+    "CLASS=$class" "PROPOSE_CLASS=$propose_class" "REWORK_BRIEF=$(rework_brief)"
   worker_prompt_bound_check "$item_dir/worker-prompt.md" worker
 
   started=$(date +%s%3N)
@@ -905,6 +921,7 @@ continuation_prep() { # continuation_prep → the attempt this step makes: its p
       render_prompt "$LOOP_DIR/prompts/worker-continuation.md" "$item_dir/worker-prompt-continuation.md" \
         "GATE_STEP=$(gate_step_text "$pre_gate")" \
         "ISSUE=$issue" "CLASS=$class" "PROPOSE_CLASS=$propose_class" \
+        "REWORK_BRIEF=$(rework_brief)" \
         "CHANGE_ROOT=$worktree" "WORK_PACKAGE=$package" "EVIDENCE_DIR=$item_dir" \
         "LEDGER=$item_ledger" "SCRATCH_DIR=$scratch_dir" "BASE=$base" "GATE_CMD=$LOOP_GATE_CMD" \
         "MEASURE_CMD=$measure_cmd" "WORKER_SKILLS=$LOOP_WORKER_SKILLS" \
@@ -1024,6 +1041,7 @@ empty_answer_prep() { # empty_answer_prep → empty_answer_ask 1 when the silenc
     render_prompt "$LOOP_DIR/prompts/worker-continuation.md" "$item_dir/worker-prompt-retry.md" \
       "GATE_STEP=$(gate_step_text "$pre_gate")" \
       "ISSUE=$issue" "CLASS=$class" "PROPOSE_CLASS=$propose_class" \
+        "REWORK_BRIEF=$(rework_brief)" \
       "BOUND_LINE=it exited 0 and wrote none of the lines the run reads ($answer_bytes B) — the phase answered, but its answer never reached its report" \
       "PATCH=none — the work that process left is the tree itself, uncommitted" \
       "PATCH_FILES=0" "PATCH_HUNKS=0" \

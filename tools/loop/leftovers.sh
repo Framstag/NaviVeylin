@@ -714,6 +714,13 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
         printf 'LOOP-PR-REBASE: %s does not take %s — %s. The branch was left as it stood.\n' \
           "$branch" "$base" "$(printf '%s\n' "$reading" | cut -d' ' -f6-)" >> "$report"
       fi
+      # A conflict a rule cannot read is the item's own work, not the owner's (#1585): the paths are recorded with the
+      # branch, and the pre-screen offers the item again as `rework` so a worker continues the attempt on this very
+      # branch. Recorded only when the branch belongs to an item of this tracker — a request whose number stands in for
+      # the issue has no item to hand the work to, and a record for it would be a candidate nothing can start.
+      rebase_paths=$(printf '%s\n' "$reading" | cut -d' ' -f6- | tr ' ' '\n' | grep . | head -8 | tr '\n' ' ')
+      bash "$LOOP_DIR/state.sh" rework-owed "$issue" --branch "$branch" --paths "${rebase_paths% }" >&2 || \
+        loop_emit rework-unrecorded issue="$issue" --stderr
       rc=1
       ;;
     rebased*)

@@ -183,7 +183,7 @@ cmd_queue() {
   # The epic an item belongs to is written beside its class and never read back from the tracker (issue #920): the
   # report groups a run's items by it, and the report reads the state alone. `parent` is the screen's own field, so a
   # record written before it existed, or a tracker whose items carry no parent, keeps `null` here.
-  queue=$(printf '%s' "$json" | jq -c --arg queued "$(loop_role queuedVerdict)" '[.[] | select((.verdict // $queued) == $queued) | {issue, class, category, verdict, reason, rank, gates, pinned, parent}]')
+  queue=$(printf '%s' "$json" | jq -c --arg queued "$(loop_role queuedVerdict)" '[.[] | select((.verdict // $queued) == $queued) | {issue, class, category, verdict, reason, rank, gates, pinned, parent, rework}]')
   # The exclusion carries the one clause of evidence that produced it (the branch a previous attempt left
   # behind, or the label that states why): the run escalates the decisions among the exclusions, and it cannot
   # cite evidence it threw away here. What the run itself decided about an exclusion before a re-screen arrives

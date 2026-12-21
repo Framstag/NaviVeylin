@@ -1,0 +1,5 @@
+repeat#aThirdSingleCallTurnAddsTheNudge|   three consecutive single-call turns append the batch nudge line to the request: '[LOOP-BATCH-NUDGE: 3 single-call turns — batch independent reads/greps/sed into one turn]' not found in: THREE: work\nturn\nresult\nturn\nresult\nturn\nresult
+--- repeat#aThirdSingleCallTurnAddsTheNudge[0] (exit 1)
+  three consecutive single-call turns append the batch nudge line to the request: '[LOOP-BATCH-NUDGE: 3 single-call turns — batch independent reads/greps/sed into one turn]' not found in: THREE: work\nturn\nresult\nturn\nresult\nturn\nresult
+FAIL repeat#aThirdSingleCallTurnAddsTheNudge
+loop-selftest: 1 of 1 cases failed

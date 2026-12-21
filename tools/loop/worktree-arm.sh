@@ -103,10 +103,10 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
   changes_family=$(loop_conf_value LOOP_CHANGE_SOURCE_DIR)
   changes_family="${changes_family:-openspec/changes}"
 
-  # The branch a rework continues (#1586): the pre-screen read it from this run's own record and put it in the queue
-  # row, so an item whose request no longer takes the base starts *on its own branch* instead of being refused for
-  # carrying an attempt — the attempt is the point, and the worker's first turn is the rebase.
-  item_rework=$(jq -r --argjson i "$issue" '(.queue[]? | select(.issue == $i) | .rework // "")' "$LOOP_STATE_FILE" 2>/dev/null || true)
+  # The branch a rework continues (#1586): the boundary writes it into this run's own record beside the paths its rebase
+  # refused over, and the start reads it there — not from the queue row, which a later screening replaces. An item with
+  # the record starts *on its own branch* instead of being refused for carrying an attempt; the attempt is the point.
+  item_rework=$(jq -r --argjson i "$issue" '[(.excluded // [])[] | select(.issue == $i) | select((.mechanism // "") == "conflict-rework") | .branch] | .[0] // ""' "${LOOP_STATE_FILE:-/dev/null}" 2>/dev/null || true)
   if [ -n "$item_rework" ]; then
     attempt_args=(--attempt "$item_rework")
   else

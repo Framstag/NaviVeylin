@@ -2044,6 +2044,9 @@ MUTATIONS=(
   # 1765.2 — a branch whose item already landed on the base is superseded (issue #1765): without the base-landed
   # question a competing branch is named as a landing beside the fix that landed.
   '1765.2@-@tools/loop/report.sh@report#aLandedItemsBranchIsNoAction@the base-landed check that keeps a superseded branch out of the land action (issue #1765)@s|^  if \[ -n "\$owner" \] && git -C "\$LOOP_ROOT" log --format=%s "\${base:-HEAD}" 2>/dev/null \| grep -Fq "(#\$owner)"; then$|  if false; then|'
+  # 1531.1 — the leftover patch leaves out the change directory the run copied in (issue #1531): without the
+  # exclusion the patch carries every untracked path of the item's prepared change again.
+  '1531.1@-@tools/loop/leftovers.sh@run#thePatchCarriesOnlyWhatTheItemWrote@the copied-in change directory left out of the leftover patch (issue #1531)@s|^      if \[ -n "\$change" \]; then$|      if false; then|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

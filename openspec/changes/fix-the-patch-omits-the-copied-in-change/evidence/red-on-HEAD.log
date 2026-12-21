@@ -1,0 +1,91 @@
+run#thePatchCarriesOnlyWhatTheItemWrote|   and does not carry the change the item was handed, which it did not write: '+++ b/openspec/changes/add-prepared-change/' should not appear in: # the work #31 left in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.eIc0Fj/cases/000/tree/case.KWnEK5/repo/.pi/worktrees/loop
+run#thePatchCarriesOnlyWhatTheItemWrote| # tracked changes (staged and unstaged, against HEAD):
+run#thePatchCarriesOnlyWhatTheItemWrote| --- /dev/null
+run#thePatchCarriesOnlyWhatTheItemWrote| +++ b/half-applied.txt
+run#thePatchCarriesOnlyWhatTheItemWrote| @@ -0,0 +1 @@
+run#thePatchCarriesOnlyWhatTheItemWrote| +the work the item did
+run#thePatchCarriesOnlyWhatTheItemWrote| --- /dev/null
+run#thePatchCarriesOnlyWhatTheItemWrote| +++ b/openspec/changes/add-prepared-change/design.md
+run#thePatchCarriesOnlyWhatTheItemWrote| @@ -0,0 +1,5 @@
+run#thePatchCarriesOnlyWhatTheItemWrote| +# Design — the prepared change
+run#thePatchCarriesOnlyWhatTheItemWrote| +
+run#thePatchCarriesOnlyWhatTheItemWrote| +## Open decisions
+run#thePatchCarriesOnlyWhatTheItemWrote| +
+run#thePatchCarriesOnlyWhatTheItemWrote| +none
+run#thePatchCarriesOnlyWhatTheItemWrote| --- /dev/null
+run#thePatchCarriesOnlyWhatTheItemWrote| +++ b/openspec/changes/add-prepared-change/evidence/readme.txt
+run#thePatchCarriesOnlyWhatTheItemWrote| @@ -0,0 +1 @@
+run#thePatchCarriesOnlyWhatTheItemWrote| +the evidence the change cites
+run#thePatchCarriesOnlyWhatTheItemWrote| --- /dev/null
+run#thePatchCarriesOnlyWhatTheItemWrote| +++ b/openspec/changes/add-prepared-change/proposal.md
+run#thePatchCarriesOnlyWhatTheItemWrote| @@ -0,0 +1,3 @@
+run#thePatchCarriesOnlyWhatTheItemWrote| +# Proposal — the prepared change
+run#thePatchCarriesOnlyWhatTheItemWrote| +
+run#thePatchCarriesOnlyWhatTheItemWrote| +surface: 1 case added — `grep -c demo tools/loop/tests/loop-cases.sh`
+run#thePatchCarriesOnlyWhatTheItemWrote| --- /dev/null
+run#thePatchCarriesOnlyWhatTheItemWrote| +++ b/openspec/changes/add-prepared-change/specs/demo/spec.md
+run#thePatchCarriesOnlyWhatTheItemWrote| @@ -0,0 +1,11 @@
+run#thePatchCarriesOnlyWhatTheItemWrote| +## ADDED Requirements
+run#thePatchCarriesOnlyWhatTheItemWrote| +
+run#thePatchCarriesOnlyWhatTheItemWrote| +### Requirement: demo
+run#thePatchCarriesOnlyWhatTheItemWrote| +
+run#thePatchCarriesOnlyWhatTheItemWrote| +The demo exists.
+run#thePatchCarriesOnlyWhatTheItemWrote| +
+run#thePatchCarriesOnlyWhatTheItemWrote| +#### Scenario: the demo
+run#thePatchCarriesOnlyWhatTheItemWrote| +
+run#thePatchCarriesOnlyWhatTheItemWrote| +- **WHEN** x
+run#thePatchCarriesOnlyWhatTheItemWrote| +- **THEN** y
+run#thePatchCarriesOnlyWhatTheItemWrote| +- **Case**: `demo#theCase`
+run#thePatchCarriesOnlyWhatTheItemWrote| # ignored files under openspec/changes (the unarchived changes of this project):
+run#thePatchCarriesOnlyWhatTheItemWrote| # ignored paths not carried above (their contents are not in this patch):
+run#thePatchCarriesOnlyWhatTheItemWrote| # .pi/loop-branch
+run#thePatchCarriesOnlyWhatTheItemWrote| # .pi/loop-env.sh
+run#thePatchCarriesOnlyWhatTheItemWrote| # .pi/skills/openspec-apply-change/SKILL.md
+run#thePatchCarriesOnlyWhatTheItemWrote| # local.properties
+--- run#thePatchCarriesOnlyWhatTheItemWrote[0] (exit 1)
+  and does not carry the change the item was handed, which it did not write: '+++ b/openspec/changes/add-prepared-change/' should not appear in: # the work #31 left in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.eIc0Fj/cases/000/tree/case.KWnEK5/repo/.pi/worktrees/loop
+# tracked changes (staged and unstaged, against HEAD):
+--- /dev/null
++++ b/half-applied.txt
+@@ -0,0 +1 @@
++the work the item did
+--- /dev/null
++++ b/openspec/changes/add-prepared-change/design.md
+@@ -0,0 +1,5 @@
++# Design — the prepared change
++
++## Open decisions
++
++none
+--- /dev/null
++++ b/openspec/changes/add-prepared-change/evidence/readme.txt
+@@ -0,0 +1 @@
++the evidence the change cites
+--- /dev/null
++++ b/openspec/changes/add-prepared-change/proposal.md
+@@ -0,0 +1,3 @@
++# Proposal — the prepared change
++
++surface: 1 case added — `grep -c demo tools/loop/tests/loop-cases.sh`
+--- /dev/null
++++ b/openspec/changes/add-prepared-change/specs/demo/spec.md
+@@ -0,0 +1,11 @@
++## ADDED Requirements
++
++### Requirement: demo
++
++The demo exists.
++
++#### Scenario: the demo
++
++- **WHEN** x
++- **THEN** y
++- **Case**: `demo#theCase`
+# ignored files under openspec/changes (the unarchived changes of this project):
+# ignored paths not carried above (their contents are not in this patch):
+# .pi/loop-branch
+# .pi/loop-env.sh
+# .pi/skills/openspec-apply-change/SKILL.md
+# local.properties
+FAIL run#thePatchCarriesOnlyWhatTheItemWrote
+loop-selftest: 1 of 1 cases failed

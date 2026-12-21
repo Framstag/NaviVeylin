@@ -1,0 +1,17 @@
+# Tasks — The leftover patch carries only what the item wrote
+
+- [x] 1.1 Red case `run#thePatchCarriesOnlyWhatTheItemWrote` fails on HEAD — `evidence/red-on-HEAD.log`,
+  `evidence/red-on-HEAD.xml` (tests="1" failures="1").
+- [x] 1.2 In `keep_leftovers`, resolve the item's copied-in change directory from `.changeCopies[<item>].source`
+  (fallback `<item dir>/change-copy.json`), skip its paths in all three path enumerations, and write the header line
+  naming the directory and the number of paths left out; verify with the red case.
+- [x] 1.3 Update `guidelines/Backlog.recipes.md` section 7b to state the copied-in change directory is named and not
+  patched, with the count of paths left out.
+- [x] 2.1 Add mutation record `1531.1` in `tools/loop/tests/loop-mutations.sh` for the exclusion, and run the
+  revert-check: the case goes red when the exclusion is mutated, then green on restore —
+  `evidence/mutation-1531-1.log`.
+- [x] 2.2 The case passes after the change — `evidence/after-change.log`, `evidence/after-change.xml`
+  (tests="1" failures="0").
+- [x] 3.1 Structural checks the gate's plan names run before the gate — `evidence/structural-checks.log`.
+- [x] 3.2 `bash tools/loop/evidence-check.sh openspec/changes/fix-the-patch-omits-the-copied-in-change --root .` passes.
+- [x] 3.3 `openspec validate fix-the-patch-omits-the-copied-in-change --strict` passes.

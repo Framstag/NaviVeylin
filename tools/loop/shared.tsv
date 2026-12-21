@@ -99,7 +99,7 @@ loop_core	lib.sh	child.sh evidence.sh state-queue.sh state-readers.sh
 loop_die	lib.sh	child.sh gate.sh labels.sh leftovers.sh measure.sh phase.sh prescreen.sh report.sh run.sh state-common.sh state-item.sh state-queue.sh state-run.sh state.sh worktree.sh
 LOOP_DIR	lib.sh	child.sh close-arm.sh evidence.sh leftovers.sh prescreen-arm.sh prescreen.sh report-arm.sh report.sh review-arm.sh run.sh worktree-arm.sh worktree.sh
 loop_drop_ignorable_writes	lib.sh	evidence.sh worktree.sh
-loop_emit	lib.sh	child.sh close-arm.sh evidence.sh leftovers.sh prescreen-arm.sh report-arm.sh review-arm.sh run.sh worktree-arm.sh
+loop_emit	lib.sh	child.sh close-arm.sh evidence.sh leftovers.sh prescreen-arm.sh report-arm.sh review-arm.sh run.sh worktree-arm.sh worktree.sh
 loop_end_group	lib.sh	gate.sh run.sh
 loop_end_pid	lib.sh	child.sh gate.sh loop-clean.sh run.sh
 loop_end_pids_under	lib.sh	child.sh

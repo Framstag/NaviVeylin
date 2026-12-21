@@ -24,6 +24,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
   printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
+  printf '%s\n' 'run#aCreatedChangeIsCommittedWithTheItem'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -657,4 +658,37 @@ PRS
     "the boundary rebased the standing branch once"
   git -C "$p" merge-base --is-ancestor main "$standing" || fail "the standing branch was not rebased onto the base"
   [ "$before" != "$(git -C "$p" rev-parse "$standing")" ] || fail "the standing branch's commit was not rewritten"
+}
+
+# A live change is committed with the item that planned it (issue #1455): the change the run copies into the item's
+# worktree is added by the end-item commit, the copy's `.openspec.yaml` names the item where the field was absent, and
+# the source copy in the project tree is removed after that commit and named in the run's record.
+case_run_aCreatedChangeIsCommittedWithTheItem() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/events.tsv tools/loop/lib.sh tools/loop/loop.conf tools/loop/state.sh tools/loop/worktree.sh tools/check-change-readiness.sh tools/pi-child-events.sh tools/tooling.json
+  local p w out base_head first events
+  p=$(new_project); w="$p/.pi/worktrees/loop"
+  tier_b_change "$p" add-prepared-change
+  # The change names no issue yet: `x-issue:` is the copy-in arm's to write from the number the item already has.
+  printf 'schema: spec-driven\ncreated: 2026-01-01\n' > "$p/openspec/changes/add-prepared-change/.openspec.yaml"
+  init_state "$p" 31 90
+  run_worktree "$p" create --branch loop-test >/dev/null 2>&1 || fail "worktree create failed"
+  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change) ||
+    fail "start-item refused the prepared change: $out"
+  base_head=$(git -C "$w" rev-parse HEAD) || fail "the worktree carries no HEAD"
+  run_worktree "$p" end-item 31 a-prepared-change >/dev/null 2>&1 ||
+    fail "end-item refused a branch that carries its change"
+  first=$(git -C "$w" rev-list --reverse "$base_head"..HEAD | head -1)
+  [ -n "$first" ] || fail "the item's branch carries no commit of its own"
+  assert_contains "$(git -C "$w" ls-tree -r --name-only "$first")" \
+    "openspec/changes/add-prepared-change/proposal.md" "the item's first commit carries the change"
+  assert_eq "x-issue: 31" \
+    "$(git -C "$w" show "$first:openspec/changes/add-prepared-change/.openspec.yaml" | sed -n '/^x-issue:/p')" \
+    "and the change names the item's number"
+  [ ! -e "$p/openspec/changes/add-prepared-change" ] ||
+    fail "the source copy the item's first commit carries still stands in the project tree"
+  events=$(state_file "$p"); events="${events%.json}-events.jsonl"
+  assert_contains "$(cat "$events")" '"kind":"change-source-removed"' \
+    "the deletion is named in the run's record"
+  assert_contains "$(cat "$events")" '"source":"openspec/changes/add-prepared-change"' \
+    "and the record names the source copy that went"
 }

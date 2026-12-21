@@ -1647,10 +1647,10 @@ while true; do
   # item was blocked and its branch pushed unexamined.
   if [ "$cut_tree_uncommitted" -eq 1 ] && [ "$head_now" = "$base" ]; then
     # The change is read off the **uncommitted** tree here, because the commit is what this arm is deciding: `change`
-    # above reads the archives the base..HEAD diff carries, and a child the run ended carries none. Git cannot answer
-    # this one at all — `.gitignore` makes `openspec/changes/*/` uncommittable (the reason a change lives in the
-    # archive instead), so neither `git diff` nor `ls-files --others` reports the directory a cut child archived. What
-    # is read is the archive's own directory, for a change this item created: newer than the moment the item started.
+    # above reads the archives the base..HEAD diff carries, and a child the run ended carries none. Git answers which
+    # directories the tree holds, never which of them is *this item's* — a cut child may have created and archived more
+    # than one, and none of them is in a commit. What is read is the archive's own directory: the one newer than the
+    # moment the item started.
     delivery_change=$(find "$worktree/openspec/changes/archive" -mindepth 1 -maxdepth 1 -type d \
       -newermt "@$(( started / 1000 ))" -printf '%f\n' 2>/dev/null | sort | head -1)
     if [ -n "${delivery_change:-}" ]; then

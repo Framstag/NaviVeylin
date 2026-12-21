@@ -1,0 +1,225 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+24:rc=0
+25:== check-doc-values ==
+27:rc=0
+28:== check-doc-routes ==
+29:check-doc-routes: all 365 section references resolve, all 8 skill references resolve
+30:rc=0
+31:== check-rule-routes ==
+32:check-rule-routes: every glob matches the tree and all 695 named rule(s) are reached
+33:rc=0
+34:== check-todo-references ==
+35:check-todo-references: excluded, and why:
+42:  tools/check-todo-references.sh                           the check itself: it names the file in order to look for it
+43:  tools/tests/check-todo-references-selftest.sh            the fixtures of that check: the citations it must resolve and refuse live in it
+48:check-todo-references: 204 line(s) scanned, 67 distinct citation(s), 162 in the recorded table
+49:check-todo-references: 67 citation(s) resolve through the recorded table; 15521 file(s) excluded by the allowlist above
+50:rc=0
+51:== check-openspec-hygiene ==
+52:Every open change names its issue: openspec/changes/a-known-vulnerability-is-a-row=#1356, openspec/changes/a-landing-the-remote-lacks-is-named=#1464, openspec/changes/a-live-change-cannot-be-emptied-silently=#1466, openspec/changes/a-live-change-is-committed-when-it-is-created=#1455, openspec/changes/al-prefixed-loop-skills=#1012, openspec/changes/an-owed-action-is-checked-at-the-close=#1397, openspec/changes/a-path-no-glob-names-is-gated-by-nothing=#943, openspec/changes/a-red-gate-earns-one-repair-round=#1457, openspec/changes/a-request-waiting-on-a-check-is-not-the-items-block=#1469, openspec/changes/a-result-row-shows-its-type-artwork=#1326, openspec/changes/each-topic-the-root-offers-carries-a-row=#1331, openspec/changes/fix-a-row-states-its-types-localized-name=#1327, openspec/changes/fix-the-checks-bo
+[LOOP-TRIMMED: ctx_shell returned 3726 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+== check-openspec-hygiene ==
+Every open change names its issue: openspec/changes/a-known-vulnerability-is-a-row=#1356, openspec/changes/a-landing-the-remote-lacks-is-named=#1464, openspec/changes/a-live-change-cannot-be-emptied-silently=#1466, openspec/changes/a-live-change-is-committed-when-it-is-created=#1455, openspec/changes/al-prefixed-loop-skills=#1012, openspec/changes/an-owed-action-is-checked-at-the-close=#1397, openspec/changes/a-path-no-glob-names-is-gated-by-nothing=#943, openspec/changes/a-red-gate-earns-one-repair-round=#1457, openspec/changes/a-request-waiting-on-a-check-is-not-the-items-block=#1469, openspec/changes/a-result-row-shows-its-type-artwork=#1326, openspec/changes/each-topic-the-root-offers-carries-a-row=#1331, openspec/changes/fix-a-row-states-its-types-localized-name=#1327, openspec/changes/fix-the-checks-bound-is-read-by-its-reader=#711, openspec/changes/idea-shape=#1031, openspec/changes/the-base-ahead-of-its-remote-is-refused=#1463, openspec/changes/the-boundary-lands-what-the-forge-will-take=#1462, openspec/changes/the-car-step-keeps-only-what-its-icon-cannot-say=#1456, openspec/changes/the-compiled-step-is-the-command-its-path-asks=#945, openspec/changes/the-gate-owes-the-fast-tier-and-ci-the-slow-one=#1401, openspec/changes/the-item-boundary-re-runs-the-pre-screen=#1461, openspec/changes/the-loop-cases-move-to-the-unit-side=#1403, openspec/changes/the-mutation-pass-runs-its-reds-in-parallel=#1159, openspec/changes/the-next-item-starts-while-the-gate-runs=#1402, openspec/changes/the-queue-leads-with-the-priority-band=#1432, openspec/changes/the-run-answers-what-it-can-decide=#1387, openspec/changes/the-run-fault-block-asks-no-question=#961, openspec/changes/the-run-state-is-typed=#1038, openspec/changes/the-start-cost-is-bounded-per-row=#1354.
+Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/settings-taxonomy-and-surface=2026-11-14.
+Every capability spec states its Pur
+[LOOP-TRIMMED: ctx_shell returned 4216 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+3:rc=0
+6:rc=0
+10:rc=0
+24:rc=0
+27:rc=0
+30:rc=0
+33:rc=0
+50:rc=0
+57:rc=0
+60:rc=0
+178:rc=0
+1:== driver#everyCaseDeclaresTheFilesItCanReach ==
+4:== driver#noEngineFileExceedsItsBound ==
+7:== loop-mutations --check ==
+11:== gen-feature-list --check-classification ==
+25:== check-doc-values ==
+28:== check-doc-routes ==
+31:== check-rule-routes ==
+34:== check-todo-references ==
+51:== check-openspec-hygiene ==
+58:== check-case-names ==
+61:== check-portability ==
+rc=0
+Change 'a-live-change-is-committed-when-it-is-created' is valid
+measure_rc=0
+mutrc=0
+evrc=0
+ok   C1 §references: 0 checked, 0 exempted as archived pointers
+ok   C2 test tallies: 4 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 108 resolved and in range, 0 unresolved or ambiguous
+ok   C6 route: 1 of 1 route line(s) resolved against their documents' own headings
+----
+evidence-check: PASS
+Usage: openspec archive [options] [change-name]
+
+Archive a completed change and update main specs
+
+Options:
+  -y, --yes      Skip confirmation prompts
+  --skip-specs   Skip spec update operations (useful for infrastructure,
+                 tooling, or doc-only changes)
+  --no-validate  Skip validation (not recommended, requires confirmation)
+  --json         Output as JSON (non-interactive)
+  --store <id>   Store id to use as the OpenSpec root (a store is a standalone
+                 OpenSpec repo you've registered)
+  -h, --help     display help for command
+
+When working with an AI agent, use the archive skill. The CLI's deterministic spec merge is in maintenance mode. Existing CLI workflows remain supported.
+See https://github.com/Fission-AI/OpenSpec/issues/2033.
+---
+commit b513501ee45d3e6033f380c16255124c6e49a3af
+Author: Framstag <Framstag@users.noreply.github.com>
+Date:   Sun Dec 20 01:50:03 2026 +0100
+
+    fix: the-ignore-rule-goes-the-item-s-first-co (#1455)
+
+ .../specs/agent-issue-loop/spec.md                      | 17 +++++++++++++++++
+ openspec/specs/agent-issue-loop/spec.md                 | 16 ++++++++++++++++
+ 2 files changed, 33 insertions(+)
+rc=0
+
+Proposal warnings in proposal.md (non-blocking):
+  ⚠ Why section should not exceed 1000 characters
+Task status: ✓ Complete
+
+Specs to update:
+  agent-issue-loop: update
+Applying changes to openspec/specs/agent-issue-loop/spec.md:
+  + 1 added
+Totals: + 1, ~ 0, - 0, → 0
+Specs updated successfully.
+Change 'a-live-change-is-committed-when-it-is-created' archived as '2026-12-21-a-live-change-is-committed-when-it-is-created'.
+---
+ M .gitignore
+ M guidelines/Backlog.md
+ D openspec/changes/a-live-change-is-committed-when-it-is-created/.openspec.yaml
+ D openspec/changes/a-live-change-is-committed-when-it-is-created/design.md
+ D openspec/changes/a-live-change-is-committed-when-it-is-created/proposal.md
+ D openspec/changes/a-live-change-is-committed-when-it-is-created/specs/change-readiness/spec.md
+ D openspec/changes/a-live-change-is-committed-when-it-is-created/tasks.md
+ M openspec/specs/agent-issue-loop/spec.md
+ M tools/loop/events.tsv
+ M tools/loop/layout.tsv
+ M tools/loop/lib.sh
+ M tools/loop/loop.conf
+ M tools/loop/run.sh
+ M tools/loop/shared.tsv
+ M tools/loop/tests/cases/run-9.sh
+ M tools/loop/tests/loop-case-index.sh
+ M tools/loop/tests/loop-cases.sh
+ M tools/loop/tests/loop-mutations.sh
+ M tools/loop/worktree.sh
+?? openspec/changes/archive/2026-12-21-a-live-change-is-committed-when-it-is-created/
+---
+ openspec/specs/agent-issue-loop/spec.md | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+ .gitignore                                         |  9 -----
+ guidelines/Backlog.md                              | 30 +++++++++--------
+ .../.openspec.yaml                                 |  3 --
+ .../design.md                                      | 14 --------
+ .../proposal.md                                    | 25 --------------
+ .../specs/change-readiness/spec.md                 | 13 --------
+ .../tasks.md                                       | 16 ---------
+ openspec/specs/agent-issue-loop/spec.md            | 16 +++++++++
+ tools/loop/events.tsv                              |  1 +
+ tools/loop/layout.tsv                              |  6 ++--
+ tools/loop/lib.sh                                  | 32 +++++++++++-------
+ tools/loop/loop.conf                               |  5 +--
+ tools/loop/run.sh                                  |  8 ++---
+ tools/loop/shared.tsv                              |  2 +-
+ tools/loop/tests/cases/run-9.sh                    | 34 +++++++++++++++++++
+ tools/loop/tests/loop-case-index.sh                |  1 +
+ tools/loop/tests/loop-cases.sh                     |  7 ++--
+ tools/loop/tests/loop-mutations.sh                 |  3 ++
+ tools/loop/worktree.sh                             | 39 ++++++++++++++++++----
+ 19 files changed, 138 insertions(+), 126 deletions(-)
+ M tools/loop/tests/loop-case-index.sh
+ M tools/loop/tests/loop-cases.sh
+ M tools/loop/tests/loop-mutations.sh
+ M tools/loop/worktree.sh
+?? openspec/changes/archive/2026-12-21-a-live-change-is-committed-when-it-is-created/
+measure_rc=0
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=b1e65e6cc728968cdcbe3c4272b59871ba84dc58 paths=20 insertions=138 deletions=126
+LOOP-MEASURE-PATH .gitignore
+ok   C1 §references: 0 checked, 0 exempted as archived pointers
+ok   C2 test tallies: 4 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 108 resolved and in range, 0 unresolved or ambiguous
+ok   C6 route: 1 of 1 route line(s) resolved against their documents' own headings
+----
+evidence-check: PASS
+[pi-permission-system] This 'bash' call (invoked as 'ctx_shell') (rule '<indirection-bash-wrapper>') requires approval, but no interactive UI is available.
+gate-started
+5.3	update#statusRejectsTwoStatesInOneCall	a call naming two states being refused instead of silently resolved
+5.4	update#statusReportNamesImpliedRemoval	the report carrying the displaced labels the caller never named
+7.1	update#stateNamedAsALabelReplacesTheOldState	a state named as the namespaced label being the same act as one named through the state flag
+8.1	update#refusesToDisplaceASettledState	the guard refusing a routine write that would displace a settled state instead of letting every caller through
+gate: tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list — 1s
+gate: tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list
+# tools/issues/tests/create-mutations.json — 5 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
+1.1	create#refusesTwoValuesOfOneNamespace	a filing whose merged label set names two values of one namespace being refused before any gh issue create
+1.2	create#refusesADoubledCitation	the filing path refusing a citation that repeats its own directory, so the item is not born stale (#189)
+1.3	create#carriesTheFindingsClassAndCategory	the finding's required class and category reaching the tracker as labels (issue #201), so a finding that names its kind only in the two fields cannot file an item no selector reads
+2.1	create#theAnswerShapeIsWrittenFromTheConstants	the answer's first half having one home (issue #859) — the filing path writes the decision line from this constant, so moving it moves the recorded answer
+2.2	create#theAnswerShapeIsWrittenFromTheConstants	the same home for the marker half (issue #859) — the filing path binds each decision to its question with this constant, so moving it moves the comment it writes
+gate: tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list — 1s
+gate: tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list
+# tools/issues/tests/close-mutations.json — 6 mutation(s), case command: bashwell as the shape (issue #859) — without it an answer the filing path recorded prints `parked: …` although nobody parked it
+A3.3	decisions#anAnsweredCreationIsNotAParkedItem	the question an answer binds being printed for an answer without the mark (issue #859) — without it the answer's own first line stands where a question belongs
+gate: tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list — 0s
+LOOP-GATE: tests=1264 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 20s, tools/loop/tests/loop-selftest.sh --from-git b1e65e6cc728968cdcbe3c4272b59871ba84dc58 --tier fast 244s, bash tools/loop/tests/loop-mutations.sh --check 10s, tools/loop/tests/loop-mutations-selftest.sh 109s, bash tools/gen-feature-list.sh --check-classification 8s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 8s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-rule-routes.sh 4s, tools/tests/check-rule-routes-selftest.sh 5s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 0s, tools/check-todo-references.sh 2s, tools/check-openspec-hygiene.sh 1s, tools/tests/check-openspec-hygiene-selftest.sh 1s, tools/check-portability.sh 1s, tools/tests/check-portability-selftest.sh 56s, tools/tests/mutate-selftest.sh 0s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/issues/tests/issue-tooling-selftest.sh 158s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s)
+[LOOP-TRIMMED: ctx_shell returned 6994 characters; the first 2000 and last 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+A3.3	decisions#anAnsweredCreationIsNotAParkedItem	the question an answer binds being printed for an answer without the mark (issue #859) — without it the answer's own first line stands where a question belongs
+gate: tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list — 0s
+LOOP-GATE: tests=1264 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 20s, tools/loop/tests/loop-selftest.sh --from-git b1e65e6cc728968cdcbe3c4272b59871ba84dc58 --tier fast 244s, bash tools/loop/tests/loop-mutations.sh --check 10s, tools/loop/tests/loop-mutations-selftest.sh 109s, bash tools/gen-feature-list.sh --check-classification 8s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 8s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-rule-routes.sh 4s, tools/tests/check-rule-routes-selftest.sh 5s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 0s, tools/check-todo-references.sh 2s, tools/check-openspec-hygiene.sh 1s, tools/tests/check-openspec-hygiene-selftest.sh 1s, tools/check-portability.sh 1s, tools/tests/check-portability-selftest.sh 56s, tools/tests/mutate-selftest.sh 0s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/issues/tests/issue-tooling-selftest.sh 158s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s)
+---
+-rw-r--r-- 1 tim tim   319 21. Dez 06:55 after-change.log
+-rw-r--r-- 1 tim tim   393 21. Dez 06:55 after-change.xml
+-rw-r--r-- 1 tim tim   415 20. Dez 01:25 continuation-resume.log
+-rw-r--r-- 1 tim tim 79063 21. Dez 07:05 gate.log
+-rw-r--r-- 1 tim tim 80359 20. Dez 01:47 gate-tally.log
+-rw-r--r-- 1 tim tim  4682 21. Dez 06:57 measure.log
+-rw-r--r-- 1 tim tim   663 21. Dez 06:55 mutation-1455-1.log
+-rw-r--r-- 1 tim tim   195 21. Dez 06:57 mutations-check.log
+-rw-r--r-- 1 tim tim   740 21. Dez 06:55 red-on-HEAD.log
+-rw-r--r-- 1 tim tim   478 21. Dez 06:55 red-on-HEAD.xml
+-rw-r--r-- 1 tim tim 10166 21. Dez 06:56 structural-checks.log
+-rw-r--r-- 1 tim tim 22905 21. Dez 07:07 tool-result-trims.log
+-rw-r--r-- 1 tim tim   378 20. Dez 01:47 tools_loop_tests_loop-selftest.sh_--from-git_220f852b7f8ea8d55a06ba5c840f15f0ede.xml
+
+# the gate child's own closing answer
+Gate passed. Change archived and measured on base `b1e65e6cc`.
+
+- Change: `a-live-change-is-committed-when-it-is-created` (archived as `2026-12-21-a-live-change-is-committed-when-it-is-created`)
+- Red test verified on HEAD: `run#aCreatedChangeIsCommittedWithTheItem` fails (`tests=1 failures=1`)
+- Focused case green after fix (`tests=1 failures=0`)
+- Revert-check mutation `1455.1` red on mutated source removal, green on restore
+- Structural checks + `evidence-check` + `openspec validate --strict` passed
+- Gate passed once: `tests=1264 failures=0 errors=0`
+
+```
+LOOP-CHANGE: a-live-change-is-committed-when-it-is-created
+LOOP-ROOT-CAUSE: `.gitignore` ignored `openspec/changes/*/`, so `copy_named_change`'s worktree copy was invisible to `end-item`'s `git add -A` and no commit carried it, while the copy wrote no `x-issue:`, `loop_is_ignorable_write` had no change-family branch, and the source copy was never removed.
+LOOP-ROUTE: guidelines/Backlog.md §6
+LOOP-RED-TEST: run#aCreatedChangeIsCommittedWithTheItem fails on HEAD — XML tests=1 failures=1 (2026-12-21T05:53:49Z)
+LOOP-GATE: tests=1264 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 20s, tools/loop/tests/loop-selftest.sh --from-git b1e65e6cc728968cdcbe3c4272b59871ba84dc58 --tier fast 244s, bash tools/loop/tests/loop-mutations.sh --check 10s, tools/loop/tests/loop-mutations-selftest.sh 109s, bash tools/gen-feature-list.sh --check-classification 8s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 8s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-rule-routes.sh 4s, tools/tests/check-rule-routes-selftest.sh 5s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 0s, tools/check-todo-references.sh 2s, tools/check-openspec-hygiene.sh 1s, tools/tests/check-openspec-hygiene-selftest.sh 1s, tools/check-portability.sh 1s, tools/tests/check-portability-selftest.sh 56s, tools/tests/mutate-selftest.sh 0s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/issues/tests/issue-tooling-selftest.sh 158s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s)
+```
+LOOP-OUTSIDE-WRITE-FIRST: the project tree changed while this process ran:  M openspec/specs/agent-issue-loop/spec.md;  M tools/loop/layout.tsv;  M tools/loop/tests/loop-mutations.sh — read while the child was alive at 2026-12-21T06:07:31Z
+LOOP-OUTSIDE-WRITE-ALIVE: 1028060 /bin/zsh; 1036489 pi; 1038491 /usr/bin/lean-ctx; 1396260 adb -L tcp:localhost:5039 fork-server server --reply-fd 4; 1677978 bash tools/loop/run.sh --items 999 --minutes 94 --no-quota --review off --push y;  and 26 more · attributed=none
+LOOP-OUTSIDE-WRITE-COST: procs=481 attributed_ms=153 standers_ms=129
+LOOP-OUTSIDE-WRITE: the project tree changed while this process ran:  M openspec/specs/agent-issue-loop/spec.md;  M tools/loop/layout.tsv;  M tools/loop/tests/loop-mutations.sh; process(es) whose working directory is inside the project: 1028060 /bin/zsh; 1036489 pi; 1038491 /usr/bin/lean-ctx; 1396260 adb -L tcp:localhost:5039 fork-server server --reply-fd 4; 2278079 /bin/zsh -c setopt nonomatch noequals; cd /home/tim/projects/NaviVeylin/.pi/work;  and 18 more
+LOOP-OUTSIDE-WRITE-KEPT:  M openspec/specs/agent-issue-loop/spec.md;  M tools/loop/layout.tsv;  M tools/loop/tests/loop-mutations.sh
+LOOP-OUTSIDE-WRITE-NOT-OURS: openspec/specs/agent-issue-loop/spec.md tools/loop/layout.tsv tools/loop/tests/loop-mutations.sh — changed before this round began, so nothing of it was removed

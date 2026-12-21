@@ -1,0 +1,9 @@
+run#aCreatedChangeIsCommittedWithTheItem| change add-prepared-change copied into the worktree for #31 (5 file(s), 36864 B) — source openspec/changes/add-prepared-change
+run#aCreatedChangeIsCommittedWithTheItem| Zu neuem Branch 'fix/issue-31-a-prepared-change' gewechselt
+run#aCreatedChangeIsCommittedWithTheItem|   the item's branch carries no commit of its own
+--- run#aCreatedChangeIsCommittedWithTheItem[0] (exit 1)
+change add-prepared-change copied into the worktree for #31 (5 file(s), 36864 B) — source openspec/changes/add-prepared-change
+Zu neuem Branch 'fix/issue-31-a-prepared-change' gewechselt
+  the item's branch carries no commit of its own
+FAIL run#aCreatedChangeIsCommittedWithTheItem
+loop-selftest: 1 of 1 cases failed

@@ -146,4 +146,5 @@ forge-merge-refused	issue:num+number:num+why:ident	run: item #%s asked the forge
 forge-merge-pending	issue:num+number:num+check:text	run: item #%s asked the forge to land request #%s and a required check has not finished (%s) — the request stays open and the branch is not released
 base-ci-red	reading:text+command:path	run: the base's CI answered %s through %s — the run stops instead of building on it (issue #1402)
 forge-merge-skipped	issue:num+why:ident	run: item #%s asked the forge to land no request (%s) — the item keeps its branch, unlanded
+change-source-removed	issue:num+source:path	run: item #%s's change source %s was removed after its first commit carried it\n
 \n

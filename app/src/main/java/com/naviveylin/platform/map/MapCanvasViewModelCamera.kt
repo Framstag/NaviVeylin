@@ -205,9 +205,25 @@ internal fun MapCanvasViewModel.advanceZoomWalk(frontMag: Double) {
     // The landing step is published as the walk's last step only while the walk is
     // still pending; once it is finished the display target falls back to the
     // recorded viewport magnification (which is the same value).
-    _uiState.value = _uiState.value.copy(
-        zoomWalkStepMag = if (zoomWalk.active) next else Double.NaN
-    )
+    val state = _uiState.value
+    val walkStep = if (zoomWalk.active) next else Double.NaN
+    if (state.followMode && screenWidth > 0 && screenHeight > 0) {
+        // Each walked frame is rendered at its own magnification; re-anchor the
+        // viewport center for that step so the vehicle stays on its follow anchor
+        // through the walk instead of drifting off the anchor (and off screen at
+        // a non-center anchor such as bottom-center).
+        val angle = state.viewport.angle
+        val (centerLat, centerLon) = followRenderTarget(
+            followRenderCenterLat(), followRenderCenterLon(), next, angle
+        )
+        _uiState.value = state.copy(
+            viewport = state.viewport.copy(centerLat = centerLat, centerLon = centerLon),
+            zoomWalkStepMag = walkStep
+        )
+        mapRenderer?.prepareViewport(centerLat, centerLon, next, angle)
+    } else {
+        _uiState.value = state.copy(zoomWalkStepMag = walkStep)
+    }
     Log.d(MapCanvasViewModel.TAG, "zoomWalk step=" + next + " front=" + frontMag + " target=" + zoomWalk.target)
     renderMap()
 }

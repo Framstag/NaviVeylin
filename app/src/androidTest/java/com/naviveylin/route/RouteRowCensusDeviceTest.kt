@@ -36,25 +36,12 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class RouteRowCensusDeviceTest {
 
-    private data class Candidate(
-        val name: String,
-        val startLat: Double,
-        val startLon: Double,
-        val destLat: Double,
-        val destLon: Double
-    )
-
-    /** One short urban route (Andorra) and one long route on the NRW motorway network. */
-    private val candidates = listOf(
-        Candidate("Andorra la Vella -> Escaldes-Engordany (city)", 42.5075, 1.5218, 42.5110, 1.5400),
-        Candidate("Dortmund Hbf -> Essen Hbf (motorway)", 51.5177, 7.4592, 51.4510, 7.0130),
-        Candidate("Dortmund Hbf -> Cologne Hbf (motorway)", 51.5177, 7.4592, 50.9430, 6.9580)
-    )
+    /** Candidate routes derived from the installed map data (issue #130). */
 
     private fun client(): OSMScoutClient {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val mapsDir = File(context.filesDir, "maps")
-        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, "basemap")
+        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, File(mapsDir, "basemap").absolutePath)
         assumeTrue("no installed map directory to route on", mapDirs.isNotEmpty())
 
         val client = OSMScoutClientBuilder()
@@ -66,7 +53,7 @@ class RouteRowCensusDeviceTest {
         return client
     }
 
-    private fun route(client: OSMScoutClient, candidate: Candidate): RouteEntry? {
+    private fun route(client: OSMScoutClient, candidate: RegionRoutes.Candidate): RouteEntry? {
         val latch = CountDownLatch(1)
         var route: RouteEntry? = null
         client.calculateRouteWithProfile(
@@ -98,7 +85,7 @@ class RouteRowCensusDeviceTest {
         val client = client()
         val recorded = mutableListOf<String>()
         try {
-            for (candidate in candidates) {
+            for (candidate in RegionRoutes.candidates(client)) {
                 val entry = route(client, candidate) ?: continue
                 val steps = entry.steps?.toList() ?: continue
                 val rows = routeRows(steps)

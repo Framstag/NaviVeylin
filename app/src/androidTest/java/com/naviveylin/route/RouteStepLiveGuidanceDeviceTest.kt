@@ -39,25 +39,12 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class RouteStepLiveGuidanceDeviceTest {
 
-    private data class Candidate(
-        val name: String,
-        val startLat: Double,
-        val startLon: Double,
-        val destLat: Double,
-        val destLon: Double
-    )
-
-    /** Andorran pairs: the map data a provisioned emulator carries, with roundabouts in the corridor. */
-    private val candidates = listOf(
-        Candidate("Andorra la Vella -> Escaldes-Engordany", 42.5075, 1.5218, 42.5110, 1.5400),
-        Candidate("Andorra la Vella -> La Massana", 42.5075, 1.5218, 42.5450, 1.5150),
-        Candidate("Andorra la Vella -> Encamp", 42.5075, 1.5218, 42.5360, 1.5830)
-    )
+    /** Candidates derived from the installed map data (issue #130). */
 
     private fun client(): OSMScoutClient {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val mapsDir = File(context.filesDir, "maps")
-        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, "basemap")
+        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, File(mapsDir, "basemap").absolutePath)
         assumeTrue("no installed map directory to route on", mapDirs.isNotEmpty())
 
         val client = OSMScoutClientBuilder()
@@ -69,7 +56,7 @@ class RouteStepLiveGuidanceDeviceTest {
         return client
     }
 
-    private fun route(client: OSMScoutClient, candidate: Candidate): RouteEntry? {
+    private fun route(client: OSMScoutClient, candidate: RegionRoutes.Candidate): RouteEntry? {
         val latch = CountDownLatch(1)
         var route: RouteEntry? = null
         client.calculateRouteWithProfile(
@@ -140,7 +127,7 @@ class RouteStepLiveGuidanceDeviceTest {
     fun theStepAheadCarriesItsManoeuvreAndRemainingDistance() {
         val client = client()
         try {
-            val candidate = candidates.first()
+            val candidate = RegionRoutes.candidates(client).first()
             val route = route(client, candidate) ?: run {
                 assumeTrue("the map data does not route this pair", false)
                 return
@@ -195,7 +182,7 @@ class RouteStepLiveGuidanceDeviceTest {
         val client = client()
         try {
             var found: RouteStep? = null
-            for (candidate in candidates) {
+            for (candidate in RegionRoutes.candidates(client)) {
                 val route = route(client, candidate) ?: continue
                 val published = Published()
                 val controller = client.startNavigation(route.routeHandle, listenerFor(published))
@@ -234,7 +221,7 @@ class RouteStepLiveGuidanceDeviceTest {
     fun aRouteChangePublishesTheFullStepList() {
         val client = client()
         try {
-            for (candidate in candidates) {
+            for (candidate in RegionRoutes.candidates(client)) {
                 val route = route(client, candidate) ?: continue
                 val published = Published()
                 val controller = client.startNavigation(route.routeHandle, listenerFor(published))

@@ -20,6 +20,7 @@ import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.geometry.haversineDistanceMeters
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.location.LocationService
+import com.naviveylin.route.RegionRoutes
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -47,22 +48,6 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class NavigationArrivalDeviceTest {
 
-    /** Candidate routes, tried in order: the map data decides which pair routes. */
-    private val candidates = listOf(
-        Candidate("Dortmund centre -> Dortmund north", 51.5136, 7.4653, 51.5400, 7.5000),
-        Candidate("Dortmund Hbf -> Cologne Hbf", 51.5177, 7.4592, 50.9430, 6.9580),
-        Candidate("Dortmund Hbf -> Bochum Hbf", 51.5177, 7.4592, 51.4785, 7.2260),
-        Candidate("short hop within Dortmund", 51.5136, 7.4653, 51.5200, 7.4700)
-    )
-
-    private data class Candidate(
-        val name: String,
-        val startLat: Double,
-        val startLon: Double,
-        val destLat: Double,
-        val destLon: Double
-    )
-
     /** How long a synthetic fix is given to reach the engine's listener before the state is read. */
     private val fixSettleMs = 300L
 
@@ -75,7 +60,7 @@ class NavigationArrivalDeviceTest {
         // The shipped scan, not a second one: the app's map manager stores a downloaded region under
         // its provider path, and `InstalledMaps.findDatabaseDirectories` already walks that tree and
         // skips the basemap (a rendering lookup database with no routing data).
-        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, "basemap")
+        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, File(mapsDir, "basemap").absolutePath)
         assumeTrue("no installed map directory to route on", mapDirs.isNotEmpty())
 
         val client = OSMScoutClientBuilder()
@@ -89,7 +74,7 @@ class NavigationArrivalDeviceTest {
 
     private fun calculateRoute(client: OSMScoutClient): RouteEntry {
         val failures = mutableListOf<String>()
-        for (candidate in candidates) {
+        for (candidate in RegionRoutes.candidates(client)) {
             val latch = CountDownLatch(1)
             var route: RouteEntry? = null
             var failure: String? = null

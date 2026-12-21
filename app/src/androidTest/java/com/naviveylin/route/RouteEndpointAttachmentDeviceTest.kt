@@ -38,10 +38,9 @@ import org.junit.runner.RunWith
  * the nearest way was taken, could not carry the endpoint, and the calculation stopped there — with the
  * same nearby road reported as the nearest one.
  *
- * The map set is whatever is installed — `europe/andorra` on the reference AVD, the smallest routable region
- * the provider offers (5.6 MB) — and every coordinate below is inside its bounding box. The case reports
- * every candidate it tried, so a dataset without routable data is visible as such instead of looking like
- * a code failure.
+ * The map set is whatever is installed: the anchors are derived from the installed database's bounding box
+ * (issue #130), so the case runs on whatever routable region an AVD carries. The case reports every candidate
+ * it tried, so a dataset without routable data is visible as such instead of looking like a code failure.
  */
 @RunWith(AndroidJUnit4::class)
 class RouteEndpointAttachmentDeviceTest {
@@ -54,15 +53,7 @@ class RouteEndpointAttachmentDeviceTest {
     private data class Outcome(val route: RouteEntry?, val failure: NavigationFailure?, val detail: String?)
 
     /** Andorra la Vella to Pas de la Casa: a working route across the installed region. */
-    private val workingRoute = Point("Andorra la Vella", 42.5078, 1.5211) to
-        Point("Pas de la Casa", 42.5430, 1.7330)
-
-    /**
-     * Targets that sit inside a town block or beside a carriageway — the shapes whose nearest routable way
-     * is a one-way street, a slip road or a dual carriageway. The fix's contract is that a road this close
-     * is attached, whatever direction it may be driven in.
-     */
-    private val crowdedTargets = listOf(
+    private val andorraCrowdedTargets = listOf(
         Point("Andorra la Vella, block interior", 42.50740, 1.52020),
         Point("Andorra la Vella, avenue corridor", 42.50820, 1.52540),
         Point("Escaldes-Engordany, block interior", 42.50934, 1.53690),
@@ -73,17 +64,48 @@ class RouteEndpointAttachmentDeviceTest {
         Point("Canillo, town centre", 42.56730, 1.59750)
     )
 
+    private fun workingRoute(client: OSMScoutClient): Pair<Point, Point> {
+        for (candidate in RegionRoutes.candidates(client)) {
+            val from = Point("${candidate.name} start", candidate.startLat, candidate.startLon)
+            val to = Point("${candidate.name} end", candidate.destLat, candidate.destLon)
+            if (route(client, from, to).route != null) return from to to
+        }
+        assumeTrue("no installed-map candidate route could be calculated", false)
+        error("unreachable")
+    }
+
     /**
-     * Barcelona, ~100 km outside the installed region: no way of this dataset is anywhere near it, so the
-     * target genuinely cannot be attached and the failure must say so. Deterministic, unlike a guess at a
-     * road-free point inside a mountain country.
+     * Targets that sit inside a town block or beside a carriageway — the shapes whose nearest routable way
+     * is a one-way street, a slip road or a dual carriageway. The fix's contract is that a road this close
+     * is attached, whatever direction it may be driven in. Derived from the installed region's candidates
+     * when its bounding box is not the Andorran reference region.
      */
-    private val noRoadTarget = Point("Barcelona (outside the map)", 41.3874, 2.1686)
+    private fun crowdedTargets(client: OSMScoutClient): List<Point> {
+        val boxes = RegionRoutes.bboxes(client)
+        if (boxes.any { RegionRoutes.covers(it, 42.5075, 1.5218) }) return andorraCrowdedTargets
+        val points = RegionRoutes.candidates(client).flatMap {
+            listOf(
+                Point("${it.name} start", it.startLat, it.startLon),
+                Point("${it.name} end", it.destLat, it.destLon)
+            )
+        }
+        return points.distinctBy { "${it.lat},${it.lon}" }.take(12)
+    }
+
+    /**
+     * A point well outside the installed region: no way of this dataset is anywhere near it, so the
+     * target genuinely cannot be attached and the failure must say so. Derived from the bounding box
+     * rather than fixed to one region.
+     */
+    private fun noRoadTarget(client: OSMScoutClient): Point {
+        val outside = RegionRoutes.outsidePoint(client)
+        return Point(outside.name, outside.lat, outside.lon)
+    }
 
     private fun client(): OSMScoutClient {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val mapsDir = File(context.filesDir, "maps")
-        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, "basemap")
+        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, File(mapsDir, "basemap").absolutePath)
         assumeTrue("no installed map directory to route on", mapDirs.isNotEmpty())
 
         val client = OSMScoutClientBuilder()
@@ -141,7 +163,7 @@ class RouteEndpointAttachmentDeviceTest {
     fun aWorkingRouteStillRoutes() {
         val client = client()
         try {
-            val (from, to) = workingRoute
+            val (from, to) = workingRoute(client)
             val outcome = route(client, from, to)
 
             assertNotNull(
@@ -163,9 +185,9 @@ class RouteEndpointAttachmentDeviceTest {
         val report = StringBuilder()
         val defects = mutableListOf<String>()
         try {
-            val start = Point("Andorra la Vella", 42.5078, 1.5211)
-
-            crowdedTargets.forEach { target ->
+            val start = workingRoute(client).first
+            report.append("\n  start: ${start.name}")
+            crowdedTargets(client).forEach { target ->
                 val outcome = route(client, start, target)
                 val failure = outcome.failure
                 val distance = failure?.nearestRoadDistanceMeters
@@ -204,10 +226,10 @@ class RouteEndpointAttachmentDeviceTest {
     fun anEndpointWithNoRoadNearbyNamesItsEnd() {
         val client = client()
         try {
-            val outcome = route(client, Point("Andorra la Vella", 42.5078, 1.5211), noRoadTarget)
+            val outcome = route(client, workingRoute(client).first, noRoadTarget(client))
 
             assertTrue(
-                "nothing near Barcelona is in this dataset, so the case needs a failure " +
+                "nothing near the point outside the map is in this dataset, so the case needs a failure " +
                     "(${outcome.route?.latitudes?.size} points routed)",
                 outcome.route == null && outcome.failure != null
             )

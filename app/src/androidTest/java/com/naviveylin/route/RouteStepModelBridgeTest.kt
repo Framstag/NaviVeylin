@@ -36,27 +36,6 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class RouteStepModelBridgeTest {
 
-    /**
-     * Andorran pairs, because that is the map data a provisioned emulator carries
-     * (`provision-phone-emulator`): the urban corridor along the CG-1 and the CG-3 north end are the
-     * roads there, and they carry roundabouts and a trunk road.
-     */
-    private val candidates = listOf(
-        Candidate("Andorra la Vella centre -> Escaldes-Engordany", 42.5075, 1.5218, 42.5110, 1.5400),
-        Candidate("Andorra la Vella -> Sant Julià de Lòria", 42.5075, 1.5218, 42.4630, 1.4910),
-        Candidate("Andorra la Vella -> La Massana", 42.5075, 1.5218, 42.5450, 1.5150),
-        Candidate("Encamp -> Canillo", 42.5360, 1.5830, 42.5680, 1.6000),
-        Candidate("Andorra la Vella -> Encamp", 42.5075, 1.5218, 42.5360, 1.5830)
-    )
-
-    private data class Candidate(
-        val name: String,
-        val startLat: Double,
-        val startLon: Double,
-        val destLat: Double,
-        val destLon: Double
-    )
-
     /** A route the engine delivered, with the pair that produced it. */
     private data class Routed(val candidate: String, val route: RouteEntry) {
         val steps: List<RouteStep> get() = route.steps?.toList().orEmpty()
@@ -65,7 +44,7 @@ class RouteStepModelBridgeTest {
     private fun client(): OSMScoutClient {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val mapsDir = File(context.filesDir, "maps")
-        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, "basemap")
+        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, File(mapsDir, "basemap").absolutePath)
         assumeTrue("no installed map directory to route on", mapDirs.isNotEmpty())
 
         val client = OSMScoutClientBuilder()
@@ -77,7 +56,7 @@ class RouteStepModelBridgeTest {
         return client
     }
 
-    private fun route(client: OSMScoutClient, candidate: Candidate): RouteEntry? {
+    private fun route(client: OSMScoutClient, candidate: RegionRoutes.Candidate): RouteEntry? {
         val latch = CountDownLatch(1)
         var route: RouteEntry? = null
         client.calculateRouteWithProfile(
@@ -107,6 +86,7 @@ class RouteStepModelBridgeTest {
     private fun routed(client: OSMScoutClient): List<Routed> {
         val routed = mutableListOf<Routed>()
         val failures = mutableListOf<String>()
+        val candidates = RegionRoutes.candidates(client)
         for (candidate in candidates) {
             val route = route(client, candidate)
             if (route == null) {

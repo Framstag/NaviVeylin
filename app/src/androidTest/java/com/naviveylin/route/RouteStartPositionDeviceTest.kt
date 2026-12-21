@@ -15,6 +15,7 @@ import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
+import kotlin.math.cos
 import kotlin.math.roundToInt
 import org.junit.AfterClass
 import org.junit.Assert.assertNotNull
@@ -44,10 +45,11 @@ import org.junit.runner.RunWith
  * first one worked, and the case passed when run alone — a build-up artefact of four clients in one
  * process, not a property of the route.
  *
- * **The map set is whatever is installed** — `europe/andorra` on the reference AVD, the smallest routable
- * region the provider offers — and every coordinate below is inside its bounding box. The hillside start
- * is off the carriageway by construction; when a dataset has no routable data near it the case says so
- * rather than passing quietly, because the off-network shape is what it exists to measure.
+ * **The map set is whatever is installed** — the anchors are derived from the installed database's own
+ * routes and bounding box (issue #130), so the case runs on whatever routable region an AVD carries. The
+ * off-network start is an offset point near a calculated route that routes only after snapping; when a
+ * dataset has no routable data near it the case says so rather than passing quietly, because the
+ * off-network shape is what it exists to measure.
  *
  * Every message reports metres and names, never a coordinate pair: the numbers are what a run is read for.
  */
@@ -69,26 +71,17 @@ class RouteStartPositionDeviceTest {
         /** The agreement the published numbers owe each other (spec: `osmscout-jni` — one route, one length). */
         private const val lengthTolerance = 0.02
 
-        /** A start on the carriageway of the valley road, for the derived unchanged case. */
-        private val roadStart = Point("Andorra la Vella, centre", 42.5078, 1.5211)
-
-        /**
-         * A start on the hillside above the valley road — off the routable network by more than a hundred
-         * metres, so the approach the route must publish is the one this change is about.
-         */
-        private val offNetworkStart = Point("hillside above Andorra la Vella", 42.5150, 1.5350)
-
-        /** A town centre of the same dataset, so both routes are real ones across the installed region. */
-        private val target = Point("Encamp, town centre", 42.53550, 1.58100)
+        private data class Anchors(val roadStart: Point, val offNetworkStart: Point, val target: Point)
 
         private var client: OSMScoutClient? = null
+        private var anchorsCache: Anchors? = null
 
         @JvmStatic
         @BeforeClass
         fun openMaps() {
             val context = InstrumentationRegistry.getInstrumentation().targetContext
             val mapsDir = File(context.filesDir, "maps")
-            val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, "basemap")
+            val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, File(mapsDir, "basemap").absolutePath)
             assumeTrue("no installed map directory to route on", mapDirs.isNotEmpty())
 
             val built = OSMScoutClientBuilder()
@@ -98,6 +91,7 @@ class RouteStartPositionDeviceTest {
             val opened = built.openDatabases(mapDirs.toTypedArray()).count { it }
             assumeTrue("no map database could be opened", opened > 0)
             client = built
+            anchorsCache = null
         }
 
         @JvmStatic
@@ -105,6 +99,57 @@ class RouteStartPositionDeviceTest {
         fun closeMaps() {
             client?.close()
             client = null
+            anchorsCache = null
+        }
+
+        /**
+         * Anchors derived from the installed map data (issue #130): a routed start on the network, a
+         * target it routes to, and a nearby point that routes only after snapping to the network.
+         */
+        private fun anchors(): Anchors {
+            anchorsCache?.let { return it }
+            for (candidate in RegionRoutes.candidates(client!!)) {
+                val from = Point("${candidate.name} start", candidate.startLat, candidate.startLon)
+                val to = Point("${candidate.name} end", candidate.destLat, candidate.destLon)
+                val routed = route(from, to).route ?: continue
+                val lats = routed.latitudes ?: continue
+                val lons = routed.longitudes ?: continue
+                if (lats.size < 2) continue
+                val roadStart = Point("routed node of ${candidate.name}", lats[0], lons[0])
+                if (route(roadStart, to).route == null) continue
+                val baseIdx = (lats.size / 3).coerceIn(0, lats.size - 1)
+                val baseLat = lats[baseIdx]
+                val baseLon = lons[baseIdx]
+                val latStep = 0.0015
+                val lonStep = latStep / cos(Math.toRadians(baseLat))
+                val offsets = listOf(
+                    1.0 to 1.0, -1.0 to 1.0, 1.0 to -1.0, -1.0 to -1.0,
+                    2.0 to 2.0, -2.0 to 2.0, 2.0 to -2.0, -2.0 to -2.0,
+                    1.0 to 2.0, 2.0 to 1.0
+                )
+                for ((latMul, lonMul) in offsets) {
+                    val point = Point(
+                        "off-network point near ${candidate.name}",
+                        baseLat + latStep * latMul,
+                        baseLon + lonStep * lonMul
+                    )
+                    val outcome = route(point, to)
+                    val entry = outcome.route ?: continue
+                    val entryLats = entry.latitudes ?: continue
+                    val entryLons = entry.longitudes ?: continue
+                    if (entryLats.size < 2) continue
+                    val approach = haversineDistanceMeters(
+                        entryLats[0], entryLons[0], entryLats[1], entryLons[1]
+                    )
+                    if (approach > requestedStartToleranceMeters) {
+                        val computed = Anchors(roadStart, point, to)
+                        anchorsCache = computed
+                        return computed
+                    }
+                }
+            }
+            assumeTrue("installed map data yielded no off-network start near a calculated route", false)
+            error("unreachable")
         }
 
         private fun route(from: Point, to: Point): Outcome =
@@ -205,14 +250,22 @@ class RouteStartPositionDeviceTest {
          * The first search result that carries an OSM object reference: the shape a user's tap on a search
          * row routes with, where the position is the object's own (a building's, a POI's) and not a road.
          */
-        private fun searchObjectStart(query: String): LocationEntry? =
-            client!!.searchLocations(query, 10, 0L)
-                ?.firstOrNull { it.objectFileOffset != 0L && !it.objectType.isNullOrEmpty() }
+        private fun searchObjectStart(query: String): LocationEntry? {
+            val results = client!!.searchLocations(query, 25, 0L).orEmpty()
+            android.util.Log.i(
+                "RouteStartPosition",
+                "search '$query': results=${results.size} " +
+                    results.take(6).joinToString("; ") { "${it.label}|off=${it.objectFileOffset}|type=${it.objectType}" }
+            )
+            return results.firstOrNull { it.objectFileOffset != 0L && !it.objectType.isNullOrEmpty() }
+        }
     }
 
     @Test
     fun publishedStartIsTheRequestedStartPosition() {
-        val entry = routedEntry(offNetworkStart, target)
+        val anchors = anchors()
+        val offNetworkStart = anchors.offNetworkStart
+        val entry = routedEntry(offNetworkStart, anchors.target)
 
         val lats = entry.latitudes
         val lons = entry.longitudes
@@ -261,7 +314,8 @@ class RouteStartPositionDeviceTest {
 
     @Test
     fun firstStepPositionLiesOnThePolyline() {
-        val entry = routedEntry(offNetworkStart, target)
+        val anchors = anchors()
+        val entry = routedEntry(anchors.offNetworkStart, anchors.target)
 
         val lats = entry.latitudes
         val lons = entry.longitudes
@@ -284,7 +338,8 @@ class RouteStartPositionDeviceTest {
 
     @Test
     fun snappedStartKeepsOneRouteLength() {
-        val entry = routedEntry(offNetworkStart, target)
+        val anchors = anchors()
+        val entry = routedEntry(anchors.offNetworkStart, anchors.target)
 
         val total = entry.distance
         val steps: Array<RouteStep>? = entry.steps
@@ -320,6 +375,9 @@ class RouteStartPositionDeviceTest {
      */
     @Test
     fun routeWithAnOnNetworkStartIsPublishedUnchanged() {
+        val anchors = anchors()
+        val roadStart = anchors.roadStart
+        val target = anchors.target
         val first = routedEntry(roadStart, target)
         val node = Point(
             "the routed first vertex",
@@ -360,7 +418,11 @@ class RouteStartPositionDeviceTest {
      */
     @Test
     fun startFromAnObjectOffsetIsPublished() {
-        val objectStart = searchObjectStart("Andorra la Vella")
+        val anchors = anchors()
+        val target = anchors.target
+        val queries = RegionRoutes.searchQueries(client!!)
+        assumeTrue("the installed dataset has no known place-name query for this case", queries.isNotEmpty())
+        val objectStart = queries.asSequence().mapNotNull { searchObjectStart(it) }.firstOrNull()
         assertNotNull(
             "the installed dataset yielded no search result with an OSM object reference, so the " +
                 "object-start case has nothing to route from",

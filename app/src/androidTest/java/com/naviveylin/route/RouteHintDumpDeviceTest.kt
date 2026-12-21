@@ -97,7 +97,7 @@ class RouteHintDumpDeviceTest {
     private fun client(): OSMScoutClient {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val mapsDir = File(context.filesDir, "maps")
-        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, "basemap")
+        val mapDirs = InstalledMaps.findDatabaseDirectories(mapsDir.absolutePath, File(mapsDir, "basemap").absolutePath)
         assumeTrue("no installed map directory to route on", mapDirs.isNotEmpty())
 
         val client = OSMScoutClientBuilder()

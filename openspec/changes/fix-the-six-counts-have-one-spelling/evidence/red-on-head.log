@@ -1,0 +1,7 @@
+report#theSixCountsHaveOneSpelling| loop-core: report does not know '--state'
+report#theSixCountsHaveOneSpelling|   the core did not answer the six counts:
+--- report#theSixCountsHaveOneSpelling[0] (exit 1)
+loop-core: report does not know '--state'
+  the core did not answer the six counts:
+FAIL report#theSixCountsHaveOneSpelling
+loop-selftest: 1 of 1 cases failed

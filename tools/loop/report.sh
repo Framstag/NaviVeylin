@@ -144,18 +144,16 @@ if [ "$actions_only" -eq 1 ]; then exec 3>&1 1>/dev/null; fi
 
 items=$(jq -r '.run.items' "$state_file")
 minutes=$(jq -r '.run.minutes' "$state_file")
-closed=$(jq -r '[.items[] | select(.result == "done")] | length' "$state_file")
+# The six counts are the core's one derivation (issue #1537): report.sh prints what
+# `loop_core report --state … --counts` answered instead of re-deriving them in jq.
+counts=$(loop_core report --state "$state_file" --counts) || loop_die "report: the core could not derive the six counts"
+IFS=$'\t' read -r closed adopted_closed misdiagnosed skipped blocked cut < <(
+  printf '%s' "$counts" | jq -r '[.closed, .adopted, .misdiagnosed, .skipped, .blocked, .cut] | @tsv'
+)
 # The closures this run adopted rather than worked (issue #1065): `state.sh done --adopted yes` records the fact on
 # the item, and this figure splits it out of `closed` so that a run which spent nothing on half its closures does not
 # print the same shape as one that spent on all of them. It is read from the field and never derived from the spend —
 # an authored closure under a provider that streams no usage carries the same dash (report#zeroUsagePrintsDashNotZero).
-adopted_closed=$(jq -r '[.items[] | select(.result == "done" and .adopted == true)] | length' "$state_file")
-misdiagnosed=$(jq -r '[.items[] | select(.result == "falsified")] | length' "$state_file")
-skipped=$(jq -r '[.items[] | select(.result == "skipped")] | length' "$state_file")
-blocked=$(jq -r '[.items[] | select(.result == "blocked")] | length' "$state_file")
-# The item a bound cut is counted apart from one that blocked (issue #785): it spent budget, so the budget left
-# subtracts it, and it is no question — the next run resumes the phase the run's own clock ended.
-cut=$(jq -r '[.items[] | select(.result == "cut")] | length' "$state_file")
 
 printf '**agent-issue-loop — %s** (budget %s items / %s min · review %s · review rounds %s · may-close %s · max-decisions %s · base %s)\n\n' \
   "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$items" "$minutes" \

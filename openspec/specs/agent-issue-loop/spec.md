@@ -8992,6 +8992,7 @@ start no run.
   whose live directory does not
 - **THEN** the documents are restored under the change's live name, the restored paths are named, and no run starts
 - **Case**: `prescreen#theRepairEntryPointRestoresTheChangeDocs`
+<<<<<<< HEAD
 
 ### Requirement: A landing the base's remote-tracking branch lacks is named unpublished
 
@@ -9012,6 +9013,7 @@ record with no commit, with no unpublished figure and no failure.
 - **WHEN** an item's recorded landing commit is carried by the base's remote-tracking branch
 - **THEN** the report counts it as a landing and does not name it unpublished
 - **Case**: `land#aPublishedLandingIsCounted`
+<<<<<<< HEAD
 
 ### Requirement: The suite records the phases each case's run reached
 
@@ -9026,3 +9028,22 @@ as an empty set.
 - **THEN** the trace holds a `gate` row under the case's own name, a run that exits 2 still returns 2 after the write,
   and a missing trace table means no rows and no failure
 - **Case**: `driver#thePhasesACaseReachedAreRecorded`
+=======
+=======
+### Requirement: The run's six counts have one spelling
+
+The run's six counts — closed, adopted, mis-diagnosed, skipped, blocked and cut — SHALL be derived once, in the
+core (`tools/loop/core/Report.java`), from the state's recorded `result` and `adopted` fields. `report.sh`, the
+state's own report and its live `show` SHALL each print the counts the core answered rather than derive them
+again, and the core SHALL answer the six counts as one JSON document.
+
+#### Scenario: Every surface prints the core's six counts on a fixture run
+
+- **WHEN** the report, the state's own report and the live `show` are read over a state holding one authored
+  closure, one adopted closure, one falsified item, one skipped item, one blocked item and one cut item
+- **THEN** the core answers `{"adopted":1,"blocked":1,"closed":2,"cut":1,"misdiagnosed":1,"skipped":1}`, and each
+  surface prints `closed 2 · mis-diagnosed 1 · skipped 1 · blocked 1 · cut 1 · of which adopted 1` (the show
+  prefixed by `progress `)
+- **Case**: `report#theSixCountsHaveOneSpelling`
+>>>>>>> b48a01a31 (fix: the-run-s-six-counts-have-six-spellings (#1537))
+>>>>>>> fb72cbc15 (fix: the-run-s-six-counts-have-six-spellings (#1537))

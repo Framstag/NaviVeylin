@@ -2082,6 +2082,9 @@ MUTATIONS=(
   # 1737.1 — the repair step the pre-screen runs before its readiness check (issue #1737). Without it a tier-B item
   # whose change documents live only in its kept patch is refused `change-unreadable` and never reaches the queue.
   '1737.1@-@tools/loop/prescreen.sh@prescreen#theKeptPatchRestoresTheChangeItsReadinessRefused@the repair step the pre-screen runs before its readiness check (issue #1737)@s|^    bash "\$LOOP_DIR/worktree.sh" repair .*$|    : # mutated|'
+  # 1537.1 — the six counts have one derivation in the core (issue #1537): without the falsified arm the
+  # mis-diagnosed count reads zero and every surface that prints it disagrees with the case's expected counts.
+  '1537.1@-@tools/loop/core/Report.java@report#theSixCountsHaveOneSpelling@the core derivation of the mis-diagnosed count (issue #1537)@s|^                case "falsified":$|                case "not-falsified":|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

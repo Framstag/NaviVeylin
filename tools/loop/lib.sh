@@ -948,7 +948,7 @@ loop_change_restore() { # <tree> <change name> → `LOOP-CHANGE-RESTORED:` or `L
     return 1
   fi
   if [ -e "$tree/$target" ]; then
-    printf 'LOOP-CHANGE-RESTORE-REFUSED: %s already carries a directory\n' "$target"
+    printf 'LOOP-CHANGE-RESTORE-REFUSED: %s already carries a directory; refusing to replace it with the archived copy at %s\n' "$target" "$archived"
     return 1
   fi
   mkdir -p "$tree/$family" || return 1

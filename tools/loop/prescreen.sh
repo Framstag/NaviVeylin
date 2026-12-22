@@ -839,6 +839,13 @@ the item is left open and no child was started: archive one of the two changes, 
       else
         change_refusal="LOOP-CHANGE-READY: refused change-unreadable=$changes_family/$named_change — the tree holds no such change directory, and no archived change of that name either"
       fi
+    # …and a directory the tree does hold whose declaration answers no item is refused rather than handed to a worker
+    # (issue #1453): `x-issue: none` is what a change carries when it shipped without an item, so a child spent on it
+    # would be work no number owns. The two arms are siblings because they answer the two states a missing item leaves
+    # a change in — not in the tree at all, or in it and not answerable.
+    elif [ -f "$LOOP_ROOT/$changes_family/$named_change/.openspec.yaml" ] &&
+         [ "$(sed -n 's/^x-issue:[[:space:]]*//p' "$LOOP_ROOT/$changes_family/$named_change/.openspec.yaml" | head -1 | tr -d "\"' \t")" = "none" ]; then
+      change_refusal="LOOP-CHANGE-READY: refused change-unreadable=$changes_family/$named_change/.openspec.yaml — the change declares x-issue: none, so it owes no item and cannot answer #$number"
     else
       readiness_gate=$(jq -r '.checks.changeReady // ""' "$profile" 2>/dev/null | head -1)
       readiness_line=""

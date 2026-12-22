@@ -75,6 +75,9 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#aReworkLeadsTheQueue'
   printf '%s\n' 'prescreen#aFinishedAttemptOfItsOwnIsWorked'
   printf '%s\n' 'prescreen#theSnapshotAnswersWhatTheTrackerWould'
+  # A change that owes no item (`x-issue: none`) is group `changes`: it is a statement about the change directory and not
+  # about any item's selection (issue #1453).
+  printf '%s\n' 'changes#aChangeWithNoIssueIsAccepted'
 }
 
 case_prescreen_ranksBugsFirstAndKeepsFeatures() {
@@ -1820,4 +1823,31 @@ case_prescreen_theSnapshotAnswersWhatTheTrackerWould() {
     "the snapshot moves the call and not the answer: the same queue, the same verdicts, the same fields"
   assert_eq "5" "$(printf '%s' "$one" | jq -r '[.[] | select(.verdict == "eligible")] | length')" \
     "and the compared run is the run that ranked five items"
+# A change's `x-issue:` field is the check's own row (issue #931) and `none` is a declaration that the change answers no
+# item (issue #999). The item below names such a change: the artifact check accepts the directory, and the run refuses
+# it as unreadable rather than handing a worker a plan written for nobody (issue #1453).
+case_changes_aChangeWithNoIssueIsAccepted() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/check-openspec-hygiene.sh tools/check-change-readiness.sh tools/pi-child-events.sh tools/tooling.json
+  local p out status record hygiene hstatus
+  p=$(new_project)
+  tier_b_change "$p" add-prepared-change
+  cp "$LOOP_PROJECT_ROOT/tools/check-openspec-hygiene.sh" "$p/tools/check-openspec-hygiene.sh" ||
+    fail "could not copy the artifact check into the project"
+  printf 'schema: spec-driven\ncreated: 2026-01-01\nx-issue: none\n' \
+    > "$p/openspec/changes/add-prepared-change/.openspec.yaml"
+  hygiene=$(cd "$p" && bash tools/check-openspec-hygiene.sh 2>&1); hstatus=$?
+  assert_eq "0" "$hstatus" "a change declaring x-issue: none passes the artifact check: $hygiene"
+  init_state "$p" 3 90
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario tier-b)
+  out=$(run_prescreen "$p" --json 2>"$p/prescreen.err"); status=$?
+  assert_eq "3" "$status" "an item whose change owes no item leaves nothing eligible"
+  record=$(printf '%s' "$out" | jq -c '.[] | select(.issue == 31)')
+  assert_eq "change-not-ready" "$(printf '%s' "$record" | jq -r '.verdict')" "its verdict is the refusal"
+  assert_contains "$(printf '%s' "$record" | jq -r '.reason')" "LOOP-CHANGE-READY: refused change-unreadable=" \
+    "the reason carries the checker's unreadable line"
+  assert_contains "$(printf '%s' "$record" | jq -r '.reason')" "x-issue: none" \
+    "the reason is that the change owes no item, not that it is absent"
+  assert_eq "0" "$(jq -r '.queue | length' "$(state_file "$p")")" "no child is started for it"
+  assert_eq "openspec/changes/add-prepared-change" "$(printf '%s' "$record" | jq -r '.evidence')" \
+    "and the evidence names the directory the item pointed at"
 }

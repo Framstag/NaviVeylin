@@ -33,7 +33,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aRoundCutTwiceKeepsBothReadingsFindings'
   printf '%s\n' 'run#aRestartQuotesTheRetriedReadingItReplaced'
   printf '%s\n' 'run#aRetriedRestartQuotesTheReadingItRetried'
-  printf '%s\n' 'run#dirtyKeptWorktreeIsARecordedRefusal'
+  printf '%s\n' 'run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch'
 }
 
 case_run_mergesOverADifferenceItCannotPlace() {
@@ -1171,9 +1171,13 @@ EOF
   assert_not_contains "$(cat "$findings")" "the round names finding A" \
     "and the round's first answer — a reading the retry was never handed — is not quoted in its place"
 }
-case_run_dirtyKeptWorktreeIsARecordedRefusal() {
+case_run_dirtyKeptWorktreeIsCommittedOnTheItemsBranch() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
-  local d p out status log head_before
+  # The kept worktree's uncommitted work is an ended child's turn, and the branch marker names whose it is (#1581).
+  # Ending the run on it cost every later start: measured 2026-12-22, the tree stayed dirty and 512 launches did nothing.
+  # The work now becomes a commit with the `Loop-Interrupted:` trailer `worktree.sh` reads as "resume me", and the run
+  # goes on to start an item instead of ending under none.
+  local d p out head_before new_head
   d=$(scratch); p=$(new_project)
   run_one_item "$p" "$d" >/dev/null || fail "the first run failed"
   assert_eq "fix/issue-21-" "$(cut -c1-13 "$p/.pi/worktrees/loop/.pi/loop-branch")" \
@@ -1181,23 +1185,14 @@ case_run_dirtyKeptWorktreeIsARecordedRefusal() {
   printf 'the previous run left work behind\n' > "$p/.pi/worktrees/loop/leftover.txt"
   head_before=$(git -C "$p/.pi/worktrees/loop" rev-parse HEAD)
   : > "$GH_STUB_RECORD"; : > "$PI_STUB_LOG"
-  out=$(run_loop "$p" --items 1 --minutes 90 2>&1); status=$?
-  assert_eq "5" "$status" "a kept worktree that is not clean refuses the run"
-  assert_not_contains "$out" "pre-screen:" "the refusal is reached before the pre-screen is paid for"
-  assert_contains "$out" "leftover.txt" "it names the files it will not carry"
-  assert_contains "$out" "#21" "and the item the leftovers belong to"
-  assert_contains "$out" "agent-issue-loop — " "the run's report is printed"
-  assert_eq "21" "$(jq -r '.items[0].issue' "$(state_file "$p")")" "the refusal is recorded as an item"
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$(state_file "$p")")" "and it is blocked"
-  assert_contains "$(jq -r '.items[0].note' "$(state_file "$p")")" "not clean" "with the refusal as its reason"
-  assert_contains "$(jq -r '.run.stop.reason // ""' "$(state_file "$p")")" "the kept worktree is not clean" \
-    "and the refusal is the run's own stop reason, so the report names it instead of a killed process"
-  assert_contains "$(jq -r '.run.stop.reason // ""' "$(state_file "$p")")" "leftover.txt" \
-    "and the stop reason names the files the refusal printed"
-  log=$(cat "$GH_STUB_RECORD")
-  assert_contains "$log" "agent/needs-decision" "the leftovers are escalated to a person"
-  assert_contains "$log" "fix/issue-21-" "with the branch as evidence"
-  assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"
-  [ -f "$p/.pi/worktrees/loop/leftover.txt" ] || fail "the leftovers were discarded without --reset-worktree"
-  assert_eq "$head_before" "$(git -C "$p/.pi/worktrees/loop" rev-parse HEAD)" "and nothing was committed"
+  out=$(run_loop "$p" --items 1 --minutes 90 --review off --push no 2>&1)
+  assert_not_contains "$out" "the kept worktree is not clean" \
+    "the refusal that ended every run for a dirty kept worktree is gone"
+  assert_contains "$out" "kept-worktree-committed" "the run says it committed the work it found"
+  new_head=$(git -C "$p/.pi/worktrees/loop" rev-parse HEAD)
+  [ "$new_head" != "$head_before" ] || fail "nothing was committed, so the work was not kept"
+  assert_contains "$(git -C "$p/.pi/worktrees/loop" log -1 --format=%B)" "Loop-Interrupted:" \
+    "and the commit names itself with the trailer the start reads as resume-me"
+  assert_contains "$(git -C "$p/.pi/worktrees/loop" show --stat --oneline HEAD)" "leftover.txt" \
+    "the commit carries the file the tree held"
 }

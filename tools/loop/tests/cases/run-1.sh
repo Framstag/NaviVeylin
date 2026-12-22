@@ -15,7 +15,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aNeedsDiagnosisSkipCarriesTheLabelsTheProfileNames'
   printf '%s\n' 'run#preflightRefusalStopsBeforeAnyWork'
   printf '%s\n' 'run#aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen'
-  printf '%s\n' 'run#aDirtyProjectTreeIsRefusedBeforeThePreScreen'
+  printf '%s\n' 'run#aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn'
   printf '%s\n' 'run#blockedItemAsksItsOwnQuestion'
   printf '%s\n' 'run#aBlockedItemCarriesTheWorkersDecision'
   printf '%s\n' 'run#theItemsStateIsOneCommentEditedInPlace'
@@ -255,27 +255,29 @@ case_run_aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen() {
   assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"
   return 0
 }
-case_run_aDirtyProjectTreeIsRefusedBeforeThePreScreen() {
+case_run_aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn() {
   # files: tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/tests/fixtures/scenarios/ tools/pi-child-events.sh tools/tooling.json
-  local d p out status f reason
+  # The dirt a run finds in the project tree is a child's own write more often than an owner's edit, and ending the run
+  # on it costs every later start (issue #1581). The work is kept as a patch in the quarantine, the paths are restored,
+  # and the run goes on: nothing is lost, and nothing refuses for ever.
+  local d p out status f patch
   d=$(scratch); p=$(new_project)
   printf 'wip\n' > "$p/tools/wip-notes.txt"
   stub_success "$d"
 
-  out=$(run_loop "$p" --items 1 --minutes 90 2>&1); status=$?
+  out=$(run_loop "$p" --items 1 --minutes 90 --review off --push no 2>&1); status=$?
   f=$(state_file "$p")
-  assert_eq "5" "$status" "a run whose project tree carries uncommitted work is refused"
-  assert_contains "$out" "tools/wip-notes.txt" "the refusal names the path its tree carries"
-  assert_contains "$out" "the run cannot tell its own leftover" "and says what it may not decide, so nothing is discarded"
-  assert_not_contains "$out" "loop: pre-screen ·" "the pre-screen was not paid for"
-  reason=$(jq -r '.run.stop.reason // ""' "$f")
-  assert_contains "$reason" "tools/wip-notes.txt" "the reason records the path, so a later reader has it"
-  assert_contains "$out" "$reason" "and the printed report names it too"
-  assert_eq "0" "$(jq -r '.queue | length' "$f")" "no queue was built"
-  assert_eq "0" "$(jq -r '.items | length' "$f")" "and no item was started"
-  assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"
-  assert_eq "" "$(cat "$GH_STUB_RECORD" 2>/dev/null || true)" "no label was written — no adoption was attempted and nothing was escalated"
-  [ -f "$p/tools/wip-notes.txt" ] || fail "the refusal discarded the file it found"
+  assert_contains "$out" "project-dirt-quarantined" "the run keeps the work the project tree carried as a patch"
+  assert_not_contains "$out" "the project tree carries uncommitted work the landing step would merge over" \
+    "the refusal that stopped 512 launches in a night is gone"
+  patch=$(find "$p/.pi/issue-loop/items" -name project-tree.patch 2>/dev/null | head -1)
+  [ -n "$patch" ] || fail "the work the tree carried was not written to a patch"
+  kept=$(find "$p/.pi/issue-loop/items" -path "*/files/tools/wip-notes.txt" 2>/dev/null | head -1)
+  [ -n "$kept" ] || fail "the untracked file the tree carried was not kept beside the patch"
+  assert_contains "$(cat "$kept")" "wip" "and the copy holds what the file held"
+  [ ! -f "$p/tools/wip-notes.txt" ] || fail "the path was left in the tree, so the landing would still refuse"
+  assert_eq "1" "$(find "$p/.pi/issue-loop/items" -name paths.txt 2>/dev/null | wc -l)" \
+    "and the paths it restored are recorded beside the patch"
   return 0
 }
 case_run_blockedItemAsksItsOwnQuestion() {

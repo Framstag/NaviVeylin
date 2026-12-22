@@ -88,6 +88,7 @@ reset-clean	label:ident+worktree:path	%s: %s is clean again — the commits on i
 reset-discarding	worktree:path	reset-worktree: discarding what a previous run left in %s:\n
 kept-worktree-no-work	-	the kept worktree held no work — only the module on another pin, and the pin its base records is placed\n
 kept-worktree-dirty	worktree:path	refusing to start: the kept worktree %s is not clean — a previous run left work behind\n
+kept-worktree-committed	branch:label	worktree: the work the kept worktree carried is committed on %s and the run goes on
 leftovers-owner	issue:num+branch:ident	the leftovers belong to #%s (branch %s)\n
 leftovers-owner-unknown	marker:ident	the worktree is on %s, which names no item — nothing is attributed\n
 leftovers-repair	-	repair: run.sh --reset-worktree discards them, and names them before it does; nothing is committed or discarded without that flag\n
@@ -138,6 +139,7 @@ review-refusal-unrecorded	round:num+change:ident	run: the refusal of round %s co
 record-rotated	bound:num+kept:path	run: the record passed %s bytes and is rotated — the file it replaced is kept at %s\n
 progress	phase:ident+elapsed:text+what:text	loop: %s · %s · %s\n
 project-residue-quarantined	dir:path	run: the run moved its own residue out of the project tree into %s and goes on
+project-dirt-quarantined	dir:path	patch:path	run: the project tree carried work the run could not attribute — kept as a patch in %s and the paths restored
 pr-rebase	issue:num+branch:ident+base:ident+behind:num+ahead:num+outcome:ident	run: item #%s rebased %s onto %s before publishing it — %s commit(s) behind, %s ahead: %s\n
 pr-merged	issue:num+number:num+base:ident+commit:ident+landing:ident	run: item #%s asked the forge to land request #%s onto %s — commit %s, landing %s\n
 pr-opened	issue:num+number:num+branch:ident+base:ident+checks:ident+mergeable:ident+open:num	run: item #%s opened pull request #%s: %s → %s — checks %s, mergeable %s, %s open

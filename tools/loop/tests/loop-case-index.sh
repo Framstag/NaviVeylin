@@ -300,7 +300,7 @@ loop_run_shell_case() {
     'prompt#aValueArrivesAsTheTextItWasHanded') fn=case_prompt_aValueArrivesAsTheTextItWasHanded ;;
     'run#preflightRefusalStopsBeforeAnyWork') fn=case_run_preflightRefusalStopsBeforeAnyWork ;;
     'run#aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen') fn=case_run_aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen ;;
-    'run#aDirtyProjectTreeIsRefusedBeforeThePreScreen') fn=case_run_aDirtyProjectTreeIsRefusedBeforeThePreScreen ;;
+    'run#aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn') fn=case_run_aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn ;;
     'run#blockedItemAsksItsOwnQuestion') fn=case_run_blockedItemAsksItsOwnQuestion ;;
     'run#aBlockedItemCarriesTheWorkersDecision') fn=case_run_aBlockedItemCarriesTheWorkersDecision ;;
     'run#theItemsStateIsOneCommentEditedInPlace') fn=case_run_theItemsStateIsOneCommentEditedInPlace ;;
@@ -492,7 +492,7 @@ loop_run_shell_case() {
     'run#aRoundCutTwiceKeepsBothReadingsFindings') fn=case_run_aRoundCutTwiceKeepsBothReadingsFindings ;;
     'run#aRestartQuotesTheRetriedReadingItReplaced') fn=case_run_aRestartQuotesTheRetriedReadingItReplaced ;;
     'run#aRetriedRestartQuotesTheReadingItRetried') fn=case_run_aRetriedRestartQuotesTheReadingItRetried ;;
-    'run#dirtyKeptWorktreeIsARecordedRefusal') fn=case_run_dirtyKeptWorktreeIsARecordedRefusal ;;
+    'run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch') fn=case_run_dirtyKeptWorktreeIsCommittedOnTheItemsBranch ;;
     'run#resetWorktreeDiscardsWhatItNames') fn=case_run_resetWorktreeDiscardsWhatItNames ;;
     'run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard') fn=case_run_resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard ;;
     'run#resetWorktreeNamesTheDirtItCannotDiscard') fn=case_run_resetWorktreeNamesTheDirtItCannotDiscard ;;

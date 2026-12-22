@@ -676,6 +676,31 @@ if [ -d "$worktree" ] && worktree_is_dirty; then
     else
       loop_emit leftovers-owner-unknown marker="${marker:-an unknown branch}"
     fi
+    # A kept worktree carrying uncommitted work is an ended child's turn, not a reason to end the run (#1581): the
+    # branch marker names the item, and the work becomes a commit on that item's own branch with the `Loop-Interrupted:`
+    # trailer `worktree.sh` already reads as "resume me". Nothing is discarded — the commit is the record — and the run
+    # goes on to start an item instead of refusing every start for as long as the tree stays dirty. Measured 2026-12-22:
+    # the tree stayed dirty overnight and 512 launches each exited 5 in 23 s without doing work.
+    adopted=""
+    if [ "$dry_run" -eq 0 ] && [ -n "$marker" ]; then
+      kept_paths=$(printf '%s\n' "$leftovers" | sed -e 's/^...//' -e 's/^"//' -e 's/"$//' | grep . || true)
+      if [ -n "$kept_paths" ]; then
+        kept_ident=$(loop_commit_identity 2>/dev/null || true)
+        kept_name=${kept_ident%%$'\t'*}
+        kept_mail=${kept_ident#*$'\t'}
+        [ "$kept_mail" = "$kept_ident" ] && kept_mail=""
+        git -C "$worktree" add -A 2>/dev/null || true
+        if git -C "$worktree" -c user.name="${kept_name:-loop}" -c user.email="${kept_mail:-loop@localhost}" \
+            commit -q -m "Loop-Interrupted: the work the kept worktree carried when this run started ($(date -u +%FT%TZ))" \
+            -m "branch $marker" 2>/dev/null; then
+          adopted="$marker"
+          loop_emit kept-worktree-committed branch="$marker" commit="$(git -C "$worktree" rev-parse --short HEAD 2>/dev/null || printf 'unknown')"
+        fi
+      fi
+    fi
+    if [ -n "$adopted" ]; then
+      leftovers=""
+    else
     loop_emit leftovers-repair
     if [ "$dry_run" -eq 0 ] && [ -n "$owner_item" ]; then
       # The label is recorded with the item only if the escalation actually wrote it, so the report and the
@@ -700,6 +725,7 @@ if [ -d "$worktree" ] && worktree_is_dirty; then
     stop_run "the kept worktree is not clean — a previous run left work behind${leftover_reason}${owner_item:+, and the leftovers belong to #$owner_item} (repair: --reset-worktree discards them, and names them before it does)"
     bash "$LOOP_DIR/report.sh"
     exit "$LOOP_REFUSE"
+    fi
   fi
 fi
 
@@ -784,13 +810,44 @@ if [ -n "$project_dirt" ] && [ -n "${LOOP_PROJECT_RESIDUE_PATTERNS:-}" ]; then
   fi
 fi
 if [ -n "$project_dirt" ]; then
+  # The dirt this tree carries may be an ended child's own write — a path outside its worktree — and the run cannot tell
+  # that from an edit its owner made (#1581). What it *can* do is keep the work and name it: the diff is written to the
+  # quarantine as a patch, the paths are then restored, and the run goes on. Measured 2026-12-22: five such paths stopped
+  # 512 launches in a night, each exiting 5 in 23 s, with nothing recorded about whose work they were.
+  project_dirt_paths=$(printf '%s' "$project_dirt" | sed 's/^...//' | tr '\n' ' ')
+  orphan_id="orphan-$(date -u +%Y%m%dT%H%M%SZ)"
+  orphan_dir="$(dirname "$LOOP_STATE_FILE")/items/$orphan_id"
+  orphan_patch=""
+  if [ "$dry_run" -eq 0 ] && [ -z "${LOOP_PROJECT_DIRT_KEEP:-}" ]; then
+    mkdir -p "$orphan_dir" 2>/dev/null || true
+    if git -C "$LOOP_ROOT" diff > "$orphan_dir/project-tree.patch" 2>/dev/null; then
+      orphan_patch="$orphan_dir/project-tree.patch"
+      printf '%s\n' "$project_dirt_paths" > "$orphan_dir/paths.txt" 2>/dev/null || true
+      # A tracked modification is in the diff; an untracked file is not, so the file itself is copied before the tree is
+      # restored — a patch that omitted it would be the record of work that had been thrown away.
+      printf '%s\n' "$project_dirt_paths" | tr ' ' '\n' | grep . | while IFS= read -r dirt_path; do
+        if [ -f "$LOOP_ROOT/$dirt_path" ]; then
+          mkdir -p "$orphan_dir/files/$(dirname "$dirt_path")" 2>/dev/null || true
+          cp "$LOOP_ROOT/$dirt_path" "$orphan_dir/files/$dirt_path" 2>/dev/null || true
+        fi
+        git -C "$LOOP_ROOT" checkout -- "$dirt_path" 2>/dev/null || rm -f "$LOOP_ROOT/$dirt_path" 2>/dev/null || true
+      done
+      project_dirt=$(loop_project_dirt "$LOOP_ROOT" "$state_dir_rel")
+      if [ -z "$project_dirt" ]; then
+        loop_emit project-dirt-quarantined dir="${orphan_dir#"$LOOP_ROOT"/}" patch="${orphan_patch#"$LOOP_ROOT"/}"
+        loop_indent "$(printf '%s' "$project_dirt_paths" | tr ' ' '\n' | grep . || true)"
+      fi
+    fi
+  fi
+fi
+if [ -n "$project_dirt" ]; then
   loop_emit project-dirty
   loop_indent "$project_dirt"
   loop_emit project-dirty-cannot-tell
   loop_emit project-dirty-list
   loop_emit project-dirty-command root="$LOOP_ROOT"
   project_dirt_paths=$(printf '%s' "$project_dirt" | sed 's/^...//' | tr '\n' ' ')
-  stop_run "the project tree carries uncommitted work the landing step would merge over: ${project_dirt_paths% } — the run cannot tell its own leftover from an edit made while it was not running, so nothing is discarded; commit or discard them and re-run"
+  stop_run "the project tree carries uncommitted work the landing step would merge over: ${project_dirt_paths% } — the run cannot tell its own leftover from an edit made while it was not running, and its patch record could not be written; commit or discard them and re-run"
   bash "$LOOP_DIR/report.sh"
   exit "$LOOP_REFUSE"
 fi

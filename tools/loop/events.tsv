@@ -145,6 +145,7 @@ pr-rebase	issue:num+branch:ident+base:ident+behind:num+ahead:num+outcome:ident	r
 pr-merged	issue:num+number:num+base:ident+commit:ident+landing:ident	run: item #%s asked the forge to land request #%s onto %s — commit %s, landing %s\n
 pr-opened	issue:num+number:num+branch:ident+base:ident+checks:ident+mergeable:ident+open:num	run: item #%s opened pull request #%s: %s → %s — checks %s, mergeable %s, %s open
 pr-unreachable	issue:num+why:ident	run: item #%s has no pull request — the forge refused the write (%s)
+pr-exists	issue:number	request:number	run: request #%s already exists for this branch, so the run uses it and goes on to the landing
 forge-merge-refused	issue:num+number:num+why:ident	run: item #%s asked the forge to land request #%s and it would not (%s) — the item keeps its branch, unlanded
 forge-merge-pending	issue:num+number:num+check:text	run: item #%s asked the forge to land request #%s and a required check has not finished (%s) — the request stays open and the branch is not released
 base-ci-red	reading:text+command:path	run: the base's CI answered %s through %s — the run stops instead of building on it (issue #1402)

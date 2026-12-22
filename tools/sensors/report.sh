@@ -102,7 +102,7 @@ print_row() { # <entry-json>
   last=$(jq -c '.last' <<< "$1")
   if [ "$last" = "null" ]; then
     printf 'row=%s last=never verdict=- measurement=- issue=- clear=0 violation=0 occurrences=0 trend=-\n' "$id"
-    printf 'stale row=%s no measurement on record — the row has never run or never filed\n' "$id"
+    printf 'stale row=%s no measurement on record — the row has never run or never filed; a dispatch with --unmeasured --apply records its first measurement\n' "$id"
     return 0
   fi
   marker=$(jq -r '.marker' <<< "$last")
@@ -149,7 +149,7 @@ else
   done < <(jq -c '.[]?' <<< "$entries")
 fi
 if [ "$stale_count" -gt 0 ] && [ "$allow_stale" -eq 0 ]; then
-  sensors_note "report: $stale_count row(s) measured nothing — no measurement on record, or older than ${stale_days} days (--allow-stale asks for the count alone)"
+  sensors_note "report: $stale_count row(s) measured nothing — no measurement on record, or older than ${stale_days} days (--allow-stale asks for the count alone; a dispatch with --unmeasured --apply records the unmeasured rows' first measurements)"
   exit "$SENSORS_STALE"
 fi
 exit "$SENSORS_OK"

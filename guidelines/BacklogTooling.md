@@ -37,8 +37,9 @@ fails the run loudly — is `guidelines/BacklogTooling.recipes.md` §9.
   line for a row with no measurement on record and for one whose newest measurement is older than `--stale-days`,
   and it ends with `10` — the stale status — when it printed one, so a bound nothing has exercised is a red run and
   not a line a person may read (`a-stale-row-reddens-the-report`). `--allow-stale` asks for the count alone. A
-  `workflow_dispatch` with `inputs.apply=true` spends the acknowledgement: it records the first measurement for
-  every due row, and that is the only thing that clears the red without a fix.
+  `workflow_dispatch` with `inputs.apply=true` spends the acknowledgement: it selects every row with no
+  measurement on record (`--unmeasured`, whatever its cadence says) and records the first measurements, and that
+  is the only thing that clears the red without a fix.
 
 
 Three rules make a check trustworthy rather than noisy:

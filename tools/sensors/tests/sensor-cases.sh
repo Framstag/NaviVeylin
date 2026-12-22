@@ -1429,6 +1429,8 @@ case_sensors_reportReddensOnANeverMeasuredRow() {
     sensor_engine report.sh --registry "$(fixture registry.json)" --now 2026-10-17T04:00:00Z 2>&1); status=$?
   assert_eq "10" "$status" "a row with no measurement on record reddens the report: $out"
   assert_contains "$out" "stale row=fixture-error" "the never-measured row is named"
+  assert_contains "$out" "stale row=fixture-error no measurement on record — the row has never run or never filed; a dispatch with --unmeasured --apply records its first measurement" \
+    "the stale line names the dispatch that records the row's first measurement: $out"
 
   out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" \
     sensor_engine report.sh --allow-stale --registry "$(fixture registry.json)" --now 2026-10-17T04:00:00Z 2>&1); status=$?

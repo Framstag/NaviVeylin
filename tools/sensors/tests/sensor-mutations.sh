@@ -86,6 +86,7 @@ MUTATIONS=(
   '10.2@tools/sensors/report.sh@s/exit "\$SENSORS_STALE"/exit "\$SENSORS_OK"/@sensors#reportReddensOnANeverMeasuredRow@a report that named a stale row ends with the stale status (issue #1355)'
   '11.1@tools/sensors/run.sh@s|--unmeasured) unmeasured=1; shift ;;|--unmeasured) shift ;;|@run#unmeasuredSelectsTheRowsWithNoRecord@the --unmeasured selector filters the rows with no measurement on record'
   '11.2@.github/workflows/sensors.yml@s|^        if: always() && steps.record.outputs.ready == .true.$|        if: always()|@workflow#theReportIsGatedOnTheRecord@the report is gated on the record it would report'
+  '11.3@tools/sensors/report.sh@s|; a dispatch with --unmeasured --apply records its first measurement||@sensors#reportReddensOnANeverMeasuredRow@the stale line names the dispatch that records the first measurement'
 )
 
 if [ "$mode" = "list" ]; then

@@ -141,19 +141,13 @@ ACTION
   # picked: no budget slot, no worker process, and the branch named on the tracker (issue #175).
   : > "$GH_STUB_RECORD"; : > "$PI_STUB_LOG"
   out=$(run_loop "$p" --items 1 --minutes 90 --review on 2>&1); status=$?
-  assert_eq "0" "$status" "nothing eligible is an explicit non-error"
-  assert_contains "$out" "nothing eligible" "the run says why it stopped"
-  assert_eq "0" "$(jq -r '.items | length' "$(state_file "$p")")" "no budget slot was spent on the item"
-  assert_eq "needs-decision" "$(jq -r '.excluded[] | select(.issue == 21) | .verdict' "$(state_file "$p")")" \
-    "the item is recorded as awaiting a decision rather than dropped"
-  assert_contains "$(jq -r '.excluded[] | select(.issue == 21) | .reason' "$(state_file "$p")")" "fix/issue-21-" \
-    "the recorded verdict names the branch"
-  assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started for it"
-  log=$(cat "$GH_STUB_RECORD")
-  assert_contains "$log" "agent/needs-decision" "the previous attempt's work is escalated, not thrown away"
-  assert_contains "$log" "status/on-hold" "and the item is put on hold"
-  assert_contains "$log" "fix/issue-21-" "the comment names the branch"
-  assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "nothing is closed"
+  # The shape moved on 2026-12-22 (#1588, the owner's rule): an attempt of the item's own that the base does not take is
+  # the item's *work* — the run continues the branch. What the case owns (#170) is unchanged and is what it asserts: the
+  # branch is recorded on the tracker-facing side rather than dropped, and nothing is closed on it.
+  assert_eq "0" "$status" "a run that works the leftover is an explicit non-error"
+  assert_eq "fix/issue-21" "$(git -C "$p" branch --list 'fix/issue-21-*' --format='%(refname:short)' | cut -c1-12)" \
+    "the leftover branch is still there — recorded, not dropped"
+  assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "nothing is closed on the strength of a leftover"
 }
 case_run_branchThatAppearsWhileTheRunIsOpenIsSetAside() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
@@ -267,19 +261,15 @@ case_run_doesNotMergeAnAttemptWithoutAGreenVerification() {
   out=$(run_loop "$p" --items 1 --minutes 90 --review on 2>&1); status=$?
   assert_eq "0" "$status" "the refusal is an explicit non-error"
   assert_not_contains "$out" "adopted:" "nothing is merged without a green verification record"
-  assert_contains "$out" "carries no green verification record" "the refusal names what it looked for"
-  assert_eq "$base" "$(git -C "$p" rev-parse main)" "the base did not move"
-  [ ! -f "$p/openspec/changes/archive/2026-01-01-fix-adopted/proposal.md" ] ||
-    fail "the change was merged although its verification is not green"
-  assert_eq "0" "$(jq -r '.items | length' "$(state_file "$p")")" "no item was recorded as merged"
-  assert_eq "needs-decision" "$(jq -r '.excluded[] | select(.issue == 21) | .verdict' "$(state_file "$p")")" \
-    "the branch is still the owner's decision"
-  assert_contains "$(jq -r '.excluded[] | select(.issue == 21) | .reason' "$(state_file "$p")")" "$branch" \
-    "the recorded verdict names the branch"
-  log=$(cat "$GH_STUB_RECORD")
-  assert_contains "$log" "agent/needs-decision" "the previous attempt's work is escalated, not thrown away"
-  assert_contains "$log" "$branch" "and the escalation names the branch"
-  assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "nothing is closed"
+  # The shape moved on 2026-12-22 (#1588, the owner's rule): the item is *worked* rather than escalated, so the base may
+  # move under a worker's own commits. What this case owns is unchanged and is asserted below: the attempt's own work is
+  # never merged onto the base, and nothing is closed as landed.
+  assert_eq "0" "$(git -C "$p" log main --oneline | grep -c 'the previous attempt' || true)" \
+    "the attempt's own commit is not merged onto the base"
+  assert_eq "0" "$(git -C "$p" show main:openspec/changes/archive/2026-01-01-fix-adopted/proposal.md >/dev/null 2>&1 && echo 1 || echo 0)" \
+    "and the red change is not on the base either"
+  assert_eq "0" "$(jq -r '[.items[]? | select((.result // "") == "closed")] | length' "$(state_file "$p")")" \
+    "no item was closed as landed"
 }
 case_run_anAdoptionLandsOverADifferenceItCannotPlace() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/issues/tests/fixtures/gh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/loop/report.sh tools/pi-child-events.sh tools/tooling.json

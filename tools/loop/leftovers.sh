@@ -813,10 +813,10 @@ open_pull_request() { # <issue> <branch> <base> → 0 when the forge holds the r
     # `create-refused` while their requests stood open — `gh pr create` refuses a head branch that already has one, and the
     # engine read that as "the forge is down" and gave up on work that was published and ready. The existing request is the
     # one this run would have opened, so its number is used and the item goes on to its landing.
-    existing=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number // empty' 2>/dev/null || true)
+    existing=$(gh pr list --head "$branch" --json url --jq '.[0].url // empty' 2>/dev/null || true)
     if [ -n "$existing" ]; then
-      loop_emit pr-exists issue="$issue" request="$existing" --stderr
-      url="https://github.com/pull/$existing"
+      loop_emit pr-exists issue="$issue" request="$(printf '%s\n' "$existing" | sed -n 's|.*/pull/\([0-9][0-9]*\).*|\1|p' | head -1)" --stderr
+      url="$existing"
     else
       loop_emit pr-unreachable issue="$issue" why=create-refused --stderr
       return 1

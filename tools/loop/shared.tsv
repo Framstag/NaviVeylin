@@ -49,6 +49,7 @@ dry_run	run.sh	leftovers.sh prescreen-arm.sh report-arm.sh worktree-arm.sh
 empty_answer_phase	child.sh	run.sh
 empty_answer_prep	child.sh	run.sh
 end_run	run.sh	prescreen-arm.sh
+engine_digest	run.sh	worktree-arm.sh
 errors	gate.sh	phase.sh
 escalate_prescreen_decisions	run.sh	prescreen-arm.sh
 evidence	labels.sh	prescreen.sh
@@ -103,11 +104,13 @@ loop_emit	lib.sh	child.sh close-arm.sh evidence.sh leftovers.sh prescreen-arm.sh
 loop_end_group	lib.sh	gate.sh run.sh
 loop_end_pid	lib.sh	child.sh gate.sh loop-clean.sh run.sh
 loop_end_pids_under	lib.sh	child.sh
+loop_engine_digest	lib.sh	run.sh worktree-arm.sh
+loop_engine_moved	lib.sh	worktree-arm.sh
 LOOP_EVENT_DEFAULT_MAX_BYTES	lib.sh	run.sh
 loop_forge_reading	lib.sh	leftovers.sh
 LOOP_HOLD	lib.sh	run.sh state-queue.sh
 LOOP_HOLD_READ	lib.sh	state-queue.sh
-loop_indent	lib.sh	leftovers.sh run.sh
+loop_indent	lib.sh	leftovers.sh run.sh worktree-arm.sh
 loop_is_project_residue	lib.sh	run.sh
 loop_issue_json	lib.sh	labels.sh poll.sh prescreen.sh worktree-arm.sh
 loop_issue_tool	lib.sh	labels.sh prescreen.sh run.sh
@@ -130,7 +133,7 @@ loop_render	lib.sh	child.sh
 loop_resolve	lib.sh	gate.sh labels.sh loop-clean.sh measure.sh phase.sh poll.sh prescreen.sh report.sh run.sh state-common.sh worktree.sh
 loop_role	lib.sh	labels.sh prescreen.sh report.sh run.sh state-queue.sh worktree-arm.sh
 loop_roles_load	lib.sh	labels.sh prescreen.sh report.sh run.sh state-common.sh
-LOOP_ROOT	lib.sh	child.sh close-arm.sh evidence.sh gate.sh labels.sh leftovers.sh loop-clean.sh phase.sh prescreen.sh report.sh run.sh state-common.sh state-queue.sh state-run.sh worktree.sh
+LOOP_ROOT	lib.sh	child.sh close-arm.sh evidence.sh gate.sh labels.sh leftovers.sh loop-clean.sh phase.sh prescreen.sh report.sh run.sh state-common.sh state-queue.sh state-run.sh worktree-arm.sh worktree.sh
 loop_route_divergence	lib.sh	review-arm.sh
 loop_route_ids	lib.sh	evidence-check.sh
 loop_route_lines	lib.sh	evidence-check.sh report.sh

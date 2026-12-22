@@ -1427,6 +1427,28 @@ loop_drop_ignorable_writes() { # [untracked] — stdin: porcelain lines → the 
   done
 }
 
+# The engine's own files, hashed as one figure (#1581): a child runs with its worktree as cwd, but nothing stops it from
+# writing to the project root as well — measured 2026-12-22, a child added 84 lines to the loop's spec and reverted three
+# of the run's own uncommitted engine edits while the run was live. A digest taken at the start and read again before every
+# item notices a *revert* as well as a change: a tree that matches HEAD after a child ran is not the same fact as a tree
+# nobody touched.
+loop_engine_digest() { # <root> → sets LOOP_ENGINE_DIGEST; no output, so no caller's stream can be polluted
+  local root="$1" figure="none"
+  if figure=$( cd "$root" && git ls-files -z -- tools/loop openspec/specs/agent-issue-loop guidelines 2>/dev/null | xargs -0 -r cat 2>/dev/null | cksum ); then
+    figure="${figure%% *}"
+  else
+    figure="none"
+  fi
+  LOOP_ENGINE_DIGEST="$figure"
+}
+
+# The paths under the engine that a child moved, for the line the run records when the digest disagrees: a figure says
+# *that* something moved and only the status says what, and what is what a reader needs to repair it.
+loop_engine_moved() { # <root> → sets LOOP_ENGINE_MOVED to the paths under the engine a child moved
+  LOOP_ENGINE_MOVED=$(git -C "$1" status --porcelain -uall -- tools/loop openspec/specs/agent-issue-loop guidelines 2>/dev/null |
+    head -20 | sed 's/^...//')
+}
+
 # The project's own tree as the **landing** reads it (issue #988): the status a merge onto the base refuses dirt
 # from, with the paths no child of the run could have written dropped (`loop_drop_ignorable_writes`, the landing's
 # own rule, #962) and the run's own state directory taken out, because this process wrote it (#798). One reader for

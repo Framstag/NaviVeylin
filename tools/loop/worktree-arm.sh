@@ -56,6 +56,25 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
   # host cannot become productive by taking the next item either — the gate that would have run there measures
   # the desktop session instead of the change (issue #209). Nothing was started, so nothing is escalated: this
   # is not a decision the item owes, it is a condition a person clears by freeing memory and re-running.
+  # The engine's own files are what this run started with, or the item is not spent (#1581): a child that writes into
+  # the project root can edit the loop's own scripts and its spec, and one that runs git there can revert the run's
+  # uncommitted engine edits — measured 2026-12-22, when three of them vanished while the run was live. The item is cut
+  # with the paths named, so nothing is worked on a tree the engine no longer recognises, and the reason is a fact a
+  # person can act on rather than a change nobody noticed.
+  if [ -n "${engine_digest:-}" ]; then
+    loop_engine_digest "$LOOP_ROOT"
+    engine_now="$LOOP_ENGINE_DIGEST"
+    if [ "$engine_now" != "$engine_digest" ]; then
+      loop_engine_moved "$LOOP_ROOT"
+      engine_moved="$LOOP_ENGINE_MOVED"
+      loop_emit engine-tree-changed issue="$issue"
+      [ -z "$engine_moved" ] || loop_indent "$engine_moved"
+      loop_state done "$issue" --result cut --stop-reason engine-tree-changed \
+        --note "the engine's own files are not what this run started with — a child wrote into the project tree: $(printf '%s' "${engine_moved:-not visible in the status, so the change was a revert}" | tr '\n' ' ')" >/dev/null
+      in_progress=""
+      return 1
+    fi
+  fi
   free_mib=$(host_free_mib)
   if [ -n "$free_mib" ] && [ "$free_mib" -lt "$min_free_mib" ]; then
     shortfall="the host has ${free_mib} MiB available, below the recorded floor of ${min_free_mib} MiB (LOOP_MIN_FREE_MIB) — the item was not started"
@@ -142,8 +161,15 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
         # again on that branch instead: the tree becomes the attempt's head, and the worker's first turn is to make it
         # landable. Nothing is decided for the owner and no label is written. A start that still refuses falls through
         # to the escalation below, because a branch the run cannot stand on is the owner's after all.
+        # The branch the refusal is about is named in the refusal itself (#1516): a title that changed since the branch
+        # was cut slugifies differently, so a name rebuilt from the slug points at a branch nobody has — the start then
+        # refuses again and the item is escalated for a branch that is right there.
+        attempt_branch=${start_out#*branch }
+        attempt_branch=${attempt_branch%% already exists*}
+        case "$attempt_branch" in fix/*) ;; *) attempt_branch="" ;; esac
+        [ -n "$attempt_branch" ] || attempt_branch="fix/issue-$issue-$slug"
         if retried_out=$(bash "$LOOP_DIR/worktree.sh" start-item "$issue" "$slug" --change "${item_change:-}" \
-            --attempt "fix/issue-$issue-$slug" 2>&1); then
+            --attempt "$attempt_branch" 2>&1); then
           relay "$retried_out"
           start_out="$retried_out"
         else
@@ -151,7 +177,7 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
           start_out="$retried_out"
           escalated_label=""
           if loop_labels escalate "$issue" --reason "a previous attempt's branch carries work the base does not" \
-            --evidence "branch fix/issue-$issue-$slug" >&2; then
+            --evidence "branch ${attempt_branch:-fix/issue-$issue-$slug}" >&2; then
             escalated_label="$decision_label"
           fi
           loop_state done "$issue" --result blocked --verdict blocked --note "$start_out" \

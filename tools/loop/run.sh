@@ -742,6 +742,12 @@ pin_out=$(loop_worktree check-module-pin "$base" 2>&1) || {
 }
 [ -z "$pin_out" ] || relay "$pin_out"
 
+# 5b-bis. the engine's own files, hashed once (#1581): a child that writes into the project root can edit them,
+#     and a child that runs git there can revert the run's own uncommitted engine edits — measured 2026-12-22,
+#     when three of them vanished mid-run. The figure is taken here and read again before every item.
+loop_engine_digest "$LOOP_ROOT"
+engine_digest="$LOOP_ENGINE_DIGEST"
+
 # 5c. the project tree's uncommitted work, read once the arm above has had its say: a base whose gitlink names a
 #     commit no clone holds puts the module's path in this tree's status, and that is the pin arm's refusal — with the
 #     repair it names — not dirt the run may only report. The landing step merges into this tree and both of its

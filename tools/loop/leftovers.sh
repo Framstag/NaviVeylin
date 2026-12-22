@@ -482,11 +482,16 @@ retry_start_item() { # → 0 when the retried start succeeded; its output is lef
   fi
   # A retry that meets the item's own attempt continues it (#1588): the branch carries the item's work, the screen
   # ranked that work first, and handing it to a person is how a run ends with a branch nobody works and an item nobody
-  # can start. The retry is the same start with the attempt named; a refusal for anything else stays a refusal.
+  # can start. The branch is named in the refusal itself (#1516): a title that changed since the branch was cut
+  # slugifies differently, so a name rebuilt from the slug points at a branch nobody has.
   case "$start_out" in
     *"carries commits the base does not"*)
+      attempt_branch=${start_out#*branch }
+      attempt_branch=${attempt_branch%% already exists*}
+      case "$attempt_branch" in fix/*) ;; *) attempt_branch="" ;; esac
+      [ -n "$attempt_branch" ] || attempt_branch="fix/issue-$issue-$slug"
       if start_out=$(bash "$LOOP_DIR/worktree.sh" start-item "$issue" "$slug" --change "${item_change:-}" \
-          --attempt "fix/issue-$issue-$slug" 2>&1); then
+          --attempt "$attempt_branch" 2>&1); then
         start_after_discard=1
         return 0
       fi

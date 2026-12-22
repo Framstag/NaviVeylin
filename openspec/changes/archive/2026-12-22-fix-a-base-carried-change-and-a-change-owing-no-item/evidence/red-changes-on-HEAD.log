@@ -1,0 +1,5 @@
+changes#aChangeWithNoIssueIsAccepted|   an item whose change owes no item leaves nothing eligible: expected '3', got '0'
+--- changes#aChangeWithNoIssueIsAccepted[0] (exit 1)
+  an item whose change owes no item leaves nothing eligible: expected '3', got '0'
+FAIL changes#aChangeWithNoIssueIsAccepted
+loop-selftest: 1 of 1 cases failed

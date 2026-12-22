@@ -392,6 +392,12 @@ candidates_json=$(printf '%s' "$candidates_json" | jq -c --argjson extra "$rewor
 # reading is a grep over the body this screen already holds. An empty set — a project with no open request, a forge that
 # could not answer — leaves every item screened exactly as before, because a reservation nothing can prove is no guard.
 hot_paths=""
+# The same set, kept per branch: a rework continues the attempt on its own branch (#1586), so the paths that branch
+# changes are the item's own work and not a reservation against it. Measured 2026-12-22: eight rework records were
+# written by the boundary pass in one launch and every one of them was deferred — `#1493 defer: the item names a path a
+# live change request already changes` — because its own branch is the live request that holds the path.
+hot_by_branch=$(mktemp) || loop_die "prescreen: could not create the hot-path map"
+trap 'rm -f "$hot_by_branch"' EXIT
 if [ "$write" -eq 1 ]; then
   live_branches=$(gh pr list --limit 100 --json headRefName 2>/dev/null | jq -r '.[].headRefName // empty' 2>/dev/null || true)
   # The base a live branch is read against: the remote's copy when the project has one, the local base otherwise — a
@@ -403,6 +409,7 @@ if [ "$write" -eq 1 ]; then
     changed=$(git -C "$LOOP_ROOT" diff --name-only "${base_ref}...${live_branch}" 2>/dev/null || true)
     [ -n "$changed" ] && hot_paths="${hot_paths}${changed}
 "
+    [ -z "$changed" ] || printf '%s\n' "$changed" | awk -v b="$live_branch" 'NF { print b "\t" $0 }' >> "$hot_by_branch"
   done
   hot_paths=$(printf '%s' "$hot_paths" | sort -u)
 fi
@@ -538,6 +545,15 @@ while [ "$scan_index" -lt "$count" ]; do
       grep -oE '[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]*[A-Za-z0-9_.-]\.(sh|tsv|kt|java|py|md|json|ya?ml|cpp|h|gradle|kts)' 2>/dev/null | sort -u || true)
     if [ -n "$named_paths" ]; then
       reserved_paths=$(printf '%s\n' "$named_paths" | grep -Fxf <(printf '%s\n' "$hot_paths") 2>/dev/null | head -3 | paste -sd' ' - || true)
+    fi
+    # The item's own branch is not a reservation against it (#1586): the paths the rework's branch changes are the work
+    # the item is being offered to continue, and a guard that reads them as another item's leaves the drain with records
+    # and no work. Only the *other* live branches reserve.
+    if [ -n "$reserved_paths" ] && [ -n "$rework_branch" ]; then
+      own_paths=$(awk -F'\t' -v b="$rework_branch" '$1 == b { print $2 }' "$hot_by_branch" 2>/dev/null | sort -u || true)
+      if [ -n "$own_paths" ]; then
+        reserved_paths=$(printf '%s\n' "$reserved_paths" | tr ' ' '\n' | grep -Fxvf <(printf '%s\n' "$own_paths") 2>/dev/null | head -3 | paste -sd' ' - || true)
+      fi
     fi
   fi
   already_escalated=0

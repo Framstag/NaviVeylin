@@ -703,14 +703,15 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
   # A branch the pass fetches is not a previous attempt (issue #1545): `rebase-onto` fetches it into `refs/heads/` to
   # check it out, and the start of the item whose branch that is would then refuse it as `a previous attempt's work is
   # on it` — the repair the boundary makes becoming the refusal that stops the next item, and the mail the owner reads.
-  # The ref is remembered here and dropped on every arm below.
+  # `had_ref` records whether the pass created it: a ref that stood before is a branch the run itself started and stays
+  # exactly as today, while the ref the fetch created is removed after the push or the conflict.
   had_ref=$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "refs/heads/$branch" 2>/dev/null || true)
   drop_fetched() {
-    # The ref is dropped whatever it was — a branch this tree rebased locally and did not publish is not work the item
-    # may be refused for, and the remote copy is the one a request reads (issues #1545, #1574) — **except** when the
-    # remote holds no copy: then this tree is the only place the work exists, and a drop would destroy it. Measured
-    # 2026-12-20: two kept branches (`fix/issue-1432-…`, `fix/issue-1472-…`) are local-only.
+    # Only the ref the fetch created is dropped, and never one the remote does not hold either: when the remote holds
+    # no copy this tree is the only place the work exists, and a drop would destroy it. Measured 2026-12-20: two kept
+    # branches (`fix/issue-1432-…`, `fix/issue-1472-…`) are local-only.
     [ -z "$branch" ] && return 0
+    [ -z "$had_ref" ] || return 0
     if git -C "$LOOP_ROOT" ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null 2>&1; then
       git -C "$LOOP_ROOT" branch -D "$branch" >/dev/null 2>&1 || true
     fi
@@ -749,11 +750,6 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
       ;;
     rebased*)
       loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind="$behind" ahead="$ahead" outcome=rebased
-      # A standing request this pass rebased is published below and keeps its local ref: the rebase rewrote the head
-      # the request reads, and the branch is the only evidence of what it was rebased onto until the forge answers
-      # again. Measured 2026-12-20: the drop took `fix/issue-21-an-attempt` after its own rebase and publish, so
-      # `prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked` read `Not a valid object name` (issue #1579).
-      rebased_here=1
       # The rebase rewrote history, so it is published with the force this pass leases itself. `push_branch` is not
       # used: it attempts one push per ref per run (issue #1351) and a second call returns without sending, which left
       # a rebased branch unpublished and its remote head stale (issue #1545).
@@ -763,7 +759,7 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
       ;;
     *) loop_emit pr-rebase issue="$issue" branch="$branch" base="$base" behind=0 ahead=0 outcome=current ;;
   esac
-  [ -n "${rebased_here:-}" ] || drop_fetched
+  drop_fetched
   return "$rc"
 }
 

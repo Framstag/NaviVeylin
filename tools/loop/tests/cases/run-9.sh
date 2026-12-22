@@ -25,7 +25,11 @@ loop_shell_cases() {
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
   printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
   printf '%s\n' 'run#aCreatedChangeIsCommittedWithTheItem'
+<<<<<<< HEAD
   printf '%s\n' 'run#theRestoreReadsTheProjectTreeNotThePatch'
+=======
+  printf '%s\n' 'run#theBranchTheRebaseFetchedIsNotAPreviousAttempt'
+>>>>>>> 4c70c1bde (fix: the-rebase-pass-fetches-a-standing-reque (#1545))
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -659,6 +663,51 @@ PRS
     "the boundary rebased the standing branch once"
   git -C "$p" merge-base --is-ancestor main "$standing" || fail "the standing branch was not rebased onto the base"
   [ "$before" != "$(git -C "$p" rev-parse "$standing")" ] || fail "the standing branch's commit was not rewritten"
+}
+
+case_run_theBranchTheRebaseFetchedIsNotAPreviousAttempt() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/leftovers.sh tools/loop/worktree.sh tools/loop/lib.sh tools/loop/state.sh tools/loop/loop.conf tools/loop/events.tsv tools/loop/layout.tsv tools/loop/shared.tsv tools/issues/tests/fixtures/gh tools/pi-child-events.sh tools/tooling.json
+  # A boundary pass fetches a standing request's branch that lives only on the remote (#1545). The fetch must be
+  # removed after the push, so the ref it created is not read by the next start as a previous attempt's work, while
+  # a branch the run itself started stays exactly where it is.
+  local d p origin base branch out status
+  d=$(scratch); p=$(new_project); origin="$d/origin.git"
+  git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
+  git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base"
+  base=$(git -C "$p" rev-parse HEAD)
+  branch="fix/issue-21-an-attempt"
+  git -C "$p" checkout -q -b "$branch" "$base" || fail "could not make the standing branch"
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-an-attempt/evidence" || fail "could not make the archived change"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-an-attempt/proposal.md"
+  printf '<testsuite name="demo" tests="2" failures="0" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-an-attempt/evidence/TEST-demo.xml"
+  printf 'the attempt\n' > "$p/attempt.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid \
+    commit -qm 'fix: the attempt (#21)' >/dev/null 2>&1 || fail "could not commit the attempt"
+  git -C "$p" push -q --set-upstream origin "$branch" >/dev/null 2>&1 || fail "could not publish the standing branch"
+  git -C "$p" checkout -q main || fail "could not return to the base"
+  git -C "$p" branch -D "$branch" >/dev/null 2>&1 || fail "could not drop the local copy so the boundary has to fetch it"
+  printf 'the base moved\n' > "$p/moved.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid \
+    commit -qm 'chore: the base moved on' >/dev/null 2>&1 || fail "could not move the base"
+  init_state "$p" 1 90
+  run_worktree "$p" create --branch loop-test >/dev/null || fail "the worktree could not be created"
+  export GH_STUB_DIR="$d/gh" GH_STUB_REPO="$p" GH_STUB_RECORD="$d/gh.log"
+  mkdir -p "$GH_STUB_DIR" || fail "could not make the forge fixture directory"
+  : > "$GH_STUB_RECORD"
+  cp -R "$(scenario six)/." "$GH_STUB_DIR/" || fail "could not copy the fixture"
+  printf 'owner\n' > "$GH_STUB_DIR/login.txt"
+  printf '%s\n' "[{\"number\":41,\"state\":\"OPEN\",\"headRefName\":\"$branch\",\"baseRefName\":\"main\",\"mergeable\":\"CONFLICTING\",\"author\":{\"login\":\"owner\"},\"statusCheckRollup\":[]}]" \
+    > "$GH_STUB_DIR/prs.json"
+  out=$(run_prescreen "$p" --json) || fail "the boundary pass failed: $out"
+  if git -C "$p" rev-parse --verify --quiet "refs/heads/$branch" >/dev/null 2>&1; then
+    fail "the boundary rebase left the fetched ref $branch behind"
+  fi
+  out=$(run_worktree "$p" start-item 21 an-attempt 2>&1); status=$?
+  assert_eq "0" "$status" "the item whose branch the boundary fetched starts: $out"
 }
 
 # A live change is committed with the item that planned it (issue #1455): the change the run copies into the item's

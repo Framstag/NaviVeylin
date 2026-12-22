@@ -1933,15 +1933,27 @@ MUTATIONS=(
   # 1494.1 — a conflicting request is not counted against the in-flight ceiling (issue #1494): restoring the unfiltered
   # count makes the guard case stop at the ceiling of three instead of starting item 21.
   '1494.1@-@tools/loop/loop.conf@run#aConflictedRequestIsNotCounted@the count excluding requests recorded as conflicting (issue #1494)@s|^LOOP_OPEN_PRS_CMD=.*$|LOOP_OPEN_PRS_CMD="gh pr list --limit 100 --json number --jq length"|'
+<<<<<<< HEAD
   # 1516.1 — the bounded retry of the open pull requests read before a remote ref is kept (issue #1516): without the
   # retry the first failed read keeps every remote ref, and the case must notice.
   '1516.1@-@tools/loop/lib.sh@worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept@the bounded retry of the open pull requests read before a remote ref is kept (issue #1516)@s|^    \[ "\$attempt" -le "\$max" \] \|\| return 1$|    return 1|'
   # 1516.2 — an unreadable open-pull-request read keeps every remote ref and names the count (issue #1516): dropping
   # the unread mark lets the sweep delete a ref nobody could judge.
   '1516.2@-@tools/loop/worktree.sh@worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept@the unreadable open-pull-request read keeping every remote ref and naming the count (issue #1516)@s%pr_unread=1$%pr_unread=0%'
+=======
+<<<<<<< HEAD
+>>>>>>> 5bc741f91 (fix: the-rebase-pass-fetches-a-standing-reque (#1545))
   # 1495.1 — the restore reads its paths from the project tree's own readings, not from the round's kept patch
   # (issue #1495): with the patch deciding again, the case reads ops.txt named back in place of round-wrote.txt.
   '1495.1@-@tools/loop/leftovers.sh@run#theRestoreReadsTheProjectTreeNotThePatch@the restore reading its paths from the project tree instead of the round'"'"'s kept patch (issue #1495)@s|^  paths=\$(printf .*loop_drop_ignorable_writes .*$|  paths=\$(sed -n '"'"'s#^diff --git a/.* b/##p'"'"' "$4")|'
+=======
+  # 1545.1 — the ref a boundary fetch created is dropped after the push (issue #1545): leaving it behind makes the
+  # item's next start read it as a previous attempt's work.
+  '1545.1@-@tools/loop/leftovers.sh@run#theBranchTheRebaseFetchedIsNotAPreviousAttempt@the drop of the ref the pass fetched, so the boundary leaves it in refs/heads and the next start of the item reads a previous attempt (issue #1545)@s|^    \[ -z "\$had_ref" \] \|\| return 0$|    return 0|'
+  # 1545.2 — a branch the run itself started is not the fetch's to remove (issue #1545): dropping it takes the branch
+  # a standing request was already rebased on out of the tree.
+  '1545.2@-@tools/loop/leftovers.sh@prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked@the guard that keeps a ref the pass did not create, so a branch the run started is dropped after its rebase (issue #1545)@s|^    \[ -z "\$had_ref" \] \|\| return 0$|    :|'
+>>>>>>> 4c70c1bde (fix: the-rebase-pass-fetches-a-standing-reque (#1545))
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

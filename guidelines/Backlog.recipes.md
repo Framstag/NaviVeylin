@@ -1795,6 +1795,12 @@ record — the branch reads `archived-not-green` and the landing refuses it — 
 the repair owes. The cases are `run#aRebaseMarksTheGateEvidenceStale` and
 `worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished`.
 
+A branch the boundary pass fetches to rebase a standing request is not a previous attempt (issue #1545): the pass
+records whether the ref stood before the fetch, removes the ref the fetch created after the push and after a
+conflict, and leaves a branch the run itself started exactly where it was. The cases are
+`run#theBranchTheRebaseFetchedIsNotAPreviousAttempt` and
+`prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked`.
+
 The owner's answer outranks that record, and the pre-screen is what executes it (issue #847). `answer.sh
 --continue` takes `agent/needs-decision` and the hold off, and before this the branch rule read the refused branch
 again, wrote both back and posted a fresh escalation comment: an item whose branch carried a finished attempt and a

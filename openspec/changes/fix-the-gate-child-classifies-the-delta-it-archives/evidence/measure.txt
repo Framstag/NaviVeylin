@@ -1,0 +1,58 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=4c7202ebb6c099ef7c409fce747115d10720054f paths=27 insertions=1417 deletions=21
+LOOP-MEASURE-PATH guidelines/Backlog.md
+LOOP-MEASURE-PATH guidelines/FeatureList.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/design.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/backfill-plan.tsv
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/census.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/gate.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/green-on-change.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/live-census.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/mutations.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/red-on-HEAD-4c7202eb-case.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/red-on-HEAD-4c7202eb.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/review-round-1-passed.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/review-round-1-requested.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/.openspec.yaml
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/proposal.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/specs/issue-backlog/spec.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/tasks.md
+LOOP-MEASURE-PATH openspec/specs/issue-backlog/spec.md
+LOOP-MEASURE-PATH .pi/skills/list-issues/SKILL.md
+LOOP-MEASURE-PATH tools/issues/check-metadata.sh
+LOOP-MEASURE-PATH tools/issues/list.sh
+LOOP-MEASURE-PATH tools/issues/tests/check-metadata-selftest.sh
+LOOP-MEASURE-PATH tools/issues/tests/fixtures/metadata/typed-item.json
+LOOP-MEASURE-PATH tools/issues/tests/fixtures/metadata/untyped-item.json
+LOOP-MEASURE-PATH tools/issues/tests/issue-tooling-cases.sh
+LOOP-MEASURE-PATH tools/loop/prompts/worker-gate.md
+LOOP-MEASURE-PATH tools/loop/tests/loop-cases.sh
+LOOP-MEASURE-CHECK tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+LOOP-MEASURE-CHECK tools/loop/tests/loop-selftest.sh --from-git 4c7202ebb6c099ef7c409fce747115d10720054f
+LOOP-MEASURE-CHECK bash tools/loop/tests/loop-mutations.sh --check
+LOOP-MEASURE-CHECK tools/issues/tests/issue-tooling-selftest.sh
+LOOP-MEASURE-CHECK tools/issues/check-metadata.sh
+LOOP-MEASURE-CHECK tools/issues/tests/metadata-mutations.sh --list
+LOOP-MEASURE-CHECK bash tools/gen-feature-list.sh --check-classification
+LOOP-MEASURE-CHECK tools/check-doc-values.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-values-selftest.sh
+LOOP-MEASURE-CHECK tools/check-doc-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-todo-references.sh
+LOOP-MEASURE-CHECK tools/check-openspec-hygiene.sh
+LOOP-MEASURE-CHECK tools/tests/check-openspec-hygiene-selftest.sh
+LOOP-MEASURE-CHECK tools/check-portability.sh
+LOOP-MEASURE-CHECK tools/tests/check-portability-selftest.sh
+LOOP-MEASURE-CHECK tools/tests/mutate-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/portability-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list
+LOOP-MEASURE-SUITE cases=509 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE fix-the-gate-child-classifies-the-delta-it-archives scenarios=2 cases=2 unnamed=0
+LOOP-MEASURE-SURFACE surface: 2 cases added, 0 rewritten, 0 fixtures realigned — tools/look.sh 'feature-list/specs.json' (173 matches in 106
+LOOP-MEASURE-END

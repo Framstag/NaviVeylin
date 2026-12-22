@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#aPreExistingIgnoredChangeIsSparedByTheRestore" tests="1" failures="1" errors="0" time="14">
+  <properties>
+    <property name="run" value="2026-12-18T23:55:30Z"/>
+    <property name="base" value="ad3430f063263010593c574554d8a5210ed3b2db"/>
+  </properties>
+  <testcase classname="run" name="aPreExistingIgnoredChangeIsSparedByTheRestore">
+    <failure message="the restore removed a pre-existing ignored change record the round did not write"/>
+  </testcase>
+</testsuite>

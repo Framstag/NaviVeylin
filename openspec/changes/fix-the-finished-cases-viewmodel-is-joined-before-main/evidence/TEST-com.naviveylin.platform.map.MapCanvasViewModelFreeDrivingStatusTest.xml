@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.map.MapCanvasViewModelFreeDrivingStatusTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-18T14:17:25.565Z" hostname="dingens" time="12.362">
+  <properties/>
+  <testcase name="notificationDoesNotTriggerRoadLookup" classname="com.naviveylin.platform.map.MapCanvasViewModelFreeDrivingStatusTest" time="10.904"/>
+  <testcase name="labelShowsPublishedRoad" classname="com.naviveylin.platform.map.MapCanvasViewModelFreeDrivingStatusTest" time="0.092"/>
+  <testcase name="publishesRoadAndSpeedOnFix" classname="com.naviveylin.platform.map.MapCanvasViewModelFreeDrivingStatusTest" time="0.081"/>
+  <testcase name="clearsStatusOnFreeDriveExit" classname="com.naviveylin.platform.map.MapCanvasViewModelFreeDrivingStatusTest" time="0.108"/>
+  <testcase name="noStatusBeforeFirstFix" classname="com.naviveylin.platform.map.MapCanvasViewModelFreeDrivingStatusTest" time="0.08"/>
+  <testcase name="streetChangePublishesNewRoad" classname="com.naviveylin.platform.map.MapCanvasViewModelFreeDrivingStatusTest" time="0.085"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

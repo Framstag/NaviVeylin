@@ -1,0 +1,3 @@
+run#aRebaseMarksTheGateEvidenceStale| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+run#aRebaseMarksTheGateEvidenceStale| HEAD ist jetzt bei 674292f init
+PASS run#aRebaseMarksTheGateEvidenceStale

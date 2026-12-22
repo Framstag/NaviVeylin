@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 573 records (labels: 1452.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.6WafZ1
+RED    1452.1  run#anItemWhoseChangeTheBranchLacksIsNotLanded   (the refusal of a branch that carries no copy of the change the item names (issue #1452)) [18306 ms]
+       2026-12-18T16:55:47Z — case log line 1: an item whose branch carries no copy of its change is blocked, not landed: expected 'blocked', got 'done'
+restore 1452.1 run#anItemWhoseChangeTheBranchLacksIsNotLanded green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 18.3 s, green 13.4 s, total 31.8 s

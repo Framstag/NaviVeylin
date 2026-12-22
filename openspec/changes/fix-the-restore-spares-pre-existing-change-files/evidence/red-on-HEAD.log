@@ -1,0 +1,5 @@
+run#aPreExistingIgnoredChangeIsSparedByTheRestore|   the restore removed a pre-existing ignored change record the round did not write
+--- run#aPreExistingIgnoredChangeIsSparedByTheRestore[0] (exit 1)
+  the restore removed a pre-existing ignored change record the round did not write
+FAIL run#aPreExistingIgnoredChangeIsSparedByTheRestore
+loop-selftest: 1 of 1 cases failed

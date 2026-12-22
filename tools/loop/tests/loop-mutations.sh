@@ -1925,6 +1925,9 @@ MUTATIONS=(
   # 1494.1 — a conflicting request is not counted against the in-flight ceiling (issue #1494): restoring the unfiltered
   # count makes the guard case stop at the ceiling of three instead of starting item 21.
   '1494.1@-@tools/loop/loop.conf@run#aConflictedRequestIsNotCounted@the count excluding requests recorded as conflicting (issue #1494)@s|^LOOP_OPEN_PRS_CMD=.*$|LOOP_OPEN_PRS_CMD="gh pr list --limit 100 --json number --jq length"|'
+  # 1495.1 — the restore reads its paths from the project tree's own readings, not from the round's kept patch
+  # (issue #1495): with the patch deciding again, the case reads ops.txt named back in place of round-wrote.txt.
+  '1495.1@-@tools/loop/leftovers.sh@run#theRestoreReadsTheProjectTreeNotThePatch@the restore reading its paths from the project tree instead of the round'"'"'s kept patch (issue #1495)@s|^  paths=\$(printf .*loop_drop_ignorable_writes .*$|  paths=\$(sed -n '"'"'s#^diff --git a/.* b/##p'"'"' "$4")|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

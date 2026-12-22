@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own summary — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase" tests="1" failures="1" errors="0" timestamp="2026-12-18T13:11:37Z">
+  <testcase classname="gate" name="aStructuralCheckMeasuresTheMergeWithTheMovedBase">
+    <failure message="the structural check is measured over the merge with the moved base, so the mismatch is red: expected '1', got '0'">On the base the gate runs ./check-pair in the item tree and exits green (tests=1 failures=0); the merged tree's mismatch is never measured.</failure>
+  </testcase>
+</testsuite>

@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 583 records (labels: 1495.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.jcZC6j
+RED    1495.1  run#theRestoreReadsTheProjectTreeNotThePatch   (the restore reading its paths from the project tree instead of the round's kept patch (issue #1495)) [3765 ms]
+       2026-12-22T16:40:00Z — case log line 1: the restore names back the project reading's path alone, not the worktree patch's path: expected 'LOOP-OUTSIDE-WRITE-RESTORED: round-wrote.txt', got 'LOOP-OUTSIDE-WRITE-RESTORED: ops.txt'
+restore 1495.1 run#theRestoreReadsTheProjectTreeNotThePatch green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 3.7 s, green 3.5 s, total 7.6 s

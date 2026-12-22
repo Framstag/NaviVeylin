@@ -1,0 +1,5 @@
+2026-12-19T00:00:54Z
+PASS run#aPreExistingIgnoredChangeIsSparedByTheRestore
+EXIT:0
+PASS run#childWriteOutsideTheWorktreeIsNoted
+EXIT:0

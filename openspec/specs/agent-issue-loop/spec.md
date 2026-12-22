@@ -7493,17 +7493,28 @@ A round that takes the project tree's difference back SHALL name the paths its c
 reporting that remainder rather than assuming the tree clean. It SHALL name a path under an arm only when that arm's
 own condition holds: `LOOP-OUTSIDE-WRITE-RESTORED:` carries a path only when the round's own restore of it
 succeeded, so a path whose checkout exited non-zero — a path under a directory the round made read-only, say — is
-named by the `LOOP-OUTSIDE-WRITE-KEPT:` reading alone. Its paths SHALL come from the round's own kept patch
-where there is one, so a path no status reading carries is taken back too.
+named by the `LOOP-OUTSIDE-WRITE-KEPT:` reading alone. Its paths SHALL come from the project tree's own readings
+(`project_state` before and after the round), the only evidence of a write there; the round's kept patch SHALL
+remain the record of what the round left and SHALL NOT decide what is removed, so a path only the patch names is
+left where it stands.
 
 #### Scenario: A restore reports each of its three arms
 
 - **WHEN** a round's difference names a path its checkout cannot put back and a path only its kept patch names, and
   the round that follows reads a path the caller had already changed in its own start reading
-- **THEN** the first round names the unrestored remainder under `LOOP-OUTSIDE-WRITE-KEPT:` and reports it, takes the
-  patch's path back and names it under `LOOP-OUTSIDE-WRITE-RESTORED:` without naming the unrestored path there, and
-  the round that follows names the caller's path under `LOOP-OUTSIDE-WRITE-NOT-OURS:` and leaves it standing
+- **THEN** the first round names the unrestored remainder under `LOOP-OUTSIDE-WRITE-KEPT:` and reports it, leaves
+  the patch-only path standing without naming it under `LOOP-OUTSIDE-WRITE-RESTORED:`, names the reading's path
+  under `LOOP-OUTSIDE-WRITE-RESTORED:`, and the round that follows names the caller's path under
+  `LOOP-OUTSIDE-WRITE-NOT-OURS:` and leaves it standing
 - **Case**: `run#childWriteOutsideTheWorktreeIsNoted`
+
+#### Scenario: The restore reads its paths from the project tree's readings
+
+- **WHEN** the project tree's before and after readings differ on one path while the round's kept patch names a
+  different path
+- **THEN** the restore takes back the reading's path and names it under `LOOP-OUTSIDE-WRITE-RESTORED:`, and leaves
+  the patch-only path standing without naming it as restored
+- **Case**: `run#theRestoreReadsTheProjectTreeNotThePatch`
 
 ### Requirement: A suite prices the set it is asked for from what its cases last cost
 
@@ -8360,6 +8371,7 @@ After `LOOP_BATCH_NUDGE_TURNS` consecutive single-call assistant turns, a child'
 - **THEN** the child's environment carries the number the project recorded for `LOOP_BATCH_NUDGE_TURNS`, and a
   configuration that records no such key hands `0`
 - **Case**: `adapter#theChildIsStartedWithTheResultBound`
+
 ### Requirement: A live change is committed with the item that planned it
 
 The run SHALL commit an item's change directory on the item's branch, in the same commit that first carries the item's

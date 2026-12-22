@@ -1,0 +1,50 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=4c7202ebb6c099ef7c409fce747115d10720054f paths=25 insertions=1367 deletions=17
+LOOP-MEASURE-PATH guidelines/Backlog.md
+LOOP-MEASURE-PATH guidelines/Backlog.recipes.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/design.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/backfill-plan.tsv
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/census.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/gate.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/green-on-change.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/live-census.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/mutations.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/red-on-HEAD-4c7202eb-case.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/red-on-HEAD-4c7202eb.log
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/review-round-1-passed.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/evidence/review-round-1-requested.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/.openspec.yaml
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/proposal.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/specs/issue-backlog/spec.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-11-20-issue-type-census/tasks.md
+LOOP-MEASURE-PATH openspec/specs/issue-backlog/spec.md
+LOOP-MEASURE-PATH .pi/skills/list-issues/SKILL.md
+LOOP-MEASURE-PATH tools/issues/check-metadata.sh
+LOOP-MEASURE-PATH tools/issues/list.sh
+LOOP-MEASURE-PATH tools/issues/tests/check-metadata-selftest.sh
+LOOP-MEASURE-PATH tools/issues/tests/fixtures/metadata/typed-item.json
+LOOP-MEASURE-PATH tools/issues/tests/fixtures/metadata/untyped-item.json
+LOOP-MEASURE-PATH tools/issues/tests/issue-tooling-cases.sh
+LOOP-MEASURE-CHECK tools/issues/tests/issue-tooling-selftest.sh
+LOOP-MEASURE-CHECK tools/issues/check-metadata.sh
+LOOP-MEASURE-CHECK tools/issues/tests/metadata-mutations.sh --list
+LOOP-MEASURE-CHECK bash tools/gen-feature-list.sh --check-classification
+LOOP-MEASURE-CHECK tools/check-doc-values.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-values-selftest.sh
+LOOP-MEASURE-CHECK tools/check-doc-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-todo-references.sh
+LOOP-MEASURE-CHECK tools/check-openspec-hygiene.sh
+LOOP-MEASURE-CHECK tools/tests/check-openspec-hygiene-selftest.sh
+LOOP-MEASURE-CHECK tools/check-portability.sh
+LOOP-MEASURE-CHECK tools/tests/check-portability-selftest.sh
+LOOP-MEASURE-CHECK tools/tests/mutate-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/portability-mutations.json --list
+LOOP-MEASURE-SUITE cases=507 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE fix-a-refused-pool-is-recorded scenarios=0 cases=0 unnamed=0
+LOOP-MEASURE-TALLY openspec/changes/fix-a-refused-pool-is-recorded/evidence/after-change.xml tests=1 failures=0
+LOOP-MEASURE-TALLY openspec/changes/fix-a-refused-pool-is-recorded/evidence/red-on-HEAD.xml tests=1 failures=1
+LOOP-MEASURE-SURFACE surface: 0 cases added, 0 rewritten, 0 fixtures realigned, 0 requirements added, 1 paragraph in 1 guideline
+LOOP-MEASURE-END

@@ -737,7 +737,7 @@ sufficient to continue after an interrupt without repeating work already done.
   pre-screen is paid for — and it leaves the tree exactly as it found it, unless the run asked for
   `--reset-worktree`, which names what it discards before discarding it and leaves the commits on the
   previous branches alone
-- **Case**: `run#dirtyKeptWorktreeIsARecordedRefusal`, `run#resetWorktreeDiscardsWhatItNames`, `state#secondRunRefusesWithExit5`
+- **Case**: `run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch`, `run#resetWorktreeDiscardsWhatItNames`, `state#secondRunRefusesWithExit5`
 
 #### Scenario: A refused start is the run's own recorded end
 
@@ -745,7 +745,7 @@ sufficient to continue after an interrupt without repeating work already done.
   `--reset-worktree` that cannot clean it, or the decision cap — and that refusal never reached an item it works
 - **THEN** the refusal is written as the run's stop reason, naming what the refusal printed, so a report read after
   that run's process is gone prints the refusal and not "it was killed and recorded no stop" (#787)
-- **Case**: `run#dirtyKeptWorktreeIsARecordedRefusal`, `run#resetWorktreeNamesTheDirtItCannotDiscard`,
+- **Case**: `run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch`, `run#resetWorktreeNamesTheDirtItCannotDiscard`,
   `run#theDecisionCapRecordsItsStopReason`
 
 #### Scenario: A skipped item leaves no item looking in progress
@@ -2626,7 +2626,10 @@ base moved.
   branch is adopted, the path it found is printed and is the stop reason the run records — so the printed report names
   it too — and nothing is discarded: the refusal states that the run cannot tell its own leftover from an edit its
   owner made while no run was live, which is why the kept worktree's `--reset-worktree` repair is not offered here
-- **Case**: `run#aDirtyProjectTreeIsRefusedBeforeThePreScreen`
+- **THEN** the work the tree carried is written to the quarantine as a patch — an untracked file copied whole beside
+  it, the paths recorded — and the paths are then restored, so the run goes on to start an item instead of ending on
+  work it did not write (#1581)
+- **Case**: `run#aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn`
 
 #### Scenario: A checkout on another branch is not a moved base
 

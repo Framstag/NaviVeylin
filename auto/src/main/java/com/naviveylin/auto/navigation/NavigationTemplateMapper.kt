@@ -101,6 +101,15 @@ object NavigationTemplateMapper {
     /**
      * Whether [step]'s maneuver carries its exit ordinal to the host, so the host draws its own
      * numbered roundabout and the app supplies no icon for it.
+     *
+     * The upper bound is deliberately open (issue #135 decision, option (a)): the host API
+     * (`setRoundaboutExitNumber`) documents `@IntRange(from = 1)` with no maximum, and the app's
+     * own numbered glyph shrinks any ordinal to fit without clipping (ordinal 112 measured
+     * 48x24 px inside a 57 px inner diameter). Host-side rendering of large ordinals is
+     * unobservable — the DHU is refused by the shell allowlist and is the AOSP reference host
+     * rather than the projection host — so clamping at two digits would withhold a number from
+     * our artwork on no evidence. Only an unknown/non-positive ordinal falls back to the
+     * numberless leave arrow.
      */
     fun carriesExitNumber(step: RouteStep): Boolean =
         turnTypeFor(step) == TurnType.ROUNDABOUT_LEAVE && step.exitOrdinal > 0

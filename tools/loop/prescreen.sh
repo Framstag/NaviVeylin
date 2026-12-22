@@ -802,17 +802,33 @@ the item is left open and no child was started: shape $changes_family/${named_ch
             evidence="$attempt_branch"
             already_escalated=1
           else
-            # An attempt of the item's own that the base does not take is the item's work (#1588, the owner's rule of
-            # 2026-12-21): the run ranked the item for that branch, the start continues it, and asking "shall it
-            # continue" costs a whole item cycle while answering itself — measured on #1516, escalated three times for
-            # one branch with nothing done to it. The row names the branch, and the start reads the repository too, so a
-            # title that changed since the branch was cut cannot matter.
-            rework_branch="$attempt_branch"
-            reason="branch $attempt_branch carries the item's own attempt ($attempt_state) — the run continues it on that branch and the worker's first turn is to make it landable"
-            evidence="$attempt_branch"
-            awaiting_decision=0
-            awaiting_label=0
-            awaiting_why=""
+            # An answer the owner already gave is the item's next phase, not a second question (#847): the attempt's
+            # commits are kept under a leftover name and the item is worked again — the shape a blocked attempt's
+            # branch already gets (#232). It is read first, because it decides what happens to the branch.
+            attempt_head=$(git -C "$LOOP_ROOT" rev-parse --short=12 "refs/heads/$attempt_branch" 2>/dev/null)
+            answered=""
+            leftover=""
+            if [ "$write" -eq 1 ] && [ "$attempt_state" != "adoptable" ]; then
+              answered=$(branch_question_answered "$number" "$attempt_branch" "$attempt_head")
+              [ -z "$answered" ] ||
+                leftover=$(bash "$LOOP_DIR/worktree.sh" set-aside "$number" "$attempt_branch" | tail -1)
+            fi
+            if [ -n "$leftover" ]; then
+              reason="the owner answered the question $attempt_branch states — its commits are kept under $leftover and the item is worked again on its own branch"
+              evidence="$attempt_branch"
+            else
+              # An attempt of the item's own that the base does not take is the item's work (#1588, the owner's rule of
+              # 2026-12-21): the run ranked the item for that branch, the start continues it, and asking "shall it
+              # continue" costs a whole item cycle while answering itself — measured on #1516, escalated three times
+              # for one branch with nothing done to it. The row names the branch, and the start reads the repository
+              # too, so a title that changed since the branch was cut cannot matter.
+              rework_branch="$attempt_branch"
+              reason="branch $attempt_branch carries the item's own attempt ($attempt_state) — the run continues it on that branch and the worker's first turn is to make it landable"
+              evidence="$attempt_branch"
+              awaiting_decision=0
+              awaiting_label=0
+              awaiting_why=""
+            fi
           fi
           ;;
       esac

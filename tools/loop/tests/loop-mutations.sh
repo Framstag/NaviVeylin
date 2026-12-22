@@ -1330,7 +1330,7 @@ MUTATIONS=(
   # pre-screen meets the refused branch again, records the decision, and the run writes `agent/needs-decision` and
   # `status/on-hold` back over the answer `answer.sh` just removed: the state #830 sat in from 05:40:15Z to the end
   # of that day, and the four items of the 2026-11-10 run's 25 exclusions that shared its reason.
-  '274.1@-@tools/loop/prescreen.sh@prescreen#anAnsweredBranchIsWorkNotADecision@the answer read and its attempt set aside, so an answered item is re-escalated with the label and the hold the answer removed and no answer can ever reach the run (issue #847)@s|^          if \[ "\$write" -eq 1 \] && \[ "\$attempt_state" != "adoptable" \]; then$|          if false; then|'
+  '274.1@-@tools/loop/prescreen.sh@prescreen#anAnsweredBranchIsWorkNotADecision@the answer read and its attempt set aside, so an answered item is re-escalated with the label and the hold the answer removed and no answer can ever reach the run (issue #847)@s|^            if \[ "\$write" -eq 1 \] && \[ "\$attempt_state" != "adoptable" \]; then$|          if false; then|'
   # 275.x — an item the run's own bound ended is named once (issue #850). The action list took `resume` from the result
   # `cut` and `recover` from the presence of a kept patch, and a cut child that left work satisfies both, so #847 and
   # #839 of the run of 2026-11-11T11:37:08Z were 2 of that run's 12 actions twice — the second line saying the run's

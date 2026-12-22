@@ -8347,7 +8347,6 @@ current item, so that a later queue replacement does not change which reading th
   item rather than the later reading
 - **Case**: `run#theStartNamesTheBoundaryThatOfferedIt`
 
-<<<<<<< HEAD
 ### Requirement: A conflicting standing request is rebased at the boundary
 
 The run SHALL list the owner's open pull requests at each item boundary, before the in-flight ceiling is read, and
@@ -8382,7 +8381,6 @@ rather than parked as a question. A dry run SHALL skip the pass and write nothin
 - **AND** the item is queued as work and no `agent/needs-decision` label is written
 - **AND** a dry run leaves the branch unrebased
 - **Case**: `prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked`
-<<<<<<< HEAD
 
 ### Requirement: A chain of single-call turns carries a batch nudge in the request
 
@@ -8454,8 +8452,7 @@ in the merged copy, and discard the copy before exit so no trial worktree is lef
   `LOOP-GATE-MERGE: <command>` and the failing case the merged tree fails on, exits red, and leaves no merged worktree
   behind
 - **Case**: `gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase`
-=======
-=======
+
 ### Requirement: A base ahead of its remote base branch is refused before the pre-screen
 
 When the base branch the run will land on carries a commit its remote-tracking base branch does not have, the
@@ -8468,5 +8465,3 @@ and record the refusal in the run's stop reason, so no item is worked on a base 
 - **THEN** the run is refused at exit 5 before the pre-screen, prints the unpublished commits and
   `git push origin <base>`, records the refusal in the run's stop reason, and starts no item
 - **Case**: `run#theBaseAheadOfItsRemoteIsRefused`
->>>>>>> ed1373e44 (fix: a-base-that-carries-an-unpublished-landi (#1463))
->>>>>>> 402f6b12d (fix: a-base-that-carries-an-unpublished-landi (#1463))

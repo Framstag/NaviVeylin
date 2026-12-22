@@ -23,10 +23,9 @@ loop_shell_cases() {
   printf '%s\n' 'run#aRebaseMarksTheGateEvidenceStale'
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
-<<<<<<< HEAD
   printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
-<<<<<<< HEAD
   printf '%s\n' 'run#aCreatedChangeIsCommittedWithTheItem'
+<<<<<<< HEAD
 <<<<<<< HEAD
   printf '%s\n' 'run#theRestoreReadsTheProjectTreeNotThePatch'
 =======
@@ -36,6 +35,9 @@ loop_shell_cases() {
 >>>>>>> ed1373e44 (fix: a-base-that-carries-an-unpublished-landi (#1463))
 >>>>>>> 402f6b12d (fix: a-base-that-carries-an-unpublished-landi (#1463))
 >>>>>>> d1fd951a6 (fix: a-base-that-carries-an-unpublished-landi (#1463))
+=======
+  printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
+>>>>>>> 0ad93bf (fix: a-base-that-carries-an-unpublished-landi (#1463))
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -618,7 +620,6 @@ case_run_theStartNamesTheBoundaryThatOfferedIt() {
   assert_not_contains "$out" "$pass_two" "it does not print the later reading that replaced the queue"
 }
 
-<<<<<<< HEAD
 case_run_aConflictingStandingRequestIsRebasedAtTheBoundary() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/prescreen.sh tools/loop/prescreen-arm.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/loop/state-item.sh tools/loop/state-common.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/loop/gate-arm.sh tools/loop/report-arm.sh tools/loop/close-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/events.tsv tools/loop/phases.tsv tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
   # A standing request the base moved under reads CONFLICTING at the item boundary. The boundary lists the owner's open
@@ -670,7 +671,8 @@ PRS
     "the boundary rebased the standing branch once"
   git -C "$p" merge-base --is-ancestor main "$standing" || fail "the standing branch was not rebased onto the base"
   [ "$before" != "$(git -C "$p" rev-parse "$standing")" ] || fail "the standing branch's commit was not rewritten"
-=======
+}
+
 case_run_theBaseAheadOfItsRemoteIsRefused() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
   local d p out status f reason sha
@@ -698,7 +700,6 @@ case_run_theBaseAheadOfItsRemoteIsRefused() {
   assert_eq "0" "$(jq -r '.items | length' "$f")" "and no item was started"
   assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"
   return 0
->>>>>>> ed1373e44 (fix: a-base-that-carries-an-unpublished-landi (#1463))
 }
 
 # A live change is committed with the item that planned it (issue #1455): the change the run copies into the item's

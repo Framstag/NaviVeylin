@@ -828,15 +828,9 @@ loop_run_shell_case() {
     'run#aRebaseMarksTheGateEvidenceStale') fn=case_run_aRebaseMarksTheGateEvidenceStale ;;
     'run#aBoundaryWithoutAReadingKeepsItsQueue') fn=case_run_aBoundaryWithoutAReadingKeepsItsQueue ;;
     'run#theStartNamesTheBoundaryThatOfferedIt') fn=case_run_theStartNamesTheBoundaryThatOfferedIt ;;
-<<<<<<< HEAD
     'run#aConflictingStandingRequestIsRebasedAtTheBoundary') fn=case_run_aConflictingStandingRequestIsRebasedAtTheBoundary ;;
-<<<<<<< HEAD
     'run#aCreatedChangeIsCommittedWithTheItem') fn=case_run_aCreatedChangeIsCommittedWithTheItem ;;
-=======
-=======
     'run#theBaseAheadOfItsRemoteIsRefused') fn=case_run_theBaseAheadOfItsRemoteIsRefused ;;
->>>>>>> ed1373e44 (fix: a-base-that-carries-an-unpublished-landi (#1463))
->>>>>>> 402f6b12d (fix: a-base-that-carries-an-unpublished-landi (#1463))
     'core#theAgentCommandChainIsOneAnswer') fn=case_core_theAgentCommandChainIsOneAnswer ;;
     'step#theInputRecordCarriesWhatTheArmsRead') fn=case_step_theInputRecordCarriesWhatTheArmsRead ;;
     'step#uncommittedAndRefusedAreFunctionsOfTheRecord') fn=case_step_uncommittedAndRefusedAreFunctionsOfTheRecord ;;

@@ -527,6 +527,9 @@ while [ "$scan_index" -lt "$count" ]; do
   verdict="$queued_verdict"
   reason=""
   evidence=""
+  # The bound arm settles the item for its owner and hands it nothing to work, so the branch block below must not read
+  # the branch again over it (measured 2026-12-22: it overwrote the bound's reasoned answer with the branch's own).
+  rework_settled=""
   request_number=$(printf '%s' "$request_open_within_run" | \
     jq -r --argjson i "$number" '[.[] | select(.issue == $i) | .request // empty] | .[0] // empty' 2>/dev/null || true)
   rework_branch=$(printf '%s' "$rework_within_run" | \
@@ -595,6 +598,7 @@ while [ "$scan_index" -lt "$count" ]; do
     awaiting_label=1
     # The branch is not offered as work: this arm's whole point is that the item stops being offered as a rework.
     rework_branch=""
+    rework_settled=1
   elif [ -n "$rework_branch" ] && [ "$gh_state" != "CLOSED" ]; then
     # The item owns a request that no longer takes the base (#1586): the boundary recorded the branch and the paths, so
     # the item is offered as *work* that continues that attempt — not as the waiting request, whose check would never
@@ -781,7 +785,12 @@ the item is left open and no child was started: shape $changes_family/${named_ch
   # escalated *and* whose branch carries a finished attempt is the one #176 exists to adopt, and the branch is
   # the evidence `adopt_finished_exclusions` reads. An escalated item whose branch is unadoptable records the
   # branch too — `adopt-item` refuses it on its own inputs and the refusal is printed.
-  if [ "$verdict" = "$queued_verdict" ] && [ -z "$rework_branch" ]; then
+  # The branch is asked of an escalated item too (issue #176, case `prescreen#escalatedItemKeepsItsBranchAsEvidence`):
+  # the question a person was asked is not the answer to "which work does this item have", and an escalated item whose
+  # branch carries a finished attempt is the one shape the adoption path reads the branch from. Measured 2026-12-22: the
+  # guard below skipped the branch block for every escalated item, so its evidence was the label and never the branch.
+  if { [ "$verdict" = "$queued_verdict" ] || [ "$awaiting_decision" -eq 1 ]; } && [ -z "$rework_branch" ] && \
+     [ -z "$rework_settled" ]; then
     attempt_branch=$(previous_attempt_branch_of "$number")
     if [ -n "$attempt_branch" ]; then
       # A branch this run cannot classify is treated as the owner's, never as work: the failure mode of a
@@ -813,7 +822,11 @@ the item is left open and no child was started: shape $changes_family/${named_ch
         *)
           if [ "$attempt_state" = "adoptable" ]; then
             # A fast-forward the run adopts in the same pass (#1135): the label already suppresses a second escalation
-            # comment, and the branch is new evidence rather than a new decision.
+            # comment, and the branch is new evidence rather than a new decision. It is still *recorded* as the branch
+            # shape — an exclusion carrying the branch — because that is the row `adopt_finished_exclusions` merges and
+            # the run's start reads; leaving the verdict at `eligible` queued the item instead and the branch became
+            # invisible to the adoption path (measured 2026-12-22, case `prescreen#anAheadBranchIsWorkNotAQuestion`).
+            verdict="$decision_verdict"
             reason="branch $attempt_branch is ahead of the run's base and not behind it — a fast-forward the run adopts in this run, so the question that was answered is not asked again"
             evidence="$attempt_branch"
             already_escalated=1

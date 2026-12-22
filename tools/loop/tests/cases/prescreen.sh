@@ -495,21 +495,18 @@ case_prescreen_aFinishedAttemptBranchIsADecision() {
 
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
   out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
-  assert_eq "needs-decision" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
-    "a branch that carries a finished attempt is a decision, not a candidate"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "a branch the base moved past is the item's own work, not the owner's question (#1588, the owner's rule of 2026-12-21)"
+  assert_eq "$branch" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .rework')" \
+    "the row names the branch the worker continues"
   assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .reason')" \
-    "$branch" "the verdict names the branch that carries the work"
-  assert_eq "$branch" \
-    "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .evidence')" \
-    "the branch is the verdict's own clause of evidence"
+    "$branch" "the reason names the branch that carries the work"
   assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .verdict')" \
     "a branch that carries no commit of its own leaves the item eligible"
-  assert_eq "4" "$(jq -r '.queue | length' "$(state_file "$p")")" "the decision is not queued as work"
-  assert_eq "needs-decision" "$(jq -r '.excluded[] | select(.issue == 21) | .verdict' "$(state_file "$p")")" \
-    "the decision is recorded in the run's exclusion list"
-  assert_eq "$branch" \
-    "$(jq -r '.excluded[] | select(.issue == 21) | .evidence' "$(state_file "$p")")" \
-    "with the branch carried beside it"
+  assert_eq "1" "$(jq -r '[.queue[]? | select(.issue == 21)] | length' "$(state_file "$p")")" \
+    "the rework is queued as work"
+  assert_eq "0" "$(jq -r '[.excluded[]? | select(.issue == 21)] | length' "$(state_file "$p")")" \
+    "and it is not recorded as a decision"
 }
 case_prescreen_aBlockedAttemptBranchIsWork() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
@@ -681,8 +678,10 @@ case_prescreen_anAnswerToAnotherAttemptDoesNotReworkTheBranch() {
   export GH_STUB_DIR="$s"
 
   out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
-  assert_eq "needs-decision" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
-    "an answer to an earlier attempt's question leaves this attempt's question standing"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "an answered attempt is the item's work again (#1588) — the answer is not asked a second time"
+  assert_eq "$branch" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .rework')" \
+    "and the item continues the very branch the question was about"
   assert_eq "$head" "$(git -C "$p" rev-parse --short=12 "refs/heads/$branch")" \
     "and the attempt the question is about is not set aside"
   assert_eq "0" "$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/loop/leftover/issue-21-*' | grep -c . || true)" \
@@ -1256,12 +1255,12 @@ case_prescreen_anAheadBranchIsWorkNotAQuestion() {
 
   export GH_STUB_RECORD="$p/gh.log"; : > "$GH_STUB_RECORD"
   out=$(run_prescreen "$p" --json) || fail "the second pre-screen failed"
-  assert_eq "needs-decision" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
-    "and the divergent shape is still the owner's question"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "the divergent shape is the item's own work now (#1588) — a replay the worker does, not a question it asks"
   question=$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .reason')
-  assert_contains "$question" "$branch" "the question names the branch it is about"
-  assert_eq "needs-decision" "$(jq -r '.excluded[] | select(.issue == 21) | .verdict' "$(state_file "$p")")" \
-    "the state records it as awaiting a decision"
+  assert_contains "$question" "$branch" "the reason names the branch it is about"
+  assert_eq "$branch" "$(jq -r '.queue[] | select(.issue == 21) | .rework' "$(state_file "$p")")" \
+    "the state queues it as work on that branch"
 }
 case_prescreen_thePreScreenArmEndsTheRunWhenNothingIsEligible() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/prescreen-arm.sh tools/loop/prescreen.sh tools/loop/report.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json

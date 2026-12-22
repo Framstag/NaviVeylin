@@ -810,9 +810,9 @@ open_pull_request() { # <issue> <branch> <base> → 0 when the forge holds the r
     --body "Item #$issue, produced by the agent loop. The run's own record is the jsonl beside its state file." \
     2>/dev/null) || {
     # A request that already exists is not a forge that refused (#1516, #1463): measured 2026-12-22, two items were cut with
-    # `create-refused` while their requests stood open — `gh pr create` refuses a head branch that already has one, and the
-    # engine read that as "the forge is down" and gave up on work that was published and ready. The existing request is the
-    # one this run would have opened, so its number is used and the item goes on to its landing.
+    # `create-refused` while their requests stood open — the forge refuses a create for a head branch that already has
+    # one, and the engine read that as "the forge is down" and gave up on work that was published and ready. The existing
+    # request is the one this run would have opened, so its number is used and the item goes on to its landing.
     existing=$(gh pr list --head "$branch" --json url --jq '.[0].url // empty' 2>/dev/null || true)
     if [ -n "$existing" ]; then
       loop_emit pr-exists issue="$issue" request="$(printf '%s\n' "$existing" | sed -n 's|.*/pull/\([0-9][0-9]*\).*|\1|p' | head -1)" --stderr

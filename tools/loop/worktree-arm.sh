@@ -56,11 +56,12 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
   # host cannot become productive by taking the next item either — the gate that would have run there measures
   # the desktop session instead of the change (issue #209). Nothing was started, so nothing is escalated: this
   # is not a decision the item owes, it is a condition a person clears by freeing memory and re-running.
-  # The engine's own files are what this run started with, or the item is not spent (#1581): a child that writes into
-  # the project root can edit the loop's own scripts and its spec, and one that runs git there can revert the run's
-  # uncommitted engine edits — measured 2026-12-22, when three of them vanished while the run was live. The item is cut
-  # with the paths named, so nothing is worked on a tree the engine no longer recognises, and the reason is a fact a
-  # person can act on rather than a change nobody noticed.
+  # The engine's own files are what this run started with, or the change is named (#1581): a child that writes into the
+  # project root can edit the loop's own scripts and its spec, and one that runs git there can revert the run's
+  # uncommitted engine edits — measured 2026-12-22, when three of them vanished while the run was live. The item goes on:
+  # the item's own work happens in its worktree, and the landing step is where a dirty project tree is refused. A guard
+  # that stops the item instead would spin the run on a tree the item never touched, and the reason it wrote was not one
+  # the state's block classes carry.
   if [ -n "${engine_digest:-}" ]; then
     loop_engine_digest "$LOOP_ROOT"
     engine_now="$LOOP_ENGINE_DIGEST"
@@ -69,10 +70,8 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
       engine_moved="$LOOP_ENGINE_MOVED"
       loop_emit engine-tree-changed issue="$issue"
       [ -z "$engine_moved" ] || loop_indent "$engine_moved"
-      loop_state done "$issue" --result cut --stop-reason outside-write \
-        --note "the engine's own files are not what this run started with — a child wrote into the project tree: $(printf '%s' "${engine_moved:-not visible in the status, so the change was a revert}" | tr '\n' ' ')" >/dev/null
-      in_progress=""
-      return 1
+      loop_state step A --name "engine-tree-changed-$issue" --status warn \
+        --note "the engine's own files are not what this run started with: $(printf '%s' "${engine_moved:-not visible in the status, so the change was a revert}" | tr '\n' ' ')" >/dev/null 2>&1 || true
     fi
   fi
   free_mib=$(host_free_mib)

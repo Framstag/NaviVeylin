@@ -9,6 +9,7 @@ loop_shell_cases() {
   printf '%s\n' 'land#aPendingCheckIsNotTheItemsBlock'
   printf '%s\n' 'land#aDirtyLandingTreeIsNotAHandBack'
   printf '%s\n' 'land#aRequestOpenItemIsNotWorkedAgain'
+  printf '%s\n' 'land#aReplayRefusalSetsTheBranchAside'
   printf '%s\n' 'leftovers#aCleanRequestIsLanded'
 }
 
@@ -230,4 +231,55 @@ case_land_aDirtyLandingTreeIsNotAHandBack() {
     "and the refusal's own text is kept beside it"
   assert_contains "$out" "forge outcome=blocked class=unmergeable" \
     "a refusal the forge itself makes is still the item's block"
+}
+
+case_land_aReplayRefusalSetsTheBranchAside() {
+  # files: tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/loop.conf tools/loop/shared.tsv tools/loop/state.sh tools/loop/state-item.sh tools/loop/state-queue.sh tools/loop/worktree.sh tools/loop/layout.tsv tools/pi-child-events.sh tools/tooling.json tools/issues/
+  # A branch whose commits do not replay onto the base is set aside as a leftover (issue #1540). `adopt-item` refuses
+  # the replay, and the refusal arm left the branch under its `fix/issue-` name, so every later start offered it again,
+  # replayed the same conflicting commits and escalated the item again. The refusal sets the branch aside under
+  # `loop/leftover/`, which the pre-screen's `fix/issue-` lookup no longer finds, and records the replay beside the
+  # exclusion.
+  local p branch out leftover
+  p=$(new_project)
+  branch="fix/issue-21-a-conflicting-attempt"
+  git -C "$p" switch -c "$branch" >/dev/null 2>&1 || fail "could not create the conflicting attempt's branch"
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-conflicting/evidence"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-conflicting/proposal.md"
+  printf '<testsuite tests="2" failures="1" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-conflicting/evidence/TEST-conflicting-red-on-HEAD.xml"
+  printf '<testsuite tests="2" failures="0" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-conflicting/evidence/TEST-conflicting.xml"
+  printf 'the previous attempt\n' > "$p/conflict.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the previous attempt (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the conflicting attempt"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not return to the base"
+  printf 'the base moved under it\n' > "$p/conflict.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the base moved on" >/dev/null 2>&1 ||
+    fail "could not commit on the base"
+  init_state "$p" 1 90
+  printf '[{"issue":21,"class":"bug","verdict":"needs-decision","reason":"branch %s carries a commit the base does not — a previous attempt work is on it","evidence":"%s"}]' \
+    "$branch" "$branch" | run_state "$p" queue >/dev/null || fail "the pre-screen exclusion was refused"
+
+  out=$(cd "$p" && bash -c '
+    set -u
+    here="$1"; LOOP_DIR="$1"
+    source "$here/lib.sh" 2>/dev/null || true
+    loop_resolve
+    source "$here/leftovers.sh"
+    dry_run=0
+    decision_agent=needs-decision
+    strict_outside_write=no
+    adopt_finished_exclusions
+  ' _ "$LOOP_ENGINE" 2>&1)
+
+  assert_eq "absent" "$(run_worktree "$p" branch-state 21 "$branch" 2>/dev/null | cut -f1)" \
+    "the branch that could not replay is no longer offered as a prior attempt: $out"
+  leftover=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/loop/leftover/*')
+  assert_contains "$leftover" "loop/leftover/issue-21-a-conflicting-attempt-" \
+    "its commits are kept under a leftover name"
+  assert_contains "$(jq -r '.excluded[] | select(.issue == 21) | .adoptionRefusal // ""' "$(state_file "$p")")" "replaying" \
+    "and the refusal records the replay that stopped it: $out"
 }

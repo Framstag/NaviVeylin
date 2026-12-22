@@ -840,6 +840,7 @@ loop_run_shell_case() {
     'land#aPendingCheckIsNotTheItemsBlock') fn=case_land_aPendingCheckIsNotTheItemsBlock ;;
     'land#aDirtyLandingTreeIsNotAHandBack') fn=case_land_aDirtyLandingTreeIsNotAHandBack ;;
     'land#aRequestOpenItemIsNotWorkedAgain') fn=case_land_aRequestOpenItemIsNotWorkedAgain ;;
+    'land#aReplayRefusalSetsTheBranchAside') fn=case_land_aReplayRefusalSetsTheBranchAside ;;
     'leftovers#aCleanRequestIsLanded') fn=case_leftovers_aCleanRequestIsLanded ;;
     'prescreen#aConflictingRequestIsOfferedAsRework') fn=case_prescreen_aConflictingRequestIsOfferedAsRework ;;
     'prescreen#aReworkStopsAtItsBound') fn=case_prescreen_aReworkStopsAtItsBound ;;

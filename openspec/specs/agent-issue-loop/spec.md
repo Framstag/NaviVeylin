@@ -329,8 +329,11 @@ branch — SHALL keep the verdict the decision the run escalates, the reason say
 executed, so a set-aside that did not happen does not read as one that did; and when its evidence
 admits it but the project tree, the base or the replay refuses the merge, it SHALL be refused and recorded as the
 item's mechanism `unmergeable` beside the pre-screen's exclusion, with no decision label and no item record, so
-the item stays queued work the next run retries; a branch that carries commits and no archived change of its own
-SHALL NOT be a decision: its commits SHALL be kept under a name the run gives them and the item SHALL be worked.
+the item stays queued work the next run retries — except a refusal whose text names the replay, whose branch
+SHALL be set aside under a leftover name the run gives it, with the replay and the leftover named in its recorded
+refusal, so the next pre-screen cannot offer that branch again; a branch that carries commits and no archived
+change of its own SHALL NOT be a decision: its commits SHALL be kept under a name the run gives them and the item
+SHALL be worked.
 
 #### Scenario: One working tree per run
 
@@ -426,6 +429,16 @@ SHALL NOT be a decision: its commits SHALL be kept under a name the run gives th
   tree refuses is work the next run retries rather than a question only its owner can answer, and a change
   another item's commit added does not make this branch adoptable
 - **Case**: `run#mergesAFinishedAttemptAndClosesTheItem`
+
+#### Scenario: A branch whose replay conflicts is set aside so the next start does not replay it
+
+- **WHEN** an item's branch carries an archived change and a green verification record that admit it, its
+  commits conflict when replayed onto the base the run recorded, and the run reaches the adoption that refuses
+  that replay
+- **THEN** the branch is set aside under a `loop/leftover/` name, `branch-state` answers `absent` for the
+  item's old `fix/issue-` branch name, so the next pre-screen does not offer that branch again, and the
+  refusal recorded beside the exclusion names the replay and the leftover branch
+- **Case**: `land#aReplayRefusalSetsTheBranchAside`
 
 #### Scenario: A change another item's commit added does not make the branch adoptable
 

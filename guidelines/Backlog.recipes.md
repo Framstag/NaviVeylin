@@ -1770,12 +1770,14 @@ next run reads it before it reads the verification the blocked attempt's focused
 `worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable`. A branch that **is** admissible and still cannot be
 merged is the tree's or the base's refusal: the project tree is not clean, it is on another branch, the base
 moved — each of them a state a later run finds whole, so the item is work. A branch whose replay conflicts is the
-same work retried and unresolved by the run: nothing here rebases or reworks it, so it is refused and recorded
-again on every run, with no question asked while the branch stays stale. The run records that refusal as the
-item's mechanism `unmergeable` beside the pre-screen's exclusion
+same work retried and unresolved by the run: nothing here rebases or reworks it, so the run sets the branch aside
+under a `loop/leftover/` name — the next pre-screen no longer finds it under the item's `fix/issue-` name — and
+records the replay and the leftover beside the exclusion, so the conflict costs one attempt instead of one per
+start. The run records that refusal as the item's mechanism `unmergeable` beside the pre-screen's exclusion
 (`state.sh adoption-refused`, which keeps the verdict, the reason and the branch as the evidence and refuses to
 write a second mechanism onto an item the run has already recorded), escalates nothing and spends no decision
-slot, and the report prints it: `excluded: #21 needs-decision (unmergeable)`. Measured 2026-11-06 on #760: the
+slot, and the report prints it: `excluded: #21 needs-decision (unmergeable)`. The guard is
+`land#aReplayRefusalSetsTheBranchAside`. Measured 2026-11-06 on #760: the
 pre-screen excluded an item whose branch `branch-state` read `adoptable` the whole time, the adoption had failed
 on a project tree that was not clean, and the run escalated it after its owner had answered the only question
 it had — one of that run's ten decision slots.

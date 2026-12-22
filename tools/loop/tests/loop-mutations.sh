@@ -948,6 +948,11 @@ MUTATIONS=(
   # 12 h after its owner had answered the only question it had. The mutation drops the record the exclusion loop
   # writes, so the refusal is back to a line on the terminal and the item is back to a spent decision slot.
   '86.1@-@tools/loop/leftovers.sh@run#anAdoptionLandsOverADifferenceItCannotPlace@the adoption of an admissible branch recorded beside the exclusion, so a merge the tree refused is work and not the owner.s decision (issue #794)@s|^    loop_state adoption-refused "\$issue" --reason "\$adoption_refusal" >/dev/null \|\|$|    true \|\||'
+  # 1540.x — a branch whose replay onto the base conflicts is set aside as a leftover (issue #1540). Measured
+  # 2026-12-20: 40 items were escalated again on every start because the conflicting branch stayed under its
+  # `fix/issue-` name and was replayed again. The mutation stops the refusal from matching the replay, so the
+  # branch stays under its `fix/issue-` name and the next start is offered the same conflict.
+  '1540.1@-@tools/loop/leftovers.sh@land#aReplayRefusalSetsTheBranchAside@the replay refusal sets the branch aside so the next pre-screen cannot offer it again (issue #1540)@s|^      \*replaying\*)$|      *never-matches*)|'
   # 87.x — a child has a search tool that runs (issue #796). Measured 2026-11-06 by `evidence/ctx-grep-census.py` over
   # this run archive: 282 of 482 `ctx_grep` calls answered `zsh:1: command not found: rg` (125 of 252 item directories),
   # while the binary sits in the agent's own bin directory — and the recipe every phase prompt and every guideline

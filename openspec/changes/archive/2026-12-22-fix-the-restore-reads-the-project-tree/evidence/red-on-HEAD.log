@@ -1,0 +1,5 @@
+run#theRestoreReadsTheProjectTreeNotThePatch|   the restore names back the project reading's path alone, not the worktree patch's path: expected 'LOOP-OUTSIDE-WRITE-RESTORED: round-wrote.txt', got 'LOOP-OUTSIDE-WRITE-RESTORED: ops.txt'
+--- run#theRestoreReadsTheProjectTreeNotThePatch[0] (exit 1)
+  the restore names back the project reading's path alone, not the worktree patch's path: expected 'LOOP-OUTSIDE-WRITE-RESTORED: round-wrote.txt', got 'LOOP-OUTSIDE-WRITE-RESTORED: ops.txt'
+FAIL run#theRestoreReadsTheProjectTreeNotThePatch
+loop-selftest: 1 of 1 cases failed

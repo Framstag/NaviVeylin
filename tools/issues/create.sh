@@ -393,6 +393,14 @@ fi
 [ -n "$fingerprint" ] || issues_die "create: could not compute a fingerprint"
 
 existing=$(issues_issue_list)
+# A sensor's identity is the condition *inside its row*: the row owns its label and its issue set (design D7),
+# so another row's item carrying the same fingerprint fields is not this finding's duplicate. Rows whose
+# fields name the same values (two metrics of one package, two pipeline counts with one scope) would otherwise
+# meet each other's item here and be refused as a duplicate the row-scoped read never showed them.
+if [ -n "$sensor_label" ]; then
+  existing=$(printf '%s' "$existing" | jq -c --arg label "$sensor_label" \
+    '[.[]? | select(([(.labels // [])[]? | (.name // .)] | index($label)) != null)]')
+fi
 match=$(printf '%s' "$existing" | issues_core Fingerprint --match "$fingerprint")
 if [ -n "$match" ] && [ "$allow_duplicate" -eq 0 ]; then
   if [ "$json" -eq 1 ]; then

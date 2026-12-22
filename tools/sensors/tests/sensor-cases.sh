@@ -65,6 +65,7 @@ SENSOR_CASES=(
   'run#aFailedCheckDoesNotClearTheSummary'
   'run#aFirstExerciseOnATickReportsInsteadOfFiling'
   'run#aDispatchedFirstExerciseRecordsItsMeasurement'
+  'run#aConditionIsNotAnotherRowsDuplicate'
   'run#hysteresisBothDirections'
   'run#hysteresisCountersSurviveARestart'
   'run#escalatesPastKRecurrences'
@@ -195,6 +196,7 @@ sensor_run_case() {
     'run#aFailedCheckDoesNotClearTheSummary') case_run_aFailedCheckDoesNotClearTheSummary ;;
     'run#aFirstExerciseOnATickReportsInsteadOfFiling') case_run_aFirstExerciseOnATickReportsInsteadOfFiling ;;
     'run#aDispatchedFirstExerciseRecordsItsMeasurement') case_run_aDispatchedFirstExerciseRecordsItsMeasurement ;;
+    'run#aConditionIsNotAnotherRowsDuplicate') case_run_aConditionIsNotAnotherRowsDuplicate ;;
     'run#hysteresisBothDirections') case_run_hysteresisBothDirections ;;
     'run#hysteresisCountersSurviveARestart') case_run_hysteresisCountersSurviveARestart ;;
     'run#escalatesPastKRecurrences') case_run_escalatesPastKRecurrences ;;
@@ -2057,6 +2059,31 @@ case_run_aDispatchedFirstExerciseRecordsItsMeasurement() {
   assert_eq "0" "$status" "an acknowledged first exercise succeeds: $out"
   assert_eq "3" "$(condition_creates "$log")" "a dispatch that asked to write records the row's first exercise"
   assert_not_contains "$out" "first exercise" "no row is held back by a dispatch that asked to write"
+}
+
+# A condition's identity is scoped by the row that owns it (design D7): two rows may declare the same fingerprint
+# fields and name the same values (package-extent/package-blob share `(module, package)`; pr-open-count and
+# ci-red-rate share `scope`), and the row-scoped read only ever shows a row its own items. A writer that matched
+# the digest across the whole tracker refused the second row's filing as a duplicate its own reader had never
+# shown it — and the run reported the filing anyway, leaving the row unmeasured.
+case_run_aConditionIsNotAnotherRowsDuplicate() {
+  local dir log findings out status fp
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  findings=$(write_findings "$dir/findings.jsonl" "$(finding violation 9 case alpha)")
+  fp=$(fingerprint_of case alpha)
+  issues_fixture "$dir" "[$(issue_record 97 OPEN '' fixture-error \
+    "$(printf 'the other row condition\n<!-- fingerprint: %s -->' "$fp")")]"
+
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" GH_STUB_RECORD="$log" \
+    sensor_engine run.sh --only fixture-emit --apply --input "$findings" \
+    --registry "$(fixture registry.json)" 2>&1)
+  status=$?
+  assert_eq "0" "$status" "the row's filing succeeds: $out"
+  assert_eq "1" "$(condition_creates "$log")" \
+    "another row's same-fingerprint item does not refuse the filing as a duplicate"
+  assert_contains "$(grep -- 'issue create' "$log" | tail -1)" "--label sensor/fixture-emit" \
+    "the new item belongs to the row that reported the condition"
+  assert_contains "$out" "action=filed" "the run reports the filing"
 }
 
 # ----------------------------------------------------------------------------- 4. the lifecycle

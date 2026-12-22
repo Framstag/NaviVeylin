@@ -515,7 +515,11 @@ sensors_outcome_violation() { # <row> <id> <finding> <issues> <baseline>
       return 0
     fi
     SENSORS_FILED=$((SENSORS_FILED + 1))
-    sensors_file "$row" "$id" "$finding" "$baseline"
+    sensors_file "$row" "$id" "$finding" "$baseline"; status=$?
+    if [ "$status" -ne 0 ]; then
+      sensors_fail_row "$id" "the condition could not be filed (create exited $status)"
+      return 0
+    fi
     sensors_report "$id" "$fp" violation "$(jq -r '.measurement' <<< "$finding")" "-" "filed"
     return 0
   fi

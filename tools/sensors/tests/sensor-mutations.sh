@@ -87,6 +87,7 @@ MUTATIONS=(
   '11.1@tools/sensors/run.sh@s|--unmeasured) unmeasured=1; shift ;;|--unmeasured) shift ;;|@run#unmeasuredSelectsTheRowsWithNoRecord@the --unmeasured selector filters the rows with no measurement on record'
   '11.2@.github/workflows/sensors.yml@s|^        if: always() && steps.record.outputs.ready == .true.$|        if: always()|@workflow#theReportIsGatedOnTheRecord@the report is gated on the record it would report'
   '11.3@tools/sensors/report.sh@s|; a dispatch with --unmeasured --apply records its first measurement||@sensors#reportReddensOnANeverMeasuredRow@the stale line names the dispatch that records the first measurement'
+  '11.4@tools/issues/create.sh@s|index($label)) != null|index($label)) == null|@run#aConditionIsNotAnotherRowsDuplicate@a sensor filing keeps the items of its own row and not another row'
 )
 
 if [ "$mode" = "list" ]; then

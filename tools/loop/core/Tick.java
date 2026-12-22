@@ -186,8 +186,7 @@ final class Tick {
             }
         }
 
-        if (request.inFlightMax > 0 && request.openPrs >= request.inFlightMax) {
-            // The word is `open`'s neighbour on purpose (issue #1172): `open` is a status value in this project's
+        if (request.inFlightMax > 0 && request.openPrs >= request.inFlightMax && !firstIsRework(first)) {            // The word is `open`'s neighbour on purpose (issue #1172): `open` is a status value in this project's
             // profile, and a core that spells it carries someone else's vocabulary. "Awaiting a merge" says the same
             // thing about the same fact.
             String word = request.openPrs == 1 ? "pull request awaiting a merge" : "pull requests awaiting a merge";
@@ -196,6 +195,10 @@ final class Tick {
                             + " (LOOP_MAX_IN_FLIGHT) — nothing else starts until one of them lands",
                     null, ready, request.openPrs);
         }
+        // A rework adds no request: it continues the one its item already has, repairing it until it lands. Counting it
+        // against the ceiling is how a full pipe stops the only work that empties it — measured 2026-12-22 17:23, when
+        // 20 of 20 requests stood open and four reworks sat ready with nothing to start them. The ceiling still bounds
+        // *new* requests, which is what it was for.
 
         if (first == null) {
             String word = held.size() == 1 ? "item is" : "items are";
@@ -210,6 +213,16 @@ final class Tick {
     }
 
     @SuppressWarnings("unchecked")
+    // A rework is a row whose `rework` names the branch it continues (`prescreen.sh` writes it): the item adds no request,
+    // so the in-flight ceiling — which bounds requests — does not gate it.
+    private static boolean firstIsRework(Map<String, Object> first) {
+        if (first == null) {
+            return false;
+        }
+        Object rework = first.get("rework");
+        return rework instanceof String && !((String) rework).isEmpty();
+    }
+
     private static Map<String, Object> objectOr(Object value) {
         return value instanceof Map ? (Map<String, Object>) value : Map.of();
     }

@@ -70,6 +70,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#anItemOverALiveBranchesPathIsDeferred'
   printf '%s\n' 'prescreen#aReworkTheTrackerWillNotOfferIsScreened'
   printf '%s\n' 'prescreen#aReworkLeadsTheQueue'
+  printf '%s\n' 'prescreen#aFinishedAttemptOfItsOwnIsWorked'
 }
 
 case_prescreen_ranksBugsFirstAndKeepsFeatures() {
@@ -1638,6 +1639,31 @@ case_prescreen_aReworkLeadsTheQueue() {
   assert_eq "1" "$(jq -r '.queue[0].rank' "$f")" "and it holds rank 1"
   assert_eq "5" "$(printf '%s' "$out" | jq '[.[] | select(.verdict == "eligible")] | length')" \
     "the rest are still offered — leading excludes nothing"
+}
+
+case_prescreen_aFinishedAttemptOfItsOwnIsWorked() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/worktree.sh
+  # An attempt the base does not take is the item's own work (#1588, the owner's rule of 2026-12-21): the run ranked the
+  # item for that branch, so asking its owner "shall it continue" costs a cycle and answers itself. Measured on #1516,
+  # escalated three times for one branch while nothing happened to it.
+  local p out
+  p=$(new_project)
+  # The attempt archives its change and is never verified: `worktree.sh` calls that `archived-not-green` — finished
+  # enough that the branch is worth continuing, not green enough that the run may adopt it.
+  git -C "$p" checkout -q -b fix/issue-22-the-attempt
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-attempted"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-attempted/proposal.md"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the attempt (#22)" >/dev/null 2>&1 ||
+    fail "could not commit the attempt"
+  git -C "$p" checkout -q -
+  run_state "$p" init --items 5 --minutes 90 --base "$(git -C "$p" rev-parse main)" >/dev/null 2>&1 || true
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .verdict')" \
+    "a finished attempt of the item's own is work, not a question"
+  assert_eq "fix/issue-22-the-attempt" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .rework')" \
+    "and the branch it continues is the one the pre-screen found"
 }
 
 case_prescreen_begunWorkLeadsTheQueue() {

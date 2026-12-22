@@ -489,6 +489,7 @@ retry_start_item() { # → 0 when the retried start succeeded; its output is lef
       attempt_branch=${start_out#*branch }
       attempt_branch=${attempt_branch%% already exists*}
       case "$attempt_branch" in fix/*) ;; *) attempt_branch="" ;; esac
+      [ -n "$attempt_branch" ] || attempt_branch=$(git -C "$LOOP_ROOT" for-each-ref --format='%(refname:short)' "refs/heads/fix/issue-$issue-*" 2>/dev/null | head -1)
       [ -n "$attempt_branch" ] || attempt_branch="fix/issue-$issue-$slug"
       if start_out=$(bash "$LOOP_DIR/worktree.sh" start-item "$issue" "$slug" --change "${item_change:-}" \
           --attempt "$attempt_branch" 2>&1); then

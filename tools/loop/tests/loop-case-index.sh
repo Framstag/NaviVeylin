@@ -843,6 +843,7 @@ loop_run_shell_case() {
     'prescreen#anItemOverALiveBranchesPathIsDeferred') fn=case_prescreen_anItemOverALiveBranchesPathIsDeferred ;;
     'prescreen#aReworkTheTrackerWillNotOfferIsScreened') fn=case_prescreen_aReworkTheTrackerWillNotOfferIsScreened ;;
     'prescreen#aReworkLeadsTheQueue') fn=case_prescreen_aReworkLeadsTheQueue ;;
+    'prescreen#aFinishedAttemptOfItsOwnIsWorked') fn=case_prescreen_aFinishedAttemptOfItsOwnIsWorked ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

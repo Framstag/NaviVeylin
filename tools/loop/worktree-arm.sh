@@ -167,6 +167,7 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
         attempt_branch=${start_out#*branch }
         attempt_branch=${attempt_branch%% already exists*}
         case "$attempt_branch" in fix/*) ;; *) attempt_branch="" ;; esac
+        [ -n "$attempt_branch" ] || attempt_branch=$(git -C "$LOOP_ROOT" for-each-ref --format='%(refname:short)' "refs/heads/fix/issue-$issue-*" 2>/dev/null | head -1)
         [ -n "$attempt_branch" ] || attempt_branch="fix/issue-$issue-$slug"
         if retried_out=$(bash "$LOOP_DIR/worktree.sh" start-item "$issue" "$slug" --change "${item_change:-}" \
             --attempt "$attempt_branch" 2>&1); then

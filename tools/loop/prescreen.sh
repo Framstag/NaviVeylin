@@ -795,51 +795,24 @@ the item is left open and no child was started: shape $changes_family/${named_ch
           evidence="$attempt_branch"
           ;;
         *)
-          # An answer the owner already gave is the item's next phase, not a question to ask a second time (#847):
-          # `answer.sh --continue` removes the decision label and the hold, the branch rule read the branch again and
-          # wrote both back with a fresh escalation comment, so an item whose branch carried a finished attempt and
-          # a refused review had no reachable path at all — measured 2026-11-10 on #830 (answered 05:40:15Z,
-          # re-escalated 08:20:31Z with the same sentence) and on #845, #832 and #837 under the identical reason.
-          # The answer is executed where it is read: the attempt's commits are kept under a leftover name and the
-          # item is worked again on its own branch, the shape a blocked attempt's branch already gets (#232).
-          #
-          # The question names the attempt it is about, because the answer records the question it answers: a
-          # branch and a head commit are what an answer can be bound to, and an answer to an earlier attempt's
-          # question leaves this one standing. A dry run writes nothing, so there it stays the decision it would be.
-          attempt_head=$(git -C "$LOOP_ROOT" rev-parse --short=12 "refs/heads/$attempt_branch" 2>/dev/null)
-          question="branch $attempt_branch carries a commit the run's base does not — a previous attempt's work is on it (head $attempt_head)"
-          answered=""
-          leftover=""
-          if [ "$write" -eq 1 ] && [ "$attempt_state" != "adoptable" ]; then
-            answered=$(branch_question_answered "$number" "$attempt_branch" "$attempt_head")
-            [ -z "$answered" ] ||
-              leftover=$(bash "$LOOP_DIR/worktree.sh" set-aside "$number" "$attempt_branch" | tail -1)
-          fi
-          if [ -n "$leftover" ]; then
-            reason="the owner answered the question $attempt_branch states — its commits are kept under $leftover and the item is worked again on its own branch"
+          if [ "$attempt_state" = "adoptable" ]; then
+            # A fast-forward the run adopts in the same pass (#1135): the label already suppresses a second escalation
+            # comment, and the branch is new evidence rather than a new decision.
+            reason="branch $attempt_branch is ahead of the run's base and not behind it — a fast-forward the run adopts in this run, so the question that was answered is not asked again"
             evidence="$attempt_branch"
+            already_escalated=1
           else
-            verdict="$decision_verdict"
-            if [ -n "$answered" ]; then
-              # The answer is on the item and the run could not execute it: git refused the rename, or this is a dry
-              # run. The question is still the item's, and the reason says why the answer did not land.
-              reason="$question — the answer recorded on this item was not executed: $attempt_branch could not be set aside here"
-            else
-              reason="$question"
-            fi
+            # An attempt of the item's own that the base does not take is the item's work (#1588, the owner's rule of
+            # 2026-12-21): the run ranked the item for that branch, the start continues it, and asking "shall it
+            # continue" costs a whole item cycle while answering itself — measured on #1516, escalated three times for
+            # one branch with nothing done to it. The row names the branch, and the start reads the repository too, so a
+            # title that changed since the branch was cut cannot matter.
+            rework_branch="$attempt_branch"
+            reason="branch $attempt_branch carries the item's own attempt ($attempt_state) — the run continues it on that branch and the worker's first turn is to make it landable"
             evidence="$attempt_branch"
-            # A head the base can be fast-forwarded to is the shape an answer produces (issue #1135): the item is
-            # excluded with the branch as its evidence, which is what `adopt_finished_exclusions` merges in the same
-            # run, so **no second question is written** — the label the chain's focus guard reads is not touched, and a
-            # merge the tree refuses is recorded as its own refusal rather than as a fresh escalation
-            # (`leftovers.sh`'s `adoption-refused`). Measured 2026-11-30: #1129 and #1130 were answered `--continue` at
-            # 11:05Z, asked again at 11:22Z, and the run stopped within seconds of its head vanishing.
-            [ "$attempt_state" = "adoptable" ] && already_escalated=1
-            [ "$attempt_state" = "adoptable" ] &&
-              reason="branch $attempt_branch is ahead of the run's base and not behind it — a fast-forward the run adopts in this run, so the question that was answered is not asked again"
-            # The label still suppresses a second escalation comment: the branch is the new *evidence*, not a new
-            # decision, and the item was already escalated when the label was written.
-            [ "$awaiting_label" -eq 1 ] && already_escalated=1
+            awaiting_decision=0
+            awaiting_label=0
+            awaiting_why=""
           fi
           ;;
       esac

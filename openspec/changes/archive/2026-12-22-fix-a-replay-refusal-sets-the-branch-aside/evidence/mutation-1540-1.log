@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 583 records (labels: 1540.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.KM5INR
+RED    1540.1  land#aReplayRefusalSetsTheBranchAside   (the replay refusal sets the branch aside so the next pre-screen cannot offer it again (issue #1540)) [4209 ms]
+       2026-12-22T00:00:17Z — case log line 1: the branch that could not replay is no longer offered as a prior attempt: automatischer Merge von conflict.txt
+restore 1540.1 land#aReplayRefusalSetsTheBranchAside green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 4.2 s, green 4.8 s, total 9.2 s

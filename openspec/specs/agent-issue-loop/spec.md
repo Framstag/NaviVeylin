@@ -8421,7 +8421,6 @@ SHALL remove the item's source copy in the project tree and SHALL name the delet
   record
 - **Case**: `run#aCreatedChangeIsCommittedWithTheItem`
 
-<<<<<<< HEAD
 ### Requirement: The prompt's bound is measured where the pool cannot move it
 
 The shell suite SHALL give every case a scratch root whose path length does not depend on the pool slot, so that the
@@ -8437,7 +8436,6 @@ template and with nothing a run's own tree chooses.
 - **AND** a slot directory whose name is not its own zero-padded number is refused by name, so a driver that goes back
   to naming the slot in the width of its number is a red case and not a bound that moves with the host's core count
 - **Case**: `driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot`
-<<<<<<< HEAD
 
 ### Requirement: A structural check is measured over the merge the request will build
 
@@ -8454,8 +8452,7 @@ in the merged copy, and discard the copy before exit so no trial worktree is lef
   `LOOP-GATE-MERGE: <command>` and the failing case the merged tree fails on, exits red, and leaves no merged worktree
   behind
 - **Case**: `gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase`
-=======
-=======
+
 ### Requirement: The change copy a start places is not dirt
 
 When a start names a change with `--change`, the dirty-tree guard in `start-item` SHALL read the worktree without the
@@ -8470,5 +8467,3 @@ first start made rather than refusing it as dirt.
 - **THEN** the second start succeeds on the tree the first made, and a path written beside the copy still refuses the
   start with exit 5, naming that path and none under the copied change
 - **Case**: `run#theItemsOwnChangeCopyIsNotDirt`
->>>>>>> d397c58cd (fix: the-dirty-tree-guard-reads-the-item-s-ow (#1532))
->>>>>>> 6096f390f (fix: the-dirty-tree-guard-reads-the-item-s-ow (#1532))

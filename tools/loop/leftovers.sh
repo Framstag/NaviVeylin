@@ -773,11 +773,17 @@ rebase_conflicting_requests() { # → 0, the owner's conflicting standing reques
   printf '%s\n' "$prs" | jq -e 'type == "array"' >/dev/null 2>&1 || return 0
   repo="${worktree:-$LOOP_WORKTREE}"
   [ -d "$repo" ] || repo="$LOOP_ROOT"
+  # A request this run has already recorded a rework for is not rebased again at the next boundary (#1584): the item is
+  # work the run will take, and a pass that re-attempts the same conflict every pass writes a record per pass — measured
+  # 2026-12-22, 240 records in 27 minutes for five branches, none of which the rebase could resolve.
+  already_recorded=$(jq -r '[(.excluded // [])[] | select((.mechanism // "") == "conflict-rework") | (.issue | tostring)] | join(" ")' \
+    "${LOOP_STATE_FILE:-/dev/null}" 2>/dev/null || true)
   while IFS=$'\t' read -r number branch base mergeable; do
     [ -n "$number" ] && [ -n "$branch" ] && [ -n "$base" ] || continue
     [ "$mergeable" = "CONFLICTING" ] || continue
     issue=$(printf '%s\n' "$branch" | sed -n 's/[^0-9]*\([0-9][0-9]*\).*/\1/p')
     [ -n "$issue" ] || issue="$number"
+    case " ${already_recorded:-} " in *" $issue "*) continue ;; esac
     # A branch that already carries the base is not rebased a second time at the same boundary.
     if git -C "$repo" merge-base --is-ancestor "$base" "refs/heads/$branch" 2>/dev/null; then continue; fi
     rebase_onto_base "$issue" "$branch" "$base" || true

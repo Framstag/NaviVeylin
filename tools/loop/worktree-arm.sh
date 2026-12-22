@@ -69,7 +69,7 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
       engine_moved="$LOOP_ENGINE_MOVED"
       loop_emit engine-tree-changed issue="$issue"
       [ -z "$engine_moved" ] || loop_indent "$engine_moved"
-      loop_state done "$issue" --result cut --stop-reason engine-tree-changed \
+      loop_state done "$issue" --result cut --stop-reason outside-write \
         --note "the engine's own files are not what this run started with — a child wrote into the project tree: $(printf '%s' "${engine_moved:-not visible in the status, so the change was a revert}" | tr '\n' ' ')" >/dev/null
       in_progress=""
       return 1

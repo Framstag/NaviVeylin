@@ -338,9 +338,10 @@ it taken around a child is recorded and not turned into a verdict. The transcrip
 changed — the differing status entries and any process whose working directory is inside the project but outside
 the worktree — the item keeps the outcome its work earned, and a review round that ran during a difference stands.
 Nothing of that difference is left standing in the tree (issue #1098): the record is written first, then every path
-the difference names is taken back before the round ends — a tracked path restored with `git checkout --`, an
-untracked one deleted — from the round's own kept patch where it has one, and from the two readings otherwise. Every
-path is removed, placed or not, because the writes this was measured on all read `attributed=none`: a worker's own
+the project tree's two readings name is taken back before the round ends — a tracked path restored with
+`git checkout --`, an untracked one deleted. The kept patch is the round's record beside the item and not evidence
+of a write in the project tree (issue #1495): a path only the patch names belongs to the worktree and is left where
+it stands. Every path is removed, placed or not, because the writes this was measured on all read `attributed=none`: a worker's own
 shell in the project is deliberately unplaced, so a removal limited to placed differences would remove none of them.
 Two paths are left where they stand and named on the transcript instead — the run's own state directory, which this
 process wrote, and a path the caller had already changed before the round began, which `checkout --` would discard

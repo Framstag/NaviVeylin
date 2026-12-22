@@ -1,0 +1,4 @@
+ guidelines/FeatureList.md         |  5 ++++-
+ tools/loop/prompts/worker-gate.md | 17 ++++++++++++---
+ tools/loop/tests/loop-cases.sh    | 46 +++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 64 insertions(+), 4 deletions(-)

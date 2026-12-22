@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="repeat#aRangedReadOfUndeliveredLinesIsServed" tests="1" failures="1" errors="0" time="0">
+  <properties>
+    <property name="run" value="2026-12-18T23:23:47Z"/>
+    <property name="base" value="ad3430f063263010593c574554d8a5210ed3b2db"/>
+  </properties>
+  <testcase classname="repeat" name="aRangedReadOfUndeliveredLinesIsServed">
+    <failure message="a ranged read of lines the child was never handed is served: 'LINE07-abcdefgh' not found in: [LOOP-REPEAT-READ: section.md was handed over whole at turn 1 as lines:1-12 (192 characters) and is not sent again — read a range of it instead (ctx_read mode=&quot;lines:1-12&quot;)]"/>
+  </testcase>
+</testsuite>

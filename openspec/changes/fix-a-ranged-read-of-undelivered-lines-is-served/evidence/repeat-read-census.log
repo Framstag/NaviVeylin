@@ -1,0 +1,3 @@
+# before (issue #1478, same census over the archive at filing): 4 629 refusals, 3 002 ranged (64.9 %) over 215 of 268 streams
+# after (same census at this tree, items <= 1477, live item #1478 excluded):
+maxId=1477 items=273 streams=218 refusals=4787 ranged=3093

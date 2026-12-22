@@ -457,6 +457,7 @@ loop_run_shell_case() {
     'run#hostWithoutTheReadingPasses') fn=case_run_hostWithoutTheReadingPasses ;;
     'run#aHostWithoutThePlacementReadingIsRefused') fn=case_run_aHostWithoutThePlacementReadingIsRefused ;;
     'run#childWriteOutsideTheWorktreeIsNoted') fn=case_run_childWriteOutsideTheWorktreeIsNoted ;;
+    'run#theRestoreReadsTheProjectTreeNotThePatch') fn=case_run_theRestoreReadsTheProjectTreeNotThePatch ;;
     'run#theRoundAfterAWriteStarts') fn=case_run_theRoundAfterAWriteStarts ;;
     'run#aWriterTheRunCanPlaceBlocksTheItem') fn=case_run_aWriterTheRunCanPlaceBlocksTheItem ;;
     'run#aChildIsGivenOneScratchDirectory') fn=case_run_aChildIsGivenOneScratchDirectory ;;

@@ -564,8 +564,10 @@ discard_kept_worktree() { # discard_kept_worktree <the name this repair prints i
 # removed where it is recorded: tracked paths restored with `git checkout --`, untracked paths removed, the record
 # taken *before* the restore because that line is what a person acts on.
 #
-# The paths are the difference's — from the patch the round kept beside the item when there is one, and from the two
-# readings otherwise. Every one of them is removed, placed or not: the writes this was measured on all read
+# The paths are the difference's — from the two readings of the project tree (issue #1495). The kept patch beside the
+# item (#1092) is the record a person reads, not evidence of a write in the project tree: a path it names alone is the
+# worktree's diff against the base and is left where it stands. Every one of them is removed, placed or not: the writes
+# this was measured on all read
 # `attributed=none`, because a worker's own shell in the project is deliberately unplaced, so a restore limited to
 # placed differences would remove none of them — the owner's decision of 2026-11-26 on #1098. Two exclusions are owed
 # and are not a judgement about the write: a path the caller had already changed before the round began is left where
@@ -574,19 +576,12 @@ discard_kept_worktree() { # discard_kept_worktree <the name this repair prints i
 # same refusal leaves it alone — this process wrote it (`run.sh:649-654`).
 restore_project_difference() { # restore_project_difference <report file> <before> <after> [kept patch] → 0 when every path is back
   local report="$1" before="$2" after="$3"
-  local patch paths p entry now clause restored="" kept="" state_rel state_dir_rel rc=0
-  patch="${4:-}"
-  # Without the caller's own patch the file is looked for under the report's name; `child.sh` hands the one
-  # `outside_write_patch_of` just wrote, which is keyed by the phase (`worker-prompt.patch`) and not by the transcript.
-  [ -n "$patch" ] || patch="$(dirname "$report")/outside-write/$(basename "$report" .md).patch"
-  if [ -f "$patch" ]; then
-    # What the round kept (#1092): the paths its patch names, taken from the two headers `git diff` writes for a file.
-    # `#` as the delimiter and an empty replacement: `s{…}{}` is not an expression GNU sed parses (measured — the
-    # restore then removed nothing and named nothing, and only the kept patch's own refusal found it).
-    paths=$(sed -n 's#^diff --git a/.* b/##p;s#^+++ b/##p' "$patch" | sed 's/\t.*$//' | sort -u)
-  else
-    paths=$(project_state_diff "$before" "$after" | sed '/^work-tree=/d;s/^...//;s/ -> /\n/' | sort -u)
-  fi
+  local paths p entry now clause restored="" kept="" state_rel state_dir_rel rc=0
+  # The project tree's own reading is the only evidence of a write there (issue #1495): the paths the two readings
+  # name are the round's candidates, and the patch the round kept (`$4`, #1092) records the difference for a person to
+  # read but never decides what is removed — a path it names alone is the worktree's diff against the base.
+  paths=$({ printf '%s\n' "$before"; printf '%s\n' "$after"; } | sed '/^work-tree=/d;/^[[:space:]]*$/d')
+  paths=$(printf '%s\n' "$paths" | loop_drop_ignorable_writes | sed 's/^...//;s/ -> /\n/' | sort -u)
   state_rel="${LOOP_STATE_FILE#"$LOOP_ROOT"/}"
   state_dir_rel=$(dirname "$state_rel")
   while IFS= read -r p; do

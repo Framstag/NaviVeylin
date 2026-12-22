@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/check-openspec-hygiene.sh" tests="0" failures="0" errors="1" time="1" run="3967082">
+  <system-out>openspec/specs/route-calculation-feedback/spec.md:6 (509 characters) openspec/specs/gps-speed-priority/spec.md:2 (620 characters) Shipped spec requirements over the 500-character bound: 290 (baseline 289).</system-out>
+</testsuite>

@@ -1,0 +1,25 @@
+gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase|   the structural check is measured over the merge with the moved base, so the mismatch is red: LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.ntasCC/cases/0/tree/case.B3K9YL/gate.conf — pinned; not the profile beside this engine (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf)
+gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase| LOOP-GATE-STEP-BOUND: 30s per step — a step that reaches it is ended, named and counted as an error
+gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase| LOOP-GATE-POOL: at most 1 suite step(s) in flight at once — the first steps and the build run alone
+gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase| LOOP-GATE-BASE: b4f0fe5b6bcbc1739532878a501cd72cd94a8386 (from --base)
+gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase| LOOP-GATE-TREE: head=b4f0fe5b6bcbc1739532878a501cd72cd94a8386 diff=eaedc2de959f66b6
+gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase| LOOP-GATE-TALLY: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.ntasCC/cases/0/tree/case.B3K9YL/tally run=3831768
+gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase| LOOP-GATE-LOG: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.ntasCC/cases/0/tree/case.B3K9YL/tally/gate.log
+gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase| gate: ./check-pair
+gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase| notes: all 1 cases passed
+gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase| gate: ./check-pair — 0s
+gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase| LOOP-GATE: tests=1 failures=0 errors=0 (./check-pair 0s): expected '1', got '0'
+--- gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase[0] (exit 1)
+  the structural check is measured over the merge with the moved base, so the mismatch is red: LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.ntasCC/cases/0/tree/case.B3K9YL/gate.conf — pinned; not the profile beside this engine (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf)
+LOOP-GATE-STEP-BOUND: 30s per step — a step that reaches it is ended, named and counted as an error
+LOOP-GATE-POOL: at most 1 suite step(s) in flight at once — the first steps and the build run alone
+LOOP-GATE-BASE: b4f0fe5b6bcbc1739532878a501cd72cd94a8386 (from --base)
+LOOP-GATE-TREE: head=b4f0fe5b6bcbc1739532878a501cd72cd94a8386 diff=eaedc2de959f66b6
+LOOP-GATE-TALLY: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.ntasCC/cases/0/tree/case.B3K9YL/tally run=3831768
+LOOP-GATE-LOG: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.ntasCC/cases/0/tree/case.B3K9YL/tally/gate.log
+gate: ./check-pair
+notes: all 1 cases passed
+gate: ./check-pair — 0s
+LOOP-GATE: tests=1 failures=0 errors=0 (./check-pair 0s): expected '1', got '0'
+FAIL gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase
+loop-selftest: 1 of 1 cases failed

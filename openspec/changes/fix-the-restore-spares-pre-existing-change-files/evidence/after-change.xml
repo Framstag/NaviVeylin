@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#aPreExistingIgnoredChangeIsSparedByTheRestore+run#childWriteOutsideTheWorktreeIsNoted" tests="2" failures="0" errors="0" time="28">
+  <properties>
+    <property name="run" value="2026-12-19T00:00:54Z"/>
+    <property name="base" value="ad3430f063263010593c574554d8a5210ed3b2db"/>
+  </properties>
+  <testcase classname="run" name="aPreExistingIgnoredChangeIsSparedByTheRestore"/>
+  <testcase classname="run" name="childWriteOutsideTheWorktreeIsNoted"/>
+</testsuite>

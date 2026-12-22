@@ -847,8 +847,8 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   readings=$(jq -r '[.steps[] | select(.name | test("^outside-write(-tail|-review-[0-9]+)?$")) | .note] | join(" | ")' "$(state_file "$p")")
   assert_not_contains "$readings" "openspec/changes/demo" \
     "while the comparison records nothing for it, so carrying it decides nothing"
-  assert_contains "$note" "openspec/changes/demo" \
-    "and the landing names it among the paths the round took back, because the item's record is what the landing reads"
+  assert_not_contains "$note" "openspec/changes/demo" \
+    "and the landing names none of it, because the project reading does not carry that path (issue #1495)"
   assert_contains "$(cat "$(find "$p/.pi/issue-loop/items" -name 'worker-report.md' | head -1)")" "the difference is kept in" \
     "and the note the item carries names the file, so the reading leads to what it recorded"
   assert_contains "$out" "the difference is kept in" \
@@ -861,7 +861,7 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   assert_contains "$(cat "$(find "$p/.pi/issue-loop/items" -name 'worker-report.md' | head -1)")" \
     "LOOP-OUTSIDE-WRITE-RESTORED:" "and the transcript names every path the round took back"
   # …and each of the three arms is read on its own, not only their aggregate effect (issue #1127). A change that
-  # deleted either named arm, or took the path list from the two readings instead of the kept patch, left this case
+  # deleted either named arm, or took the path list from the kept patch instead of the two readings, left this case
   # green, so each is asserted at the printer that produces it. The worker's round removed a tracked path of the
   # caller's and made its own directory read-only, which is what stops the checkout putting it back: the remainder is
   # what the tree still reads as a difference, named and reported rather than assumed clean.
@@ -875,17 +875,21 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
     "a path the caller had already changed is named before this round began and left where it stands"
   assert_eq " D caller/demo-theirs.txt" "$(git -C "$p" status --porcelain -uall -- caller/demo-theirs.txt)" \
     "and the deletion still stands in the tree, which is what the next round's own reading refuses on"
-  # A write under the gitignored change records is in neither status reading: only the round's kept patch names it, so
-  # the transcript naming it back and the path being gone are what tell the patch arm from the two readings.
+  # A write under the gitignored change records is in neither status reading, so the project tree's own reading
+  # never names it: the kept patch carries it as the round's record, and the restore leaves it standing (issue
+  # #1495). The line names the path the reading put back and nothing the patch alone names.
   assert_contains "$(cat "$worker_report")" \
-    "LOOP-OUTSIDE-WRITE-RESTORED: demo-owned.txt openspec/changes/demo/x.md" \
-    "a path only the round's kept patch names is taken back too, and the line says so"
+    "LOOP-OUTSIDE-WRITE-RESTORED: demo-owned.txt" \
+    "the restore names the project reading's path alone"
+  assert_not_contains "$(cat "$worker_report")" "LOOP-OUTSIDE-WRITE-RESTORED:.*openspec/changes/demo/x.md" \
+    "a path only the round's kept patch names is not named as restored"
   # …and the line names only the paths the checkout put back (issue #1142): the caller's path is not one of them, because
   # its own read-only directory is what stopped the checkout, so the remainder the case reads two assertions above is the
   # only arm that names it.
   assert_not_contains "$(cat "$worker_report")" "LOOP-OUTSIDE-WRITE-RESTORED:.*caller/demo-theirs.txt" \
     "a path the restore could not put back is not printed as put back"
-  [ ! -e "$p/openspec/changes/demo/x.md" ] || fail "the patch arm's path is still standing in the tree"
+  assert_eq "the change" "$(cat "$p/openspec/changes/demo/x.md")" \
+    "a path only the kept patch names is left where it stands in the project tree"
   assert_eq "3" "$(find "$p/.pi/issue-loop/items" -path '*/outside-write/*.patch' | wc -l | tr -d ' ')" \
     "one patch per difference that left something to keep, so the paths survive where a person can re-apply them"
   assert_eq "1" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "and the item is closed"

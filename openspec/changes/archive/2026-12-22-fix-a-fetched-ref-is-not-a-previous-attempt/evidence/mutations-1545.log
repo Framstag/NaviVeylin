@@ -1,0 +1,9 @@
+RED    1545.1  run#theBranchTheRebaseFetchedIsNotAPreviousAttempt   (the drop of the ref the pass fetched, so the boundary leaves it in refs/heads and the next start of the item reads a previous attempt (issue #1545)) [9743 ms]
+       2026-12-22T14:18:41Z — case log line 7: the boundary rebase left the fetched ref fix/issue-21-an-attempt behind
+RED    1545.2  prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked   (the guard that keeps a ref the pass did not create, so a branch the run started is dropped after its rebase (issue #1545)) [7400 ms]
+       2026-12-22T14:18:48Z — case log line 8: the boundary pass did not rebase the branch that was only behind the base
+restore 1545.1 run#theBranchTheRebaseFetchedIsNotAPreviousAttempt green again
+restore 1545.2 prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked green again
+
+red-when-mutated: 2 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 2 record(s), 2 green run(s) of 2 queued — red 17.1 s, green 15.9 s, total 33.2 s

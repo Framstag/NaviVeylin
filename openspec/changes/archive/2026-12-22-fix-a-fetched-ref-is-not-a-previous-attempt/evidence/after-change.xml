@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#theBranchTheRebaseFetchedIsNotAPreviousAttempt" tests="1" failures="0" errors="0" time="3">
+  <properties>
+    <property name="run" value="2026-12-22T14:18:23Z"/>
+    <property name="base" value="2a708e9ab2a93cdeeef009e12949ec8b382c9ca2"/>
+  </properties>
+  <testcase classname="run" name="theBranchTheRebaseFetchedIsNotAPreviousAttempt"/>
+</testsuite>

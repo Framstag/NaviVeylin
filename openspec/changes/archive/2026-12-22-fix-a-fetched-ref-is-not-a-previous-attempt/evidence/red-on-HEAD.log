@@ -1,0 +1,17 @@
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt| HEAD ist jetzt bei 45b13f8 chore: the base moved on
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt| run: item #21 rebased fix/issue-21-an-attempt onto main before publishing it — 1 commit(s) behind, 1 ahead: rebased
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.mqa2Qb/cases/000/tree/case.OZo8Fm/origin.git
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt|  + 1793bb5...3c03da4 fix/issue-21-an-attempt -> fix/issue-21-an-attempt (forced update)
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt| Branch 'fix/issue-21-an-attempt' folgt nun 'origin/fix/issue-21-an-attempt'.
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt|   the boundary rebase left the fetched ref fix/issue-21-an-attempt behind
+--- run#theBranchTheRebaseFetchedIsNotAPreviousAttempt[0] (exit 1)
+Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+HEAD ist jetzt bei 45b13f8 chore: the base moved on
+run: item #21 rebased fix/issue-21-an-attempt onto main before publishing it — 1 commit(s) behind, 1 ahead: rebased
+To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.mqa2Qb/cases/000/tree/case.OZo8Fm/origin.git
+ + 1793bb5...3c03da4 fix/issue-21-an-attempt -> fix/issue-21-an-attempt (forced update)
+Branch 'fix/issue-21-an-attempt' folgt nun 'origin/fix/issue-21-an-attempt'.
+  the boundary rebase left the fetched ref fix/issue-21-an-attempt behind
+FAIL run#theBranchTheRebaseFetchedIsNotAPreviousAttempt
+loop-selftest: 1 of 1 cases failed

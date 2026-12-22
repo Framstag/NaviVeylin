@@ -1,0 +1,7 @@
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt| HEAD ist jetzt bei c616432 chore: the base moved on
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt| run: item #21 rebased fix/issue-21-an-attempt onto main before publishing it — 1 commit(s) behind, 1 ahead: rebased
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.zR819N/cases/000/tree/case.XS7fLh/origin.git
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt|  + 96397cd...62bc7a9 fix/issue-21-an-attempt -> fix/issue-21-an-attempt (forced update)
+run#theBranchTheRebaseFetchedIsNotAPreviousAttempt| Branch 'fix/issue-21-an-attempt' folgt nun 'origin/fix/issue-21-an-attempt'.
+PASS run#theBranchTheRebaseFetchedIsNotAPreviousAttempt

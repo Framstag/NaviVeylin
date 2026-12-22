@@ -267,7 +267,11 @@ case_run_aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn() {
 
   out=$(run_loop "$p" --items 1 --minutes 90 --review off --push no 2>&1); status=$?
   f=$(state_file "$p")
-  assert_contains "$out" "project-dirt-quarantined" "the run keeps the work the project tree carried as a patch"
+  # The event's own line, not its name: a refusal of the emit prints the name, so a name that appears proves only that the
+  # event was refused (`LOOP-EMIT-REFUSED`). Measured 2026-12-22: the row's fields sat in two columns, every emit was
+  # refused, and this case was green because the refusal line quotes the kind. The message is what a successful emit prints.
+  assert_contains "$out" "the project tree carried work the run could not attribute" \
+    "the run keeps the work the project tree carried as a patch"
   assert_not_contains "$out" "the project tree carries uncommitted work the landing step would merge over" \
     "the refusal that stopped 512 launches in a night is gone"
   patch=$(find "$p/.pi/issue-loop/items" -name project-tree.patch 2>/dev/null | head -1)

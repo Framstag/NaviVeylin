@@ -601,7 +601,31 @@ while [ "$scan_index" -lt "$count" ]; do
   # to the boundary as its request, not handed to a child again: its work is finished and its branch already carries
   # it. The verdict is the engine's own word, like `unreadable` and `container` — the run's record says it, not the
   # tracker.
-  if [ -n "$rework_branch" ] && [ "$gh_state" != "CLOSED" ] && [ "$rework_attempts" -ge "$rework_bound" ]; then
+  # An item another slot of this engine holds is not offered here (issue #1402; measured 2026-12-23, when #135 and #707 were
+  # worked by both slots the same evening and each paid its own cycle for it). The mark a slot writes at `pick` is
+  # `agent<sep>slot-<n>`, and it only counts while that slot's lock names a live process: a mark outlives the run that wrote it
+  # when that run is killed, and a stale mark must never hold work the loop can do. A run's own item is already in its `held`
+  # set, and an item a person holds carries no slot mark at all — their hold is read further down, unchanged.
+  other_slot=""
+  if [ -n "$labels" ]; then
+    other_slot=$(printf '%s' "$labels" | jq -r --arg p "agent${separator}slot-" --arg mine "agent${separator}slot-${LOOP_SLOT:-1}" '
+      [ .[] | .name | select(startswith($p)) | select(. != $mine) ] | .[0] // ""' 2>/dev/null || true)
+  fi
+  if [ -n "$other_slot" ]; then
+    other_n=${other_slot##*-}
+    other_lock="$(dirname "$LOOP_STATE_FILE")/lock"
+    [ "$other_n" -le 1 ] 2>/dev/null || other_lock="$other_lock-$other_n"
+    other_owner=$(cat "$other_lock/owner" 2>/dev/null || true)
+    case "$other_owner" in
+      ''|*[!0-9]*) other_slot="" ;;
+      *) kill -0 "$other_owner" 2>/dev/null || other_slot="" ;;
+    esac
+  fi
+  if [ -n "$other_slot" ]; then
+    verdict="$held_verdict"
+    reason="another slot of this engine holds this item ($other_slot) — it is that run's work until its own exit clears the mark"
+    evidence="$other_slot"
+  elif [ -n "$rework_branch" ] && [ "$gh_state" != "CLOSED" ] && [ "$rework_attempts" -ge "$rework_bound" ]; then
     # The bound (#1584): a conflict this branch already cost the run twice is not a third attempt. Each rework is a whole
     # item cycle — a worker turn, a gate, a push — and a rebase that cannot be resolved comes back at every boundary
     # pass, so an unbounded retry spends the run on one branch. The item goes to its owner with the paths named, as a

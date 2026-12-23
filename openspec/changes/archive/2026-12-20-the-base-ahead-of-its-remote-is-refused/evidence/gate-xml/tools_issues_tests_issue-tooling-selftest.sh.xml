@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="tools/issues/tests/issue-tooling-selftest.sh" tests="222" failures="0" errors="0" time="385" run="2999955">
-  <system-out>PASS create#writesTheDependencyItWasGiven PASS update#writesTheTypeItWasGiven issue-tooling-selftest: all 222 cases passed (JDK 21, offline, no token, HEAD f230bf753, tools daeb7677cb42, 2026-12-23T08:33:00Z)</system-out>
+<testsuite name="tools/issues/tests/issue-tooling-selftest.sh" tests="222" failures="0" errors="0" time="290" run="613132">
+  <system-out>PASS create#writesTheDependencyItWasGiven PASS update#writesTheTypeItWasGiven issue-tooling-selftest: all 222 cases passed (JDK 21, offline, no token, HEAD 06d602d34, tools 0b2045b78c59, 2026-12-23T09:27:36Z)</system-out>
 </testsuite>

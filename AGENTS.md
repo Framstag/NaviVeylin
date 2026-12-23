@@ -21,7 +21,7 @@ give.
 
 | what you are changing | read |
 |---|---|
-| module layering, DI, ViewModel/state, threading, the native boundary | `Design.md` §1, §3, §4; `DesignNative.md` §5a 8.0 kB, §5b 6.5 kB (the native boundary) |
+| module layering, DI, ViewModel/state, threading, the native boundary | `Design.md` §1, §3, §4; `DesignNative.md` §5a 8.6 kB, §5b 6.5 kB (the native boundary) |
 | where a package sits, which of the five kinds it is, and what it may import | `Structure.md` §1 "The five kinds, and what each holds", §2 "The rule set", §3 "Adding a package" (a row's extent ceiling and the interface rule), §4 "The ratchet baseline, and how it shrinks" (the row subject), §6 "What the suite cannot prove" (a green gate is not cohesion) — the declaration itself is `architecture/structure.tsv`, and this table enumerates no package |
 | a package's bulk or its cohesion, or the row that measures one | `Structure.md` §3, §6; `BacklogTooling.md` §9; the three rows (`package-extent`, `package-blob`, `package-flat`) and their floors, `roots` map and first figures are in `BacklogTooling.recipes.md`, under its section 9 |
 | a new screen, sheet or composable structure, or a new dependency | `DesignStack.md` §2, §9; the recipes for a dependency, a screen, a full-screen sheet, a details sheet and a native function are in `Design.recipes.md`, under its section "Adding to the stack" |
@@ -54,7 +54,7 @@ give.
 | legal, regulatory, Play policy, privacy, diagnostics disclosure | `Regulatory.md` §2, §3, §4, §6, §9 |
 | engineering principles, and the checklist before an apply pass | `Design.md` §12 "General engineering principles"; the apply checklist is `Design.recipes.md` "Appendix A — Quick checklist (apply phase)" |
 | why an earlier decision was reversed | `Design.why.md` — its "Superseded decisions" section and its "Appendix B — Provenance" |
-| the design document set — which of the four documents carries which section of `Design.md` | `Design.md` §1, §3, §4, §12; `DesignStack.md` §2, §9; `DesignNative.md` §5a 8.0 kB, §5b 6.5 kB; `DesignCrossVariant.md` §6, §7, §8a 12.3 kB, §8b 3.0 kB, §10, §11 |
+| the design document set — which of the four documents carries which section of `Design.md` | `Design.md` §1, §3, §4, §12; `DesignStack.md` §2, §9; `DesignNative.md` §5a 8.6 kB, §5b 6.5 kB; `DesignCrossVariant.md` §6, §7, §8a 12.3 kB, §8b 3.0 kB, §10, §11 |
 | a rendering regression to re-check, and the parameter table | `MapFrames.why.md` "Known Pitfalls" (the regression checklist), `MapRendering.recipes.md` "Parameter Overview" |
 | what is open, and what to do next | the issue tracker (`Framstag/NaviVeylin`, operated by `tools/issues/*.sh`) — `tools/issues/list.sh --status open`, plus the two saved searches (open bugs, open improvements); `--id N` resolves one migrated entry. An item's shape is the tracker's own field and not a label — issue type (`Epic` / `Task` / `Bug` / `Feature`) and the parent link, written by `--type` / `--parent` (`guidelines/Backlog.md` §3). Skills `triage-todo` (rank), `cleanup-todo` (prune), and the four tooling skills `create-issue`, `list-issues`, `update-issue`, `close-issue` |
 | whether `UI.md` is still accurate | `UI.md` §20 "Keeping this document honest" |

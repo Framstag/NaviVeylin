@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.route.RouteTargetPositionDeviceTest" hostname="emulator-5554" tests="3" failures="0" errors="0" skipped="0" time="3.367" timestamp="2026-12-23T14:10:30">
+  <properties/>
+  <testcase name="publishedTargetIsTheRequestedTargetPosition" classname="com.naviveylin.route.RouteTargetPositionDeviceTest" time="0.0"/>
+  <testcase name="targetOnNetworkIsPublishedUnchanged" classname="com.naviveylin.route.RouteTargetPositionDeviceTest" time="0.0"/>
+  <testcase name="snappedTargetKeepsOneRouteLength" classname="com.naviveylin.route.RouteTargetPositionDeviceTest" time="0.0"/>
+  <system-out/>
+  <system-err/>
+</testsuite>

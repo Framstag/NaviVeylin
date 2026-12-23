@@ -107,6 +107,15 @@ the bridge's two sides, the two database-open entries and the submodule discipli
 - **Do not mock a Kotlin `object`'s `@JvmStatic` methods** (§40.24): mockk cannot intercept them. Stub the
   real `applicationContext` and the Java delegate the object calls (`dagger.hilt.EntryPoints`).
 
+- **A calculated route publishes both requested endpoints** (change
+  `fix-published-route-ends-at-requested-target`, spec `osmscout-jni` — The published route ends at
+  the requested target position): the requested start and the requested target become the
+  published polyline's endpoints and the first/last description nodes' locations when the router
+  snapped them; each approach enters the published length (the description total, the per-step
+  sums and the drawn polyline) but not the routed time. The description's last node is the
+  navigation target, so the arrival radius, the reroute destination and the turn-around guard read
+  the requested target.
+
 ## 5b. The bridge's two sides, the database-open asymmetry and the submodule discipline
 
 

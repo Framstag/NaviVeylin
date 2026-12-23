@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.route.RouteTargetPositionDeviceTest" hostname="emulator-5554" tests="3" failures="2" errors="0" skipped="0" time="4.617" timestamp="2026-12-23T14:01:00">
+  <properties/>
+  <testcase name="publishedTargetIsTheRequestedTargetPosition" classname="com.naviveylin.route.RouteTargetPositionDeviceTest" time="0.0">
+    <failure message="java.lang.AssertionError: the published polyline ends 118 m from the requested target (Fühlinger See, open water); it must end where the caller asked to go">java.lang.AssertionError: the published polyline ends 118 m from the requested target (Fühlinger See, open water); it must end where the caller asked to go
+	at com.naviveylin.route.RouteTargetPositionDeviceTest.publishedTargetIsTheRequestedTargetPosition(RouteTargetPositionDeviceTest.kt:196)</failure>
+  </testcase>
+  <testcase name="targetOnNetworkIsPublishedUnchanged" classname="com.naviveylin.route.RouteTargetPositionDeviceTest" time="0.0"/>
+  <testcase name="snappedTargetKeepsOneRouteLength" classname="com.naviveylin.route.RouteTargetPositionDeviceTest" time="0.0">
+    <failure message="java.lang.AssertionError: the published total 11347 m exceeds the routed-only length 11347 m by 0 m, which must include the 118 m approach">java.lang.AssertionError: the published total 11347 m exceeds the routed-only length 11347 m by 0 m, which must include the 118 m approach
+	at com.naviveylin.route.RouteTargetPositionDeviceTest.snappedTargetKeepsOneRouteLength(RouteTargetPositionDeviceTest.kt:285)</failure>
+  </testcase>
+  <system-out/>
+  <system-err/>
+</testsuite>

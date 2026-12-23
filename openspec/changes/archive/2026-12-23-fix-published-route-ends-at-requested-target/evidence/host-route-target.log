@@ -1,0 +1,8 @@
+ninja: Entering directory `/home/tim/projects/NaviVeylin/.pi/worktrees/item-2/app/src/main/cpp/libosmscout/hostbuild'
+ninja: no work to do.
+1/1 libosmscout:Check route target OK              0.01s
+
+Ok:                1   
+Fail:              0   
+
+Full log written to /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/app/src/main/cpp/libosmscout/hostbuild/meson-logs/testlog.txt

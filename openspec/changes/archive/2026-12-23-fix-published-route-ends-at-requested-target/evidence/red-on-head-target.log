@@ -1,0 +1,85 @@
+INSTRUMENTATION_STATUS: class=com.naviveylin.route.RouteTargetPositionDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+com.naviveylin.route.RouteTargetPositionDeviceTest:
+INSTRUMENTATION_STATUS: test=snappedTargetKeepsOneRouteLength
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.naviveylin.route.RouteTargetPositionDeviceTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: the published total 11347 m exceeds the routed-only length 11347 m by 0 m, which must include the 118 m approach
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.naviveylin.route.RouteTargetPositionDeviceTest.snappedTargetKeepsOneRouteLength(RouteTargetPositionDeviceTest.kt:285)
+
+INSTRUMENTATION_STATUS: stream=
+Error in snappedTargetKeepsOneRouteLength(com.naviveylin.route.RouteTargetPositionDeviceTest):
+java.lang.AssertionError: the published total 11347 m exceeds the routed-only length 11347 m by 0 m, which must include the 118 m approach
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.naviveylin.route.RouteTargetPositionDeviceTest.snappedTargetKeepsOneRouteLength(RouteTargetPositionDeviceTest.kt:285)
+
+INSTRUMENTATION_STATUS: test=snappedTargetKeepsOneRouteLength
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=com.naviveylin.route.RouteTargetPositionDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=targetOnNetworkIsPublishedUnchanged
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.naviveylin.route.RouteTargetPositionDeviceTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=.
+INSTRUMENTATION_STATUS: test=targetOnNetworkIsPublishedUnchanged
+INSTRUMENTATION_STATUS_CODE: 0
+INSTRUMENTATION_STATUS: class=com.naviveylin.route.RouteTargetPositionDeviceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=publishedTargetIsTheRequestedTargetPosition
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=com.naviveylin.route.RouteTargetPositionDeviceTest
+INSTRUMENTATION_STATUS: current=3
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=3
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: the published polyline ends 118 m from the requested target (Fühlinger See, open water); it must end where the caller asked to go
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.naviveylin.route.RouteTargetPositionDeviceTest.publishedTargetIsTheRequestedTargetPosition(RouteTargetPositionDeviceTest.kt:196)
+
+INSTRUMENTATION_STATUS: stream=
+Error in publishedTargetIsTheRequestedTargetPosition(com.naviveylin.route.RouteTargetPositionDeviceTest):
+java.lang.AssertionError: the published polyline ends 118 m from the requested target (Fühlinger See, open water); it must end where the caller asked to go
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.naviveylin.route.RouteTargetPositionDeviceTest.publishedTargetIsTheRequestedTargetPosition(RouteTargetPositionDeviceTest.kt:196)
+
+INSTRUMENTATION_STATUS: test=publishedTargetIsTheRequestedTargetPosition
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 4.617
+There were 2 failures:
+1) snappedTargetKeepsOneRouteLength(com.naviveylin.route.RouteTargetPositionDeviceTest)
+java.lang.AssertionError: the published total 11347 m exceeds the routed-only length 11347 m by 0 m, which must include the 118 m approach
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.naviveylin.route.RouteTargetPositionDeviceTest.snappedTargetKeepsOneRouteLength(RouteTargetPositionDeviceTest.kt:285)
+2) publishedTargetIsTheRequestedTargetPosition(com.naviveylin.route.RouteTargetPositionDeviceTest)
+java.lang.AssertionError: the published polyline ends 118 m from the requested target (Fühlinger See, open water); it must end where the caller asked to go
+	at org.junit.Assert.fail(Assert.java:89)
+	at org.junit.Assert.assertTrue(Assert.java:42)
+	at com.naviveylin.route.RouteTargetPositionDeviceTest.publishedTargetIsTheRequestedTargetPosition(RouteTargetPositionDeviceTest.kt:196)
+
+FAILURES!!!
+Tests run: 3,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1

@@ -1,0 +1,45 @@
+ninja: Entering directory `/home/tim/projects/NaviVeylin/.pi/worktrees/item-2/app/src/main/cpp/libosmscout/hostbuild'
+[1/2] Compiling C++ object Tests/RouteTargetTest.p/src_RouteTargetTest.cpp.o
+In file included from ../Tests/src/RouteTargetTest.cpp:24:
+../libosmscout-client-java/src/route_target.h: In function »double naviveylin::RouteTargetNodeDistanceMeters(std::size_t, std::size_t, double, double)«:
+../libosmscout-client-java/src/route_target.h:95:57: warning: unverwendeter Parameter »nodeIndex« [-Wunused-parameter]
+   95 | inline double RouteTargetNodeDistanceMeters(std::size_t nodeIndex,
+      |                                             ~~~~~~~~~~~~^~~~~~~~~
+[2/2] Linking target Tests/RouteTargetTest
+1/1 libosmscout:Check route target RUNNING       
+>>> TSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1 MALLOC_PERTURB_=45 MSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 MESON_TEST_ITERATION=1 UBSAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1:print_stacktrace=1 ASAN_OPTIONS=halt_on_error=1:abort_on_error=1:print_summary=1 /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/app/src/main/cpp/libosmscout/hostbuild/Tests/RouteTargetTest
+――――――――――――――――――――――――――――――――――――― ✀  ―――――――――――――――――――――――――――――――――――――
+Randomness seeded to: 2908509453
+
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+RouteTargetTest is a Catch2 v3.16.1 host application.
+Run with -? for options
+
+-------------------------------------------------------------------------------
+The offset leaves earlier nodes unchanged and adds the approach to the last
+node
+-------------------------------------------------------------------------------
+../Tests/src/RouteTargetTest.cpp:82
+...............................................................................
+
+../Tests/src/RouteTargetTest.cpp:90: FAILED:
+  REQUIRE( naviveylin::RouteTargetNodeDistanceMeters(0,nodeCount,0.0,approach)==0.0 )
+with expansion:
+  200.0 == 0.0
+
+===============================================================================
+test cases:  5 |  4 passed | 1 failed
+assertions: 15 | 14 passed | 1 failed
+
+――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――――
+1/1 libosmscout:Check route target FAIL            0.01s   exit status 42
+
+
+Summary of Failures:
+
+1/1 libosmscout:Check route target FAIL            0.01s   exit status 42
+
+Ok:                0   
+Fail:              1   
+
+Full log written to /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/app/src/main/cpp/libosmscout/hostbuild/meson-logs/testlog.txt

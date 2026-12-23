@@ -1,0 +1,5 @@
+state#anUnreadableTrackerIsNoRefusal|   two unreadable blocks do not stop the run: expected '0', got '3'
+--- state#anUnreadableTrackerIsNoRefusal[0] (exit 1)
+  two unreadable blocks do not stop the run: expected '0', got '3'
+FAIL state#anUnreadableTrackerIsNoRefusal
+loop-selftest: 1 of 1 cases failed

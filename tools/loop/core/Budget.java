@@ -25,7 +25,9 @@ import java.util.Map;
  * <li><b>The streak</b> — the last N items each ended <code>blocked</code> for a reason that was not the run's own
  * bound. A cut is no more a stop than a closure: a phase the run's bound ended is one the next run resumes (issues
  * #785, #786, #790), and a state an older tree wrote records the same fact as <code>blocked</code> plus a
- * <code>stopReason</code> of <code>bound</code>.</li>
+ * <code>stopReason</code> of <code>bound</code>. An item the tracker did not answer for is recorded <code>blocked</code>
+ * with the verdict <code>unreadable</code> and is no refusal either (issue #982): it started no child at all, so it
+ * reached none of the gate, the provider and the tree the streak's prediction is about.</li>
  * <li><b>The floor</b> — the remaining minutes against what the cheapest finished item cost times the spread the
  * measurements show (1.5), or the configured minimum for a run with no measurement. The cheapest is what admits a
  * tail of skips after a history that also holds an expensive item; a median would let that one expensive item refuse
@@ -180,13 +182,16 @@ final class Budget {
             return new Answer("stop", "queue empty", null, null);
         }
 
+        // A block whose verdict is `unreadable` is no refusal either (issue #982): the item started no child, so it
+        // reached none of the gate, the provider and the tree the streak's prediction is about.
         if (request.streak > 0 && items.size() >= request.streak) {
             boolean streak = true;
             for (int i = items.size() - request.streak; i < items.size(); i++) {
                 Map<String, Object> item = objectOr(items.get(i));
                 String result = Json.stringOr(item, "result", "");
                 String stopReason = Json.stringOr(item, "stopReason", "");
-                if (!"blocked".equals(result) || "bound".equals(stopReason)) {
+                String verdict = Json.stringOr(item, "verdict", "");
+                if (!"blocked".equals(result) || "bound".equals(stopReason) || "unreadable".equals(verdict)) {
                     streak = false;
                     break;
                 }

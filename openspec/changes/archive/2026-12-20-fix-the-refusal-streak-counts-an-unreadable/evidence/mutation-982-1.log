@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 577 records (labels: 982.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.60S3Fi
+RED    982.1  state#anUnreadableTrackerIsNoRefusal   (the verdict the streak reads, so a block no child ever started sits in it exactly as a refusal about the tree does (issue #982)) [3079 ms]
+       2026-12-20T03:29:55Z — case log line 1: two unreadable blocks do not stop the run: expected '0', got '3'
+restore 982.1 state#anUnreadableTrackerIsNoRefusal green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 3.0 s, green 3.1 s, total 6.2 s

@@ -108,7 +108,10 @@ cmd_next_head() {
   # The streak counts **refusals**, never cuts and never a block the run's own bound caused (issues #785, #786, #790):
   # a phase the run's bound ended is one the next run resumes, so an item recorded `cut` is no more a stop than one
   # that closed — and the mechanism is read beside the result too, because a state a tree wrote before `cut` carried a
-  # bound still says `blocked` with `stopReason: bound` for the same fact. Measured 2026-11-05: five of six runs
+  # bound still says `blocked` with `stopReason: bound` for the same fact. The item's verdict is read beside both,
+  # because an item the tracker did not answer for is `blocked` with the verdict `unreadable` and starts no child at
+  # all — it reached no gate, no provider and no tree, so it spends no place in the streak either (issue #982).
+  # Measured 2026-11-05: five of six runs
   # stopped on this streak, 758 of 3211 budgeted minutes used across them, and six of that day's eight blocks were
   # bound cuts (issue #786). The count is the recorded one (`LOOP_REFUSAL_STREAK_STOP`, issue #804).
   #

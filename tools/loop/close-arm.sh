@@ -278,7 +278,7 @@ land_clean_request() { # <issue> <number> <branch> → 0 landed and the item clo
 # by someone else, or one the forge has not finished judging, is left exactly as it stands; `state` is read rather
 # than assumed, because a request this arm has already landed answers MERGED and is not landed a second time.
 land_clean_requests() { # → 0, the owner's clean standing requests landed and their items closed
-  local login prs number branch issue retired=0
+  local login prs number branch issue dropped=0
   login=$(gh api user --jq .login 2>/dev/null) || return 0
   [ -n "$login" ] || return 0
   prs=$(gh pr list --limit 100 --json number,state,mergeStateStatus,headRefName,author 2>/dev/null) || return 0
@@ -292,13 +292,13 @@ land_clean_requests() { # → 0, the owner's clean standing requests landed and 
     [ -n "$number" ] && [ -n "$branch" ] && [ -n "$issue" ] || continue
     [ "$(gh issue view "$issue" --json state --jq .state 2>/dev/null || true)" = "CLOSED" ] || continue
     gh pr close "$number" --comment "the item this branch names (#$issue) is closed, so the request holds nothing the loop still owes — it is closed to keep the pipe honest" >/dev/null 2>&1 || continue
-    retired=$((retired + 1))
+    dropped=$((dropped + 1))
   done < <(printf '%s\n' "$prs" | jq -r --arg login "$login" '
     .[]
     | select((.state // "OPEN") == "OPEN")
     | select((.author.login // "") == $login)
     | [.number, .headRefName, ((.headRefName // "") | [scan("[0-9]+")] | .[0] // "")] | @tsv' 2>/dev/null)
-  [ "$retired" -eq 0 ] || loop_emit requests-retired-item-closed count="$retired"
+  [ "$dropped" -eq 0 ] || loop_emit requests-settled count="$dropped"
   while IFS=$'\t' read -r number branch; do
     [ -n "$number" ] && [ -n "$branch" ] || continue
     issue=$(printf '%s\n' "$branch" | sed -n 's/[^0-9]*\([0-9][0-9]*\).*/\1/p')

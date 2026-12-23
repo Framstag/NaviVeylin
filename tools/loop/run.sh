@@ -433,6 +433,34 @@ end_run() { # the run's own record: `report-arm.sh`'s body (issue #1192)
 }
 
 
+# The decisions the run's own rule settles (issue #1387): a decision sheet that carries a score block names a winner, and
+# `tools/issues/decision-sheet-check.sh` applies the sheet's own arithmetic to it. When the winner is inside the profile's
+# bracket (`decisionScores.autoAnswer`) the sheet is a decision nobody has to make, and `tools/issues/answer.sh
+# --recommended` performs the transition the sheet's `<!-- recommend: ... -->` line names. The pass runs before the cap is
+# read, so the cap counts what is left after it. A sheet with no block, no recommendation, or a winner the profile does not
+# enable is left to its owner exactly as it stands — the rule's silence is never a refusal of the item.
+answer_what_the_rule_settles() { # <candidate issue numbers, space separated> → the number it answered
+  local limit="${LOOP_DECISION_ANSWERS_PER_RUN:-10}" answered=0 number body reading outcome rows
+  case "$limit" in ''|*[!0-9]*|0) limit=10 ;; esac
+  for number in $1; do
+    [ "$answered" -lt "$limit" ] || break
+    case "$number" in ''|*[!0-9]*) continue ;; esac
+    body=$(gh issue view "$number" --json comments --jq '.comments[-1].body // ""' 2>/dev/null) || continue
+    case "$body" in *'<!-- decision-scores -->'*) ;; *) continue ;; esac
+    reading=$(printf '%s' "$body" | bash "$LOOP_ROOT/tools/issues/decision-sheet-check.sh" - 2>/dev/null) || continue
+    outcome=$(printf '%s\n' "$reading" | sed -n 's/^auto-answer: fires .* outcome=\([a-z][a-z]*\).*/\1/p' | head -1)
+    [ -n "$outcome" ] || continue
+    rows=$(printf '%s\n' "$reading" | grep '^row: ' | paste -sd';' - 2>/dev/null | sed 's/;/; /g' || true)
+    bash "$LOOP_ROOT/tools/issues/answer.sh" "$number" \
+      --decision "the sheet's own arithmetic settles this question, so it is answered rather than asked: ${rows:-no row} — outcome $outcome." \
+      --recommended "$outcome" >&2 || continue
+    loop_emit decision-answered issue="$number" outcome="$outcome"
+    answered=$((answered + 1))
+  done
+  decision_answered_count="$answered"
+}
+
+
 # ── the refusals that must happen before anything exists ────────────────────────────────────────
 
 # 1. the identity: an unauthorised run stops before creating anything (spec, "an unauthorised identity
@@ -865,6 +893,18 @@ fi
 #    slot of the cap that stops work on the items they can (#745). Measured 2026-11-02 on the live tracker: 13
 #    labelled, 9 of them candidates, against a cap of 10 — the run refused with a free slot in the count it can
 #    answer.
+#
+#    Before the cap is read, the decisions the run's own rule settles are answered (issue #1387): a sheet whose score
+#    block names a winner inside the profile's bracket is settled by arithmetic, and `tools/issues/answer.sh
+#    --recommended` performs the transition the sheet names. Measured 2026-12-23: 17 candidates against a cap of 10
+#    stopped every start while nine of them carried a sheet the rule could answer.
+decision_candidates=$(loop_issue_tool list.sh --json --eligible-only 2>/dev/null |
+  jq -r --arg label "$decision_label" '.[] | select([.labels[].name] | index($label)) | .number' 2>/dev/null |
+  paste -sd' ' - 2>/dev/null || true)
+if [ -n "$decision_candidates" ] && [ "$dry_run" -eq 0 ]; then
+  decision_answered_count=0
+  answer_what_the_rule_settles "$decision_candidates" || true
+fi
 open_decisions=$(loop_issue_tool list.sh --json --eligible-only 2>/dev/null |
   jq -r --arg label "$decision_label" '[.[] | select([.labels[].name] | index($label))] | length')
 if [ "${open_decisions:-0}" -ge "$max_decisions" ]; then

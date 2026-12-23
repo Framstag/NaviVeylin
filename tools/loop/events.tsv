@@ -98,6 +98,7 @@ project-dirty-cannot-tell	-	the run cannot tell its own leftover from an edit ma
 project-dirty-list	-	commit or discard these paths and run again — the list:\n
 project-dirty-command	root:path	  git -C %s status --porcelain\n
 decisions-cap	open:num+labelled:num+max:num	refusing to start: %s of the %s item(s) that await a decision are candidates, and the cap is %s\n
+decision-answered	issue:num+outcome:ident	run: item #%s is answered, not asked — the sheet's own arithmetic named %s and the run performed it
 decisions-accumulate	-	nothing new is produced while decisions accumulate — decide these first\n
 nothing-eligible-empty-budget	-	nothing eligible: the run was started with --items 0 (an empty budget is not a failure)\n
 nothing-eligible-queue	-	nothing eligible: the pre-screen found no candidate this run may work\n

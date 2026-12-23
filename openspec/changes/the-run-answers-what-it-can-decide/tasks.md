@@ -2,7 +2,7 @@
 
 ## 1. The work
 
-- [ ] 1.1 The change the item #1387 names is implemented as its body states it.
+- [x] 1.1 The change the item #1387 names is implemented as its body states it.
 - [ ] 1.2 The cases below are added and red before 1.1.
 
 ## 2. The cases
@@ -13,4 +13,4 @@
 ## 3. Documents and evidence
 
 - [ ] 3.1 The guideline that owns the rule states it.
-- [ ] 3.2 `openspec validate the-run-answers-what-it-can-decide --strict` passes.
+- [x] 3.2 `openspec validate the-run-answers-what-it-can-decide --strict` passes.

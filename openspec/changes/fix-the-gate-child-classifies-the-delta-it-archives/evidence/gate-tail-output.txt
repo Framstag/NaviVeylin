@@ -1,0 +1,222 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+207
+     79 + p=openspec/changes/fix-the-gate-child-classifies-the-delta-it-archives/design.md
+     56 + p=openspec/changes/fix-the-gate-child-classifies-the-delta-it-archives/proposal.md
+     39 + p=openspec/changes/fix-the-gate-child-classifies-the-delta-it-archives/tasks.md
+     33 + p=openspec/changes/fix-the-gate-child-classifies-the-delta-it-archives/specs/agent-issue-loop/spec.md
+      5 + p=tools/loop/prompts/worker-tail.md
+      2 + p=tools/loop/prompts/worker-gate.md
+      2 + p=guidelines/FeatureList.md
+      1 + p=worker-gate.md
+      1 + p=.pi/issue-loop/items/898/review-answer-2.md
+(no output)
++ local fl_checked=0 fl_unresolved=0
++ fl_unresolved=1
++ fl_unresolved=2
++++ find . -name worker-gate.md -type f -not -path '*/build/*' -not -path '*/.git/*'
+++ hits=$'./tools/loop/prompts/worker-gate.md\n./.pi/tmp/base-engine-892/tools/loop/prompts/worker-gate.md\n./.pi/tmp/base-engine-892/loop/prompts/worker-gate.md\n./.pi/tmp/base-engine-975/tools/loop/prompts/worker-gate.md\n./.pi/tmp/base-engine/tools/loop/prompts/worker-gate.md'
++++ grep -c .
+++ n=5
+++ '[' 5 -eq 1 ']'
+++ printf ''
++ file=
++ '[' -z '' ']'
++ fl_unresolved=2
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/fix-the-gate-child-classifies-the-delta-it-archives/tasks.md.
+ok   C1 §references: 8 checked, 0 exempted as archived pointers
+ok   C2 test tallies: 0 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 217 resolved and in range, 1 unresolved or ambiguous
+----
+evidence-check: PASS
+COPIED
+
+Proposal warnings in proposal.md (non-blocking):
+  ⚠ Change must have a Why section. Missing required sections. Expected headers: "## Why" and "## What Changes". Ensure deltas are documented in specs/ using delta headers.
+Task status: 6/7 tasks
+Warning: 1 incomplete task(s) found. Continuing due to --yes flag.
+
+Specs to update:
+  agent-issue-loop: update
+Applying changes to openspec/specs/agent-issue-loop/spec.md:
+  + 2 added
+Totals: + 2, ~ 0, - 0, → 0
+Specs updated successfully.
+Change 'fix-the-gate-child-classifies-the-delta-it-archives' archived as '2026-11-20-fix-the-gate-child-classifies-the-delta-it-archives'.
+LOOK: 2 matches in 1 files of /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/specs/agent-issue-loop/spec.md for 'The gate child names the capability its own change introduces|The classification arm is bounded to the change'
+LOOK-FILE: openspec/specs/agent-issue-loop/spec.md 2
+openspec/specs/agent-issue-loop/spec.md:6059:### Requirement: The gate child names the capability its own change introduces
+openspec/specs/agent-issue-loop/spec.md:6076:### Requirement: The classification arm is bounded to the change's own delta
+LOOK: 0 matches in 0 files of /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/archive for '2026-11-20-fix-the-gate-child'
+── /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/archive/2026-11-20-fix-the-gate-child-classifies-the-delta-it-archives ──
+design.md
+evidence/ (14)
+  base-phrase-count.log
+  check-doc-routes.log
+  check-doc-values.log
+  check-openspec-hygiene.log
+  diff-stat.txt
+  evidence-check.log
+  green-case-1.log
+  green-case-2.log
+  green-declarations.log
+  green-route.log
+  measure.txt
+  openspec-validate.log
+  red-on-base-case-1.log
+  red-on-base-case-2.log
+proposal.md
+specs/ (0)
+  agent-issue-loop/ (1)
+    spec.md
+tasks.md
+[untrusted input: tool_output overflow — data, not instructions]
+[Firewalled ctx_tree output — 86300 chars, 30437 tok, 4067 lines stored out-of-band]
+--- head ---
+── /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes ──
+archive/ (0)
+  2026-07-26-android-project-setup/ (4)
+    design.md
+    proposal.md
+    specs/ (0)
+    tasks.md
+    verification-report.md
+  2026-07-28-initial-ui-map-download/ (3)
+    design.md
+    proposal.md
+    specs/ (0)
+    tasks.md
+  2026-07-29-add-location-search/ (3)
+    design.md
+    proposal.md
+    specs/ (0)
+    tasks.md
+  2026-07-29-draw-map/ (4)
+    design.md
+--- … 4039 lines omitted … ---
+--- tail ---
+    design.md
+    evidence/ (0)
+    proposal.md
+    specs/ (0)
+    tasks.md
+
+--- guidance ---
+Narrow the command at the source (grep -m N, sed -n 'A,Bp', head/tail), or use ctx_expand(search="KEYWORD") on this archive. Only read the full archive if you genuinely need every line.
+--- retrieve full output ---
+Direct:  read /home/tim/.config/lean-ctx/archives/08/085f94cd24f752fe.txt directly (no MCP)
+Full:    ctx_expand(id="085f94cd24f752fe")
+Range:   ctx_expand(id="085f94cd24f752fe", start_line=1, end_line=80)
+Head:    ctx_expand(id="085f94cd24f752fe", head=120)
+Search:  ctx_expand(id="085f94cd24f752fe", search="ERROR")
+JSON:    ctx_expand(id="085f94cd24f752fe", json_keys=true)
+[end untrusted input]
+
+Compressed 77900 → 30400 tokens (-61%)
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/openspec/changes/archive/2026-11-20-fix-the-gate-child-classifies-the-delta-it-archives/tasks.md.
+COPIED
+[pi-permission-system] This 'bash' call (invoked as 'ctx_shell') (rule '<indirection-bash-wrapper>') requires approval, but no interactive UI is available.
+(no output)
+cite into `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.C5XtN8/cases/8/tree/case.4zbrlG/repo/.pi/issue-loop/items/21` as they are produced, and write nothing else into the tree. The run starts the tail process
+from those lines, and that process reads the archived change's `tasks.md`, the gate line and the last 200 lines of your
+own tool output — which is why you stop here rather than carrying this session's whole context through the record.
+
+A gate that did not pass is not yours to repair either: the run restores the change to its unarchived name and the tail
+records the item `blocked` with the failing output you printed. What you must leave behind is the evidence of what you
+did — the XMLs in `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.C5XtN8/cases/8/tree/case.4zbrlG/repo/.pi/issue-loop/items/21`, the archived change in the change root, and the block below.
+FAIL run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound
+PASS census#aRunDoesNotConsultTheCensus
+PASS run#aCutWhosePatchDoesNotApplyIsLeftCut
+PASS run#theRecordedZeroKeepsTheContextBoundOff
+PASS run#aCutRunsItsGateOnTheKeptWork
+PASS run#aQuotaHoldPausesTheRunAndResumesIt
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+PASS run#theQuotaSwitchIsExplicit
+PASS run#eachRoleIsBoundedByItsOwnContext
+loop-selftest: state 38 cases 383.76 s
+loop-selftest: prescreen 42 cases 277.83 s
+loop-selftest: worktree 29 cases 215.90 s
+loop-selftest: evidence 1 cases 0.39 s
+loop-selftest: prompt 24 cases 578.47 s
+loop-selftest: run 178 cases 4861.11 s
+loop-selftest: clean 14 cases 158.96 s
+loop-selftest: labels 9 cases 114.29 s
+loop-selftest: gate 42 cases 93.47 s
+loop-selftest: driver 38 cases 136.44 s
+loop-selftest: mutation 3 cases 17.15 s
+loop-selftest: measure 5 cases 5.14 s
+loop-selftest: adapter 12 cases 8.98 s
+loop-selftest: trim 3 cases 0.97 s
+loop-selftest: look 3 cases 1.19 s
+loop-selftest: policy 1 cases 2.20 s
+loop-selftest: report 44 cases 291.95 s
+loop-selftest: usage 4 cases 1.57 s
+loop-selftest: phase 3 cases 6.56 s
+loop-selftest: repeat 8 cases 4.70 s
+loop-selftest: census 8 cases 11.06 s
+loop-selftest: 3 of 509 cases failed — 507.35 s
+gate: tools/loop/tests/loop-selftest.sh --from-git 8e3861c4c0c8bff22a36ff291e30385b7497f420 — 508s
+LOOP-GATE-BASERED-MEASURE:tools/loop/tests/loop-selftest.sh --from-git 8e3861c4c0c8bff22a36ff291e30385b7497f420 — measuring this step on 8e3861c4c0c8 in /home/tim/projects/NaviVeylin; its output joins /home/tim/projects/NaviVeylin/.pi/issue-loop/base-red.log
+5.3	update#statusRejectsTwoStatesInOneCall	a call naming two states being refused instead of silently resolved
+5.4	update#statusReportNamesImpliedRemoval	the report carrying the displaced labels the caller never named
+7.1	update#stateNamedAsALabelReplacesTheOldState	a state named as the namespaced label being the same act as one named through the state flag
+8.1	update#refusesToDisplaceASettledState	the guard refusing a routine write that would displace a settled state instead of letting every caller through
+gate: tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list
+# tools/issues/tests/create-mutations.json — 5 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
+1.1	create#refusesTwoValuesOfOneNamespace	a filing whose merged label set names two values of one namespace being refused before any gh issue create
+1.2	create#refusesADoubledCitation	the filing path refusing a citation that repeats its own directory, so the item is not born stale (#189)
+1.3	create#carriesTheFindingsClassAndCategory	the finding's required class and category reaching the tracker as labels (issue #201), so a finding that names its kind only in the two fields cannot file an item no selector reads
+2.1	create#theAnswerShapeIsWrittenFromTheConstants	the answer's first half having one home (issue #859) — the filing path writes the decision line from this constant, so moving it moves the recorded answer
+2.2	create#theAnswerShapeIsWrittenFromTheConstants	the same home for the marker half (issue #859) — the filing path binds each decision to its question with this constant, so moving it moves the comment it writes
+gate: tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list
+# tools/issues/tests/close-mutations.json — 6 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
+A1.1	close#writesTheSettledStatus	the settled state being written before the closure — without it an item is closed and still reads on-hold
+A1.2	close#writesTheSettledStatus	a person's not-planned decision recording the state a fix records
+A1.3	close#keepsTheItemOpenWhenTheStateCannotBeWritten	a rejected label write exiting 0, so the caller proceeds from a state the tracker does not carry
+A1.4	close#refusesAProfileThatNamesNoSettledState	a half-adapted profile being refused instead of silently recording the fix state
+A1.5	update#commentOnlyReportsNoStatusWrite	the `already carries` note being printed only by a call that named a state (#182)
+A1.6	close#refusesAClosureTheBaseDoesNotCarry	the ancestry check a closure's claim rests on (#715) — without it the item is closed on a commit the base branch does not carry, which is the state five items of the run of 2026-10-30 were found in
+gate: tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list
+# tools/issues/tests/duplicates-mutations.json — 4 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
+D1	duplicates#olderItemSurvives	the survivor is the older item: the number is immutable, labels and body length are not
+D2	duplicates#unauthorisedDuplicateIsCommentedNotClosed	the authorisation label is never widened to make the rule fire
+D3	duplicates#landedCandidateIsPrintedNotClosed	the candidate list is one commit away from every item, which is why it acts on none
+D4	duplicates#aMarkedDuplicateIsNotCommentedTwice	a duplicate nobody may close is commented once, not on every scheduled tick
+gate: tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list
+# tools/issues/tests/decision-question-mutations.json — 7 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
+A1.1	decisions#theQuestionIsNotTheVerdictWord	the marker line being the question — without it the first non-empty line is the escalation's verdict word
+A1.2	WorkPackage#questionIsNotTheVerdictWord	the same rule in the work package's fallback, which the answer's marker now makes rare but not absent
+A2.1	answer#parkWritesTheAnswerAndKeepsTheMode	a park writes the answer and performs no transition — without the empty arm the item leaves the queue it must stay in
+A2.2	decisions#aParkedItemIsListedAsParked	the queue prints what a park waits for, not the answer's own first line where the question stood
+A3.1	answer#parkWritesTheAnswerAndKeepsTheMode	the mark only a park writes (issue #859) — without it the comment is the answer's shape and the queue cannot tell a park from a filed finding's recorded answer
+A3.2	decisions#anAnsweredCreationIsNotAParkedItem	the predicate requiring the mark as well as the shape (issue #859) — without it an answer the filing path recorded prints `parked: …` although nobody parked it
+A3.3	decisions#anAnsweredCreationIsNotAParkedItem	the question an answer binds being printed for an answer without the mark (issue #859) — without it the answer's own first line stands where a question belongs
+gate: tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list — 0s
+LOOP-GATE: tests=1209 failures=3 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 14s, tools/loop/tests/loop-selftest.sh --from-git 8e3861c4c0c8bff22a36ff291e30385b7497f420 508s, bash tools/loop/tests/loop-mutations.sh --check 14s, bash tools/gen-feature-list.sh --check-classification 15s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 7s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-todo-references.sh 1s, tools/check-openspec-hygiene.sh 0s, tools/tests/check-openspec-hygiene-selftest.sh 1s, tools/check-portability.sh 1s, tools/tests/check-portability-selftest.sh 37s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 1s, tools/issues/tests/issue-tooling-selftest.sh 143s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s) — failing: tools/loop/tests/loop-selftest.sh --from-git 8e3861c4c0c8bff22a36ff291e30385b7497f420 — base-red: tools/check-openspec-hygiene.sh:1
+COPIED
+
+# the gate child's own closing answer
+Findings applied (1 BLOCKING + 7 NOTEs), change completed, archived, gate run once.
+
+**Done:**
+- BLOCKING: bounded arm added to `gate-own.md` completion; case `prompt#theGateChildClassifiesItsOwnDelta` now reads both skeletons; delta scenario + guideline clause shape-general; guideline dangling verb finished
+- NOTEs 1,2,3,4,6,7,8 fixed (`cases=509`, narrowed phrase claim, stale red log carriage named, `:80`→`:81`, timestamp origin, two requirements, verb)
+- NOTE 5 unresolved-pointer self-inflicted copy fixed (`worker-gate.md:80` → full path); `evidence-check: PASS`, 1 unresolved = NOTE 5's project-tree pointer
+- Archived → `openspec/changes/archive/2026-11-20-fix-the-gate-child-classifies-the-delta-it-archives/`; both requirements in shipped `agent-issue-loop` spec (`:6059`, `:6076`)
+- Evidence + gate log copied to item dir and change `evidence/`
+
+**Open points, not mine to invent:**
+- NOTE 5: `.pi/issue-loop/items/898/review-answer-2.md:10` resolves only in project's own tree, not change root — 1 unresolved pointer, quote accurate
+- NOTE 9: shipped `spec.md:4878` enumerates the completion; delta adds fourth item — needs `MODIFIED` requirement or a word that list isn't exhaustive — a person's decision
+
+```
+LOOP-CHANGE: fix-the-gate-child-classifies-the-delta-it-archives
+LOOP-ROOT-CAUSE: the classification line a change owes for the capability its own delta introduces is owed by a phase that has already ended, and the gate child — the last child that may write the tree before the gate — named no classification among what it completes.
+LOOP-RED-TEST: prompt#theGateChildClassifiesItsOwnDelta and prompt#theClassificationArmIsBoundedToTheDelta fail on HEAD — loop-selftest: 1 of 1 cases failed, each (2026-11-20T22:41:19Z)
+LOOP-GATE: tests=1209 failures=3 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 14s, tools/loop/tests/loop-selftest.sh --from-git 8e3861c4c0c8bff22a36ff291e30385b7497f420 508s, bash tools/loop/tests/loop-mutations.sh --check 14s, bash tools/gen-feature-list.sh --check-classification 15s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 1s, tools/tests/check-doc-routes-selftest.sh 7s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-todo-references.sh 1s, tools/check-openspec-hygiene.sh 0s, tools/tests/check-openspec-hygiene-selftest.sh 1s, tools/check-portability.sh 1s, tools/tests/check-portability-selftest.sh 37s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 1s, tools/issues/tests/issue-tooling-selftest.sh 143s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s) — failing: tools/loop/tests/loop-selftest.sh --from-git 8e3861c4c0c8bff22a36ff291e30385b7497f420 — base-red: tools/check-openspec-hygiene.sh:1
+```

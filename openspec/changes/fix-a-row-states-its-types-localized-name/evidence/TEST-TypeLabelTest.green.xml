@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.search.TypeLabelTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-17T09:51:22.018Z" hostname="dingens" time="0.009">
+  <properties/>
+  <testcase name="neitherPresentIsNull" classname="com.naviveylin.core.search.TypeLabelTest" time="0.003"/>
+  <testcase name="theDescriptionWinsOverTheTypeName" classname="com.naviveylin.core.search.TypeLabelTest" time="0.001"/>
+  <testcase name="thePoiReaderCarriesTheDescriptionAndTheFallback" classname="com.naviveylin.core.search.TypeLabelTest" time="0.001"/>
+  <testcase name="theCandidateReaderCarriesTheDescriptionAndTheFallback" classname="com.naviveylin.core.search.TypeLabelTest" time="0.001"/>
+  <testcase name="anEmptyDescriptionFallsBackToTheTypeName" classname="com.naviveylin.core.search.TypeLabelTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

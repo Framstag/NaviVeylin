@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest (change applied)" tests="1" failures="0" errors="0" timestamp="2026-12-19T00:32:26Z">
+  <system-out>PASS run#aRebaseMarksTheGateEvidenceStale
+loop-selftest: 1 of 1 cases passed</system-out>
+</testsuite>

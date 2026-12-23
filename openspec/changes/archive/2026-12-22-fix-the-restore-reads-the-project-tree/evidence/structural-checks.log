@@ -1,0 +1,164 @@
+== tools/check-doc-routes.sh
+check-doc-routes: all 365 section references resolve, all 8 skill references resolve
+== tools/check-rule-routes.sh
+check-rule-routes: every glob matches the tree and all 695 named rule(s) are reached
+== tools/check-openspec-hygiene.sh
+Every open change names its issue: openspec/changes/a-known-vulnerability-is-a-row=#1356, openspec/changes/a-landing-the-remote-lacks-is-named=#1464, openspec/changes/a-live-change-cannot-be-emptied-silently=#1466, openspec/changes/al-prefixed-loop-skills=#1012, openspec/changes/an-owed-action-is-checked-at-the-close=#1397, openspec/changes/a-path-no-glob-names-is-gated-by-nothing=#943, openspec/changes/a-red-gate-earns-one-repair-round=#1457, openspec/changes/a-request-waiting-on-a-check-is-not-the-items-block=#1469, openspec/changes/a-result-row-shows-its-type-artwork=#1326, openspec/changes/each-topic-the-root-offers-carries-a-row=#1331, openspec/changes/fix-a-conflicting-request-is-not-counted=#1494, openspec/changes/fix-a-landed-item-carries-the-change-it-names=#1452, openspec/changes/fix-a-ranged-read-of-undelivered-lines-is-served=#1478, openspec/changes/fix-a-rebase-marks-the-gate-evidence-stale=#1482, openspec/changes/fix-a-refused-pool-is-recorded=#946, openspec/changes/fix-a-row-states-its-types-localized-name=#1327, openspec/changes/fix-the-checks-bound-is-read-by-its-reader=#711, openspec/changes/fix-the-finished-cases-viewmodel-is-joined-before-main=#1443, openspec/changes/fix-the-gate-child-classifies-the-delta-it-archives=#914, openspec/changes/fix-the-gate-measures-the-merged-base=#1434, openspec/changes/fix-the-restore-spares-pre-existing-change-files=#1479, openspec/changes/idea-shape=#1031, openspec/changes/loop-protocol-core-in-java=#882, openspec/changes/package-structure-rules-and-suite=none, openspec/changes/the-base-ahead-of-its-remote-is-refused=#1463, openspec/changes/the-boundary-lands-what-the-forge-will-take=#1462, openspec/changes/the-car-step-keeps-only-what-its-icon-cannot-say=#1456, openspec/changes/the-compiled-step-is-the-command-its-path-asks=#945, openspec/changes/the-gate-owes-the-fast-tier-and-ci-the-slow-one=#1401, openspec/changes/the-item-boundary-re-runs-the-pre-screen=#1461, openspec/changes/the-loop-cases-move-to-the-unit-side=#1403, openspec/changes/the-mutation-pass-runs-its-reds-in-parallel=#1159, openspec/changes/the-next-item-starts-while-the-gate-runs=#1402, openspec/changes/the-queue-leads-with-the-priority-band=#1432, openspec/changes/the-run-answers-what-it-can-decide=#1387, openspec/changes/the-run-fault-block-asks-no-question=#961, openspec/changes/the-run-re-reads-the-tracker-and-its-requests=#1426, openspec/changes/the-run-state-is-typed=#1038, openspec/changes/the-start-cost-is-bounded-per-row=#1354, openspec/changes/the-unheld-guards-are-retired=none.
+Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/a-case-name-resolves-to-one-harness=2026-11-14, openspec/changes/run-event-stream-is-typed=2026-11-14, openspec/changes/settings-taxonomy-and-surface=2026-11-14, openspec/changes/the-bounds-spend-and-budget-are-typed=2026-11-14, openspec/changes/the-print-sites-are-converted=2026-11-14.
+Every capability spec states its Purpose.
+Shipped spec requirements over the 500-character bound: 287 (baseline 289).
+OpenSpec artifacts are consistent: 45 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+hygiene_exit=0
+== tools/check-todo-references.sh
+check-todo-references: excluded, and why:
+  openspec/changes/archive/*                               history: the artifacts of a change record what was known when they landed
+  .pi/tmp/*                                                machine-local state, never a project document
+  openspec/specs/compass-button/spec.md                    provenance: names where an item came from
+  openspec/specs/osmscout-jni/spec.md                      provenance: names where an item came from
+  openspec/specs/route-analysis/spec.md                    provenance: names where an item came from
+  openspec/specs/route-planning-session/spec.md            provenance: names where an item came from
+  tools/check-todo-references.sh                           the check itself: it names the file in order to look for it
+  tools/tests/check-todo-references-selftest.sh            the fixtures of that check: the citations it must resolve and refuse live in it
+  tools/issues/import/todo-md.sh                           the source adapter: the old record is its subject, not an instruction
+  tools/issues/core/TodoAdapter.java                       the adapter half of that grammar
+  tools/issues/core/TodoSections.java                      that grammar
+  Agentisches-Coding-NaviVeylin.md                         the untracked strategy document that proposed this migration
+check-todo-references: 204 line(s) scanned, 67 distinct citation(s), 162 in the recorded table
+check-todo-references: 67 citation(s) resolve through the recorded table; 15622 file(s) excluded by the allowlist above
+== tools/check-case-names.sh
+CASE-NAMES: ok harnesses=43 lines=1923 named=1719 none=105 unnamed=99 unclaimed=6325
+== bash tools/gen-feature-list.sh --check-classification
+gen-feature-list: stale classification entry for a spec that no longer exists:
+  search-name-matching
+  search-result-row-icon
+  start-map-selection
+specs read: 195
+classified: 198
+unclassified: 0
+delta spec ids: 20
+stale: 3
+pending (classified ahead of its archive): 0
+car-only areas: 1
+highlights: 19
+== bash tools/loop/tests/loop-mutations.sh --check
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.cGWPr6
+loop-mutations: all 583 cases passed — every selected record applies to the file it names
+== tools/check-portability.sh
+check-portability: engines checked (91 files):
+  tools/issues/answer.sh
+  tools/issues/check-metadata.sh
+  tools/issues/citations.awk
+  tools/issues/classify.sh
+  tools/issues/close.sh
+  tools/issues/core/Bands.java
+  tools/issues/core/Fingerprint.java
+  tools/issues/core/Json.java
+  tools/issues/core/Policy.java
+  tools/issues/core/Profile.java
+  tools/issues/core/Taxonomy.java
+  tools/issues/core/WorkPackage.java
+  tools/issues/create.sh
+  tools/issues/decision-sheet-check.sh
+  tools/issues/decisions.sh
+  tools/issues/duplicates.sh
+  tools/issues/import.sh
+  tools/issues/labels.sh
+  tools/issues/lib.sh
+  tools/issues/list.sh
+  tools/issues/policy.sh
+  tools/issues/prioritise.sh
+  tools/issues/purge-sensor-batch.sh
+  tools/issues/reopen.sh
+  tools/issues/resolve-stale.sh
+  tools/issues/rewrite.awk
+  tools/issues/shaping.sh
+  tools/issues/update.sh
+  tools/loop/census.sh
+  tools/loop/child.sh
+  tools/loop/close-arm.sh
+  tools/loop/core/AgentCommand.java
+  tools/loop/core/Bounds.java
+  tools/loop/core/Budget.java
+  tools/loop/core/Json.java
+  tools/loop/core/LoopCore.java
+  tools/loop/core/Report.java
+  tools/loop/core/Spend.java
+  tools/loop/core/State.java
+  tools/loop/core/Tick.java
+  tools/loop/evidence-check.sh
+  tools/loop/evidence.sh
+  tools/loop/gate-arm.sh
+  tools/loop/gate.sh
+  tools/loop/labels.sh
+  tools/loop/leftovers.sh
+  tools/loop/lib.sh
+  tools/loop/loop-clean.sh
+  tools/loop/measure.sh
+  tools/loop/phase.sh
+  tools/loop/poll.sh
+  tools/loop/prescreen-arm.sh
+  tools/loop/prescreen.sh
+  tools/loop/report-arm.sh
+  tools/loop/report.sh
+  tools/loop/review-arm.sh
+  tools/loop/run.sh
+  tools/loop/state-common.sh
+  tools/loop/state-item.sh
+  tools/loop/state-queue.sh
+  tools/loop/state-readers.sh
+  tools/loop/state-run.sh
+  tools/loop/state.sh
+  tools/loop/worktree-arm.sh
+  tools/loop/worktree.sh
+  tools/sensors/conditions/broken-main.sh
+  tools/sensors/conditions/broken-scan.sh
+  tools/sensors/conditions/pipeline.sh
+  tools/sensors/conditions/pr-conflicts.sh
+  tools/sensors/conditions/stale-branch.sh
+  tools/sensors/guard.sh
+  tools/sensors/hotspot-report.sh
+  tools/sensors/lib.sh
+  tools/sensors/metrics/build-duration.sh
+  tools/sensors/metrics/coverage.sh
+  tools/sensors/metrics/doc-context.sh
+  tools/sensors/metrics/flake-rate.sh
+  tools/sensors/metrics/libosmscout-lag.sh
+  tools/sensors/metrics/loop-spend.sh
+  tools/sensors/metrics/metadata-invariant.sh
+  tools/sensors/metrics/package-cohesion.sh
+  tools/sensors/metrics/package-extent.sh
+  tools/sensors/metrics/package-size.sh
+  tools/sensors/metrics/sonar-duplication.sh
+  tools/sensors/metrics/sonar-maintainability.sh
+  tools/sensors/metrics/sonar-reliability.sh
+  tools/sensors/metrics/source-size.sh
+  tools/sensors/metrics/stale-citations.sh
+  tools/sensors/metrics/vocabulary-drift.sh
+  tools/sensors/report.sh
+  tools/sensors/run.sh
+check-portability: templates checked (11 files):
+  tools/loop/prompts/gate-deferred.md
+  tools/loop/prompts/gate-own.md
+  tools/loop/prompts/pre-gate-review.md
+  tools/loop/prompts/reviewer.md
+  tools/loop/prompts/rework-brief.md
+  tools/loop/prompts/rework-none.md
+  tools/loop/prompts/worker-continuation.md
+  tools/loop/prompts/worker-gate.md
+  tools/loop/prompts/worker.md
+  tools/loop/prompts/worker-reference.md
+  tools/loop/prompts/worker-tail.md
+check-portability: excluded, printed so the proof names its own scope:
+  tools/issues/import/todo-md.sh	the source adapter — reads the one-time prose record's format, and is allowed to
+  tools/issues/core/TodoAdapter.java	the same adapter: it names the record format and the provenance value it
+  tools/issues/core/TodoSections.java	the adapter's grammar — the headings and the metadata line of that format
+  tools/issues/core/Cases.java	the case runner
+  tools/loop/core/CaseList.java	the loop's core's case list — the tooling's own vocabulary, and nothing else: a project's category names may include a word a case group is called
+  tools/loop/core/Classify.java	the loop's core's block classes — ten class names and the sentences their sites write, and nothing else: the vocabulary is the engine's own (`block-classes.tsv` declares the same ten), and one of the ten, `unverified`, is also a scoring status cap's key, so a foreign project whose profile carries that key would read this file as a leaked value. Excluded by name for the same reason `CaseList.java` is, and printed beside it so what is not scanned stays visible
+  tools/**/tests/**	the tooling's test code — the self-tests, cases, mutation sets and fixtures, excluded by location
+  .pi/**	machine-local state: worktrees, captures, session logs
+  openspec/**	the project's documents
+  guidelines/**	the project's documents
+check-portability: the documented exception — the label that authorises work is declared read-only, once:
+  tools/loop/lib.sh:80:LOOP_AUTHORISATION_LABEL="agent/eligible"
+check-portability: OK — 91 engines and 11 templates name no project value (133 value(s) read from the project)

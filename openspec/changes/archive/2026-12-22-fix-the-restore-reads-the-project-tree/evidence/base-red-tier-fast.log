@@ -1,0 +1,15 @@
+# tail worker (phase F) copy: lines 985626-985633 and 986066-986070 of /home/tim/projects/NaviVeylin/.pi/issue-loop/base-red.log —
+# the gate's own base-red measure of the one step its tally reports as an error, taken on base ffda8147963dff1017050773ac19aeab1ddc3cde.
+# 2026-12-22T17:09:25Z — tools/loop/tests/loop-selftest.sh --from-git ffda8147963dff1017050773ac19aeab1ddc3cde --tier fast on ffda8147963d, gate exit 0
+LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-GATE-STEP-BOUND: 3000s per step — a step that reaches it is ended, named and counted as an error
+LOOP-GATE-POOL: at most 4 suite step(s) in flight at once — the first steps and the build run alone
+LOOP-GATE-BASE: ffda8147963dff1017050773ac19aeab1ddc3cde (from --base)
+LOOP-GATE-TREE: head=ffda8147963dff1017050773ac19aeab1ddc3cde diff=e3b0c44298fc1c14
+LOOP-BASERED: measuring the profile's 1 step(s) on ffda8147963dff1017050773ac19aeab1ddc3cde — this pre-flight writes no tally
+gate: tools/loop/tests/loop-selftest.sh --from-git ffda8147963dff1017050773ac19aeab1ddc3cde --tier fast
+loop-selftest: land 3 cases 7.51 s
+loop-selftest: leftovers 1 cases 0.67 s
+loop-selftest: all 314 cases passed (JDK 21, offline, no token, no sandbox) — 718.96 s, selection: --from-git ffda8147963dff1017050773ac19aeab1ddc3cde
+gate: tools/loop/tests/loop-selftest.sh --from-git ffda8147963dff1017050773ac19aeab1ddc3cde --tier fast — 721s
+LOOP-BASERED: tests=314 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --from-git ffda8147963dff1017050773ac19aeab1ddc3cde --tier fast 721s) — failing:none

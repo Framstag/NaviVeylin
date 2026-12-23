@@ -25,6 +25,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
   printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
   printf '%s\n' 'run#aCreatedChangeIsCommittedWithTheItem'
+  printf '%s\n' 'run#theRestoreReadsTheProjectTreeNotThePatch'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -691,4 +692,45 @@ case_run_aCreatedChangeIsCommittedWithTheItem() {
     "the deletion is named in the run's record"
   assert_contains "$(cat "$events")" '"source":"openspec/changes/add-prepared-change"' \
     "and the record names the source copy that went"
+}
+
+case_run_theRestoreReadsTheProjectTreeNotThePatch() {
+  # files: tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/evidence.sh tools/tooling.json
+  # The restore's paths come from the project tree's own reading (issue #1495): a path only the kept patch names is
+  # the worktree's diff against the base and is not evidence of a write in the project tree. The probe hands
+  # `restore_project_difference` a patch naming `ops.txt` while the two readings differ on `round-wrote.txt` instead,
+  # and asserts the restore names back the reading's path alone and leaves the worktree's path where it stands.
+  local d p patch report out status
+  d=$(scratch); p=$(new_project)
+  printf 'base\n' > "$p/ops.txt"
+  printf 'base\n' > "$p/round-wrote.txt"
+  git -C "$p" add ops.txt round-wrote.txt >/dev/null 2>&1
+  git -C "$p" commit -qm 'fixture: the two paths the restore must tell apart' >/dev/null 2>&1 ||
+    fail "could not commit the fixture's paths"
+  patch="$d/kept.patch"
+  printf '%s\n' \
+    'diff --git a/ops.txt b/ops.txt' \
+    '--- a/ops.txt' \
+    '+++ b/ops.txt' \
+    '@@ -1 +1 @@' \
+    '-base' \
+    "+the worktree's line" > "$patch"
+  report="$d/probe-report.md"; : > "$report"
+  out=$(bash -c '
+    root="$1"; patch="$2"; report="$3"
+    here="$LOOP_ENGINE"
+    LOOP_ROOT="$root"; LOOP_STATE_FILE="$root/.pi/issue-loop/run.json"
+    source "$here/leftovers.sh"
+    before=$(printf "work-tree=true\n")
+    after=$(printf "work-tree=true\n M round-wrote.txt\n")
+    restore_project_difference "$report" "$before" "$after" "$patch" || true
+  ' probe "$p" "$patch" "$report" 2>&1); status=$?
+  assert_eq 0 "$status" "the restore probe runs: $out"
+  assert_eq "LOOP-OUTSIDE-WRITE-RESTORED: round-wrote.txt" \
+    "$(grep '^LOOP-OUTSIDE-WRITE-RESTORED:' "$report" || true)" \
+    "the restore names back the project reading's path alone, not the worktree patch's path"
+  assert_eq "base" "$(cat "$p/round-wrote.txt")" \
+    "the project reading's path is taken back"
+  assert_not_contains "$(cat "$report")" "LOOP-OUTSIDE-WRITE-RESTORED:.*ops.txt" \
+    "a path only the kept patch names is not named as restored in the project tree"
 }

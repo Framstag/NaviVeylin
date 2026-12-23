@@ -1,0 +1,5 @@
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   an item whose branch carries no copy of its change is blocked, not landed: expected 'blocked', got 'done'
+--- run#anItemWhoseChangeTheBranchLacksIsNotLanded[0] (exit 1)
+  an item whose branch carries no copy of its change is blocked, not landed: expected 'blocked', got 'done'
+FAIL run#anItemWhoseChangeTheBranchLacksIsNotLanded
+loop-selftest: 1 of 1 cases failed

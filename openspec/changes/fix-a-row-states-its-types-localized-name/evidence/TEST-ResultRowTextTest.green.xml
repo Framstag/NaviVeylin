@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.search.ResultRowTextTest" tests="20" skipped="0" failures="0" errors="0" timestamp="2026-12-17T09:51:20.518Z" hostname="dingens" time="0.629">
+  <properties/>
+  <testcase name="aDuplicateRowNamesTheTypeByItsDescription" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.22"/>
+  <testcase name="Region name is not repeated when the label is that name - car" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.323"/>
+  <testcase name="A name hit without an indexed address stays readable" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.014"/>
+  <testcase name="Car description is empty when the entry carries no postal area" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <testcase name="Region name is not repeated when the label is that name" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.031"/>
+  <testcase name="Duplicate results keep the object's own name" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <testcase name="aDuplicateRowKeepsTheObjectsOwnNameAndItsTypesDescription" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <testcase name="Result shows label and region" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <testcase name="Result without a region shows the label alone" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.0"/>
+  <testcase name="Resolved street address is a phone-only row fact" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.0"/>
+  <testcase name="Postal code is shown once" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.0"/>
+  <testcase name="Only a name hit needs an address resolved at its position" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <testcase name="Duplicate results show disambiguation fields" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <testcase name="aDuplicateRowFallsBackToTheTypeName" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <testcase name="An address hit is not given its address twice" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <testcase name="A name hit shows the address resolved at its position" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <testcase name="Results list shown" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <testcase name="A repeated name identical to the label is not repeated in the detail line" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <testcase name="The resolved address is the street and the house number, or nothing" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.003"/>
+  <testcase name="A row without a duplicate label and without an address has no detail line" classname="com.naviveylin.core.search.ResultRowTextTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

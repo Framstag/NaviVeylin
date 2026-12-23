@@ -1,0 +1,11 @@
+loop-mutations: selected 2 of 574 records (labels: 1478.1 1478.2)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.5pK3iX
+RED    1478.1  repeat#aRangedReadOfUndeliveredLinesIsServed   (the guard that serves a ranged read of lines the child does not hold, so the refusal names lines the child never received (issue #1478)) [577 ms]
+       2026-12-18T23:30:33Z — case log line 1: a ranged read of lines the child was never handed is served: 'LINE07-abcdefgh' not found in: [LOOP-REPEAT-READ: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.riP0SL/cases/0/tree/case.meThwa/section.md was handed ove
+RED    1478.2  repeat#aRangedReadOfUndeliveredLinesIsServed   (the delivered line count the refusal cites, so the notice names the raw file lines rather than the range the child holds (issue #1478)) [578 ms]
+       2026-12-18T23:30:34Z — case log line 1: naming the delivered range and not the raw line count of the file: 'as lines:1-6' not found in: [LOOP-REPEAT-READ: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.u7G8qS/cases/0/tree/case.MfhohN/section.md was handed 
+restore 1478.1 repeat#aRangedReadOfUndeliveredLinesIsServed green again
+restore 1478.2 repeat#aRangedReadOfUndeliveredLinesIsServed green again
+
+red-when-mutated: 2 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 2 record(s), 1 green run(s) of 2 queued — red 1.1 s, green 0.5 s, total 1.8 s

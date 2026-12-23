@@ -1,0 +1,9 @@
+run#aRebaseMarksTheGateEvidenceStale| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+run#aRebaseMarksTheGateEvidenceStale| HEAD ist jetzt bei 494459f init
+run#aRebaseMarksTheGateEvidenceStale|   the rebase wrote no record on the branch: Schwerwiegend: Pfad 'openspec/changes/archive/2026-01-01-fix-a-rebased-branch/evidence/gate-evidence-stale.md' existiert nicht in 'fix/issue-24-a-rebased-branch'
+--- run#aRebaseMarksTheGateEvidenceStale[0] (exit 1)
+Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+HEAD ist jetzt bei 494459f init
+  the rebase wrote no record on the branch: Schwerwiegend: Pfad 'openspec/changes/archive/2026-01-01-fix-a-rebased-branch/evidence/gate-evidence-stale.md' existiert nicht in 'fix/issue-24-a-rebased-branch'
+FAIL run#aRebaseMarksTheGateEvidenceStale
+loop-selftest: 1 of 1 cases failed

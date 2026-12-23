@@ -1,0 +1,4 @@
+== run#theRestoreReadsTheProjectTreeNotThePatch
+PASS run#theRestoreReadsTheProjectTreeNotThePatch
+== run#childWriteOutsideTheWorktreeIsNoted
+PASS run#childWriteOutsideTheWorktreeIsNoted

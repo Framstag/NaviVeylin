@@ -31,6 +31,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#anArmTableInASecondFileIsCompared'
   printf '%s\n' 'driver#everyEngineScriptIsInTheTable'
   printf '%s\n' 'driver#noEngineFileExceedsItsBound'
+  printf '%s\n' 'driver#theLayoutTableIsRaisedByItsTool'
   printf '%s\n' 'driver#aFileWithoutABoundIsRefused'
   printf '%s\n' 'driver#aNameAssignedTwiceIsRefused'
   printf '%s\n' 'driver#anUndeclaredReadIsRefused'
@@ -2963,4 +2964,27 @@ case_driver_aCasesScratchRootIsTheSameWidthWhateverTheSlot() {
   esac
   assert_eq "$(printf '%03d' "$((10#$slot))")" "$slot" \
     "and the name is the slot's own number, zero-padded, which is what gives every slot a path of the same length"
+}
+case_driver_theLayoutTableIsRaisedByItsTool() {
+  # files: tools/loop/ tools/loop/layout.tsv tools/gen-layout-table.sh
+  # The table's bound column is a measurement, and every branch of this engine edits it by hand — measured 2026-12-23: seventeen
+  # of eighteen conflicting requests met on this one file, and two of them shipped the table with `<<<<<<< HEAD` in it. The tool
+  # computes the column, so the table is checked against the tool instead of against a reader's memory.
+  local out status
+  out=$(bash "$LOOP_PROJECT_ROOT/tools/gen-layout-table.sh" --root "$LOOP_PROJECT_ROOT" --check 2>&1)
+  status=$?
+  assert_eq "0" "$status" "the table is raised by its own tool: $out"
+  assert_contains "$out" "layout-table: ok" "and the tool says so in one line"
+  # The tool raises and never lowers: a row with headroom is not a stale row, because the column is a ceiling.
+  local d
+  d=$(scratch)
+  mkdir -p "$d/tools/loop"
+  printf 'a\nb\nc\n' > "$d/tools/loop/a.sh"
+  printf 'a.sh\t2\t-\t-\n' > "$d/tools/loop/layout.tsv"
+  bash "$LOOP_PROJECT_ROOT/tools/gen-layout-table.sh" --root "$d" >/dev/null 2>&1
+  assert_eq "a.sh	3	-	-" "$(cat "$d/tools/loop/layout.tsv")" "a file past its bound raises the row to its length"
+  printf 'a.sh\t5\t-\t-\n' > "$d/tools/loop/layout.tsv"
+  bash "$LOOP_PROJECT_ROOT/tools/gen-layout-table.sh" --root "$d" >/dev/null 2>&1
+  assert_eq "a.sh	5	-	-" "$(cat "$d/tools/loop/layout.tsv")" "a file inside its bound keeps the headroom it was argued for"
+  return 0
 }

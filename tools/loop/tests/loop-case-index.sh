@@ -670,6 +670,7 @@ loop_run_shell_case() {
     'driver#aSecondCasesFileIsVisibleToBothStartUpReaders') fn=case_driver_aSecondCasesFileIsVisibleToBothStartUpReaders ;;
     'driver#everyEngineScriptIsInTheTable') fn=case_driver_everyEngineScriptIsInTheTable ;;
     'driver#noEngineFileExceedsItsBound') fn=case_driver_noEngineFileExceedsItsBound ;;
+    'driver#theLayoutTableIsRaisedByItsTool') fn=case_driver_theLayoutTableIsRaisedByItsTool ;;
     'driver#aFileWithoutABoundIsRefused') fn=case_driver_aFileWithoutABoundIsRefused ;;
     'driver#aNameAssignedTwiceIsRefused') fn=case_driver_aNameAssignedTwiceIsRefused ;;
     'driver#anUndeclaredReadIsRefused') fn=case_driver_anUndeclaredReadIsRefused ;;

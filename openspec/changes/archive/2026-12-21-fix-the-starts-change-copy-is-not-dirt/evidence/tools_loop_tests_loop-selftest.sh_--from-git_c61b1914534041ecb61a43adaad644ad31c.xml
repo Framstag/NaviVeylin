@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="tools/loop/tests/loop-selftest.sh --from-git c61b1914534041ecb61a43adaad644ad31cf47cd --tier fast" tests="314" failures="0" errors="0" time="360" run="1759126">
-  <system-out>loop-selftest: land 3 cases 6.33 s loop-selftest: leftovers 1 cases 0.45 s loop-selftest: all 314 cases passed (JDK 21, offline, no token, no sandbox) — 357.16 s, selection: --from-git c61b1914534041ecb61a43adaad644ad31cf47cd</system-out>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git c61b1914534041ecb61a43adaad644ad31cf47cd --tier fast" tests="314" failures="0" errors="0" time="372" run="81409">
+  <system-out>loop-selftest: land 3 cases 6.44 s loop-selftest: leftovers 1 cases 0.46 s loop-selftest: all 314 cases passed (JDK 21, offline, no token, no sandbox) — 368.87 s, selection: --from-git c61b1914534041ecb61a43adaad644ad31cf47cd</system-out>
 </testsuite>

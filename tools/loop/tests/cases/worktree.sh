@@ -50,6 +50,7 @@ loop_shell_cases() {
   printf '%s\n' 'worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable'
   printf '%s\n' 'worktree#setsAsideAReworkCutBranchAndStartsFresh'
   printf '%s\n' 'worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody'
+  printf '%s\n' 'worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept'
 }
 
 case_worktree_theWorktreeAndTheItemStartAreTheArmsOwnBody() {
@@ -1384,4 +1385,51 @@ case_worktree_aMissingChangeRefusesTheItem() {
   [ -e "$w/openspec/changes/add-absent" ] && fail "the refusal created an empty change directory"
   [ -e "$PI_STUB_LOG" ] && fail "a child process was started for a refused item"
   assert_eq "" "$(run_state "$p" get '.changeCopies["31"] // ""')" "a refused copy is not recorded"
+}
+case_worktree_aFailedRequestReadIsRetriedBeforeBranchesAreKept() {
+  # files: tools/loop/worktree.sh tools/loop/lib.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/
+  local d p origin out
+  d=$(scratch); p=$(new_project); origin="$d/origin.git"
+  git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
+  git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not publish the base"
+  git -C "$p" switch -c fix/issue-1-landed >/dev/null 2>&1 || fail "could not create the landed branch"
+  printf 'the landed fix\n' > "$p/landed.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" commit -qm "fix: the landed one (#1)" >/dev/null 2>&1 || fail "could not commit the landed branch"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not switch back to the base"
+  git -C "$p" merge --ff-only fix/issue-1-landed >/dev/null 2>&1 || fail "could not merge the landed branch"
+  git -C "$p" push -q origin main fix/issue-1-landed >/dev/null 2>&1 || fail "could not publish the landed branch"
+  git -C "$p" branch -D fix/issue-1-landed >/dev/null 2>&1 || fail "could not drop the local copy"
+  mkdir -p "$d/gh" || fail "could not make the forge fixture directory"
+  printf '[{"number":7,"headRefName":"fix/issue-1-other","state":"OPEN"}]\n' > "$d/gh/prs.json" ||
+    fail "could not write the pull-request fixture"
+  # The first read of the open requests fails and the second answers; the seam's own transient retry is off so the
+  # read's own bounded retry is what is measured.
+  out=$(GH_STUB_DIR="$d/gh" GH_STUB_TRANSIENT_FAIL="pr list" GH_STUB_TRANSIENT_TIMES=1 \
+        GH_STUB_TRANSIENT_STATE="$d/read-count" ISSUES_GH_RETRY_DELAYS="" \
+        LOOP_RETRY_OPEN_PRS_DELAYS="0 0" \
+        run_worktree "$p" prune-landed --apply 2>&1) ||
+    fail "the sweep failed on a retried read: $out"
+  assert_contains "$out" "removed origin/fix/issue-1-landed" \
+    "the sweep did not remove the landed head after retrying the failed read"
+  assert_eq "" "$(git -C "$origin" for-each-ref --format='%(refname:short)' 'refs/heads/fix/*')" \
+    "a remote ref was kept after the read answered on retry"
+  assert_eq "1" "$(cat "$d/read-count" 2>/dev/null)" "the forge read was not attempted more than once"
+  # Still failing after the bounded retries keeps every remote ref and names the count in one line.
+  git -C "$p" switch -c fix/issue-2-landed >/dev/null 2>&1 || fail "could not create the second landed branch"
+  printf 'the second landed fix\n' > "$p/landed-2.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" commit -qm "fix: the second landed one (#2)" >/dev/null 2>&1 || fail "could not commit the second landed branch"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not switch back to the base"
+  git -C "$p" merge --ff-only fix/issue-2-landed >/dev/null 2>&1 || fail "could not merge the second landed branch"
+  git -C "$p" push -q origin main fix/issue-2-landed >/dev/null 2>&1 || fail "could not publish the second landed branch"
+  git -C "$p" branch -D fix/issue-2-landed >/dev/null 2>&1 || fail "could not drop the local copy of the second branch"
+  out=$(GH_STUB_DIR="$d/gh" GH_STUB_READ_FAIL="pr list" LOOP_RETRY_OPEN_PRS_DELAYS="0 0" \
+        run_worktree "$p" prune-landed --apply 2>&1) ||
+    fail "the sweep failed on an unread forge: $out"
+  assert_contains "$out" "1 kept (the open pull requests could not be read)" \
+    "the failed read is not named by the count it kept"
+  assert_eq "fix/issue-2-landed" "$(git -C "$origin" for-each-ref --format='%(refname:short)' 'refs/heads/fix/*')" \
+    "a remote ref was removed while the open pull requests could not be read"
 }

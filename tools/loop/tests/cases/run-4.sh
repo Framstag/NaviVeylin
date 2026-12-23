@@ -572,7 +572,7 @@ case_run_theRemoteSweepKeepsAnOpenPullRequest() {
   assert_eq "fix/issue-1-landed fix/issue-1-open" "$(sweep_remote_heads)" "the read-only sweep deleted a remote ref"
 
   # A forge that cannot be read is not a forge with no pull requests: an unattended `--apply` deletes nothing.
-  out=$(GH_STUB_DIR="$d/gh" GH_STUB_READ_FAIL="pr list" run_worktree "$p" prune-landed --apply 2>&1) ||
+  out=$(GH_STUB_DIR="$d/gh" GH_STUB_READ_FAIL="pr list" LOOP_RETRY_OPEN_PRS_DELAYS="0 0" run_worktree "$p" prune-landed --apply 2>&1) ||
     fail "the sweep failed on an unreadable forge: $out"
   assert_contains "$out" "kept origin/fix/issue-1-landed — the open pull requests could not be read" \
     "an unreadable forge keeps every remote ref and names why"

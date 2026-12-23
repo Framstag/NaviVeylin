@@ -1241,11 +1241,26 @@ loop_issue_json() {
 # the sweep that deletes a remote ref must not delete that one (issue #763). No `--state`: `gh pr list` answers the
 # open pull requests without it, and the status namespace's own word is the project's to declare, not this engine's
 # (`tools/sensors/conditions/pr-conflicts.sh` reads it the same way). Returns 1 when the forge cannot be read: an
-# outage is not a forge with no pull requests, and the caller keeps every ref rather than deciding so.
+# outage is not a forge with no pull requests, and the caller keeps every ref rather than deciding so. The read is
+# retried a bounded number of times, with the delays the profile records, so one failed answer does not keep every
+# remote ref before the next start (issue #1516).
 loop_open_pull_request_heads() {
-  local out
-  out=$(gh pr list --limit 200 --json headRefName 2>/dev/null) || return 1
-  printf '%s\n' "$out" | jq -r '.[].headRefName // empty' 2>/dev/null || return 1
+  local out heads attempt=1 max delays delay
+  max=$(loop_conf_value LOOP_RETRY_OPEN_PRS_MAX)
+  delays=$(loop_conf_value LOOP_RETRY_OPEN_PRS_DELAYS)
+  case "$max" in ''|*[!0-9]*) max=2 ;; esac
+  while :; do
+    if out=$(gh pr list --limit 200 --json headRefName 2>/dev/null) &&
+       heads=$(printf '%s\n' "$out" | jq -r '.[].headRefName // empty' 2>/dev/null); then
+      [ -z "$heads" ] || printf '%s\n' "$heads"
+      return 0
+    fi
+    [ "$attempt" -le "$max" ] || return 1
+    delay=$(printf '%s\n' $delays | sed -n "${attempt}p")
+    [ -n "$delay" ] || return 1
+    sleep "$delay"
+    attempt=$((attempt + 1))
+  done
 }
 
 # The forge's three readings of a pull request the run opened (issue #1174): the state the head's checks are in,

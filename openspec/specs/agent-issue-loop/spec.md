@@ -3257,11 +3257,7 @@ A kept worktree that `create` switches to a new base SHALL be left with the conf
 
 ### Requirement: The run's end sweeps the branches it made
 
-When a run ends it SHALL remove every branch the loop names whose patches the base already holds, unless a
-worktree holds it or the **last** review round the change it carries answered refused it — a refusal a later round
-did not repeat is not the branch's verdict. It SHALL sweep those names on the remote as well as locally, against
-the fetched `origin/<base branch>`, and SHALL keep and name a remote ref that is the head of an open pull request —
-every remote ref when the open pull requests cannot be read. It SHALL print what it removed and what it kept.
+When a run ends it SHALL remove every branch the loop names whose patches the base holds, unless a worktree holds it or the last review round refused it (a later non-repeat does not count). It SHALL sweep the remote against the fetched `origin/<base branch>`, retry a failed read of the open pull requests within its recorded bound, keep and name an open pull request's remote head, keep every remote ref naming the count when the read still fails, and print what it removed and what it kept.
 
 #### Scenario: A refusal a later round repaired does not keep a landed branch
 
@@ -3293,6 +3289,12 @@ every remote ref when the open pull requests cannot be read. It SHALL print what
 - **THEN** the sweep compares against the fetched `origin/<base branch>` and removes that branch, so a branch
   landed during or after the run is not kept as work the base does not have
 - **Case**: `run#theSweepComparesAgainstTheFetchedBase`
+
+#### Scenario: A failed request read is retried before branches are kept
+
+- **WHEN** a run's end sweeps a landed remote branch and the first read of the open pull requests fails while the next answers, or every retry fails
+- **THEN** the sweep retries the read, removes the landed branch when the read answers, keeps the head of an open pull request, and when the read still fails keeps every remote ref and names the number kept in one line
+- **Case**: `worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept`
 
 ### Requirement: A stale skip asks its own question
 

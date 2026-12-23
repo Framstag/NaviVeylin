@@ -62,6 +62,14 @@ or a range of it — the range is its own `offset` and `limit`, not a shell call
 that comes back refused names the call that answers it, so take that one instead of rephrasing the shell line. The
 four families in full, with what is *not* refused and the measurements behind each, are in `{{WORKER_REFERENCE}}`.
 
+**Never wait for something your own phase produces.** A `sleep`, a poll, or a `tail -f` on a path that the gate, the report
+or the reviewer writes buys nothing: those phases run *after* you, and the file is empty or absent while you hold the turn.
+Measured 2026-12-23 on the children's own `durationMs` records: 97-99 % of a child's tool time is `ctx_shell`, and the three
+longest single calls of a 45-minute item were 600, 600 and 540 seconds — sleeps waiting for a gate log that their phase never
+writes. A shell call that outlives `LOOP_CHILD_STALL_MAX_SECONDS` now ends the child as *waiting, not working*, and the item
+spends its cycle for nothing. If a result you need does not exist yet, finish the work that produces it; the gate is run for
+you and its answer is in the report you are handed next round.
+
 **A read that arrived cut is not the file.** A tool result can be a window: `tools/pi-trim-result.mjs` cuts every
 result above `LOOP_TOOL_RESULT_MAX_CHARS` (`tools/loop/loop.conf`) and appends `[LOOP-TRIMMED: … the first N are shown
 — read the rest in ranges (ctx_read mode="lines:N-M")]`, and the read tool stops at its own cap

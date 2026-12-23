@@ -470,6 +470,27 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
       kill -KILL -"$child" 2>/dev/null || true
       break
     fi
+    # A child that has produced no stream event for this long is waiting, not working (issue #1387's sibling, measured
+    # 2026-12-23): the children's own `durationMs` records show 97-99 % of their tool time inside `ctx_shell`, and the
+    # longest single calls in four items were 600, 600 and 540 seconds — a child asleep, waiting for a file its own phase
+    # cannot produce. The wall-clock cap below cannot see that: three sleeps of ten minutes fit inside a 45-minute cap.
+    # The bound is deliberately generous — no legitimate tool call in this project reaches it, because the gate runs
+    # outside the child — and a value of 0 declares no such bound.
+    stall_cap=$(loop_conf_value LOOP_CHILD_STALL_MAX_SECONDS)
+    case "$stall_cap" in ''|*[!0-9]*) stall_cap=1200 ;; esac
+    if [ "$stall_cap" -gt 0 ]; then
+      quiet=$(($(date +%s) - $(stat -c %Y "$2" 2>/dev/null || printf '%s' "$now")))
+      [ "$quiet" -ge 0 ] || quiet=0
+      if [ "$quiet" -ge "$stall_cap" ]; then
+        ended_by=stall
+        timed_out=1
+        loop_emit child-stall-ended phase="$phase" silent="$(fmt_elapsed "$quiet")" --stderr
+        kill -TERM -"$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null
+        sleep 1
+        kill -KILL -"$child" 2>/dev/null || true
+        break
+      fi
+    fi
     if [ $(( now - started )) -ge "$cap" ]; then
       ended_by=cap
       timed_out=1

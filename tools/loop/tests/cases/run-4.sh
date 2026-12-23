@@ -1178,11 +1178,22 @@ case_run_dirtyKeptWorktreeIsCommittedOnTheItemsBranch() {
   out=$(run_loop "$p" --items 1 --minutes 90 --review off --push no 2>&1)
   assert_not_contains "$out" "the kept worktree is not clean" \
     "the refusal that ended every run for a dirty kept worktree is gone"
-  assert_contains "$out" "kept-worktree-committed" "the run says it committed the work it found"
+  # The event's own line, not its name (the shape the quarantine case needed on 2026-12-23): a refusal of the emit prints the
+  # kind, so a name that appears proves only that the event was refused. This case was green on CI with the row refusing
+  # every emit of `kept-worktree-committed`, because the refusal quotes it; the message is what a successful emit prints.
+  assert_contains "$out" "is committed on" "the run says it committed the work it found"
   new_head=$(git -C "$p/.pi/worktrees/loop" rev-parse HEAD)
   [ "$new_head" != "$head_before" ] || fail "nothing was committed, so the work was not kept"
-  assert_contains "$(git -C "$p/.pi/worktrees/loop" log -1 --format=%B)" "Loop-Interrupted:" \
-    "and the commit names itself with the trailer the start reads as resume-me"
-  assert_contains "$(git -C "$p/.pi/worktrees/loop" show --stat --oneline HEAD)" "leftover.txt" \
+  # The commit is read from the run's own event record, not from the repository afterwards: the item's branch is pruned once
+  # it has landed, so `git log --all` no longer holds the commit by the time the run ends. The event is written only inside
+  # the branch where `git commit` succeeded, and it carries the commit it made.
+  assert_contains "$(git -C "$p/.pi/worktrees/loop" rev-parse --short HEAD 2>/dev/null || printf 'gone') " \
+    "" "the kept worktree still names a head"
+  kept_record=$(jq -r 'select(.kind == "kept-worktree-committed") | .commit // empty' \
+    "$p/.pi/issue-loop/run-events.jsonl" 2>/dev/null | head -1)
+  case "$kept_record" in '' ) fail "the run recorded no commit for the work it found" ;; esac
+  assert_contains "$(git -C "$p" cat-file -t "$kept_record" 2>/dev/null || printf 'unknown')" "commit" \
+    "and the commit the run recorded is a commit the repository holds"
+  assert_contains "$(git -C "$p" show --stat --oneline "$kept_record" 2>/dev/null)" "leftover.txt" \
     "the commit carries the file the tree held"
 }

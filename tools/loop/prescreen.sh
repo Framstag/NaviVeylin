@@ -344,6 +344,23 @@ candidates_json=$(loop_issue_tool list.sh --eligible-only --json ${limit_args[@]
   loop_die "prescreen: the issue tooling could not list eligible items"
 [ -n "$candidates_json" ] || candidates_json='[]'
 
+# The categories this slot may take (the owner's rule of 2026-12-23, a second run beside the first): two runs of this engine
+# share one tracker, so each screens the *population it was started for* and the two never offer the same item. An empty
+# value — the default, and every project that runs one slot — filters nothing, so slot 1 screens exactly as it always did.
+# The categories are the project's own label values (`category/<value>`), read from the profile's vocabulary rather than
+# spelled here.
+slot_categories="${LOOP_SLOT_CATEGORIES:-$(loop_conf_value LOOP_SLOT_CATEGORIES)}"
+case "$slot_categories" in
+  ''|*[!A-Za-z0-9,._/-]*) ;;
+  *)
+    candidates_json=$(printf '%s' "$candidates_json" | jq -c --arg cats "$slot_categories" '
+      ($cats | split(",") | map(gsub("^[[:space:]]+|[[:space:]]+$"; "")) | map(select(length > 0)) | map("category/" + .)) as $want
+      | [ .[] | select([.labels[]? | if type == "object" then .name else . end] | any(. as $l | $want | index($l))) ]' 2>/dev/null) ||
+      candidates_json='[]'
+    [ -n "$candidates_json" ] || candidates_json='[]'
+    ;;
+esac
+
 # What this run has already recorded `blocked` (#913), read once rather than per candidate: a run's item carries the
 # change it was worked as, so the items that share a blocked item's change are the ones its unlanded prerequisite
 # holds. A record the run's own bound ended is not a prerequisite failure — `state.sh next` reads the same field the

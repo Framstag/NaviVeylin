@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git b493e054c735e984457ca6d13ab9d4f5314cee2b --tier fast" tests="0" failures="0" errors="1" time="50" run="2570256">
+  <system-out>loop-selftest: selected 314 of 735 cases (files: guidelines/Backlog.recipes.md openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/.openspec.yaml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/design.md openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/after-change.log openspec/changes/archive/2026-12-20-the-ba</system-out>
+</testsuite>

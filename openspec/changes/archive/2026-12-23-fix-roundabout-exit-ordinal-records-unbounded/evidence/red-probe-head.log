@@ -1,0 +1,5 @@
+2026-12-23T12:20:26Z
+base: aaa7f92907f481db88c344719c2e4c4aa19ab77c
+cmd: tools/look.sh 'upper bound|unbounded|clamp' --path auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt
+LOOK: 0 matches in 0 files of /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt for 'upper bound|unbounded|clamp'
+exit=1

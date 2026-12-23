@@ -99,8 +99,23 @@ object NavigationTemplateMapper {
     }
 
     /**
-     * Whether [step]'s maneuver carries its exit ordinal to the host, so the host draws its own
-     * numbered roundabout and the app supplies no icon for it.
+     * Whether [step]'s maneuver carries its exit ordinal to the host (spec: auto/navigation-view —
+     * A roundabout exit uses the number-bearing host maneuver). The number is supplied both to the
+     * host and as the app's own numbered glyph, so the exit stays identified whichever of the two
+     * the host draws.
+     *
+     * The ordinal has **no upper bound** by decision (item #135, recorded 2026-12-21T15:50:35Z,
+     * option (a)): `Maneuver.Builder.setRoundaboutExitNumber` documents `@IntRange(from = 1)` and no
+     * maximum; our own numbered glyph shrinks any number to fit the ring and never clips it
+     * (ordinal 112 → 48×24 px inside a 57 px inner diameter;
+     * `app(device): RoundaboutExitGlyphDeviceTest`); and the host's own rendering is unobservable
+     * here — `desktop-head-unit` is refused by this shell's allowlist and is the AOSP reference
+     * renderer rather than Google's projection host (design D6 of
+     * `fix-roundabout-exit-number`). A two-digit clamp is not a measurement either: ordinal 112
+     * measures 0.250 of the symbol's edge at 48 px but 0.143 at the phone overlay's 168 px, below
+     * the 0.16 floor ordinals 1/3/12 hold to, so the threshold is size-dependent. Only the bottom
+     * bound (`> 0`) is required, because `setRoundaboutExitNumber` requires a positive value and
+     * the host builder rejects a number-bearing type with no number.
      */
     fun carriesExitNumber(step: RouteStep): Boolean =
         turnTypeFor(step) == TurnType.ROUNDABOUT_LEAVE && step.exitOrdinal > 0

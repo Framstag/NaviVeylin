@@ -1,0 +1,8 @@
+2026-12-23T12:22:49Z
+base: aaa7f92907f481db88c344719c2e4c4aa19ab77c
+cmd: tools/look.sh 'upper bound|unbounded|clamp' --path auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt
+LOOK: 2 matches in 1 files of /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt for 'upper bound|unbounded|clamp'
+LOOK-FILE: auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt 2
+auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt:107:     * The ordinal has **no upper bound** by decision (item #135, recorded 2026-12-21T15:50:35Z,
+auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt:114:     * `fix-roundabout-exit-number`). A two-digit clamp is not a measurement either: ordinal 112
+exit=0

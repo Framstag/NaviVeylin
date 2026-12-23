@@ -1,0 +1,15 @@
+REVERT-CHECK MUTATION: restore the base KDoc of carriesExitNumber, removing the recorded reason
+2026-12-23T12:23:30Z
+cmd: tools/look.sh 'upper bound|unbounded|clamp' --path auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt
+LOOK: 0 matches in 0 files of /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt for 'upper bound|unbounded|clamp'
+exit=1
+
+restored fixed file 2026-12-23T12:23:32Z
+cmp: identical
+sha256: 5c060dbec3bd50add9be88eb10ba031f96375ed4a505eae921a672f4d3410614  auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt
+cmd: tools/look.sh 'upper bound|unbounded|clamp' --path auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt
+LOOK: 2 matches in 1 files of /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt for 'upper bound|unbounded|clamp'
+LOOK-FILE: auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt 2
+auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt:107:     * The ordinal has **no upper bound** by decision (item #135, recorded 2026-12-21T15:50:35Z,
+auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt:114:     * `fix-roundabout-exit-number`). A two-digit clamp is not a measurement either: ordinal 112
+exit=0

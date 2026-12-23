@@ -24,6 +24,7 @@ Gate evidence invalidated by the rebase:
 - tools_loop_tests_loop-mutations-selftest.sh.xml
 - tools_loop_tests_loop-selftest.sh_--case_driver#everyCaseDeclaresTheFilesItCanRe.xml
 - tools_loop_tests_loop-selftest.sh_--case_run#theBaseAheadOfItsRemoteIsRefused.xml
+- tools_loop_tests_loop-selftest.sh_--from-git_56b4b219de31e2c574a9eea28efbbdb2f25.xml
 - tools_loop_tests_loop-selftest.sh_--from-git_c61b1914534041ecb61a43adaad644ad31c.xml
 - tools_loop_tests_loop-selftest.sh_--from-git_d2636fd8649a7341c7d67f4628bd5d9bbb6.xml
 - tools_loop_tests_loop-selftest.sh_--from-git_f3b951605d1ca93005d6441ff865953ac5a.xml

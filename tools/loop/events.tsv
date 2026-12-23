@@ -147,6 +147,7 @@ project-dirt-quarantined	patch:path+dir:path	run: the project tree carried work 
 
 pr-rebase	issue:num+branch:ident+base:ident+behind:num+ahead:num+outcome:ident	run: item #%s rebased %s onto %s before publishing it — %s commit(s) behind, %s ahead: %s\n
 pr-merged	issue:num+number:num+base:ident+commit:ident+landing:ident	run: item #%s asked the forge to land request #%s onto %s — commit %s, landing %s\n
+requests-retired-item-closed	count:num	run: %s standing request(s) whose item is closed were closed rather than rebased again
 pr-opened	issue:num+number:num+branch:ident+base:ident+checks:ident+mergeable:ident+open:num	run: item #%s opened pull request #%s: %s → %s — checks %s, mergeable %s, %s open
 pr-unreachable	issue:num+why:ident	run: item #%s has no pull request — the forge refused the write (%s)
 pr-exists	issue:num+request:num	run: request #%s already exists for item #%s's branch, so the run uses it and goes on to the landing

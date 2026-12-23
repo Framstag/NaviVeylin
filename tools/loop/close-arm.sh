@@ -278,11 +278,27 @@ land_clean_request() { # <issue> <number> <branch> → 0 landed and the item clo
 # by someone else, or one the forge has not finished judging, is left exactly as it stands; `state` is read rather
 # than assumed, because a request this arm has already landed answers MERGED and is not landed a second time.
 land_clean_requests() { # → 0, the owner's clean standing requests landed and their items closed
-  local login prs number branch issue
+  local login prs number branch issue retired=0
   login=$(gh api user --jq .login 2>/dev/null) || return 0
   [ -n "$login" ] || return 0
   prs=$(gh pr list --limit 100 --json number,state,mergeStateStatus,headRefName,author 2>/dev/null) || return 0
   printf '%s\n' "$prs" | jq -e 'type == "array"' >/dev/null 2>&1 || return 0
+  # A request whose item is CLOSED holds nothing this loop still owes (measured 2026-12-23: #1567 for #1490 and #1508 for #1493
+  # stood open in a pipe of eighteen, and the boundary rebased them at every pass). The item closed because its change landed
+  # through another request — the squash took the branch's work — or because a person abandoned it; either way the request has
+  # no reason to stand, and its place in the pipe is one the loop pays for at every boundary. Only the *item* is asked, once per
+  # request, and only when the branch names one: a branch that names no item is not this rule's business.
+  while IFS=$'\t' read -r number branch issue; do
+    [ -n "$number" ] && [ -n "$branch" ] && [ -n "$issue" ] || continue
+    [ "$(gh issue view "$issue" --json state --jq .state 2>/dev/null || true)" = "CLOSED" ] || continue
+    gh pr close "$number" --comment "the item this branch names (#$issue) is closed, so the request holds nothing the loop still owes — it is closed to keep the pipe honest" >/dev/null 2>&1 || continue
+    retired=$((retired + 1))
+  done < <(printf '%s\n' "$prs" | jq -r --arg login "$login" '
+    .[]
+    | select((.state // "OPEN") == "OPEN")
+    | select((.author.login // "") == $login)
+    | [.number, .headRefName, ((.headRefName // "") | [scan("[0-9]+")] | .[0] // "")] | @tsv' 2>/dev/null)
+  [ "$retired" -eq 0 ] || loop_emit requests-retired-item-closed count="$retired"
   while IFS=$'\t' read -r number branch; do
     [ -n "$number" ] && [ -n "$branch" ] || continue
     issue=$(printf '%s\n' "$branch" | sed -n 's/[^0-9]*\([0-9][0-9]*\).*/\1/p')

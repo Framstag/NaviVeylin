@@ -2,7 +2,9 @@
 
 ## Purpose
 
-TBD - created by archiving change play-product-requirements. Update Purpose after archive.
+The release build must satisfy Google Play's code-size requirement: an application whose DEX exceeds the documented threshold has to reach the coverage the policy asks for across optimisation, shrinking and obfuscation, and this capability states what the release target measures and what a build must report to prove it.
+
+<!-- purpose-written: 2026-12-23 -->
 
 ## Requirements
 

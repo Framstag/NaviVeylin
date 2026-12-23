@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change play-product-requirements. Update Purpose after archive.
+The application keeps its on-device memory inside the budget Google Play's product requirements name: the rendered tile cache, the native caches and the release build's own footprint are bounded and measured, so a change that grows them is refused by a check rather than discovered by a device.
 
 ## Requirements
 

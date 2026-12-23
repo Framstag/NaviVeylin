@@ -66,6 +66,6 @@ implements it.
   corrected in the same KDoc: `stepForStep` supplies both the number and the icon.
 - No behaviour, no signature, no resource, no spec delta. No test asserts a comment.
 
-**Surface.** `./tools/look.sh 'carriesExitNumber'` reports 5 matches in 4 files; the only production
-site is `NavigationTemplateMapper.kt:120` (`:157` calls it), and the other matches are archived
-evidence and the earlier change's `tasks.md`. Surface: 0 cases added, 0 rewritten, 0 fixtures realigned.
+**Surface.** `./tools/look.sh 'carriesExitNumber'` reports the only production site at
+`NavigationTemplateMapper.kt:120` (and its one call at `:157`); every other match is archived evidence or
+change prose. Surface: 0 cases added, 0 rewritten, 0 fixtures realigned.

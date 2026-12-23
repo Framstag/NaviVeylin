@@ -24,13 +24,11 @@
 - [x] 1.5 Classify the delta: this change introduces no spec id (`skip_specs: true`), so
       `tools/feature-list/specs.json` gains no row; verify with
       `bash tools/gen-feature-list.sh --check-classification`.
-- [x] 1.6 Run the structural checks the gate's plan selects for this delta from the change root:
-      `tools/check-doc-routes.sh`, `tools/check-openspec-hygiene.sh`, and
-      `tools/check-case-names.sh`. `check-doc-routes.sh` and `check-case-names.sh` pass;
-      `check-openspec-hygiene.sh` reports this change clean but exits 1 on two pre-existing shipped
-      specs whose `## Purpose` is still the archive placeholder
-      (`openspec/specs/release-dex-requirement/spec.md:5`,
-      `openspec/specs/app-memory-budget/spec.md:5`, both present on the base commit and untouched by
-      this change) — recorded as base red, not repaired here.
+- [x] 1.6 Run the deterministic checks the gate's plan selects for this delta from the change root:
+      `tools/check-doc-routes.sh`, `tools/check-rule-routes.sh`,
+      `tools/check-openspec-hygiene.sh`, `tools/check-todo-references.sh`, and
+      `tools/check-case-names.sh`. All pass on base
+      `0f351fc907ea2859ed3f9fbea114220a1bb68377`; `check-openspec-hygiene.sh` reports the
+      OpenSpec artifacts consistent and exits 0.
 - [x] 1.7 Archive the change with its delta: `openspec archive --yes fix-roundabout-exit-ordinal-records-unbounded`
       → `openspec/changes/archive/2026-12-23-fix-roundabout-exit-ordinal-records-unbounded`.

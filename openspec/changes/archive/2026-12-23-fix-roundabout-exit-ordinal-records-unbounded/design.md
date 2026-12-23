@@ -34,9 +34,9 @@ supplied both to the host and as the app's own glyph, which is what `stepForStep
 ## Blast radius
 
 One production file, one KDoc block, no executable line changed: no signature, no branch, no resource,
-no test. `./tools/look.sh 'carriesExitNumber'` reports 5 matches in 4 files; the only production site is
-`NavigationTemplateMapper.kt:120` and its one call at `:157`. The other matches are archived evidence and
-the earlier change's tasks. The only compiled effect is recompilation of the file.
+no test. The only production site named by `./tools/look.sh 'carriesExitNumber'` is
+`NavigationTemplateMapper.kt:120` and its one call at `:157`; every other match is archived evidence or
+change prose. The only compiled effect is recompilation of the file.
 
 ## Rollback
 

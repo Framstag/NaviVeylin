@@ -766,19 +766,28 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
 # repaired instead of sitting out the run until a person rebases it. The pass is idempotent: a branch that already
 # carries the base is skipped, and a dry run skips the pass at its callers. The forge unreachable writes nothing.
 rebase_conflicting_requests() { # → 0, the owner's conflicting standing requests offered to the rebase
-  local login prs number branch base mergeable issue repo
+  local login prs number branch base mergeable issue repo bound offered
   login=$(gh api user --jq .login 2>/dev/null) || return 0
   [ -n "$login" ] || return 0
   prs=$(gh pr list --limit 100 --json number,mergeable,headRefName,baseRefName,author 2>/dev/null) || return 0
   printf '%s\n' "$prs" | jq -e 'type == "array"' >/dev/null 2>&1 || return 0
   repo="${worktree:-$LOOP_WORKTREE}"
   [ -d "$repo" ] || repo="$LOOP_ROOT"
+  # One candidate at a time (the owner's rule of 2026-12-23): a request is *chosen*, rebased, fixed and landed, and a pass
+  # that offers every conflicted request at every boundary is the opposite — measured 2026-12-23: nineteen conflicting
+  # requests offered at each of 535 launches, 1216 `conflict` outcomes, and the pre-screen itself paying minutes per pass
+  # for branches no worker was going to touch. The next pass takes the next one, so nothing is starved and the cost of a
+  # boundary is one rebase rather than the size of the pipe.
+  bound="${LOOP_REBASE_REQUESTS_PER_PASS:-1}"
+  case "$bound" in ''|*[!0-9]*|0) bound=1 ;; esac
+  offered=0
   # A request this run has already recorded a rework for is not rebased again at the next boundary (#1584): the item is
   # work the run will take, and a pass that re-attempts the same conflict every pass writes a record per pass — measured
   # 2026-12-22, 240 records in 27 minutes for five branches, none of which the rebase could resolve.
   already_recorded=$(jq -r '[(.excluded // [])[] | select((.mechanism // "") == "conflict-rework") | (.issue | tostring)] | join(" ")' \
     "${LOOP_STATE_FILE:-/dev/null}" 2>/dev/null || true)
   while IFS=$'\t' read -r number branch base mergeable; do
+    [ "$offered" -lt "$bound" ] || break
     [ -n "$number" ] && [ -n "$branch" ] && [ -n "$base" ] || continue
     [ "$mergeable" = "CONFLICTING" ] || continue
     issue=$(printf '%s\n' "$branch" | sed -n 's/[^0-9]*\([0-9][0-9]*\).*/\1/p')
@@ -786,6 +795,7 @@ rebase_conflicting_requests() { # → 0, the owner's conflicting standing reques
     case " ${already_recorded:-} " in *" $issue "*) continue ;; esac
     # A branch that already carries the base is not rebased a second time at the same boundary.
     if git -C "$repo" merge-base --is-ancestor "$base" "refs/heads/$branch" 2>/dev/null; then continue; fi
+    offered=$((offered + 1))
     rebase_onto_base "$issue" "$branch" "$base" || true
   done < <(printf '%s\n' "$prs" | jq -r --arg login "$login" '
     .[]

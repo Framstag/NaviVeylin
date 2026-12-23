@@ -237,6 +237,7 @@ loop_run_shell_case() {
     'worktree#aTrackedEditStillBlocksTheMerge') fn=case_worktree_aTrackedEditStillBlocksTheMerge ;;
     'worktree#theGatesTallyTravelsWithTheChangeItMeasured') fn=case_worktree_theGatesTallyTravelsWithTheChangeItMeasured ;;
     'worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable') fn=case_worktree_aBranchWhoseRunEndedBlockedIsNotAdoptable ;;
+    'worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept') fn=case_worktree_aFailedRequestReadIsRetriedBeforeBranchesAreKept ;;
     'prescreen#aTierAItemPassesUnchanged') fn=case_prescreen_aTierAItemPassesUnchanged ;;
     'prescreen#anIssueTwoOpenChangesNameIsRefused') fn=case_prescreen_anIssueTwoOpenChangesNameIsRefused ;;
     'prescreen#aChangeThatIsNoLongerReadyIsRefused') fn=case_prescreen_aChangeThatIsNoLongerReadyIsRefused ;;

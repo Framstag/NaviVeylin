@@ -1856,7 +1856,10 @@ its base is the fetched `origin/<base branch>`,
 because `run.base` is the pin the run started on and a branch that landed while the run was open is unlanded against
 it — that reading kept a fully landed branch with `carries work the base does not have` (#727, #763). Before it
 deletes anything on a shared remote it takes the one reading nobody else can make: `gh pr list` says which heads are
-open pull requests, and a branch that is somebody's review stays. A forge that cannot be read keeps **every** remote
+open pull requests, and a branch that is somebody's review stays. That read is retried within the recorded
+`LOOP_RETRY_OPEN_PRS_MAX` / `LOOP_RETRY_OPEN_PRS_DELAYS` bound, so one failed answer does not keep every remote ref
+before the next start; when the read still fails, every remote ref is kept and the summary names the count it kept
+(issue #1516). A forge that cannot be read keeps **every** remote
 ref: an outage is not a forge with no pull requests. This is the loop's first unattended destructive write to a
 shared remote, so the delete is the remote's own `git push origin --delete`, which a protected branch refuses, and it
 carries a `--force-with-lease` for the tip the ref was judged at — a ref that moved between the read and the delete

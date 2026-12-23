@@ -1,0 +1,7 @@
+worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept|   the sweep did not remove the landed head after retrying the failed read: 'removed origin/fix/issue-1-landed' not found in: kept origin/fix/issue-1-landed — the open pull requests could not be read
+worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept| worktree: 0 landed branch(es) removed · 0 kept (carries work the base does not) · 0 kept (checked out) · 0 kept (the reviewer refused it) · 1 kept (the open pull requests could not be read)
+--- worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept[0] (exit 1)
+  the sweep did not remove the landed head after retrying the failed read: 'removed origin/fix/issue-1-landed' not found in: kept origin/fix/issue-1-landed — the open pull requests could not be read
+worktree: 0 landed branch(es) removed · 0 kept (carries work the base does not) · 0 kept (checked out) · 0 kept (the reviewer refused it) · 1 kept (the open pull requests could not be read)
+FAIL worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept
+loop-selftest: 1 of 1 cases failed

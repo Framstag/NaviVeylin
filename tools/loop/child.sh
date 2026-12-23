@@ -22,6 +22,16 @@ source "$here/leftovers.sh"
 # pays for and then discards: measured 2026-10-26, one gate round of a `tools/loop/**` item cost 971 s over 23
 # suites, an item owed 957 s + 233 s + 972 s of gate and 542 s of phases — 2 704 s against the 2 700 s constant —
 # and the child was ended 8 s after its green `gate-summary.xml` was written (#310, and #664, #666 the same way).
+# The child is a wrapper (`pi-child-events.sh`) with the agent under it, and the agent is what holds the turn. A kill
+# that reaches only the wrapper leaves `pi` alive: measured 2026-12-23, a worker ran 50 minutes past its 45-minute cap
+# and kept writing into the kept worktree because `kill -TERM -"$child"` matched no process group — the wrapper is not
+# a group leader, and the fallback killed the wrapper alone. The tree is walked from the wrapper down instead.
+kill_child_tree() { # <pid> — the process and everything it started, deepest first
+  local pid="$1" kid kids
+  kids=$(pgrep -P "$pid" 2>/dev/null || true)
+  for kid in $kids; do kill_child_tree "$kid"; done
+  kill -TERM "$pid" 2>/dev/null || true
+}
 child_cap() { # → the seconds a child may run
   local floor owes
   floor="${LOOP_CHILD_MAX_SECONDS:-2700}"
@@ -465,7 +475,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
     if [ "$deadline_epoch" -gt 0 ] && [ "$now" -ge "$deadline_epoch" ]; then
       ended_by=deadline
       timed_out=1
-      kill -TERM -"$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null
+      kill_child_tree "$child"
       sleep 1
       kill -KILL -"$child" 2>/dev/null || true
       break
@@ -485,7 +495,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
         ended_by=stall
         timed_out=1
         loop_emit child-stall-ended phase="$phase" silent="$(fmt_elapsed "$quiet")" --stderr
-        kill -TERM -"$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null
+        kill_child_tree "$child"
         sleep 1
         kill -KILL -"$child" 2>/dev/null || true
         break
@@ -494,7 +504,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
     if [ $(( now - started )) -ge "$cap" ]; then
       ended_by=cap
       timed_out=1
-      kill -TERM -"$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null
+      kill_child_tree "$child"
       sleep 1
       kill -KILL -"$child" 2>/dev/null || true
       break
@@ -507,7 +517,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
       if [ $(( turns - turns_base )) -ge "$turns_max" ]; then
         ended_by=turns
         timed_out=1
-        kill -TERM -"$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null
+        kill_child_tree "$child"
         sleep 1
         kill -KILL -"$child" 2>/dev/null || true
         break
@@ -531,7 +541,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
       if [ "$checks_seen" -ge "$checks_max" ]; then
         ended_by=checks
         timed_out=1
-        kill -TERM -"$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null
+        kill_child_tree "$child"
         sleep 1
         kill -KILL -"$child" 2>/dev/null || true
         break
@@ -572,7 +582,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
       if [ "$ctx_bound" -gt 0 ] && [ "$ctx_max" -ge "$ctx_bound" ]; then
         ended_by=context
         timed_out=1
-        kill -TERM -"$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null
+        kill_child_tree "$child"
         sleep 1
         kill -KILL -"$child" 2>/dev/null || true
         break
@@ -604,7 +614,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
         if [ "$ctx_has_work" -eq 1 ]; then
           ended_by=checkpoint
           timed_out=1
-          kill -TERM -"$child" 2>/dev/null || kill -TERM "$child" 2>/dev/null
+          kill_child_tree "$child"
           sleep 1
           kill -KILL -"$child" 2>/dev/null || true
           break

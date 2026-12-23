@@ -1,0 +1,11 @@
+loop-mutations: selected 2 of 585 records (labels: 1516.1 1516.2)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.TPpsep
+RED    1516.1  worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept   (the bounded retry of the open pull requests read before a remote ref is kept (issue #1516)) [1278 ms]
+       2026-12-23T09:42:21Z — case log line 1: the sweep did not remove the landed head after retrying the failed read: 'removed origin/fix/issue-1-landed' not found in: kept origin/fix/issue-1-landed — the open pull requests could not be read
+RED    1516.2  worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept   (the unreadable open-pull-request read keeping every remote ref and naming the count (issue #1516)) [1646 ms]
+       2026-12-23T09:42:23Z — case log line 1: the failed read is not named by the count it kept: '1 kept (the open pull requests could not be read)' not found in: removed origin/fix/issue-2-landed (its patches are in the base)
+restore 1516.1 worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept green again
+restore 1516.2 worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept green again
+
+red-when-mutated: 2 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 2 record(s), 1 green run(s) of 2 queued — red 2.9 s, green 1.5 s, total 4.6 s

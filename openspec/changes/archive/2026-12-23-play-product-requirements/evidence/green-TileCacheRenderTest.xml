@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.map.TileCacheRenderTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:33:56.216Z" hostname="dingens" time="0.492">
+  <properties/>
+  <testcase name="rotatedTileEdgeMatchesProjectionRotation" classname="com.naviveylin.platform.map.TileCacheRenderTest" time="0.052"/>
+  <testcase name="tilePathRendersMissingTilesAndReusesCachedTiles" classname="com.naviveylin.platform.map.TileCacheRenderTest" time="0.206"/>
+  <testcase name="tileRoundTrip" classname="com.naviveylin.platform.map.TileCacheRenderTest" time="0.045"/>
+  <testcase name="tileSizeMatchesViewportScale" classname="com.naviveylin.platform.map.TileCacheRenderTest" time="0.052"/>
+  <testcase name="viewportTileRangeCoversViewport" classname="com.naviveylin.platform.map.TileCacheRenderTest" time="0.056"/>
+  <testcase name="rotatedViewportTileRangeCoversAllFourCorners" classname="com.naviveylin.platform.map.TileCacheRenderTest" time="0.072"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

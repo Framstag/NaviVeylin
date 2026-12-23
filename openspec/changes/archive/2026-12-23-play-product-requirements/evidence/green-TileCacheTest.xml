@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.map.TileCacheTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:33:53.812Z" hostname="dingens" time="1.607">
+  <properties/>
+  <testcase name="get returns null for missing key" classname="com.naviveylin.platform.map.TileCacheTest" time="0.14"/>
+  <testcase name="contains returns true for cached tile" classname="com.naviveylin.platform.map.TileCacheTest" time="0.116"/>
+  <testcase name="retainEpoch removes stale entries" classname="com.naviveylin.platform.map.TileCacheTest" time="0.112"/>
+  <testcase name="byteBudgetEvictsLeastRecentlyUsed" classname="com.naviveylin.platform.map.TileCacheTest" time="0.093"/>
+  <testcase name="byteBudgetShrinksWithHigherDpi" classname="com.naviveylin.platform.map.TileCacheTest" time="0.1"/>
+  <testcase name="LRU eviction removes oldest entry" classname="com.naviveylin.platform.map.TileCacheTest" time="0.133"/>
+  <testcase name="contains returns false for missing tile" classname="com.naviveylin.platform.map.TileCacheTest" time="0.096"/>
+  <testcase name="get returns null for epoch mismatch" classname="com.naviveylin.platform.map.TileCacheTest" time="0.114"/>
+  <testcase name="recentTileStillServedWithinByteBudget" classname="com.naviveylin.platform.map.TileCacheTest" time="0.119"/>
+  <testcase name="tiles at different render DPI do not collide" classname="com.naviveylin.platform.map.TileCacheTest" time="0.107"/>
+  <testcase name="retainedBytesAreReported" classname="com.naviveylin.platform.map.TileCacheTest" time="0.131"/>
+  <testcase name="put and get tile" classname="com.naviveylin.platform.map.TileCacheTest" time="0.103"/>
+  <testcase name="tiles at different zoom levels do not collide" classname="com.naviveylin.platform.map.TileCacheTest" time="0.108"/>
+  <testcase name="clear removes all tiles" classname="com.naviveylin.platform.map.TileCacheTest" time="0.108"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

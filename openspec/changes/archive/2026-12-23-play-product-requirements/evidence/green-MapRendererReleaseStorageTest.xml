@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.map.MapRendererReleaseStorageTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:33:51.910Z" hostname="dingens" time="1.865">
+  <properties/>
+  <testcase name="releaseDropsThePooledTargetsTheFramesWereComposedIn" classname="com.naviveylin.platform.map.MapRendererReleaseStorageTest" time="0.261"/>
+  <testcase name="releaseIsIdempotentAndReportsNothingOnASecondCall" classname="com.naviveylin.platform.map.MapRendererReleaseStorageTest" time="0.316"/>
+  <testcase name="releaseDropsAQueuedRenderInsteadOfExecutingIt" classname="com.naviveylin.platform.map.MapRendererReleaseStorageTest" time="0.188"/>
+  <testcase name="releaseLeavesTheRendererUsableAndRendersAFreshFrame" classname="com.naviveylin.platform.map.MapRendererReleaseStorageTest" time="0.368"/>
+  <testcase name="releaseDropsTheTileCacheAndBothFrameBuffers" classname="com.naviveylin.platform.map.MapRendererReleaseStorageTest" time="0.336"/>
+  <testcase name="anOverrunFrameIsNotServedAfterARelease" classname="com.naviveylin.platform.map.MapRendererReleaseStorageTest" time="0.385"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

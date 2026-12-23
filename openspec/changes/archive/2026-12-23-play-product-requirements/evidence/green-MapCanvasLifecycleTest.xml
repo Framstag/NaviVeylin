@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.map.MapCanvasLifecycleTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-23T11:33:32.027Z" hostname="dingens" time="19.868">
+  <properties/>
+  <testcase name="uiHiddenKeepsNativeTileCache" classname="com.naviveylin.platform.map.MapCanvasLifecycleTest" time="16.548"/>
+  <testcase name="uiHiddenReleasesEvenWithCarSessionActive" classname="com.naviveylin.platform.map.MapCanvasLifecycleTest" time="1.318"/>
+  <testcase name="resumeAfterUiHiddenRendersFreshFrame" classname="com.naviveylin.platform.map.MapCanvasLifecycleTest" time="0.722"/>
+  <testcase name="uiHiddenReleasesPhoneRenderStorage" classname="com.naviveylin.platform.map.MapCanvasLifecycleTest" time="0.418"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

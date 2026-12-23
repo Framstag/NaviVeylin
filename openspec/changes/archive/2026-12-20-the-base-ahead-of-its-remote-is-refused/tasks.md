@@ -9,7 +9,8 @@
       Verify: `bash -n tools/loop/run.sh`; the case below is green after the change.
 - [x] 1.2 The cases below are added and red before 1.1.
       Verify: `evidence/red-on-HEAD.log` and `evidence/red-on-HEAD.xml` (XML `tests="1" failures="1"`,
-      `2026-12-20T01:03:16Z`); `evidence/after-change.log` and `evidence/after-change.xml` (`tests="1" failures="0"`).
+      `2026-12-23T04:54:53Z` on the rebased base `c61b1914`); `evidence/after-change.log` and
+      `evidence/after-change.xml` (`tests="1" failures="0"`).
 
 ## 2. The cases
 

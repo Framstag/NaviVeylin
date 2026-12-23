@@ -2,40 +2,40 @@ LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/l
 LOOP-GATE-STEP-BOUND: 3000s per step — a step that reaches it is ended, named and counted as an error
 LOOP-GATE-POOL: at most 4 suite step(s) in flight at once — the first steps and the build run alone
 LOOP-GATE-BASE: c61b1914534041ecb61a43adaad644ad31cf47cd (from the base branch main)
-LOOP-GATE-TREE: head=48c2ca4e85a809eb0d48c9b5169e22fda48356ec diff=9d16761b05f3981a
-LOOP-GATE-TALLY: app/build/test-results/loop-gate run=919876
+LOOP-GATE-TREE: head=fb7a444688a4bef2528c6cd6306fe5a386c4d88c diff=32c83fe21d82e63e
+LOOP-GATE-TALLY: app/build/test-results/loop-gate run=4152281
 LOOP-GATE-LOG: app/build/test-results/loop-gate/gate.log
 gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
 PASS driver#everyCaseDeclaresTheFilesItCanReach
-gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach — 43s
+gate: tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach — 44s
 gate-pool: 4 steps start together — at most 4 in flight
 gate: tools/loop/tests/loop-selftest.sh --from-git c61b1914534041ecb61a43adaad644ad31cf47cd --tier fast
 loop-selftest: tier fast — 314 case(s) selected, slow groups: run prompt report prescreen worktree
-loop-selftest: selected 314 of 734 cases (files: guidelines/Backlog.recipes.md openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/.openspec.yaml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/design.md openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/after-change.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/after-change.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/fast-tier.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-evidence-stale.md openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/bash_tools_gen-feature-list.sh_--check-classification.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/bash_tools_loop_tests_loop-mutations.sh_--check.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/gate.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-doc-routes.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-doc-values.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-openspec-hygiene.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-portability.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-rule-routes.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-todo-references.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_issues_tests_issue-tooling-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_loop_tests_loop-mutations-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_loop_tests_loop-selftest.sh_--case_driver#everyCaseDeclaresTheFilesItCanRe.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_loop_tests_loop-selftest.sh_--from-git_c61b1914534041ecb61a43adaad644ad31c.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_loop_tests_loop-selftest.sh_--from-git_d2636fd8649a7341c7d67f4628bd5d9bbb6.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_loop_tests_loop-selftest.sh_--from-git_f3b951605d1ca93005d6441ff865953ac5a.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_issues_tests_close-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_issues_tests_create-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_issues_tests_decision-question-mutations.json_.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_issues_tests_duplicates-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_issues_tests_status-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_tests_check-doc-routes-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_tests_check-rule-routes-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_tests_portability-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_check-doc-routes-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_check-doc-values-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_check-openspec-hygiene-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_check-portability-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_check-rule-routes-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_mutate-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/mutation-1463-1.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/red-on-HEAD.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/red-on-HEAD.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/proposal.md openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/specs/agent-issue-loop/spec.md openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/tasks.md openspec/changes/the-base-ahead-of-its-remote-is-refused/design.md openspec/changes/the-base-ahead-of-its-remote-is-refused/specs/change-readiness/spec.md openspec/changes/the-base-ahead-of-its-remote-is-refused/tasks.md openspec/specs/agent-issue-loop/spec.md tools/loop/events.tsv tools/loop/layout.tsv tools/loop/run.sh tools/loop/tests/cases/run-9.sh tools/loop/tests/loop-case-index.sh tools/loop/tests/loop-mutations.sh)
-loop-selftest: set estimated: 141 of 314 case(s) carry no figure, counted at the dearest case of their group — projection 1185.80 s at 6 worker(s), ceiling 3000 s (driver#aPhaseIsDeclaredRunningOrWaiting, driver#aPartlyPricedSetIsProjectedAtItsDearestCase, driver#theFastTierSkipsTheGroupsTheProjectDeclaresSlow, driver#aCaseWhoseArmMovedOwesThatCase, driver#theGroupIsCutIntoChunksItCanBeReadIn, driver#aPoolWiderThanTheHostIsRefused, driver#theDerivedPoolLeavesTheHostsLoadItsRoom, driver#everyScriptASelfTestRunsIsExecutable, driver#aRootUnderTheRecordedFloorIsRefused, driver#aCaseThatCouldNotWriteIsTheHostsFailure, core#thePortabilityCheckReadsTheCore, core#theRoleBoundIsOneAnswer, core#theReportShapeIsOneAnswer, core#theAgentCommandChainIsOneAnswer, state#secondRunRefusesWithExit5, state#aRefusedRunLeavesTheLiveStateAlone, state#aBlockedItemCarriesItsReason, state#anAdoptedClosureIsRecordedAsOne, state#projectKeysAreReadFromLoopConf, state#agentCommandIsTheOnlyIndirection, state#agentCommandRefusesAnEmptyValue, state#aRolesOwnCommandStartsOnlyThatRolesChild, state#aRolesChildInheritsTheCommandOfTheRoleItBelongsTo, state#theReworkRoundIsARoleOfItsOwn, state#anItemsClassSelectsTheWorkerCommand, state#aQuotaWindowIsAHoldNotAStop, state#aQuotaCheckThatCannotBeMadeIsNotARefusal, state#noQuotaCommandAsksNothing, state#aHoldMovesTheDeadlineWithIt, evidence#scansWhatTheProfileNames, evidence#aCutAtTheCapKeepsEveryWholeLine, check#aRouteSectionResolvesAgainstItsDocument, labels#trapRemovesInProgressOnSignal, labels#neverWritesReservedLabel, labels#writesOnlyBetweenChildren, gate#aPathACheckReadsOwesThatStepsCommandSet, gate#anEnginePathOwesTheRecordCheck, gate#aBaseRedStepIsSubtractedAndNamed, gate#theChildReadsTheProfileOfTheTreeItWorksIn, gate#theGateAndTheRoundNameOneTree, gate#aRedGateRestoresTheChangeToItsUnarchivedName, gate#theDeltaHandsASuiteTheBaseItMeasured, measure#namesTheOwedChecksInOneBlock, usage#bareValueFlagAtTheEndOfArgvIsAUsageError, usage#bareValueFlagDoesNotSwallowTheNextFlag, usage#noUnguardedValueFlagRemains, adapter#theChildIsStartedWithTheResultBound, clean#aConsumedChangeIsReported, clean#aSecondRunFindsNothing, clean#aConsumedSourceIsReadDurably, clean#aChangeWorkedInSlicesIsKept, clean#interruptedSuiteRemovesItsScratchTree, clean#reportsWithoutApplyAndRemovesWithIt, clean#interruptedSuiteEndsItsProcessGroup, clean#endsARunWhoseTreeIsAlreadyDeleted, clean#suiteThatEndsNormallyEndsTheProcessItsCaseLeft, mutation#everyDeclaredRecordApplies, mutation#aStaleRecordIsNamed, mutation#aSetOverItsBudgetIsRefused, mutation#theFileSetLegScopesByTheCheapestFile, driver#aGroupFilterRunsOnlyItsOwnCases, driver#aFilterThatNamesNoCaseRefuses, driver#theSuiteDoesNotInheritTheRunsRoots, driver#theListIsFilteredTheSameWayASuiteRunIs, driver#aShardRunsItsShareAndCoversTheSetWithItsSiblings, driver#theSuitePaysOneSecondOfForgeWaitUnlessTheCallerNamesAnother, driver#theSummaryNamesWhatEachGroupCost, driver#theTimesFigureIsAskedForNotAssumed, driver#aCaseThatAsksForTheCoreGetsItOrRefuses, driver#theCoreIsCompiledOncePerSuite, driver#aFileFilterRunsOnlyTheCasesTheDeltaOwns, driver#aFileSetThatNamesNoCaseIsRefused, driver#anEmptyDeltaIsStatedWhenTheCallerAllowsIt, driver#aCoreFileOwesEveryCase, driver#aHunkInACaseBodySelectsThatCaseOnly, driver#aHunkOutsideEveryCaseBodyOwesEveryCase, driver#aHunkInEachOfTwoCasesFilesSelectsBothCases, driver#aCaseWithNoSelectionRowIsRefused, driver#anArmTableInASecondFileIsCompared, driver#everyEngineScriptIsInTheTable, driver#noEngineFileExceedsItsBound, driver#aFileWithoutABoundIsRefused, driver#aNameAssignedTwiceIsRefused, driver#anUndeclaredReadIsRefused, driver#aLocalIsNotAShareOfAnotherFilesName, driver#aQuotedProgramIsNotAShellRead, driver#aCallInPipelinePositionIsARead, driver#theSharedNamesAreDeclared, driver#theReaderOrderIsNotPartOfTheComparison, driver#theSourceOrderIsDeclared, driver#aCallToALaterFilesFunctionFails, driver#everyEngineFileHasOneOwner, driver#anOwnedFunctionIsInItsOwnersFile, driver#aKindIsEmittedOnlyByItsOwner, driver#everyPrintOnlySiteIsConverted, driver#aDeclarationNamingAnUnknownFileFails, driver#theSelectionFollowsTheOwner, driver#theMovedEngineBehavesAsItDid, driver#theSuiteRunsItsCasesInAPool, driver#theCaseBoundScalesWithThePool, driver#aCaseThatBlocksIsEndedByItsOwnBound, driver#aCaseInsideItsBoundKeepsItsOwnVerdict, driver#aSuiteEndsInsideTheCeilingItsCallerNamed, driver#aCeilingTheSuiteFitsInsideChangesNothing, driver#aRunningCasePrintsItsOwnLines, driver#aCaseThatLeavesAProcessBehindIsSweptWithIt, driver#aSecondSuiteInOneRepositoryIsRefused, driver#noFixtureFifoIsOpenedWriteOnly, driver#noEventCarriesACoordinate, driver#aSecondCasesFileIsVisibleToBothStartUpReaders, driver#theCasesMoveWithoutARead, driver#aFixturesTextIsNotACaseBody, driver#theMovedGroupsLiveInTheirOwnFiles, driver#theCaseIndexIsItsOwnFile, driver#theSetIsPricedBeforeItRuns, driver#aCaseWhoseInputsMovedIsUnpriced, driver#theProjectionIsThePoolNotTheSum, driver#aSetOverItsBoundRunsNothing, driver#aCeilingThatCoversTheSetIsRecorded, driver#theRefusalNamesThePoolItAssumed, driver#aScratchRootACaseMadeReadOnlyIsStillRemoved, driver#theDeliveryArmIsItsOwnersBody, driver#theEvidenceReadingIsItsOwnersBody, driver#theGateFieldIsItsOwnersBody, driver#theRedTallyRefusalIsTheGateArmsBody, driver#theReviewRoundsChildIsItsOwnersBody, driver#theReviewPhaseHasARowAndASite, driver#theReviewWriteGuardsAreTheArmsBody, driver#theReviewBoundArmsAndTheGreenCutAreTheArmsBody, driver#theReviewVerdictIsTheArmsBody, driver#theRoundsARefusalEarnsAreTheArmsBody, driver#theCloseMergeIsTheArmsBody, driver#theClosureIsTheArmsBody, driver#theRunsReportIsTheArmsBody, policy#aRangeReadOfATrackedFileIsRefusedAndALogIsNot, census#aRunDoesNotConsultTheCensus, block#theClassifierAnswersEverySiteThatBlocks, land#aPendingCheckIsNotTheItemsBlock, land#aDirtyLandingTreeIsNotAHandBack, land#aRequestOpenItemIsNotWorkedAgain, leftovers#aCleanRequestIsLanded)
+loop-selftest: selected 314 of 734 cases (files: guidelines/Backlog.recipes.md openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/.openspec.yaml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/design.md openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/after-change.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/after-change.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/fast-tier.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/bash_tools_gen-feature-list.sh_--check-classification.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/bash_tools_loop_tests_loop-mutations.sh_--check.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/gate.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-doc-routes.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-doc-values.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-openspec-hygiene.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-portability.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-rule-routes.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_check-todo-references.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_issues_tests_issue-tooling-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_loop_tests_loop-mutations-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_loop_tests_loop-selftest.sh_--case_driver#everyCaseDeclaresTheFilesItCanRe.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_loop_tests_loop-selftest.sh_--from-git_c61b1914534041ecb61a43adaad644ad31c.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_loop_tests_loop-selftest.sh_--from-git_d2636fd8649a7341c7d67f4628bd5d9bbb6.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_loop_tests_loop-selftest.sh_--from-git_f3b951605d1ca93005d6441ff865953ac5a.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_issues_tests_close-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_issues_tests_create-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_issues_tests_decision-question-mutations.json_.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_issues_tests_duplicates-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_issues_tests_status-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_tests_check-doc-routes-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_tests_check-rule-routes-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_mutate.sh_--mutations_tools_tests_portability-mutations.json_--list.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_check-doc-routes-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_check-doc-values-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_check-openspec-hygiene-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_check-portability-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_check-rule-routes-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-xml/tools_tests_mutate-selftest.sh.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/mutation-1463-1.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/red-on-HEAD.log openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/red-on-HEAD.xml openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/proposal.md openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/specs/agent-issue-loop/spec.md openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/tasks.md openspec/changes/the-base-ahead-of-its-remote-is-refused/design.md openspec/changes/the-base-ahead-of-its-remote-is-refused/specs/change-readiness/spec.md openspec/changes/the-base-ahead-of-its-remote-is-refused/tasks.md openspec/specs/agent-issue-loop/spec.md tools/loop/events.tsv tools/loop/layout.tsv tools/loop/loop.conf tools/loop/run.sh tools/loop/tests/cases/run-9.sh tools/loop/tests/loop-case-index.sh tools/loop/tests/loop-mutations.sh openspec/changes/archive/2026-12-20-the-base-ahead-of-its-remote-is-refused/evidence/gate-evidence-stale.md)
+loop-selftest: set priced: 314 case(s) at 6 worker(s) — projection 310.79 s, ceiling 3000 s
 PASS driver#aPhaseIsDeclaredRunningOrWaiting
 PASS driver#aPoolWiderThanTheHostIsRefused
 PASS driver#theDerivedPoolLeavesTheHostsLoadItsRoom
 PASS driver#aCaseWhoseArmMovedOwesThatCase
 PASS driver#theFastTierSkipsTheGroupsTheProjectDeclaresSlow
-PASS driver#aPartlyPricedSetIsProjectedAtItsDearestCase
 PASS driver#aRootUnderTheRecordedFloorIsRefused
+PASS driver#aPartlyPricedSetIsProjectedAtItsDearestCase
 PASS core#theDigestReadsASymlinkedCore
 PASS driver#aCaseThatCouldNotWriteIsTheHostsFailure
 PASS core#theAnswerIsOneJsonDocument
+PASS driver#theGroupIsCutIntoChunksItCanBeReadIn
 PASS core#aMissingCompilerIsOneRefusal
 PASS driver#everyScriptASelfTestRunsIsExecutable
-PASS core#aMalformedInputIsARefusal
-PASS driver#theGroupIsCutIntoChunksItCanBeReadIn
 PASS core#noPartialParseOnFailure
-PASS core#theStateIsWrittenByTheCore
+PASS core#aMalformedInputIsARefusal
 PASS core#theStateAReadCannotParseIsRefused
+PASS core#theStateIsWrittenByTheCore
 PASS core#theCoreListsItsOwnCases
 PASS core#theSpendIsFoldedOnce
 PASS core#theCoresCasesDeclareTheCore
 PASS core#aRotatedStreamIsALowerBound
-PASS core#theReportShapeIsOneAnswer
 PASS core#thePortabilityCheckReadsTheCore
+PASS core#theReportShapeIsOneAnswer
 PASS core#theDigestIsTheCompileKey
 PASS core#oneCompilePerDigest
 PASS core#theAgentCommandChainIsOneAnswer
@@ -43,8 +43,8 @@ PASS core#theRoleBoundIsOneAnswer
 PASS core#theShellEntryHandsTheRecordOver
 PASS core#theClassifierAnswersEveryClassThatBlocks
 PASS core#theBudgetDecisionIsOneObject
-PASS core#oneSummaryCarriesBothSources
 PASS core#aCoreCaseDeclaresItsFiles
+PASS core#oneSummaryCarriesBothSources
 PASS state#initAndShowRoundTrips
 PASS state#floorWithNoHistoryIsTheConfiguredMinimum
 PASS state#theStreakIsTheRecordedCount
@@ -54,7 +54,7 @@ PASS state#aSecondSlotsRunIsNotRefusedByTheFirstsLock
 PASS state#initKeepsTheStateItReplaces
 PASS state#floorIsDerivedFromTheFinishedItemsWallTimes
 state#recordsTheBaseBranchNotTheCheckout| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
-state#recordsTheBaseBranchNotTheCheckout| HEAD ist jetzt bei 0a6bdb0 a change landed on main
+state#recordsTheBaseBranchNotTheCheckout| HEAD ist jetzt bei 9a61d0c a change landed on main
 PASS state#twoItemsKeepTheirOwnStepAndLock
 PASS state#initAnnouncesARunWithoutAStop
 PASS state#recordsTheBaseBranchNotTheCheckout
@@ -67,30 +67,30 @@ PASS state#anAdoptedClosureIsRecordedAsOne
 PASS state#defaultsComeFromLoopConf
 PASS state#aPendingLandingIsWrittenOnTheItem
 state#projectKeysAreReadFromLoopConf| the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
-state#theRecordNamesTheBoundsItsNumbersWereMeasuredAgainst| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.gmILNC/cases/005/tree/case.NwNYGa/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (25e1609e17ed2749 → 2fbc8d129f5518a0); a field was edited outside this script
+state#theRecordNamesTheBoundsItsNumbersWereMeasuredAgainst| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4mErV1/cases/005/tree/case.aBu9IK/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (ef5faa3ad429bffb → 5e63def7b78a28e0); a field was edited outside this script
 PASS state#theRecordNamesTheBoundsItsNumbersWereMeasuredAgainst
 PASS state#agentCommandRefusesAnEmptyValue
-state#projectKeysAreReadFromLoopConf| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261223-005920')
-state#projectKeysAreReadFromLoopConf| HEAD ist jetzt bei cc58037 init
+state#projectKeysAreReadFromLoopConf| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261223-051428')
+state#projectKeysAreReadFromLoopConf| HEAD ist jetzt bei e55eaf4 init
 PASS state#secondRunRefusesWithExit5
 PASS state#aRefusedRunLeavesTheLiveStateAlone
 PASS state#aBlockedItemCarriesItsReason
 state#projectKeysAreReadFromLoopConf| stub gh: recorded `gh issue edit`
-state#projectKeysAreReadFromLoopConf| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (4715d90)
-state#projectKeysAreReadFromLoopConf| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (745e4cb)
-state#projectKeysAreReadFromLoopConf| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.gmILNC/cases/004/tree/case.HWlewn/origin.git
+state#projectKeysAreReadFromLoopConf| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (6da563b)
+state#projectKeysAreReadFromLoopConf| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (b4268f8)
+state#projectKeysAreReadFromLoopConf| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4mErV1/cases/002/tree/case.eQipLZ/origin.git
 state#projectKeysAreReadFromLoopConf|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
 state#projectKeysAreReadFromLoopConf| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
-state#projectKeysAreReadFromLoopConf| HEAD ist jetzt bei 745e4cb review: 2026-01-01-fix-demo round 1 passed (#21)
-state#projectKeysAreReadFromLoopConf| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 745e4cb).
+state#projectKeysAreReadFromLoopConf| HEAD ist jetzt bei b4268f8 review: 2026-01-01-fix-demo round 1 passed (#21)
+state#projectKeysAreReadFromLoopConf| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war b4268f8).
 state#projectKeysAreReadFromLoopConf| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
 state#projectKeysAreReadFromLoopConf| stub gh: recorded `gh issue edit`
 state#projectKeysAreReadFromLoopConf| stub gh: recorded `gh issue edit`
 state#projectKeysAreReadFromLoopConf| closed #21 (completed)
-state#projectKeysAreReadFromLoopConf|   landing #21 9e0f83cb3b8da43e146b024164b76283df24557e: unscored — the pipeline runs of this commit could not be read
+state#projectKeysAreReadFromLoopConf|   landing #21 ca9f690ca419a2ecc3201b19d6478e5e95d907e2: unscored — the pipeline runs of this commit could not be read
 PASS state#projectKeysAreReadFromLoopConf
 PASS state#agentCommandIsTheOnlyIndirection
-state#doneRecordsTheCommitItLanded| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.gmILNC/cases/004/tree/case.aMxkDj/repo/.pi/issue-loop/runs/2026-12-23T00:59:53Z.json
+state#doneRecordsTheCommitItLanded| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4mErV1/cases/002/tree/case.Y4DIkW/repo/.pi/issue-loop/runs/2026-12-23T05:15:01Z.json
 PASS state#doneRecordsTheCommitItLanded
 PASS state#theLandingScoreIsReadOnceAndStored
 PASS state#aRolesOwnCommandStartsOnlyThatRolesChild
@@ -104,18 +104,18 @@ PASS state#aQuotaWindowIsAHoldNotAStop
 PASS state#aCloseOverARedGateWithoutAWaiverIsRefused
 PASS state#aCutRecordsTheFilesItsPatchCarries
 PASS evidence#scansWhatTheProfileNames
-evidence#aCutAtTheCapKeepsEveryWholeLine| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.gmILNC/cases/004/tree/case.JpeOZp/repo/findings-cut.sh: Zeile 6: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/loop-case-index.sh: Datei oder Verzeichnis nicht gefunden
-evidence#aCutAtTheCapKeepsEveryWholeLine| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.gmILNC/cases/004/tree/case.JpeOZp/repo/findings-cut.sh: Zeile 6: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/loop-case-index.sh: Datei oder Verzeichnis nicht gefunden
-PASS evidence#aCutAtTheCapKeepsEveryWholeLine
+evidence#aCutAtTheCapKeepsEveryWholeLine| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4mErV1/cases/002/tree/case.mgOf6I/repo/findings-cut.sh: Zeile 6: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/loop-case-index.sh: Datei oder Verzeichnis nicht gefunden
+evidence#aCutAtTheCapKeepsEveryWholeLine| /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4mErV1/cases/002/tree/case.mgOf6I/repo/findings-cut.sh: Zeile 6: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/loop-case-index.sh: Datei oder Verzeichnis nicht gefunden
 PASS state#aQuotaCheckThatCannotBeMadeIsNotARefusal
+PASS evidence#aCutAtTheCapKeepsEveryWholeLine
+PASS state#noQuotaCommandAsksNothing
 PASS state#aRolesChildInheritsTheCommandOfTheRoleItBelongsTo
 PASS check#aRouteSectionResolvesAgainstItsDocument
-PASS state#noQuotaCommandAsksNothing
 PASS labels#neverWritesReservedLabel
 PASS state#aHoldMovesTheDeadlineWithIt
 PASS labels#holdCarriesItsReason
-PASS labels#closeRemovesTheShapingLabel
 PASS labels#closeRemovesTheDecisionLabel
+PASS labels#closeRemovesTheShapingLabel
 labels#writesOnlyBetweenChildren| the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
 PASS labels#closeNamesTheSettledTransition
 PASS labels#closeRefusesACommitTheBaseDoesNotCarry
@@ -123,8 +123,8 @@ PASS labels#reconcileWithdrawsAStaleInFlightLabel
 PASS labels#reconcileLeavesTheOtherLabelsAlone
 PASS poll#aMovedItemIsNamedAndASteadyOneIsNot
 PASS labels#reconcileRestoresALabelTheRecordRequires
-labels#writesOnlyBetweenChildren| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261223-010030')
-labels#writesOnlyBetweenChildren| HEAD ist jetzt bei 5ef853c init
+labels#writesOnlyBetweenChildren| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261223-051538')
+labels#writesOnlyBetweenChildren| HEAD ist jetzt bei 30063b8 init
 PASS poll#aReadAtItsLimitIsRefused
 PASS gate#theMapCoversEveryPipelineStep
 PASS gate#theDeltaSelectsTheSuitesItTouches
@@ -133,62 +133,62 @@ PASS gate#aPipelineCheckIsOwedByItsPaths
 PASS gate#anEnginePathOwesTheRecordCheck
 PASS gate#aPathACheckReadsOwesThatStepsCommandSet
 PASS labels#verdictToLabelMatrix
-PASS gate#aStepEndsWithItsCommandNotWithItsWatchers
 PASS gate#aStepCannotReadTheCallersStdin
+PASS gate#aStepEndsWithItsCommandNotWithItsWatchers
 labels#writesOnlyBetweenChildren| stub gh: recorded `gh issue edit`
 PASS gate#theSuitesOutputReachesTheConsoleWhileItRuns
 PASS state#anItemsClassSelectsTheWorkerCommand
-PASS gate#aStepIsBoundedAndTheOverrunNamesIt
 PASS gate#aFailingSuiteIsReadFromTheSameStream
+PASS gate#aStepIsBoundedAndTheOverrunNamesIt
 PASS gate#aFailingSuiteWithNoSummaryInventsNoTest
 PASS gate#aCompiledStepsTallyIsNotHidden
-PASS gate#aLoneAssertionErrorIsNotACase
 PASS gate#aTestFailureIsAFailureNotAnError
+PASS gate#aLoneAssertionErrorIsNotACase
 PASS gate#aRedGateWritesTheLogItIsAttributedFrom
 PASS gate#aFailingSuitesTallyIsUnchangedByItsNeighbours
-PASS gate#theSummaryNamesWhatEachSuiteCost
 PASS labels#trapRemovesInProgressOnSignal
+PASS gate#theSummaryNamesWhatEachSuiteCost
 PASS gate#independentStepsRunTogether
-labels#writesOnlyBetweenChildren| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (08fc833)
+labels#writesOnlyBetweenChildren| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (31ce18d)
 PASS gate#aStepIsNotHandedTheItemsSession
-labels#writesOnlyBetweenChildren| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (b3c788f)
-labels#writesOnlyBetweenChildren| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.gmILNC/cases/002/tree/case.IWyKLX/origin.git
+labels#writesOnlyBetweenChildren| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (3d246e5)
+labels#writesOnlyBetweenChildren| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4mErV1/cases/001/tree/case.99v3pi/origin.git
 labels#writesOnlyBetweenChildren|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
 labels#writesOnlyBetweenChildren| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
 PASS gate#aStoppedStepIsNamedBeforeItsBound
-labels#writesOnlyBetweenChildren| HEAD ist jetzt bei b3c788f review: 2026-01-01-fix-demo round 1 passed (#21)
-labels#writesOnlyBetweenChildren| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war b3c788f).
+labels#writesOnlyBetweenChildren| HEAD ist jetzt bei 3d246e5 review: 2026-01-01-fix-demo round 1 passed (#21)
+labels#writesOnlyBetweenChildren| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 3d246e5).
 labels#writesOnlyBetweenChildren| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
 PASS gate#aCarrierAnotherRunWroteIsNotReadAsThisOnes
 PASS gate#aSecondGateRefusesWhileOneRuns
 PASS gate#aPooledWavePrintsEachStepWholeWhenItEnds
 PASS gate#anArchivedArtefactOwesNoBuild
-PASS gate#aStepsUnnamedRedIsPairedByItsLine
 PASS gate#aModuleResourceOwesTheBuild
-PASS gate#theGateNamesTheProfileItRead
+PASS gate#aStepsUnnamedRedIsPairedByItsLine
 labels#writesOnlyBetweenChildren| stub gh: recorded `gh issue edit`
-PASS gate#aBaseRedStepIsSubtractedAndNamed
+PASS gate#theGateNamesTheProfileItRead
 PASS gate#theGateAndTheRoundNameOneTree
-PASS gate#aThirdFullRunInOneSessionIsRefused
-PASS gate#aRedGateRestoresTheChangeToItsUnarchivedName
 labels#writesOnlyBetweenChildren| stub gh: recorded `gh issue edit`
 labels#writesOnlyBetweenChildren| closed #21 (completed)
+PASS gate#aThirdFullRunInOneSessionIsRefused
+PASS gate#aBaseRedStepIsSubtractedAndNamed
 PASS gate#theGateCompletesTheChangeBeforeTheGate
+PASS gate#aRedGateRestoresTheChangeToItsUnarchivedName
 PASS gate#aMovedChangeNamesTheSameTree
 PASS gate#theDeltaHandsASuiteTheBaseItMeasured
+labels#writesOnlyBetweenChildren|   landing #21 f6519e1b8ea4bdd59723a5d80af8a16a440feb32: unscored — the pipeline runs of this commit could not be read
 PASS gate#theDeclarationCaseIsOwedFirst
 PASS gate#aGreenLogNamesNoFailingCase
-labels#writesOnlyBetweenChildren|   landing #21 65c6186449a3800f316ff93e567cfefb49b401a3: unscored — the pipeline runs of this commit could not be read
 PASS gate#aFailingCaseCarriesItsFactsAndItsRerun
-PASS gate#theBaseStateIsMeasuredWhenTheGateFirstNeedsIt
 PASS gate#twoFailuresNameTheFirstAndCountTheRest
+PASS gate#theBaseStateIsMeasuredWhenTheGateFirstNeedsIt
+PASS gate#runsUnderTheWorktreeEnvironment
 PASS gate#aStepThatNamesNoCaseIsAttributedByItsStep
 PASS gate#theBlockStaysInsideTheRecordedBound
-PASS gate#runsUnderTheWorktreeEnvironment
 PASS gate#theStepBoundIsClampedByTheCeilingTheCallerNamed
 PASS labels#writesOnlyBetweenChildren
-PASS gate#theBaseIsReadFromTheRunNotFromTheRemote
 gate#theChildReadsTheProfileOfTheTreeItWorksIn| the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
+PASS gate#theBaseIsReadFromTheRunNotFromTheRemote
 PASS gate#aCompiledPathAsksTheCommandItsTreeOwns
 PASS gate#theBaseRedOwesEveryCompiledCommand
 PASS gate#aGateEndedAtItsBoundEndsTheStepGroups
@@ -196,19 +196,19 @@ PASS gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase
 PASS measure#namesTheOwedChecksInOneBlock
 PASS measure#printsTheNumbersTheReviewerAsksFor
 PASS measure#refusesToGuessWhichChangeItMeasures
-PASS measure#saysHowManyTalliesItWithheld
 PASS gate#aBaseThatMovedDuringTheGateIsStillMeasured
-PASS measure#printsTheSuiteCountAndTheGateTiming
+PASS measure#saysHowManyTalliesItWithheld
 PASS gate#aGateKilledDuringItsBaseRedMeasurementEndsTheMeasurement
-PASS usage#bareValueFlagDoesNotSwallowTheNextFlag
-PASS usage#noUnguardedValueFlagRemains
+PASS measure#printsTheSuiteCountAndTheGateTiming
 PASS usage#bareValueFlagInASingleShotHarnessIsAUsageError
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261223-051609')
+PASS usage#bareValueFlagDoesNotSwallowTheNextFlag
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| HEAD ist jetzt bei 2d1a69b an engine of its own
+PASS usage#noUnguardedValueFlagRemains
 PASS adapter#modeFlagIsItsOwnArgument
-gate#theChildReadsTheProfileOfTheTreeItWorksIn| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261223-010101')
-PASS adapter#theChildIsHandedItsPromptText
-gate#theChildReadsTheProfileOfTheTreeItWorksIn| HEAD ist jetzt bei 2714df5 an engine of its own
-PASS adapter#theChildIsStartedWithoutContextFiles
 PASS usage#bareValueFlagAtTheEndOfArgvIsAUsageError
+PASS adapter#theChildIsHandedItsPromptText
+PASS adapter#theChildIsStartedWithoutContextFiles
 PASS adapter#theChildIsStartedWithTheItemsLedger
 PASS adapter#theChildIsStartedWithTheResultBound
 PASS adapter#theRecordedRepeatArmIsRefuse
@@ -227,37 +227,37 @@ PASS trim#aResultOlderThanTheAgeIsStubbedAndNamed
 gate#theChildReadsTheProfileOfTheTreeItWorksIn| stub gh: recorded `gh issue edit`
 PASS gate#aBaseRedMeasurementIsNotPaidTwice
 PASS adapter#aStreamStillOverItsBoundAfterTheDeltaPassIsCutAndRecorded
-gate#theChildReadsTheProfileOfTheTreeItWorksIn| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (4bdecbe)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (48984d4)
 PASS adapter#theKeptStreamIsBoundedAndItsRotationIsRecorded
-gate#theChildReadsTheProfileOfTheTreeItWorksIn| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (2a26bb7)
-PASS clean#interruptedSuiteRemovesItsScratchTree
-gate#theChildReadsTheProfileOfTheTreeItWorksIn| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.gmILNC/cases/001/tree/case.4672Rw/origin.git
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (2143d79)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4mErV1/cases/004/tree/case.iNvDaL/origin.git
 gate#theChildReadsTheProfileOfTheTreeItWorksIn|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
 gate#theChildReadsTheProfileOfTheTreeItWorksIn| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
-gate#theChildReadsTheProfileOfTheTreeItWorksIn| HEAD ist jetzt bei 2a26bb7 review: 2026-01-01-fix-demo round 1 passed (#21)
-gate#theChildReadsTheProfileOfTheTreeItWorksIn| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 2a26bb7).
+PASS clean#interruptedSuiteRemovesItsScratchTree
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| HEAD ist jetzt bei 2143d79 review: 2026-01-01-fix-demo round 1 passed (#21)
+gate#theChildReadsTheProfileOfTheTreeItWorksIn| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 2143d79).
 gate#theChildReadsTheProfileOfTheTreeItWorksIn| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
 gate#theChildReadsTheProfileOfTheTreeItWorksIn| stub gh: recorded `gh issue edit`
 gate#theChildReadsTheProfileOfTheTreeItWorksIn| stub gh: recorded `gh issue edit`
 gate#theChildReadsTheProfileOfTheTreeItWorksIn| closed #21 (completed)
-gate#theChildReadsTheProfileOfTheTreeItWorksIn|   landing #21 42bb59dbe54fb8402b683b222f7f24af71834289: unscored — the pipeline runs of this commit could not be read
+gate#theChildReadsTheProfileOfTheTreeItWorksIn|   landing #21 fc23cead87a3202d7f99b21d2025334ffc72a4b2: unscored — the pipeline runs of this commit could not be read
 clean#reportsWithoutApplyAndRemovesWithIt| the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
 PASS gate#theChildReadsTheProfileOfTheTreeItWorksIn
-clean#reportsWithoutApplyAndRemovesWithIt| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261223-010150')
-clean#reportsWithoutApplyAndRemovesWithIt| HEAD ist jetzt bei d401bb4 init
 PASS clean#reportsAnAgedItemDirectory
+clean#reportsWithoutApplyAndRemovesWithIt| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261223-051700')
+clean#reportsWithoutApplyAndRemovesWithIt| HEAD ist jetzt bei 031bfb3 init
 PASS clean#sweepsOnlyWhatIsInTheBase
 PASS clean#aConsumedChangeIsReported
 PASS clean#aSecondRunFindsNothing
 PASS clean#interruptedSuiteEndsItsProcessGroup
 PASS clean#worktreeDotSweepsTheOneRootOnce
-clean#reportsWithoutApplyAndRemovesWithIt| stub gh: recorded `gh issue edit`
 PASS clean#endsARunWhoseTreeIsAlreadyDeleted
+clean#reportsWithoutApplyAndRemovesWithIt| stub gh: recorded `gh issue edit`
 PASS clean#reportsAndEndsAProcessLeftInAScratchTree
 PASS clean#suiteThatEndsNormallyEndsTheProcessItsCaseLeft
-clean#reportsAWorktreeNoRunKeeps| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
-clean#reportsAWorktreeNoRunKeeps| HEAD ist jetzt bei c155b71 init
 PASS clean#aTreeWhoseNameIsAPatternIsStillRead
+clean#reportsAWorktreeNoRunKeeps| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+clean#reportsAWorktreeNoRunKeeps| HEAD ist jetzt bei f77c546 init
 PASS clean#aConsumedSourceIsReadDurably
 PASS clean#reportsAWorktreeNoRunKeeps
 PASS mutation#aStaleRecordIsNamed
@@ -266,89 +266,89 @@ PASS clean#aChangeWorkedInSlicesIsKept
 clean#reportsTheWorktreesScratchTreesToo| the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
 PASS driver#aFilterThatNamesNoCaseRefuses
 PASS driver#aGroupFilterRunsOnlyItsOwnCases
-clean#reportsWithoutApplyAndRemovesWithIt| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (92d51c6)
 PASS driver#theListIsFilteredTheSameWayASuiteRunIs
-clean#reportsWithoutApplyAndRemovesWithIt| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (6ccf878)
-clean#reportsWithoutApplyAndRemovesWithIt| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.gmILNC/cases/003/tree/case.Y4ktCW/origin.git
+clean#reportsWithoutApplyAndRemovesWithIt| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (7a3a05e)
+clean#reportsWithoutApplyAndRemovesWithIt| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (a3d4ccc)
+clean#reportsWithoutApplyAndRemovesWithIt| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4mErV1/cases/000/tree/case.xS9CoN/origin.git
 clean#reportsWithoutApplyAndRemovesWithIt|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
 clean#reportsWithoutApplyAndRemovesWithIt| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
-clean#reportsTheWorktreesScratchTreesToo| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261223-010207')
-clean#reportsTheWorktreesScratchTreesToo| HEAD ist jetzt bei c12f7a4 init
-clean#reportsWithoutApplyAndRemovesWithIt| HEAD ist jetzt bei 6ccf878 review: 2026-01-01-fix-demo round 1 passed (#21)
-clean#reportsWithoutApplyAndRemovesWithIt| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 6ccf878).
-clean#reportsWithoutApplyAndRemovesWithIt| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
-PASS driver#theSuiteDoesNotInheritTheRunsRoots
+clean#reportsTheWorktreesScratchTreesToo| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261223-051717')
+clean#reportsTheWorktreesScratchTreesToo| HEAD ist jetzt bei 34a2eb8 init
 PASS driver#aShardRunsItsShareAndCoversTheSetWithItsSiblings
-clean#reportsWithoutApplyAndRemovesWithIt| stub gh: recorded `gh issue edit`
+PASS driver#theSuiteDoesNotInheritTheRunsRoots
+clean#reportsWithoutApplyAndRemovesWithIt| HEAD ist jetzt bei a3d4ccc review: 2026-01-01-fix-demo round 1 passed (#21)
+clean#reportsWithoutApplyAndRemovesWithIt| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war a3d4ccc).
+clean#reportsWithoutApplyAndRemovesWithIt| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
 PASS driver#theSuitePaysOneSecondOfForgeWaitUnlessTheCallerNamesAnother
 PASS driver#theSummaryNamesWhatEachGroupCost
 clean#reportsWithoutApplyAndRemovesWithIt| stub gh: recorded `gh issue edit`
+clean#reportsWithoutApplyAndRemovesWithIt| stub gh: recorded `gh issue edit`
 clean#reportsWithoutApplyAndRemovesWithIt| closed #21 (completed)
 clean#reportsTheWorktreesScratchTreesToo| stub gh: recorded `gh issue edit`
-clean#reportsWithoutApplyAndRemovesWithIt|   landing #21 6ea0ccbd168cd8ff28c3667dc95423eb4ddf5674: unscored — the pipeline runs of this commit could not be read
 PASS mutation#everyDeclaredRecordApplies
+clean#reportsWithoutApplyAndRemovesWithIt|   landing #21 ec41caa84a32d10c07164ea32916d96762c27cfa: unscored — the pipeline runs of this commit could not be read
 PASS driver#theTimesFigureIsAskedForNotAssumed
 PASS driver#theCoreIsCompiledOncePerSuite
-PASS driver#aFileFilterRunsOnlyTheCasesTheDeltaOwns
 PASS driver#aCaseThatAsksForNoCoreCompilesNothing
+PASS driver#aFileFilterRunsOnlyTheCasesTheDeltaOwns
 PASS driver#aCaseThatAsksForTheCoreGetsItOrRefuses
-clean#reportsTheWorktreesScratchTreesToo| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (1a11782)
+clean#reportsTheWorktreesScratchTreesToo| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (40158ac)
 PASS driver#aFileSetThatNamesNoCaseIsRefused
-PASS driver#anEmptyDeltaIsStatedWhenTheCallerAllowsIt
 PASS driver#aCoreFileOwesEveryCase
+PASS driver#anEmptyDeltaIsStatedWhenTheCallerAllowsIt
 PASS driver#aHunkInACaseBodySelectsThatCaseOnly
-clean#reportsTheWorktreesScratchTreesToo| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (9116eb5)
-clean#reportsTheWorktreesScratchTreesToo| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.gmILNC/cases/005/tree/case.TRKFsX/origin.git
+clean#reportsTheWorktreesScratchTreesToo| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (057de44)
+clean#reportsTheWorktreesScratchTreesToo| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.4mErV1/cases/005/tree/case.YnKcWN/origin.git
 clean#reportsTheWorktreesScratchTreesToo|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
 clean#reportsTheWorktreesScratchTreesToo| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
-PASS driver#aHunkInEachOfTwoCasesFilesSelectsBothCases
 PASS driver#aHunkOutsideEveryCaseBodyOwesEveryCase
+PASS driver#aHunkInEachOfTwoCasesFilesSelectsBothCases
 PASS driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot
-clean#reportsTheWorktreesScratchTreesToo| HEAD ist jetzt bei 9116eb5 review: 2026-01-01-fix-demo round 1 passed (#21)
-clean#reportsTheWorktreesScratchTreesToo| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 9116eb5).
+clean#reportsTheWorktreesScratchTreesToo| HEAD ist jetzt bei 057de44 review: 2026-01-01-fix-demo round 1 passed (#21)
+clean#reportsTheWorktreesScratchTreesToo| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 057de44).
 clean#reportsTheWorktreesScratchTreesToo| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
 PASS driver#aCaseWithNoSelectionRowIsRefused
 PASS driver#anArmTableInASecondFileIsCompared
 PASS driver#everyEngineScriptIsInTheTable
-PASS driver#aFileWithoutABoundIsRefused
 PASS driver#noEngineFileExceedsItsBound
+PASS driver#aFileWithoutABoundIsRefused
 PASS driver#aNameAssignedTwiceIsRefused
-clean#reportsTheWorktreesScratchTreesToo| stub gh: recorded `gh issue edit`
 PASS driver#aLocalIsNotAShareOfAnotherFilesName
 PASS driver#anUndeclaredReadIsRefused
 PASS driver#aQuotedProgramIsNotAShellRead
+clean#reportsTheWorktreesScratchTreesToo| stub gh: recorded `gh issue edit`
 PASS driver#aCallInPipelinePositionIsARead
 PASS driver#theReaderOrderIsNotPartOfTheComparison
 clean#reportsTheWorktreesScratchTreesToo| stub gh: recorded `gh issue edit`
 clean#reportsTheWorktreesScratchTreesToo| closed #21 (completed)
 PASS clean#reportsWithoutApplyAndRemovesWithIt
 PASS driver#theSourceOrderIsDeclared
-clean#reportsTheWorktreesScratchTreesToo|   landing #21 8471e181da1c4d379c2736aca00a1f36e5a1db1e: unscored — the pipeline runs of this commit could not be read
 PASS driver#everyEngineFileHasOneOwner
+clean#reportsTheWorktreesScratchTreesToo|   landing #21 d151343bd10a441292aecb612429b9810d7ab673: unscored — the pipeline runs of this commit could not be read
 PASS driver#aCallToALaterFilesFunctionFails
-PASS driver#aKindIsEmittedOnlyByItsOwner
 PASS driver#anOwnedFunctionIsInItsOwnersFile
+PASS driver#aKindIsEmittedOnlyByItsOwner
 PASS driver#everyPrintOnlySiteIsConverted
 PASS clean#reportsTheWorktreesScratchTreesToo
 PASS driver#theMovedEngineBehavesAsItDid
 PASS driver#theSelectionFollowsTheOwner
 PASS driver#aDeclarationNamingAnUnknownFileFails
-PASS driver#theCaseBoundScalesWithThePool
 PASS driver#theSharedNamesAreDeclared
+PASS driver#theCaseBoundScalesWithThePool
+PASS driver#aCaseInsideItsBoundKeepsItsOwnVerdict
 PASS driver#theSuiteRunsItsCasesInAPool
 PASS driver#aCaseThatBlocksIsEndedByItsOwnBound
-PASS driver#aCaseInsideItsBoundKeepsItsOwnVerdict
-PASS driver#aCaseThatLeavesAProcessBehindIsSweptWithIt
 PASS driver#aSuiteEndsInsideTheCeilingItsCallerNamed
-PASS driver#aCeilingTheSuiteFitsInsideChangesNothing
-PASS driver#noEventCarriesACoordinate
+PASS driver#aCaseThatLeavesAProcessBehindIsSweptWithIt
 PASS driver#noFixtureFifoIsOpenedWriteOnly
+PASS driver#noEventCarriesACoordinate
+PASS driver#aCeilingTheSuiteFitsInsideChangesNothing
 PASS driver#aRunningCasePrintsItsOwnLines
 PASS driver#aSecondSuiteInOneRepositoryIsRefused
 PASS driver#aSecondCasesFileIsVisibleToBothStartUpReaders
 PASS driver#aFixturesTextIsNotACaseBody
-PASS driver#theCaseIndexIsItsOwnFile
 PASS driver#theCasesMoveWithoutARead
+PASS driver#theCaseIndexIsItsOwnFile
 PASS driver#aCaseWhoseInputsMovedIsUnpriced
 PASS driver#theMovedGroupsLiveInTheirOwnFiles
 PASS driver#theSetIsPricedBeforeItRuns
@@ -358,8 +358,8 @@ PASS driver#theDeliveryArmIsItsOwnersBody
 PASS driver#theEvidenceReadingIsItsOwnersBody
 driver#theGateFieldIsItsOwnersBody| LOOP-EMIT-REFUSED: progress — no record path — LOOP_RUN_EVENTS is empty, so the run cannot write the fact it prints
 PASS driver#theGateFieldIsItsOwnersBody
-PASS driver#theProjectionIsThePoolNotTheSum
 PASS driver#theRedTallyRefusalIsTheGateArmsBody
+PASS driver#theProjectionIsThePoolNotTheSum
 PASS driver#theReviewRoundsChildIsItsOwnersBody
 PASS driver#theReviewPhaseHasARowAndASite
 PASS driver#theReviewWriteGuardsAreTheArmsBody
@@ -370,39 +370,39 @@ PASS driver#theCloseMergeIsTheArmsBody
 PASS driver#theClosureIsTheArmsBody
 PASS driver#theRunsReportIsTheArmsBody
 PASS look#oneCallAnswersTheWholeTree
-PASS driver#theRefusalNamesThePoolItAssumed
 PASS driver#aCeilingThatCoversTheSetIsRecorded
+PASS driver#theRefusalNamesThePoolItAssumed
 PASS look#aResultOverTheBoundIsCutAndNamed
 PASS look#aPathScopesTheWalkToIt
+PASS look#aSectionIsPrintedAndTheOtherSectionsAreNot
 PASS driver#theBoundaryCaseDeclaresTheFilesItGuards
 PASS look#aCaseIsPrintedByItsName
-PASS look#aSectionIsPrintedAndTheOtherSectionsAreNot
 PASS policy#aTailRangeReadOfATrackedFileIsRefusedAndALogTailIsNot
 PASS policy#aRangeReadOfATrackedFileIsRefusedAndALogIsNot
 PASS policy#aShellTreeSearchIsRefusedAndARecipeIsNot
 PASS repeat#aRepeatReadIsNamedNotHandedOverAgain
+PASS repeat#aVerificationReadIsBoundedNotHandedOverWhole
 PASS phase#oneCallPrintsThePhaseState
 PASS phase#aResultOverTheBoundIsCutAndNamed
-PASS repeat#aVerificationReadIsBoundedNotHandedOverWhole
 PASS repeat#theRecordedZeroKeepsTheRepeatRuleOff
 PASS repeat#aBrokenLedgerLeavesTheResultAsReturned
 PASS repeat#aRepeatReadIsCountedAndTheRefusalArmWithholdsIt
 PASS repeat#aRepeatIsRecordedAsWhatItWithheld
-PASS repeat#theHookWritesTheItemsLedger
 PASS repeat#anItemsLedgerSpansItsChildren
+PASS repeat#theHookWritesTheItemsLedger
 PASS repeat#aPathUnderTheWorktreeIsOneKeyInTwoSpellings
-PASS repeat#aShellRangeReadFeedsTheTally
 PASS repeat#aRangedReadOfUndeliveredLinesIsServed
 PASS repeat#aThirdSingleCallTurnAddsTheNudge
+PASS repeat#aShellRangeReadFeedsTheTally
 PASS phase#theIdentitySurvivesTheBoundOnAnyRoot
 PASS census#aClosedPatronWithNoCaseIsCounted
-PASS census#theCensusIsANumber
-PASS census#anUnreadCountIsNamed
 PASS census#everyGuardNamesItsPatron
+PASS census#anUnreadCountIsNamed
+PASS census#theCensusIsANumber
 PASS census#aGuardWithoutAPatronIsCounted
 PASS census#theCitationFormIsRead
-PASS census#theCensusRefusesNothing
 PASS step#theInputRecordCarriesWhatTheArmsRead
+PASS census#theCensusRefusesNothing
 PASS step#uncommittedAndRefusedAreFunctionsOfTheRecord
 PASS block#outsideWriteIsOneFunctionOfTheRecord
 PASS block#unverifiedAndChildFailedAreFunctionsOfTheRecord
@@ -416,35 +416,38 @@ PASS land#aRequestOpenItemIsNotWorkedAgain
 PASS driver#everyCaseDeclaresTheFilesItCanReach
 PASS census#aRunDoesNotConsultTheCensus
 PASS mutation#aSetOverItsBudgetIsRefused
-loop-selftest: driver 88 cases 288.56 s
-loop-selftest: core 22 cases 56.65 s
-loop-selftest: state 43 cases 680.65 s
-loop-selftest: evidence 2 cases 0.85 s
-loop-selftest: check 1 cases 1.12 s
-loop-selftest: labels 12 cases 116.33 s
-loop-selftest: poll 2 cases 1.62 s
-loop-selftest: gate 53 cases 182.22 s
-loop-selftest: measure 5 cases 4.00 s
-loop-selftest: usage 4 cases 2.53 s
-loop-selftest: adapter 15 cases 50.05 s
-loop-selftest: trim 5 cases 1.53 s
-loop-selftest: clean 16 cases 309.05 s
-loop-selftest: mutation 4 cases 108.62 s
-loop-selftest: look 5 cases 1.96 s
-loop-selftest: policy 3 cases 3.65 s
-loop-selftest: phase 3 cases 9.83 s
-loop-selftest: repeat 12 cases 5.81 s
-loop-selftest: census 8 cases 17.98 s
-loop-selftest: step 2 cases 1.25 s
-loop-selftest: block 5 cases 9.24 s
-loop-selftest: land 3 cases 6.31 s
-loop-selftest: leftovers 1 cases 0.44 s
-loop-selftest: all 314 cases passed (JDK 21, offline, no token, no sandbox) — 371.93 s, selection: --from-git c61b1914534041ecb61a43adaad644ad31cf47cd
-gate: tools/loop/tests/loop-selftest.sh --from-git c61b1914534041ecb61a43adaad644ad31cf47cd --tier fast — 375s
+loop-selftest: driver 88 cases 289.03 s
+loop-selftest: core 22 cases 56.64 s
+loop-selftest: state 43 cases 680.73 s
+loop-selftest: evidence 2 cases 1.03 s
+loop-selftest: check 1 cases 1.14 s
+loop-selftest: labels 12 cases 116.45 s
+loop-selftest: poll 2 cases 1.59 s
+loop-selftest: gate 53 cases 183.20 s
+loop-selftest: measure 5 cases 4.05 s
+loop-selftest: usage 4 cases 2.49 s
+loop-selftest: adapter 15 cases 50.60 s
+loop-selftest: trim 5 cases 1.60 s
+loop-selftest: clean 16 cases 312.49 s
+loop-selftest: mutation 4 cases 109.84 s
+loop-selftest: look 5 cases 2.11 s
+loop-selftest: policy 3 cases 3.51 s
+loop-selftest: phase 3 cases 9.73 s
+loop-selftest: repeat 12 cases 5.51 s
+loop-selftest: census 8 cases 18.14 s
+loop-selftest: step 2 cases 1.26 s
+loop-selftest: block 5 cases 8.98 s
+loop-selftest: land 3 cases 6.39 s
+loop-selftest: leftovers 1 cases 0.46 s
+loop-selftest: all 314 cases passed (JDK 21, offline, no token, no sandbox) — 376.09 s, selection: --from-git c61b1914534041ecb61a43adaad644ad31cf47cd
+gate: tools/loop/tests/loop-selftest.sh --from-git c61b1914534041ecb61a43adaad644ad31cf47cd --tier fast — 379s
+gate: tools/loop/tests/loop-selftest.sh --case run#theBaseAheadOfItsRemoteIsRefused
+PASS run#theBaseAheadOfItsRemoteIsRefused
+gate: tools/loop/tests/loop-selftest.sh --case run#theBaseAheadOfItsRemoteIsRefused — 15s
 gate: bash tools/loop/tests/loop-mutations.sh --check
-loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.Zs58JT
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.Cr0K7u
 loop-mutations: all 583 cases passed — every selected record applies to the file it names
-gate: bash tools/loop/tests/loop-mutations.sh --check — 14s
+gate: bash tools/loop/tests/loop-mutations.sh --check — 15s
 gate: tools/loop/tests/loop-mutations-selftest.sh
 ok   a non-matching mutation exits non-zero
 ok   and it is named as such
@@ -499,7 +502,8 @@ ok   and --green-jobs 0 says what it takes
 ok   --green-jobs x is refused
 ok   and --green-jobs x says what it takes
 loop-mutations-selftest: all 52 cases passed — the harness reports an unapplied mutation, an unnoticed one and a real red, it quotes the assertion a red case failed on and the case-log line it read it from, it restores what it touches, it defers and deduplicates the green runs and states what a pass cost, it backs up under the project, it refuses a backup that did not land and it bounds a run by the files a change touched
-gate: tools/loop/tests/loop-mutations-selftest.sh — 157s
+gate: tools/loop/tests/loop-mutations-selftest.sh — 158s
+gate-pool: 4 steps start together — at most 4 in flight
 gate: bash tools/gen-feature-list.sh --check-classification
 gen-feature-list: stale classification entry for a spec that no longer exists:
   search-name-matching
@@ -513,8 +517,7 @@ stale: 3
 pending (classified ahead of its archive): 0
 car-only areas: 1
 highlights: 19
-gate: bash tools/gen-feature-list.sh --check-classification — 12s
-gate-pool: 4 steps start together — at most 4 in flight
+gate: bash tools/gen-feature-list.sh --check-classification — 9s
 gate: tools/check-doc-values.sh
 LOOP-CHILD-TURNS-MAX: 6 roles, prose matches config
 gate: tools/check-doc-values.sh — 0s
@@ -525,10 +528,11 @@ PASS  values#aRoleWithNoProseRow — a profile role the section states no value 
 PASS  values#aRowTheProfileDoesNotRecord — a stated bound the profile records no key for is reported, so the section cannot promise a value nothing enforces
 PASS  values#aProfileWithoutTheKeysIsRefused — a profile with no turn-bound key is refused instead of read as a tree with nothing to compare
 check-doc-values-selftest: all 5 cases passed (throwaway fixtures and this tree, no Gradle, no device, no network)
-gate: tools/tests/check-doc-values-selftest.sh — 0s
+gate: tools/tests/check-doc-values-selftest.sh — 1s
 gate: tools/check-doc-routes.sh
 check-doc-routes: all 365 section references resolve, all 8 skill references resolve
 gate: tools/check-doc-routes.sh — 2s
+gate-pool: 4 steps start together — at most 4 in flight
 gate: tools/tests/check-doc-routes-selftest.sh
 PASS  routes#everyReferenceResolves — a map where every reference resolves (exit 0)
 PASS  routes#aDanglingSectionNumberIsReported — a dangling section number fails naming the reference (exit 1)
@@ -569,8 +573,7 @@ PASS  routed-read#range — a range a row states is the span of the lettered sec
 PASS  routed-read#theEntryDocumentNamesTheLoopSkillsByPath — the entry document names the three skills the iteration loop ends with by their paths, and the route check resolves all three
 PASS  routes#theRepositorysAgentsFileIsUntouched — the repository's AGENTS.md and its guidelines are untouched by every case
 check-doc-routes-selftest: all 34 cases passed (throwaway fixtures and this tree, no Gradle, no device, no network)
-gate: tools/tests/check-doc-routes-selftest.sh — 17s
-gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/tests/check-doc-routes-selftest.sh — 18s
 gate: tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list
 # tools/tests/check-doc-routes-mutations.json — 11 mutation(s), case command: bash tools/tests/check-doc-routes-selftest.sh --case {case}
 skill-path	routes#aSkillPathThatNoLongerResolvesIsReported	a documented skill path is resolved against the skills the tree carries, so a renamed or deleted skill fails the check instead of a run that needs it
@@ -587,7 +590,7 @@ rule-with-no-name	rules#aRuleWithNoNameIsReported	a rule with no name is reporte
 gate: tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list — 0s
 gate: tools/check-rule-routes.sh
 check-rule-routes: every glob matches the tree and all 695 named rule(s) are reached
-gate: tools/check-rule-routes.sh — 8s
+gate: tools/check-rule-routes.sh — 10s
 gate: tools/tests/check-rule-routes-selftest.sh
 PASS  routes#theMapResolvesAndEveryRuleIsReached — a map whose glob matches the tree and whose rule is reached passes (exit 0)
 PASS  routes#aDocumentNoGlobNamesIsReported — a normative document no glob matches is reported, even though its rule is reached by another path's route (exit 1)
@@ -604,7 +607,8 @@ PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and a document a route s
 PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and so does the document that shares the backlog concern with a sibling of its own (exit 0)
 PASS  routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState — this tree's own map reaches every rule its guidelines state — a rule the map never gained is a case, not only a red pipeline (exit 0)
 check-rule-routes-selftest: all 14 cases passed (throwaway fixtures, no Gradle, no device, no network)
-gate: tools/tests/check-rule-routes-selftest.sh — 11s
+gate: tools/tests/check-rule-routes-selftest.sh — 12s
+gate-pool: 4 steps start together — at most 4 in flight
 gate: tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list
 # tools/tests/check-rule-routes-mutations.json — 7 mutation(s), case command: bash tools/tests/check-rule-routes-selftest.sh --case {case}
 glob-matches-the-tree	routes#aGlobMatchingNoTrackedPathIsReported	every glob is matched against the tree's tracked paths, so a glob that matches nothing is reported instead of silently orphaning the rules a reader is told to read
@@ -615,7 +619,6 @@ guideline-route-names-its-document	routes#aGuidelineRouteCarryingAnotherDocument
 route-names-its-document	routes#aGuidelineEditDerivesItsOwnDocument	a guideline glob names the document and its companion layers it owns, so one edit to one document derives that document's entries and not the corpus — with the UI family's glob reverted to the corpus-wide pattern, a Logging.md edit derives the UI, Design and Build families too, and a DesignStack.md edit derives the UI route
 every-stated-rule-is-in-the-map	routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState	a rule a guideline states is reached only when some route's rules[] names it, so the map's own data is what this case asserts — with one rule's name reworded the guideline states a rule no glob reaches, the check over this tree's own corpus goes red, and no fixture can show it because a fixture writes its map and its corpus together
 gate: tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list — 0s
-gate-pool: 4 steps start together — at most 4 in flight
 gate: tools/check-todo-references.sh
 check-todo-references: excluded, and why:
   openspec/changes/archive/*                               history: the artifacts of a change record what was known when they landed
@@ -632,7 +635,7 @@ check-todo-references: excluded, and why:
   Agentisches-Coding-NaviVeylin.md                         the untracked strategy document that proposed this migration
 check-todo-references: 204 line(s) scanned, 67 distinct citation(s), 162 in the recorded table
 check-todo-references: 67 citation(s) resolve through the recorded table; 15650 file(s) excluded by the allowlist above
-gate: tools/check-todo-references.sh — 4s
+gate: tools/check-todo-references.sh — 3s
 gate: tools/check-openspec-hygiene.sh
 Skipped openspec/changes/the-base-ahead-of-its-remote-is-refused: the directory holds no file, so it is not an open change.
 Every open change names its issue: openspec/changes/a-known-vulnerability-is-a-row=#1356, openspec/changes/a-landing-the-remote-lacks-is-named=#1464, openspec/changes/a-live-change-cannot-be-emptied-silently=#1466, openspec/changes/al-prefixed-loop-skills=#1012, openspec/changes/an-owed-action-is-checked-at-the-close=#1397, openspec/changes/a-path-no-glob-names-is-gated-by-nothing=#943, openspec/changes/a-red-gate-earns-one-repair-round=#1457, openspec/changes/a-request-waiting-on-a-check-is-not-the-items-block=#1469, openspec/changes/a-result-row-shows-its-type-artwork=#1326, openspec/changes/each-topic-the-root-offers-carries-a-row=#1331, openspec/changes/fix-a-row-states-its-types-localized-name=#1327, openspec/changes/fix-the-checks-bound-is-read-by-its-reader=#711, openspec/changes/idea-shape=#1031, openspec/changes/the-boundary-lands-what-the-forge-will-take=#1462, openspec/changes/the-car-step-keeps-only-what-its-icon-cannot-say=#1456, openspec/changes/the-compiled-step-is-the-command-its-path-asks=#945, openspec/changes/the-gate-owes-the-fast-tier-and-ci-the-slow-one=#1401, openspec/changes/the-item-boundary-re-runs-the-pre-screen=#1461, openspec/changes/the-loop-cases-move-to-the-unit-side=#1403, openspec/changes/the-mutation-pass-runs-its-reds-in-parallel=#1159, openspec/changes/the-next-item-starts-while-the-gate-runs=#1402, openspec/changes/the-queue-leads-with-the-priority-band=#1432, openspec/changes/the-run-answers-what-it-can-decide=#1387, openspec/changes/the-run-fault-block-asks-no-question=#961, openspec/changes/the-run-state-is-typed=#1038, openspec/changes/the-start-cost-is-bounded-per-row=#1354.
@@ -640,10 +643,11 @@ Written before the field was required (created before 2026-11-19), reported rath
 Every capability spec states its Purpose.
 Shipped spec requirements over the 500-character bound: 287 (baseline 289).
 OpenSpec artifacts are consistent: 27 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
-gate: tools/check-openspec-hygiene.sh — 2s
+gate: tools/check-openspec-hygiene.sh — 1s
 gate: tools/tests/check-openspec-hygiene-selftest.sh
 check-openspec-hygiene-selftest: all 14 cases passed (throwaway OpenSpec trees, no Gradle)
-gate: tools/tests/check-openspec-hygiene-selftest.sh — 2s
+gate: tools/tests/check-openspec-hygiene-selftest.sh — 1s
+gate-pool: 4 steps start together — at most 4 in flight
 gate: tools/check-portability.sh
 check-portability: engines checked (91 files):
   tools/issues/answer.sh
@@ -764,7 +768,6 @@ check-portability: the documented exception — the label that authorises work i
   tools/loop/lib.sh:80:LOOP_AUTHORISATION_LABEL="agent/eligible"
 check-portability: OK — 91 engines and 11 templates name no project value (133 value(s) read from the project)
 gate: tools/check-portability.sh — 3s
-gate-pool: 4 steps start together — at most 4 in flight
 gate: tools/tests/check-portability-selftest.sh
 PASS portability#plantedRepoNameFails
 PASS portability#plantedCategoryFails
@@ -800,7 +803,7 @@ PASS porting#recipeDoesNotAssumeOurBuild
 PASS porting#namesTheAdaptationPoint
 PASS porting#statesTheCopyCost
 check-portability-selftest: all 31 cases passed (JDK 21, offline, no token, no Gradle)
-gate: tools/tests/check-portability-selftest.sh — 95s
+gate: tools/tests/check-portability-selftest.sh — 86s
 gate: tools/tests/mutate-selftest.sh
 PASS  a real mutation exits 0
 PASS  the transcript reports the red run
@@ -862,7 +865,8 @@ gate: tools/mutate.sh --mutations tools/tests/portability-mutations.json --list
 7.1	foreign#fixtureDeclaresEveryBudgetDefault	a budget default the engine reads is declared by the fixture's configuration, not left to the host's (issue #290)
 7.2	foreign#baseBranchIsTheFixturesConfiguration	the foreign project's base branch is its own configuration value, not the engine's default (issue #303)
 4.1	portability#testsDirectoryIsNotScanned	the engine set skips the tooling's test code by directory, not by a file-name suffix, so a test file with no suffix is never scanned (#740)
-gate: tools/mutate.sh --mutations tools/tests/portability-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/tests/portability-mutations.json --list — 1s
+gate-pool: 4 steps start together — at most 4 in flight
 gate: tools/issues/tests/issue-tooling-selftest.sh
 PASS Profile#everySectionIsPresent
 PASS Taxonomy#vocabulariesAreClosed
@@ -1088,9 +1092,8 @@ PASS prioritise#recordsOutgrowOneArgument
 PASS create#writesTheTypeItWasGiven
 PASS create#writesTheDependencyItWasGiven
 PASS update#writesTheTypeItWasGiven
-issue-tooling-selftest: all 222 cases passed (JDK 21, offline, no token, HEAD 48c2ca4e8, tools e3b0c44298fc, 2026-12-23T01:09:26Z)
-gate: tools/issues/tests/issue-tooling-selftest.sh — 299s
-gate-pool: 4 steps start together — at most 4 in flight
+issue-tooling-selftest: all 222 cases passed (JDK 21, offline, no token, HEAD fb7a44468, tools 5f2a9addf4d6, 2026-12-23T05:25:53Z)
+gate: tools/issues/tests/issue-tooling-selftest.sh — 292s
 gate: tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list
 # tools/issues/tests/status-mutations.json — 6 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
 5.1	update#statusReplacesTheOldStatus	the displaced state labels being read from the item, so the add and the removals ride one edit
@@ -1099,7 +1102,7 @@ gate: tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --lis
 5.4	update#statusReportNamesImpliedRemoval	the report carrying the displaced labels the caller never named
 7.1	update#stateNamedAsALabelReplacesTheOldState	a state named as the namespaced label being the same act as one named through the state flag
 8.1	update#refusesToDisplaceASettledState	the guard refusing a routine write that would displace a settled state instead of letting every caller through
-gate: tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list — 1s
 gate: tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list
 # tools/issues/tests/create-mutations.json — 5 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
 1.1	create#refusesTwoValuesOfOneNamespace	a filing whose merged label set names two values of one namespace being refused before any gh issue create
@@ -1107,7 +1110,7 @@ gate: tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --lis
 1.3	create#carriesTheFindingsClassAndCategory	the finding's required class and category reaching the tracker as labels (issue #201), so a finding that names its kind only in the two fields cannot file an item no selector reads
 2.1	create#theAnswerShapeIsWrittenFromTheConstants	the answer's first half having one home (issue #859) — the filing path writes the decision line from this constant, so moving it moves the recorded answer
 2.2	create#theAnswerShapeIsWrittenFromTheConstants	the same home for the marker half (issue #859) — the filing path binds each decision to its question with this constant, so moving it moves the comment it writes
-gate: tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list — 1s
 gate: tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list
 # tools/issues/tests/close-mutations.json — 6 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
 A1.1	close#writesTheSettledStatus	the settled state being written before the closure — without it an item is closed and still reads on-hold
@@ -1116,7 +1119,8 @@ A1.3	close#keepsTheItemOpenWhenTheStateCannotBeWritten	a rejected label write ex
 A1.4	close#refusesAProfileThatNamesNoSettledState	a half-adapted profile being refused instead of silently recording the fix state
 A1.5	update#commentOnlyReportsNoStatusWrite	the `already carries` note being printed only by a call that named a state (#182)
 A1.6	close#refusesAClosureTheBaseDoesNotCarry	the ancestry check a closure's claim rests on (#715) — without it the item is closed on a commit the base branch does not carry, which is the state five items of the run of 2026-10-30 were found in
-gate: tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list — 1s
+gate-pool: 2 steps start together — at most 4 in flight
 gate: tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list
 # tools/issues/tests/duplicates-mutations.json — 4 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
 D1	duplicates#olderItemSurvives	the survivor is the older item: the number is immutable, labels and body length are not
@@ -1134,4 +1138,4 @@ A3.1	answer#parkWritesTheAnswerAndKeepsTheMode	the mark only a park writes (issu
 A3.2	decisions#anAnsweredCreationIsNotAParkedItem	the predicate requiring the mark as well as the shape (issue #859) — without it an answer the filing path recorded prints `parked: …` although nobody parked it
 A3.3	decisions#anAnsweredCreationIsNotAParkedItem	the question an answer binds being printed for an answer without the mark (issue #859) — without it the answer's own first line stands where a question belongs
 gate: tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list — 0s
-LOOP-GATE: tests=1269 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 43s, tools/loop/tests/loop-selftest.sh --from-git c61b1914534041ecb61a43adaad644ad31cf47cd --tier fast 375s, bash tools/loop/tests/loop-mutations.sh --check 14s, tools/loop/tests/loop-mutations-selftest.sh 157s, bash tools/gen-feature-list.sh --check-classification 12s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 17s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 8s, tools/tests/check-rule-routes-selftest.sh 11s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 0s, tools/check-todo-references.sh 4s, tools/check-openspec-hygiene.sh 2s, tools/tests/check-openspec-hygiene-selftest.sh 2s, tools/check-portability.sh 3s, tools/tests/check-portability-selftest.sh 95s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 0s, tools/issues/tests/issue-tooling-selftest.sh 299s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s)
+LOOP-GATE: tests=1269 failures=0 errors=0 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 44s, tools/loop/tests/loop-selftest.sh --from-git c61b1914534041ecb61a43adaad644ad31cf47cd --tier fast 379s, tools/loop/tests/loop-selftest.sh --case run#theBaseAheadOfItsRemoteIsRefused 15s, bash tools/loop/tests/loop-mutations.sh --check 15s, tools/loop/tests/loop-mutations-selftest.sh 158s, bash tools/gen-feature-list.sh --check-classification 9s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 18s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 10s, tools/tests/check-rule-routes-selftest.sh 12s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 0s, tools/check-todo-references.sh 3s, tools/check-openspec-hygiene.sh 1s, tools/tests/check-openspec-hygiene-selftest.sh 1s, tools/check-portability.sh 3s, tools/tests/check-portability-selftest.sh 86s, tools/tests/mutate-selftest.sh 1s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 1s, tools/issues/tests/issue-tooling-selftest.sh 292s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s)

@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="tools/tests/check-openspec-hygiene-selftest.sh" tests="14" failures="0" errors="0" time="2" run="3468983">
+<testsuite name="tools/tests/check-openspec-hygiene-selftest.sh" tests="14" failures="0" errors="0" time="1" run="4152281">
   <system-out>check-openspec-hygiene-selftest: all 14 cases passed (throwaway OpenSpec trees, no Gradle)</system-out>
 </testsuite>

@@ -25,19 +25,8 @@ loop_shell_cases() {
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
   printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
   printf '%s\n' 'run#aCreatedChangeIsCommittedWithTheItem'
-<<<<<<< HEAD
-<<<<<<< HEAD
   printf '%s\n' 'run#theRestoreReadsTheProjectTreeNotThePatch'
-=======
-=======
-=======
   printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
->>>>>>> ed1373e44 (fix: a-base-that-carries-an-unpublished-landi (#1463))
->>>>>>> 402f6b12d (fix: a-base-that-carries-an-unpublished-landi (#1463))
->>>>>>> d1fd951a6 (fix: a-base-that-carries-an-unpublished-landi (#1463))
-=======
-  printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
->>>>>>> 0ad93bf (fix: a-base-that-carries-an-unpublished-landi (#1463))
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -673,35 +662,6 @@ PRS
   [ "$before" != "$(git -C "$p" rev-parse "$standing")" ] || fail "the standing branch's commit was not rewritten"
 }
 
-case_run_theBaseAheadOfItsRemoteIsRefused() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
-  local d p out status f reason sha
-  d=$(scratch); p=$(new_project)
-  stub_success "$d"
-  # A landing on the base branch the remote never received: the tree carries a commit origin/main does not, which
-  # is the state a later reset or tidy-up silently drops while the tracker still cites it as landed.
-  printf 'the unpublished landing\n' > "$p/landing.txt"
-  git -C "$p" add landing.txt >/dev/null 2>&1
-  git -C "$p" commit -qm 'fix: the unpublished landing (#1463)' >/dev/null 2>&1 || fail "could not commit the unpublished landing"
-  sha=$(git -C "$p" rev-parse --short HEAD)
-
-  # Direct, not `run_loop`: the harness's `publish_base` would push the landing to the remote before the run reads it.
-  core_ensure
-  out=$( ( cd "$p" && bash "$LOOP_ENGINE/run.sh" --items 1 --minutes 90 ) 2>&1); status=$?
-  f=$(state_file "$p")
-  assert_eq "5" "$status" "a run whose base is ahead of its remote's base branch is refused"
-  assert_contains "$out" "$sha" "the refusal prints the commit the remote lacks"
-  assert_contains "$out" "the unpublished landing" "and its subject, so a person sees which landing it is"
-  assert_contains "$out" "git push origin main" "and the one command that publishes it, as a command"
-  reason=$(jq -r '.run.stop.reason // ""' "$f")
-  assert_contains "$reason" "ahead of origin/main" "the reason records the remote branch the base is ahead of"
-  assert_contains "$reason" "git push origin main" "and records the command that repairs it"
-  assert_eq "0" "$(jq -r '.queue | length' "$f")" "the pre-screen was not paid for"
-  assert_eq "0" "$(jq -r '.items | length' "$f")" "and no item was started"
-  assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"
-  return 0
-}
-
 # A live change is committed with the item that planned it (issue #1455): the change the run copies into the item's
 # worktree is added by the end-item commit, the copy's `.openspec.yaml` names the item where the field was absent, and
 # the source copy in the project tree is removed after that commit and named in the run's record.
@@ -774,4 +734,33 @@ case_run_theRestoreReadsTheProjectTreeNotThePatch() {
     "the project reading's path is taken back"
   assert_not_contains "$(cat "$report")" "LOOP-OUTSIDE-WRITE-RESTORED:.*ops.txt" \
     "a path only the kept patch names is not named as restored in the project tree"
+}
+
+case_run_theBaseAheadOfItsRemoteIsRefused() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out status f reason sha
+  d=$(scratch); p=$(new_project)
+  stub_success "$d"
+  # A landing on the base branch the remote never received: the tree carries a commit origin/main does not, which
+  # is the state a later reset or tidy-up silently drops while the tracker still cites it as landed.
+  printf 'the unpublished landing\n' > "$p/landing.txt"
+  git -C "$p" add landing.txt >/dev/null 2>&1
+  git -C "$p" commit -qm 'fix: the unpublished landing (#1463)' >/dev/null 2>&1 || fail "could not commit the unpublished landing"
+  sha=$(git -C "$p" rev-parse --short HEAD)
+
+  # Direct, not `run_loop`: the harness's `publish_base` would push the landing to the remote before the run reads it.
+  core_ensure
+  out=$( ( cd "$p" && bash "$LOOP_ENGINE/run.sh" --items 1 --minutes 90 ) 2>&1); status=$?
+  f=$(state_file "$p")
+  assert_eq "5" "$status" "a run whose base is ahead of its remote's base branch is refused"
+  assert_contains "$out" "$sha" "the refusal prints the commit the remote lacks"
+  assert_contains "$out" "the unpublished landing" "and its subject, so a person sees which landing it is"
+  assert_contains "$out" "git push origin main" "and the one command that publishes it, as a command"
+  reason=$(jq -r '.run.stop.reason // ""' "$f")
+  assert_contains "$reason" "ahead of origin/main" "the reason records the remote branch the base is ahead of"
+  assert_contains "$reason" "git push origin main" "and records the command that repairs it"
+  assert_eq "0" "$(jq -r '.queue | length' "$f")" "the pre-screen was not paid for"
+  assert_eq "0" "$(jq -r '.items | length' "$f")" "and no item was started"
+  assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"
+  return 0
 }

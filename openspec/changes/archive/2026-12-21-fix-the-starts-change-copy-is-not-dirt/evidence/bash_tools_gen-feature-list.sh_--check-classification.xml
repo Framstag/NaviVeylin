@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="bash tools/gen-feature-list.sh --check-classification" tests="0" failures="0" errors="0" time="11" run="3312852">
+<testsuite name="bash tools/gen-feature-list.sh --check-classification" tests="0" failures="0" errors="0" time="11" run="1759126">
   <system-out>pending (classified ahead of its archive): 0 car-only areas: 1 highlights: 19</system-out>
 </testsuite>

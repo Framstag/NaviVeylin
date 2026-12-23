@@ -257,6 +257,24 @@ internal fun MapCanvasViewModel.onCarSessionPresenceChanged(active: Boolean) {
     if (active) suspendPhoneMap() else resumePhoneMap("car session ended")
 }
 
+/**
+ * Releases the phone-owned render storage when the UI is hidden (spec: `app-memory-budget`
+ * — Phone render storage is released when the UI is hidden). The renderer drops its tile
+ * cache, frame buffers, emitted frame and pooled idle targets while the shared native
+ * tile-data cache stays untouched for a live car surface; the state drops the displayed frame
+ * in the same transition so nothing composes a released bitmap.
+ */
+internal fun MapCanvasViewModel.releasePhoneRenderStorage() {
+    _uiState.value = _uiState.value.copy(renderedBitmap = null)
+    val released = mapRenderer?.releaseRenderStorage()
+    DiagnosticsLog.log(
+        DiagnosticsLog.SESSION_TAG,
+        "phone render storage released: ui hidden (released tiles=${released?.tilesCleared ?: 0} " +
+            "frameBuffers=${released?.frameBuffersReleased ?: 0} " +
+            "idleTargets=${released?.idleTargetsReleased ?: 0}; shared native tile-data cache untouched)"
+    )
+}
+
 internal fun MapCanvasViewModel.suspendPhoneMap() {
     if (_uiState.value.phoneMapSuspended) return
     // The released frame must not stay referenced by the UI: the renderer drops its own

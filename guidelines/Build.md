@@ -226,6 +226,13 @@ Moved to `BuildEvidence.md` §4f.
   `app/build/outputs/bundle/automotiveRelease/app-automotive-release.aab` (AAOS).
 - Each release variant also emits a CycloneDX SBOM next to its AAB; see
   §8 SBOM generation.
+- **Rule: `release` refuses a bundle whose packaged DEX exceeds Play's 10,000,000-byte threshold.**
+  `checkDexSizeMobileRelease` and `checkDexSizeAutomotiveRelease` (`buildSrc` `CheckReleaseDexSize` /
+  `DexSizeGate`) sum the uncompressed `*.dex` entries of each AAB after bundle assembly, report the
+  measured byte count per flavor, and fail when a total exceeds 10,000,000 bytes or the bundle has no
+  `.dex` entry; both are dependencies of `release` (spec `release-dex-requirement`). Measured baseline
+  (2026-12-23): each release AAB carries one `base/dex/classes.dex` of 4,072,676 bytes (~3.88 MiB), under
+  the threshold.
 
 ## 6. Test constraints
 

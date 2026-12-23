@@ -74,7 +74,7 @@ import kotlin.math.sin
  * re-read on resume — it can change in system settings while the app lives, including an approximate → precise
  * upgrade (spec: `location-permissions` — Upgrading from approximate to precise while running).
  */
-private fun mapCanvasLifecycleObserver(
+internal fun mapCanvasLifecycleObserver(
     context: Context,
     viewModel: MapCanvasViewModel,
 ): LifecycleEventObserver = LifecycleEventObserver { _, event ->
@@ -82,6 +82,9 @@ private fun mapCanvasLifecycleObserver(
         Lifecycle.Event.ON_PAUSE -> {
             viewModel.saveViewport()
             viewModel.stopLocationUpdates()
+        }
+        Lifecycle.Event.ON_STOP -> {
+            viewModel.releasePhoneRenderStorage()
         }
         Lifecycle.Event.ON_RESUME -> {
             if (LocationGrant.isGranted(context)) {

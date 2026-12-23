@@ -145,4 +145,63 @@ class TileCacheTest {
         cache.clear()
         assertEquals(0, cache.size())
     }
+
+    private fun bitmap(side: Int): android.graphics.Bitmap =
+        android.graphics.Bitmap.createBitmap(side, side, android.graphics.Bitmap.Config.ARGB_8888)
+
+    private val tileBytes: Long = 256L * 256L * 4L
+
+    @Test
+    fun byteBudgetEvictsLeastRecentlyUsed() {
+        val smallCache = TileCache(maxSize = 10, maxBytes = 2L * tileBytes)
+        val keys = (0 until 3).map { TileCache.TileKey(8, it, 0, dpi) }
+        smallCache.put(keys[0], bitmap(256), 1L)
+        smallCache.put(keys[1], bitmap(256), 1L)
+        // Touch the older tile so its sibling is the least recently used entry.
+        assertNotNull(smallCache.get(keys[0], 1L))
+
+        smallCache.put(keys[2], bitmap(256), 1L)
+
+        assertEquals("the byte budget caps the retained tiles", 2, smallCache.size())
+        assertNotNull("the recently used tile stays", smallCache.get(keys[0], 1L))
+        assertNull("the least recently used tile is evicted", smallCache.get(keys[1], 1L))
+        assertNotNull("the new tile is retained", smallCache.get(keys[2], 1L))
+        assertTrue(smallCache.retainedBytes() <= 2L * tileBytes)
+    }
+
+    @Test
+    fun byteBudgetShrinksWithHigherDpi() {
+        val maxBytes = 4L * tileBytes
+        val lowDpiCache = TileCache(maxSize = 100, maxBytes = maxBytes)
+        val highDpiCache = TileCache(maxSize = 100, maxBytes = maxBytes)
+        for (i in 0 until 8) {
+            lowDpiCache.put(TileCache.TileKey(8, i, 0, dpi), bitmap(256), 1L)
+            highDpiCache.put(TileCache.TileKey(8, i, 0, otherDpi), bitmap(512), 1L)
+        }
+
+        assertEquals("four 256x256 tiles fit the budget", 4, lowDpiCache.size())
+        assertEquals("one 512x512 tile fits the same byte budget", 1, highDpiCache.size())
+    }
+
+    @Test
+    fun recentTileStillServedWithinByteBudget() {
+        val smallCache = TileCache(maxSize = 10, maxBytes = 4L * tileBytes)
+        val key = TileCache.TileKey(8, 0, 0, dpi)
+        val bmp = bitmap(256)
+        smallCache.put(key, bmp, 1L)
+
+        assertSame(bmp, smallCache.get(key, 1L))
+        assertTrue(smallCache.contains(key, 1L))
+    }
+
+    @Test
+    fun retainedBytesAreReported() {
+        val smallCache = TileCache(maxSize = 10, maxBytes = 4L * tileBytes)
+        smallCache.put(TileCache.TileKey(8, 0, 0, dpi), bitmap(256), 1L)
+        smallCache.put(TileCache.TileKey(8, 1, 0, dpi), bitmap(256), 1L)
+
+        assertEquals(2L * tileBytes, smallCache.retainedBytes())
+        smallCache.clear()
+        assertEquals(0L, smallCache.retainedBytes())
+    }
 }

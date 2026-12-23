@@ -41,6 +41,7 @@ description: Creates Play-ready release AABs (mobile + automotive) with `./gradl
 
 ## Notes
 
+- `release` depends on `checkDexSizeMobileRelease` and `checkDexSizeAutomotiveRelease`: each sums the uncompressed `*.dex` entries in its AAB and fails when the total exceeds Play's 10,000,000-byte threshold, or when the bundle carries no `.dex` entry (spec `release-dex-requirement`). The log prints `Release DEX size [<flavor>]: <bytes> bytes (threshold 10000000 bytes)`; the measured baseline is 4,072,676 bytes (~3.88 MiB) per AAB.
 - Upload the mobile AAB to normal Play tracks and the automotive AAB to the dedicated "Android Automotive OS" track (same package name = single store listing). For sideloading: automotive AAB on head units, mobile AAB on phones.
 - `release` builds all 3 ABIs — expect a long runtime (8+ min). The shell tool's ~120s **output** cap is what the redirect is for: run it in the foreground with `> /tmp/release-build.log 2>&1` and a generous `timeout`, never backgrounded — the harness kills a backgrounded build when the tool call ends.
 - This skill is versioned with the project (`.pi/skills/release-build/`); copy the directory to `~/.pi/agent/skills/release-build/` to make it available across projects.

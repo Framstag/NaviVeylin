@@ -624,6 +624,21 @@ clientApiDexVariants.forEach { variant ->
         .configureEach { dependsOn(checkClientApiInDex) }
 }
 
+// ── Release DEX size gate ───────────────────────────────────────────────
+// Play's 2027 DEX product requirement refuses a release bundle carrying more than 10,000,000 bytes of
+// packaged `*.dex`. The measurement and refusal live in buildSrc (`com.naviveylin.build.dex.DexSizeGate`);
+// one task per release flavor runs after the bundle is assembled and is a dependency of `release`.
+val releaseDexChecks = listOf("Mobile" to "mobile", "Automotive" to "automotive").associate { (flavorCap, flavorLower) ->
+    val checkDexSize = tasks.register<com.naviveylin.build.dex.CheckReleaseDexSize>("checkDexSize${flavorCap}Release") {
+        flavor.set(flavorLower)
+        threshold.set(com.naviveylin.build.dex.DexSizeGate.MAX_DEX_BYTES)
+        bundle.set(layout.buildDirectory.file("outputs/bundle/${flavorLower}Release/app-${flavorLower}-release.aab"))
+        dependsOn("bundle${flavorCap}Release")
+    }
+    flavorLower to checkDexSize
+}
+tasks.named("release") { dependsOn(releaseDexChecks.values) }
+
 // Stylesheets are sourced from the libosmscout submodule at build time. Copy the
 // submodule stylesheet directory into a generated assets root so the APK packages
 // exactly the current submodule state — "stylesheets/..." in the APK, matching the

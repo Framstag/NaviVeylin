@@ -17,21 +17,12 @@ import java.util.LinkedHashMap
  * Evicts least recently used tiles when cache size exceeds limit.
  * Supports epoch-based invalidation.
  */
-class TileCache(private val maxSize: Int = DEFAULT_MAX_SIZE) {
+class TileCache(
+    private val maxSize: Int = DEFAULT_MAX_SIZE,
+    private val maxBytes: Long = DEFAULT_MAX_BYTES
+) {
 
-    private val cache = object : LinkedHashMap<TileKey, CachedTile>(16, 0.75f, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<TileKey, CachedTile>?): Boolean {
-            if (size > this@TileCache.maxSize) {
-                val e = eldest?.key
-                if (e != null) {
-                    Log.d(TAG, "tile evicted z=" + e.zoomLevel + " x=" + e.tileX + " y=" + e.tileY +
-                            " (size=" + size + "/" + this@TileCache.maxSize + ")")
-                }
-                return true
-            }
-            return false
-        }
-    }
+    private val cache = object : LinkedHashMap<TileKey, CachedTile>(16, 0.75f, true) {}
 
     @Synchronized
     fun get(key: TileKey, epoch: Long): Bitmap? {
@@ -58,8 +49,18 @@ class TileCache(private val maxSize: Int = DEFAULT_MAX_SIZE) {
     @Synchronized
     fun put(key: TileKey, bitmap: Bitmap, epoch: Long) {
         cache[key] = CachedTile(bitmap, epoch)
-        Log.d(TAG, "tile added z=" + key.zoomLevel + " x=" + key.tileX + " y=" + key.tileY +
-                " (size=" + cache.size + "/" + maxSize + ")")
+        evictToBounds()
+        Log.d(TAG, "tile budget: tiles=" + cache.size + "/" + maxSize +
+                " bytes=" + retainedBytes() + "/" + maxBytes)
+    }
+
+    private fun evictToBounds() {
+        while (cache.isNotEmpty() && (cache.size > maxSize || retainedBytes() > maxBytes)) {
+            val eldest = cache.keys.iterator().next()
+            cache.remove(eldest)
+            Log.d(TAG, "tile budget evicted: tiles=" + cache.size + "/" + maxSize +
+                    " bytes=" + retainedBytes() + "/" + maxBytes)
+        }
     }
 
     @Synchronized
@@ -85,6 +86,9 @@ class TileCache(private val maxSize: Int = DEFAULT_MAX_SIZE) {
     @Synchronized
     fun size(): Int = cache.size
 
+    @Synchronized
+    fun retainedBytes(): Long = cache.values.sumOf { it.bitmap.byteCount.toLong() }
+
     data class TileKey(
         val zoomLevel: Int,
         val tileX: Int,
@@ -98,5 +102,6 @@ class TileCache(private val maxSize: Int = DEFAULT_MAX_SIZE) {
     companion object {
         private const val TAG = "TileCache"
         const val DEFAULT_MAX_SIZE = 200
+        const val DEFAULT_MAX_BYTES: Long = 96L * 1024 * 1024
     }
 }

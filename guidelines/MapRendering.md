@@ -312,6 +312,17 @@ measurements behind them are in `guidelines/MapRendering.why.md` §1.
   display the storage afterwards. `RenderBufferPoolTest` pins the bound, the refusal and the format.
   The "is this frame unchanged?" decision needs no second bitmap either: the frame flow's own value
   is the previous frame, and `frontBufferSeq`/`lastEmittedSeq` say whether it changed.
+- **Rule: hiding the phone UI releases its render storage; the shared native tile-data cache stays.**
+  `mapCanvasLifecycleObserver`'s `ON_STOP` calls `MapCanvasViewModel.releasePhoneRenderStorage()`, which
+  clears `renderedBitmap` and calls `MapRenderer.releaseRenderStorage()` — dropping the phone tile cache,
+  frame buffers, emitted frame and pooled idle targets — while leaving `NativeTileDataCache` untouched for
+  a live car surface; the next visible frame renders fresh (`MapCanvasLifecycleTest`, spec
+  `app-memory-budget`).
+- **Rule: the rendered tile cache is also bounded by bytes.** `TileCache` takes a `maxBytes` budget
+  (default 96 MiB) beside its tile count cap and evicts least-recently-used tiles until `size <= maxSize`
+  and `retainedBytes() <= maxBytes`; its diagnostics line reports tile count and retained bytes without
+  coordinates (`TileCacheTest`, spec `app-memory-budget`). The Play memory baseline and its measurement
+  recipe are recorded in the `play-product-requirements` change's `evidence/play-memory-baseline.md`.
 ## 4. Render Coalescing / Throttling
 
 - Limit follow-mode renders to one per `GPS_FOLLOW_RENDER_INTERVAL_MS` (200 ms).

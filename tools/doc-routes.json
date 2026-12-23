@@ -74,6 +74,8 @@
         "MapRendering.md §2 \"a render target is released, never recycled\"",
         "MapRendering.md §2 \"a frame still in use is never handed out again.\"",
         "MapRendering.md §2 \"the frame's pixel storage is caller-owned too\"",
+        "MapRendering.md §2 \"hiding the phone UI releases its render storage; the shared native tile-data cache stays.\"",
+        "MapRendering.md §2 \"the rendered tile cache is also bounded by bytes.\"",
         "UI.md §1 \"same labels and visual style across variants.\"",
         "UI.md §1 \"a forced deviation is minimal and keeps the label.\"",
         "UI.md §1 \"the action hierarchy is reflected on both variants.\"",
@@ -438,9 +440,12 @@
       "glob": "app/build.gradle.kts",
       "sections": [
         "Build.md §3",
+        "Build.md §5",
         "BuildEvidence.md §4"
       ],
-      "rules": []
+      "rules": [
+        "Build.md §5 \"`release` refuses a bundle whose packaged DEX exceeds Play's 10,000,000-byte threshold.\""
+      ]
     },
     {
       "glob": "auto/**",
@@ -521,9 +526,12 @@
     {
       "glob": "buildSrc/**",
       "sections": [
+        "Build.md §5",
         "Build.md §9"
       ],
-      "rules": []
+      "rules": [
+        "Build.md §5 \"`release` refuses a bundle whose packaged DEX exceeds Play's 10,000,000-byte threshold.\""
+      ]
     },
     {
       "glob": "tools/**",
@@ -579,7 +587,9 @@
         "MapRendering.md §2 \"Every frame that goes to Compose (`_frontBufferFlow.value`) must be an independent copy\"",
         "MapRendering.md §2 \"a render target is released, never recycled\"",
         "MapRendering.md §2 \"a frame still in use is never handed out again.\"",
-        "MapRendering.md §2 \"the frame's pixel storage is caller-owned too\""
+        "MapRendering.md §2 \"the frame's pixel storage is caller-owned too\"",
+        "MapRendering.md §2 \"hiding the phone UI releases its render storage; the shared native tile-data cache stays.\"",
+        "MapRendering.md §2 \"the rendered tile cache is also bounded by bytes.\""
       ]
     },
     {
@@ -974,7 +984,8 @@
         "Build.md §5 \"Play's dedup key is the `versionCode`, not the `versionName`\"",
         "Build.md §5 \"only the `release` task bumps the version.\"",
         "Build.md §5 \"a release AAB is signed when `app/release.keystore` is present\"",
-        "Build.md §5 \"each release variant is uploaded to its own Play track.\""
+        "Build.md §5 \"each release variant is uploaded to its own Play track.\"",
+        "Build.md §5 \"`release` refuses a bundle whose packaged DEX exceeds Play's 10,000,000-byte threshold.\""
       ]
     },
     {

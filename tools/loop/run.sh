@@ -433,6 +433,54 @@ end_run() { # the run's own record: `report-arm.sh`'s body (issue #1192)
 }
 
 
+# The work a kept worktree's submodules carry (#707, measured 2026-12-23): a submodule with dirty content is dirt the outer tree
+# cannot commit — `git commit` there records a gitlink, and a pointer whose commit the submodule's origin does not hold breaks
+# every build that follows. #707 paid two item cycles for 372 lines of real work this way.
+#
+# What the arm does, and nothing more: it writes each submodule's tracked difference as a patch beside the item, copies every
+# untracked file whole into the same directory, and restores the submodule to the pointer the tree records. It never uses
+# `git clean`, so nothing is removed that was not copied first, and it never commits inside the submodule.
+park_dirty_submodules() { # <worktree> <item, may be empty>
+  local worktree="$1" item="${2:-}" sub sub_path target dir files count dirty
+  git -C "$worktree" rev-parse --git-dir >/dev/null 2>&1 || return 0
+  [ -f "$worktree/.gitmodules" ] || return 0
+  dir="$(dirname "$LOOP_STATE_FILE")/items/${item:-unknown}"
+  for sub_path in $(git -C "$worktree" submodule status 2>/dev/null | awk '{print $2}'); do
+    [ -n "$sub_path" ] || continue
+    sub="$worktree/$sub_path"
+    git -C "$sub" rev-parse --git-dir >/dev/null 2>&1 || continue
+    dirty=$(git -C "$sub" status --porcelain 2>/dev/null | grep . || true)
+    [ -n "$dirty" ] || continue
+    mkdir -p "$dir" 2>/dev/null || true
+    target="$(printf '%s' "$sub_path" | tr '/' '_')"
+    git -C "$sub" diff > "$dir/submodule-$target.patch" 2>/dev/null || true
+    files=0
+    while IFS= read -r line; do
+      case "$line" in
+        '?? '*) ;; *) continue ;;
+      esac
+      rel=${line#'?? '}
+      mkdir -p "$dir/submodule-$target-files/$(dirname "$rel")" 2>/dev/null || true
+      cp "$sub/$rel" "$dir/submodule-$target-files/$rel" 2>/dev/null || continue
+      files=$((files + 1))
+      printf '%s\n' "$rel" >> "$dir/submodule-$target-files/paths.txt"
+    done <<< "$dirty"
+    count=$(printf '%s\n' "$dirty" | grep -c . || true)
+    # Restore the pointer the tree records: the tracked side through `checkout`, the untracked side by removing exactly the
+    # files that were copied a line above. Never `clean` — a path nothing recorded would be lost.
+    git -C "$sub" checkout -- . 2>/dev/null || true
+    while IFS= read -r line; do
+      case "$line" in
+        '?? '*) ;; *) continue ;;
+      esac
+      rm -f "$sub/${line#'?? '}" 2>/dev/null || true
+    done <<< "$dirty"
+    loop_emit submodule-work-parked issue="${item:-0}" path="$sub_path" patch="${dir#"$LOOP_ROOT"/}/submodule-$target.patch" files="$count"
+  done
+  return 0
+}
+
+
 # The decisions the run's own rule settles (issue #1387): a decision sheet that carries a score block names a winner, and
 # `tools/issues/decision-sheet-check.sh` applies the sheet's own arithmetic to it. When the winner is inside the profile's
 # bracket (`decisionScores.autoAnswer`) the sheet is a decision nobody has to make, and `tools/issues/answer.sh
@@ -711,6 +759,11 @@ if [ -d "$worktree" ] && worktree_is_dirty; then
     # the tree stayed dirty overnight and 512 launches each exited 5 in 23 s without doing work.
     adopted=""
     if [ "$dry_run" -eq 0 ] && [ -n "$marker" ]; then
+      # A submodule that carries dirty content is a third kind of dirt, beside a tracked change and an untracked file (#707,
+      # measured 2026-12-23): the outer commit captures a gitlink, not the files inside, so the work would either be lost or
+      # land as a pointer the submodule's origin does not have. It is parked beside the item and the submodule is restored to
+      # the pointer the tree records, so the commit below sees a clean gitlink and nothing is thrown away.
+      park_dirty_submodules "$worktree" "$owner_item"
       kept_paths=$(printf '%s\n' "$leftovers" | sed -e 's/^...//' -e 's/^"//' -e 's/"$//' | grep . || true)
       if [ -n "$kept_paths" ]; then
         kept_ident=$(loop_commit_identity 2>/dev/null || true)

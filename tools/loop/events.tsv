@@ -89,6 +89,7 @@ reset-discarding	worktree:path	reset-worktree: discarding what a previous run le
 kept-worktree-no-work	-	the kept worktree held no work — only the module on another pin, and the pin its base records is placed\n
 kept-worktree-dirty	worktree:path	refusing to start: the kept worktree %s is not clean — a previous run left work behind\n
 kept-worktree-committed	branch:label+commit:ident	the work the kept worktree carried is committed on %s at %s and the run goes on
+submodule-work-parked	issue:num+path:path+patch:path+files:num	run: item #%s carries work inside %s — parked as %s (%s file(s)) and the submodule restored to the pointer the tree records
 
 engine-tree-changed	issue:num	run: a child wrote into the project tree — the engine's own files are not what this run started with (#%s)
 leftovers-owner	issue:num+branch:ident	the leftovers belong to #%s (branch %s)\n

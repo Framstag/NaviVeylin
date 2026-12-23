@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="land#aReplayRefusalSetsTheBranchAside" tests="1" failures="1" errors="0" time="1">
+  <properties>
+    <property name="run" value="2026-12-21T23:56:36Z"/>
+    <property name="base" value="a4f676c0276b66cc2ffd2b05f81bb3b60cc06f76"/>
+  </properties>
+  <testcase classname="land" name="aReplayRefusalSetsTheBranchAside">
+    <failure message="the branch that could not replay is no longer offered as a prior attempt: expected 'absent', got 'diverged'"/>
+  </testcase>
+</testsuite>

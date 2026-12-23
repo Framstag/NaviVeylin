@@ -1,0 +1,5 @@
+land#aReplayRefusalSetsTheBranchAside|   the branch that could not replay is no longer offered as a prior attempt: expected 'absent', got 'diverged'
+--- land#aReplayRefusalSetsTheBranchAside[0] (exit 1)
+  the branch that could not replay is no longer offered as a prior attempt: expected 'absent', got 'diverged'
+FAIL land#aReplayRefusalSetsTheBranchAside
+loop-selftest: 1 of 1 cases failed

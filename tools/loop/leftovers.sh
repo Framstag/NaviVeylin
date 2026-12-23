@@ -186,7 +186,7 @@ score_landings() {
 # instead of being handed to the owner.
 adopt_finished_exclusions() {
   [ "$dry_run" -eq 0 ] || return 0
-  local issue branch attempt_state
+  local issue branch attempt_state leftover
   jq -r --arg d "$decision_agent" '
     .excluded[] | select(.verdict == $d) | select((.evidence // "") | startswith("fix/issue-"))
     | [(.issue | tostring), .evidence] | @tsv
@@ -202,7 +202,18 @@ adopt_finished_exclusions() {
     # work and the refusal is its own result, recorded beside the exclusion. Any other state is the evidence's
     # refusal, and exactly as before it stays the pre-screen's decision.
     attempt_state=$(bash "$LOOP_DIR/worktree.sh" branch-state "$issue" "$branch" 2>/dev/null | cut -f1)
-    [ "$attempt_state" = adoptable ] || continue
+    leftover=""
+    case "$adoption_refusal" in
+      *replaying*)
+        # The branch's commits cannot replay onto the base, so a later start would replay the same conflict and
+        # escalate the item again: keep them under a leftover name the pre-screen no longer offers (#1540).
+        leftover=$(bash "$LOOP_DIR/worktree.sh" set-aside "$issue" "$branch" 2>/dev/null | tail -1)
+        ;;
+    esac
+    [ "$attempt_state" = adoptable ] || [ -n "$leftover" ] || continue
+    if [ -n "$leftover" ]; then
+      adoption_refusal="$adoption_refusal — the replay refused its commits, and the branch is set aside as $leftover"
+    fi
     loop_state adoption-refused "$issue" --reason "$adoption_refusal" >/dev/null ||
       loop_emit adoption-unrecorded issue="$issue" --stderr
   done

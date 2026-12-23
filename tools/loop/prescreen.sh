@@ -744,7 +744,19 @@ the item is left open and no child was started: archive one of the two changes, 
     elif ! printf '%s' "$named_change" | grep -qE '^[A-Za-z0-9][A-Za-z0-9._-]*$'; then
       change_refusal="LOOP-CHANGE-READY: refused change-unreadable=$named_change — a change is named by one directory name, not by a path"
     elif [ ! -d "$LOOP_ROOT/$changes_family/$named_change" ]; then
-      change_refusal="LOOP-CHANGE-READY: refused change-unreadable=$changes_family/$named_change — the tree holds no such change directory"
+      # The change may have been *archived* instead of never written (#1642): an item whose change shipped through another
+      # item's landing names a directory the tree no longer holds, and refusing it as `change-unreadable` made it a
+      # permanent candidate that could never start — measured 2026-12-23, when #1642 came back at every pass for a
+      # requirement that was already in `openspec/specs/`. The archive is the record that the change landed, so the item
+      # is settled, not refused: `settled` is the verdict the run already gives an item whose work is done.
+      archived_change=$(find "$LOOP_ROOT/$changes_family/archive" -maxdepth 2 -type d -name "*-$named_change" 2>/dev/null | sort | tail -1)
+      if [ -n "$archived_change" ]; then
+        verdict="settled"
+        reason="the change $named_change is archived (${archived_change#"$LOOP_ROOT"/}) — it shipped, so nothing is left for this loop to work"
+        evidence="${archived_change#"$LOOP_ROOT"/}"
+      else
+        change_refusal="LOOP-CHANGE-READY: refused change-unreadable=$changes_family/$named_change — the tree holds no such change directory, and no archived change of that name either"
+      fi
     else
       readiness_gate=$(jq -r '.checks.changeReady // ""' "$profile" 2>/dev/null | head -1)
       readiness_line=""

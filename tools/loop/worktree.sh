@@ -445,6 +445,7 @@ $dirty"
       set_aside=$(leftover_name "$branch")
       gitw branch -m "$branch" "$set_aside" >&2 ||
         loop_die "start-item: could not set the blocked attempt's branch aside"
+      prune_old_attempts "$issue" || true
       if [ "$state" = "rework-cut" ]; then
         printf 'set-aside: branch %s carries a refusal whose rework the run ended at a bound — renamed to %s, its commits are kept\n' \
           "$branch" "$set_aside"
@@ -827,12 +828,35 @@ leftover_name() { # <branch> → loop/leftover/<issue>-<slug>-<utc>
   printf 'loop/leftover/%s-%s\n' "${1#fix/}" "$(date -u +%Y%m%dT%H%M%SZ)"
 }
 
+# Keeping every attempt is not keeping work (#1667): an attempt of an item that never lands leaves one branch per pass —
+# 316 of them over 21 items on 2026-12-24, 67 for a single item — and the newest few are the ones a person consults. The
+# newest `LOOP_ATTEMPTS_KEPT` are kept and the rest are deleted by name: a branch is a name over commits its successor
+# already carries, so the pruning takes no commit a later attempt lacks.
+prune_old_attempts() { # <item> → 0, the item keeps its newest attempts
+  local issue="$1" keep count
+  keep="$(loop_conf_value LOOP_ATTEMPTS_KEPT 2>/dev/null || true)"
+  case "$keep" in ''|*[!0-9]*|0) keep=3 ;; esac
+  count=$(gitr for-each-ref --format='%(refname:short)' "refs/heads/loop/leftover/issue-$issue-*" 2>/dev/null | grep -c . || true)
+  [ "${count:-0}" -gt "$keep" ] || return 0
+  # The order is the name's, not the commit's: a set-aside name ends in the UTC it was given (`leftover_name`), so the
+  # newest is the greatest name even when two attempts point at the same commit.
+  gitr for-each-ref --sort=-refname --format='%(refname:short)' "refs/heads/loop/leftover/issue-$issue-*" 2>/dev/null |
+    tail -n "+$((keep + 1))" | while IFS= read -r old; do
+      [ -n "$old" ] || continue
+      gitr branch -D "$old" >/dev/null 2>&1 || continue
+      loop_note "pruned $old — the item keeps its newest $keep attempts"
+    done
+  return 0
+}
+
 # The commits are what a set-aside keeps, so the rename is the whole of it: nothing is deleted, and a rename git
 # refuses — the branch another worktree stands on — is the refusal it is, never a set-aside that did not happen.
 set_aside_branch() { # <branch> → the leftover name on stdout, or the refusal and the refusal's exit status
   local branch="$1" name
   name=$(leftover_name "$branch")
   gitr branch -m "$branch" "$name" >&2 || return "$LOOP_REFUSE"
+  # The item's own set of attempts is bounded here, where a new one joins it (#1667).
+  prune_old_attempts "$(printf '%s\n' "$name" | sed -n 's|^loop/leftover/issue-\([0-9][0-9]*\)-.*|\1|p')" || true
   printf '%s\n' "$name"
 }
 
@@ -1575,6 +1599,7 @@ case "$cmd" in
   landing-difference) cmd_landing_difference "$@" ;;
   release-branch) cmd_release_branch "$@" ;;
   prune-landed) cmd_prune_landed "$@" ;;
+  prune-old-attempts) prune_old_attempts "${1:-}" ;;
   rebase-onto) cmd_rebase_onto "$@" ;;
   head) cmd_head "$@" ;;
   status) cmd_status "$@" ;;

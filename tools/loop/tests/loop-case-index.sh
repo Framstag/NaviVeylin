@@ -234,6 +234,7 @@ loop_run_shell_case() {
     'worktree#aMissingChangeRefusesTheItem') fn=case_worktree_aMissingChangeRefusesTheItem ;;
     'worktree#aSetAsideBranchWhosePatchesLandedIsRemoved') fn=case_worktree_aSetAsideBranchWhosePatchesLandedIsRemoved ;;
     'worktree#aSetAsideBranchThatCarriesWorkIsNamedNotRemoved') fn=case_worktree_aSetAsideBranchThatCarriesWorkIsNamedNotRemoved ;;
+    'worktree#aKeptAttemptSetIsBounded') fn=case_worktree_aKeptAttemptSetIsBounded ;;
     'worktree#aShellSuiteLogIsAVerificationRecord') fn=case_worktree_aShellSuiteLogIsAVerificationRecord ;;
     'worktree#anInterruptedCommitIsNamedAsTheRunsOwn') fn=case_worktree_anInterruptedCommitIsNamedAsTheRunsOwn ;;
     'worktree#aSingleCasesLogIsNotTheChangesGate') fn=case_worktree_aSingleCasesLogIsNotTheChangesGate ;;

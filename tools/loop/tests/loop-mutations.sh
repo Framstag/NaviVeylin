@@ -1947,6 +1947,9 @@ MUTATIONS=(
   # refuses without asking spends no child on an item the host's device could have proved.
   '1660.1@-@tools/loop/prescreen.sh@prescreen#aDeviceTheProjectAnswersIsWork@the device branch refuses every device item, so a branch that refuses even when the probe answered must fail the case that says an answered device is work (issue #1660)@s|^  elif \[ "\$status" = "\$device_status" \] && \[ -n "\$device_status" \] && \[ "\$device_allowed" -eq 0 \]; then$|  elif [ "$status" = "$device_status" ]; then|'
   '1666.1@-@tools/loop/leftovers.sh@run#aSettledRequestIsNotRebased@the pass skips a request whose branch the base already contains, so a pass that rebases it anyway must fail its case (issue #1666)@s|^    if \[ "${ahead:-0}" -eq 0 \]; then$|    if false; then|'
+  # 1667.1 — the item keeps its newest attempts and the older names are pruned (issue #1667): without the
+  # bound a set-aside item accumulates one branch per pass, which the case that counts them measures.
+  '1667.1@-@tools/loop/worktree.sh@worktree#aKeptAttemptSetIsBounded@the set-aside keeps the newest attempts and prunes the rest, so a prune that removes nothing must fail the case that counts them (issue #1667)@s|^  gitr for-each-ref --sort=-refname|  true && gitr for-each-ref --sort=-refname|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

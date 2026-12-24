@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="tools/check-rule-routes.sh" tests="0" failures="0" errors="0" time="17" run="2629737">
+<testsuite name="tools/check-rule-routes.sh" tests="0" failures="0" errors="0" time="14" run="3335221">
   <system-out>check-rule-routes: every glob matches the tree and all 698 named rule(s) are reached</system-out>
 </testsuite>

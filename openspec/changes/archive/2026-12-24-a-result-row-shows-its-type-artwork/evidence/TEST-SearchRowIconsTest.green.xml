@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.platform.SearchRowIconsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:24:40.301Z" hostname="dingens" time="1.719">
+  <properties/>
+  <testcase name="Artwork failure leaves the row readable" classname="com.naviveylin.core.platform.SearchRowIconsTest" time="1.028"/>
+  <testcase name="Resolved artwork is a square bitmap of the requested size" classname="com.naviveylin.core.platform.SearchRowIconsTest" time="0.156"/>
+  <testcase name="Style switch replaces the artwork" classname="com.naviveylin.core.platform.SearchRowIconsTest" time="0.072"/>
+  <testcase name="Several rows of one type share one resolution" classname="com.naviveylin.core.platform.SearchRowIconsTest" time="0.307"/>
+  <testcase name="Multi-colour artwork keeps its colours through the conversion" classname="com.naviveylin.core.platform.SearchRowIconsTest" time="0.09"/>
+  <testcase name="No native artwork request on a host-facing build" classname="com.naviveylin.core.platform.SearchRowIconsTest" time="0.062"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

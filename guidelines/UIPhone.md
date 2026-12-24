@@ -101,9 +101,8 @@ Source: spec `search-dialog` (phone only).
   a native entry point that draws with `MapPainterCairo` and follows the icon-versus-symbol
   preference), cached once per type, never requested on the main thread or during a car template
   build. A type the stylesheet gives nothing draws no icon and no placeholder. The icon and the
-  marking share the one leading slot (see the composite bullet above) and are tinted with the
-  primary colour, because the stylesheet's own colours are chosen for the map's surface, not for
-  this one in both themes.
+  marking share the one leading slot (see the composite bullet above); only the marking is tinted
+  with the primary colour, while the type artwork keeps the stylesheet's own colours.
 - **Rule: row marking is one composite glyph.** (`:core` `ResultMarkings`, the single
   artwork source.) Heart for a favorite, tick for a perfect match, both drawn
   into one bitmap when a row is both. The phone tints it with the primary

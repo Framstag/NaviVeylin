@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.map.SearchResultRowArtworkRasterTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-24T18:47:54.143Z" hostname="dingens" time="24.659">
+  <properties/>
+  <testcase name="the row's leading slot keeps the type artwork's own colours" classname="com.naviveylin.platform.map.SearchResultRowArtworkRasterTest" time="23.171"/>
+  <system-out><![CDATA[RASTER red=1800 green=1800
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

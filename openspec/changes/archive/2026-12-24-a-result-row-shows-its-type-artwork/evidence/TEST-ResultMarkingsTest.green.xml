@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.platform.ResultMarkingsTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:24:30.278Z" hostname="dingens" time="9.99">
+  <properties/>
+  <testcase name="compositesAreCachedPerIconAndClearedWithTheMarkingArtwork" classname="com.naviveylin.core.platform.ResultMarkingsTest" time="9.087"/>
+  <testcase name="markingOnlyRowIsUnchanged" classname="com.naviveylin.core.platform.ResultMarkingsTest" time="0.071"/>
+  <testcase name="bitmapsAreCachedPerMarking" classname="com.naviveylin.core.platform.ResultMarkingsTest" time="0.1"/>
+  <testcase name="everyMarkingRendersABitmapOfTheDocumentedSizeAndType" classname="com.naviveylin.core.platform.ResultMarkingsTest" time="0.093"/>
+  <testcase name="theIconIsPlacedBesideTheMarkingAndIsNotClipped" classname="com.naviveylin.core.platform.ResultMarkingsTest" time="0.062"/>
+  <testcase name="drawingEveryMarkingOntoACanvasDoesNotThrow" classname="com.naviveylin.core.platform.ResultMarkingsTest" time="0.054"/>
+  <testcase name="iconAndMarkingShareOneBitmapOfTheSlotGeometry" classname="com.naviveylin.core.platform.ResultMarkingsTest" time="0.068"/>
+  <testcase name="theMarkingKeepsItsPosition" classname="com.naviveylin.core.platform.ResultMarkingsTest" time="0.073"/>
+  <testcase name="eachMarkingHasItsOwnBitmap" classname="com.naviveylin.core.platform.ResultMarkingsTest" time="0.228"/>
+  <testcase name="aRowWithAnIconAndNoMarkingSpendsNoWidthOnTheTransparentMarking" classname="com.naviveylin.core.platform.ResultMarkingsTest" time="0.084"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

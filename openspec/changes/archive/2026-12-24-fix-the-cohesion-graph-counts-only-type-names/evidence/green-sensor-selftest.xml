@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/sensors/tests/sensor-selftest.sh" tests="119" failures="0" errors="0" timestamp="2026-12-24T04:26:00Z">
+  <system-out>sensor-selftest: all 119 cases passed (JDK 21, offline, no token)</system-out>
+</testsuite>

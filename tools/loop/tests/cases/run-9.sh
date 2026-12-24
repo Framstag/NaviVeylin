@@ -25,11 +25,9 @@ loop_shell_cases() {
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
   printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
   printf '%s\n' 'run#aCreatedChangeIsCommittedWithTheItem'
-<<<<<<< HEAD
   printf '%s\n' 'run#theRestoreReadsTheProjectTreeNotThePatch'
-=======
+  printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
   printf '%s\n' 'run#theItemsOwnChangeCopyIsNotDirt'
->>>>>>> 833953685 (fix: the-dirty-tree-guard-reads-the-item-s-ow (#1532))
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -698,7 +696,6 @@ case_run_aCreatedChangeIsCommittedWithTheItem() {
     "and the record names the source copy that went"
 }
 
-<<<<<<< HEAD
 case_run_theRestoreReadsTheProjectTreeNotThePatch() {
   # files: tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/evidence.sh tools/tooling.json
   # The restore's paths come from the project tree's own reading (issue #1495): a path only the kept patch names is
@@ -738,30 +735,6 @@ case_run_theRestoreReadsTheProjectTreeNotThePatch() {
     "the project reading's path is taken back"
   assert_not_contains "$(cat "$report")" "LOOP-OUTSIDE-WRITE-RESTORED:.*ops.txt" \
     "a path only the kept patch names is not named as restored in the project tree"
-=======
-# The copy an item's start places in its worktree is the run's own artifact, not dirt (issue #1532): after the ignore
-# rule for the live change family went (issue #1455), the untracked copy read as dirt in `start-item`'s dirty-tree
-# guard, so a start refused the worktree the run itself had just made. The paths the start copied are expected; every
-# other uncommitted path is still dirt and the refusal names only that path.
-case_run_theItemsOwnChangeCopyIsNotDirt() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/lib.sh tools/loop/state.sh tools/loop/worktree.sh tools/check-change-readiness.sh tools/pi-child-events.sh tools/tooling.json
-  local p w out status
-  p=$(new_project); w="$p/.pi/worktrees/loop"
-  tier_b_change "$p" add-prepared-change
-  init_state "$p" 1 90
-  run_worktree "$p" create --branch loop-test >/dev/null 2>&1 || fail "worktree create failed"
-  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change) ||
-    fail "the start refused the prepared change: $out"
-  [ -d "$w/openspec/changes/add-prepared-change" ] ||
-    fail "the start did not copy the named change into the worktree"
-  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change 2>&1) ||
-    fail "the start refused the tree the run itself made: $out"
-  printf 'wip\n' > "$w/wip.txt"
-  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change 2>&1); status=$?
-  assert_eq "5" "$status" "dirt beside the copy still refuses the start"
-  assert_contains "$out" "wip.txt" "the refusal names the path that is dirt"
-  assert_not_contains "$out" "openspec/changes/add-prepared-change" "the refusal names none of the copied change"
->>>>>>> 833953685 (fix: the-dirty-tree-guard-reads-the-item-s-ow (#1532))
 }
 
 case_run_theBaseAheadOfItsRemoteIsRefused() {
@@ -791,4 +764,28 @@ case_run_theBaseAheadOfItsRemoteIsRefused() {
   assert_eq "0" "$(jq -r '.items | length' "$f")" "and no item was started"
   assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"
   return 0
+}
+
+# The copy an item's start places in its worktree is the run's own artifact, not dirt (issue #1532): after the ignore
+# rule for the live change family went (issue #1455), the untracked copy read as dirt in `start-item`'s dirty-tree
+# guard, so a start refused the worktree the run itself had just made. The paths the start copied are expected; every
+# other uncommitted path is still dirt and the refusal names only that path.
+case_run_theItemsOwnChangeCopyIsNotDirt() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/lib.sh tools/loop/state.sh tools/loop/worktree.sh tools/check-change-readiness.sh tools/pi-child-events.sh tools/tooling.json
+  local p w out status
+  p=$(new_project); w="$p/.pi/worktrees/loop"
+  tier_b_change "$p" add-prepared-change
+  init_state "$p" 1 90
+  run_worktree "$p" create --branch loop-test >/dev/null 2>&1 || fail "worktree create failed"
+  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change) ||
+    fail "the start refused the prepared change: $out"
+  [ -d "$w/openspec/changes/add-prepared-change" ] ||
+    fail "the start did not copy the named change into the worktree"
+  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change 2>&1) ||
+    fail "the start refused the tree the run itself made: $out"
+  printf 'wip\n' > "$w/wip.txt"
+  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change 2>&1); status=$?
+  assert_eq "5" "$status" "dirt beside the copy still refuses the start"
+  assert_contains "$out" "wip.txt" "the refusal names the path that is dirt"
+  assert_not_contains "$out" "openspec/changes/add-prepared-change" "the refusal names none of the copied change"
 }

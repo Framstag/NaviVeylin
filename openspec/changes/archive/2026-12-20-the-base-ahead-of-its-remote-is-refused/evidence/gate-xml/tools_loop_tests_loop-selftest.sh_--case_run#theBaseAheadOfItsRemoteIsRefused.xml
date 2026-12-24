@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --case run#theBaseAheadOfItsRemoteIsRefused" tests="0" failures="0" errors="0" time="16" run="613132">
+  <system-out>PASS run#theBaseAheadOfItsRemoteIsRefused</system-out>
+</testsuite>

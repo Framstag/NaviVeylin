@@ -1680,7 +1680,7 @@ MUTATIONS=(
   # shared-name declaration, the declared source order, a call that reads a file sourced later, and the selection a
   # delta's file set produces. Each mutates the file the rule lives in — the table for the first, the engine for the
   # rest — because a rule read by a case over the tree cannot be reached by mutating a fixture.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2586\t#run.sh\t2585\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2606\t#run.sh\t2605\t#'
   '892.2@-@tools/loop/run.sh@driver#anOwnedFunctionIsInItsOwnersFile@a function the table gives to another file, defined in the entry, so a body the move left behind is not a diff a reader can see (issue #892)@s|^#!.*|#!/usr/bin/env bash\nchild_cap() { :; }|'
   '892.3@-@tools/loop/child.sh@driver#theSharedNamesAreDeclared@a second definition of a name `lib.sh` already assigns, so two files own one name and the declaration the table carries stops being the set the engine shares (issue #892)@s|^#!.*|#!/usr/bin/env bash\nprogress() { :; }|'
   '892.4@-@tools/loop/run.sh@driver#theSourceOrderIsDeclared@the entry%ss `child.sh` source line, replaced by a second `evidence.sh`, so the chain the table declares and the chain the entry loads part company and a call to the last file reads as one to a file loaded twice (issue #892)@s#^source "\$here/child.sh"$#source "$here/evidence.sh"#'
@@ -1942,6 +1942,9 @@ MUTATIONS=(
   # 1495.1 — the restore reads its paths from the project tree's own readings, not from the round's kept patch
   # (issue #1495): with the patch deciding again, the case reads ops.txt named back in place of round-wrote.txt.
   '1495.1@-@tools/loop/leftovers.sh@run#theRestoreReadsTheProjectTreeNotThePatch@the restore reading its paths from the project tree instead of the round'"'"'s kept patch (issue #1495)@s|^  paths=\$(printf .*loop_drop_ignorable_writes .*$|  paths=\$(sed -n '"'"'s#^diff --git a/.* b/##p'"'"' "$4")|'
+  # 1463.1 — a base branch ahead of its remote's base branch is refused before the pre-screen (issue #1463): without
+  # the reading the run works the items on a base the next reset drops, while the tracker still says the work landed.
+  '1463.1@-@tools/loop/run.sh@run#theBaseAheadOfItsRemoteIsRefused@the refusal of a base carrying commits the remote base branch lacks (issue #1463)@s|^if \[ "\$ahead_count" -gt 0 \]; then$|if false; then|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

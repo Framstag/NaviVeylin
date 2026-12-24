@@ -701,6 +701,26 @@ case "$(loop_conf_value LOOP_BASE_RED)" in
     ;;
 esac
 
+# 4c. the base's own commits, before the pre-screen is paid for (issue #1463): a base that carries a landing the
+#     remote's base branch never received is worked on as though it were current, and any later `git reset`,
+#     `git checkout -B` or tidy-up drops the landing while the tracker still says the work landed. The comparison
+#     is one `rev-list` over the base branch and its remote-tracking branch; a base ahead of the remote is
+#     refused with the commits the remote lacks and the one command that publishes them, and no item is worked.
+ahead_base_branch=$(loop_base_ref)
+ahead_remote_ref="refs/remotes/origin/$ahead_base_branch"
+ahead_count=0
+if git -C "$LOOP_ROOT" rev-parse --verify --quiet "$ahead_remote_ref" >/dev/null 2>&1; then
+  ahead_count=$(git -C "$LOOP_ROOT" rev-list --count "$ahead_remote_ref..$ahead_base_branch" 2>/dev/null || printf 0)
+fi
+if [ "$ahead_count" -gt 0 ]; then
+  loop_emit refuse-base-ahead base="$ahead_base_branch" ahead="$ahead_count" remote="origin"
+  loop_indent "$(git -C "$LOOP_ROOT" log --oneline --reverse "$ahead_remote_ref..$ahead_base_branch" 2>/dev/null || true)"
+  loop_emit refuse-publish-command base="$ahead_base_branch"
+  stop_run "the base branch $ahead_base_branch is $ahead_count commit(s) ahead of origin/$ahead_base_branch — the remote's base branch does not hold them, so the run refuses before any item is worked; publish them with 'git push origin $ahead_base_branch' and re-run"
+  bash "$LOOP_DIR/report.sh"
+  exit "$LOOP_REFUSE"
+fi
+
 # 5. the kept worktree. Keeping it is deliberate (the next run inherits its warm checkout, D4) and refusing a
 #    previous run's leftovers is the right rule — but the refusal may not end a run with an exit code and no
 #    item: it names the item whose branch the kept tree carries, records the refusal under that item,

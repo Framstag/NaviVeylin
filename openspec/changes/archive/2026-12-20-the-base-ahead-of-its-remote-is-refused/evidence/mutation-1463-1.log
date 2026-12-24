@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 583 records (labels: 1463.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.R1F4p5
+RED    1463.1  run#theBaseAheadOfItsRemoteIsRefused   (the refusal of a base carrying commits the remote base branch lacks (issue #1463)) [12832 ms]
+       2026-12-23T04:55:51Z — case log line 1: a run whose base is ahead of its remote's base branch is refused: expected '5', got '0'
+restore 1463.1 run#theBaseAheadOfItsRemoteIsRefused green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 12.8 s, green 9.6 s, total 22.6 s

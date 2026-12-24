@@ -1940,6 +1940,13 @@ MUTATIONS=(
   # 1463.1 — a base branch ahead of its remote's base branch is refused before the pre-screen (issue #1463): without
   # the reading the run works the items on a base the next reset drops, while the tracker still says the work landed.
   '1463.1@-@tools/loop/run.sh@run#theBaseAheadOfItsRemoteIsRefused@the refusal of a base carrying commits the remote base branch lacks (issue #1463)@s|^if \[ "\$ahead_count" -gt 0 \]; then$|if false; then|'
+  # 1666.1 — the rebase pass sets aside a request whose branch the base already contains (issue #1666):
+  # without the containment read the same settled branch is rebased at every boundary, which the case that
+  # says a settled request is not rebased measures.
+  # 1660.1 — the device branch asks the profile's probe before it refuses (issue #1660): a branch that
+  # refuses without asking spends no child on an item the host's device could have proved.
+  '1660.1@-@tools/loop/prescreen.sh@prescreen#aDeviceTheProjectAnswersIsWork@the device branch refuses every device item, so a branch that refuses even when the probe answered must fail the case that says an answered device is work (issue #1660)@s|^  elif \[ "\$status" = "\$device_status" \] && \[ -n "\$device_status" \] && \[ "\$device_allowed" -eq 0 \]; then$|  elif [ "$status" = "$device_status" ]; then|'
+  '1666.1@-@tools/loop/leftovers.sh@run#aSettledRequestIsNotRebased@the pass skips a request whose branch the base already contains, so a pass that rebases it anyway must fail its case (issue #1666)@s|^    if \[ "${ahead:-0}" -eq 0 \]; then$|    if false; then|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

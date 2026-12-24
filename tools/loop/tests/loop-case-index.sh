@@ -832,6 +832,7 @@ loop_run_shell_case() {
     'run#aBoundaryWithoutAReadingKeepsItsQueue') fn=case_run_aBoundaryWithoutAReadingKeepsItsQueue ;;
     'run#theStartNamesTheBoundaryThatOfferedIt') fn=case_run_theStartNamesTheBoundaryThatOfferedIt ;;
     'run#aConflictingStandingRequestIsRebasedAtTheBoundary') fn=case_run_aConflictingStandingRequestIsRebasedAtTheBoundary ;;
+    'run#aSettledRequestIsNotRebased') fn=case_run_aSettledRequestIsNotRebased ;;
     'run#aCreatedChangeIsCommittedWithTheItem') fn=case_run_aCreatedChangeIsCommittedWithTheItem ;;
     'run#theBaseAheadOfItsRemoteIsRefused') fn=case_run_theBaseAheadOfItsRemoteIsRefused ;;
     'run#theItemsOwnChangeCopyIsNotDirt') fn=case_run_theItemsOwnChangeCopyIsNotDirt ;;

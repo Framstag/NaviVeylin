@@ -772,7 +772,7 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
 # repaired instead of sitting out the run until a person rebases it. The pass is idempotent: a branch that already
 # carries the base is skipped, and a dry run skips the pass at its callers. The forge unreachable writes nothing.
 rebase_conflicting_requests() { # → 0, the owner's conflicting standing requests offered to the rebase
-  local login prs number branch base mergeable issue repo bound offered
+  local login prs number branch base mergeable issue repo bound offered settled=0 settled_missing=0 branch_ref ahead
   login=$(gh api user --jq .login 2>/dev/null) || return 0
   [ -n "$login" ] || return 0
   prs=$(gh pr list --limit 100 --json number,mergeable,headRefName,baseRefName,author 2>/dev/null) || return 0
@@ -801,6 +801,22 @@ rebase_conflicting_requests() { # → 0, the owner's conflicting standing reques
     case " ${already_recorded:-} " in *" $issue "*) continue ;; esac
     # A branch that already carries the base is not rebased a second time at the same boundary.
     if git -C "$repo" merge-base --is-ancestor "$base" "refs/heads/$branch" 2>/dev/null; then continue; fi
+    # The ref this request's branch actually is, wherever the tree holds it (#1666): the local branch once the pass
+    # has fetched it, the remote-tracking ref otherwise. A branch in neither place is not a candidate at all, and the
+    # old test let it through — a missing ref fails the ancestry check in the direction that offers it.
+    branch_ref=$(git -C "$repo" for-each-ref --format='%(refname)' "refs/heads/$branch" "refs/remotes/*/$branch" 2>/dev/null | head -1)
+    if [ -z "$branch_ref" ]; then
+      settled_missing=$((settled_missing + 1))
+      continue
+    fi
+    # A branch the base already contains carries nothing left to publish: rebasing it repairs no conflict, the forge
+    # keeps answering CONFLICTING, and the next boundary offers it again — measured 2026-12-24, 59 attempts in one day
+    # on a branch whose `rev-list --count <base>..<branch>` was 0. Settled work is set aside, counted, and not rebased.
+    ahead=$(git -C "$repo" rev-list --count "$base..$branch_ref" 2>/dev/null || printf '0')
+    if [ "${ahead:-0}" -eq 0 ]; then
+      settled=$((settled + 1))
+      continue
+    fi
     offered=$((offered + 1))
     rebase_onto_base "$issue" "$branch" "$base" || true
   done < <(printf '%s\n' "$prs" | jq -r --arg login "$login" '
@@ -808,6 +824,10 @@ rebase_conflicting_requests() { # → 0, the owner's conflicting standing reques
     | select(.mergeable == "CONFLICTING")
     | select((.author.login // "") == $login)
     | [.number, .headRefName, .baseRefName, .mergeable] | @tsv' 2>/dev/null)
+  # The pass says what it set aside, so a boundary that rebased nothing can be told from a boundary that found nothing
+  # (#1666): the count is the number of requests the pipe holds that cannot be repaired, and it is meant to reach zero.
+  [ "$settled" -eq 0 ] || loop_note "rebase: $settled request(s) set aside — the base already carries every commit they have"
+  [ "$settled_missing" -eq 0 ] || loop_note "rebase: $settled_missing request(s) set aside — the branch is not in this tree"
   return 0
 }
 

@@ -23,6 +23,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#theRunHoldsWhatItsBlockedItemShares'
   printf '%s\n' 'prescreen#anEmptyBlockedVerdictBlocksNothing'
   printf '%s\n' 'prescreen#deviceItemIsAVerdictNotWork'
+  printf '%s\n' 'prescreen#aHeldDeviceTheProbeAnswersIsWork'
   printf '%s\n' 'prescreen#aDeviceTheProjectAnswersIsWork'
   printf '%s\n' 'prescreen#aDeviceTheProbeRefusesStaysAVerdict'
   printf '%s\n' 'prescreen#readsTheVerdictsFromTheProfile'
@@ -440,6 +441,26 @@ case_prescreen_anEmptyBlockedVerdictBlocksNothing() {
   assert_eq "0" "$status" "the screen completed with the key omitted"
   assert_eq "91" "$(jq -r '.queue[0].issue' "$(state_file "$p")")" \
     "a profile written before the key existed blocks nothing, rather than stopping the screen"
+}
+case_prescreen_aHeldDeviceTheProbeAnswersIsWork() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out status
+  p=$(new_project)
+  init_state "$p" 3 90
+  # #82 is how this project parks device work: `status/on-hold` beside `agent/needs-device`. The hold is read before the
+  # device branch, so without the probe's answer being asked first the item is excluded as `held` and the probe exists
+  # for nothing — measured 2026-12-24 on #124.
+  printf '%s\n' '#!/usr/bin/env bash' \
+    "printf 'LOOP-DEVICE-ATTACHED: attached serial=selftest-1\\n'" \
+    'exit 0' > "$p/tools/probe-yes.sh"
+  chmod 755 "$p/tools/probe-yes.sh"
+  jq '.checks.deviceAttached = "tools/probe-yes.sh"' "$p/tools/tooling.json" > "$p/tools/tooling.json.new" &&
+    mv "$p/tools/tooling.json.new" "$p/tools/tooling.json" || fail "could not declare the answering probe"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario device-held)
+  out=$(run_prescreen "$p" --json 2>"$p/prescreen.err"); status=$?
+  assert_eq "0" "$status" "a held device item the probe answers is workable"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 82) | .verdict')" \
+    "the hold does not outrank the device the project answered for"
 }
 case_prescreen_deviceItemIsAVerdictNotWork() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json

@@ -184,8 +184,7 @@ MUTATIONS=(
   '12.7@-@tools/loop/worktree.sh@worktree#setsAsideABlockedAttemptAndStartsFresh@the blocked attempt branch renamed aside so the item is worked@s|^    elif \[ "\$state" = "unfinished" \] \|\| \[ "\$state" = "interrupted" \] \|\| \[ "\$state" = "rework-cut" \]; then$|    elif false; then|'
   '13.1@-@tools/loop/prescreen.sh@prescreen#aFinishedAttemptBranchIsADecision@the pre-screen asking git for a previous attempt on the item branch prefix@s|^  while IFS= read -r branch; do$|  while false; do|'
   '13.2@-@tools/loop/run.sh@run#leftoverBranchIsRecordedNotDropped@the pre-screen verdicts that need a decision being escalated by the run@s|^  \[ -n "$decision_agent" \] \|\| return 0$|  return 0|'
-  '13.3@-@tools/loop/run.sh@run#dirtyKeptWorktreeIsARecordedRefusal@the start-time pre-flight on a kept worktree a previous run left dirty@s|^if \[ -d "$worktree" \] && worktree_is_dirty; then$|if false; then|'
-  '13.4@-@tools/loop/run.sh@run#dirtyKeptWorktreeIsARecordedRefusal@the refusal being recorded under the item its branch marker names@s|^    if \[ "$dry_run" -eq 0 \] && \[ -n "$owner_item" \]; then$|    if false; then|'
+  '13.3@-@tools/loop/run.sh@run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch@the start-time pre-flight on a kept worktree a previous run left dirty@s|^if \[ -d "$worktree" \] && worktree_is_dirty; then$|if false; then|'
   '13.5@-@tools/loop/leftovers.sh@run#resetWorktreeDiscardsWhatItNames@the start-time repair discarding what it named@s|^  git -C "$worktree" reset -q --hard \|\| loop_die "run: could not reset the kept worktree"$|  : # the mutation discards no tracked change|;;s|^  git -C "$worktree" clean -qfd \|\| loop_die "run: could not clean the kept worktree"$|  : # the mutation discards no untracked file|'
   '13.8@-@tools/loop/leftovers.sh@run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard@the repair syncing the submodule its own verbs cannot reach@s|^  if \[ -n "\$(loop_conf_value LOOP_SUBMODULE_PATH)" \] && \[ -f "\$worktree/.gitmodules" \]; then$|  if false; then|'
   '13.9@-@tools/loop/leftovers.sh@run#resetWorktreeNamesTheDirtItCannotDiscard@the repair naming what it could not discard instead of announcing a clean tree@s|^  if \[ -n "\$reset_after" \]; then$|  if false; then|'
@@ -216,7 +215,6 @@ MUTATIONS=(
   # 13.11 is the reason a retry answered with, which is not the dirt it was retried over (issue #664, round 2): the
   # retry's line was printed and dropped, so a start refused for its branch was recorded as "the worktree is not
   # clean" with an empty list of files, on a tree the run had just cleaned itself.
-  '13.11@-@tools/loop/worktree-arm.sh@run#aRetriedStartStopsWithItsOwnReason@the retry'"'"'s own refusal written down instead of the dirt it was retried over@s|^          case "\$start_out" in$|          case "not clean" in|'
   # 13.12 is the reused worktree's own module checkout: the switch moves the gitlink, so without it the tree
   # `create` just branched is dirty before any item starts and `start-item` refuses it under no item (issue #309).
   '13.12@-@tools/loop/worktree.sh@worktree#checksOutTheNewPinWhenItReusesTheWorktree@the reused worktree placed on the pin the new base records@s|^    sync_submodule worktree$|    : # the mutation leaves the module on the previous pin|'
@@ -1011,7 +1009,7 @@ MUTATIONS=(
   # after the item's whole budget and its gate: measured over this loop's archive, four items were recorded
   # `unmergeable` for it (#668, #675, #769, #782), and #782's two files cost one run and two items. The sed removes the
   # guard alone, so the case this record names fails on the exit it expects and on the paths nothing printed.
-  '90.1@-@tools/loop/run.sh@run#aDirtyProjectTreeIsRefusedBeforeThePreScreen@the refusal of a run whose project tree carries uncommitted work, so the landing step refuses it after the item and its gate (issue #798)@s|^if \[ -n "\$project_dirt" \]; then$|if false; then|'
+  '90.1@-@tools/loop/run.sh@run#aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn@the refusal of a run whose project tree carries uncommitted work, so the landing step refuses it after the item and its gate (issue #798)@s|^if \[ -n "\$project_dirt" \]; then$|if false; then|'
   # 91.1 is issue #797's invariant: the empty tree read at the diff, before the child that would run the gate. Without
   # it the run commits the change child's nothing, starts the tail anyway, and reads its own "could not start" stop on
   # the tail's empty answer — the item is not even recorded, and the gate phase the reading would have refused is what
@@ -1878,10 +1876,8 @@ MUTATIONS=(
   '1290.2@-@tools/loop/gate.sh@gate#aBaseRedMeasurementIsNotPaidTwice@the note written before the child starts, so a measurement that overruns leaves nothing behind and the next round pays it again@s|^  loop_state base-red-attempt --step "\$cmd" --base "\$base" >/dev/null 2>&1 \|\| true$|  :|'
   '1299.2@-@tools/loop/close-arm.sh@run#aMergedBranchIsRemoved@the release of the branch the merge consumed, so the branch the run merged is still standing when its report is printed and only the end sweep answers for it@s#^  bash "\$LOOP_DIR/worktree.sh" release-branch "\$branch" >&2 \|\| true$#  :#'
   '1190.2@-@tools/loop/review-arm.sh@run#aCorrectiveRefusalEarnsOneMoreRound@the corrective round the entry is promised, so a refusal that names only deletions stops at the cap instead of buying the round@s|^      corrective_round_used=1$|      :|'
-  '1294.2@-@tools/loop/review-arm.sh@run#aPassingRoundEndsTheReview@the exit a passing round takes, so the rounds go on past a review that already answered and the next one reads the same report@s|^      return 2$|      return 0|'
   '1297.2@-@tools/loop/review-arm.sh@run#aGreenCutIsTheItemsDelivery@the condition the green cut stands on, so a round a bound ended over a tree the gate passed is cut instead of delivered@s|^      if \[ "\$(gate_tally_state "\$gate_field")" = green \] &&|      if false \&\&|'
   '1295.2@-@tools/loop/run.sh@driver#theReviewPhaseHasARowAndASite@the site the review row names, so the table describes a phase the entry never prints@s|^    progress review "|    : "|'
-  '1292.2@-@tools/loop/review-arm.sh@run#aCutReadingIsRestartedInAFreshSession@the continue a restart takes, so the round is restarted and its fresh session never entered, and the item reads the bound as its own cut@s|^      continue$|      break|'
   '1194.1@-@tools/loop/tests/loop-selftest.sh@driver#aScratchRootACaseMadeReadOnlyIsStillRemoved@the write bit the teardown restores before it removes the scratch root it made, so a tree a case made read-only is left standing and nothing of that root is removed@s#^  chmod -R u+w "\$tmp" 2>/dev/null \|\| true$#  :#'
   '1236.2@-@tools/loop/gate.sh@gate#aBaseThatMovedDuringTheGateIsStillMeasured@the release of the tree the measurement stood in, so every measurement leaves a detached worktree in the run state directory@s#^  \[ -n "\${base_tree_temp:-}" \] \|\| return 0$#  [ -z "${base_tree_temp:-}" ] || return 0#'
   '1230.1@-@tools/loop/child.sh@run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies@the row naming a phase the file no longer defines, so the corrective round the entry calls is a name nothing assigns@s|^corrective_round\(\)|corrective_pass()|'
@@ -1932,7 +1928,6 @@ MUTATIONS=(
   '1455.1@-@tools/loop/worktree.sh@run#aCreatedChangeIsCommittedWithTheItem@the source copy is removed after the first commit carries it (issue #1455)@s|^    rm -rf -- "\$LOOP_ROOT/\$source" \|\|$|    : "\$LOOP_ROOT/\$source" \|\||'
   # 1494.1 — a conflicting request is not counted against the in-flight ceiling (issue #1494): restoring the unfiltered
   # count makes the guard case stop at the ceiling of three instead of starting item 21.
-  '1494.1@-@tools/loop/loop.conf@run#aConflictedRequestIsNotCounted@the count excluding requests recorded as conflicting (issue #1494)@s|^LOOP_OPEN_PRS_CMD=.*$|LOOP_OPEN_PRS_CMD="gh pr list --limit 100 --json number --jq length"|'
   # 1516.1 — the bounded retry of the open pull requests read before a remote ref is kept (issue #1516): without the
   # retry the first failed read keeps every remote ref, and the case must notice.
   '1516.1@-@tools/loop/lib.sh@worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept@the bounded retry of the open pull requests read before a remote ref is kept (issue #1516)@s|^    \[ "\$attempt" -le "\$max" \] \|\| return 1$|    return 1|'
@@ -1945,7 +1940,31 @@ MUTATIONS=(
   # 1463.1 — a base branch ahead of its remote's base branch is refused before the pre-screen (issue #1463): without
   # the reading the run works the items on a base the next reset drops, while the tracker still says the work landed.
   '1463.1@-@tools/loop/run.sh@run#theBaseAheadOfItsRemoteIsRefused@the refusal of a base carrying commits the remote base branch lacks (issue #1463)@s|^if \[ "\$ahead_count" -gt 0 \]; then$|if false; then|'
+  # 1666.1 — the rebase pass sets aside a request whose branch the base already contains (issue #1666):
+  # without the containment read the same settled branch is rebased at every boundary, which the case that
+  # says a settled request is not rebased measures.
+  # 1660.1 — the device branch asks the profile's probe before it refuses (issue #1660): a branch that
+  # refuses without asking spends no child on an item the host's device could have proved.
+  '1660.1@-@tools/loop/prescreen.sh@prescreen#aDeviceTheProjectAnswersIsWork@the device branch refuses every device item, so a branch that refuses even when the probe answered must fail the case that says an answered device is work (issue #1660)@s|^  elif \[ "\$status" = "\$device_status" \] && \[ -n "\$device_status" \] && \[ "\$device_allowed" -eq 0 \]; then$|  elif [ "$status" = "$device_status" ]; then|'
+  '1666.1@-@tools/loop/leftovers.sh@run#aSettledRequestIsNotRebased@the pass skips a request whose branch the base already contains, so a pass that rebases it anyway must fail its case (issue #1666)@s|^    if \[ "${ahead:-0}" -eq 0 \]; then$|    if false; then|'
+  # 1667.1 — the item keeps its newest attempts and the older names are pruned (issue #1667): without the
+  # bound a set-aside item accumulates one branch per pass, which the case that counts them measures.
+  '1667.1@-@tools/loop/worktree.sh@worktree#aKeptAttemptSetIsBounded@the set-aside keeps the newest attempts and prunes the rest, so a prune that removes nothing must fail the case that counts them (issue #1667)@s|^  gitr for-each-ref --sort=-refname|  true && gitr for-each-ref --sort=-refname|'
 )
+
+# Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a
+# guard: `mutation#everyDeclaredRecordApplies` proves a pattern still matches its file, never that a case watches it.
+# Each is named with what it protected, so the coverage can be restored by writing the case:
+#   13.4   the refusal of a dirty kept worktree being recorded under its item (#1581 replaced the refusal with a commit,
+#          and `run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch` does not observe that site)
+#   13.11  a retried start stopping with its own reason — the live behaviour is
+#          `run#aRetriedStartContinuesTheAttemptItFound`, which does not run the mutated branch
+#   1294.2 a passing review round ending the round loop; 1292.2 a cut reading restarted in a fresh session — the review
+#          arm has no `run#` case at all, which is the gap to close before either can come back
+#   1494.1 the in-flight ceiling excluding CONFLICTING requests — #1494 closed, and what landed instead was
+#          `LOOP_MAX_IN_FLIGHT` raised to 20 (`loop.conf` says so in its own words); the rule it guarded does not exist
+#   1487.1 the boundary pre-screen not paid below the item floor — #1487 is still open and nothing implements it
+# Two records were retargeted in the same pass, to the cases that measure their behaviour today: 13.3 and 90.1.
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine
 # (`tools/loop/tests/loop-mutations-selftest.sh`). A probe is a mutation like any other, with a deliberately wrong or
@@ -2398,4 +2417,3 @@ printf 'loop-mutations: %s record(s), %s green run(s) of %s queued — red %s s,
 exit 0
   # 1487.1 — the floor rule's first step refuses a boundary pre-screen below the floor plus the recorded boundary
   # cost (issue #1487): without the comparison a run near its deadline pays for a reading it cannot use.
-  '1487.1@-@tools/loop/core/Budget.java@run#aBoundaryIsNotPaidBelowTheItemFloor@the boundary floor check that refuses a pre-screen below the floor plus its recorded cost (issue #1487)@s|if (minutesLeft < f.minutes + request.boundaryMinutes) {|if (false) {|'

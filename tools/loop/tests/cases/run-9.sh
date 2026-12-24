@@ -24,6 +24,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
   printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
+  printf '%s\n' 'run#aSettledRequestIsNotRebased'
   printf '%s\n' 'run#aCreatedChangeIsCommittedWithTheItem'
   printf '%s\n' 'run#theRestoreReadsTheProjectTreeNotThePatch'
   printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
@@ -661,6 +662,59 @@ PRS
     "the boundary rebased the standing branch once"
   git -C "$p" merge-base --is-ancestor main "$standing" || fail "the standing branch was not rebased onto the base"
   [ "$before" != "$(git -C "$p" rev-parse "$standing")" ] || fail "the standing branch's commit was not rewritten"
+}
+
+case_run_aSettledRequestIsNotRebased() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/prescreen.sh tools/loop/prescreen-arm.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/loop/state-item.sh tools/loop/state-common.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/loop/gate-arm.sh tools/loop/report-arm.sh tools/loop/close-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/events.tsv tools/loop/phases.tsv tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
+  # A request the forge still calls CONFLICTING whose branch the base already contains is settled work, not a conflict
+  # (#1666): its commits are in the base, so a rebase repairs nothing, the forge goes on answering CONFLICTING and the
+  # next boundary offers it again — one such branch was rebased 59 times in a day. The pass sets it aside, says so, and
+  # leaves the branch's commit exactly where it was.
+  local d p origin out status f record standing before
+  d=$(scratch); p=$(new_project); origin="$d/origin.git"
+  git init -q --bare "$origin" >/dev/null 2>&1 || fail "could not create the remote"
+  set_origin "$p" "$origin" || fail "could not add the remote"
+  git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not stand the remote's base"
+  standing=fix/issue-99-standing
+  git -C "$p" checkout -q -b "$standing" main >/dev/null 2>&1 || fail "could not make the standing branch"
+  printf 'standing\n' > "$p/standing.txt"
+  git -C "$p" add standing.txt >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -qm 'fix: a standing request (#99)' >/dev/null 2>&1 \
+    || fail "could not commit the standing request"
+  git -C "$p" checkout -q main >/dev/null 2>&1 || fail "could not switch back to the base"
+  git -C "$p" -c user.name=t -c user.email=t@t merge -q --ff-only "$standing" >/dev/null 2>&1 \
+    || fail "could not take the standing branch into the base"
+  git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not publish the moved base"
+  git -C "$p" push -q origin "$standing" >/dev/null 2>&1 || fail "could not push the standing branch"
+  before=$(git -C "$p" rev-parse "$standing")
+  mkdir -p "$d/fixture"
+  cp -R "$(scenario one)/." "$d/fixture/"
+  cat > "$d/fixture/prs.json" <<'PRS'
+[
+  {"number":42,"state":"OPEN","headRefName":"fix/issue-99-standing","baseRefName":"main","mergeable":"CONFLICTING","author":{"login":"Framstag"},"statusCheckRollup":[{"name":"gate","conclusion":"SUCCESS"}]}
+]
+PRS
+  jq -c '. as $all | ($all[0] | .number = 22 | .title = "§22 A second eligible bug") as $two | $all + [$two]' \
+    "$d/fixture/issues.json" > "$d/fixture/two.json" && mv "$d/fixture/two.json" "$d/fixture/issues.json"
+  export GH_STUB_DIR="$d/fixture" GH_STUB_REPO="$p" GH_STUB_RECORD="$d/gh.log"
+  : > "$GH_STUB_RECORD"
+  if [ -z "${LOOP_CONF:-}" ] || [ "$LOOP_CONF" = "$LOOP_ENGINE/loop.conf" ]; then
+    sed "s/^LOOP_PR_MERGE_METHOD=.*/LOOP_PR_MERGE_METHOD='--merge'/" "$LOOP_ENGINE/loop.conf" > "$d/run.conf" \
+      2>/dev/null || fail "could not write the loop configuration"
+    export LOOP_CONF="$d/run.conf"
+  fi
+  stub_success "$d"
+  out="$d/run.txt"
+  run_loop "$p" --items 2 --minutes 60 --review off --push yes >"$out" 2>&1; status=$?
+  f=$(state_file "$p")
+  record="$(dirname "$f")/run-events.jsonl"
+  assert_eq "0" "$status" "the run ended on its own: $(cat "$out")"
+  assert_eq "0" "$(jq -r 'select(.kind == "pr-rebase" and .branch == "fix/issue-99-standing") | .outcome' "$record" 2>/dev/null | wc -l | tr -d ' ')" \
+    "a branch the base already contains is never offered to the rebase"
+  # Either outcome is right and both are "not rebased": the branch is left where it was, or the sweep prunes it
+  # because its patches are already in the base. What may not happen is the branch being rewritten to publish nothing.
+  after=$(git -C "$p" rev-parse --verify --quiet "$standing" || true)
+  [ -z "$after" ] || [ "$after" = "$before" ] || fail "the settled branch's commit was rewritten: before=$before after=$after"
 }
 
 # A live change is committed with the item that planned it (issue #1455): the change the run copies into the item's

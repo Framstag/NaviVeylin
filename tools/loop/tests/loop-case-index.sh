@@ -166,6 +166,7 @@ loop_run_shell_case() {
     'prescreen#deviceItemIsAVerdictNotWork') fn=case_prescreen_deviceItemIsAVerdictNotWork ;;
     'prescreen#aDeviceTheProjectAnswersIsWork') fn=case_prescreen_aDeviceTheProjectAnswersIsWork ;;
     'prescreen#aDeviceTheProbeRefusesStaysAVerdict') fn=case_prescreen_aDeviceTheProbeRefusesStaysAVerdict ;;
+    'prescreen#aHeldDeviceTheProbeAnswersIsWork') fn=case_prescreen_aHeldDeviceTheProbeAnswersIsWork ;;
     'prescreen#readsTheVerdictsFromTheProfile') fn=case_prescreen_readsTheVerdictsFromTheProfile ;;
     'prescreen#aFinishedAttemptBranchIsADecision') fn=case_prescreen_aFinishedAttemptBranchIsADecision ;;
     'prescreen#aBlockedAttemptBranchIsWork') fn=case_prescreen_aBlockedAttemptBranchIsWork ;;
@@ -233,6 +234,7 @@ loop_run_shell_case() {
     'worktree#aMissingChangeRefusesTheItem') fn=case_worktree_aMissingChangeRefusesTheItem ;;
     'worktree#aSetAsideBranchWhosePatchesLandedIsRemoved') fn=case_worktree_aSetAsideBranchWhosePatchesLandedIsRemoved ;;
     'worktree#aSetAsideBranchThatCarriesWorkIsNamedNotRemoved') fn=case_worktree_aSetAsideBranchThatCarriesWorkIsNamedNotRemoved ;;
+    'worktree#aKeptAttemptSetIsBounded') fn=case_worktree_aKeptAttemptSetIsBounded ;;
     'worktree#aShellSuiteLogIsAVerificationRecord') fn=case_worktree_aShellSuiteLogIsAVerificationRecord ;;
     'worktree#anInterruptedCommitIsNamedAsTheRunsOwn') fn=case_worktree_anInterruptedCommitIsNamedAsTheRunsOwn ;;
     'worktree#aSingleCasesLogIsNotTheChangesGate') fn=case_worktree_aSingleCasesLogIsNotTheChangesGate ;;
@@ -831,6 +833,7 @@ loop_run_shell_case() {
     'run#aBoundaryWithoutAReadingKeepsItsQueue') fn=case_run_aBoundaryWithoutAReadingKeepsItsQueue ;;
     'run#theStartNamesTheBoundaryThatOfferedIt') fn=case_run_theStartNamesTheBoundaryThatOfferedIt ;;
     'run#aConflictingStandingRequestIsRebasedAtTheBoundary') fn=case_run_aConflictingStandingRequestIsRebasedAtTheBoundary ;;
+    'run#aSettledRequestIsNotRebased') fn=case_run_aSettledRequestIsNotRebased ;;
     'run#aCreatedChangeIsCommittedWithTheItem') fn=case_run_aCreatedChangeIsCommittedWithTheItem ;;
     'run#theBaseAheadOfItsRemoteIsRefused') fn=case_run_theBaseAheadOfItsRemoteIsRefused ;;
     'run#theItemsOwnChangeCopyIsNotDirt') fn=case_run_theItemsOwnChangeCopyIsNotDirt ;;

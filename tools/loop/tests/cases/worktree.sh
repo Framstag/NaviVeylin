@@ -41,6 +41,7 @@ loop_shell_cases() {
   printf '%s\n' 'worktree#aMissingChangeRefusesTheItem'
   printf '%s\n' 'worktree#aSetAsideBranchWhosePatchesLandedIsRemoved'
   printf '%s\n' 'worktree#aSetAsideBranchThatCarriesWorkIsNamedNotRemoved'
+  printf '%s\n' 'worktree#aKeptAttemptSetIsBounded'
   printf '%s\n' 'worktree#aShellSuiteLogIsAVerificationRecord'
   printf '%s\n' 'worktree#anInterruptedCommitIsNamedAsTheRunsOwn'
   printf '%s\n' 'worktree#aSingleCasesLogIsNotTheChangesGate'
@@ -1432,4 +1433,30 @@ case_worktree_aFailedRequestReadIsRetriedBeforeBranchesAreKept() {
     "the failed read is not named by the count it kept"
   assert_eq "fix/issue-2-landed" "$(git -C "$origin" for-each-ref --format='%(refname:short)' 'refs/heads/fix/*')" \
     "a remote ref was removed while the open pull requests could not be read"
+}
+case_worktree_aKeptAttemptSetIsBounded() {
+  # files: tools/loop/lib.sh tools/loop/worktree.sh tools/loop/loop.conf tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # Keeping every attempt is not keeping work (issue #1667): an item that never lands leaves one set-aside branch per
+  # pass — 316 of them over 21 items on 2026-12-24, 67 for one item — so the item keeps its newest `LOOP_ATTEMPTS_KEPT`
+  # and the older names are deleted. No commit goes with them: an attempt is a name over commits the next one carries.
+  local p out kept
+  p=$(new_project)
+  init_state "$p" 1 90
+  git -C "$p" switch -c fix/issue-24-attempt >/dev/null 2>&1 || fail "could not create the attempt's branch"
+  printf 'the attempt\n' > "$p/attempt.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" commit -qm "fix: an attempt (#24)" >/dev/null 2>&1 || fail "could not commit the attempt"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not return to the base"
+  # Five attempts of one item, oldest first, each a name over the same commit.
+  for n in 1 2 3 4 5; do
+    git -C "$p" branch "loop/leftover/issue-24-attempt-2026010${n}T000000Z" fix/issue-24-attempt >/dev/null 2>&1 ||
+      fail "could not set attempt $n aside"
+  done
+  git -C "$p" branch -D fix/issue-24-attempt >/dev/null 2>&1 || fail "could not drop the attempt's branch"
+  out=$(run_worktree "$p" prune-old-attempts 24 2>&1) || fail "the prune failed: $out"
+  kept=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/loop/leftover/issue-24-*' | grep -c . || true)
+  assert_eq "3" "$kept" "the item keeps its newest three attempts: $out"
+  assert_contains "$out" "pruned loop/leftover/issue-24-attempt-20260101T000000Z" "the oldest name is named as it goes"
+  git -C "$p" rev-parse --verify --quiet "refs/heads/loop/leftover/issue-24-attempt-20260105T000000Z" >/dev/null ||
+    fail "the newest attempt was pruned"
 }

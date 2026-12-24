@@ -1,6 +1,6 @@
 # Gate evidence stale after rebase
 
-Branch `fix/issue-1532-the-dirty-tree-guard-reads-the-item-s-ow` was rebased onto `main` after its gate ran. The rebase rewrote the commits the gate read,
+Branch `fix/issue-1532-the-dirty-tree-guard-reads-the-item-s-ow` was rebased onto `b1a54776ce7ce7d4dc17c2ba9f56b4f3ebd0ba79` after its gate ran. The rebase rewrote the commits the gate read,
 so the gate evidence below no longer describes the tree the base receives. The landing must not read it
 as a verdict; CI on the new head validates the rebased branch.
 

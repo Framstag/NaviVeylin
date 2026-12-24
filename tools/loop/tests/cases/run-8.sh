@@ -32,7 +32,6 @@ loop_shell_cases() {
   printf '%s\n' 'run#resetWorktreeRestoresTheWriteBitItNeeds'
   printf '%s\n' 'run#theWorkerArmIsTheChildsOwnBody'
   printf '%s\n' 'run#theContinuationArmIsTheChildsOwnBody'
-  printf '%s\n' 'run#thePatchCarriesOnlyWhatTheItemWrote'
 }
 
 case_run_aChainOfZeroContinuationsEndsAtTheCheckpoint() {
@@ -1191,32 +1190,5 @@ EOF
   arm "$d" "$p" '# no category key: the item-wide checkpoint applies' 'LOOP-CONTEXT:'
   assert_eq "1" "$(jq -r '[.steps[] | select(.name == "worker-checkpoint")] | length' "$f")" \
     "and the item-wide profile records the continuation step the split took"
-  return 0
-}
-case_run_thePatchCarriesOnlyWhatTheItemWrote() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/loop/lib.sh tools/pi-child-events.sh tools/tooling.json
-  local d p conf out patch report
-  d=$(scratch); p=$(new_project)
-  tier_b_change "$p" add-prepared-change
-  export GH_STUB_DIR; GH_STUB_DIR=$(scenario tier-b)
-  conf="$d/loop.conf"
-  conf_with_child_cap 2 "$conf"
-  grep -qx 'LOOP_CHILD_MAX_SECONDS=2' "$conf" || fail "this case could not shorten the child cap in loop.conf"
-  # The worker writes its own untracked file and outlasts the 2 s cap, so the run ends it and `keep_leftovers` records
-  # the tree. The change the run copied into the worktree is live untracked too, and is not the item's work.
-  stub_per_item_worker "$d" 'VERDICT: PASS' 'VERDICT: PASS' '
-    printf "the work the item did\n" > half-applied.txt
-    sleep 30'
-  export LOOP_CONF="$conf"
-  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1)
-  patch="$p/.pi/issue-loop/items/31/leftover-from-killed-run.patch"
-  report="$p/.pi/issue-loop/items/31/worker-report.md"
-  [ -f "$patch" ] || fail "the work a cap-ended child left was not kept as a patch (transcript: $(cat "$report" 2>/dev/null)): $out"
-  assert_contains "$(cat "$patch")" "half-applied.txt" "the patch carries the untracked file the item wrote"
-  assert_not_contains "$(cat "$patch")" "+++ b/openspec/changes/add-prepared-change/" \
-    "and does not carry the change the item was handed, which it did not write"
-  assert_contains "$(cat "$patch")" \
-    '# left out 4 path(s) the item itself copied in: openspec/changes/add-prepared-change' \
-    "the patch names that path and says how many paths it left out"
   return 0
 }

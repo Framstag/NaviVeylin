@@ -2,7 +2,7 @@
 
 ## Root cause
 
-`keep_leftovers` (`tools/loop/leftovers.sh:235-243`) walks `git -C "$LOOP_WORKTREE" ls-files --others --exclude-standard`
+`keep_leftovers` (`tools/loop/leftovers.sh:229-270`) walks `git -C "$LOOP_WORKTREE" ls-files --others --exclude-standard`
 and writes every untracked file into `<item dir>/leftover-from-killed-run.patch`. `copy_named_change`
 (`tools/loop/worktree.sh:257-291`) copies the item's prepared change directory into the worktree before the worker
 starts, leaving it untracked because the worktree is cut from the base. Nothing in `keep_leftovers` knows which path
@@ -24,7 +24,7 @@ The copied directory is the only path the item received ready-made; the item's o
 
 `tools/loop/leftovers.sh`, the section 7b paragraph in `guidelines/Backlog.recipes.md`, one new requirement in
 `openspec/specs/agent-issue-loop/spec.md` (delta in this change), one new case in
-`tools/loop/tests/cases/run-8.sh` with its dispatch arm in `tools/loop/tests/loop-case-index.sh`, and one mutation
+`tools/loop/tests/cases/run-9.sh` with its dispatch arm in `tools/loop/tests/loop-case-index.sh`, and one mutation
 record in `tools/loop/tests/loop-mutations.sh`. No compiled file is touched.
 
 ## Alternatives eliminated

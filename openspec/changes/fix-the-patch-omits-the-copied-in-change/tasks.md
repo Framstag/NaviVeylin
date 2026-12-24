@@ -15,3 +15,7 @@
 - [x] 3.1 Structural checks the gate's plan names run before the gate — `evidence/structural-checks.log`.
 - [x] 3.2 `bash tools/loop/evidence-check.sh openspec/changes/fix-the-patch-omits-the-copied-in-change --root .` passes.
 - [x] 3.3 `openspec validate fix-the-patch-omits-the-copied-in-change --strict` passes.
+- [x] 4.1 Rework after the rebase: the new case moves to `tools/loop/tests/cases/run-9.sh` (the last `run#` chunk,
+  where a new `run#` case goes) so `run-8.sh` is back under the 1 200-line chunk bound and both bounds are raised to
+  their measured lengths; `keep_leftovers` drops its local `record_dir` shadow so it reads the shared one assigned by
+  `run.sh`, matching `tools/loop/shared.tsv`'s declared row.

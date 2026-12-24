@@ -5,31 +5,6 @@ Owns the durable shape of the app's settings: which topic a setting belongs to, 
 
 ## Requirements
 
-### Requirement: The settings root holds six topics and no deeper level
-
-The settings root SHALL present exactly these six entries, in this order: Karte, Navigation & Route, Hinweise & Sprache, Karten & Daten, Erweitert, Über NaviVeylin. Selecting a topic SHALL open its rows, and no page below the root SHALL open another category page.
-
-#### Scenario: Root lists the six topics
-
-- **WHEN** the user opens the settings surface
-- **THEN** the root shows exactly the six entries Karte, Navigation & Route, Hinweise & Sprache, Karten & Daten, Erweitert and Über NaviVeylin
-- **AND** the root shows no individual setting row
-- **Case**: none — none of these rows exists on HEAD: the case is written with the registry and renderer rows (tasks.md groups 1-2)
-
-#### Scenario: A topic page holds rows, not categories
-
-- **WHEN** the user selects "Navigation & Route"
-- **THEN** the page lists that topic's setting rows under section titles
-- **AND** no row on that page opens a further category page
-- **Case**: none — none of these rows exists on HEAD: the case is written with the registry and renderer rows (tasks.md groups 1-2)
-
-#### Scenario: A link row leaves the surface
-
-- **WHEN** the user selects "Karten & Daten"
-- **THEN** the app opens the Map Manager screen
-- **AND** no map-source or download control is edited inside the settings surface
-- **Case**: none — none of these rows exists on HEAD: the case is written with the registry and renderer rows (tasks.md groups 1-2)
-
 ### Requirement: A new setting joins an existing topic
 
 A new user-changeable setting SHALL be added to exactly one existing topic, and SHALL appear on exactly one page. A topic whose rows exceed twelve SHALL be split into section groups on the same page rather than into a new page, so the root stays at six entries.
@@ -124,3 +99,39 @@ The phone surface and the car surface SHALL use the same topic names and the sam
 - **WHEN** the car presents the settings it can change
 - **THEN** every row it shows is either shared or car-only
 - **Case**: none — none of these rows exists on HEAD: the case is written with the registry and renderer rows (tasks.md groups 1-2)
+
+### Requirement: The settings root holds four topics and no deeper level
+
+The settings root SHALL present exactly these four entries, in this order: Karte, Navigation & Route, Hinweise & Sprache, Erweitert. Selecting a topic SHALL open its rows, and no page below the root SHALL open another category page.
+
+#### Scenario: Root lists the four topics
+
+- **WHEN** the user opens the settings surface
+- **THEN** the root shows exactly the four entries Karte, Navigation & Route, Hinweise & Sprache and Erweitert
+- **AND** the root shows no individual setting row
+- **Case**: `SettingsSurfaceTest#theRootShowsFourTopicsAndNoSettingRow`
+
+#### Scenario: A topic page holds rows, not categories
+
+- **WHEN** the user selects "Navigation & Route"
+- **THEN** the page lists that topic's setting rows under section titles
+- **AND** no row on that page opens a further category page
+- **Case**: `SettingsSurfaceTest#aTopicPageShowsSections`
+
+#### Scenario: The map data and about entries are not settings
+
+- **WHEN** the settings root is enumerated
+- **THEN** it holds no entry for the Map Manager and none for the About dialog
+- **AND** the Map Manager stays a screen of its own and the About dialog a surface of its own, both reached from the map menu
+- **Case**: `SettingsRegistryTest#theRootHoldsFourTopicsInOrder`
+
+### Requirement: A topic that would hold no row is not offered
+
+A settings topic SHALL hold at least one row before the root offers it. A subject that is a screen or a dialog rather than a stored value SHALL NOT be declared as a topic.
+
+#### Scenario: A topic the root offers holds a row
+
+- **WHEN** the settings root is enumerated
+- **THEN** every topic it lists holds at least one row
+- **AND** a topic that would hold none is removed from the root rather than shown empty
+- **Case**: `SettingsRegistryTest#everyTopicTheRootOffersHoldsARow`

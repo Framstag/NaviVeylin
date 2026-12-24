@@ -1,7 +1,0 @@
-schema: spec-driven
-created: 2026-12-12
-# The item this change answers: the settings root's four topics are built and on main, and the change waits on
-# task 1.10's device step before it archives. Filed as a tier-B finding so the change has a carrier at all — it
-# had none, and the archive is what syncs `settings-surface` and clears the two case lines its REMOVED block
-# deletes.
-x-issue: 1331

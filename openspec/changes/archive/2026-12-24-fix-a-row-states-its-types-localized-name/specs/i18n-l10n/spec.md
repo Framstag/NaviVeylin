@@ -1,6 +1,6 @@
 # Spec Delta — i18n-l10n
 
-## ADDED Requirements
+## MODIFIED Requirements
 
 ### Requirement: An object type is shown by its description, in the device language
 

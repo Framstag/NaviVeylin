@@ -1945,6 +1945,9 @@ MUTATIONS=(
   # 1463.1 — a base branch ahead of its remote's base branch is refused before the pre-screen (issue #1463): without
   # the reading the run works the items on a base the next reset drops, while the tracker still says the work landed.
   '1463.1@-@tools/loop/run.sh@run#theBaseAheadOfItsRemoteIsRefused@the refusal of a base carrying commits the remote base branch lacks (issue #1463)@s|^if \[ "\$ahead_count" -gt 0 \]; then$|if false; then|'
+  # 1532.1 — the start excludes the change copy it placed in the worktree from the dirty-tree reading (issue #1532):
+  # without the exclusion a retry of the same item reads that copy as dirt and refuses the tree the run itself made.
+  '1532.1@-@tools/loop/worktree.sh@run#theItemsOwnChangeCopyIsNotDirt@the start excludes the change copy it copied from the dirty-tree guard (issue #1532)@s|^    path="${entry#???}"$|    path="$entry"|'
 )
 
 # The harness's two probes: they prove the harness's own guards can fail, on a throwaway copy of the engine

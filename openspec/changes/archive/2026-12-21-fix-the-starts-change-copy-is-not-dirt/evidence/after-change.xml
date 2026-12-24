@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#theItemsOwnChangeCopyIsNotDirt" tests="1" failures="0" errors="0" time="2">
+  <properties>
+    <property name="run" value="2026-12-21T17:32:00Z"/>
+    <property name="base" value="074513f19995a33e339672a3812416675459ec62"/>
+  </properties>
+  <testcase classname="run" name="theItemsOwnChangeCopyIsNotDirt"/>
+</testsuite>

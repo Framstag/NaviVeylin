@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 583 records (labels: 1532.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.8TOVYl
+RED    1532.1  run#theItemsOwnChangeCopyIsNotDirt   (the start excludes the change copy it copied from the dirty-tree guard (issue #1532)) [4023 ms]
+       2026-12-21T17:31:24Z — case log line 3: the start refused the tree the run itself made: loop: the worktree is not clean — refusing to start #31:
+restore 1532.1 run#theItemsOwnChangeCopyIsNotDirt green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 4.0 s, green 5.4 s, total 9.5 s

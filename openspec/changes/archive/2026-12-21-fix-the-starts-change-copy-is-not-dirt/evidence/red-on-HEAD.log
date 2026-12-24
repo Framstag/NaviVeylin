@@ -1,0 +1,11 @@
+run#theItemsOwnChangeCopyIsNotDirt| change add-prepared-change copied into the worktree for #31 (4 file(s), 32768 B) — source openspec/changes/add-prepared-change
+run#theItemsOwnChangeCopyIsNotDirt| Zu neuem Branch 'fix/issue-31-a-prepared-change' gewechselt
+run#theItemsOwnChangeCopyIsNotDirt|   the start refused the tree the run itself made: loop: the worktree is not clean — refusing to start #31:
+run#theItemsOwnChangeCopyIsNotDirt| ?? openspec/
+--- run#theItemsOwnChangeCopyIsNotDirt[0] (exit 1)
+change add-prepared-change copied into the worktree for #31 (4 file(s), 32768 B) — source openspec/changes/add-prepared-change
+Zu neuem Branch 'fix/issue-31-a-prepared-change' gewechselt
+  the start refused the tree the run itself made: loop: the worktree is not clean — refusing to start #31:
+?? openspec/
+FAIL run#theItemsOwnChangeCopyIsNotDirt
+loop-selftest: 1 of 1 cases failed

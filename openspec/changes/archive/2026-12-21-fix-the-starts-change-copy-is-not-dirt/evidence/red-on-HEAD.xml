@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#theItemsOwnChangeCopyIsNotDirt" tests="1" failures="1" errors="0" time="2">
+  <properties>
+    <property name="run" value="2026-12-21T17:28:00Z"/>
+    <property name="base" value="074513f19995a33e339672a3812416675459ec62"/>
+  </properties>
+  <testcase classname="run" name="theItemsOwnChangeCopyIsNotDirt">
+    <failure message="the start refused the tree the run itself made: loop: the worktree is not clean — refusing to start #31: ?? openspec/"/>
+  </testcase>
+</testsuite>

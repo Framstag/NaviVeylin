@@ -242,7 +242,7 @@ adopt_finished_exclusions() {
 # repaired by hand from `git status` and a diff, because the run recorded that the tree was dirty and wrote the diff
 # nowhere, and the only repair it named was `--reset-worktree`.
 keep_leftovers() { # keep_leftovers <item> → sets $leftover_patch (+ the file it wrote)
-  local item="$1" dir patch path size named record_dir change left_out=0 family
+  local item="$1" dir patch path size named change left_out=0 family
   leftover_patch=""
   case "$item" in ''|*[!0-9]*) return 0 ;; esac
   [ -d "$LOOP_WORKTREE" ] || return 0
@@ -262,8 +262,6 @@ keep_leftovers() { # keep_leftovers <item> → sets $leftover_patch (+ the file 
   family=$(loop_conf_value LOOP_CHANGE_SOURCE_DIR)
   family="${family:-openspec/changes}"
   case "$change" in "$family"/*) ;; *) change="" ;; esac
-  record_dir="${LOOP_UNTRACKED_RECORD_DIR:-}"
-  record_dir="${record_dir%/}"
   {
     printf '# the work #%s left in %s\n' "$item" "$LOOP_WORKTREE"
     # `diff HEAD` and not `diff`: a refused `end-item` leaves the work **staged** — the commit is what failed — and

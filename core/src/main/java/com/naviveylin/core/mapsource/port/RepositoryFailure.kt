@@ -1,5 +1,4 @@
-package com.naviveylin.core.mapsource
-
+package com.naviveylin.core.mapsource.port
 /**
  * Why a repository request or document could not be used.
  *

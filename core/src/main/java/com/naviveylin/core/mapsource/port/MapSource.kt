@@ -1,5 +1,4 @@
-package com.naviveylin.core.mapsource
-
+package com.naviveylin.core.mapsource.port
 /** The family a map source belongs to. */
 enum class MapSourceKind {
 

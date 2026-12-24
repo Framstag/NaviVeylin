@@ -7,11 +7,11 @@ import com.framstag.libosmscout.client.FakeMapDownloadManager
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.core.runtime.BasemapReloadNotifier
-import com.naviveylin.core.mapsource.MapSource
-import com.naviveylin.core.mapsource.MapSourceKind
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
-import com.naviveylin.core.mapsource.MapSourceRecord
-import com.naviveylin.core.mapsource.RepositoryUrlPlanner
+import com.naviveylin.core.mapsource.port.MapSourceRecord
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
 import com.naviveylin.data.AppSettings
 import com.naviveylin.data.BasemapRegistrar
 import com.naviveylin.data.HttpUrlFetcher
@@ -225,7 +225,7 @@ class MapManagerRepositoryTreeTest {
         val failure = (outcome as SourceTestOutcome.Failure)
         assertTrue("the message names the URL that was asked", failure.url.endsWith("/names.json"))
         assertEquals(
-            com.naviveylin.core.mapsource.RepositoryFailure.HttpStatus(404),
+            com.naviveylin.core.mapsource.port.RepositoryFailure.HttpStatus(404),
             failure.failure
         )
     }

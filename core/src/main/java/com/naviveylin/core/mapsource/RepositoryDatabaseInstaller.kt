@@ -2,6 +2,13 @@ package com.naviveylin.core.mapsource
 
 import com.framstag.libosmscout.client.MapDownloadManager
 import java.nio.file.Path
+import com.naviveylin.core.mapsource.port.DownloadOutcome
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapSourceKind
+import com.naviveylin.core.mapsource.port.MapSourceRecord
+import com.naviveylin.core.mapsource.port.RepositoryDownloadPlanResult
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
 
 /**
  * Installs a newer version of a regional database over the installation it replaces.

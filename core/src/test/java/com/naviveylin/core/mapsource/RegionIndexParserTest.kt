@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.mapsource.port.RegionIndexResult
+import com.naviveylin.core.mapsource.port.RepositoryFailure
 
 /**
  * Unit tests for [RegionIndexParser].

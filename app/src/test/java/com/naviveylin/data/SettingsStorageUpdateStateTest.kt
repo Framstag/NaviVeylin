@@ -43,24 +43,24 @@ class SettingsStorageUpdateStateTest {
         val item = stored.toItem()
 
         assertEquals(
-            com.naviveylin.core.mapsource.MapUpdateKind.REGION,
+            com.naviveylin.core.mapsource.port.MapUpdateKind.REGION,
             item?.kind
         )
         assertEquals("Berlin", item?.displayName)
         assertEquals(
-            com.naviveylin.core.mapsource.UpdateState.UpdateAvailable(4096L),
+            com.naviveylin.core.mapsource.port.UpdateState.UpdateAvailable(4096L),
             item?.state
         )
     }
 
     @Test
     fun anItemWithoutAnUpdateIsNotStored() {
-        val item = com.naviveylin.core.mapsource.MapUpdateItem(
-            kind = com.naviveylin.core.mapsource.MapUpdateKind.REGION,
+        val item = com.naviveylin.core.mapsource.port.MapUpdateItem(
+            kind = com.naviveylin.core.mapsource.port.MapUpdateKind.REGION,
             directoryName = "europe-germany-berlin",
             displayName = "Berlin",
             idPath = listOf("europe", "germany", "berlin"),
-            state = com.naviveylin.core.mapsource.UpdateState.UpToDate
+            state = com.naviveylin.core.mapsource.port.UpdateState.UpToDate
         )
 
         assertEquals(null, item.toStored())

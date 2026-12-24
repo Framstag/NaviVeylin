@@ -11,28 +11,28 @@ import androidx.lifecycle.viewModelScope
 import com.framstag.libosmscout.client.AvailableMapEntry
 import com.framstag.libosmscout.client.BasemapManager
 import com.framstag.libosmscout.client.MapDownloadListener
-import com.naviveylin.core.mapsource.BasemapAvailability as RepositoryAvailability
+import com.naviveylin.core.mapsource.port.BasemapAvailability as RepositoryAvailability
 import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.core.runtime.BasemapReloadNotifier
-import com.naviveylin.core.mapsource.DatabaseMetadata
-import com.naviveylin.core.mapsource.DatabaseMetadataResult
+import com.naviveylin.core.mapsource.port.DatabaseMetadata
+import com.naviveylin.core.mapsource.port.DatabaseMetadataResult
 import com.naviveylin.core.mapsource.DatabaseMetadataParser
 import com.naviveylin.core.mapsource.DeclaredTypes
-import com.naviveylin.core.mapsource.DownloadOutcome
-import com.naviveylin.core.mapsource.IndexRegion
-import com.naviveylin.core.mapsource.InstalledTypeVerdict
-import com.naviveylin.core.mapsource.MapSource
-import com.naviveylin.core.mapsource.MapSourceKind
+import com.naviveylin.core.mapsource.port.DownloadOutcome
+import com.naviveylin.core.mapsource.port.IndexRegion
+import com.naviveylin.core.mapsource.port.InstalledTypeVerdict
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
-import com.naviveylin.core.mapsource.MapSourceRecord
+import com.naviveylin.core.mapsource.port.MapSourceRecord
 import com.naviveylin.core.mapsource.MapTreeDiscovery
-import com.naviveylin.core.mapsource.MapUpdateItem
-import com.naviveylin.core.mapsource.MapUpdateKind
-import com.naviveylin.core.mapsource.RegionIndexResult
-import com.naviveylin.core.mapsource.RepositoryFailure
-import com.naviveylin.core.mapsource.RepositoryDownloadPlanResult
-import com.naviveylin.core.mapsource.RepositoryUrlPlanner
+import com.naviveylin.core.mapsource.port.MapUpdateItem
+import com.naviveylin.core.mapsource.port.MapUpdateKind
+import com.naviveylin.core.mapsource.port.RegionIndexResult
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryDownloadPlanResult
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
 import com.naviveylin.core.mapsource.StaleInstallCheck
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.BasemapRegistrar
@@ -277,7 +277,7 @@ class MapManagerViewModel @Inject constructor(
     /** The basemap directory to register after a switch: the installed one, or blank to unload it. */
     private fun survivingBasemapDirectory(): String {
         val basemapDirectory = storageManager.mapsRootDir.resolve(
-            com.naviveylin.core.mapsource.RepositoryUrlPlanner.BASEMAP_DIRECTORY_NAME
+            com.naviveylin.core.mapsource.port.RepositoryUrlPlanner.BASEMAP_DIRECTORY_NAME
         )
         return if (java.nio.file.Files.isDirectory(basemapDirectory)) basemapDirectory.toString() else ""
     }

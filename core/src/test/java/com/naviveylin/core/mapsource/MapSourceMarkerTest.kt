@@ -8,6 +8,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.nio.file.Files
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapSourceKind
+import com.naviveylin.core.mapsource.port.MapSourceRecord
+import com.naviveylin.core.mapsource.port.SourceMarkerRead
 
 /**
  * Unit tests for [MapSourceMarker].

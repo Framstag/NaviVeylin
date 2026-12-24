@@ -3,6 +3,9 @@ package com.naviveylin.core.mapsource
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import com.naviveylin.core.mapsource.port.DownloadOutcome
+import com.naviveylin.core.mapsource.port.DownloadPlanResult
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
 
 /**
  * The three moves that install a verified slot beside the data it replaces, shared by a regional

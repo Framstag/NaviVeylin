@@ -18,11 +18,11 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.framstag.libosmscout.client.AvailableMapEntry
 import com.framstag.libosmscout.client.MapProvider
-import com.naviveylin.core.mapsource.MapSource
-import com.naviveylin.core.mapsource.MapSourceKind
-import com.naviveylin.core.mapsource.MapUpdateItem
-import com.naviveylin.core.mapsource.MapUpdateKind
-import com.naviveylin.core.mapsource.UpdateState
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapSourceKind
+import com.naviveylin.core.mapsource.port.MapUpdateItem
+import com.naviveylin.core.mapsource.port.MapUpdateKind
+import com.naviveylin.core.mapsource.port.UpdateState
 import com.naviveylin.data.MapCheckReport
 import com.naviveylin.data.MapUpdatesState
 import com.naviveylin.test.ComposeSandboxRule

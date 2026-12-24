@@ -63,7 +63,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.framstag.libosmscout.client.AvailableMapEntry
-import com.naviveylin.core.mapsource.MapSource
+import com.naviveylin.core.mapsource.port.MapSource
 import com.naviveylin.data.MapSourceSwitchPlan
 import com.naviveylin.R
 
@@ -536,15 +536,15 @@ private fun SourceTestOutcome.describe(): String = when (this) {
     is SourceTestOutcome.Success ->
         stringResource(R.string.source_test_success, regionCount, leafCount)
     is SourceTestOutcome.Failure -> when (val reason = failure) {
-        is com.naviveylin.core.mapsource.RepositoryFailure.UnsupportedSchema ->
+        is com.naviveylin.core.mapsource.port.RepositoryFailure.UnsupportedSchema ->
             stringResource(R.string.source_test_unsupported_schema, url, reason.found ?: -1)
-        is com.naviveylin.core.mapsource.RepositoryFailure.TransportFailed ->
+        is com.naviveylin.core.mapsource.port.RepositoryFailure.TransportFailed ->
             stringResource(R.string.source_test_unreachable, url, reason.cause.orEmpty())
-        is com.naviveylin.core.mapsource.RepositoryFailure.CleartextBlocked ->
+        is com.naviveylin.core.mapsource.port.RepositoryFailure.CleartextBlocked ->
             stringResource(R.string.source_test_cleartext_blocked, url)
-        is com.naviveylin.core.mapsource.RepositoryFailure.MalformedUrl ->
+        is com.naviveylin.core.mapsource.port.RepositoryFailure.MalformedUrl ->
             stringResource(R.string.source_test_malformed_url, url)
-        is com.naviveylin.core.mapsource.RepositoryFailure.HttpStatus ->
+        is com.naviveylin.core.mapsource.port.RepositoryFailure.HttpStatus ->
             stringResource(R.string.source_test_unreachable, url, reason.status.toString())
         else -> stringResource(R.string.source_test_not_a_repository, url)
     }

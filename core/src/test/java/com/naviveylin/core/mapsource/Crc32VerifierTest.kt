@@ -4,6 +4,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.util.zip.CRC32
+import com.naviveylin.core.mapsource.port.DatabaseFile
+import com.naviveylin.core.mapsource.port.RepositoryFailure
 
 /**
  * Unit tests for the streaming verification of a downloaded file.

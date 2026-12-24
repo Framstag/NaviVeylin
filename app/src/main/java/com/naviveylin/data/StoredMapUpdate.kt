@@ -1,9 +1,9 @@
 package com.naviveylin.data
 
-import com.naviveylin.core.mapsource.MapUpdateItem
-import com.naviveylin.core.mapsource.MapUpdateKind
-import com.naviveylin.core.mapsource.RepositoryFailure
-import com.naviveylin.core.mapsource.UpdateState
+import com.naviveylin.core.mapsource.port.MapUpdateItem
+import com.naviveylin.core.mapsource.port.MapUpdateKind
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.UpdateState
 import kotlinx.serialization.Serializable
 
 /**

@@ -5,7 +5,7 @@ import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.mapsource.MapTreeDiscovery
-import com.naviveylin.core.mapsource.RepositoryUrlPlanner
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
 import javax.inject.Inject
 import javax.inject.Singleton
 

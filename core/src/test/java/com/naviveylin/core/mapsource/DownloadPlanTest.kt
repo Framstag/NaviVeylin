@@ -4,6 +4,11 @@ import com.framstag.libosmscout.client.MapDownloadManager
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.core.mapsource.port.DatabaseFile
+import com.naviveylin.core.mapsource.port.DatabaseMetadata
+import com.naviveylin.core.mapsource.port.DownloadPlanResult
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
 
 /**
  * Unit tests for [DownloadPlan].

@@ -3,8 +3,8 @@ package com.naviveylin.data
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.core.diagnostics.DiagnosticsLog
-import com.naviveylin.core.mapsource.MapSource
-import com.naviveylin.core.mapsource.MapSourceKind
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapSourceKind
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals

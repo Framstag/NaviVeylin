@@ -2,9 +2,9 @@ package com.naviveylin.data
 
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.diagnostics.DiagnosticsLog
-import com.naviveylin.core.mapsource.MapSource
+import com.naviveylin.core.mapsource.port.MapSource
 import com.naviveylin.core.mapsource.MapSourceMarker
-import com.naviveylin.core.mapsource.RepositoryUrlPlanner
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
 import java.nio.file.Files
 import java.nio.file.Path
 

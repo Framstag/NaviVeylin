@@ -1,5 +1,4 @@
-package com.naviveylin.core.mapsource
-
+package com.naviveylin.core.mapsource.port
 /**
  * Builds the URLs and directory names of a libosmscout mapgen repository.
  *
@@ -30,6 +29,9 @@ object RepositoryUrlPlanner {
 
     /** File name of the basemap availability manifest. */
     const val BASEMAP_MANIFEST_FILE_NAME = "index.json"
+
+    /** File name of a database's metadata inside its version slot. */
+    const val METADATA_FILE_NAME = "db.json"
 
     /** Separator between the identifier segments of an installed database's directory name. */
     private const val DIRECTORY_SEPARATOR = "-"
@@ -125,7 +127,7 @@ object RepositoryUrlPlanner {
      * @return the `db.json` URL
      */
     fun metadataUrl(baseUrl: String, idPath: List<String>, databaseFormatVersion: Int): String =
-        slotUrl(baseUrl, idPath, databaseFormatVersion) + DatabaseMetadataParser.METADATA_FILE_NAME
+        slotUrl(baseUrl, idPath, databaseFormatVersion) + METADATA_FILE_NAME
 
     /**
      * The URL of one data file inside a database's version slot.
@@ -160,7 +162,7 @@ object RepositoryUrlPlanner {
 
     /** @return the basemap slot's `db.json` URL */
     fun basemapMetadataUrl(baseUrl: String, databaseFormatVersion: Int): String =
-        basemapSlotUrl(baseUrl, databaseFormatVersion) + DatabaseMetadataParser.METADATA_FILE_NAME
+        basemapSlotUrl(baseUrl, databaseFormatVersion) + METADATA_FILE_NAME
 
     /** @return the URL of one basemap data file inside its version slot */
     fun basemapFileUrl(baseUrl: String, databaseFormatVersion: Int, fileName: String): String =

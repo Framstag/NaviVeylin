@@ -35,7 +35,7 @@
     ],
     "status": ["open", "in-flight", "fixed-by", "on-hold", "open-device", "unverified", "retired"],
     "source": ["todo-import", "agent", "human", "ci"],
-    "agent": ["eligible", "in-progress", "needs-decision", "needs-device", "needs-shaping", "next-up", "excluded-stale", "excluded-feature", "excluded-settled"],
+    "agent": ["eligible", "in-progress", "needs-decision", "needs-device", "needs-shaping", "next-up", "excluded-stale", "excluded-feature", "excluded-settled", "slot-2"],
     "prio": ["p0", "p1", "p2", "p3"],
     "sensor": []
   },
@@ -67,6 +67,7 @@
     "settledStatuses": ["fixed-by", "retired"],
     "settledRecordMarker": "- **Retired** ℹ: removed from the backlog by commit",
     "inProgressAgent": "in-progress",
+    "slot2Agent": "slot-2",
     "deviceAgent": "needs-device",
     "decisionAgent": "needs-decision",
     "excludedStaleAgent": "excluded-stale",

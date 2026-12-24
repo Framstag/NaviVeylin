@@ -167,9 +167,21 @@ comment_only=0
 case "$verdict" in
   pick)
     add_labels=("$in_progress")
+    # A slot above the first marks the item it works (issue #1402): two runs of this engine share one tracker, and the
+    # in-progress label alone cannot say *which* run holds an item — measured 2026-12-23, when #135 and #707 were worked by
+    # both slots the same evening. The value is the profile's, like every other label here: a label the vocabulary does not
+    # declare is refused as `label-opaque`, which is what an invented `agent/slot-2` was for eight hours of a night.
+    if [ "${LOOP_SLOT:-1}" -gt 1 ]; then
+      slot_agent=$(loop_role "slot${LOOP_SLOT}Agent")
+      [ -z "$slot_agent" ] || add_labels+=("agent${separator}${slot_agent}")
+    fi
     ;;
   unpick)
     remove_labels=("$in_progress")
+    if [ "${LOOP_SLOT:-1}" -gt 1 ]; then
+      slot_agent=$(loop_role "slot${LOOP_SLOT}Agent")
+      [ -z "$slot_agent" ] || remove_labels+=("agent${separator}${slot_agent}")
+    fi
     ;;
   unspecifiable|too-wide|not-spec-shaped|needs-target)
     # The item is not thrown away and no new issue is filed for it: the verdict and its one clause of
@@ -233,7 +245,12 @@ if [ "${#add_labels[@]}" -gt 0 ]; then
   # One `--label` per label: the flag takes one value, and a second one would be read as an argument.
   for label in "${add_labels[@]}"; do args+=(--label "$label"); done
 fi
-if [ "${#remove_labels[@]}" -gt 0 ]; then args+=(--remove-label "${remove_labels[@]}"); fi
+if [ "${#remove_labels[@]}" -gt 0 ]; then
+  # One `--remove-label` per label, for the same reason as the add side above: the flag takes one value, and a second one
+  # would be read as an argument. Measured 2026-12-24: with two labels in the array the second was silently never removed, so
+  # an item kept a mark its run had finished with.
+  for label in "${remove_labels[@]}"; do args+=(--remove-label "$label"); done
+fi
 if [ -n "$status_value" ]; then
   args+=(--status "$status_value")
   # The `close` verdict's write IS the closure's transition, exactly as `close.sh`'s own is

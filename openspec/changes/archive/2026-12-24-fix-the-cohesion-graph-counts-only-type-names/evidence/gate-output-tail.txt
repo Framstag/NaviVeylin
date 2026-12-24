@@ -1,0 +1,210 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+
+10.2 sensors#reportReddensOnANeverMeasuredRow — a report that named a stale row ends with the stale status (issue #1355) (tools/sensors/report.sh)
+11.1 run#unmeasuredSelectsTheRowsWithNoRecord — the --unmeasured selector filters the rows with no measurement on record (tools/sensors/run.sh)
+11.2 workflow#theReportIsGatedOnTheRecord — the report is gated on the record it would report (.github/workflows/sensors.yml)
+11.3 sensors#reportReddensOnANeverMeasuredRow — the stale line names the dispatch that records the first measurement (tools/sensors/report.sh)
+11.4 run#aConditionIsNotAnotherRowsDuplicate — a sensor filing keeps the items of its own row and not another row (tools/issues/create.sh)
+MUT_RC=
+::error file=openspec/changes/a-device-probe-lets-the-run-work-device-items/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/a-case-name-resolves-to-one-harness=2026-11-14, openspec/changes/run-event-stream-is-typed=2026-11-14, openspec/changes/settings-taxonomy-and-surface=2026-11-14, openspec/changes/the-bounds-spend-and-budget-are-typed=2026-11-14, openspec/changes/the-print-sites-are-converted=2026-11-14.
+Every capability spec states its Purpose.
+Shipped spec requirements over the 500-character bound: 287 (baseline 289).
+HYG_RC=
+  tools/loop/core/Classify.java	the loop's core's block classes — ten class names and the sentences their sites write, and nothing else: the vocabulary is the engine's own (`block-classes.tsv` declares the same ten), and one of the ten, `unverified`, is also a scoring status cap's key, so a foreign project whose profile carries that key would read this file as a leaked value. Excluded by name for the same reason `CaseList.java` is, and printed beside it so what is not scanned stays visible
+  tools/**/tests/**	the tooling's test code — the self-tests, cases, mutation sets and fixtures, excluded by location
+  .pi/**	machine-local state: worktrees, captures, session logs
+  openspec/**	the project's documents
+  guidelines/**	the project's documents
+check-portability: the documented exception — the label that authorises work is declared read-only, once:
+  tools/loop/lib.sh:80:LOOP_AUTHORISATION_LABEL="agent/eligible"
+check-portability: OK — 91 engines and 11 templates name no project value (135 value(s) read from the project)
+PORT_RC=
+CASE-NAMES: ok harnesses=43 lines=1945 named=1738 none=108 unnamed=99 unclaimed=6390
+CASE_RC=
+[pi-permission-system] This 'bash' call (invoked as 'ctx_shell') (rule '<indirection-bash-wrapper>') requires approval, but no interactive UI is available.
+HYG_RC=1
+PORT_RC=0
+CASE_RC=0
+STARTED
+/tmp/hyg.2374728
+::error file=openspec/changes/a-device-probe-lets-the-run-work-device-items/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/a-case-name-resolves-to-one-harness=2026-11-14, openspec/changes/run-event-stream-is-typed=2026-11-14, openspec/changes/settings-taxonomy-and-surface=2026-11-14, openspec/changes/the-bounds-spend-and-budget-are-typed=2026-11-14, openspec/changes/the-print-sites-are-converted=2026-11-14.
+Every capability spec states its Purpose.
+Shipped spec requirements over the 500-character bound: 287 (baseline 289).
+8.39 lib#theRowsItemsAreNotOnlyTheNewestPage — the row read asks the tracker for the set its declaration selects (issue #1097) (tools/sensors/lib.sh)
+3.1 sensors#documentSizeRow — a normative document past the row bound is a violation (design D4) (tools/sensors/metrics/doc-context.sh)
+3.2 layers#aFigureInANormativeDocumentIsACondition — a measured figure inside a normative document is a condition (documentation-ownership, "A normative document carries no rationale and no procedure") (tools/sensors/metrics/doc-context.sh)
+4.7 sensors#oneRuleIsOneCondition — the condition identity is the rule, not the band it happens to be measured at (tools/sensors/metrics/sonar-reliability.sh)
+4.8 sensors#aShrinkingRuleKeepsItsItem — a shrunken rule records the smaller measurement it holds (tools/sensors/metrics/sonar-maintainability.sh)
+4.9 sensors#aClearedRuleClosesItsItem — a recorded open condition is the one a clear names (tools/sensors/metrics/sonar-reliability.sh)
+4.10 sensors#severityIsNotTheIdentity — a severity change is the same item, not a second one (tools/sensors/metrics/sonar-reliability.sh)
+4.11 sensors#theAnalysisRowsDeclareNoFilingCap — no analysis row declares a filing cap of its own (design D7) (tools/sensors/sensors.json)
+4.12 sensors#aMultipliedKindSetIsListed — a run files at most the bound its row carries, and the rest leaves as one summary (tools/sensors/run.sh)
+4.13 sensors#aConditionTitleNamesItsRule — a condition title names the rule it is filed for, so one row's items are distinguishable (tools/sensors/metrics/sonar-maintainability.sh)
+4.14 sensors#aConditionTitleNamesItsRule — the reliability row titles its conditions by rule as well (tools/sensors/metrics/sonar-reliability.sh)
+5.4 workflow#theFindingsRecordIsFetchedBeforeItsRowsRun — the findings record is fetched from its own artifact (.github/workflows/sensors.yml)
+5.5 workflow#theFindingsReadinessIsReportedApart — a record that is not there is reported as not-ready, not as ready (.github/workflows/s
+[LOOP-TRIMMED: ctx_shell returned 3895 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+PASS foreign#fixtureIsVersioned
+PASS foreign#fixtureDeclaresEveryBudgetDefault
+loop: slot 2 is above LOOP_SLOTS=1 — raise the key or use a slot it names
+  the foreign project's run could not start
+FAIL foreign#baseBranchIsTheFixturesConfiguration
+PASS foreign#statesWhatItDoesNotModel
+  the recipe's step 'bash tools/loop/run.sh --dry-run --items 0 --minutes 0' exits 0 (output: loop: slot 2 is above LOOP_SLOTS=1 — raise the key or use a slot it names): expected '0', got '2'
+FAIL porting#everyCommandInTheRecipeRuns
+PASS porting#recipeDoesNotAssumeOurBuild
+PASS porting#namesTheAdaptationPoint
+PASS porting#statesTheCopyCost
+check-portability-selftest: 4 of 31 cases failed
+gate: tools/tests/check-portability-selftest.sh — 53s
+LOOP-GATE-BASERED:tools/tests/check-portability-selftest.sh:3
+gate-pool: 4 steps start together — at most 4 in flight
+D2	duplicates#unauthorisedDuplicateIsCommentedNotClosed	the authorisation label is never widened to make the rule fire
+D3	duplicates#landedCandidateIsPrintedNotClosed	the candidate list is one commit away from every item, which is why it acts on none
+D4	duplicates#aMarkedDuplicateIsNotCommentedTwice	a duplicate nobody may close is commented once, not on every scheduled tick
+gate: tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list — 0s
+gate: tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list
+# tools/issues/tests/decision-question-mutations.json — 7 mutation(s), case command: bash tools/issues/tests/issue-tooling-selftest.sh --case {case}
+A1.1	decisions#theQuestionIsNotTheVerdictWord	the marker line being the question — without it the first non-empty line is the escalation's verdict word
+A1.2	WorkPackage#questionIsNotTheVerdictWord	the same rule in the work package's fallback, which the answer's marker now makes rare but not absent
+A2.1	answer#parkWritesTheAnswerAndKeepsTheMode	a park writes the answer and performs no transition — without the empty arm the item leaves the queue it must stay in
+A2.2	decisions#aParkedItemIsListedAsParked	the queue prints what a park waits for, not the answer's own first line where the question stood
+A3.1	answer#parkWritesTheAnswerAndKeepsTheMode	the mark only a park writes (issue #859) — without it the comment is the answer's shape and the queue cannot tell a park from a filed finding's recorded answer
+A3.2	decisions#anAnsweredCreationIsNotAParkedItem	the predicate requiring the mark as well as the shape (issue #859) — without it an answer the filing path recorded prints `parked: …` although nobody parked it
+A3.3	decisions#anAnsweredCreationIsNotAParkedItem	the question an answer binds being printed for an answer without the mark (issue #859) — without it the answer's own first line stands where a question belongs
+gate: tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list — 0s
+LOOP-GATE: tests=440 failures=1 errors=0 (tools/sensors/tests/sensor-selftest.sh 291s, tools/sensors/tests/sensor-mutations.sh --list 0s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 18s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 10s, tools/tests/check-rule-routes-selftest.sh 13s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 0s, tools/check-todo-references.sh 4s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 3s, tools/check-portability.sh 3s, tools/tests/check-portability-selftest.sh 53s, tools/tests/mutate-selftest.sh 2s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 1s, tools/issues/tests/issue-tooling-selftest.sh 304s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s) — failing: tools/tests/check-portability-selftest.sh — base-red: tools/check-openspec-hygiene.sh:1, tools/tests/check-portability-selftest.sh:3
+3-LOOP-GATE-POOL: at most 4 suite step(s) in flight at once — the first steps and the build run alone
+4:LOOP-GATE-BASE: 1d95c86d8baa132126bec126e70624053a4ff7ec (from the base branch main)
+5:LOOP-GATE-TREE: head=1d95c86d8baa132126bec126e70624053a4ff7ec diff=75fe2dddc4a349b3
+6-LOOP-GATE-TALLY: app/build/test-results/loop-gate run=2410412
+--
+334-gate: tools/check-openspec-hygiene.sh — 3s
+335:LOOP-GATE-BASERED:tools/check-openspec-hygiene.sh:1
+336-gate: tools/tests/check-openspec-hygiene-selftest.sh
+--
+499-gate: tools/tests/check-portability-selftest.sh — 53s
+500:LOOP-GATE-BASERED:tools/tests/check-portability-selftest.sh:3
+501-gate-pool: 4 steps start together — at most 4 in flight
+136:8.4 run#errorIsNeverTreatedAsClear — a failed check posts nothing and fails the run (tools/sensors/run.sh)
+158:8.26 run#aFailedCheckDoesNotClearTheSummary — a run in which a finding failed clears no summary (issue #666) (tools/sensors/run.sh)
+481:  the dry-run loop failed in the foreign project: 
+482:FAIL foreign#toolchainRunsEndToEnd
+486:FAIL foreign#emptyGateCommandStillRunsThePhases
+491:FAIL foreign#baseBranchIsTheFixturesConfiguration
+494:FAIL porting#everyCommandInTheRecipeRuns
+498:check-portability-selftest: 4 of 31 cases failed
+510:PASS  the toy tree is pristine after the failed mutation
+541:mutate-selftest: 37 passed, 0 failed
+835:LOOP-GATE: tests=440 failures=1 errors=0 (tools/sensors/tests/sensor-selftest.sh 291s, tools/sensors/tests/sensor-mutations.sh --list 0s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 18s, tools/mutate.sh --mutations tools/tests/check-doc-ro [... omitted end of long line]
+gate.log 835L lines:455-500
+ 455| check-portability: the documented exception — the label that authorises work is declared read-only, once:
+ 456|   tools/loop/lib.sh:80:LOOP_AUTHORISATION_LABEL="agent/eligible"
+ 457| check-portability: OK — 91 engines and 11 templates name no project value (135 value(s) read from the project)
+ 458| gate: tools/check-portability.sh — 3s
+ 459| gate: tools/tests/check-portability-selftest.sh
+ 460| PASS portability#plantedRepoNameFails
+ 461| PASS portability#plantedCategoryFails
+ 462| PASS portability#plantedValueInEveryNamespaceFails
+ 463| PASS portability#plantedSubmodulePathFails
+ 464| PASS portability#authorisationLabelIsTheOneException
+ 465| PASS portability#excludesTheAdapterAndFixtures
+ 466| PASS portability#testsDirectoryIsNotScanned
+ 467| PASS portability#productionEnginesAreStillScanned
+ 468| PASS portability#valueSetIsReadNotHardCoded
+ 469| PASS portability#passesOnTheRealTree
+ 470| PASS discovery#fromASubdirectory
+ 471| PASS discovery#fromAWorktree
+ 472| PASS discovery#ignoresGithubRepositoryEnv
+ 473| PASS discovery#outsideAGitTree
+ 474| PASS preconditions#refusesOutsideAGitTree
+ 475| PASS preconditions#refusesUnderMachineLocalState
+ 476| PASS preconditions#runsInALinkedWorkingTree
+ 477| PASS foreign#profileDiffersFromOurs
+ 478| PASS foreign#noProjectNameInTheStub
+ 479| stub gh: recorded `gh issue edit`
+ 480| loop: slot 2 is above LOOP_SLOTS=1 — raise the key or use a slot it names
+ 481|   the dry-run loop failed in the foreign project: 
+ 482| FAIL foreign#toolchainRunsEndToEnd
+ 483| PASS foreign#duplicateIsRefused
+ 484| PASS foreign#identityIsRefusedToo
+ 485|   the run completes with an empty gate command: loop: slot 2 is above LOOP_SLOTS=1 — raise the key or use a slot it names: expected '0', got '2'
+ 486| FAIL foreign#emptyGateCommandStillRunsThePhases
+ 487| PASS foreign#fixtureIsVersioned
+ 488| PASS foreign#fixtureDeclaresEveryBudgetDefault
+ 489| loop: slot 2 is above LOOP_SLOTS=1 — raise the key or use a slot it names
+ 490|   the foreign project's run could not start
+ 491| FAIL foreign#baseBranchIsTheFixturesConfiguration
+ 492| PASS foreign#statesWhatItDoesNotModel
+ 493|   the recipe's step 'bash tools/loop/run.sh --dry-run --items 0 --minutes 0' exits 0 (output: loop: slot 2 is above LOOP_SLOTS=1 — raise the key or use a slot it names): expected '0', got '2'
+ 494| FAIL porting#everyCommandInTheRecipeRuns
+ 495| PASS porting#recipeDoesNotAssumeOurBuild
+ 496| PASS porting#namesTheAdaptationPoint
+ 497| PASS porting#statesTheCopyCost
+ 498| check-portability-selftest: 4 of 31 cases failed
+ 499| gate: tools/tests/check-portability-selftest.sh — 53s
+ 500| LOOP-GATE-BASERED:tools/tests/check-portability-selftest.sh:3
+
+Compressed 15203 → 676 tokens (-96%)
+/home/tim/projects/NaviVeylin/.pi/worktrees/item-2/openspec/changes/archive/2026-12-24-fix-the-cohesion-graph-counts-only-type-names/proposal.md:31:LOOP-ROUTE: guidelines/BacklogTooling.md §9
+/home/tim/projects/NaviVeylin/.pi/worktrees/item-2/openspec/changes/archive/2026-12-24-fix-the-cohesion-graph-counts-only-type-names/design.md:42:LOOP-ROUTE: guidelines/BacklogTooling.md §9
+red-on-HEAD.xml 6L lines:1-10
+   1| <?xml version="1.0" encoding="UTF-8"?>
+   2| <testsuite name="sensor-selftest (HEAD without the fix)" tests="1" failures="1" errors="0" timestamp="2026-12-24T04:20:22Z">
+   3|   <system-out>  a declaration keyword is not a type name, so no two files are connected: 1.000	4	4	app	com.example.words: '0.250	4	1	app	com.example.words' not found in: 1.000	4	4	app	com.example.words
+   4| FAIL packageCohesion#aDeclarationKeywordIsNotATypeName
+   5| exit=1</system-out>
+   6| </testsuite>
+green-sensor-selftest.xml 4L lines:1-5
+   1| <?xml version="1.0" encoding="UTF-8"?>
+   2| <testsuite name="tools/sensors/tests/sensor-selftest.sh" tests="119" failures="0" errors="0" timestamp="2026-12-24T04:26:00Z">
+   3|   <system-out>sensor-selftest: all 119 cases passed (JDK 21, offline, no token)</system-out>
+   4| </testsuite>
+design.md 42L lines:1-40
+   1| # Design — fix-the-cohesion-graph-counts-only-type-names
+   2| 
+   3| ## Root cause
+   4| 
+   5| At the base, `tools/sensors/metrics/package-cohesion.sh:86` (now the guarded loop at `:91`) recorded a
+   6| declaration line's declared name as the first identifier-like word after the first word, so a modifier before the
+   7| declaration keyword is skipped but the keyword itself (`class`, `enum`, `object`) is accepted as a name.
+   8| `declared["class"]` therefore names the last file with a modified class declaration (`TileCache.kt` in
+   9| `com.naviveylin.platform.map`), and the END pass joins every file carrying the word `class` to it.
+  10| `declared["class"]` and `declared["enum"]` add 51 + 6 spurious edges in that row and lift its largest component
+  11| from 36 to 38 of 44 files.
+  12| 
+  13| ## The single fix
+  14| 
+  15| In the graph awk, record only a word that is neither a modifier nor a declaration keyword: add a keyword map in
+  16| `BEGIN` (`:77`) and skip those words in the declaration loop (`:91`). `class Foo` still records `Foo`; `data class
+  17| Foo`, `internal enum class Foo` and `internal object Foo` also record `Foo`, and the keyword itself is never a
+  18| node label. No other rule changes.
+  19| 
+  20| `guidelines/BacklogTooling.recipes.md` §9 already states the rule this script was failing ("file A depends on
+  21| file B when A's text carries B's declared top-level type name"); the change makes the script obey that text, so
+  22| no guideline wording edit is owed. The routed section is `guidelines/BacklogTooling.md` §9.
+  23| 
+  24| ## Blast radius and rollback
+  25| 
+  26| Touches `tools/sensors/metrics/package-cohesion.sh` (one awk block), one case in
+  27| `tools/sensors/tests/sensor-cases.sh`, one mutation in `tools/sensors/tests/sensor-mutations.sh`, and the
+  28| change's own OpenSpec artifacts. Rollback reverts those hunks; the measurement returns to 0.864 for
+  29| `com.naviveylin.platform.map` and the f
+[LOOP-TRIMMED: ctx_read returned 2890 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+[LOOP-REPEAT-READ: gate.log was handed over at turn 14 as lines:1-60 (13836 characters) and is not sent again — read a range of it instead (ctx_read mode="lines:1-60")]
+
+LOOP-GATE: tests=440 failures=1 errors=0 (tools/sensors/tests/sensor-selftest.sh 291s, tools/sensors/tests/sensor-mutations.sh --list 0s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 18s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 10s, tools/tests/check-rule-routes-selftest.sh 13s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 0s, tools/check-todo-references.sh 4s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 3s, tools/check-portability.sh 3s, tools/tests/check-portability-selftest.sh 53s, tools/tests/mutate-selftest.sh 2s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 1s, tools/issues/tests/issue-tooling-selftest.sh 304s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s) — failing: tools/tests/check-portability-selftest.sh — base-red: tools/check-openspec-hygiene.sh:1, tools/tests/check-portability-selftest.sh:3
+
+
+# the gate child's own closing answer
+Change was already completed and archived in this worktree by the killed prior run (`fix-the-cohesion-graph-counts-only-type-names`), so I verified it, ran the structural checks, and ran the gate once. Structural checks passed; the single gate failure is the unrelated `check-portability-selftest.sh` foreign-project fixture (`loop: slot 2 is above LOOP_SLOTS=1`), not this change's delta.
+
+LOOP-CHANGE: fix-the-cohesion-graph-counts-only-type-names
+LOOP-ROOT-CAUSE: `tools/sensors/metrics/package-cohesion.sh` recorded declaration keywords (`class`, `enum`, `object`) as declared top-level type names, adding spurious graph edges that lifted `com.naviveylin.platform.map` from 36 to 38 of 44 files
+LOOP-ROUTE: guidelines/BacklogTooling.md §9
+LOOP-RED-TEST: packageCohesion#aDeclarationKeywordIsNotATypeName fails on HEAD — XML tests=1 failures=1 (2026-12-24T04:20:22Z)
+LOOP-GATE: tests=440 failures=1 errors=0 (tools/sensors/tests/sensor-selftest.sh 291s, tools/sensors/tests/sensor-mutations.sh --list 0s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 18s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 10s, tools/tests/check-rule-routes-selftest.sh 13s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 0s, tools/check-todo-references.sh 4s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 3s, tools/check-portability.sh 3s, tools/tests/check-portability-selftest.sh 53s, tools/tests/mutate-selftest.sh 2s, tools/mutate.sh --mutations tools/tests/portability-mutations.json --list 1s, tools/issues/tests/issue-tooling-selftest.sh 304s, tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list 1s, tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list 0s, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s) — failing: tools/tests/check-portability-selftest.sh — base-red: tools/check-openspec-hygiene.sh:1, tools/tests/check-portability-selftest.sh:3

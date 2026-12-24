@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="sensor-selftest (HEAD without the fix)" tests="1" failures="1" errors="0" timestamp="2026-12-24T04:20:22Z">
+  <system-out>  a declaration keyword is not a type name, so no two files are connected: 1.000	4	4	app	com.example.words: '0.250	4	1	app	com.example.words' not found in: 1.000	4	4	app	com.example.words
+FAIL packageCohesion#aDeclarationKeywordIsNotATypeName
+exit=1</system-out>
+</testsuite>

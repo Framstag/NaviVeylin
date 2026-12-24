@@ -127,6 +127,7 @@ SENSOR_CASES=(
   'run#aRecordIssueCarriesTheRowsType'
   'packageExtent#aPackageOverItsBoundIsOneIssue'
   'packageCohesion#theLargestComponentShareIsTheMeasurement'
+  'packageCohesion#aDeclarationKeywordIsNotATypeName'
   'packageCohesion#aRowBelowTheFileFloorReportsNothing'
   'flake#aCaseThatFlipsOnOneTreeIsReported'
   'sensors#aKeptBranchPastTheBoundIsARow'
@@ -176,6 +177,7 @@ sensor_run_case() {
     'run#aRecordIssueCarriesTheRowsType') case_run_aRecordIssueCarriesTheRowsType ;;
     'packageExtent#aPackageOverItsBoundIsOneIssue') case_packageExtent_aPackageOverItsBoundIsOneIssue ;;
     'packageCohesion#theLargestComponentShareIsTheMeasurement') case_packageCohesion_theLargestComponentShareIsTheMeasurement ;;
+    'packageCohesion#aDeclarationKeywordIsNotATypeName') case_packageCohesion_aDeclarationKeywordIsNotATypeName ;;
     'packageCohesion#aRowBelowTheFileFloorReportsNothing') case_packageCohesion_aRowBelowTheFileFloorReportsNothing ;;
     'flake#aCaseThatFlipsOnOneTreeIsReported') case_flake_aCaseThatFlipsOnOneTreeIsReported ;;
     'update#commentPostsExactlyOnce') case_update_commentPostsExactlyOnce ;;
@@ -4488,6 +4490,34 @@ case_packageCohesion_theLargestComponentShareIsTheMeasurement() {
 
 # A row below the floor is silent rather than healthy: a share of two files says nothing, so the row emits no
 # measurement at all — and a condition it had recorded before it shrank clears as outside the scope.
+# A declaration keyword is not a declared type name: `data class`, `sealed class`, `internal enum class` and
+# `internal object` must name their own types, never the keyword the parser happens to read first, or every file
+# carrying that keyword becomes a false edge to the last such file.
+case_packageCohesion_aDeclarationKeywordIsNotATypeName() {
+  local dir out status table findings
+  dir=$(scratch)
+  mkdir -p "$dir/architecture" "$dir/app/src/main/java/com/example/words"
+  printf 'app\tcom.example.words\tfeature\t-\t-\n' > "$dir/architecture/structure.tsv"
+  printf 'data class Alpha {\n  private enum class Kind { A }\n  companion object\n}\n' > "$dir/app/src/main/java/com/example/words/Alpha.kt"
+  printf 'sealed class Beta\n' > "$dir/app/src/main/java/com/example/words/Beta.kt"
+  printf 'internal enum class Gamma { A }\n' > "$dir/app/src/main/java/com/example/words/Gamma.kt"
+  printf 'internal object Delta\n' > "$dir/app/src/main/java/com/example/words/Delta.kt"
+
+  out=$(cd "$dir" && SENSORS_ID=package-cohesion SENSORS_ROOT="$dir" \
+    SENSORS_INPUT="$dir/architecture/structure.tsv" SENSORS_THRESHOLD=0.5 SENSORS_COMPARISON=greater-than \
+    SENSORS_CONDITIONS='[]' SENSORS_ROW='{"id":"package-cohesion","roots":"app=app/src/main/java","minFiles":1}' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/package-cohesion.sh" 2>"$dir/table.txt")
+  status=$?
+  assert_eq "0" "$status" "the measurement runs: $out"
+  table=$(cat "$dir/table.txt")
+  assert_contains "$table" "$(printf '0.250\t4\t1\tapp\tcom.example.words')" \
+    "a declaration keyword is not a type name, so no two files are connected: $table"
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_not_contains "$findings" '"verdict":"violation"' "four unrelated files are not one component"
+  assert_contains "$findings" '"verdict":"clear"' "the row is clear once the keywords are not names"
+}
+
 case_packageCohesion_aRowBelowTheFileFloorReportsNothing() {
   local dir out table findings
   dir=$(scratch)

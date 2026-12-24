@@ -198,6 +198,13 @@ label_value() { # label_value <labels-json> <namespace> -> the value, or empty
   printf '%s' "$1" | jq -r --arg n "$2" --arg s "$separator" \
     '[.[] | select(.name | startswith($n + $s)) | (.name | ltrimstr($n + $s))] | .[0] // ""'
 }
+# Every value an item carries for one namespace, comma-joined: an item may carry two agent values at once — the
+# authorisation one and the device one — and a question about the second cannot be answered by `label_value`, which
+# stops at the first.
+label_values() { # label_values <labels-json> <namespace> -> the values, comma-joined
+  printf '%s' "$1" | jq -r --arg n "$2" --arg s "$separator" \
+    '[.[] | select(.name | startswith($n + $s)) | (.name | ltrimstr($n + $s))] | join(",")'
+}
 
 # One prerequisite of a candidate, in two reads that answer the same question ("what must land first?"). The
 # tracker's `blockedBy` edge is the declaration, and it is open exactly when the issue blocking it is not CLOSED —
@@ -611,7 +618,18 @@ while [ "$scan_index" -lt "$count" ]; do
     awaiting_label=1
     awaiting_why="$decision_label"
   fi
-  if [ -n "$hold_status" ] && [ "$status" = "$hold_status" ]; then
+  # A device item is workable when the project's probe answers for this slot (#1660), and that has to be decided
+  # before the hold is read: this project parks device work on `status/on-hold` beside `agent/needs-device`, so a hold
+  # read first would make the probe unreachable for exactly the items it exists for — measured 2026-12-24, when #124
+  # was excluded as `held` while the AVD it needed was answering `adb devices`.
+  device_allowed=0
+  if [ -n "$device_status" ] && device_probe_answers; then
+    case ",$(label_values "$labels" agent)," in
+      *",${device_agent},"*) device_allowed=1 ;;
+    esac
+    [ "$status" = "$device_status" ] && device_allowed=1
+  fi
+  if [ -n "$hold_status" ] && [ "$status" = "$hold_status" ] && [ "$device_allowed" -eq 0 ]; then
     awaiting_decision=1
     awaiting_why="${awaiting_why:+$awaiting_why / }status${separator}${status}"
   fi
@@ -709,7 +727,7 @@ while [ "$scan_index" -lt "$count" ]; do
     condition="${status:-closed}"
     verdict="settled"
     reason="the item is already ${condition} — nothing is left for this loop to work"
-  elif [ "$status" = "$device_status" ] && [ -n "$device_status" ] && ! device_probe_answers; then
+  elif [ "$status" = "$device_status" ] && [ -n "$device_status" ] && [ "$device_allowed" -eq 0 ]; then
     # A device is a fact, and the project's probe is the only thing that may answer it (#1660): the profile declares
     # the command and this script reads its exit status alone. The probe answering means the item is host work like
     # any other and keeps the verdict it already has — the run works it, and the device's identity becomes its
@@ -723,7 +741,7 @@ while [ "$scan_index" -lt "$count" ]; do
   # A device item the probe allowed keeps its queued verdict, and its record names the device that answered (#1660):
   # the worker's proof is the screenshot and the logcat that device produced, so which device it was belongs beside
   # the verdict rather than only in the run log.
-  if [ "$verdict" = "$queued_verdict" ] && [ "$status" = "$device_status" ] && [ -n "${device_probe_reason:-}" ]; then
+  if [ "$verdict" = "$queued_verdict" ] && [ "$device_allowed" -eq 1 ] && [ -n "${device_probe_reason:-}" ]; then
     evidence="$device_probe_reason"
   fi
 

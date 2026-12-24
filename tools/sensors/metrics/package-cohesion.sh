@@ -74,6 +74,11 @@ case "$floor" in ''|*[!0-9]*) floor=0 ;; esac
 # then walks the recorded texts again — no per-pair shell call, which for a row of 85 files would be 7 000
 # `grep`s and a minute per run.
 read -r -d '' graph_awk <<'AWK'
+  BEGIN {
+    # A modifier or declaration keyword is never a declared type name: `data class Foo` names Foo, not `class`.
+    split("public private protected internal data sealed abstract open final value annotation enum strictfp static class interface object record typealias", kw, " ")
+    for (k in kw) keyword[kw[k]] = 1
+  }
   FNR == 1 { count++; file[count] = FILENAME; current = count }
   # A declaration line's own name is the node label another file would use: Kotlin and Java both spell a
   # top-level type as keywords followed by the name, whatever modifiers precede them.
@@ -83,7 +88,7 @@ read -r -d '' graph_awk <<'AWK'
     sub(/^[ \t]+/, "", line)
     if (line ~ /^(public |private |protected |internal |data |sealed |abstract |open |final |value |annotation |enum |strictfp |static )*(class|interface|object|enum|record|typealias)[ \t]+/) {
       n = split(line, words, /[ \t(<:{=]+/)
-      for (i = 2; i <= n; i++) { if (words[i] ~ /^[A-Za-z_][A-Za-z0-9_]*$/) { declared[words[i]] = current; break } }
+      for (i = 2; i <= n; i++) { if (words[i] ~ /^[A-Za-z_][A-Za-z0-9_]*$/ && !(words[i] in keyword)) { declared[words[i]] = current; break } }
     }
   }
   END {

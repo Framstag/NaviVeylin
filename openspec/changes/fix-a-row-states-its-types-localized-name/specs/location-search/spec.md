@@ -9,6 +9,7 @@ Each search result item SHALL display the location label and its region/admin hi
 #### Scenario: Result shows label and region
 - **WHEN** search results are displayed
 - **THEN** each result SHALL show the location name (`label`) and the region hierarchy (`adminRegionHierarchy` or `region` array joined)
+- **Case**: `core: ResultRowTextTest.Result shows label and region`
 
 #### Scenario: Duplicate results show disambiguation fields
 - **WHEN** search results are displayed
@@ -27,9 +28,11 @@ Each search result item SHALL display the location label and its region/admin hi
 - **WHEN** a displayed result is a perfect match for the query
 - **THEN** its row SHALL carry the perfect-match marking
 - **AND** a row that is also a favorite SHALL show the favorite marking as well, not instead
+- **Case**: `app: SearchResultMarkingComposeTest.perfectMatchIsMarkedAndExposesTheFactToAccessibility`
 
 #### Scenario: Result item is tappable
 - **WHEN** user taps a result item
 - **THEN** the search panel SHALL dismiss
 - **AND** the map SHALL center on the selected location's coordinates
 - **AND** a marker SHALL be rendered at the selected location
+- **Case**: `app: MapCanvasViewModelFollowModeTest.searchResultSelectionDisablesFollowModeAndCenters`

@@ -23,6 +23,8 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#theRunHoldsWhatItsBlockedItemShares'
   printf '%s\n' 'prescreen#anEmptyBlockedVerdictBlocksNothing'
   printf '%s\n' 'prescreen#deviceItemIsAVerdictNotWork'
+  printf '%s\n' 'prescreen#aDeviceTheProjectAnswersIsWork'
+  printf '%s\n' 'prescreen#aDeviceTheProbeRefusesStaysAVerdict'
   printf '%s\n' 'prescreen#readsTheVerdictsFromTheProfile'
   printf '%s\n' 'prescreen#aFinishedAttemptBranchIsADecision'
   printf '%s\n' 'prescreen#aBlockedAttemptBranchIsWork'
@@ -444,6 +446,9 @@ case_prescreen_deviceItemIsAVerdictNotWork() {
   local p out status
   p=$(new_project)
   init_state "$p" 3 90
+  # A project with no probe declared is the pre-#1660 rule, and the default every project gets (#1660).
+  jq 'del(.checks.deviceAttached)' "$p/tools/tooling.json" > "$p/tools/tooling.json.new" &&
+    mv "$p/tools/tooling.json.new" "$p/tools/tooling.json" || fail "could not remove the device probe"
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario device)
   out=$(run_prescreen "$p" --json 2>"$p/prescreen.err"); status=$?
   assert_eq "3" "$status" "a device-gated item is not host work"
@@ -451,6 +456,47 @@ case_prescreen_deviceItemIsAVerdictNotWork() {
     "its verdict is the device, decided by a script"
   assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 81) | .reason')" "device" "the reason names it"
   assert_eq "0" "$(jq -r '.queue | length' "$(state_file "$p")")" "no agent process is spent on it"
+}
+case_prescreen_aDeviceTheProjectAnswersIsWork() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out status
+  p=$(new_project)
+  init_state "$p" 3 90
+  # The probe is the project's, and its exit status is the whole answer (#1660): 0 means a device a child may drive.
+  printf '%s\n' '#!/usr/bin/env bash' \
+    "printf 'LOOP-DEVICE-ATTACHED: attached serial=selftest-1\\n'" \
+    'exit 0' > "$p/tools/probe-yes.sh"
+  chmod 755 "$p/tools/probe-yes.sh"
+  jq '.checks.deviceAttached = "tools/probe-yes.sh"' "$p/tools/tooling.json" > "$p/tools/tooling.json.new" &&
+    mv "$p/tools/tooling.json.new" "$p/tools/tooling.json" || fail "could not declare the answering probe"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario device)
+  out=$(run_prescreen "$p" --json 2>"$p/prescreen.err"); status=$?
+  assert_eq "0" "$status" "a device the project's probe answers leaves the item workable"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 81) | .verdict')" \
+    "and it keeps the verdict the screen gave it"
+  assert_eq "1" "$(jq -r '.queue | length' "$(state_file "$p")")" "so it is offered to the queue"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 81) | .evidence')" "selftest-1" \
+    "and its record names the device that answered"
+}
+case_prescreen_aDeviceTheProbeRefusesStaysAVerdict() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out status
+  p=$(new_project)
+  init_state "$p" 3 90
+  # A probe that is there and refuses is not the same as no probe at all: the item stays the device verdict, and the
+  # probe's own line is the evidence the next reader sees (#1660).
+  printf '%s\n' '#!/usr/bin/env bash' \
+    "printf 'LOOP-DEVICE-ATTACHED: none — slot 1 does not own the device\\n'" \
+    'exit 1' > "$p/tools/probe-no.sh"
+  chmod 755 "$p/tools/probe-no.sh"
+  jq '.checks.deviceAttached = "tools/probe-no.sh"' "$p/tools/tooling.json" > "$p/tools/tooling.json.new" &&
+    mv "$p/tools/tooling.json.new" "$p/tools/tooling.json" || fail "could not declare the refusing probe"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario device)
+  out=$(run_prescreen "$p" --json 2>"$p/prescreen.err"); status=$?
+  assert_eq "3" "$status" "a refused device is not host work"
+  assert_eq "needs-device" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 81) | .verdict')" \
+    "the verdict is unchanged"
+  assert_eq "0" "$(jq -r '.queue | length' "$(state_file "$p")")" "and nothing is queued"
 }
 case_prescreen_readsTheVerdictsFromTheProfile() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json

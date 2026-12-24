@@ -181,6 +181,11 @@ run's pre-screen already decided what a script can decide; these are the judgeme
 Never renumber, never re-rank and never delete on a rejection: reporting the verdicts **is** part of this
 run's output.
 
+A `needs-device` verdict is never yours to overturn. An item the pre-screen *offered* because the project's device
+probe answered is yours, and its proof is the device's: the screenshot and the logcat the flow produced, taken by the
+recipe the skill `device-check` holds. Never wipe, reboot, or reinstall the device or its app to get a cleaner run —
+the next item needs it as you found it, and a wiped emulator is a lost hour for the run that follows.
+
 ## Phase C — plan the change
 
 When the `ITEM_CHANGE` block names a change, there is nothing to plan: apply that change's `tasks.md`, in order, and

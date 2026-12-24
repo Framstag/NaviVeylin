@@ -164,6 +164,8 @@ loop_run_shell_case() {
     'prescreen#theRunHoldsWhatItsBlockedItemShares') fn=case_prescreen_theRunHoldsWhatItsBlockedItemShares ;;
     'prescreen#anEmptyBlockedVerdictBlocksNothing') fn=case_prescreen_anEmptyBlockedVerdictBlocksNothing ;;
     'prescreen#deviceItemIsAVerdictNotWork') fn=case_prescreen_deviceItemIsAVerdictNotWork ;;
+    'prescreen#aDeviceTheProjectAnswersIsWork') fn=case_prescreen_aDeviceTheProjectAnswersIsWork ;;
+    'prescreen#aDeviceTheProbeRefusesStaysAVerdict') fn=case_prescreen_aDeviceTheProbeRefusesStaysAVerdict ;;
     'prescreen#readsTheVerdictsFromTheProfile') fn=case_prescreen_readsTheVerdictsFromTheProfile ;;
     'prescreen#aFinishedAttemptBranchIsADecision') fn=case_prescreen_aFinishedAttemptBranchIsADecision ;;
     'prescreen#aBlockedAttemptBranchIsWork') fn=case_prescreen_aBlockedAttemptBranchIsWork ;;

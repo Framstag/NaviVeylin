@@ -121,6 +121,10 @@ refused_classes="$(loop_role refusedClasses)"
 inflight_status=$(loop_role inFlightStatus)
 device_status=$(loop_role deviceStatus)
 device_agent=$(loop_role deviceAgent)
+# The command that answers whether this host has a device a child may drive (#1660). Empty is a project whose device
+# work stays on the host, which is what every project got before the key existed: the engine may not name a serial, a
+# platform tool or a device, so the profile declares the probe and the engine reads its exit status alone.
+device_probe=$(jq -r '.checks.deviceAttached // ""' "$profile" 2>/dev/null | head -1)
 hold_status=$(loop_role holdStatus)
 # The label an escalation writes, and the state it leaves beside it: an item carrying either has already been
 # decided about, by this loop, and is its owner's until a person answers it (#183).
@@ -159,6 +163,24 @@ done < <(loop_role shapingVerdicts)
 [ -n "$too_wide_verdict" ] || too_wide_verdict="too-wide"
 is_refused_class() { [ -n "$refused_classes" ] && printf '%s\n' "$refused_classes" | grep -qxF "$1"; }
 is_settled_status() { [ -n "$settled_statuses" ] && printf '%s\n' "$settled_statuses" | grep -qxF "$1"; }
+# Does this host have a device a child may drive? The answer is the project's (#1660): the probe is a command of the
+# profile, told `LOOP_SLOT` so that a project whose device belongs to one slot answers `no` for the other, and its exit
+# status is the whole of what this engine reads. Its first line is kept for the record, so an item a probe allowed to
+# be worked carries the device's identity in its evidence beside the verdict it keeps.
+device_probe_reason=""
+device_probe_answers() {
+  [ -n "$device_probe" ] || return 1
+  local path out status
+  case "$device_probe" in
+    /*) path="$device_probe" ;;
+    *) path="$LOOP_ROOT/$device_probe" ;;
+  esac
+  [ -f "$path" ] || return 1
+  out=$(bash "$path" 2>/dev/null)
+  status=$?
+  device_probe_reason=$(printf '%s\n' "$out" | sed -n '1p')
+  [ "$status" -eq 0 ]
+}
 allowed_authors=$(vocabulary allowedAuthors)
 # The refusal labels: the verdicts an item cannot escape by itself, and therefore the ones that must be
 # readable from the tracker rather than from the run. A project renames them here, not in this script (D16).
@@ -687,11 +709,22 @@ while [ "$scan_index" -lt "$count" ]; do
     condition="${status:-closed}"
     verdict="settled"
     reason="the item is already ${condition} — nothing is left for this loop to work"
-  elif [ "$status" = "$device_status" ] && [ -n "$device_status" ]; then
-    # A device is a fact, not a judgement: the run records the verdict and produces no host work
-    # (design D15 property 4).
+  elif [ "$status" = "$device_status" ] && [ -n "$device_status" ] && ! device_probe_answers; then
+    # A device is a fact, and the project's probe is the only thing that may answer it (#1660): the profile declares
+    # the command and this script reads its exit status alone. The probe answering means the item is host work like
+    # any other and keeps the verdict it already has — the run works it, and the device's identity becomes its
+    # evidence. No probe declared, a probe that is not there, or a probe that refuses leaves the pre-#1660 behaviour:
+    # the item is the device verdict, recorded, and no child is spent on it.
     verdict="$device_agent"
     reason="status${separator}${status} — the remaining evidence needs a device attached to the host"
+    [ -z "${device_probe_reason:-}" ] || evidence="$device_probe_reason"
+  fi
+
+  # A device item the probe allowed keeps its queued verdict, and its record names the device that answered (#1660):
+  # the worker's proof is the screenshot and the logcat that device produced, so which device it was belongs beside
+  # the verdict rather than only in the run log.
+  if [ "$verdict" = "$queued_verdict" ] && [ "$status" = "$device_status" ] && [ -n "${device_probe_reason:-}" ]; then
+    evidence="$device_probe_reason"
   fi
 
   # The opt-in is the author's, so it is read and never written: a candidate without it is excluded rather

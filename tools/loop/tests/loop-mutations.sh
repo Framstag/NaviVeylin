@@ -1950,6 +1950,10 @@ MUTATIONS=(
   # 1667.1 — the item keeps its newest attempts and the older names are pruned (issue #1667): without the
   # bound a set-aside item accumulates one branch per pass, which the case that counts them measures.
   '1667.1@-@tools/loop/worktree.sh@worktree#aKeptAttemptSetIsBounded@the set-aside keeps the newest attempts and prunes the rest, so a prune that removes nothing must fail the case that counts them (issue #1667)@s|^  gitr for-each-ref --sort=-refname|  true && gitr for-each-ref --sort=-refname|'
+  # 1670.1 — an adoption asks the base whether it carries the branch before it writes that the attempt
+  # "was merged" (issue #1670): without the question the closure rests on the adoption report alone, and
+  # the item and its request leave every queue on a claim the tree contradicts.
+  '1670.1@-@tools/loop/leftovers.sh@leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure@an adoption the base did not take refuses the closure (issue #1670)@s|^  if \[ -n "\$unlanded" \]; then$|  if false; then|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

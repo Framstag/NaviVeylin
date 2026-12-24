@@ -11,6 +11,7 @@ loop_shell_cases() {
   printf '%s\n' 'land#aRequestOpenItemIsNotWorkedAgain'
   printf '%s\n' 'land#aReplayRefusalSetsTheBranchAside'
   printf '%s\n' 'leftovers#aCleanRequestIsLanded'
+  printf '%s\n' 'leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure'
 }
 
 case_leftovers_aCleanRequestIsLanded() {
@@ -282,4 +283,60 @@ case_land_aReplayRefusalSetsTheBranchAside() {
     "its commits are kept under a leftover name"
   assert_contains "$(jq -r '.excluded[] | select(.issue == 21) | .adoptionRefusal // ""' "$(state_file "$p")")" "replaying" \
     "and the refusal records the replay that stopped it: $out"
+}
+case_leftovers_anAdoptionTheBaseDidNotTakeRefusesTheClosure() {
+  # files: tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/evidence.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # The adoption arm merges a previous attempt and then writes "a previous attempt finished this item and was merged".
+  # The words are a claim about the tree, so the tree is asked first (issue #1670): measured 2026-12-24, #1635 and #1494
+  # were each closed on that sentence while `git merge-base --is-ancestor` said the base carried none of the branch's
+  # commits, and the pass that retires a settled request closed their requests behind them — an item taken out of every
+  # queue on evidence that was never true. A base that does not carry the branch refuses the closure, and the item keeps
+  # its work and its request.
+  local d p branch out status
+  d=$(scratch); p=$(new_project)
+  branch="fix/issue-21-a-finished-attempt"
+  git -C "$p" switch -c "$branch" >/dev/null 2>&1 || fail "could not create the attempt's branch"
+  printf 'the previous attempt\n' > "$p/attempt.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the previous attempt (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the attempt"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not return to the base"
+  init_state "$p" 1 90
+  printf '[{"issue":21,"class":"bug","verdict":"needs-decision","reason":"branch %s carries a commit the base does not — a previous attempt work is on it","evidence":"%s"}]' \
+    "$branch" "$branch" | run_state "$p" queue >/dev/null || fail "the pre-screen exclusion was refused"
+  # The engine beside the one being tested, with `adopt-item` the shape this case exists for: a merge reported while the
+  # base stays where it is.
+  mkdir -p "$d/fake-engine"
+  cp "$LOOP_ENGINE"/lib.sh "$LOOP_ENGINE"/evidence.sh "$LOOP_ENGINE"/leftovers.sh "$LOOP_ENGINE"/loop.conf \
+    "$LOOP_ENGINE"/shared.tsv "$LOOP_ENGINE"/events.tsv "$LOOP_ENGINE"/layout.tsv "$d/fake-engine/" 2>/dev/null || true
+  {
+    printf '%s\n' '#!/usr/bin/env bash'
+    printf '%s\n' 'case "$1" in'
+    printf '%s\n' '  adopt-item) printf "adopted: branch %s · commits 55d37ab · change 2026-01-01-fix-a-previous-attempt · evidence checked: yes\n" "$3" ;;'
+    printf '%s\n' 'esac'
+    printf '%s\n' 'exit 0'
+  } > "$d/fake-engine/worktree.sh"
+  chmod +x "$d/fake-engine/worktree.sh"
+  out=$(cd "$p" && bash -c '
+    set -u
+    here="$1"
+    source "$here/lib.sh" 2>/dev/null || true
+    loop_resolve >/dev/null 2>&1 || true
+    source "$here/leftovers.sh"
+    dry_run=0; may_close=yes; strict_outside_write=no; decision_agent=needs-decision
+    relay() { printf "relay %s\n" "$*"; }
+    loop_labels() { printf "closure %s\n" "$*"; }
+    loop_emit() { printf "emit %s\n" "$*"; }
+    adopt_finished_attempt 21 fix/issue-21-a-finished-attempt
+  ' _ "$d/fake-engine" 2>&1); status=$?
+
+  assert_eq "5" "$status" "an adoption the base did not take is a refusal: $out"
+  assert_contains "$out" "does not carry the branch's commits" "and the refusal names what the base lacks"
+  assert_contains "$out" "fix/issue-21-a-finished-attempt" "naming the branch it would have closed"
+  assert_eq "0" "$(printf '%s\n' "$out" | grep -c '^closure ' || true)" \
+    "the item is not closed on a claim the tree contradicts"
+  assert_eq "" "$(jq -r '.items[]? | select(.issue == 21) | .result // ""' "$(state_file "$p")" | tr -d '\n')" \
+    "and the run records no finished item"
+  assert_contains "$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/**')" "$branch" \
+    "the branch stays: its work is not in the base and nothing is released"
 }

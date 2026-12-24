@@ -47,6 +47,21 @@ adopt_finished_attempt() { # <issue> <branch> → 0 adopted and closed, 5 not ad
   merged_commits=$(printf '%s\n' "$out" | sed -n 's/.* · commits \([^ ·]*\) ·.*/\1/p')
   merged_change=$(printf '%s\n' "$out" | sed -n 's/.* · change \([^ ·]*\) ·.*/\1/p')
   merged_evidence=$(printf '%s\n' "$out" | sed -n 's/.* · evidence \(.*\)$/\1/p')
+  # The claim below reads "and was merged", and the tree is its only witness (issue #1670): measured 2026-12-24, #1635
+  # and #1494 were each closed on that sentence while the base carried none of the branch's commits, and the pass that
+  # retires a settled request closed their requests behind them. So the base is asked first, and a base that does not
+  # carry the branch refuses the closure and leaves the item with its work. The question is asked by patch identity
+  # (`loop_unlanded_commits` reads `git cherry`), not by ancestry: a cherry-picked adoption is not an ancestor of the
+  # base — the comment on `release-branch` below says so — and would be refused by the wrong question.
+  local unlanded=""
+  if [ -n "$base" ] && [ -n "$merged_branch" ]; then
+    unlanded=$(loop_unlanded_commits "$LOOP_ROOT" "$base" "$merged_branch")
+  fi
+  if [ -n "$unlanded" ]; then
+    adoption_refusal="adopt-item: the base does not carry the branch's commits ($merged_branch still carries $(printf '%s' "$unlanded" | tr '\n' ' ' | sed 's/ $//')) — the item stays open and its request stands, so the work is not closed on a claim the tree contradicts (issue #1670)"
+    relay "$adoption_refusal"
+    return "$LOOP_REFUSE"
+  fi
   local close_args=("$issue" \
     --reason "a previous attempt finished this item and was merged, not re-run" \
     --evidence "branch $merged_branch (commits $merged_commits), $worktree/openspec/changes/archive/$merged_change, evidence checked: $merged_evidence")

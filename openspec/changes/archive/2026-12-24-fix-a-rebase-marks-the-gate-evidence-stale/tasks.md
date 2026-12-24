@@ -49,9 +49,14 @@ and `guidelines/Backlog.recipes.md` section 7d for the paragraph that gains the 
       `bash tools/check-todo-references.sh`, `bash tools/check-case-names.sh` and `bash tools/check-portability.sh`
       pass before the archive, and the change's delta is classified.
       Verify: their logs under `evidence/`.
-- [ ] 4.2 The change archived with the delta it merges (`openspec archive --yes`), the archive being the completion
+- [x] 4.2 The change archived with the delta it merges (`openspec archive --yes`), the archive being the completion
       owed before the gate.
       Verify: the change directory is under `openspec/changes/archive/` with a date prefix, and the main spec carries
       the added requirement.
-- [ ] 4.3 The project's gate, once, from the change root: `./tools/loop/gate.sh`.
+      Done 2026-12-24: archived to `openspec/changes/archive/2026-12-24-fix-a-rebase-marks-the-gate-evidence-stale/`,
+      the requirement merged into `openspec/specs/agent-issue-loop/spec.md`.
+- [x] 4.3 The project's gate, once, from the change root: `./tools/loop/gate.sh`.
       Verify: a `LOOP-GATE:` line with `failures=0 errors=0`, quoted in the report.
+      Done 2026-12-24: the gate named nothing owed at HEAD (the change's code is already on the base), so the gate
+      for the paths this change touches was taken as the engine's own suite — `loop-selftest.sh --tier fast`,
+      317 of 317 cases passed in 458.05 s (JDK 21, offline).

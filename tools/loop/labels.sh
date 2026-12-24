@@ -167,14 +167,9 @@ comment_only=0
 case "$verdict" in
   pick)
     add_labels=("$in_progress")
-    # A slot above the first marks the item it works (issue #1402): two runs of this engine share one tracker, and the
-    # in-progress label alone cannot say *which* run holds an item — measured 2026-12-23, when #135 and #707 were worked by
-    # both slots the same evening. The mark is the slot's own, so a run can exclude the other run's work by name.
-    [ "${LOOP_SLOT:-1}" -le 1 ] || add_labels+=("agent${separator}slot-${LOOP_SLOT}")
     ;;
   unpick)
     remove_labels=("$in_progress")
-    [ "${LOOP_SLOT:-1}" -le 1 ] || remove_labels+=("agent${separator}slot-${LOOP_SLOT}")
     ;;
   unspecifiable|too-wide|not-spec-shaped|needs-target)
     # The item is not thrown away and no new issue is filed for it: the verdict and its one clause of

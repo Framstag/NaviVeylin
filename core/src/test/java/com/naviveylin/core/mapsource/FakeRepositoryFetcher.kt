@@ -3,6 +3,9 @@ package com.naviveylin.core.mapsource
 import kotlinx.coroutines.yield
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.CRC32
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
+import com.naviveylin.core.mapsource.port.TextFetch
 
 /**
  * A [RepositoryFetcher] served from memory, so the repository protocol is tested without a server.

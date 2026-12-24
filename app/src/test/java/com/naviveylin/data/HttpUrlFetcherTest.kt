@@ -1,7 +1,7 @@
 package com.naviveylin.data
 
-import com.naviveylin.core.mapsource.RepositoryFailure
-import com.naviveylin.core.mapsource.TextFetch
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.TextFetch
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.Dispatchers

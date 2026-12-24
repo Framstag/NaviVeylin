@@ -9,6 +9,12 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.nio.file.Files
 import java.nio.file.Path
+import com.naviveylin.core.mapsource.port.BasemapAvailability
+import com.naviveylin.core.mapsource.port.BasemapVersion
+import com.naviveylin.core.mapsource.port.DownloadOutcome
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
 
 /**
  * Unit tests for [RepositoryBasemap] and [BasemapManifestParser].

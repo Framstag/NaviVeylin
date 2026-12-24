@@ -3,7 +3,7 @@ package com.naviveylin.di
 import android.content.Context
 import com.naviveylin.core.runtime.EngineDispatchers
 import com.naviveylin.core.diagnostics.EngineTimeSource
-import com.naviveylin.core.mapsource.RepositoryFetcher
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.data.HttpUrlFetcher

@@ -2,10 +2,10 @@ package com.naviveylin.data
 
 import android.security.NetworkSecurityPolicy
 import com.naviveylin.core.diagnostics.DiagnosticsLog
-import com.naviveylin.core.mapsource.RepositoryFailure
-import com.naviveylin.core.mapsource.RepositoryFetcher
-import com.naviveylin.core.mapsource.RepositoryTransferCancelled
-import com.naviveylin.core.mapsource.TextFetch
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
+import com.naviveylin.core.mapsource.port.RepositoryTransferCancelled
+import com.naviveylin.core.mapsource.port.TextFetch
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

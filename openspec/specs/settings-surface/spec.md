@@ -98,8 +98,15 @@ The settings surface SHALL expose every persisted setting the phone can change, 
 #### Scenario: Karte carries the map's presentation and handling
 
 - **WHEN** the user opens the Karte topic
-- **THEN** the page offers map style, POI symbols, dark mode with its ambient-light sensitivity, auto-zoom, orientation, render mode, keep screen on and the long-press delay
+- **THEN** the page offers map style, POI symbols, dark mode with its ambient-light sensitivity, auto-zoom, orientation, keep screen on and the long-press delay
 - **Case**: `SettingsSurfaceRowsTest#theKartePageRendersEveryRowItDeclares`
+
+#### Scenario: Erweitert carries the rendering trade-off
+
+- **WHEN** the user opens the Erweitert topic
+- **THEN** the page offers the rendering row, which chooses between the tile cache and the direct path and carries its short help line
+- **AND** no other row sits on that page
+- **Case**: `SettingsSurfaceRowsTest#theAdvancedPageRendersItsRow`
 
 #### Scenario: Navigation & Route carries routing values
 
@@ -210,22 +217,6 @@ A setting with a numeric range SHALL render as a slider that shows its current v
 - **THEN** every whole value from 30 to 160 km/h is reachable
 - **Case**: `SettingsSurfaceRowsTest#theThreeSpeedSlidersKeepTheirRanges`
 
-### Requirement: A link row leaves the surface
-
-A row that opens another screen SHALL render as a link row with a trailing chevron and SHALL carry no inline control.
-
-#### Scenario: Karten & Daten opens the Map Manager
-
-- **WHEN** the user selects the Karten & Daten entry
-- **THEN** the Map Manager screen opens
-- **Case**: none — the surface no longer carries the entry: the four-topic root holds no row that opens another screen, and the Map Manager and the About dialog are reached from the map menu instead. The change that removes this requirement (`each-topic-the-root-offers-carries-a-row`, open) is the one that moves it.
-
-#### Scenario: About opens the existing dialog
-
-- **WHEN** the user selects the Über NaviVeylin entry
-- **THEN** the app's About dialog opens
-- **Case**: none — the surface no longer carries the entry, for the same reason as the map manager's: the About dialog is reached from the map menu, not from a settings row.
-
 ### Requirement: The surface is one column at every window size
 
 The settings surface SHALL lay out as a single scrolling column on phone, foldable and tablet widths. A two-pane wide layout is out of scope for this change; the narrow- and wide-width shell is owned by the backlog item that introduces width classes.
@@ -267,3 +258,14 @@ map's follower applies the writer's publications only after the start-up read co
 - **THEN** the read leaves the published document alone
 - **AND** the document the write produced is the one the hosts see
 - **Case**: `SettingsControllerTest#aLateLoadDoesNotPublishOverANewerWrite`
+
+### Requirement: Every topic the root offers opens onto a row
+
+A topic the settings root offers SHALL hold at least one row on its page. A surface SHALL NOT present a topic entry whose page renders nothing.
+
+#### Scenario: No topic opens an empty page
+
+- **WHEN** the settings root is enumerated
+- **THEN** every topic it lists holds at least one row
+- **AND** a topic that would hold none is removed from the root rather than shown empty
+- **Case**: `SettingsRegistryTest#everyTopicTheRootOffersHoldsARow`

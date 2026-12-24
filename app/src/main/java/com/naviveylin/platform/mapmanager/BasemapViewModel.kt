@@ -11,16 +11,16 @@ import com.framstag.libosmscout.client.BasemapManager
 import com.framstag.libosmscout.client.MapDownloadListener
 import com.naviveylin.R
 import com.naviveylin.core.runtime.BasemapReloadNotifier
-import com.naviveylin.core.mapsource.BasemapAvailability as RepositoryAvailability
+import com.naviveylin.core.mapsource.port.BasemapAvailability as RepositoryAvailability
 import com.naviveylin.core.mapsource.BasemapUpdate
-import com.naviveylin.core.mapsource.BasemapVersion
-import com.naviveylin.core.mapsource.DatabaseMetadata
+import com.naviveylin.core.mapsource.port.BasemapVersion
+import com.naviveylin.core.mapsource.port.DatabaseMetadata
 import com.naviveylin.core.mapsource.DatabaseMetadataParser
-import com.naviveylin.core.mapsource.DownloadOutcome
-import com.naviveylin.core.mapsource.MapSource
-import com.naviveylin.core.mapsource.MapSourceKind
+import com.naviveylin.core.mapsource.port.DownloadOutcome
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
-import com.naviveylin.core.mapsource.MapSourceRecord
+import com.naviveylin.core.mapsource.port.MapSourceRecord
 import com.naviveylin.data.BasemapAdmission
 import com.naviveylin.data.BasemapDataFormat
 import com.naviveylin.data.BasemapRegistrar
@@ -406,9 +406,9 @@ class BasemapViewModel @Inject constructor(
     /** A message a user can act on: which file failed, or that the source did not answer. */
     private fun failureMessage(outcome: DownloadOutcome.Failed): String =
         when (val failure = outcome.failure) {
-            is com.naviveylin.core.mapsource.RepositoryFailure.VerificationFailed ->
+            is com.naviveylin.core.mapsource.port.RepositoryFailure.VerificationFailed ->
                 "Download of ${failure.fileName} did not match the server's checksum"
-            is com.naviveylin.core.mapsource.RepositoryFailure.DatabaseNotPublished ->
+            is com.naviveylin.core.mapsource.port.RepositoryFailure.DatabaseNotPublished ->
                 "The source does not publish this basemap version for this app"
             else -> "Basemap download failed: ${failure.javaClass.simpleName}"
         }

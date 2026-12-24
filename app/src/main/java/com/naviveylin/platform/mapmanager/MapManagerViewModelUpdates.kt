@@ -3,12 +3,12 @@ package com.naviveylin.platform.mapmanager
 import com.naviveylin.feature.mapmanager.UpdateTransferState
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.naviveylin.core.mapsource.BasemapAvailability as RepositoryAvailability
-import com.naviveylin.core.mapsource.DownloadOutcome
-import com.naviveylin.core.mapsource.MapSource
-import com.naviveylin.core.mapsource.MapUpdateItem
-import com.naviveylin.core.mapsource.MapUpdateKind
-import com.naviveylin.core.mapsource.RepositoryFailure
+import com.naviveylin.core.mapsource.port.BasemapAvailability as RepositoryAvailability
+import com.naviveylin.core.mapsource.port.DownloadOutcome
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapUpdateItem
+import com.naviveylin.core.mapsource.port.MapUpdateKind
+import com.naviveylin.core.mapsource.port.RepositoryFailure
 import com.naviveylin.R
 import com.naviveylin.service.MapDownloadService
 import kotlinx.coroutines.flow.update

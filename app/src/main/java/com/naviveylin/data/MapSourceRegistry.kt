@@ -3,11 +3,11 @@ package com.naviveylin.data
 import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.core.mapsource.DatabaseDownloader
-import com.naviveylin.core.mapsource.MapSource
-import com.naviveylin.core.mapsource.MapSourceKind
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.RepositoryBasemap
 import com.naviveylin.core.mapsource.RepositoryDatabaseInstaller
-import com.naviveylin.core.mapsource.RepositoryFetcher
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
 import com.naviveylin.core.mapsource.RepositorySource
 import javax.inject.Inject
 import javax.inject.Singleton

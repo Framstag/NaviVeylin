@@ -1,6 +1,18 @@
 package com.naviveylin.core.mapsource
 
 import java.nio.file.Path
+import com.naviveylin.core.mapsource.port.BasemapAvailability
+import com.naviveylin.core.mapsource.port.BasemapManifestResult
+import com.naviveylin.core.mapsource.port.BasemapVersion
+import com.naviveylin.core.mapsource.port.DatabaseMetadataResult
+import com.naviveylin.core.mapsource.port.DownloadOutcome
+import com.naviveylin.core.mapsource.port.DownloadPlanResult
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.RepositoryDownloadPlanResult
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
+import com.naviveylin.core.mapsource.port.TextFetch
 
 /**
  * The basemap of a libosmscout mapgen repository: reads the availability manifest, and installs the

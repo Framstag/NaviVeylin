@@ -7,6 +7,7 @@ import org.junit.Test
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import com.naviveylin.core.mapsource.port.InstalledTypeVerdict
 
 /**
  * The stale-install detector: the `types.dat` reader, the declared-name set, and the three answers

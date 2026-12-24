@@ -12,9 +12,9 @@ import com.framstag.libosmscout.client.FakeMapDownloadManager
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.core.runtime.BasemapReloadNotifier
-import com.naviveylin.core.mapsource.MapSourceKind
+import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
-import com.naviveylin.core.mapsource.MapSourceRecord
+import com.naviveylin.core.mapsource.port.MapSourceRecord
 import com.naviveylin.data.BasemapRegistrar
 import com.naviveylin.data.HttpUrlFetcher
 import com.naviveylin.data.MapSourceRegistry

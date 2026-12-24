@@ -58,7 +58,7 @@ data class AppSettings(
      * registered, persisted choice"): the name of a `MapSourceKind`, so settings written
      * before this change decode to the built-in provider and keep today's behaviour.
      */
-    val mapSourceKind: String = com.naviveylin.core.mapsource.MapSourceKind.BUILT_IN_PROVIDER.name,
+    val mapSourceKind: String = com.naviveylin.core.mapsource.port.MapSourceKind.BUILT_IN_PROVIDER.name,
     /**
      * Base URL of the repository source, empty until the user entered one. Only read when
      * [mapSourceKind] selects the repository source (spec: `map-source-selection` — "Base URL of

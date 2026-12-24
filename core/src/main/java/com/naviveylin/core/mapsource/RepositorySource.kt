@@ -1,5 +1,15 @@
 package com.naviveylin.core.mapsource
 
+import com.naviveylin.core.mapsource.port.DatabaseMetadataResult
+import com.naviveylin.core.mapsource.port.DownloadPlanResult
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.RegionIndexResult
+import com.naviveylin.core.mapsource.port.RepositoryDownloadPlanResult
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
+import com.naviveylin.core.mapsource.port.TextFetch
+
 /**
  * Lists what a source offers, and reads one leaf's database metadata from its own version slot.
  *
@@ -95,16 +105,3 @@ class RepositorySource(
     }
 }
 
-/** Outcome of reading a database's metadata and planning its download. */
-sealed interface RepositoryDownloadPlanResult {
-
-    /** Everything needed to run the download. */
-    data class Planned(
-        val plan: DownloadPlanResult.Planned,
-        val metadataDocument: String,
-        val metadata: DatabaseMetadata
-    ) : RepositoryDownloadPlanResult
-
-    /** The database must not be installed; [failure] says why. */
-    data class Refused(val failure: RepositoryFailure) : RepositoryDownloadPlanResult
-}

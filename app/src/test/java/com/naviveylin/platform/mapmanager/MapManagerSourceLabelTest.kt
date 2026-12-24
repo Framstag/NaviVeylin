@@ -5,9 +5,9 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeMapDownloadManager
 import com.framstag.libosmscout.client.MapProvider
-import com.naviveylin.core.mapsource.MapSourceKind
+import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
-import com.naviveylin.core.mapsource.MapSourceRecord
+import com.naviveylin.core.mapsource.port.MapSourceRecord
 import com.naviveylin.data.MapStorageManager
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi

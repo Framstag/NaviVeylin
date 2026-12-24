@@ -8,9 +8,9 @@ import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.diagnostics.EngineTimeSource
-import com.naviveylin.core.mapsource.RepositoryFailure
-import com.naviveylin.core.mapsource.RepositoryFetcher
-import com.naviveylin.core.mapsource.TextFetch
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
+import com.naviveylin.core.mapsource.port.TextFetch
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.BasemapRegistrar
 import com.naviveylin.data.MapDataRegistrar

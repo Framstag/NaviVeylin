@@ -4,6 +4,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlinx.coroutines.test.runTest
+import com.naviveylin.core.mapsource.port.DatabaseMetadataResult
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.RegionIndexResult
+import com.naviveylin.core.mapsource.port.RepositoryDownloadPlanResult
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
 
 /**
  * Unit tests for [RepositorySource]'s listing and metadata probe.

@@ -21,9 +21,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.naviveylin.R
-import com.naviveylin.core.mapsource.MapUpdateItem
-import com.naviveylin.core.mapsource.MapUpdateKind
-import com.naviveylin.core.mapsource.UpdateState
+import com.naviveylin.core.mapsource.port.MapUpdateItem
+import com.naviveylin.core.mapsource.port.MapUpdateKind
+import com.naviveylin.core.mapsource.port.UpdateState
 import com.naviveylin.data.MapCheckReport
 import com.naviveylin.data.MapUpdatesState
 import android.text.format.DateUtils

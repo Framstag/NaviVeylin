@@ -4,6 +4,9 @@
 # may_import is the permission the kind's rules give, not a census of the imports the code has today: - is "nothing of ours", "any" is shell only.
 # Measured 2026-12-06: 366 main sources over 37 source packages — the sources: find app/src/main/java auto/src/main/java core/src/main/java -name '*.kt' | wc -l (366); the packages: the same find piped through sed 's#/[^/]*$##' | sort -u | wc -l (37).
 # One row per package as the tree stands today: a package the pilot or a later migration splits keeps its row until the files move. The favourites pilot has moved (item #981): its five files left com.naviveylin.ui.favorites, three for com.naviveylin.feature.favourites and two for com.naviveylin.platform.favourites, so the row set went 33 → 34 — one row split into two, not a row added.
+# The mapsource migration (item #1635) split com.naviveylin.core.mapsource: the interfaces and the
+# types they speak are com.naviveylin.core.mapsource.port, the parsers and services stay in
+# com.naviveylin.core.mapsource, so the row set went 57 → 58 — one row split into two, not a row added.
 # The share migration (item #1052) split com.naviveylin.share: the pure outcome types and the handler are
 # com.naviveylin.feature.share, the intent parser is com.naviveylin.platform.share, so the row set went
 # 34 → 35 — one row split into two, not a row added.
@@ -133,6 +136,7 @@ core	com.naviveylin.core.follow	concept	-	-
 core	com.naviveylin.core.geometry	concept	-	-
 core	com.naviveylin.core.guidance	concept	-	-
 core	com.naviveylin.core.mapsource	feature	mapsource	concept,port
+core	com.naviveylin.core.mapsource.port	port	-	concept
 core	com.naviveylin.core.platform	platform	-	concept,port,feature/search
 core	com.naviveylin.core.port	port	-	concept
 core	com.naviveylin.core.runtime	platform	-	concept,port

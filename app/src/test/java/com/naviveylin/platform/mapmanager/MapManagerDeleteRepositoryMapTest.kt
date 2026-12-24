@@ -9,9 +9,9 @@ import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.R
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.mapsource.DatabaseMetadataParser
-import com.naviveylin.core.mapsource.MapSourceKind
+import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
-import com.naviveylin.core.mapsource.MapSourceRecord
+import com.naviveylin.core.mapsource.port.MapSourceRecord
 import com.naviveylin.data.AppSettings
 import com.naviveylin.data.HttpUrlFetcher
 import com.naviveylin.data.MapSourceRegistry

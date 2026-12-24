@@ -1,5 +1,4 @@
-package com.naviveylin.core.mapsource
-
+package com.naviveylin.core.mapsource.port
 /** Outcome of fetching a text document. */
 sealed interface TextFetch {
 

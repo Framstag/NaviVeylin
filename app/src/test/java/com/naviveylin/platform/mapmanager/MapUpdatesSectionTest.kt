@@ -7,9 +7,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.naviveylin.core.mapsource.MapUpdateItem
-import com.naviveylin.core.mapsource.MapUpdateKind
-import com.naviveylin.core.mapsource.UpdateState
+import com.naviveylin.core.mapsource.port.MapUpdateItem
+import com.naviveylin.core.mapsource.port.MapUpdateKind
+import com.naviveylin.core.mapsource.port.UpdateState
 import com.naviveylin.data.MapCheckReport
 import com.naviveylin.data.MapUpdatesState
 import com.naviveylin.test.ComposeSandboxRule
@@ -161,7 +161,7 @@ class MapUpdatesSectionTest {
         show(
             MapUpdatesState(
                 report = MapCheckReport.Completed(checkedAtEpochMs = 0L, updates = listOf(berlin)),
-                lastAttemptFailure = com.naviveylin.core.mapsource.RepositoryFailure.TransportFailed("offline")
+                lastAttemptFailure = com.naviveylin.core.mapsource.port.RepositoryFailure.TransportFailed("offline")
             )
         )
 

@@ -48,7 +48,9 @@ None.
 `SettingsRegistry.kt`, `SettingsSurface.kt`, `specs/MapTopic.kt`, `specs/AdvancedTopic.kt`), its two
 hosts (`ui/MainScreen.kt`, `platform/map/MapCanvasScreenModalBands.kt`), `values/strings.xml` and
 `values-de/strings.xml`, the settings test package, `architecture/.../StructureReportTest.kt` (the file
-census) and `guidelines/UIPhone.md` §20 and `UIPhoneMap.md` §7.
+census) and `guidelines/UIPhone.md` section 20 and `UIPhoneMap.md` section 7.
+
+LOOP-ROUTE: guidelines/UIPhone.md §20
 
 Not in scope: the car's grouped preferences (`PreferencesScreen` still reads its own list), the wide
 two-pane layout (#726), and any new advanced setting.

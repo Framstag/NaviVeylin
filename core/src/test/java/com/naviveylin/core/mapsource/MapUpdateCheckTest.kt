@@ -11,6 +11,14 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.nio.file.Files
 import java.nio.file.Path
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapSourceKind
+import com.naviveylin.core.mapsource.port.MapSourceRecord
+import com.naviveylin.core.mapsource.port.MapUpdateCheckResult
+import com.naviveylin.core.mapsource.port.MapUpdateItem
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
+import com.naviveylin.core.mapsource.port.UpdateState
 
 /**
  * Unit tests for [MapUpdateChecker]'s regional comparison.

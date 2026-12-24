@@ -3,6 +3,11 @@ package com.naviveylin.core.mapsource
 import com.framstag.libosmscout.client.MapDownloadManager
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import com.naviveylin.core.mapsource.port.IndexRegion
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.RegionIndexResult
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
 
 /**
  * Unit tests for [RepositoryUrlPlanner].

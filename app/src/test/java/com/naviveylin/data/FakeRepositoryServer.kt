@@ -1,9 +1,9 @@
 package com.naviveylin.data
 
-import com.naviveylin.core.mapsource.RepositoryFailure
-import com.naviveylin.core.mapsource.RepositoryFetcher
-import com.naviveylin.core.mapsource.RepositoryUrlPlanner
-import com.naviveylin.core.mapsource.TextFetch
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
+import com.naviveylin.core.mapsource.port.TextFetch
 import kotlinx.coroutines.CompletableDeferred
 
 /**

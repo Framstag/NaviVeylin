@@ -1,7 +1,7 @@
 package com.naviveylin.data
 
 import com.naviveylin.core.runtime.BasemapReloadNotifier
-import com.naviveylin.core.mapsource.MapSource
+import com.naviveylin.core.mapsource.port.MapSource
 import java.nio.file.Path
 
 /**

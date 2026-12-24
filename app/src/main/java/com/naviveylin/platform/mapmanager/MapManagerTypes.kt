@@ -3,11 +3,11 @@ package com.naviveylin.platform.mapmanager
 import com.naviveylin.feature.mapmanager.MapEntryState
 import com.naviveylin.feature.mapmanager.UpdateTransferState
 import com.framstag.libosmscout.client.AvailableMapEntry
-import com.naviveylin.core.mapsource.DatabaseMetadata
-import com.naviveylin.core.mapsource.MapSource
-import com.naviveylin.core.mapsource.MapSourceRecord
-import com.naviveylin.core.mapsource.RepositoryFailure
-import com.naviveylin.core.mapsource.RepositoryUrlPlanner
+import com.naviveylin.core.mapsource.port.DatabaseMetadata
+import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapSourceRecord
+import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
 import com.naviveylin.data.MapSourceSwitchPlan
 import com.naviveylin.R
 import kotlinx.coroutines.flow.update

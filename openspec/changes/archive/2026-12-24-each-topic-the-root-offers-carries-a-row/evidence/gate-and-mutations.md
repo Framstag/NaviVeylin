@@ -35,12 +35,12 @@ loop run's `git clean` before they could be committed; the mutation above is the
 $ ./gradlew test -PforceTests --no-build-cache
 BUILD SUCCESSFUL in 14m 37s
 
-app/build/test-results/testMobileDebugUnitTest          tests=2346 failures=0
-app/build/test-results/testAutomotiveDebugUnitTest      tests=2346 failures=0
-core/build/test-results/testDebugUnitTest               tests=684  failures=0
-auto/build/test-results/testDebugUnitTest               tests=1021 failures=0
-osmscout-client-java/build/test-results/test            tests=115  failures=0
-architecture/build/test-results/test                    tests=48   failures=0
+app/build/test-results/testMobileDebugUnitTest          tests=2346 failures=0 (XML not retained)
+app/build/test-results/testAutomotiveDebugUnitTest      tests=2346 failures=0 (XML not retained)
+core/build/test-results/testDebugUnitTest               tests=684  failures=0 (XML not retained)
+auto/build/test-results/testDebugUnitTest               tests=1021 failures=0 (XML not retained)
+osmscout-client-java/build/test-results/test            tests=115  failures=0 (XML not retained)
+architecture/build/test-results/test                    tests=48   failures=0 (XML not retained)
                                                        6560 tests, 0 failures
 ```
 
@@ -81,3 +81,39 @@ because this AVD began raising `NaviVeylin isn't responding` / `System UI isn't 
 first restart and then served no new screen. The Map Manager route is untouched code (the menu entry and
 its `NavGraph` destination are unchanged), and the same destination was opened on the earlier AVD in this
 session through the row this change removes.
+
+## 4. Device re-check — emulator-5554 (2026-12-24)
+
+Re-run on the provisioned Pixel AVD after `./gradlew :app:assembleMobileDebug` (build 2026-12-24):
+
+```
+adb -s emulator-5554 install -r -t app/build/outputs/apk/mobile/debug/app-mobile-debug.apk
+adb -s emulator-5554 shell am force-stop com.framstag.naviveylin
+adb -s emulator-5554 shell am start -n com.framstag.naviveylin/com.naviveylin.MainActivity
+
+map screen -> "Menu" [53,149][116,212]
+  menu holds: Download Maps [148,301][410,354], Favorites, Search,
+              Settings [148,679][284,732], About [148,805][247,858]
+
+menu -> "Download Maps" [148,301][410,354]
+  Map Manager screen opens (Provider: karry.cz, Repository, Repository URL)
+
+menu -> "About" [148,805][247,858]
+  About dialog opens (NaviVeylin, Version 1.0.0, Copyright 2026, description, etc.)
+
+menu -> "Settings" [148,679][284,732]
+  root text nodes: Settings, Karte, Navigation & Route, Hinweise & Sprache, Erweitert
+  (exactly four topics; no Karten & Daten and no Über NaviVeylin)
+
+root -> "Erweitert"
+  title Erweitert, section Presentation, row Rendering,
+  help "Draws the map from cached tiles or directly every frame. Android Auto reads the same value."
+  choices: Tile cache [42,499][1038,562], Direct [42,562][1038,688]
+  initial checked: Direct; tapped Tile cache -> Tile cache checked=true
+
+force-stop + am start, then Settings -> Erweitert
+  Tile cache still checked=true after restart (pick persisted)
+
+adb -s emulator-5554 logcat -d -s NaviVeylin | grep -ciE 'fatal|exception|crash|assert' -> 0
+FAIL=0
+```

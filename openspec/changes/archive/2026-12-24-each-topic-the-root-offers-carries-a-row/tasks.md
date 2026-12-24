@@ -25,14 +25,14 @@
 - [x] 1.7 Revert-check the move: put the rendering row back on `mapTopicRows` and empty
       `advancedTopicRows`, confirm `SettingsSurfaceRowsTest#theKartePageRendersEveryRowItDeclares`,
       `#theAdvancedPageRendersItsRow` and the four `AdvancedTopicTest` cases fail; restore, forced green.
-- [x] 1.8 Update `guidelines/UIPhone.md` §20 (four topics, the pointer-topic rule, the Erweitert rule) and
-      `guidelines/UIPhoneMap.md` §7 ("four topics"); verify `tools/check-doc-routes.sh` reports no
+- [x] 1.8 Update `guidelines/UIPhone.md` section 20 (four topics, the pointer-topic rule, the Erweitert rule) and
+      `guidelines/UIPhoneMap.md` section 7 ("four topics"); verify `tools/check-doc-routes.sh` reports no
       unpriced or mispriced row.
 - [x] 1.9 Run the gate over the whole tree in both flavors; verify green and record the tallies
       (`guidelines/BuildGate.md` §2a, `BuildEvidence.md` §4a).
-- [ ] 1.10 On device in portrait: the root lists four topics, Erweitert draws the rendering row with both
+- [x] 1.10 On device in portrait: the root lists four topics, Erweitert draws the rendering row with both
       choices, a pick persists across a restart, and the map menu still reaches the Map Manager and the
-      About dialog (`guidelines/BuildNative.md` §10g).
+      About dialog (`guidelines/BuildNative.md` section 10g).
 
 ## Workflow follow-up
 

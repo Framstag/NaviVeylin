@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.map.SearchResultRowComposeTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-24T16:24:31.697Z" hostname="dingens" time="34.282">
+  <properties/>
+  <testcase name="the detail line replaces the hierarchy line" classname="com.naviveylin.platform.map.SearchResultRowComposeTest" time="30.663"/>
+  <testcase name="the type icon is drawn in the leading slot" classname="com.naviveylin.platform.map.SearchResultRowComposeTest" time="0.733"/>
+  <testcase name="the first line carries the label and the city, and the hierarchy is gone" classname="com.naviveylin.platform.map.SearchResultRowComposeTest" time="0.415"/>
+  <testcase name="a marked row that also has an icon keeps its accessibility description" classname="com.naviveylin.platform.map.SearchResultRowComposeTest" time="0.259"/>
+  <testcase name="a marked row without an icon keeps the marking alone" classname="com.naviveylin.platform.map.SearchResultRowComposeTest" time="0.264"/>
+  <testcase name="a row without a marking and without an icon shows no leading artwork" classname="com.naviveylin.platform.map.SearchResultRowComposeTest" time="0.194"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

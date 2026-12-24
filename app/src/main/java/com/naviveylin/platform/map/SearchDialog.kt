@@ -56,8 +56,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.framstag.libosmscout.client.FavoriteLocation
@@ -797,13 +797,15 @@ internal fun SearchResultItem(
         if (marking != ResultMarking.NONE || typeIcon != null) {
             // One leading slot holds both facts (spec: search-result-row-icon — "One leading
             // slot carries icon and marking together"); the composite keeps the marking at the
-            // offset it has on a row without an icon. Tinted throughout: the marking artwork is
-            // white for the car host, and the type artwork carries the stylesheet's own colours,
-            // which is legible on the map but not necessarily on this surface in either theme.
+            // offset it has on a row without an icon. Only the marking is drawn in the primary
+            // colour: the type artwork keeps the stylesheet's own colours.
             Image(
-                bitmap = ResultMarkings.bitmapFor(marking, typeIcon).asImageBitmap(),
+                bitmap = ResultMarkings.bitmapFor(
+                    marking = marking,
+                    typeIcon = typeIcon,
+                    markingColor = MaterialTheme.colorScheme.primary.toArgb()
+                ).asImageBitmap(),
                 contentDescription = markingContentDescription(marking),
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary),
                 modifier = Modifier
                     .padding(end = 12.dp)
                     .testTag(SearchRowIconTag)

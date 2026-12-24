@@ -31,7 +31,13 @@ object ResultMarkings {
     /** Edge length of a rendered marking bitmap, in pixels. */
     const val BITMAP_SIZE = 48
 
-    private val cache = HashMap<ResultMarking, Bitmap>()
+    private data class MarkingKey(val marking: ResultMarking, val color: Int)
+
+    private data class CompositeKey(val marking: ResultMarking, val color: Int, val icon: Int)
+
+    private const val MARKING_WHITE: Int = -1
+
+    private val cache = HashMap<MarkingKey, Bitmap>()
 
     /**
      * Composite bitmaps, keyed by the marking and the identity of the icon they
@@ -39,13 +45,17 @@ object ResultMarkings {
      * [clear] is called where that cache is cleared and no stale composite can
      * outlive its icon.
      */
-    private val compositeCache = HashMap<Long, Bitmap>()
+    private val compositeCache = HashMap<CompositeKey, Bitmap>()
 
     /**
-     * Marking bitmap for [marking], cached per marking. [ResultMarking.NONE]
+     * Marking bitmap for [marking] in white, cached per marking. [ResultMarking.NONE]
      * yields a fully transparent bitmap so callers can draw unconditionally.
      */
-    fun bitmapFor(marking: ResultMarking): Bitmap = cache.getOrPut(marking) { render(marking) }
+    fun bitmapFor(marking: ResultMarking): Bitmap = bitmapFor(marking, MARKING_WHITE)
+
+    /** Marking bitmap for [marking] drawn in [color], so the phone can tint the marking alone. */
+    fun bitmapFor(marking: ResultMarking, color: Int): Bitmap =
+        cache.getOrPut(MarkingKey(marking, color)) { render(marking, color) }
 
     /**
      * The row's leading slot as one bitmap: [marking] with [typeIcon] beside it, so
@@ -63,17 +73,23 @@ object ResultMarkings {
      * taller than the marking, and the row centres the slot vertically
      * ([rowSlotGeometry]).
      */
-    fun bitmapFor(marking: ResultMarking, typeIcon: Bitmap?): Bitmap {
-        if (typeIcon == null) return bitmapFor(marking)
+    fun bitmapFor(marking: ResultMarking, typeIcon: Bitmap?): Bitmap =
+        bitmapFor(marking, typeIcon, MARKING_WHITE)
+
+    /**
+     * As [bitmapFor] with a nullable [typeIcon], but drawing the marking in [markingColor]
+     * while the type artwork keeps its own colours.
+     */
+    fun bitmapFor(marking: ResultMarking, typeIcon: Bitmap?, markingColor: Int): Bitmap {
+        if (typeIcon == null) return bitmapFor(marking, markingColor)
         if (marking == ResultMarking.NONE) return typeIcon
-        val key = (marking.ordinal.toLong() shl 32) or
-            (System.identityHashCode(typeIcon).toLong() and 0xFFFFFFFFL)
+        val key = CompositeKey(marking, markingColor, System.identityHashCode(typeIcon))
         return compositeCache.getOrPut(key) {
             val geometry = rowSlotGeometry(typeIcon.width, typeIcon.height)
             val bitmap = Bitmap.createBitmap(geometry.width, geometry.height, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(bitmap)
             canvas.drawBitmap(
-                bitmapFor(marking),
+                bitmapFor(marking, markingColor),
                 geometry.markingX.toFloat(),
                 geometry.markingY.toFloat(),
                 null
@@ -95,15 +111,15 @@ object ResultMarkings {
         compositeCache.clear()
     }
 
-    private fun render(marking: ResultMarking): Bitmap {
+    private fun render(marking: ResultMarking, color: Int): Bitmap {
         val bitmap = Bitmap.createBitmap(BITMAP_SIZE, BITMAP_SIZE, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
         val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFFFFFFF.toInt()
+            this.color = color
             style = Paint.Style.FILL
         }
         val stroke = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = 0xFFFFFFFF.toInt()
+            this.color = color
             style = Paint.Style.STROKE
             strokeCap = Paint.Cap.ROUND
             strokeJoin = Paint.Join.ROUND

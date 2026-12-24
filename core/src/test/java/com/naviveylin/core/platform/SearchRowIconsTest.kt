@@ -141,4 +141,18 @@ class SearchRowIconsTest {
         assertEquals(60, bitmap?.height)
         assertEquals(Bitmap.Config.ARGB_8888, bitmap?.config)
     }
+
+    @Test
+    fun `Multi-colour artwork keeps its colours through the conversion`() = runBlocking {
+        SearchRowIcons.clear()
+        val colours = IntArray(60 * 60) { i ->
+            if ((i % 60) < 30) 0xFFFF0000.toInt() else 0xFF0000FF.toInt()
+        }
+        val source = object : TypeIconSource {
+            override fun artwork(objectType: String, sizePx: Int): IntArray = colours
+        }
+        val bitmap = SearchRowIcons.resolve(source, "tourism_museum_building", 60)!!
+        assertEquals(0xFFFF0000.toInt(), bitmap.getPixel(0, 0))
+        assertEquals(0xFF0000FF.toInt(), bitmap.getPixel(59, 0))
+    }
 }

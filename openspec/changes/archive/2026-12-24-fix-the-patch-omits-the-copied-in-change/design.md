@@ -24,8 +24,9 @@ The copied directory is the only path the item received ready-made; the item's o
 
 `tools/loop/leftovers.sh`, the section 7b paragraph in `guidelines/Backlog.recipes.md`, one new requirement in
 `openspec/specs/agent-issue-loop/spec.md` (delta in this change), one new case in
-`tools/loop/tests/cases/run-9.sh` with its dispatch arm in `tools/loop/tests/loop-case-index.sh`, and one mutation
-record in `tools/loop/tests/loop-mutations.sh`. No compiled file is touched.
+`tools/loop/tests/cases/run-9.sh` with its dispatch arm in `tools/loop/tests/loop-case-index.sh`, one mutation
+record in `tools/loop/tests/loop-mutations.sh`, and the raised bounds in `tools/loop/layout.tsv`. No compiled file is
+touched.
 
 ## Alternatives eliminated
 

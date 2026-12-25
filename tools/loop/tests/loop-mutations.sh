@@ -1966,9 +1966,9 @@ MUTATIONS=(
   # 1496.3 was written and removed the same hour: the witness line's own sed pattern could not be expressed in the
   # record format without escaping that a reader cannot check, and `1496.2` already makes the same statement — the
   # witness test is the invariant, and blanking it closes #44. A record that cannot be read is not a guard.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2609\t#run.sh\t2608\t#'
   # 1511.1 — a path the run%ss own start found clean is taken back by the phase that meets it (issue #1511):
   '1511.1@-@tools/loop/leftovers.sh@leftovers#aCleanStartTakesItsOwnLeftoverDirtBack@a clean start lets the run take its own leftover dirt back (issue #1511)@s|^    loop_start_tree_state$|    : # the mutation reads no start reading|'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2614\t#run.sh\t2613\t#'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

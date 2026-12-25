@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.data.AppSettingsTest" tests="21" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:34:34.372Z" hostname="dingens" time="2.692">
+  <properties/>
+  <testcase name="longPressTimeoutOutsideTheRangeIsClamped" classname="com.naviveylin.data.AppSettingsTest" time="0.442"/>
+  <testcase name="serializeAndDeserialize" classname="com.naviveylin.data.AppSettingsTest" time="1.311"/>
+  <testcase name="ambientSensitivityRoundTrip" classname="com.naviveylin.data.AppSettingsTest" time="0.004"/>
+  <testcase name="longPressTimeoutSurvivesJsonRoundTrip" classname="com.naviveylin.data.AppSettingsTest" time="0.002"/>
+  <testcase name="settingsWithoutMaxSpeedFieldsDecodeToDefaults" classname="com.naviveylin.data.AppSettingsTest" time="0.003"/>
+  <testcase name="longPressTimeoutDefaultsOnAnOlderSettingsFile" classname="com.naviveylin.data.AppSettingsTest" time="0.001"/>
+  <testcase name="unknownAnchorIdDefaultsToCenterOnDecode" classname="com.naviveylin.data.AppSettingsTest" time="0.001"/>
+  <testcase name="oldJsonWithoutAnchorFieldsDefaultsToCenter" classname="com.naviveylin.data.AppSettingsTest" time="0.001"/>
+  <testcase name="legacyEnabledBooleanMapsToHigh" classname="com.naviveylin.data.AppSettingsTest" time="0.842"/>
+  <testcase name="anchorsSurviveJsonRoundTrip" classname="com.naviveylin.data.AppSettingsTest" time="0.003"/>
+  <testcase name="backwardCompatibleWithOldFields" classname="com.naviveylin.data.AppSettingsTest" time="0.002"/>
+  <testcase name="anchorDefaultsAreCenter" classname="com.naviveylin.data.AppSettingsTest" time="0.001"/>
+  <testcase name="nonJsonPassesThroughUnchanged" classname="com.naviveylin.data.AppSettingsTest" time="0.011"/>
+  <testcase name="maxSpeedsRoundTripThroughTheSettingsFile" classname="com.naviveylin.data.AppSettingsTest" time="0.003"/>
+  <testcase name="defaultValues" classname="com.naviveylin.data.AppSettingsTest" time="0.001"/>
+  <testcase name="missingLegacyKeyMapsToOff" classname="com.naviveylin.data.AppSettingsTest" time="0.002"/>
+  <testcase name="defaultsAreCar120Bicycle15Foot5" classname="com.naviveylin.data.AppSettingsTest" time="0.001"/>
+  <testcase name="partialOrientationFields" classname="com.naviveylin.data.AppSettingsTest" time="0.001"/>
+  <testcase name="roundTripPreservesOrientation" classname="com.naviveylin.data.AppSettingsTest" time="0.003"/>
+  <testcase name="legacyDisabledBooleanMapsToOff" classname="com.naviveylin.data.AppSettingsTest" time="0.004"/>
+  <testcase name="darkModeRoundTrip" classname="com.naviveylin.data.AppSettingsTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.data.DarkModeResolutionTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:34:37.099Z" hostname="dingens" time="0.026">
+  <properties/>
+  <testcase name="sensorUnavailableFallsBackToSystem" classname="com.naviveylin.data.DarkModeResolutionTest" time="0.011"/>
+  <testcase name="sensorIgnoredWhenSensitivityOff" classname="com.naviveylin.data.DarkModeResolutionTest" time="0.001"/>
+  <testcase name="manualPreferenceOverridesSensor" classname="com.naviveylin.data.DarkModeResolutionTest" time="0.002"/>
+  <testcase name="automaticFollowsEnvironment" classname="com.naviveylin.data.DarkModeResolutionTest" time="0.001"/>
+  <testcase name="offIsAlwaysLight" classname="com.naviveylin.data.DarkModeResolutionTest" time="0.003"/>
+  <testcase name="onIsAlwaysDark" classname="com.naviveylin.data.DarkModeResolutionTest" time="0.002"/>
+  <testcase name="sensorWinsWhenSensitivityActive" classname="com.naviveylin.data.DarkModeResolutionTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

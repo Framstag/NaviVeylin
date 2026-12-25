@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.searchaddress.AddressBookResolverTest" tests="27" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:03:48.833Z" hostname="dingens" time="24.794">
+  <properties/>
+  <testcase name="form search retried without postal area when postal blocks" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="19.621"/>
+  <testcase name="house-prefix street with ss spelling resolves like the form search" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.272"/>
+  <testcase name="admin region outranks poi for city-only ranking" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.222"/>
+  <testcase name="form search skipped without city" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.196"/>
+  <testcase name="search exception returns empty without crashing" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.159"/>
+  <testcase name="street-less string result does not abort the chain" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.283"/>
+  <testcase name="city-only free-text noise is never auto-selected" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.123"/>
+  <testcase name="formatted address completes a missing city for the form search" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.153"/>
+  <testcase name="house-level address outranks street" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.098"/>
+  <testcase name="blank address resolves to nothing without search" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.093"/>
+  <testcase name="house missing from index falls back to street level" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.091"/>
+  <testcase name="wrong-city poi loses to right-city street" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.118"/>
+  <testcase name="postal code match outranks other postal area" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.15"/>
+  <testcase name="street-less form result does not abort the chain" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.172"/>
+  <testcase name="formatted address is a candidate of its own" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.18"/>
+  <testcase name="address without a street searches the formatted text when present" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.111"/>
+  <testcase name="city-less address never issues a bare street query" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.14"/>
+  <testcase name="address without a street only tries the formatted text" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.107"/>
+  <testcase name="rank puts results matching street and city tokens first" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.106"/>
+  <testcase name="house number in label breaks street ties" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.094"/>
+  <testcase name="house number absent from index resolves to the street with partial matching" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.102"/>
+  <testcase name="falls back through looser queries when nothing found" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.109"/>
+  <testcase name="form search used first with structured fields" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.092"/>
+  <testcase name="not found only after every candidate was street-less" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.096"/>
+  <testcase name="formatted-only contact resolves through the form search" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.088"/>
+  <testcase name="form search error falls back to string search" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.099"/>
+  <testcase name="postal code in street field is not taken as house number" classname="com.naviveylin.searchaddress.AddressBookResolverTest" time="0.075"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

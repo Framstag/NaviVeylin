@@ -24,6 +24,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
   printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
+  printf '%s\n' 'run#aMergeableRequestBehindTheBaseIsBroughtUpToDate'
   printf '%s\n' 'run#aSettledRequestIsNotRebased'
   printf '%s\n' 'run#aCreatedChangeIsCommittedWithTheItem'
   printf '%s\n' 'run#theRestoreReadsTheProjectTreeNotThePatch'
@@ -995,4 +996,61 @@ EOF
   assert_eq "failed" "$(jq -r '.items[0].cutGate.result // ""' "$state2")" "and the gate's own result recorded beside it"
   assert_eq "0" "$(grep -c 'pr create' <<<"$log2" || true)" "no request is opened over a tree whose measurement failed"
   return 0
+case_run_aMergeableRequestBehindTheBaseIsBroughtUpToDate() {
+  # files: tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/evidence.sh tools/loop/state.sh
+  # A request the forge calls MERGEABLE but whose branch does not contain the base is red for a tree it predates, and
+  # nothing moves its base (issue #1703): the landing waits for CLEAN, the rebase pass offered only CONFLICTING, so
+  # the request stands for ever. Measured 2026-12-25: #1437 #1528 #1692 #1706 #1709 all stood this way, and four of
+  # them went green only when a person merged main into the branch.
+  local d p out
+  d=$(scratch); p=$(new_project)
+  # `new_project` already gives the fixture an origin and a pushed main; the request's branch is cut from main and
+  # left behind by a commit main takes afterwards.
+  git -C "$p" checkout -q -b fix/issue-21-behind main >/dev/null 2>&1 || fail "could not cut the request's branch"
+  printf 'the request\n' > "$p/request.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: issue-21 the request" >/dev/null 2>&1 ||
+    fail "could not commit the request"
+  git -C "$p" push -q origin fix/issue-21-behind >/dev/null 2>&1 || fail "could not publish the request"
+  git -C "$p" checkout -q main >/dev/null 2>&1 || fail "could not return to the base"
+  printf 'the base moved on\n' > "$p/base.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "the base moved on" >/dev/null 2>&1 ||
+    fail "could not move the base"
+  git -C "$p" push -q origin main >/dev/null 2>&1 || true
+  init_state "$p" 1 90
+  # `rebase-onto` works on the run's kept worktree, so the fixture needs one: without it the pass has nowhere to
+  # rebase and every request reads `current`.
+  git -C "$p" worktree add -q --detach "$d/wt" main >/dev/null 2>&1 || fail "could not make the kept worktree"
+  cat > "$d/probe.sh" <<'EOS'
+set -u
+here="$1"; root="$2"; wt="$3"
+source "$here/lib.sh" 2>/dev/null || true
+source "$here/evidence.sh" 2>/dev/null || true
+source "$here/leftovers.sh"
+LOOP_ROOT="$root"; LOOP_PROJECT_ROOT="$root"; LOOP_DIR="$here"
+LOOP_WORKTREE="$wt"; export LOOP_WORKTREE
+LOOP_STATE_FILE="$root/.pi/issue-loop/run.json"
+may_close=yes
+gh() {
+  case "$*" in
+    "api user --jq .login") printf 'Framstag\n' ;;
+    "pr list --limit 100 --json number,mergeable,headRefName,baseRefName,author")
+      printf '%s\n' '[{"number":41,"mergeable":"MERGEABLE","headRefName":"fix/issue-21-behind","baseRefName":"main","author":{"login":"Framstag"}}]' ;;
+    *) return 1 ;;
+  esac
+}
+loop_emit() { printf 'emit %s\n' "$*"; }
+loop_note() { printf 'note %s\n' "$*"; }
+rebase_conflicting_requests
+EOS
+  out=$(bash "$d/probe.sh" "$LOOP_PROJECT_ROOT/tools/loop" "$p" "$d/wt" 2>&1)
+  assert_contains "$out" "pr-rebase issue=21 branch=fix/issue-21-behind" "the mergeable request behind the base is offered: $out"
+  assert_contains "$out" "outcome=rebased" "and the repair is a rebase, the same road the conflicting one takes"
+  git -C "$p" merge-base --is-ancestor main fix/issue-21-behind ||
+    fail "the branch does not contain the base after the pass: $out"
+  git -C "$p" fetch -q origin >/dev/null 2>&1 || true
+  assert_eq "$(git -C "$p" rev-parse fix/issue-21-behind)" \
+    "$(git -C "$p" rev-parse refs/remotes/origin/fix/issue-21-behind 2>/dev/null || printf '?')" \
+    "and the rewritten branch was published, or the forge keeps reading the old head"
 }

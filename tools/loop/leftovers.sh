@@ -810,7 +810,20 @@ rebase_conflicting_requests() { # → 0, the owner's conflicting standing reques
   while IFS=$'\t' read -r number branch base mergeable; do
     [ "$offered" -lt "$bound" ] || break
     [ -n "$number" ] && [ -n "$branch" ] && [ -n "$base" ] || continue
-    [ "$mergeable" = "CONFLICTING" ] || continue
+    # Two classes are offered to the same repair (issue #1703). A request the forge calls CONFLICTING has always been
+    # offered; a request it calls MERGEABLE whose branch does not contain the base is the same problem one step
+    # earlier — every check it ran was against an older tree, so the CLEAN the landing waits for cannot arrive, and
+    # nothing else in the engine moves its base. Measured 2026-12-25: five requests (#1437 #1528 #1692 #1706 #1709)
+    # stood mergeable, red and behind, and four of them went green only when a person merged main into the branch.
+    case "$mergeable" in
+      CONFLICTING) ;;
+      MERGEABLE)
+        behind_ref=$(git -C "$repo" for-each-ref --format='%(refname)' "refs/heads/$branch" "refs/remotes/*/$branch" 2>/dev/null | head -1)
+        [ -n "$behind_ref" ] || continue
+        git -C "$repo" merge-base --is-ancestor "$base" "$behind_ref" 2>/dev/null && continue
+        ;;
+      *) continue ;;
+    esac
     issue=$(printf '%s\n' "$branch" | sed -n 's/[^0-9]*\([0-9][0-9]*\).*/\1/p')
     [ -n "$issue" ] || issue="$number"
     case " ${already_recorded:-} " in *" $issue "*) continue ;; esac
@@ -836,7 +849,7 @@ rebase_conflicting_requests() { # → 0, the owner's conflicting standing reques
     rebase_onto_base "$issue" "$branch" "$base" || true
   done < <(printf '%s\n' "$prs" | jq -r --arg login "$login" '
     .[]
-    | select(.mergeable == "CONFLICTING")
+    | select(.mergeable == "CONFLICTING" or .mergeable == "MERGEABLE")
     | select((.author.login // "") == $login)
     | [.number, .headRefName, .baseRefName, .mergeable] | @tsv' 2>/dev/null)
   # The pass says what it set aside, so a boundary that rebased nothing can be told from a boundary that found nothing

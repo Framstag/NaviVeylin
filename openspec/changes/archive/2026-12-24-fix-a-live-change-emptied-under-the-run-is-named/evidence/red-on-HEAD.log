@@ -1,0 +1,5 @@
+run#aChangeEmptiedUnderTheRunIsNamed|   a run whose live change lost its files is refused by its pre-screen arm: expected '5', got '0'
+--- run#aChangeEmptiedUnderTheRunIsNamed[0] (exit 1)
+  a run whose live change lost its files is refused by its pre-screen arm: expected '5', got '0'
+FAIL run#aChangeEmptiedUnderTheRunIsNamed
+loop-selftest: 1 of 1 cases failed

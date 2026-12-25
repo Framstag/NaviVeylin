@@ -863,6 +863,7 @@ loop_run_shell_case() {
 
 
 
+    'run#aChangeEmptiedUnderTheRunIsNamed') fn=case_run_aChangeEmptiedUnderTheRunIsNamed ;;
     'core#theAgentCommandChainIsOneAnswer') fn=case_core_theAgentCommandChainIsOneAnswer ;;
     'step#theInputRecordCarriesWhatTheArmsRead') fn=case_step_theInputRecordCarriesWhatTheArmsRead ;;
     'step#uncommittedAndRefusedAreFunctionsOfTheRecord') fn=case_step_uncommittedAndRefusedAreFunctionsOfTheRecord ;;

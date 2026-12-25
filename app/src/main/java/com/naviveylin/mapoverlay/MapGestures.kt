@@ -1,5 +1,4 @@
-package com.naviveylin.platform.map
-
+package com.naviveylin.mapoverlay
 import android.util.Log
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown

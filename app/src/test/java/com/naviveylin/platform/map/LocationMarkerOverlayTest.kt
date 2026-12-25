@@ -6,6 +6,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.mapoverlay.applyZoomAnchorScale
+import com.naviveylin.mapoverlay.projectMarker
 
 /**
  * Verifies the marker overlay projection ([projectMarker]): the GPS coordinate

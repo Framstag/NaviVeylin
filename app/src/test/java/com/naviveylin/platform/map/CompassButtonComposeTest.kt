@@ -14,6 +14,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.mapstate.GpsFixQuality
+import com.naviveylin.mapoverlay.CompassButton
+import com.naviveylin.mapoverlay.compassFillColor
+import com.naviveylin.mapoverlay.compassNeedleTarget
 
 /**
  * Compose UI tests for [CompassButton]: short-press re-centers, long-press

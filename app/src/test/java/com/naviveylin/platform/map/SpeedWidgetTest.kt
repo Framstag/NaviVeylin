@@ -20,6 +20,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapoverlay.SpeedWidget
+import com.naviveylin.mapoverlay.isSpeedOverLimit
+import com.naviveylin.mapoverlay.speedBadgeContainerColor
+import com.naviveylin.mapoverlay.speedBadgeTextColor
+import com.naviveylin.mapoverlay.speedBadgeTextStyle
+import com.naviveylin.mapoverlay.speedLimitDigitsStyle
+import com.naviveylin.mapoverlay.speedWidgetInput
 
 /**
  * Compose UI tests for the on-map speed widget (spec: map-speed-widget):

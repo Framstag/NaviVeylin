@@ -83,6 +83,7 @@ import com.naviveylin.mapstate.setOverlayCoveredPx
 import com.naviveylin.mapstate.setRoutePanelViewModel
 import com.naviveylin.mapstate.showSnackbar
 import com.naviveylin.mapstate.zoomOut
+import com.naviveylin.mapoverlay.SpeedWidgetInput
 
 /**
  * The phone map screen's layer bands (spec: `map-canvas-screen` — Phone map overlay layer stack,

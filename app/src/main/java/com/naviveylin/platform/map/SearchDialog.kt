@@ -86,6 +86,7 @@ import com.naviveylin.mapstate.onPoiCategorySelected
 import com.naviveylin.mapstate.onPoiEntryClick
 import com.naviveylin.mapstate.onPoiFilterChanged
 import com.naviveylin.mapstate.onPoiRadiusChanged
+import com.naviveylin.mapoverlay.CompassButton
 
 /**
  * Unified Material 3 search dialog (spec: search-dialog). One full-screen

@@ -5,6 +5,11 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.mapoverlay.segmentHighlightCasingColor
+import com.naviveylin.mapoverlay.segmentHighlightFillColor
+import com.naviveylin.mapoverlay.segmentScreenPoints
+import com.naviveylin.mapoverlay.SEGMENT_CASING_WIDTH_DP
+import com.naviveylin.mapoverlay.SEGMENT_FILL_WIDTH_DP
 
 /**
  * Unit tests for the analysed-segment layer's projection and palette (spec:

@@ -50,6 +50,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapoverlay.CompassButton
 
 /**
  * Reusable interactive mini map widget (spec: mini-map).

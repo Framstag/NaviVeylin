@@ -1,5 +1,4 @@
-package com.naviveylin.platform.map
-
+package com.naviveylin.mapoverlay
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme

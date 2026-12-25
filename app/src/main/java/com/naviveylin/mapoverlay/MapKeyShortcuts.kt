@@ -1,5 +1,4 @@
-package com.naviveylin.platform.map
-
+package com.naviveylin.mapoverlay
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType

@@ -4,6 +4,7 @@ import com.naviveylin.core.geometry.ProjectionUtils
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.mapoverlay.compassNeedleTarget
 
 /**
  * Plain-JUnit tests for [compassNeedleTarget] — the pure needle-rotation

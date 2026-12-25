@@ -29,6 +29,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.naviveylin.mapoverlay.LocationMarkerOverlay
+import com.naviveylin.mapoverlay.edgeCuePlacement
+import com.naviveylin.mapoverlay.projectMarker
+import com.naviveylin.mapoverlay.projectMarkerRaw
 
 /**
  * The marker's off-screen branch SHALL draw one cue clamped to the viewport edge in the vehicle's

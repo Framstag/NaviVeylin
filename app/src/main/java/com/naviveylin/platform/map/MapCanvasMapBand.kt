@@ -58,6 +58,11 @@ import com.naviveylin.mapstate.updateCenter
 import com.naviveylin.mapstate.updateMagnification
 import com.naviveylin.mapstate.zoomIn
 import com.naviveylin.mapstate.zoomOut
+import com.naviveylin.mapoverlay.LocationMarkerOverlay
+import com.naviveylin.mapoverlay.MapGestureCallbacks
+import com.naviveylin.mapoverlay.RouteSegmentHighlightOverlay
+import com.naviveylin.mapoverlay.dispatchMapCanvasKey
+import com.naviveylin.mapoverlay.mapGestureHandler
 
 
 /**

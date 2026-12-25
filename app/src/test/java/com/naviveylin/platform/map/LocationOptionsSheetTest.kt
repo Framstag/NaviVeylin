@@ -15,6 +15,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapoverlay.LocationOptionsOverlay
+import com.naviveylin.mapoverlay.QuickSheetState
 
 /**
  * What the quick sheet is allowed to hold (spec: `settings-surface` — "The quick sheet holds only

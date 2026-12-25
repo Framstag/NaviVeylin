@@ -72,13 +72,13 @@ import com.naviveylin.test.ComposeSandboxRule
 import com.naviveylin.test.MainDispatcherRule
 import com.naviveylin.test.engineUnderTest
 import com.naviveylin.ui.MainScreen
-import com.naviveylin.platform.map.CompassButton
+import com.naviveylin.mapoverlay.CompassButton
 import com.naviveylin.mapstate.GpsFixQuality
-import com.naviveylin.platform.map.LocationOptionsOverlay
+import com.naviveylin.mapoverlay.LocationOptionsOverlay
 import com.naviveylin.mapstate.MapCanvasViewModel
 import com.naviveylin.platform.map.MapMenu
 import com.naviveylin.mapstate.MapMode
-import com.naviveylin.platform.map.QuickSheetState
+import com.naviveylin.mapoverlay.QuickSheetState
 import com.naviveylin.mapstate.applySurfaceWrite
 import com.naviveylin.mapstate.enterFreeDrive
 import com.naviveylin.mapstate.onSetFreeFormOrientation

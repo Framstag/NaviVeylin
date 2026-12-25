@@ -12,6 +12,9 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import androidx.test.core.app.ApplicationProvider
+import com.naviveylin.mapoverlay.PreciseLocationAction
+import com.naviveylin.mapoverlay.PreciseLocationRequiredDialog
+import com.naviveylin.mapoverlay.preciseLocationAction
 
 /**
  * Compose tests for the navigation gate's refusal dialog (spec:

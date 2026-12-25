@@ -43,6 +43,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.io.File
 import com.naviveylin.test.engineUnderTest
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.setMapRendererForTest
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.setOverlayCoveredPx
+import com.naviveylin.mapstate.setRoutePanelViewModel
+import com.naviveylin.mapstate.setScreenSize
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * Verifies the analysed-step camera move (spec: `route-analysis` — "Selecting a step

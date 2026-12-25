@@ -30,6 +30,12 @@ import org.robolectric.RobolectricTestRunner
 import java.io.File
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicBoolean
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.initMap
+import com.naviveylin.mapstate.renderMap
+import com.naviveylin.mapstate.saveViewport
+import com.naviveylin.mapstate.setScreenSize
 
 /**
  * Viewport-restore race regression (change `fix-viewport-save-race`, spec

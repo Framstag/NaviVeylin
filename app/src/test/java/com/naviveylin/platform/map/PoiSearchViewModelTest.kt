@@ -33,6 +33,25 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasUiState
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.SearchMode
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.closeSearch
+import com.naviveylin.mapstate.dismissDetailsSheet
+import com.naviveylin.mapstate.onPoiCategorySelected
+import com.naviveylin.mapstate.onPoiEntryClick
+import com.naviveylin.mapstate.onPoiFilterChanged
+import com.naviveylin.mapstate.onPoiRadiusChanged
+import com.naviveylin.mapstate.openRoutePanelWithStart
+import com.naviveylin.mapstate.openSearch
+import com.naviveylin.mapstate.performPoiSearch
+import com.naviveylin.mapstate.setRoutePanelViewModel
+import com.naviveylin.mapstate.setScreenSize
+import com.naviveylin.mapstate.setSearchMode
+import com.naviveylin.mapstate.showOnMap
+import com.naviveylin.mapstate.updateCenter
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * Verifies the POI search flow in [MapCanvasViewModel] (spec: poi-search):

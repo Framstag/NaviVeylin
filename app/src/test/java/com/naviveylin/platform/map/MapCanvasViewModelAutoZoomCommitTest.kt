@@ -36,6 +36,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.test.engineUnderTest
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.enterFreeDrive
+import com.naviveylin.mapstate.filterSpeed
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * Verifies the fractional auto-zoom commit path (spec: auto-speed-zoom —

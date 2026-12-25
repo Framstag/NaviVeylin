@@ -34,6 +34,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.io.File
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.setMapRendererForTest
+import com.naviveylin.mapstate.setRoutePanelViewModel
 
 /**
  * Verifies the map draw gate (spec: route-panel-ui — "Stop navigation hides

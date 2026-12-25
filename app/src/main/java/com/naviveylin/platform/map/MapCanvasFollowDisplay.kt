@@ -25,6 +25,9 @@ import com.naviveylin.location.GpsFix
 import kotlinx.coroutines.isActive
 import kotlin.math.abs
 import kotlin.math.pow
+import com.naviveylin.mapstate.MapCanvasUiState
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.renderFollowFrameAt
 
 
 /**

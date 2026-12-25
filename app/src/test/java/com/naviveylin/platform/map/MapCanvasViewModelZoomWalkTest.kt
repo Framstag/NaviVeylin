@@ -30,6 +30,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.applyRenderedFrame
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.commitMagnification
+import com.naviveylin.mapstate.renderMap
+import com.naviveylin.mapstate.setMapRendererForTest
+import com.naviveylin.mapstate.setScreenSize
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * Verifies the bounded magnification walk wiring in [MapCanvasViewModel]

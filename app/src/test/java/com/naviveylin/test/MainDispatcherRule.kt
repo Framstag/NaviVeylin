@@ -1,6 +1,6 @@
 package com.naviveylin.test
 
-import com.naviveylin.platform.map.MapCanvasViewModel
+import com.naviveylin.mapstate.MapCanvasViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher

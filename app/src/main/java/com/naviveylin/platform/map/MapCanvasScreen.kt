@@ -13,6 +13,7 @@ import com.naviveylin.ui.route.RoutePanel
 import com.naviveylin.ui.route.RoutePanelViewModel
 import com.naviveylin.core.port.CarSessionPresence
 import com.naviveylin.R
+import com.naviveylin.mapstate.MapCanvasViewModel
 
 
 internal const val MAP_CANVAS_SCREEN_TAG = "MapCanvasScreen"

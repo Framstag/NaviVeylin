@@ -30,6 +30,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onSetPreferSymbolPoiIcons
+import com.naviveylin.mapstate.setMapRendererForTest
 
 /**
  * Verifies the symbol/icon preference of the map: it reaches the native client as a change of

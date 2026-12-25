@@ -1,7 +1,7 @@
 package com.naviveylin.test
 
-import com.naviveylin.platform.map.MapCanvasViewModel
-import com.naviveylin.platform.map.shutdownForTest
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.shutdownForTest
 import java.util.Collections
 
 /**

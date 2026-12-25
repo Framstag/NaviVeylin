@@ -22,6 +22,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onSetBicycleMaxSpeed
+import com.naviveylin.mapstate.onSetCarMaxSpeed
+import com.naviveylin.mapstate.onSetFootMaxSpeed
 
 /**
  * The phone's per-vehicle usual maximum speed (spec: `routing-max-speed` — A per-vehicle maximum

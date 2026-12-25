@@ -18,6 +18,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowDialog
+import com.naviveylin.mapstate.SearchMode
+import com.naviveylin.mapstate.onHistoryEntrySelected
+import com.naviveylin.mapstate.onPoiCategorySelected
+import com.naviveylin.mapstate.onPoiEntryClick
+import com.naviveylin.mapstate.onPoiRadiusChanged
 
 /**
  * Compose tests for system back gesture/button handling:

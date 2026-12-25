@@ -19,6 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.GpsFixQuality
 
 /**
  * Verifies the shared right-side widget column (spec: phone-align-controls-in-all-modes):

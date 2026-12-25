@@ -22,6 +22,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.loadMapStyle
 
 /**
  * The stylesheet load feeds the shared flag record (`guidelines/MapStyling.md` §15 — "Load budget

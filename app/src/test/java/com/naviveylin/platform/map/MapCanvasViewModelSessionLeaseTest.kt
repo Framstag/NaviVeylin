@@ -38,6 +38,17 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import java.io.File
 import com.naviveylin.test.engineUnderTest
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.dismissRoutePanel
+import com.naviveylin.mapstate.onToggleFollowMode
+import com.naviveylin.mapstate.openRoutePanelWithStart
+import com.naviveylin.mapstate.sessionHoldsCamera
+import com.naviveylin.mapstate.setMapRendererForTest
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.setRoutePanelViewModel
+import com.naviveylin.mapstate.setScreenSize
 
 /**
  * Verifies the session's camera lease (spec: `route-planning-session` — "Session holds

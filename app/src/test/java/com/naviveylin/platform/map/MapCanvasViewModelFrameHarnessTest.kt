@@ -31,6 +31,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.abs
 import kotlin.math.ceil
+import com.naviveylin.mapstate.MapCanvasUiState
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.initMap
+import com.naviveylin.mapstate.renderMap
+import com.naviveylin.mapstate.setScreenSize
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * Drives a frame through the PRODUCTION path: `initMap` builds the renderer, `setScreenSize` gives it a

@@ -31,6 +31,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.initMap
+import com.naviveylin.mapstate.onLongPress
+import com.naviveylin.mapstate.setScreenSize
 
 /**
  * The privacy rule from the diagnostics side: a position-dependent log or

@@ -20,6 +20,7 @@ import kotlin.math.floor
 import kotlin.math.pow
 import kotlin.concurrent.withLock
 import kotlin.math.tan
+import com.naviveylin.mapstate.normalizeAngle
 
 /**
  * Compose the viewport from cached geographic tiles into [result], rendering only

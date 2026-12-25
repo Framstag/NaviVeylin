@@ -28,6 +28,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onSetAmbientLightSensitivity
+import com.naviveylin.mapstate.onSetDarkModePreference
 
 /**
  * The start-up read of the persisted settings is a suspension point, so a dark-mode change the user

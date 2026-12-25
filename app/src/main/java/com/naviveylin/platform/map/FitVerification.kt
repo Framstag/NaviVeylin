@@ -2,6 +2,7 @@ package com.naviveylin.platform.map
 
 import com.naviveylin.core.geometry.ProjectedViewport
 import com.naviveylin.core.geometry.ProjectionUtils
+import com.naviveylin.mapstate.MapCanvasViewModel
 
 /**
  * Whether [bbox] stays inside the visible map area at [mag], with the camera

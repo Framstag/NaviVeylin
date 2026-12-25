@@ -36,6 +36,14 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
 import com.naviveylin.test.engineUnderTest
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.disengageFollowMode
+import com.naviveylin.mapstate.enterFreeDrive
+import com.naviveylin.mapstate.onManualRotation
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * Verifies that navigation end applies the representation preset of the

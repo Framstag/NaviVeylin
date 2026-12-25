@@ -38,6 +38,13 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.publishResolvedAnchor
+import com.naviveylin.mapstate.setMapOverlayInsets
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.setRoutePanelViewModel
+import com.naviveylin.mapstate.showMapDuringCarSession
 
 /**
  * The phone chrome band's overlay-width probe reaches the map screen's right inset in **every**

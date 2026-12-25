@@ -37,6 +37,18 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
+import com.naviveylin.mapstate.GpsFixQuality
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.enterFreeDrive
+import com.naviveylin.mapstate.exitFreeDrive
+import com.naviveylin.mapstate.logBrowseReCenter
+import com.naviveylin.mapstate.onManualRotation
+import com.naviveylin.mapstate.recenterInBrowse
+import com.naviveylin.mapstate.setScreenSize
+import com.naviveylin.mapstate.updateCenter
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * Verifies the derived BROWSE re-center rule (spec: map-modes — Browse

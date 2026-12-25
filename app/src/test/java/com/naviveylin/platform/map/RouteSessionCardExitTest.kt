@@ -43,6 +43,14 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import java.io.File
 import com.naviveylin.test.engineUnderTest
+import com.naviveylin.mapstate.MapCanvasUiState
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.dismissRoutePanel
+import com.naviveylin.mapstate.openRoutePanelWithStart
+import com.naviveylin.mapstate.sessionHoldsCamera
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.setRoutePanelViewModel
 
 /**
  * The session's exit from its own card (spec: `route-planning-session` — Ending the session

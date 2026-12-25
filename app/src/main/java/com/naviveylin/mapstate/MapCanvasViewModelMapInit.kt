@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapstate
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import com.naviveylin.platform.map.MapRenderer
 
 /**
  * The off-main half of [initMap]: the asset/stylesheet refresh, the database opens, the

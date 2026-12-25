@@ -27,6 +27,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import com.naviveylin.mapstate.MapCanvasUiState
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.SearchMode
+import com.naviveylin.mapstate.dismissDetailsSheet
+import com.naviveylin.mapstate.onAddressBookResultSelected
+import com.naviveylin.mapstate.openSearch
+import com.naviveylin.mapstate.refreshAddressBookAvailability
+import com.naviveylin.mapstate.setSearchMode
+import com.naviveylin.mapstate.showOnMap
 
 /**
  * Address-book permission-driven visibility (spec: address-book-permission —

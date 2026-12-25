@@ -27,6 +27,7 @@ import kotlin.math.ln
 import kotlin.math.roundToInt
 import kotlin.math.sinh
 import kotlin.math.tan
+import com.naviveylin.mapstate.normalizeAngle
 
 /**
  * Render pipeline with double buffering, debounce, sub-region blit, and tile cache.

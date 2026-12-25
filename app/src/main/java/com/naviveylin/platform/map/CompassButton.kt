@@ -32,6 +32,7 @@ import com.naviveylin.R
 import com.naviveylin.core.geometry.ProjectionUtils
 import kotlin.math.cos
 import kotlin.math.sin
+import com.naviveylin.mapstate.GpsFixQuality
 
 /**
  * GPS fix quality indicator colors — the light presentation tones, used as the

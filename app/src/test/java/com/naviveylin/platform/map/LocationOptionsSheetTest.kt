@@ -14,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapMode
 
 /**
  * What the quick sheet is allowed to hold (spec: `settings-surface` — "The quick sheet holds only

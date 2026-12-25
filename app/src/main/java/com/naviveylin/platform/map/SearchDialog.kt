@@ -78,6 +78,14 @@ import com.naviveylin.core.search.resultMarkingOf
 import com.naviveylin.data.SearchHistoryEntry
 import com.naviveylin.util.formatDistanceKm
 import kotlin.math.roundToInt
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.SearchMode
+import com.naviveylin.mapstate.distanceMeters
+import com.naviveylin.mapstate.onHistoryEntrySelected
+import com.naviveylin.mapstate.onPoiCategorySelected
+import com.naviveylin.mapstate.onPoiEntryClick
+import com.naviveylin.mapstate.onPoiFilterChanged
+import com.naviveylin.mapstate.onPoiRadiusChanged
 
 /**
  * Unified Material 3 search dialog (spec: search-dialog). One full-screen

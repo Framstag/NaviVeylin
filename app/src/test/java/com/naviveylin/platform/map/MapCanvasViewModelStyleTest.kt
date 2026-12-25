@@ -29,6 +29,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.clearSnackbar
+import com.naviveylin.mapstate.initMap
+import com.naviveylin.mapstate.onStyleSheetSelected
+import com.naviveylin.mapstate.pushDaylight
+import com.naviveylin.mapstate.setEnvironmentDark
+import com.naviveylin.mapstate.setScreenSize
 
 /**
  * Verifies that the selected map stylesheet is applied to the native client

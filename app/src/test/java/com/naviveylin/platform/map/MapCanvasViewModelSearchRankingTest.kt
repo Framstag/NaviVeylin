@@ -29,6 +29,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.mergeSearchResults
+import com.naviveylin.mapstate.updateCenter
 
 /**
  * Verifies the phone search wiring of the match-tier ranking (spec:

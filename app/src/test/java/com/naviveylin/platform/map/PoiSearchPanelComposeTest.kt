@@ -34,6 +34,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import androidx.test.core.app.ApplicationProvider
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.SearchMode
+import com.naviveylin.mapstate.onHistoryEntrySelected
+import com.naviveylin.mapstate.onPoiCategorySelected
+import com.naviveylin.mapstate.onPoiEntryClick
+import com.naviveylin.mapstate.onPoiFilterChanged
+import com.naviveylin.mapstate.onPoiRadiusChanged
 
 /**
  * Compose UI tests for the search dialog's POIs mode (spec: poi-search,

@@ -31,6 +31,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.shadows.ShadowLog
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.setScreenSize
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * The phone half of the locale rule (spec: i18n-l10n — Log and diagnostic numbers are

@@ -37,6 +37,16 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.applyRenderedFrame
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.initMap
+import com.naviveylin.mapstate.renderMap
+import com.naviveylin.mapstate.setMapRendererForTest
+import com.naviveylin.mapstate.setScreenSize
+import com.naviveylin.mapstate.showMapDuringCarSession
+import com.naviveylin.mapstate.updateCenter
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * The phone's side of a live car session (spec: `map-canvas-screen` — The phone map canvas is

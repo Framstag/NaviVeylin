@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.searchaddress.SearchHistoryRepositoryTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:04:10.789Z" hostname="dingens" time="2.913">
+  <properties/>
+  <testcase name="loadCollapsesPersistedDuplicates" classname="com.naviveylin.searchaddress.SearchHistoryRepositoryTest" time="1.229"/>
+  <testcase name="recordAppendsEntryWithTextAndTimestamp" classname="com.naviveylin.searchaddress.SearchHistoryRepositoryTest" time="0.203"/>
+  <testcase name="repeatingSearchMovesEntryToFront" classname="com.naviveylin.searchaddress.SearchHistoryRepositoryTest" time="0.23"/>
+  <testcase name="repeatingAnEntryAtTheCapDropsNothing" classname="com.naviveylin.searchaddress.SearchHistoryRepositoryTest" time="0.263"/>
+  <testcase name="youngestFirstOrdering" classname="com.naviveylin.searchaddress.SearchHistoryRepositoryTest" time="0.15"/>
+  <testcase name="collapseKeepsTheNewestDateOfAnOutOfOrderFile" classname="com.naviveylin.searchaddress.SearchHistoryRepositoryTest" time="0.116"/>
+  <testcase name="blankTextNotRecorded" classname="com.naviveylin.searchaddress.SearchHistoryRepositoryTest" time="0.166"/>
+  <testcase name="persistenceRoundTrip" classname="com.naviveylin.searchaddress.SearchHistoryRepositoryTest" time="0.167"/>
+  <testcase name="collapseIsPersistedAndACleanFileIsNotRewritten" classname="com.naviveylin.searchaddress.SearchHistoryRepositoryTest" time="0.138"/>
+  <testcase name="capAt50EvictsOldest" classname="com.naviveylin.searchaddress.SearchHistoryRepositoryTest" time="0.217"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

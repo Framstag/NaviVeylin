@@ -39,7 +39,7 @@ import android.content.Context
 import com.naviveylin.ui.route.RoutePanelUiState
 import com.naviveylin.ui.settings.SettingsSurfaceHost
 import com.naviveylin.core.guidance.NavigationState
-import com.naviveylin.data.AddressBookRationaleStore
+import com.naviveylin.searchaddress.AddressBookRationaleStore
 import androidx.activity.compose.ManagedActivityResultLauncher
 import androidx.compose.runtime.MutableState
 import androidx.compose.foundation.layout.BoxScope

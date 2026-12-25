@@ -7,7 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.core.search.MergedSearchResult
 import com.naviveylin.core.search.SearchReference
-import com.naviveylin.data.SearchHistoryEntry
+import com.naviveylin.searchaddress.SearchHistoryEntry
 import com.naviveylin.test.ComposeSandboxRule
 import org.junit.Assert.assertTrue
 import org.junit.Rule

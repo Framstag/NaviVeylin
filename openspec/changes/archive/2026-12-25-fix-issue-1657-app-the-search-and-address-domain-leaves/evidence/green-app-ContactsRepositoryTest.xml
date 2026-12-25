@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.searchaddress.ContactsRepositoryTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:04:13.667Z" hostname="dingens" time="1.004">
+  <properties/>
+  <testcase name="deduplication is per contact and does not merge different people" classname="com.naviveylin.searchaddress.ContactsRepositoryTest" time="0.262"/>
+  <testcase name="empty address book returns empty list" classname="com.naviveylin.searchaddress.ContactsRepositoryTest" time="0.105"/>
+  <testcase name="returns only contacts with non-blank addresses" classname="com.naviveylin.searchaddress.ContactsRepositoryTest" time="0.103"/>
+  <testcase name="identical addresses of one contact collapse to one" classname="com.naviveylin.searchaddress.ContactsRepositoryTest" time="0.101"/>
+  <testcase name="entries are sorted by display name" classname="com.naviveylin.searchaddress.ContactsRepositoryTest" time="0.138"/>
+  <testcase name="component-only and formatted-only rows of the same address collapse" classname="com.naviveylin.searchaddress.ContactsRepositoryTest" time="0.096"/>
+  <testcase name="multiple addresses of one contact are grouped" classname="com.naviveylin.searchaddress.ContactsRepositoryTest" time="0.085"/>
+  <testcase name="identical addresses are collapsed case- and whitespace-insensitively" classname="com.naviveylin.searchaddress.ContactsRepositoryTest" time="0.051"/>
+  <testcase name="distinct addresses of one contact are both kept" classname="com.naviveylin.searchaddress.ContactsRepositoryTest" time="0.044"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

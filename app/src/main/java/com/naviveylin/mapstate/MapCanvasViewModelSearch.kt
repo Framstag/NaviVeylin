@@ -18,7 +18,7 @@ import com.naviveylin.core.search.SearchRegionScope
 import com.naviveylin.core.search.SearchResultRanker
 import com.naviveylin.core.search.SearchSlots
 import com.naviveylin.core.search.resolveRegionScope
-import com.naviveylin.data.StructuredAddressSearch
+import com.naviveylin.searchaddress.StructuredAddressSearch
 import com.naviveylin.location.GpsFix
 import com.naviveylin.feature.share.SharedLocationOutcome
 import com.naviveylin.feature.share.SharedLocationRequest

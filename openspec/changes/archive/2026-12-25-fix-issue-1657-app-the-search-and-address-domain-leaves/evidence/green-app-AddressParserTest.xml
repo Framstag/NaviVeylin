@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.searchaddress.AddressParserTest" tests="23" skipped="0" failures="0" errors="0" timestamp="2026-12-25T03:04:10.544Z" hostname="dingens" time="0.199">
+  <properties/>
+  <testcase name="tokenize normalizes sharp s" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.06"/>
+  <testcase name="structured values win over the formatted address" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.047"/>
+  <testcase name="formatted address completes a missing street" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.016"/>
+  <testcase name="identity key matches component-only and formatted-only entries" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.009"/>
+  <testcase name="identity key folds sharp s" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.001"/>
+  <testcase name="identity key distinguishes different addresses" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.003"/>
+  <testcase name="full address with postal code and city parses" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.001"/>
+  <testcase name="embedded postal code is never a house number after the merge" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.007"/>
+  <testcase name="street field with embedded postal normalizes" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.004"/>
+  <testcase name="house range parses" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.001"/>
+  <testcase name="street evidence matches transliterated labels" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.013"/>
+  <testcase name="separate postal code field wins over embedded" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.001"/>
+  <testcase name="region is the city fallback without a formatted address" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.0"/>
+  <testcase name="postal code only is not an address query" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.001"/>
+  <testcase name="postal code between house and city parses" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.005"/>
+  <testcase name="comma and space separated formatted addresses merge identically" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.002"/>
+  <testcase name="formatted address completes a missing city" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.002"/>
+  <testcase name="formatted address supplies every component when structured fields are empty" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.001"/>
+  <testcase name="city only is not an address query" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.0"/>
+  <testcase name="postal code glued to street without house parses" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.002"/>
+  <testcase name="leading house number parses" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.001"/>
+  <testcase name="sharp s in a formatted street survives the merge normalized" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.002"/>
+  <testcase name="identity key ignores case and surrounding whitespace" classname="com.naviveylin.searchaddress.AddressParserTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

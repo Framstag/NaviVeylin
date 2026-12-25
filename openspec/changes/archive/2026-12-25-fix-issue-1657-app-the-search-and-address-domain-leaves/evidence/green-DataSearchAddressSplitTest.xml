@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.architecture.DataSearchAddressSplitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-25T02:59:54.488Z" hostname="dingens" time="5.22">
+  <properties/>
+  <testcase name="searchAddressDomainLeavesDataForItsOwnDeclaredPackage" classname="com.naviveylin.architecture.DataSearchAddressSplitTest" time="5.212"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

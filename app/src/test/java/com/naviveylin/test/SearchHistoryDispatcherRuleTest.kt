@@ -8,7 +8,7 @@ import java.io.File
 /**
  * Holds `guidelines/Build.md` §4's test-scheduling rule ('Result evaluation', its test-scheduling-traps
  * bullet) to the test sources: a test that builds
- * [com.naviveylin.data.SearchHistoryRepository] MUST point the repository's I/O hop at a dispatcher it
+ * [com.naviveylin.searchaddress.SearchHistoryRepository] MUST point the repository's I/O hop at a dispatcher it
  * drives, because `record()` and `load()` run — including the `history` publication — inside
  * `withContext(defaultDispatcher)`, and a test that leaves the seam at its production value
  * (`Dispatchers.Default`) hands that work to a real thread which `advanceUntilIdle()` cannot wait for.

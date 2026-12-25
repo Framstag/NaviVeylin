@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.searchaddress
 
 import com.naviveylin.core.addressbook.ContactPostalAddress
 import org.junit.Assert.assertEquals

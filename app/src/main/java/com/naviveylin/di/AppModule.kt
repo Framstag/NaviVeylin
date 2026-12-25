@@ -7,7 +7,7 @@ import com.naviveylin.core.mapsource.port.RepositoryFetcher
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.data.HttpUrlFetcher
-import com.naviveylin.data.SearchHistoryRepository
+import com.naviveylin.searchaddress.SearchHistoryRepository
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationService

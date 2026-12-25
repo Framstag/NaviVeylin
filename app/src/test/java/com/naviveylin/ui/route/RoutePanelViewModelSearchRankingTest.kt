@@ -8,7 +8,7 @@ import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.core.search.SearchReference
 import com.naviveylin.core.search.SearchResultRanker
 import com.naviveylin.data.FavoriteRepository
-import com.naviveylin.data.SearchHistoryRepository
+import com.naviveylin.searchaddress.SearchHistoryRepository
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.test.MainDispatcherRule

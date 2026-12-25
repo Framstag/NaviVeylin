@@ -17,7 +17,7 @@ import com.naviveylin.data.RenderMode
 import com.naviveylin.data.ViewportState
 import com.naviveylin.location.GpsFix
 import kotlinx.coroutines.flow.map
-import com.naviveylin.platform.map.MapRenderer
+import com.naviveylin.mapcanvas.MapRenderer
 
 enum class GpsFixQuality {
     NONE,

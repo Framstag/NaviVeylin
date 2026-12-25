@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.KeepScreenOnEffect
+
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue

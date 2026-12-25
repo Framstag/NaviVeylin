@@ -1,4 +1,6 @@
 package com.naviveylin.platform.map
+
+import com.naviveylin.mapcanvas.MapRenderer
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 
 import android.Manifest

@@ -53,8 +53,8 @@ class MapOverlaySplitTest {
         }
         assertTrue("the fourteen overlay files must leave com.naviveylin.platform.map, found: $staleMap", staleMap.isEmpty())
         assertEquals(
-            "the fourteen moved files must leave com.naviveylin.platform.map with twenty production files",
-            20,
+            "the fourteen moved files must leave com.naviveylin.platform.map with five production files",
+            5,
             production.count { it.packageName == "com.naviveylin.platform.map" },
         )
         assertEquals(

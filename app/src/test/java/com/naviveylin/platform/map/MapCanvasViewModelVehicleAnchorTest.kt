@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.FollowBlitRules
+
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

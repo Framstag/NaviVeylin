@@ -93,7 +93,10 @@
 # the row-extent grant for core.mapsource, now split into core.mapsource (15 production files) and
 # core.mapsource.port (12), and the ten interface entries the feature row held, whose interfaces moved to the
 # port row.
-row app	com.naviveylin.platform.map	row-extent	platform-map-split
+# The map-canvas migration (item #1662, change `fix-map-canvas-leaves-platform-map`) removed the row-extent
+# grant for com.naviveylin.platform.map on 2026-12-25: the fifteen canvas-half files left for
+# com.naviveylin.mapcanvas, so platform.map holds 5 production files at or under the 15-file ceiling and the
+# grant cannot outlive the split. The outstanding-exemption figure drops 7 → 6.
 core/src/main/java/com/naviveylin/core/search/SearchGate.kt	interface is a port	feature-port-migration
 core/src/main/java/com/naviveylin/core/search/SearchRequestClient.kt	interface is a port	feature-port-migration
 app/src/main/java/com/naviveylin/feature/about/LicenseInventory.kt	interface is a port	feature-port-migration

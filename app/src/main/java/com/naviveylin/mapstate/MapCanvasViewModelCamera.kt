@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import com.naviveylin.platform.map.MapRenderer
+import com.naviveylin.mapcanvas.MapRenderer
 
 /**
  * Report the regions the map's own overlays cover (px), so the anchor preset

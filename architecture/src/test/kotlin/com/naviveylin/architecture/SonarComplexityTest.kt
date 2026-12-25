@@ -54,10 +54,10 @@ class SonarComplexityTest {
     }
 
     private companion object {
-        const val SCREEN_CONTENT = "app/src/main/java/com/naviveylin/platform/map/MapCanvasScreenContent.kt"
-        const val MAP_BAND = "app/src/main/java/com/naviveylin/platform/map/MapCanvasMapBand.kt"
+        const val SCREEN_CONTENT = "app/src/main/java/com/naviveylin/mapcanvas/MapCanvasScreenContent.kt"
+        const val MAP_BAND = "app/src/main/java/com/naviveylin/mapcanvas/MapCanvasMapBand.kt"
         const val ROUTE_PANEL = "app/src/main/java/com/naviveylin/ui/route/RoutePanel.kt"
-        const val RENDER_PATH = "app/src/main/java/com/naviveylin/platform/map/MapRendererRenderPath.kt"
+        const val RENDER_PATH = "app/src/main/java/com/naviveylin/mapcanvas/MapRendererRenderPath.kt"
         const val FOLLOW_WIRING = "app/src/main/java/com/naviveylin/mapstate/MapCanvasViewModelFollowWiring.kt"
         const val ROUTE = "app/src/main/java/com/naviveylin/mapstate/MapCanvasViewModelRoute.kt"
     }

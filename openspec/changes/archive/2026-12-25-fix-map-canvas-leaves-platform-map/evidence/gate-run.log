@@ -1,0 +1,1171 @@
+LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/tools/loop/loop.conf
+LOOP-GATE-STEP-BOUND: 3000s per step — a step that reaches it is ended, named and counted as an error
+LOOP-GATE-POOL: at most 4 suite step(s) in flight at once — the first steps and the build run alone
+LOOP-GATE-BASE: 0d3fbdfbb53572c5f1bc37f21e9d15d83b65e163 (from the base branch main)
+LOOP-GATE-TREE: head=0d3fbdfbb53572c5f1bc37f21e9d15d83b65e163 diff=ac669cf4f4c3ac2c
+LOOP-GATE-TALLY: app/build/test-results/loop-gate run=102648
+LOOP-GATE-LOG: app/build/test-results/loop-gate/gate.log
+gate: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources NO-SOURCE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+
+> Configure project :app
+app/release.keystore not found — release builds will be UNSIGNED. Generate it and app/keystore.properties before shipping.
+
+> Task :architecture:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:checkCleartextTransportPolicy
+> Task :osmscout-client-java:compileVendoredJava UP-TO-DATE
+> Task :osmscout-client-java:processVendoredResources NO-SOURCE
+> Task :osmscout-client-java:vendoredClasses UP-TO-DATE
+> Task :osmscout-client-java:compileJava UP-TO-DATE
+> Task :osmscout-client-java:processResources NO-SOURCE
+> Task :osmscout-client-java:classes UP-TO-DATE
+> Task :osmscout-client-java:jar UP-TO-DATE
+> Task :architecture:compileKotlin UP-TO-DATE
+> Task :architecture:compileJava NO-SOURCE
+> Task :architecture:processResources NO-SOURCE
+> Task :architecture:classes UP-TO-DATE
+> Task :osmscout-client-java:compileTestJava UP-TO-DATE
+> Task :osmscout-client-java:processTestResources UP-TO-DATE
+> Task :osmscout-client-java:testClasses UP-TO-DATE
+> Task :architecture:jar UP-TO-DATE
+> Task :architecture:compileTestKotlin UP-TO-DATE
+> Task :architecture:compileTestJava NO-SOURCE
+> Task :architecture:processTestResources NO-SOURCE
+> Task :architecture:testClasses UP-TO-DATE
+> Task :core:checkHardcodedStrings
+> Task :auto:checkHardcodedStrings
+> Task :core:checkNoWallClockWaits
+> Task :core:preBuild
+> Task :core:preDebugBuild
+> Task :core:processDebugNavigationResources UP-TO-DATE
+> Task :core:generateDebugResources UP-TO-DATE
+> Task :core:packageDebugResources UP-TO-DATE
+> Task :core:parseDebugLocalResources UP-TO-DATE
+> Task :core:generateDebugRFile UP-TO-DATE
+> Task :core:kspDebugKotlin UP-TO-DATE
+> Task :core:compileDebugKotlin UP-TO-DATE
+> Task :auto:checkNoWallClockWaits
+> Task :core:javaPreCompileDebug UP-TO-DATE
+> Task :core:compileDebugJavaWithJavac UP-TO-DATE
+> Task :auto:checkTripSendGate
+> Task :auto:preBuild
+> Task :auto:preDebugBuild
+> Task :auto:processDebugNavigationResources UP-TO-DATE
+> Task :auto:generateDebugResources UP-TO-DATE
+> Task :auto:packageDebugResources UP-TO-DATE
+> Task :auto:parseDebugLocalResources UP-TO-DATE
+> Task :auto:generateDebugRFile UP-TO-DATE
+> Task :core:transformDebugClassesWithAsm UP-TO-DATE
+> Task :auto:javaPreCompileDebug UP-TO-DATE
+> Task :core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :auto:writeDebugAarMetadata UP-TO-DATE
+> Task :core:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:processDebugJavaRes UP-TO-DATE
+> Task :core:createFullJarDebug UP-TO-DATE
+> Task :core:writeDebugAarMetadata UP-TO-DATE
+> Task :core:extractDeepLinksDebug UP-TO-DATE
+> Task :core:processDebugManifest UP-TO-DATE
+> Task :core:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core:compileDebugLibraryResources UP-TO-DATE
+> Task :core:generateDebugAssets UP-TO-DATE
+> Task :core:mergeDebugAssets UP-TO-DATE
+> Task :core:preDebugUnitTestBuild
+> Task :auto:compileDebugKotlin UP-TO-DATE
+> Task :auto:compileDebugJavaWithJavac NO-SOURCE
+> Task :auto:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :auto:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:generateDebugUnitTestStubRFile UP-TO-DATE
+> Task :auto:processDebugJavaRes UP-TO-DATE
+> Task :auto:createFullJarDebug UP-TO-DATE
+> Task :core:koverFindJar UP-TO-DATE
+> Task :auto:extractDeepLinksDebug UP-TO-DATE
+> Task :auto:processDebugManifest UP-TO-DATE
+> Task :auto:mapDebugSourceSetPaths UP-TO-DATE
+> Task :auto:compileDebugLibraryResources UP-TO-DATE
+> Task :auto:generateDebugAssets UP-TO-DATE
+> Task :auto:mergeDebugAssets UP-TO-DATE
+> Task :auto:preDebugUnitTestBuild
+> Task :core:kspDebugUnitTestKotlin UP-TO-DATE
+> Task :core:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:checkHardcodedStrings
+> Task :core:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :core:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :core:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :core:hiltSyncDebugUnitTest UP-TO-DATE
+> Task :app:checkNativeParity
+> Task :auto:checkDebugUnitTestAarMetadata UP-TO-DATE
+> Task :auto:mapDebugUnitTestSourceSetPaths UP-TO-DATE
+> Task :core:hiltAggregateDepsDebugUnitTest UP-TO-DATE
+> Task :core:hiltJavaCompileDebugUnitTest NO-SOURCE
+> Task :auto:generateDebugUnitTestResources UP-TO-DATE
+> Task :core:transformDebugUnitTestClassesWithAsm UP-TO-DATE
+> Task :auto:mergeDebugUnitTestResources UP-TO-DATE
+> Task :auto:mergeDebugUnitTestManifest UP-TO-DATE
+> Task :auto:processDebugUnitTestManifest UP-TO-DATE
+> Task :auto:processDebugUnitTestResources UP-TO-DATE
+> Task :auto:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :auto:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :auto:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :auto:generateDebugUnitTestAssets UP-TO-DATE
+> Task :auto:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :auto:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :auto:generateDebugUnitTestConfig UP-TO-DATE
+> Task :auto:compileDebugUnitTestKotlin UP-TO-DATE
+> Task :auto:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :auto:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :auto:generateDebugUnitTestAssets UP-TO-DATE
+> Task :auto:mergeDebugUnitTestAssets UP-TO-DATE
+> Task :auto:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :auto:generateDebugUnitTestConfig UP-TO-DATE
+> Task :auto:koverFindJar UP-TO-DATE
+> Task :auto:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:checkNoCoordinatesInLogs
+> Task :app:checkNoWallClockWaits
+> Task :app:checkSubmoduleFeatureHeaders
+> Task :app:checkSubmoduleIcons
+> Task :app:checkSubmoduleStylesheets
+> Task :app:syncSubmoduleIcons UP-TO-DATE
+> Task :app:syncSubmoduleStylesheets UP-TO-DATE
+> Task :app:preBuild
+> Task :app:preAutomotiveDebugBuild
+> Task :app:generateAutomotiveDebugBuildConfig UP-TO-DATE
+> Task :app:generateAutomotiveDebugResources UP-TO-DATE
+> Task :app:packageAutomotiveDebugResources UP-TO-DATE
+> Task :app:processAutomotiveDebugNavigationResources UP-TO-DATE
+> Task :app:parseAutomotiveDebugLocalResources UP-TO-DATE
+> Task :app:generateAutomotiveDebugRFile UP-TO-DATE
+> Task :app:kspAutomotiveDebugKotlin UP-TO-DATE
+> Task :app:compileAutomotiveDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileAutomotiveDebug UP-TO-DATE
+> Task :app:compileAutomotiveDebugJavaWithJavac UP-TO-DATE
+> Task :app:hiltSyncAutomotiveDebug UP-TO-DATE
+> Task :app:hiltAggregateDepsAutomotiveDebug UP-TO-DATE
+> Task :app:hiltJavaCompileAutomotiveDebug UP-TO-DATE
+> Task :app:checkAutomotiveDebugAarMetadata UP-TO-DATE
+> Task :app:mapAutomotiveDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileAutomotiveDebugNavigationResources UP-TO-DATE
+> Task :app:mergeAutomotiveDebugResources UP-TO-DATE
+> Task :app:createAutomotiveDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksAutomotiveDebug UP-TO-DATE
+> Task :app:processAutomotiveDebugMainManifest UP-TO-DATE
+> Task :app:processAutomotiveDebugManifest UP-TO-DATE
+> Task :app:processAutomotiveDebugManifestForPackage UP-TO-DATE
+> Task :app:processAutomotiveDebugResources UP-TO-DATE
+> Task :app:transformAutomotiveDebugClassesWithAsm UP-TO-DATE
+> Task :app:bundleAutomotiveDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:generateAutomotiveDebugAssets UP-TO-DATE
+> Task :app:mergeAutomotiveDebugAssets UP-TO-DATE
+> Task :app:preAutomotiveDebugUnitTestBuild
+> Task :app:packageAutomotiveDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:mergeAutomotiveDebugUnitTestManifest UP-TO-DATE
+> Task :app:processAutomotiveDebugUnitTestManifest UP-TO-DATE
+> Task :app:generateAutomotiveDebugUnitTestConfig UP-TO-DATE
+> Task :app:koverFindJar UP-TO-DATE
+> Task :app:processAutomotiveDebugJavaRes UP-TO-DATE
+> Task :app:bundleAutomotiveDebugClassesToCompileJar UP-TO-DATE
+> Task :app:kspAutomotiveDebugUnitTestKotlin UP-TO-DATE
+> Task :app:compileAutomotiveDebugUnitTestKotlin UP-TO-DATE
+> Task :app:processAutomotiveDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:javaPreCompileAutomotiveDebugUnitTest UP-TO-DATE
+> Task :app:compileAutomotiveDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:hiltSyncAutomotiveDebugUnitTest UP-TO-DATE
+> Task :app:hiltAggregateDepsAutomotiveDebugUnitTest UP-TO-DATE
+> Task :app:hiltJavaCompileAutomotiveDebugUnitTest NO-SOURCE
+> Task :app:transformAutomotiveDebugUnitTestClassesWithAsm UP-TO-DATE
+> Task :app:preMobileDebugBuild
+> Task :app:generateMobileDebugBuildConfig UP-TO-DATE
+> Task :app:generateMobileDebugResources UP-TO-DATE
+> Task :app:transformAutomotiveDebugUnitTestClassesWithAsm UP-TO-DATE
+> Task :app:preMobileDebugBuild
+> Task :app:generateMobileDebugBuildConfig UP-TO-DATE
+> Task :app:generateMobileDebugResources UP-TO-DATE
+> Task :app:packageMobileDebugResources UP-TO-DATE
+> Task :app:processMobileDebugNavigationResources UP-TO-DATE
+> Task :app:parseMobileDebugLocalResources UP-TO-DATE
+> Task :app:generateMobileDebugRFile UP-TO-DATE
+> Task :app:kspMobileDebugKotlin UP-TO-DATE
+> Task :app:compileMobileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileMobileDebug UP-TO-DATE
+> Task :app:compileMobileDebugJavaWithJavac UP-TO-DATE
+> Task :app:hiltSyncMobileDebug UP-TO-DATE
+> Task :app:hiltAggregateDepsMobileDebug UP-TO-DATE
+> Task :app:hiltJavaCompileMobileDebug UP-TO-DATE
+> Task :app:checkMobileDebugAarMetadata UP-TO-DATE
+> Task :app:mapMobileDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileMobileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeMobileDebugResources UP-TO-DATE
+> Task :app:createMobileDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksMobileDebug UP-TO-DATE
+> Task :app:processMobileDebugMainManifest UP-TO-DATE
+> Task :app:processMobileDebugManifest UP-TO-DATE
+> Task :app:processMobileDebugManifestForPackage UP-TO-DATE
+> Task :app:processMobileDebugResources UP-TO-DATE
+> Task :app:transformMobileDebugClassesWithAsm UP-TO-DATE
+> Task :app:bundleMobileDebugClassesToRuntimeJar UP-TO-DATE
+> Task :app:generateMobileDebugAssets UP-TO-DATE
+> Task :app:mergeMobileDebugAssets
+> Task :app:preMobileDebugUnitTestBuild
+> Task :app:packageMobileDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:mergeMobileDebugUnitTestManifest UP-TO-DATE
+> Task :app:processMobileDebugUnitTestManifest UP-TO-DATE
+> Task :app:generateMobileDebugUnitTestConfig UP-TO-DATE
+> Task :app:processMobileDebugJavaRes UP-TO-DATE
+> Task :app:bundleMobileDebugClassesToCompileJar UP-TO-DATE
+> Task :app:kspMobileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:compileMobileDebugUnitTestKotlin UP-TO-DATE
+> Task :app:processMobileDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:javaPreCompileMobileDebugUnitTest UP-TO-DATE
+> Task :app:compileMobileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:hiltSyncMobileDebugUnitTest UP-TO-DATE
+> Task :app:hiltAggregateDepsMobileDebugUnitTest
+> Task :app:hiltJavaCompileMobileDebugUnitTest NO-SOURCE
+> Task :osmscout-client-java:test
+> Task :app:transformMobileDebugUnitTestClassesWithAsm
+> Task :architecture:test
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :app:testAutomotiveDebugUnitTest
+> Task :auto:testDebugUnitTest
+> Task :core:testDebugUnitTest
+> Task :core:test
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :app:testAutomotiveDebugUnitTest
+
+LocationMarkerEdgeCueTest > theCueClearsTheColumnInsetBounds FAILED
+    java.lang.AssertionError: Unable to load Robolectric native runtime library
+        at org.robolectric.nativeruntime.DefaultNativeRuntimeLoader.ensureLoaded(DefaultNativeRuntimeLoader.java:234)
+        at org.robolectric.nativeruntime.DefaultNativeRuntimeLoader.injectAndLoad(DefaultNativeRuntimeLoader.java:157)
+        at org.robolectric.android.internal.AndroidTestEnvironment.setUpApplicationState(AndroidTestEnvironment.java:149)
+        at org.robolectric.RobolectricTestRunner.beforeTest(RobolectricTestRunner.java:309)
+        at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:489)
+        at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+        at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+        at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+        at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+        at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+        at org.robolectric.internal.SandboxTestRunner$3.evaluate(
+1032 tests completed, 7 failed
+        at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+
+
+
+
+
+
+
+        Caused by:
+
+
+
+
+
+
+
+
+
+
+> Task :auto:testDebugUnitTest FAILED
+
+> Task :app:testAutomotiveDebugUnitTest
+
+MapCanvasLifecycleTest > uiHiddenReleasesPhoneRenderStorage FAILED
+    java.lang.AssertionError: the release is recorded once expected:<1> but was:<0>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at com.naviveylin.platform.map.MapCanvasLifecycleTest$uiHiddenReleasesPhoneRenderStorage$1.invokeSuspend(MapCanvasLifecycleTest.kt:171)
+        at com.naviveylin.platform.map.MapCanvasLifecycleTest$uiHiddenReleasesPhoneRenderStorage$1.invoke(MapCanvasLifecycleTest.kt)
+        at com.naviveylin.platform.map.MapCanvasLifecycleTest$uiHiddenReleasesPhoneRenderStorage$1.invoke(MapCanvasLifecycleTest.kt)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:318)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+        at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:327)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+        at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
+        at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)
+        at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:310)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:168)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0$default(TestBuilders.kt:160)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0$default(Unknown Source)
+        at com.naviveylin.platform.map.MapCanvasLifecycleTest.uiHiddenReleasesPhoneRenderStorage(MapCanvasLifecycleTest.kt:154)
+
+LocationMarkerOverlayPaletteTest > theDrawnAccuracyRingUsesADarkerToneOfTheSameHueFamily FAILED
+    java.lang.UnsatisfiedLinkError: 'long android.graphics.RenderNode.$$robo$$nCreate$nativeBinding(java.lang.String)'
+        at android.graphics.RenderNode.nativeBinding(Native Method)
+        at android.graphics.RenderNode.nCreate(RenderNode.java)
+        at android.graphics.RenderNode.__constructor__(RenderNode.java:229)
+        at android.graphics.RenderNode.<init>(RenderNode.java:228)
+        at android.graphics.RenderNode.create(RenderNode.java:245)
+        at android.view.View.__constructor__(View.java:5875)
+        at android.view.View.<init>(View.java:5855)
+        at android.view.View.<init>(View.java:5999)
+        at android.view.ViewGroup.<init>(ViewGroup.java:715)
+        at android.view.ViewGroup.<init>(ViewGroup.java:711)
+        at android.view.ViewGroup.<init>(ViewGroup.java:707)
+        at android.view.ViewGroup.<init>(ViewGroup.java:703)
+        at android.widget.FrameLayout.<init>(FrameLayout.java:85)
+        at com.android.internal.policy.DecorView.<init>(DecorView.java:296)
+        at com.android.internal.policy.PhoneWindow.generateDecor(PhoneWindow.java:2521)
+        at com.android.internal.policy.PhoneWindow.installDecor(PhoneWindow.java:2921)
+        at com.android.internal.policy.PhoneWindow.getDecorView(PhoneWindow.java:2271)
+        at android.app.ActivityTransitionState.setEnterSceneTransitionInfo(ActivityTransitionState.java:175)
+        at android.app.Activity.performCreate(Activity.java:9165)
+        at android.app.Activity.performCreate(Activity.java:9133)
+        at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1521)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+        at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+        at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+        at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+        at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.lambda$startActivitySyncInternal$0(RoboMonitoringInstrumentation.java:134)
+        at org.robolectric.shadows.ShadowInstrumentation.runOnMainSyncNoIdle(ShadowInstrumentation.java:1183)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.startActivitySyncInternal(RoboMonitoringInstrumentation.java:125)
+        at org.robolectric.android.internal.LocalActivityInvoker.startActivity(LocalActivityInvoker.java:38)
+        at org.robolectric.android.internal.LocalActivityInvoker.startActivity(LocalActivityInvoker.java:43)
+        at androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:367)
+        at androidx.test.core.app.ActivityScenario.launch(ActivityScenario.java:203)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule.lambda$new$0(ActivityScenarioRule.java:77)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule$$ExternalSyntheticLambda1.get(D8$$SyntheticClass)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule.before(ActivityScenarioRule.java:110)
+        at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:50)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+        at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt:52)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+        at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+        at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+        at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+        at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:524)
+        at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:494)
+        at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+        at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+        at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+        at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+        at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+        at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+        at org.robolectric.internal.SandboxTestRunner$5.lambda$evaluate$0(SandboxTestRunner.java:317)
+        at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+        at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+        at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+        at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+LocationMarkerOverlayPaletteTest > theRingRadiusAndStrokeWidthAreIdenticalInBothPresentations FAILED
+    java.lang.UnsatisfiedLinkError: 'long android.graphics.RenderNode.$$robo$$nCreate$nativeBinding(java.lang.String)'
+        at android.graphics.RenderNode.nativeBinding(Native Method)
+        at android.graphics.RenderNode.nCreate(RenderNode.java)
+        at android.graphics.RenderNode.__constructor__(RenderNode.java:229)
+        at android.graphics.RenderNode.<init>(RenderNode.java:228)
+        at android.graphics.RenderNode.create(RenderNode.java:245)
+        at android.view.View.__constructor__(View.java:5875)
+        at android.view.View.<init>(View.java:5855)
+        at android.view.View.<init>(View.java:5999)
+        at android.view.ViewGroup.<init>(ViewGroup.java:715)
+        at android.view.ViewGroup.<init>(ViewGroup.java:711)
+        at android.view.ViewGroup.<init>(ViewGroup.java:707)
+        at android.view.ViewGroup.<init>(ViewGroup.java:703)
+        at android.widget.FrameLayout.<init>(FrameLayout.java:85)
+        at com.android.internal.policy.DecorView.<init>(DecorView.java:296)
+        at com.android.internal.policy.PhoneWindow.generateDecor(PhoneWindow.java:2521)
+        at com.android.internal.policy.PhoneWindow.installDecor(PhoneWindow.java:2921)
+        at com.android.internal.policy.PhoneWindow.getDecorView(PhoneWindow.java:2271)
+        at android.app.ActivityTransitionState.setEnterSceneTransitionInfo(ActivityTransitionState.java:175)
+        at android.app.Activity.performCreate(Activity.java:9165)
+        at android.app.Activity.performCreate(Activity.java:9133)
+        at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1521)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+        at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+        at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+        at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+        at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.lambda$startActivitySyncInternal$0(RoboMonitoringInstrumentation.java:134)
+        at org.robolectric.shadows.ShadowInstrumentation.runOnMainSyncNoIdle(ShadowInstrumentation.java:1183)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.startActivitySyncInternal(RoboMonitoringInstrumentation.java:125)
+        at org.robolectric.android.internal.LocalActivityInvoker.startActivity(LocalActivityInvoker.java:38)
+        at org.robolectric.android.internal.LocalActivityInvoker.startActivity(LocalActivityInvoker.java:43)
+        at androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:367)
+        at androidx.test.core.app.ActivityScenario.launch(ActivityScenario.java:203)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule.lambda$new$0(ActivityScenarioRule.java:77)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule$$ExternalSyntheticLambda1.get(D8$$SyntheticClass)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule.before(ActivityScenarioRule.java:110)
+        at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:50)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+        at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt:52)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+        at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+        at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+        at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+        at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:524)
+        at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:494)
+        at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+        at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+        at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+        at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+        at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+        at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+        at org.robolectric.internal.SandboxTestRunner$5.lambda$evaluate$0(SandboxTestRunner.java:317)
+        at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+        at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+        at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+        at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+LocationMarkerOverlayPaletteTest > theDrawnAccuracyRingChangesWithThePresentation FAILED
+    java.lang.UnsatisfiedLinkError: 'long android.graphics.RenderNode.$$robo$$nCreate$nativeBinding(java.lang.String)'
+        at android.graphics.RenderNode.nativeBinding(Native Method)
+        at android.graphics.RenderNode.nCreate(RenderNode.java)
+        at android.graphics.RenderNode.__constructor__(RenderNode.java:229)
+        at android.graphics.RenderNode.<init>(RenderNode.java:228)
+        at android.graphics.RenderNode.create(RenderNode.java:245)
+        at android.view.View.__constructor__(View.java:5875)
+        at android.view.View.<init>(View.java:5855)
+        at android.view.View.<init>(View.java:5999)
+        at android.view.ViewGroup.<init>(ViewGroup.java:715)
+        at android.view.ViewGroup.<init>(ViewGroup.java:711)
+        at android.view.ViewGroup.<init>(ViewGroup.java:707)
+        at android.view.ViewGroup.<init>(ViewGroup.java:703)
+        at android.widget.FrameLayout.<init>(FrameLayout.java:85)
+        at com.android.internal.policy.DecorView.<init>(DecorView.java:296)
+        at com.android.internal.policy.PhoneWindow.generateDecor(PhoneWindow.java:2521)
+        at com.android.internal.policy.PhoneWindow.installDecor(PhoneWindow.java:2921)
+        at com.android.internal.policy.PhoneWindow.getDecorView(PhoneWindow.java:2271)
+        at android.app.ActivityTransitionState.setEnterSceneTransitionInfo(ActivityTransitionState.java:175)
+        at android.app.Activity.performCreate(Activity.java:9165)
+        at android.app.Activity.performCreate(Activity.java:9133)
+        at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1521)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+        at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+        at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+        at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+        at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.lambda$startActivitySyncInternal$0(RoboMonitoringInstrumentation.java:134)
+        at org.robolectric.shadows.ShadowInstrumentation.runOnMainSyncNoIdle(ShadowInstrumentation.java:1183)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.startActivitySyncInternal(RoboMonitoringInstrumentation.java:125)
+        at org.robolectric.android.internal.LocalActivityInvoker.startActivity(LocalActivityInvoker.java:38)
+        at org.robolectric.android.internal.LocalActivityInvoker.startActivity(LocalActivityInvoker.java:43)
+        at androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:367)
+        at androidx.test.core.app.ActivityScenario.launch(ActivityScenario.java:203)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule.lambda$new$0(ActivityScenarioRule.java:77)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule$$ExternalSyntheticLambda1.get(D8$$SyntheticClass)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule.before(ActivityScenarioRule.java:110)
+        at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:50)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+        at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt:52)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+        at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+        at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+        at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+        at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:524)
+        at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:494)
+        at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+        at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+        at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+        at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+        at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+        at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+        at org.robolectric.internal.SandboxTestRunner$5.lambda$evaluate$0(SandboxTestRunner.java:317)
+        at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+        at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+        at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+        at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+LocationMarkerOverlayPaletteTest > theLightRingKeepsItsShippedTone FAILED
+    java.lang.UnsatisfiedLinkError: 'long android.graphics.RenderNode.$$robo$$nCreate$nativeBinding(java.lang.String)'
+        at android.graphics.RenderNode.nativeBinding(Native Method)
+        at android.graphics.RenderNode.nCreate(RenderNode.java)
+        at android.graphics.RenderNode.__constructor__(RenderNode.java:229)
+        at android.graphics.RenderNode.<init>(RenderNode.java:228)
+        at android.graphics.RenderNode.create(RenderNode.java:245)
+        at android.view.View.__constructor__(View.java:5875)
+        at android.view.View.<init>(View.java:5855)
+        at android.view.View.<init>(View.java:5999)
+        at android.view.ViewGroup.<init>(ViewGroup.java:715)
+        at android.view.ViewGroup.<init>(ViewGroup.java:711)
+        at android.view.ViewGroup.<init>(ViewGroup.java:707)
+        at android.view.ViewGroup.<init>(ViewGroup.java:703)
+        at android.widget.FrameLayout.<init>(FrameLayout.java:85)
+        at com.android.internal.policy.DecorView.<init>(DecorView.java:296)
+        at com.android.internal.policy.PhoneWindow.generateDecor(PhoneWindow.java:2521)
+        at com.android.internal.policy.PhoneWindow.installDecor(PhoneWindow.java:2921)
+        at com.android.internal.policy.PhoneWindow.getDecorView(PhoneWindow.java:2271)
+        at android.app.ActivityTransitionState.setEnterSceneTransitionInfo(ActivityTransitionState.java:175)
+        at android.app.Activity.performCreate(Activity.java:9165)
+        at android.app.Activity.performCreate(Activity.java:9133)
+        at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1521)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.callActivityOnCreate(RoboMonitoringInstrumentation.java:377)
+        at org.robolectric.android.controller.ActivityController.lambda$create$0(ActivityController.java:136)
+        at org.robolectric.shadows.ShadowPausedLooper.runPaused(ShadowPausedLooper.java:264)
+        at org.robolectric.android.controller.ActivityController.create(ActivityController.java:134)
+        at org.robolectric.android.controller.ActivityController.create(ActivityController.java:144)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.lambda$startActivitySyncInternal$0(RoboMonitoringInstrumentation.java:134)
+        at org.robolectric.shadows.ShadowInstrumentation.runOnMainSyncNoIdle(ShadowInstrumentation.java:1183)
+        at org.robolectric.android.internal.RoboMonitoringInstrumentation.startActivitySyncInternal(RoboMonitoringInstrumentation.java:125)
+        at org.robolectric.android.internal.LocalActivityInvoker.startActivity(LocalActivityInvoker.java:38)
+        at org.robolectric.android.internal.LocalActivityInvoker.startActivity(LocalActivityInvoker.java:43)
+        at androidx.test.core.app.ActivityScenario.launchInternal(ActivityScenario.java:367)
+        at androidx.test.core.app.ActivityScenario.launch(ActivityScenario.java:203)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule.lambda$new$0(ActivityScenarioRule.java:77)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule$$ExternalSyntheticLambda1.get(D8$$SyntheticClass)
+        at androidx.test.ext.junit.rules.ActivityScenarioRule.before(ActivityScenarioRule.java:110)
+        at org.junit.rules.ExternalResource$1.evaluate(ExternalResource.java:50)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:272)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1$evaluate$1.invoke(AndroidComposeTestRule.android.kt:271)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.withDisposableContent(ComposeUiTest.android.kt:505)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1$1.invoke(ComposeUiTest.android.kt:333)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withComposeIdlingResource(ComposeUiTest.android.kt:385)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withComposeIdlingResource(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1$1.invoke(ComposeUiTest.android.kt:332)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withWindowRecomposer(ComposeUiTest.android.kt:359)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withWindowRecomposer(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1$1.invoke(ComposeUiTest.android.kt:331)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.withTestCoroutines(ComposeUiTest.android.kt:372)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.access$withTestCoroutines(ComposeUiTest.android.kt:219)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1$1.invoke(ComposeUiTest.android.kt:330)
+        at androidx.compose.ui.test.IdlingStrategy.withStrategy(IdlingStrategy.android.kt:52)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1$1.invoke(ComposeUiTest.android.kt:329)
+        at androidx.compose.ui.test.IdlingResourceRegistry.withRegistry(IdlingResourceRegistry.jvm.kt:155)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$runTest$1.invoke(ComposeUiTest.android.kt:328)
+        at androidx.compose.ui.test.ComposeRootRegistry.withRegistry(ComposeRootRegistry.android.kt:146)
+        at androidx.compose.ui.test.AndroidComposeUiTestEnvironment.runTest(ComposeUiTest.android.kt:327)
+        at androidx.compose.ui.test.junit4.AndroidComposeTestRule$apply$1.evaluate(AndroidComposeTestRule.android.kt:271)
+        at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+        at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:524)
+        at org.robolectric.internal.SandboxTestRunner.executeInSandbox(SandboxTestRunner.java:494)
+        at org.robolectric.internal.SandboxTestRunner.access$900(SandboxTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner$7.evaluate(SandboxTestRunner.java:442)
+        at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+        at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+        at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+        at org.robolectric.internal.SandboxTestRunner.access$600(SandboxTestRunner.java:67)
+        at org.robolectric.internal.SandboxTestRunner$6.evaluate(SandboxTestRunner.java:333)
+        at org.robolectric.internal.SandboxTestRunner$3.evaluate(SandboxTestRunner.java:233)
+        at org.robolectric.internal.SandboxTestRunner$5.lambda$evaluate$0(SandboxTestRunner.java:317)
+        at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:101)
+        at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+        at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+        at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+LocationOptionsVoiceSwitchesTest > oneSwitchLeavesTheOtherAlone FAILED
+    java.lang.AssertionError
+        at org.junit.Assert.fail(Assert.java:87)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertTrue(Assert.java:53)
+        at com.naviveylin.platform.map.LocationOptionsVoiceSwitchesTest$oneSwitchLeavesTheOtherAlone$1.invokeSuspend(LocationOptionsVoiceSwitchesTest.kt:117)
+        at com.naviveylin.platform.map.LocationOptionsVoiceSwitchesTest$oneSwitchLeavesTheOtherAlone$1.invoke(LocationOptionsVoiceSwitchesTest.kt)
+        at com.naviveylin.platform.map.LocationOptionsVoiceSwitchesTest$oneSwitchLeavesTheOtherAlone$1.invoke(LocationOptionsVoiceSwitchesTest.kt)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:318)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+        at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:327)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+        at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
+        at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)
+        at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:310)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:168)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0$default(TestBuilders.kt:160)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0$default(Unknown Source)
+        at com.naviveylin.platform.map.LocationOptionsVoiceSwitchesTest.oneSwitchLeavesTheOtherAlone(LocationOptionsVoiceSwitchesTest.kt:113)
+
+LocationOptionsVoiceSwitchesTest > bothSwitchesAreShownAndPersisted FAILED
+    java.lang.AssertionError
+        at org.junit.Assert.fail(Assert.java:87)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertFalse(Assert.java:65)
+        at org.junit.Assert.assertFalse(Assert.java:75)
+        at com.naviveylin.platform.map.LocationOptionsVoiceSwitchesTest$bothSwitchesAreShownAndPersisted$1.invokeSuspend(LocationOptionsVoiceSwitchesTest.kt:98)
+        at com.naviveylin.platform.map.LocationOptionsVoiceSwitchesTest$bothSwitchesAreShownAndPersisted$1.invoke(LocationOptionsVoiceSwitchesTest.kt)
+        at com.naviveylin.platform.map.LocationOptionsVoiceSwitchesTest$bothSwitchesAreShownAndPersisted$1.invoke(LocationOptionsVoiceSwitchesTest.kt)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:318)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+        at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:327)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+        at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
+        at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)
+        at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:310)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:168)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0$default(TestBuilders.kt:160)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0$default(Unknown Source)
+        at com.naviveylin.platform.map.LocationOptionsVoiceSwitchesTest.bothSwitchesAreShownAndPersisted(LocationOptionsVoiceSwitchesTest.kt:87)
+
+MapCanvasViewModelAvoidanceTest > aChoiceSurvivesARestart FAILED
+    java.lang.AssertionError
+        at org.junit.Assert.fail(Assert.java:87)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertTrue(Assert.java:53)
+        at com.naviveylin.platform.map.MapCanvasViewModelAvoidanceTest$aChoiceSurvivesARestart$1.invokeSuspend(MapCanvasViewModelAvoidanceTest.kt:120)
+        at com.naviveylin.platform.map.MapCanvasViewModelAvoidanceTest$aChoiceSurvivesARestart$1.invoke(MapCanvasViewModelAvoidanceTest.kt)
+        at com.naviveylin.platform.map.MapCanvasViewModelAvoidanceTest$aChoiceSurvivesARestart$1.invoke(MapCanvasViewModelAvoidanceTest.kt)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:318)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+        at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:327)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+        at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
+        at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)
+        at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:310)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:168)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0$default(TestBuilders.kt:160)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0$default(Unknown Source)
+        at com.naviveylin.platform.map.MapCanvasViewModelAvoidanceTest.aChoiceSurvivesARestart(MapCanvasViewModelAvoidanceTest.kt:112)
+
+MapCanvasViewModelAvoidanceTest > togglingOneChoicePersistsItAndLeavesTheOthers FAILED
+    java.lang.AssertionError
+        at org.junit.Assert.fail(Assert.java:87)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertTrue(Assert.java:53)
+        at com.naviveylin.platform.map.MapCanvasViewModelAvoidanceTest$togglingOneChoicePersistsItAndLeavesTheOthers$1.invokeSuspend(MapCanvasViewModelAvoidanceTest.kt:106)
+        at com.naviveylin.platform.map.MapCanvasViewModelAvoidanceTest$togglingOneChoicePersistsItAndLeavesTheOthers$1.invoke(MapCanvasViewModelAvoidanceTest.kt)
+        at com.naviveylin.platform.map.MapCanvasViewModelAvoidanceTest$togglingOneChoicePersistsItAndLeavesTheOthers$1.invoke(MapCanvasViewModelAvoidanceTest.kt)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:318)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+        at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:327)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+        at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
+        at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)
+        at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:310)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0(TestBuilders.kt:168)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0(Unknown Source)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt.runTest-8Mi8wO0$default(TestBuilders.kt:160)
+        at kotlinx.coroutines.test.TestBuildersKt.runTest-8Mi8wO0$default(Unknown Source)
+        at com.naviveylin.platform.map.MapCanvasViewModelAvoidanceTest.togglingOneChoicePersistsItAndLeavesTheOthers(MapCanvasViewModelAvoidanceTest.kt:99)
+
+MapCanvasViewModelDarkModeTest > preferenceOffForcesLight FAILED
+    java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten
+        at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+        at java.base/java.io.FileOutputStream.write(FileOutputStream.java:346)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.writeSettings(MapCanvasViewModelDarkModeTest.kt:95)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.setUp(MapCanvasViewModelDarkModeTest.kt:62)
+
+    kotlin.UninitializedPropertyAccessException: lateinit property viewModel has not been initialized
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.tearDown(MapCanvasViewModelDarkModeTest.kt:102)
+
+MapCanvasViewModelDarkModeTest > ambientSensitivityPersistsInUiState FAILED
+    java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten
+        at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+        at java.base/java.io.FileOutputStream.write(FileOutputStream.java:346)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.writeSettings(MapCanvasViewModelDarkModeTest.kt:95)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.setUp(MapCanvasViewModelDarkModeTest.kt:62)
+
+    kotlin.UninitializedPropertyAccessException: lateinit property viewModel has not been initialized
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.tearDown(MapCanvasViewModelDarkModeTest.kt:102)
+
+MapCanvasViewModelDarkModeTest > sensorIgnoredWhenSensitivityOff FAILED
+    java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten
+        at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+        at java.base/java.io.FileOutputStream.write(FileOutputStream.java:346)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.writeSettings(MapCanvasViewModelDarkModeTest.kt:95)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.setUp(MapCanvasViewModelDarkModeTest.kt:62)
+
+    kotlin.UninitializedPropertyAccessException: lateinit property viewModel has not been initialized
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.tearDown(MapCanvasViewModelDarkModeTest.kt:102)
+
+MapCanvasViewModelDarkModeTest > preferenceOnBeatsLightEnvironment FAILED
+    java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten
+        at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+        at java.base/java.io.FileOutputStream.write(FileOutputStream.java:346)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.writeSettings(MapCanvasViewModelDarkModeTest.kt:95)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.setUp(MapCanvasViewModelDarkModeTest.kt:62)
+
+    kotlin.UninitializedPropertyAccessException: lateinit property viewModel has not been initialized
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.tearDown(MapCanvasViewModelDarkModeTest.kt:102)
+
+MapCanvasViewModelDarkModeTest > sensorInactiveFallsBackToSystem FAILED
+    java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten
+        at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+        at java.base/java.io.FileOutputStream.write(FileOutputStream.java:346)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.writeSettings(MapCanvasViewModelDarkModeTest.kt:95)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.setUp(MapCanvasViewModelDarkModeTest.kt:62)
+
+    kotlin.UninitializedPropertyAccessException: lateinit property viewModel has not been initialized
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.tearDown(MapCanvasViewModelDarkModeTest.kt:102)
+
+MapCanvasViewModelDarkModeTest > automaticFollowsEnvironmentSignal FAILED
+    java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten
+        at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+        at java.base/java.io.FileOutputStream.write(FileOutputStream.java:346)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.writeSettings(MapCanvasViewModelDarkModeTest.kt:95)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.setUp(MapCanvasViewModelDarkModeTest.kt:62)
+
+    kotlin.UninitializedPropertyAccessException: lateinit property viewModel has not been initialized
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.tearDown(MapCanvasViewModelDarkModeTest.kt:102)
+
+MapCanvasViewModelDarkModeTest > aSurfaceWriteOfTheDarkModePreferenceReachesTheRunningMap FAILED
+    java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten
+        at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+        at java.base/java.io.FileOutputStream.write(FileOutputStream.java:346)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.writeSettings(MapCanvasViewModelDarkModeTest.kt:95)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.setUp(MapCanvasViewModelDarkModeTest.kt:62)
+
+    kotlin.UninitializedPropertyAccessException: lateinit property viewModel has not been initialized
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.tearDown(MapCanvasViewModelDarkModeTest.kt:102)
+
+MapCanvasViewModelDarkModeTest > preferenceOnForcesDark FAILED
+    java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten
+        at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+        at java.base/java.io.FileOutputStream.write(FileOutputStream.java:346)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.writeSettings(MapCanvasViewModelDarkModeTest.kt:95)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.setUp(MapCanvasViewModelDarkModeTest.kt:62)
+
+    kotlin.UninitializedPropertyAccessException: lateinit property viewModel has not been initialized
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.tearDown(MapCanvasViewModelDarkModeTest.kt:102)
+
+MapCanvasViewModelDarkModeTest > aSurfaceWriteOfTheAmbientLightSensitivityReachesTheRunningMap FAILED
+    java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten
+        at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+        at java.base/java.io.FileOutputStream.write(FileOutputStream.java:346)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.writeSettings(MapCanvasViewModelDarkModeTest.kt:95)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.setUp(MapCanvasViewModelDarkModeTest.kt:62)
+
+    kotlin.UninitializedPropertyAccessException: lateinit property viewModel has not been initialized
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.tearDown(MapCanvasViewModelDarkModeTest.kt:102)
+
+MapCanvasViewModelDarkModeTest > changedPresentationPushesTheFlagExactlyOnce FAILED
+    java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten
+        at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+        at java.base/java.io.FileOutputStream.write(FileOutputStream.java:346)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.writeSettings(MapCanvasViewModelDarkModeTest.kt:95)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.setUp(MapCanvasViewModelDarkModeTest.kt:62)
+
+    kotlin.UninitializedPropertyAccessException: lateinit property viewModel has not been initialized
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.tearDown(MapCanvasViewModelDarkModeTest.kt:102)
+
+MapCanvasViewModelDarkModeTest > sensorWinsWhenSensitivityActive FAILED
+    java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten
+        at java.base/java.io.FileOutputStream.writeBytes(Native Method)
+        at java.base/java.io.FileOutputStream.write(FileOutputStream.java:346)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeTextImpl(FileReadWrite.kt:156)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText(FileReadWrite.kt:141)
+        at kotlin.io.FilesKt__FileReadWriteKt.writeText$default(FileReadWrite.kt:140)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.writeSettings(MapCanvasViewModelDarkModeTest.kt:95)
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.setUp(MapCanvasViewModelDarkModeTest.kt:62)
+
+    kotlin.UninitializedPropertyAccessException: lateinit property viewModel has not been initialized
+        at com.naviveylin.platform.map.MapCanvasViewModelDarkModeTest.tearDown(MapCanvasViewModelDarkModeTest.kt:102)
+
+MapCanvasViewModelSpeedWidgetTest > overspeedDeltaAppliesImmediatelyAndSurvivesReload FAILED
+    java.lang.AssertionError: expected:<12> but was:<5>
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at com.naviveylin.platform.map.MapCanvasViewModelSpeedWidgetTest$overspeedDeltaAppliesImmediatelyAndSurvivesReload$1.invokeSuspend(MapCanvasViewModelSpeedWidgetTest.kt:185)
+        at com.naviveylin.platform.map.MapCanvasViewModelSpeedWidgetTest$overspeedDeltaAppliesImmediatelyAndSurvivesReload$1.invoke(MapCanvasViewModelSpeedWidgetTest.kt)
+        at com.naviveylin.platform.map.MapCanvasViewModelSpeedWidgetTest$overspeedDeltaAppliesImmediatelyAndSurvivesReload$1.invoke(MapCanvasViewModelSpeedWidgetTest.kt)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$1.invokeSuspend(TestBuilders.kt:318)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.test.TestDispatcher.processEvent$kotlinx_coroutines_test(TestDispatcher.kt:24)
+        at kotlinx.coroutines.test.TestCoroutineScheduler.tryRunNextTaskUnless$kotlinx_coroutines_test(TestCoroutineScheduler.kt:99)
+        at kotlinx.coroutines.test.TestBuildersKt__TestBuildersKt$runTest$2$1$workRunner$1.invokeSuspend(TestBuilders.kt:327)
+        at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+        at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:101)
+        at kotlinx.coroutines.EventLoopImplBase.processNextEvent(EventLoop.common.kt:263)
+        at kotlinx.coroutines.BlockingCoroutine.joinBlocking(Builders.kt:95)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking(Builders.kt:69)
+        at kotlinx.coroutines.BuildersKt.runBlocking(Unknown Source)
+        at kotlinx.coroutines.BuildersKt__BuildersKt.runBlocking$default(Builders.kt:47)
+        at kotlinx.coroutines.BuildersKt.runBlocking$default(Unknown Source)
+        at kot
+2369 tests completed, 152 failed
+        at kotlinx.coroutines.test.TestBuildersJvmKt.createTestResult(TestBuildersJvm.kt:10)
+
+
+
+
+
+
+
+
+FAILED
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+> Task :app:testAutomotiveDebugUnitTest FAILED
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':auto:testDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/tim/projects/NaviVeylin/.pi/worktrees/item-2/auto/build/reports/tests/testDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':app:testAutomotiveDebugUnitTest'.
+> There were failing tests. See the report at: file:///home/tim/projects/NaviVeylin/.pi/worktrees/item-2/app/build/reports/tests/testAutomotiveDebugUnitTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+==============================================================================
+
+BUILD FAILED in 5m 26s
+170 actionable tasks: 21 executed, 149 up-to-date
+gate: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache — 327s
+LOOP-GATE-BASERED-CACHED:./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache — this step's base state on 0d3fbdfbb535 was measured already, so it is read from /home/tim/projects/NaviVeylin/.pi/issue-loop/base-red-cache/._gradlew_test_-PforceTests_-PjvmTestsOnly_--no-build-cache-0d3fbdfbb53572c5f1bc37f21e9d15d83b65e163.json rather than paid for again
+gate: ./gradlew :app:assembleMobileDebug --no-build-cache
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources NO-SOURCE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+
+> Configure project :app
+app/release.keystore not found — release builds will be UNSIGNED. Generate it and app/keystore.properties before shipping.
+Configuration 'mobileDebugRuntimeClasspath' was resolved during configuration time.
+This is a build performance and scalability issue.
+See https://github.com/gradle/gradle/issues/2298
+Run with --info for a stacktrace.
+
+> Task :osmscout-client-java:compileVendoredJava UP-TO-DATE
+> Task :osmscout-client-java:processVendoredResources NO-SOURCE
+> Task :app:checkCleartextTransportPolicy
+> Task :osmscout-client-java:vendoredClasses UP-TO-DATE
+> Task :osmscout-client-java:compileJava UP-TO-DATE
+> Task :osmscout-client-java:processResources NO-SOURCE
+> Task :osmscout-client-java:classes UP-TO-DATE
+> Task :osmscout-client-java:jar UP-TO-DATE
+> Task :core:checkHardcodedStrings
+> Task :core:checkNoWallClockWaits
+> Task :core:preBuild
+> Task :core:preDebugBuild
+> Task :core:processDebugNavigationResources UP-TO-DATE
+> Task :core:generateDebugResources UP-TO-DATE
+> Task :core:packageDebugResources UP-TO-DATE
+> Task :core:parseDebugLocalResources UP-TO-DATE
+> Task :auto:checkHardcodedStrings
+> Task :core:generateDebugRFile UP-TO-DATE
+> Task :core:kspDebugKotlin UP-TO-DATE
+> Task :core:compileDebugKotlin UP-TO-DATE
+> Task :core:javaPreCompileDebug UP-TO-DATE
+> Task :core:compileDebugJavaWithJavac UP-TO-DATE
+> Task :core:transformDebugClassesWithAsm UP-TO-DATE
+> Task :core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :core:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :core:processDebugJavaRes UP-TO-DATE
+> Task :core:createFullJarDebug UP-TO-DATE
+> Task :core:writeDebugAarMetadata UP-TO-DATE
+> Task :core:extractDeepLinksDebug UP-TO-DATE
+> Task :core:processDebugManifest UP-TO-DATE
+> Task :core:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core:compileDebugLibraryResources UP-TO-DATE
+> Task :core:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:mergeDebugJniLibFolders UP-TO-DATE
+> Task :auto:checkNoWallClockWaits
+> Task :core:mergeDebugNativeLibs NO-SOURCE
+> Task :core:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :core:generateDebugAssets UP-TO-DATE
+> Task :core:mergeDebugAssets UP-TO-DATE
+> Task :auto:checkTripSendGate
+> Task :auto:preBuild
+> Task :auto:preDebugBuild
+> Task :auto:processDebugNavigationResources UP-TO-DATE
+> Task :auto:generateDebugResources UP-TO-DATE
+> Task :auto:packageDebugResources UP-TO-DATE
+> Task :auto:parseDebugLocalResources UP-TO-DATE
+> Task :auto:generateDebugRFile UP-TO-DATE
+> Task :auto:compileDebugKotlin UP-TO-DATE
+> Task :auto:javaPreCompileDebug UP-TO-DATE
+> Task :auto:compileDebugJavaWithJavac NO-SOURCE
+> Task :auto:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :auto:bundleLibRuntimeToJarDebug UP-TO-DATE
+> Task :auto:processDebugJavaRes UP-TO-DATE
+> Task :auto:createFullJarDebug UP-TO-DATE
+> Task :auto:writeDebugAarMetadata UP-TO-DATE
+> Task :auto:extractDeepLinksDebug UP-TO-DATE
+> Task :auto:processDebugManifest UP-TO-DATE
+> Task :auto:mapDebugSourceSetPaths UP-TO-DATE
+> Task :auto:compileDebugLibraryResources UP-TO-DATE
+> Task :auto:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :auto:mergeDebugJniLibFolders UP-TO-DATE
+> Task :auto:mergeDebugNativeLibs NO-SOURCE
+> Task :auto:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :auto:generateDebugAssets UP-TO-DATE
+> Task :auto:mergeDebugAssets UP-TO-DATE
+> Task :app:checkHardcodedStrings
+> Task :app:checkNativeParity
+> Task :app:checkNoCoordinatesInLogs
+> Task :app:checkNoWallClockWaits
+> Task :app:checkSubmoduleFeatureHeaders
+> Task :app:checkSubmoduleIcons
+> Task :app:checkSubmoduleStylesheets
+> Task :app:syncSubmoduleIcons UP-TO-DATE
+> Task :app:syncSubmoduleStylesheets UP-TO-DATE
+> Task :app:preBuild
+> Task :app:preMobileDebugBuild
+> Task :app:generateMobileDebugBuildConfig UP-TO-DATE
+> Task :app:generateMobileDebugResources UP-TO-DATE
+> Task :app:packageMobileDebugResources UP-TO-DATE
+> Task :app:processMobileDebugNavigationResources UP-TO-DATE
+> Task :app:parseMobileDebugLocalResources UP-TO-DATE
+> Task :app:generateMobileDebugRFile UP-TO-DATE
+> Task :app:kspMobileDebugKotlin UP-TO-DATE
+> Task :app:compileMobileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileMobileDebug UP-TO-DATE
+> Task :app:compileMobileDebugJavaWithJavac UP-TO-DATE
+> Task :app:hiltSyncMobileDebug UP-TO-DATE
+> Task :app:hiltAggregateDepsMobileDebug UP-TO-DATE
+> Task :app:hiltJavaCompileMobileDebug UP-TO-DATE
+> Task :app:checkMobileDebugAarMetadata UP-TO-DATE
+> Task :app:mapMobileDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileMobileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeMobileDebugResources UP-TO-DATE
+> Task :app:createMobileDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksMobileDebug UP-TO-DATE
+> Task :app:processMobileDebugMainManifest UP-TO-DATE
+> Task :app:processMobileDebugManifest UP-TO-DATE
+> Task :app:processMobileDebugManifestForPackage UP-TO-DATE
+> Task :app:processMobileDebugResources UP-TO-DATE
+> Task :app:transformMobileDebugClassesWithAsm UP-TO-DATE
+> Task :app:dexBuilderMobileDebug UP-TO-DATE
+> Task :app:checkMobileDebugDuplicateClasses UP-TO-DATE
+> Task :app:desugarMobileDebugFileDependencies UP-TO-DATE
+> Task :app:mergeExtDexMobileDebug UP-TO-DATE
+> Task :app:mergeLibDexMobileDebug UP-TO-DATE
+> Task :app:mergeProjectDexMobileDebug UP-TO-DATE
+> Task :app:checkClientApiInDexMobileDebug
+> Task :app:mergeMobileDebugNativeDebugMetadata NO-SOURCE
+> Task :app:downloadSbomCli UP-TO-DATE
+> Task :app:generateSbomJvmMobileDebug UP-TO-DATE
+> Task :app:mergeNativeSbom UP-TO-DATE
+> Task :app:preMobileDebugAndroidTestBuild SKIPPED
+> Task :app:mergeMobileDebugAndroidTestJniLibFolders UP-TO-DATE
+> Task :app:preAutomotiveDebugBuild
+> Task :app:configureCMakeDebug[arm64-v8a]
+> Task :app:buildCMakeDebug[arm64-v8a]
+> Task :app:configureCMakeDebug[armeabi-v7a]
+> Task :app:buildCMakeDebug[armeabi-v7a]
+> Task :app:configureCMakeDebug[x86_64]
+> Task :app:buildCMakeDebug[x86_64]
+> Task :app:mergeMobileDebugJniLibFolders UP-TO-DATE
+> Task :app:mergeMobileDebugNativeLibs UP-TO-DATE
+> Task :app:mergeMobileDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripMobileDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:stripMobileDebugDebugSymbols UP-TO-DATE
+> Task :app:generateSbomMobileDebug UP-TO-DATE
+> Task :app:generateLicenseAssetsMobileDebug UP-TO-DATE
+> Task :app:generateMobileDebugAssets UP-TO-DATE
+> Task :app:mergeMobileDebugAssets
+> Task :app:compressMobileDebugAssets UP-TO-DATE
+> Task :app:generateMobileDebugGlobalSynthetics UP-TO-DATE
+> Task :app:l8DexDesugarLibMobileDebug UP-TO-DATE
+> Task :app:mergeMobileDebugAssets
+> Task :app:compressMobileDebugAssets UP-TO-DATE
+> Task :app:generateMobileDebugGlobalSynthetics UP-TO-DATE
+> Task :app:l8DexDesugarLibMobileDebug UP-TO-DATE
+> Task :app:processMobileDebugJavaRes UP-TO-DATE
+> Task :app:mergeMobileDebugJavaResource UP-TO-DATE
+> Task :app:validateSigningMobileDebug UP-TO-DATE
+> Task :app:writeMobileDebugAppMetadata UP-TO-DATE
+> Task :app:writeMobileDebugSigningConfigVersions UP-TO-DATE
+> Task :app:packageMobileDebug UP-TO-DATE
+> Task :app:createMobileDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleMobileDebug
+
+BUILD SUCCESSFUL in 8s
+121 actionable tasks: 21 executed, 100 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.1/userguide/configuration_cache_enabling.html
+gate: ./gradlew :app:assembleMobileDebug --no-build-cache — 9s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/check-compose-sandbox-rule.sh
+compose sandbox rule: 84 Compose test classes carry it.
+gate: tools/check-compose-sandbox-rule.sh — 2s
+gate: tools/tests/check-compose-sandbox-rule-selftest.sh
+ok: a Compose class carrying the ordered sandbox rule passes
+ok: a Compose class without the rule fails
+ok: the rule without @get:Rule(order = 0) fails
+ok: a tree without a Compose test class passes
+gate: tools/tests/check-compose-sandbox-rule-selftest.sh — 0s
+gate: bash tools/gen-feature-list.sh --check-classification
+specs read: 197
+classified: 197
+unclassified: 0
+delta spec ids: 17
+stale: 0
+pending (classified ahead of its archive): 0
+car-only areas: 1
+highlights: 19
+gate: bash tools/gen-feature-list.sh --check-classification — 10s
+gate: tools/check-doc-routes.sh
+check-doc-routes: all 365 section references resolve, all 8 skill references resolve
+gate: tools/check-doc-routes.sh — 3s
+gate-pool: 2 steps start together — at most 4 in flight
+gate: tools/check-openspec-hygiene.sh
+Every open change names its issue: openspec/changes/a-device-probe-lets-the-run-work-device-items=#1660, openspec/changes/a-known-vulnerability-is-a-row=#1356, openspec/changes/a-landing-the-remote-lacks-is-named=#1464, openspec/changes/a-live-change-cannot-be-emptied-silently=#1466, openspec/changes/al-prefixed-loop-skills=#1012, openspec/changes/an-owed-action-is-checked-at-the-close=#1397, openspec/changes/a-path-no-glob-names-is-gated-by-nothing=#943, openspec/changes/a-red-gate-earns-one-repair-round=#1457, openspec/changes/a-scored-reshape-is-answered-like-a-decision=#1665, openspec/changes/fix-a-conflicting-request-is-not-counted=#1494, openspec/changes/fix-a-landed-item-carries-the-change-it-names=#1452, openspec/changes/fix-a-ranged-read-of-undelivered-lines-is-served=#1478, openspec/changes/fix-a-refused-pool-is-recorded=#946, openspec/changes/fix-the-checks-bound-is-read-by-its-reader=#711, openspec/changes/fix-the-finished-cases-viewmodel-is-joined-before-main=#1443, openspec/changes/fix-the-gate-child-classifies-the-delta-it-archives=#914, openspec/changes/fix-the-gate-measures-the-merged-base=#1434, openspec/changes/fix-the-restore-spares-pre-existing-change-files=#1479, openspec/changes/idea-shape=#1031, openspec/changes/loop-protocol-core-in-java=#882, openspec/changes/package-structure-rules-and-suite=none, openspec/changes/the-boundary-lands-what-the-forge-will-take=#1462, openspec/changes/the-compiled-step-is-the-command-its-path-asks=#945, openspec/changes/the-gate-owes-the-fast-tier-and-ci-the-slow-one=#1401, openspec/changes/the-item-boundary-re-runs-the-pre-screen=#1461, openspec/changes/the-loop-cases-move-to-the-unit-side=#1403, openspec/changes/the-mutation-pass-runs-its-reds-in-parallel=#1159, openspec/changes/the-next-item-starts-while-the-gate-runs=#1402, openspec/changes/the-queue-leads-with-the-priority-band=#1432, openspec/changes/the-run-answers-what-it-can-decide=#1387, openspec/changes/the-run-fault-block-asks-no-question=#961, openspec/changes/the-run-re-reads-the-tracker-and-its-requests=#1426, openspec/changes/the-run-state-is-typed=#1038, openspec/changes/the-start-cost-is-bounded-per-row=#1354, openspec/changes/the-unheld-guards-are-retired=none.
+Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/a-case-name-resolves-to-one-harness=2026-11-14, openspec/changes/run-event-stream-is-typed=2026-11-14, openspec/changes/settings-taxonomy-and-surface=2026-11-14, openspec/changes/the-bounds-spend-and-budget-are-typed=2026-11-14, openspec/changes/the-print-sites-are-converted=2026-11-14.
+Every capability spec states its Purpose.
+Shipped spec requirements over the 500-character bound: 287 (baseline 289).
+OpenSpec artifacts are consistent: 39 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+gate: tools/check-openspec-hygiene.sh — 2s
+gate: tools/tests/check-openspec-hygiene-selftest.sh
+check-openspec-hygiene-selftest: all 14 cases passed (throwaway OpenSpec trees, no Gradle)
+gate: tools/tests/check-openspec-hygiene-selftest.sh — 2s
+LOOP-GATE: tests=14 failures=22 errors=0 (./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 327s, ./gradlew :app:assembleMobileDebug --no-build-cache 9s, tools/check-compose-sandbox-rule.sh 2s, tools/tests/check-compose-sandbox-rule-selftest.sh 0s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-routes.sh 3s, tools/check-openspec-hygiene.sh 2s, tools/tests/check-openspec-hygiene-selftest.sh 2s) — failing: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache

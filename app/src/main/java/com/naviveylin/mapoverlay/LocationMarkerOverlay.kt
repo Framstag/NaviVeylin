@@ -1,4 +1,7 @@
 package com.naviveylin.mapoverlay
+
+import com.naviveylin.mapcanvas.MapRenderer
+
 import android.graphics.BlurMaskFilter
 import android.util.Log
 import androidx.compose.foundation.Canvas
@@ -26,7 +29,6 @@ import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.core.geometry.VehicleMarkerGeometry
 import android.graphics.Paint as AndroidPaint
 import kotlin.math.atan2
-import com.naviveylin.platform.map.MapRenderer
 
 /**
  * Compose overlay that renders the GPS location marker on top of the map.

@@ -1,5 +1,7 @@
 package com.naviveylin.ui.settings
 
+import com.naviveylin.mapcanvas.MapMenu
+
 import android.Manifest
 import android.app.Application
 import android.content.Context
@@ -76,7 +78,6 @@ import com.naviveylin.mapoverlay.CompassButton
 import com.naviveylin.mapstate.GpsFixQuality
 import com.naviveylin.mapoverlay.LocationOptionsOverlay
 import com.naviveylin.mapstate.MapCanvasViewModel
-import com.naviveylin.platform.map.MapMenu
 import com.naviveylin.mapstate.MapMode
 import com.naviveylin.mapoverlay.QuickSheetState
 import com.naviveylin.mapstate.applySurfaceWrite

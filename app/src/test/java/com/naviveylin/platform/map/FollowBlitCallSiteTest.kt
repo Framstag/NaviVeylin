@@ -40,7 +40,7 @@ class FollowBlitCallSiteTest {
     }
 
     private val repoRoot = File("..").canonicalFile
-    private val mapPackage = "app/src/main/java/com/naviveylin/platform/map"
+    private val mapPackage = "app/src/main/java/com/naviveylin/mapcanvas"
     private val screenFile = File(repoRoot, "$mapPackage/MapCanvasFollowDisplay.kt")
     private val seamFile = File(repoRoot, "$mapPackage/FollowBlitRules.kt")
 

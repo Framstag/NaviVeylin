@@ -115,6 +115,6 @@ class MarkerDisplayShiftTest {
             )
 
     private companion object {
-        const val SCREEN_PARTS = "com.naviveylin.platform.map.MapCanvasScreenPartsKt"
+        const val SCREEN_PARTS = "com.naviveylin.mapcanvas.MapCanvasScreenPartsKt"
     }
 }

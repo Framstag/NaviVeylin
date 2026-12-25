@@ -24,16 +24,16 @@ class StructureReportTest {
         )
 
         assertTrue("the project's own tree must pass the check: ${report.summary()}", report.passed)
-        assertEquals("every declaration row must be read: ${report.summary()}", 62, report.rows)
+        assertEquals("every declaration row must be read: ${report.summary()}", 63, report.rows)
         assertEquals(
             "every main and test source file of the three modules must be classified: ${report.summary()}",
             ProjectSources.sourceFiles().size,
             report.files,
         )
         assertEquals(
-            "the one row grant and the six interfaces a feature still owns must be counted as " +
+            "the six interfaces a feature still owns must be counted as " +
                 "outstanding exemptions: ${report.summary()}",
-            7,
+            6,
             report.exemptions,
         )
         assertEquals(

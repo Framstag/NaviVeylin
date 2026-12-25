@@ -1960,11 +1960,15 @@ MUTATIONS=(
   # 1496.1 — the sweep closes only an item whose *every* naming ref is in the base (issue #1496): without the
   # containment test per ref, a branch a rebase reset closes an item whose remote still carries the attempt.
   '1496.1@-@tools/loop/close-arm.sh@land#aSettledItemIsClosedInsteadOfWorkedAgain@the settled sweep counts every ref that names the item (issue #1496)@s|^        if git -C "\$LOOP_ROOT" merge-base --is-ancestor "\$br" "\$base" 2>/dev/null; then$|        if true; then|'
+  # 1496.2 — a contained ref is not a landing (issue #1496): without the witness test a branch a rebase left at the
+  # base's own tip closes the item on containment alone, which is how five items were closed on 2026-12-25.
+  '1496.2@-@tools/loop/close-arm.sh@land#aSettledItemIsClosedInsteadOfWorkedAgain@a contained ref is not a landing — the base must hold a commit naming the item (issue #1496)@s|^    witness=.*|    witness="" # the mutation closes on containment alone|'
+  # 1496.3 was written and removed the same hour: the witness line's own sed pattern could not be expressed in the
+  # record format without escaping that a reader cannot check, and `1496.2` already makes the same statement — the
+  # witness test is the invariant, and blanking it closes #44. A record that cannot be read is not a guard.
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2609\t#run.sh\t2608\t#'
   # 1511.1 — a path the run%ss own start found clean is taken back by the phase that meets it (issue #1511):
-  # without the reading, the first phase that fails to restore makes the path the caller%ss for the rest of the
-  # run and every landing refuses over it.
   '1511.1@-@tools/loop/leftovers.sh@leftovers#aCleanStartTakesItsOwnLeftoverDirtBack@a clean start lets the run take its own leftover dirt back (issue #1511)@s|^    loop_start_tree_state$|    : # the mutation reads no start reading|'
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2614\t#run.sh\t2613\t#'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

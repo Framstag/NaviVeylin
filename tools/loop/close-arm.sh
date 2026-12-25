@@ -353,19 +353,27 @@ close_settled_items() { # → 0; prints each item it closed
           settled=no
         fi
       done <<< "$all"
-    else
-      # No ref names it any more, so the commit subject is the only witness there is.
-      case " $(printf '%s\n' "$landed_issues" | tr '\n' ' ') " in *" $n "*) ;; *) continue ;; esac
     fi
     [ "$settled" = yes ] || continue
-    # The commit the base holds for it: the landing whose subject names the item's branch, which is what a closure's
-    # claim rests on (`--landed`), and the ref's own tip as the fallback when the subject does not name it.
-    landing=$(git -C "$LOOP_ROOT" log --format='%H %h %s' -1 "$base" --grep="fix/issue-$n-" 2>/dev/null || true)
-    if [ -n "$landing" ]; then
-      evidence=${landing#* }
-      landed=${evidence%% *}
-    else
+    # **A contained ref is not a landing** (measured 2026-12-25): five items — #1348 #1558 #1561 #1562 #1662 — were
+    # closed because the branch naming them was an ancestor of the base, and every one of those branches had been
+    # rebased to the base's own tip and carried nothing. Containment is only the veto above (a ref that still carries
+    # work keeps the item open); the witness is a commit the base holds whose **subject** names the item — the landing
+    # shape `loop: fix/issue-<n>-…` — and an item with none stays open whatever its refs say.
+    #
+    # The subject and not the message: `git log --grep` reads the body too, and it read the sweep's own commit as the
+    # landing for #1532 because that commit's prose quotes `fix/issue-1532-the-dirty-tree-guard…` (#1589's subject)
+    # while explaining the rule. A closure whose evidence is a commit that merely talks about the item is the same
+    # error as a closure whose evidence is the base itself.
+    witness=$(git -C "$LOOP_ROOT" log --format='%h %s' -n 800 "$base" 2>/dev/null |
+      grep -E "^[0-9a-f]+ (loop: )?fix/issue-$n-[^ ]*" | head -1)
+    if [ -n "$witness" ]; then
+      evidence=$witness
+      landed=${witness%% *}
+    elif printf '%s\n' "$landed_issues" | grep -qx "$n"; then
       evidence="$landed is in $base"
+    else
+      continue
     fi
     [ -n "$landed" ] || continue
     # The run's own item is never settled: a child is working it, and its branch is the base's child, not an

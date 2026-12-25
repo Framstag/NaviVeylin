@@ -2063,6 +2063,10 @@ MUTATIONS=(
   # 1531.1 — the leftover patch leaves out the change directory the run copied in (issue #1531): without the
   # exclusion the patch carries every untracked path of the item's prepared change again.
   '1531.1@-@tools/loop/leftovers.sh@run#thePatchCarriesOnlyWhatTheItemWrote@the copied-in change directory left out of the leftover patch (issue #1531)@s|^      if \[ -n "\$change" \]; then$|      if false; then|'
+
+  # 1551.1 — the boundary closes the item of a merged request on its merge commit (issue #1551): a pass that reads
+  # no merged requests leaves the finished item open and eligible as work.
+  '1551.1@-@tools/loop/close-arm.sh@land#aMergedRequestClosesItsItem@the boundary closes the item of a merged request on its merge commit, so a pass that reads no merged requests must fail the case that closes one (issue #1551)@s|^  merged=\$(gh pr list --state merged.*$|  merged="[]"|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

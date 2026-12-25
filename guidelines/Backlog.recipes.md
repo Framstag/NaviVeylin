@@ -2045,6 +2045,14 @@ is stuck. Measured on the base of that item: only the close arm's own ask named 
 run's record. The guard is `run#aConflictedRequestAtTheBoundaryIsRecorded`; its mutation is
 `tools/loop/tests/loop-mutations.sh` 1493.1.
 
+The boundary closes an item whose request the forge merged outside the run (issue #1551). `land_clean_requests`
+(`tools/loop/close-arm.sh`) reads the owner's merged requests beside the open CLEAN ones, and for a request whose
+branch names an item that is still open and whose merge commit is an ancestor of the base (fetched and
+fast-forwarded before the closure) it closes the item through the same closure path with the merge commit as
+`--landed` and as its evidence; a request merely open, another author's or a merge commit the base does not carry
+closes nothing. The guard is `land#aMergedRequestClosesItsItem`; its mutation is
+`tools/loop/tests/loop-mutations.sh` 1551.1.
+
 ## §7e Leftovers, the report and the queue
 
 A publish the remote refused is a **leftover**, and the report names it. `push_branch` is the loop's only push and it

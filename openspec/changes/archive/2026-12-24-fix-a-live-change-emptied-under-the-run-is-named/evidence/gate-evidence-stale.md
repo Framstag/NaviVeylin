@@ -1,6 +1,6 @@
 # Gate evidence stale after rebase
 
-Branch `fix/issue-1530-a-live-change-that-lost-its-files-is-rep` was rebased onto `main` after its gate ran. The rebase rewrote the commits the gate read,
+Branch `fix/issue-1530-a-live-change-that-lost-its-files-is-rep` was rebased onto `30ff5662573d97e77adebefe09caac69284d2d12` after its gate ran. The rebase rewrote the commits the gate read,
 so the gate evidence below no longer describes the tree the base receives. The landing must not read it
 as a verdict; CI on the new head validates the rebased branch.
 

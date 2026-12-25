@@ -278,7 +278,7 @@ land_clean_request() { # <issue> <number> <branch> → 0 landed and the item clo
 # by someone else, or one the forge has not finished judging, is left exactly as it stands; `state` is read rather
 # than assumed, because a request this arm has already landed answers MERGED and is not landed a second time.
 land_clean_requests() { # → 0, the owner's clean standing requests landed and their items closed
-  local login prs number branch issue dropped=0
+  local login prs number branch issue dropped=0 merged base_ref project_root origin_base commit close_args=()
   login=$(gh api user --jq .login 2>/dev/null) || return 0
   [ -n "$login" ] || return 0
   prs=$(gh pr list --limit 100 --json number,state,mergeStateStatus,headRefName,author 2>/dev/null) || return 0
@@ -310,6 +310,43 @@ land_clean_requests() { # → 0, the owner's clean standing requests landed and 
     | select(.mergeStateStatus == "CLEAN")
     | select((.author.login // "") == $login)
     | [.number, .headRefName] | @tsv' 2>/dev/null)
+  # A request the forge merged outside the loop is a finished item nothing else reads back (issue #1551): the branch
+  # is gone from the local set and the run's own close runs only after its own landing. The boundary reads the owner's
+  # merged requests and closes the item each branch names on the forge's merge commit, when that item is open and the
+  # commit is an ancestor of the base; the closure is the same shape the local landing writes, so `loop_labels close`
+  # answers both, and the base is fast-forwarded to the fetched tip that carries the commit before the closure.
+  base_ref=$(loop_base_ref)
+  project_root=$(loop_main_worktree "$LOOP_ROOT" 2>/dev/null || true)
+  [ -n "$project_root" ] || project_root="$LOOP_ROOT"
+  git -C "$LOOP_ROOT" fetch --quiet origin "+refs/heads/$base_ref:refs/remotes/origin/$base_ref" >/dev/null 2>&1 || true
+  origin_base=$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "origin/$base_ref" 2>/dev/null || true)
+  [ -n "$origin_base" ] || origin_base=$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "$base_ref^{commit}" 2>/dev/null || true)
+  merged=$(gh pr list --state merged --limit 100 --json number,state,headRefName,mergeCommit,author 2>/dev/null) || merged=""
+  printf '%s\n' "$merged" | jq -e 'type == "array"' >/dev/null 2>&1 || merged="[]"
+  while IFS=$'\t' read -r number branch commit; do
+    [ -n "$number" ] && [ -n "$branch" ] && [ -n "$commit" ] || continue
+    issue=$(printf '%s\n' "$branch" | sed -n 's/[^0-9]*\([0-9][0-9]*\).*/\1/p')
+    [ -n "$issue" ] || issue="$number"
+    [ "$(gh issue view "$issue" --json state --jq .state 2>/dev/null || true)" = "OPEN" ] || continue
+    [ -n "$origin_base" ] || continue
+    git -C "$LOOP_ROOT" merge-base --is-ancestor "$commit" "$origin_base" >/dev/null 2>&1 || continue
+    git -C "$project_root" merge --ff-only --quiet "$origin_base" >/dev/null 2>&1 || continue
+    base="$origin_base"
+    loop_state set-base "$origin_base" >/dev/null 2>&1 || true
+    close_args=("$issue" --reason "the forge merged the item's request outside the run" \
+      --evidence "request #$number merged as $commit${branch:+ on $branch}" \
+      --landed "$commit")
+    [ "$may_close" != "no" ] || close_args+=(--no-close)
+    loop_labels close "${close_args[@]}" >&2 ||
+      loop_note "landing: request #$number is merged as $commit but #$issue was not closed on the tracker"
+    loop_state step A --name landing-merged --status ok \
+      --note "request #$number ($branch) merged as $commit, and #$issue closed on it" >/dev/null 2>&1 || true
+  done < <(printf '%s\n' "$merged" | jq -r --arg login "$login" '
+    .[]
+    | select((.state // "") == "MERGED")
+    | select((.author.login // "") == $login)
+    | select((.mergeCommit.oid // "") != "")
+    | [.number, .headRefName, .mergeCommit.oid] | @tsv' 2>/dev/null)
   return 0
 }
 

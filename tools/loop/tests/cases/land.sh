@@ -10,6 +10,7 @@ loop_shell_cases() {
   printf '%s\n' 'land#aDirtyLandingTreeIsNotAHandBack'
   printf '%s\n' 'land#aRequestOpenItemIsNotWorkedAgain'
   printf '%s\n' 'land#aReplayRefusalSetsTheBranchAside'
+  printf '%s\n' 'land#aMergedRequestClosesItsItem'
   printf '%s\n' 'leftovers#aCleanRequestIsLanded'
   printf '%s\n' 'leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure'
   printf '%s\n' 'land#aReplayRefusalLeavesNoConflictMarkerBehind'
@@ -69,6 +70,68 @@ EOS
     "and the closure's evidence is that merge commit"
   assert_contains "$(cat "$log")" "step A --name landing-clean" \
     "the run's own record names the landing the boundary made"
+}
+
+case_land_aMergedRequestClosesItsItem() {
+  # files: tools/loop/close-arm.sh tools/loop/lib.sh tools/loop/loop.conf tools/loop/events.tsv tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/run.sh
+  # A request the forge merged outside the loop leaves its item open (issue #1551): nothing reads a MERGED request
+  # back against the item its branch names, so completed work stays eligible. The boundary pass closes the item on
+  # the forge's merge commit, but only when the request reads MERGED, is the owner's own, names an open item, and
+  # its merge commit is an ancestor of the base; a merely open request, another author's request and a merged
+  # request whose commit the base lacks are left as they stand.
+  local d p log out merge_sha stray_sha origin
+  d=$(scratch); p=$(new_project); log="$d/boundary.log"; : > "$log"
+  origin=$(git -C "$p" remote get-url origin) || fail "the project has no origin remote"
+  git clone -q "$origin" "$d/forge" >/dev/null 2>&1 || fail "could not clone the origin remote"
+  printf 'merged outside the loop\n' > "$d/forge/merged-outside.txt"
+  git -C "$d/forge" add merged-outside.txt >/dev/null 2>&1
+  git -C "$d/forge" -c user.name=t -c user.email=t@t commit -qm 'fix: merged outside the loop (#42)' >/dev/null 2>&1 \
+    || fail "could not make the forge's merge commit"
+  merge_sha=$(git -C "$d/forge" rev-parse HEAD)
+  git -C "$d/forge" push -q origin main >/dev/null 2>&1 || fail "could not push the forge's merge commit"
+  git -C "$d/forge" checkout -q -b stray main~1 >/dev/null 2>&1 || fail "could not make the stray branch"
+  printf 'not on the base\n' > "$d/forge/stray.txt"
+  git -C "$d/forge" add stray.txt >/dev/null 2>&1
+  git -C "$d/forge" -c user.name=t -c user.email=t@t commit -qm 'stray commit' >/dev/null 2>&1 \
+    || fail "could not make the stray commit"
+  stray_sha=$(git -C "$d/forge" rev-parse HEAD)
+  cat > "$d/probe.sh" <<'EOS'
+set -u
+here="$1"; root="$2"; log="$3"; merge="$4"; stray="$5"
+may_close=""
+source "$here/lib.sh" 2>/dev/null || true
+source "$here/close-arm.sh"
+LOOP_ROOT="$root"; LOOP_PROJECT_ROOT="$root"; LOOP_DIR="$here"
+loop_labels() { printf 'labels %s\n' "$*" >> "$log"; return 0; }
+loop_state() { printf 'state %s\n' "$*" >> "$log"; return 0; }
+loop_note() { printf 'note %s\n' "$*" >> "$log"; }
+loop_emit() { :; }
+gh() {
+  case "$*" in
+    "api user --jq .login") printf 'Framstag\n' ;;
+    "pr list --state merged"*)
+      printf '%s\n' "[{\"number\":9077,\"state\":\"MERGED\",\"headRefName\":\"fix/issue-42-the-merged-one\",\"author\":{\"login\":\"Framstag\"},\"mergeCommit\":{\"oid\":\"$merge\"}}," \
+        "{\"number\":9078,\"state\":\"MERGED\",\"headRefName\":\"fix/issue-43-not-on-base\",\"author\":{\"login\":\"Framstag\"},\"mergeCommit\":{\"oid\":\"$stray\"}}," \
+        "{\"number\":9079,\"state\":\"OPEN\",\"headRefName\":\"fix/issue-44-only-open\",\"author\":{\"login\":\"Framstag\"},\"mergeCommit\":{\"oid\":\"$merge\"}}," \
+        "{\"number\":9080,\"state\":\"MERGED\",\"headRefName\":\"fix/issue-45-somebody-else\",\"author\":{\"login\":\"someone\"},\"mergeCommit\":{\"oid\":\"$merge\"}}]" ;;
+    "pr list "*) printf '[]\n' ;;
+    "issue view "*) printf 'OPEN\n' ;;
+    *) return 1 ;;
+  esac
+}
+land_clean_requests
+EOS
+  out=$(bash "$d/probe.sh" "$LOOP_PROJECT_ROOT/tools/loop" "$p" "$log" "$merge_sha" "$stray_sha" 2>&1) || fail "the boundary pass could not run: $out"
+  assert_eq "1" "$(grep -c '^labels ' "$log" || true)" \
+    "only the open item whose own merged request has an ancestor merge commit is closed"
+  assert_contains "$(cat "$log")" "--landed $merge_sha" \
+    "the item is closed on the forge's merge commit"
+  assert_contains "$(cat "$log")" "--evidence request #9077 merged as $merge_sha on fix/issue-42-the-merged-one" \
+    "and the closure's evidence names the merge commit"
+  assert_contains "$(cat "$log")" "step A --name landing-merged" \
+    "the run's own record names the merged landing the boundary closed"
+  assert_eq "$merge_sha" "$(git -C "$p" rev-parse main)" \
+    "the base advances to the forge's merge so the base carries the closure's commit"
 }
 
 case_land_aRequestOpenItemIsNotWorkedAgain() {

@@ -1245,6 +1245,9 @@ while true; do
     # the forge already calls CLEAN is landed here rather than left to a later item that never comes (issue #1553).
     [ "$dry_run" -ne 0 ] || rebase_conflicting_requests
     [ "$dry_run" -ne 0 ] || land_clean_requests
+    # …and what the base already holds is closed rather than offered to a child again (issue #1496, #1532): a
+    # branch a landing merged, whose item nothing closed, is work the run would work a second time.
+    [ "$dry_run" -ne 0 ] || close_settled_items
     moved=$(bash "$LOOP_DIR/poll.sh" 2>/dev/null | cut -f1 | paste -sd, -)
     next_out=$(loop_state tick --moved "$moved") || next_status=$?
   fi

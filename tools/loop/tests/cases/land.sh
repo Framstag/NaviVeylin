@@ -12,6 +12,7 @@ loop_shell_cases() {
   printf '%s\n' 'land#aReplayRefusalSetsTheBranchAside'
   printf '%s\n' 'leftovers#aCleanRequestIsLanded'
   printf '%s\n' 'leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure'
+  printf '%s\n' 'land#aSettledItemIsClosedInsteadOfWorkedAgain'
   printf '%s\n' 'land#aReplayRefusalLeavesNoConflictMarkerBehind'
 }
 
@@ -387,4 +388,99 @@ case_land_aReplayRefusalLeavesNoConflictMarkerBehind() {
     "and the difference the run is allowed to merge over is left alone"
   assert_contains "$out" "contested.txt was put back from HEAD" "and the refusal names the path it put back"
   assert_contains "$out" "replaying $branch onto the base failed" "naming the replay that failed"
+}
+case_land_aSettledItemIsClosedInsteadOfWorkedAgain() {
+  # files: tools/loop/close-arm.sh tools/loop/run.sh tools/loop/lib.sh tools/loop/state.sh tools/loop/evidence.sh
+  # An open item whose branches are all contained in the base is settled work, and nothing closed it (issues #1496,
+  # #1532; measured 2026-12-25: #1496's branch was in `main` while a child continued the item, #1532's request had been
+  # merged the day before and the item was parked as a decision). The sweep closes it with the commit the base holds,
+  # and it refuses the two shapes that only look settled: an item whose remote branch still carries commits, and the
+  # item the run is working.
+  local d p out log
+  d=$(scratch); p=$(new_project)
+  log="$d/closed.log"; : > "$log"
+  base=$(git -C "$p" rev-parse main)
+  # #77: its branch is in the base.
+  git -C "$p" switch -c fix/issue-77-a-settled-item >/dev/null 2>&1 || fail "could not create 77's branch"
+  printf 'settled\n' > "$p/settled.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "loop: fix/issue-77-a-settled-item (#77)" >/dev/null 2>&1 || fail "could not commit 77"
+  git -C "$p" switch main >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid merge --ff-only fix/issue-77-a-settled-item >/dev/null 2>&1 ||
+    fail "could not land 77"
+  # #88: a local branch in the base, but its remote still carries a commit — never settled.
+  base=$(git -C "$p" rev-parse main)
+  git -C "$p" branch fix/issue-88-looks-settled main >/dev/null 2>&1
+  git -C "$p" switch -c tmp-inflight main >/dev/null 2>&1 || fail "could not start 88's attempt"
+  printf 'in flight\n' > "$p/inflight.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: issue-88 work in flight" >/dev/null 2>&1
+  git -C "$p" update-ref refs/remotes/origin/fix/issue-88-looks-settled "$(git -C "$p" rev-parse HEAD)" >/dev/null 2>&1 ||
+    fail "could not make 88's remote branch"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not return to the base"
+  git -C "$p" reset -q --hard "$base" >/dev/null 2>&1 || fail "could not put the base back"
+  # #99: settled, but it is the item the run is working.
+  git -C "$p" branch fix/issue-99-being-worked main >/dev/null 2>&1
+  # #55: its branch was deleted after the merge, so no ref names it and the landing commit's subject is the only
+  # witness there is (#1532's shape: `loop: fix/issue-1532-… (#1589)` in the base, no branch left).
+  printf 'landed\n' > "$p/landed.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "loop: fix/issue-55-a-landed-item (#900)" >/dev/null 2>&1 ||
+    fail "could not commit 55's landing"
+  # #66: a subject names it, but a leftover a bound-ended child left still carries a commit — never settled.
+  git -C "$p" switch -c tmp-leftover main >/dev/null 2>&1
+  printf 'kept\n' > "$p/kept.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "wip: 66 kept work" >/dev/null 2>&1
+  git -C "$p" branch loop/leftover/issue-66-a-kept-attempt-20261225T000000Z >/dev/null 2>&1 ||
+    fail "could not keep 66's leftover"
+  git -C "$p" switch main >/dev/null 2>&1
+  init_state "$p" 1 90
+  run_state "$p" done 99 --result in-progress >/dev/null 2>&1 || true
+  cat > "$d/probe.sh" <<'EOS'
+set -u
+here="$1"; root="$2"; log="$3"
+may_close=yes
+source "$here/lib.sh" 2>/dev/null || true
+source "$here/evidence.sh" 2>/dev/null || true
+source "$here/close-arm.sh"
+LOOP_ROOT="$root"; LOOP_PROJECT_ROOT="$root"; LOOP_DIR="$here"
+loop_labels() { printf 'labels %s\n' "$*" >> "$log"; return 0; }
+loop_note() { printf 'note %s\n' "$*" >> "$log"; }
+loop_emit() { printf 'emit %s\n' "$*"; }
+loop_state() {
+  case "$1 $2" in
+    "get current.issue") git -C "$root" rev-parse --abbrev-ref HEAD >/dev/null 2>&1; printf '99\n' ;;
+    *) return 0 ;;
+  esac
+}
+gh() {
+  case "$*" in
+    "issue view 55 --json state --jq .state") printf 'OPEN\n' ;;
+    "issue view 66 --json state --jq .state") printf 'OPEN\n' ;;
+    "issue view 77 --json state --jq .state") printf 'OPEN\n' ;;
+    "issue view 88 --json state --jq .state") printf 'OPEN\n' ;;
+    "issue view 99 --json state --jq .state") printf 'OPEN\n' ;;
+    *) return 1 ;;
+  esac
+}
+close_settled_items
+EOS
+  head_before=$(git -C "$p" rev-parse main)
+  out=$(bash "$d/probe.sh" "$LOOP_PROJECT_ROOT/tools/loop" "$p" "$log" 2>&1)
+  closed=$(grep -E '^labels close ' "$log" | sed -E 's/^labels close ([0-9][0-9]*).*/\1/' | sort -un | tr '\n' ' ')
+  assert_eq "55 77 " "$closed" \
+    "the item whose branch is in the base and the item whose landing commit names it, and nothing else: $out"
+  assert_contains "$(grep '^labels close 55' "$log")" "--landed" \
+    "an item whose branch was deleted after its merge closes on the commit its subject names"
+  assert_contains "$(grep '^labels close 77' "$log")" "--reason the work this item names is already in the base" \
+    "with the reason the sweep exists for"
+  assert_contains "$(grep '^labels close 77' "$log")" "--landed" \
+    "and the commit the base holds for it, not a claim it cannot point at"
+  assert_contains "$out" "item-closed issue=55 result=closed settled=yes" "the run emits the item whose landing commit names it"
+  assert_contains "$out" "item-closed issue=77 result=closed settled=yes" "and the one whose branch is in the base"
+  if grep -q '^labels close 88' "$log"; then fail "an item whose remote branch still carries commits was closed"; fi
+  if grep -q '^labels close 66' "$log"; then fail "an item with a leftover the base does not carry was closed"; fi
+  if grep -q '^labels close 99' "$log"; then fail "the item the run is working was closed"; fi
+  assert_eq "$head_before" "$(git -C "$p" rev-parse main)" "and the sweep writes nothing to the tree"
 }

@@ -313,6 +313,75 @@ land_clean_requests() { # → 0, the owner's clean standing requests landed and 
   return 0
 }
 
+# An item whose work reached the base and which no arm closed (issues #1496 and #1532, measured 2026-12-25): its
+# branch is contained in the base, so the item is settled work — and an open item is work the run takes again.
+# #1496 was continued by a child that morning while `git merge-base --is-ancestor` said its branch was in `main`;
+# #1532 was parked as a decision ("Already fixed — landed in b6663f3") with its request merged the day before.
+# Both are the same shape: the arm that lands is not always the arm that closes, and nothing sweeps up behind it.
+#
+# The test is containment of *every* ref that names the item, not one of them: a local branch a rebase has reset
+# reads contained while the remote still carries the attempt (#1662, same morning: local 0 ahead,
+# `origin/fix/issue-1662-…` 3 ahead), and closing on that would close an item with work in flight. A leftover a
+# bound-ended child left under `loop/leftover/issue-<n>-*` names the item too and is counted the same way.
+#
+# The evidence is the commits the base already holds for it, which is what a landing writes: the run does not
+# claim a merge it cannot point at.
+close_settled_items() { # → 0; prints each item it closed
+  local base refs n all settled landing landed evidence br landed_issues
+  [ "$may_close" != "no" ] || return 0
+  base=$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "$(loop_base_ref)" 2>/dev/null) || return 0
+  case "$base" in [0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]*) ;; *) return 0 ;; esac
+  refs=$(git -C "$LOOP_ROOT" for-each-ref --format='%(refname:short)' \
+    'refs/heads/fix/issue-*' 'refs/remotes/origin/fix/issue-*' 'refs/heads/loop/leftover/issue-*' 2>/dev/null) || return 0
+  # An item whose branch was deleted after its merge names itself in no ref at all, and the landing commit is then
+  # the only witness: every commit this engine lands is titled `loop: fix/issue-<n>-…` (#1532's is `b6663f308 loop:
+  # fix/issue-1532-the-dirty-tree-guard… (#1589)`), so the subjects in the base are read once and the items they
+  # name join the candidates.
+  landed_issues=$(git -C "$LOOP_ROOT" log --format='%s' -n 3000 "$base" 2>/dev/null |
+    grep -oE 'fix/issue-[0-9]+-' | grep -oE '[0-9]+' | sort -un || true)
+  for n in $( { printf '%s\n' "$refs" | sed -n 's/.*issue-\([0-9][0-9]*\)-.*/\1/p'; printf '%s\n' "$landed_issues"; } |
+               grep -E '^[0-9]+$' | sort -un); do
+    all=$(printf '%s\n' "$refs" | grep -E "issue-$n-" || true)
+    settled=yes
+    landed=""
+    if [ -n "$all" ]; then
+      while IFS= read -r br; do
+        [ -n "$br" ] || continue
+        if git -C "$LOOP_ROOT" merge-base --is-ancestor "$br" "$base" 2>/dev/null; then
+          [ -n "$landed" ] || landed=$(git -C "$LOOP_ROOT" rev-parse --short "$br" 2>/dev/null || true)
+        else
+          settled=no
+        fi
+      done <<< "$all"
+    else
+      # No ref names it any more, so the commit subject is the only witness there is.
+      case " $(printf '%s\n' "$landed_issues" | tr '\n' ' ') " in *" $n "*) ;; *) continue ;; esac
+    fi
+    [ "$settled" = yes ] || continue
+    # The commit the base holds for it: the landing whose subject names the item's branch, which is what a closure's
+    # claim rests on (`--landed`), and the ref's own tip as the fallback when the subject does not name it.
+    landing=$(git -C "$LOOP_ROOT" log --format='%H %h %s' -1 "$base" --grep="fix/issue-$n-" 2>/dev/null || true)
+    if [ -n "$landing" ]; then
+      evidence=${landing#* }
+      landed=${evidence%% *}
+    else
+      evidence="$landed is in $base"
+    fi
+    [ -n "$landed" ] || continue
+    # The run's own item is never settled: a child is working it, and its branch is the base's child, not an
+    # ancestor of it. Read from the run's own record, so a sweep in one slot never closes what the other works.
+    [ "$n" != "$(loop_state get current.issue 2>/dev/null || true)" ] || continue
+    [ "$(gh issue view "$n" --json state --jq .state 2>/dev/null || true)" = "OPEN" ] || continue
+    if loop_labels close "$n" --reason "the work this item names is already in the base" \
+         --evidence "every branch naming it is contained in $base, and the base holds $evidence" \
+         --landed "$landed" >&2; then
+      loop_emit item-closed issue="$n" result=closed settled=yes
+    else
+      loop_note "settled: #$n carries work the base holds and the tracker refused its closure"
+    fi
+  done
+  return 0
+}
 
 # ── the closure a closed item leaves (issues #715, #811, #1140, #1085; #1300) ───────────────────────────────
 #

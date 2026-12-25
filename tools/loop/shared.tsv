@@ -33,6 +33,7 @@ child_turn_bound	child.sh	run.sh
 child_usage_json	state-readers.sh	state-item.sh
 clean_worktree	run.sh	report-arm.sh
 close_merge	close-arm.sh	run.sh
+close_settled_items	close-arm.sh	run.sh
 close_write_closure	close-arm.sh	run.sh
 continuation_listing	run.sh	child.sh
 continuation_phase	child.sh	run.sh

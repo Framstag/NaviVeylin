@@ -17,7 +17,7 @@ import com.naviveylin.mapsource.MapDataRegistrar
 import com.naviveylin.mapsource.MapSourceRegistry
 import com.naviveylin.mapsource.MapStorageManager
 import com.naviveylin.mapsource.MapUpdates
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 
 /**
  * Builds [MapManagerViewModel] with its update side wired to host-safe doubles.

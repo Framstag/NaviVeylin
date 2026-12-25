@@ -21,6 +21,8 @@
 # split into two, not a row added.
 # The map-canvas migration (item #1662) moved fifteen Compose-screen and render-path files out of
 # com.naviveylin.platform.map into com.naviveylin.mapcanvas, so the row set went 62 → 63 — one row split
+# The settings migration (item #1655) moved five Android and libosmscout bound settings files out of
+# com.naviveylin.data into com.naviveylin.settings, so the row set went 62 → 63 — one row split
 # into two, not a row added.
 # The share migration (item #1052) split com.naviveylin.share: the pure outcome types and the handler are
 # com.naviveylin.feature.share, the intent parser is com.naviveylin.platform.share, so the row set went
@@ -81,6 +83,7 @@
 app	com.naviveylin	shell	-	any
 app	com.naviveylin.concept	concept	-	-
 app	com.naviveylin.data	platform	-	concept,port
+app	com.naviveylin.settings	platform	-	concept,port
 app	com.naviveylin.searchaddress	platform	-	concept,port
 app	com.naviveylin.mapsource	platform	-	concept,port
 app	com.naviveylin.di	shell	-	any

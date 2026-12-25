@@ -42,11 +42,11 @@ import com.naviveylin.mapsource.MapSourceSwitchPlan
 import com.naviveylin.mapsource.MapSourceSwitchUseCase
 import com.naviveylin.mapsource.MapSourceSwitcher
 import com.naviveylin.mapsource.MapStorageManager
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.mapsource.MapUpdates
 import com.naviveylin.mapsource.MapUpdatesState
-import com.naviveylin.data.selectedMapSource
-import com.naviveylin.data.withSelectedMapSource
+import com.naviveylin.settings.selectedMapSource
+import com.naviveylin.settings.withSelectedMapSource
 import com.naviveylin.R
 import com.naviveylin.service.MapDownloadService
 import dagger.hilt.android.lifecycle.HiltViewModel

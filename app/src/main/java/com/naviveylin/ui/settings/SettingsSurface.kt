@@ -48,7 +48,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.naviveylin.R
-import com.naviveylin.data.AppSettings
+import com.naviveylin.settings.AppSettings
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 

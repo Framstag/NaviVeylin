@@ -8,7 +8,7 @@ import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.geometry.OverrunWindow
 import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.core.platform.RenderBitmapPool
-import com.naviveylin.data.RenderMode
+import com.naviveylin.settings.RenderMode
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel

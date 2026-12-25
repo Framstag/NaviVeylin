@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.settings
 
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.mapsource.port.MapSource

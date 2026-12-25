@@ -2,7 +2,7 @@ package com.naviveylin.ui.settings.specs
 
 import com.naviveylin.R
 import com.naviveylin.core.geometry.VehicleAnchorPosition
-import com.naviveylin.data.AppSettings
+import com.naviveylin.settings.AppSettings
 import com.naviveylin.ui.settings.SettingChoice
 import com.naviveylin.ui.settings.SettingControl
 import com.naviveylin.ui.settings.SettingControlPayload

@@ -1,7 +1,7 @@
 package com.naviveylin.ui.settings
 
-import com.naviveylin.data.AppSettings
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.SettingsStorage
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton

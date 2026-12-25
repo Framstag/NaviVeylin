@@ -11,7 +11,7 @@ import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.mapsource.BasemapRegistrar
 import com.naviveylin.data.HttpUrlFetcher
 import com.naviveylin.mapsource.MapSourceRegistry
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.test.MainDispatcherRule
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.Dispatchers

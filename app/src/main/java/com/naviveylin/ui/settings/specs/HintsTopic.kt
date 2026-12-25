@@ -18,7 +18,7 @@ internal val hintsAnnouncementsSection =
 /**
  * The rows of the "Hinweise & Sprache" topic (spec: `settings-taxonomy`, spec: `voice-guidance`).
  *
- * Each row is one persisted value, read from and written to [com.naviveylin.data.AppSettings]; the
+ * Each row is one persisted value, read from and written to [com.naviveylin.settings.AppSettings]; the
  * surface renders them and the controller persists the write (design D1, D2). The phone's own voice
  * switch is phone-only, the car's switch is marked for Android Auto and writes only the car's value,
  * and the announcement rows are shared — one value both surfaces read (spec: `voice-guidance`).

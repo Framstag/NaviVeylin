@@ -2,8 +2,8 @@ package com.naviveylin.ui.settings
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import com.naviveylin.data.AppSettings
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.SettingsStorage
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -116,13 +116,13 @@ class SettingsControllerTest {
         val controller = SettingsController(storage)
         // A value another seam wrote after this host's last read: the transform must see it, so the
         // controller cannot revert a field it does not own (design D2 — one writer, one transaction).
-        storage().update { it.copy(renderMode = com.naviveylin.data.RenderMode.DIRECT) }
+        storage().update { it.copy(renderMode = com.naviveylin.settings.RenderMode.DIRECT) }
         controller.load()
 
         controller.update { it.copy(keepScreenOn = false) }
 
         val persisted = storage.load()
-        assertEquals(com.naviveylin.data.RenderMode.DIRECT, persisted.renderMode)
+        assertEquals(com.naviveylin.settings.RenderMode.DIRECT, persisted.renderMode)
         assertEquals(false, persisted.keepScreenOn)
     }
 

@@ -4,7 +4,7 @@ import android.content.Context
 import com.framstag.libosmscout.client.OSMScoutClient
 import com.naviveylin.core.runtime.EngineDispatchers
 import com.naviveylin.core.diagnostics.EngineTimeSource
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.navigation.NavigationEngine
 import com.naviveylin.navigation.VoiceGuidance

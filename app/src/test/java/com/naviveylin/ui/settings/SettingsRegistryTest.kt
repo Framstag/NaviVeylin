@@ -1,7 +1,7 @@
 package com.naviveylin.ui.settings
 
 import com.naviveylin.R
-import com.naviveylin.data.AppSettings
+import com.naviveylin.settings.AppSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

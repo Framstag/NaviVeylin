@@ -1,4 +1,6 @@
 package com.naviveylin.data
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.SettingsStorage
 
 import com.naviveylin.mapsource.MapSourceRegistry
 

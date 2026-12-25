@@ -1,5 +1,6 @@
-package com.naviveylin.data
+package com.naviveylin.settings
 
+import com.naviveylin.data.AmbientLightSensitivity
 import android.content.Context
 import android.util.Log
 import com.naviveylin.mapsource.StoredMapUpdate

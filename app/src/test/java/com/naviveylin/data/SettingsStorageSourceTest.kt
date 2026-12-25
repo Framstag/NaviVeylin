@@ -1,4 +1,8 @@
 package com.naviveylin.data
+import com.naviveylin.settings.selectedMapSource
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.SettingsStorage
+import com.naviveylin.settings.withSelectedMapSource
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

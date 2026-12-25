@@ -19,7 +19,7 @@ import com.naviveylin.test.streetNameOf
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.runtime.EngineDispatchers
 import com.naviveylin.core.guidance.FailureReason
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.location.LocationConsumers
 import com.naviveylin.location.LocationService

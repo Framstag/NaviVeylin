@@ -19,7 +19,7 @@ import com.naviveylin.mapsource.BasemapRegistrar
 import com.naviveylin.data.HttpUrlFetcher
 import com.naviveylin.mapsource.MapSourceRegistry
 import com.naviveylin.mapsource.MapStorageManager
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.test.ComposeSandboxRule
 import org.junit.Assert.assertTrue
 import org.junit.Rule

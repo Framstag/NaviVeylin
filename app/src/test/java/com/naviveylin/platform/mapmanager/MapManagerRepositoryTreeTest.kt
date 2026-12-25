@@ -12,13 +12,13 @@ import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
 import com.naviveylin.core.mapsource.port.MapSourceRecord
 import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
-import com.naviveylin.data.AppSettings
+import com.naviveylin.settings.AppSettings
 import com.naviveylin.mapsource.BasemapRegistrar
 import com.naviveylin.data.HttpUrlFetcher
 import com.naviveylin.mapsource.MapSourceRegistry
 import com.naviveylin.mapsource.MapStorageManager
-import com.naviveylin.data.SettingsStorage
-import com.naviveylin.data.withSelectedMapSource
+import com.naviveylin.settings.SettingsStorage
+import com.naviveylin.settings.withSelectedMapSource
 import com.naviveylin.test.MainDispatcherRule
 import com.naviveylin.test.LoopbackTlsServer
 import com.sun.net.httpserver.HttpExchange

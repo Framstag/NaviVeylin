@@ -10,10 +10,10 @@ import com.naviveylin.core.follow.ZoomWalk
 import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.data.AssetCopier
-import com.naviveylin.data.DarkModeController
+import com.naviveylin.settings.DarkModeController
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.searchaddress.SearchHistoryRepository
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.data.ViewportStorage
 import com.naviveylin.feature.share.SharedLocationHandler
 import com.naviveylin.location.GpsFix

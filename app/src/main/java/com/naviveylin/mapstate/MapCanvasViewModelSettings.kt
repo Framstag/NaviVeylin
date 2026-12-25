@@ -8,10 +8,10 @@ import com.naviveylin.core.runtime.MapStyleLoadReporter
 import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.data.AmbientLightSensitivity
-import com.naviveylin.data.AppSettings
-import com.naviveylin.data.DarkModePreference
-import com.naviveylin.data.clampLongPressTimeoutMs
-import com.naviveylin.data.RenderMode
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.DarkModePreference
+import com.naviveylin.settings.clampLongPressTimeoutMs
+import com.naviveylin.settings.RenderMode
 import com.naviveylin.core.platform.ResultMarkings
 import com.naviveylin.core.platform.SearchRowIcons
 import kotlinx.coroutines.flow.first

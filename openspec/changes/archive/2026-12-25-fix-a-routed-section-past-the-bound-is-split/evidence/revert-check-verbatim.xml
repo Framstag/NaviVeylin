@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="routed-read" tests="4" failures="1">
+    <testcase name="routed-read#bound" classname="routed-read">
+    </testcase>
+    <testcase name="routed-read#route" classname="routed-read">
+    </testcase>
+    <testcase name="routed-read#numbers" classname="routed-read">
+    </testcase>
+    <testcase name="routed-read#verbatim" classname="routed-read">
+      <failure message="§8c does not carry the base commit's lines 151-212 verbatim"/>
+    </testcase>
+</testsuite>

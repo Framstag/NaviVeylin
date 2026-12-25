@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/tests/check-rule-routes-selftest.sh" tests="14" failures="1" errors="0" time="16" run="3706385">
+  <system-out>check-rule-routes: 0 glob(s) match no tracked path, 1 rule(s) are reached by no glob, 0 rule(s) state no name check-rule-routes: 0 document(s) are matched by no glob, 0 guideline route(s) carry a document their glob does not match check-rule-routes-selftest: 1 of 14 cases failed</system-out>
+</testsuite>

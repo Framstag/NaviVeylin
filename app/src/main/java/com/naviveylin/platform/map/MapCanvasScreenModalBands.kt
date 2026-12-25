@@ -77,6 +77,8 @@ import com.naviveylin.mapstate.setSearchMode
 import com.naviveylin.mapstate.showOnMap
 import com.naviveylin.mapstate.showSnackbar
 import com.naviveylin.mapstate.toggleFavoritesSheet
+import com.naviveylin.mapoverlay.LocationDetailsDialog
+import com.naviveylin.mapoverlay.PreciseLocationRequiredDialog
 
 
 

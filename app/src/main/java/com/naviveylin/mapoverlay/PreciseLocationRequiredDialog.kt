@@ -1,5 +1,4 @@
-package com.naviveylin.platform.map
-
+package com.naviveylin.mapoverlay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton

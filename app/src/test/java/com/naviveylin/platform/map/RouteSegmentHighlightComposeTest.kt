@@ -12,6 +12,8 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapoverlay.RouteSegmentHighlightOverlay
+import com.naviveylin.mapoverlay.ROUTE_SEGMENT_HIGHLIGHT_TAG
 
 /**
  * Compose tests for the analysed-segment layer (spec: `route-analysis`): the layer

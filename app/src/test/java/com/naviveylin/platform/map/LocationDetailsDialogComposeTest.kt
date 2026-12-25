@@ -28,6 +28,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import java.util.Locale
+import com.naviveylin.mapoverlay.LocationDetailsDialog
 
 /**
  * Compose tests for the full-screen details dialog (spec: enhanced-details-sheet):

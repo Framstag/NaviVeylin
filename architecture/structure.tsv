@@ -16,6 +16,9 @@
 # The search-and-address migration (item #1657) moved six Android and libosmscout bound files out of
 # com.naviveylin.data into com.naviveylin.searchaddress, so the row set went 60 → 61 — one row split
 # into two, not a row added.
+# The map-overlay migration (item #1664) moved fourteen overlay, control and input files out of
+# com.naviveylin.platform.map into com.naviveylin.mapoverlay, so the row set went 61 → 62 — one row
+# split into two, not a row added.
 # The share migration (item #1052) split com.naviveylin.share: the pure outcome types and the handler are
 # com.naviveylin.feature.share, the intent parser is com.naviveylin.platform.share, so the row set went
 # 34 → 35 — one row split into two, not a row added.
@@ -97,6 +100,7 @@ app	com.naviveylin.platform.attribution	platform	attribution	concept,port,featur
 app	com.naviveylin.feature.map	feature	map	concept,port
 app	com.naviveylin.platform.map	platform	map	concept,port,feature/map
 app	com.naviveylin.mapstate	platform	-	concept,port
+app	com.naviveylin.mapoverlay	platform	-	concept,port
 app	com.naviveylin.feature.mapmanager	feature	mapmanager	concept,port
 app	com.naviveylin.platform.mapmanager	platform	mapmanager	concept,port,feature/mapmanager,feature/mapsource
 app	com.naviveylin.ui.navigation	platform	navigation	concept,port,feature/navigation

@@ -14,6 +14,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapoverlay.CarSessionIndicator
 
 /**
  * Compose tests for the car-session advisory [CarSessionIndicator] (spec:

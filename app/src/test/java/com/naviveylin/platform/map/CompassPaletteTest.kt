@@ -9,6 +9,8 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
 import com.naviveylin.mapstate.GpsFixQuality
+import com.naviveylin.mapoverlay.compassFillColor
+import com.naviveylin.mapoverlay.compassOnFillColor
 
 /**
  * Plain-JUnit tests for the compass palette (spec: compass-button — GPS fix

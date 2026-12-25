@@ -21,6 +21,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapoverlay.LocationMarkerOverlay
 
 /**
  * Smoke test for [MapRenderer] construction and pure helpers.

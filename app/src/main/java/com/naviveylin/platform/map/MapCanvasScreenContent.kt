@@ -95,6 +95,11 @@ import com.naviveylin.mapstate.snapshotPreNavigationMode
 import com.naviveylin.mapstate.startLocationUpdates
 import com.naviveylin.mapstate.stopLocationUpdates
 import com.naviveylin.mapstate.updateCenter
+import com.naviveylin.mapoverlay.CarSessionSurface
+import com.naviveylin.mapoverlay.PreciseLocationAction
+import com.naviveylin.mapoverlay.preciseLocationAction
+import com.naviveylin.mapoverlay.speedWidgetInput
+import com.naviveylin.mapoverlay.streetPillAtTop
 
 /**
  * The screen's lifecycle observer: the viewport is saved and location updates stop on pause, and the grant is

@@ -1,5 +1,4 @@
-package com.naviveylin.platform.map
-
+package com.naviveylin.mapoverlay
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row

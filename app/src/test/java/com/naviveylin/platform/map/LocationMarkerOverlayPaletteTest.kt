@@ -34,6 +34,7 @@ import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import com.naviveylin.mapoverlay.LocationMarkerOverlay
 
 /**
  * The accuracy circle SHALL follow the resolved presentation (spec: gps-location-marker —

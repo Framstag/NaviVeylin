@@ -47,6 +47,11 @@ import com.naviveylin.mapstate.toggleFavoritesSheet
 import com.naviveylin.mapstate.updateCenter
 import com.naviveylin.mapstate.zoomIn
 import com.naviveylin.mapstate.zoomOut
+import com.naviveylin.mapoverlay.CarSessionIndicator
+import com.naviveylin.mapoverlay.FreeDrivingStreetPill
+import com.naviveylin.mapoverlay.LocationOptionsOverlay
+import com.naviveylin.mapoverlay.QuickSheetState
+import com.naviveylin.mapoverlay.SpeedWidgetInput
 
 private const val ZOOM_IN_PRESSED_LOG = "zoom+ pressed"
 private const val TAG = "MapCanvasScreen"

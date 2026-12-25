@@ -50,6 +50,8 @@ import com.naviveylin.mapstate.GpsFixQuality
 import com.naviveylin.mapstate.MapCanvasViewModel
 import com.naviveylin.mapstate.MapMode
 import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapoverlay.CompassButton
+import com.naviveylin.mapoverlay.compassFillColor
 
 /**
  * Verifies the GPS fix quality of [MapCanvasViewModel] (spec: `gps-fix-quality`).

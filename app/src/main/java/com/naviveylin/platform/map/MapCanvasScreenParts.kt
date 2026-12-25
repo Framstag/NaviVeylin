@@ -88,6 +88,10 @@ import com.naviveylin.mapstate.onLongPress
 import com.naviveylin.mapstate.renderMap
 import com.naviveylin.mapstate.updateCenter
 import com.naviveylin.mapstate.updateMagnification
+import com.naviveylin.mapoverlay.CompassButton
+import com.naviveylin.mapoverlay.SpeedWidget
+import com.naviveylin.mapoverlay.SpeedWidgetInput
+import com.naviveylin.mapoverlay.ZoomControls
 
 
 /**

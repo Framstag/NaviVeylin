@@ -41,6 +41,7 @@ import com.naviveylin.mapstate.onPoiCategorySelected
 import com.naviveylin.mapstate.onPoiEntryClick
 import com.naviveylin.mapstate.onPoiFilterChanged
 import com.naviveylin.mapstate.onPoiRadiusChanged
+import com.naviveylin.mapoverlay.LocationDetailsDialog
 
 /**
  * Compose UI tests for the search dialog's POIs mode (spec: poi-search,

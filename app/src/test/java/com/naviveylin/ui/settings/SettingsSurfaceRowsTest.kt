@@ -42,11 +42,11 @@ import com.naviveylin.data.AppSettings
 import com.naviveylin.data.DarkModePreference
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.routingProfileFor
-import com.naviveylin.platform.map.CompassButton
+import com.naviveylin.mapoverlay.CompassButton
 import com.naviveylin.mapstate.GpsFixQuality
-import com.naviveylin.platform.map.LocationOptionsOverlay
+import com.naviveylin.mapoverlay.LocationOptionsOverlay
 import com.naviveylin.mapstate.MapMode
-import com.naviveylin.platform.map.QuickSheetState
+import com.naviveylin.mapoverlay.QuickSheetState
 import com.naviveylin.mapstate.applySurfaceWrite
 import com.naviveylin.mapstate.onSetFreeFormOrientation
 import com.naviveylin.mapstate.onToggleAutoZoom

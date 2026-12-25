@@ -786,23 +786,24 @@
         "Backlog.md §14"
       ],
       "rules": [
+        "Backlog.md §14 \"a reversal is recorded, not deleted.\"",
+        "Backlog.md §3 \"The analysis's three rows are one area, and one rule is one item.\"",
+        "Backlog.md §3 \"a container's child carries a type of its own.\"",
+        "Backlog.md §3 \"an open container names at least one child, or it is reported.\"",
         "Backlog.md §3 \"one item is one issue, and everything a reader selects on is a label.\"",
         "Backlog.md §3 \"priority is a stored fact with a recorded basis, not a number recomputed on every reading.\"",
+        "Backlog.md §3 \"the same screen judges the container, not only the child — and a container nothing can close is refused as\"",
         "Backlog.md §3 \"the tracker's own classification is an axis of its own, and a container is never work.\"",
-        "Backlog.md §3 \"a container's child carries a type of its own.\"",
-        "Backlog.md §3 \"The analysis's three rows are one area, and one rule is one item.\"",
         "Backlog.md §4 \"an invariant is stated with the observation that would falsify it.\"",
-        "Backlog.md §14 \"a reversal is recorded, not deleted.\"",
-        "Backlog.md §5 \"an answer reaches the next worker's package.\"",
-    "Backlog.md §5 \"a filing's questions are objects, and a count of them is not the guard.\"",
-        "Backlog.md §5 \"a closure leaves no decision label behind.\"",
-        "Backlog.md §5 \"a park writes its answer and moves no label.\"",
-        "Backlog.md §5 \"a park is recognised by its own mark, and the answer's shape is no evidence.\"",
         "Backlog.md §5 \"a block asks its own question.\"",
-        "Backlog.md §5 \"a stale skip asks its own question, and is never parked on a bare hold.\"",
+        "Backlog.md §5 \"a closure leaves no decision label behind.\"",
+        "Backlog.md §5 \"a filing's questions are objects, and a count of them is not the guard.\"",
+        "Backlog.md §5 \"a park is recognised by its own mark, and the answer's shape is no evidence.\"",
+        "Backlog.md §5 \"a park writes its answer and moves no label.\"",
         "Backlog.md §5 \"a reviewed falsification closes the item as mis-diagnosed, and only on an unchanged tree.\"",
-        "Backlog.md §5 \"the queue reads the whole labelled set, and refuses one it could not cover.\"",
-        "Backlog.md §3 \"the same screen judges the container, not only the child — and a container nothing can close is refused as\""
+        "Backlog.md §5 \"a stale skip asks its own question, and is never parked on a bare hold.\"",
+        "Backlog.md §5 \"an answer reaches the next worker's package.\"",
+        "Backlog.md §5 \"the queue reads the whole labelled set, and refuses one it could not cover.\""
       ]
     },
     {

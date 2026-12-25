@@ -127,6 +127,42 @@ The recipes are `guidelines/BuildNative.recipes.md` §10i.
   `Demos/src/RouteSteps.cpp` prints a route's description nodes beside the published steps and names, per
   motorway enter/change, the node carrying the record; recipe `guidelines/BuildNative.recipes.md` §10k.
 
+## 11. Measuring a phone UI finding (do this before changing code)
+
+A finding that lives in pixels ("the segment is still not completely visible", "the card is too high", "the
+highlight is the wrong one") cannot be settled by reading projection, fit or layout code: the model and the
+tests you write from it are self-consistent by construction.
+
+1. **Rule: make the app tell you the numbers, coordinate-free.** Add (or read) a diagnostics line that reports
+   indices, pixels, the free band and a verdict — never a position (spec `auto-diagnostics`). The route analysis
+   carries `MapCanvasVM: segment focus: range=… mag=… covered=… band=[0,…] margin=… bboxPx=[…] inside=…`.
+2. **Rule: look at the screenshot, then measure it — never only describe it.** Have a throwaway child session
+   read the frame (§1, "Looking at a screenshot") and say what is on screen; that look is triage, and only its
+   text enters this session. The verdict comes from `tools/measure-highlight.py`, which finds the
+   analysed-segment highlight by its casing colour, derives the card top from a `uiautomator dump` and prints
+   the highlight's bounding box against the free band (exit 0 inside / 1 clipped / 2 no highlight). Only the
+   script's numbers and exit code are evidence — a vision description never replaces them. Screenshot, dump and
+   the app's own `MapCanvasVM: segment focus:` line must come from the same moment, and the script takes that
+   literal line as a required input (`--state`) — the line is printed only for an analysed step, so a verdict is
+   answered only for a frame that carries one, and a band that ends at the canvas bottom or disagrees with the
+   shot's is refused.
+   A refusal is `verdict: REFUSED (<reason>)` with the no-highlight exit 2, never `inside`; a positive verdict
+   still needs the match to be a stroke — hundreds or thousands of `px` over many rows, not tens of pixels
+   spread wide.
+3. **Rule: compare the two verdicts.** Model `inside=true` + measured `CLIPPED` is the bug. Model `inside=true`
+   + measured `inside=true` means the symptom is somewhere else — ask the owner *where* and *when* before
+   changing anything.
+4. **Rule: say when a measurement was impossible** (a stationary emulator cannot produce follow drift) instead
+   of implying device proof.
+5. **Rule: iterate with focused suites and drive the device with one reusable script** —
+   `--tests "com.naviveylin.ui.<area>.*"`, the full both-flavor gate once before the commit, and a scratch
+   script kept outside the tracked tree (`.pi/logs/<check-name>/`, `/tmp`), never beside a skill. The skills
+   under `.pi/skills/` are versioned (§1) — rules that must survive belong here, in `AGENTS.md` or in
+   `openspec/config.yaml`.
+
+(The detector's coverage, the measured false-positive case and the worked example are
+`guidelines/BuildNative.why.md` §11.)
+
 ## 12. Native build and vcpkg
 
 The native facts have no rule status — they are what the build is made of — so they live next to the rest of

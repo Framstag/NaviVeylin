@@ -1970,7 +1970,10 @@ MUTATIONS=(
   # 1496.3 was written and removed the same hour: the witness line's own sed pattern could not be expressed in the
   # record format without escaping that a reader cannot check, and `1496.2` already makes the same statement — the
   # witness test is the invariant, and blanking it closes #44. A record that cannot be read is not a guard.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2655\t#run.sh\t2654\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2656\t#run.sh\t2655\t#'
+  # 1452.1 — a landed item carries the change it names (issue #1452): without the refusal in `end-item`'s guard a
+  # branch that carries no copy of the change lands as if it held the plan, which is the item this case must notice.
+  '1452.1@-@tools/loop/worktree.sh@run#anItemWhoseChangeTheBranchLacksIsNotLanded@the refusal of a branch that carries no copy of the change the item names (issue #1452)@s|^  if \[ -n "\$change" \] && ! change_on_branch "\$change"; then$|  if false; then|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

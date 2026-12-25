@@ -1,0 +1,59 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=c8868f367fce35e3819fcdbfd7db84fb03f1d989 paths=21 insertions=410 deletions=89
+LOOP-MEASURE-PATH guidelines/Backlog.recipes.md
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/design.md
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/after-change.xml
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/focused-cases.log
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/focused-cases.xml
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/measure.log
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/mutation-1452-1.log
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/red-on-HEAD.log
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/red-on-HEAD.xml
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/reproduction-clean.log
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/reproduction-clean.xml
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/proposal.md
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/specs/agent-issue-loop/spec.md
+LOOP-MEASURE-PATH openspec/changes/fix-a-landed-item-carries-the-change-it-names/tasks.md
+LOOP-MEASURE-PATH tools/loop/layout.tsv
+LOOP-MEASURE-PATH tools/loop/run.sh
+LOOP-MEASURE-PATH tools/loop/shared.tsv
+LOOP-MEASURE-PATH tools/loop/tests/cases/run-9.sh
+LOOP-MEASURE-PATH tools/loop/tests/loop-case-index.sh
+LOOP-MEASURE-PATH tools/loop/tests/loop-mutations.sh
+LOOP-MEASURE-PATH tools/loop/worktree.sh
+LOOP-MEASURE-CHECK tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+LOOP-MEASURE-CHECK tools/loop/tests/loop-selftest.sh --from-git c8868f367fce35e3819fcdbfd7db84fb03f1d989 --tier fast
+LOOP-MEASURE-CHECK tools/loop/tests/loop-selftest.sh --case run#theBaseAheadOfItsRemoteIsRefused
+LOOP-MEASURE-CHECK bash tools/loop/tests/loop-mutations.sh --check
+LOOP-MEASURE-CHECK tools/loop/tests/loop-mutations-selftest.sh
+LOOP-MEASURE-CHECK bash tools/gen-feature-list.sh --check-classification
+LOOP-MEASURE-CHECK tools/check-doc-values.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-values-selftest.sh
+LOOP-MEASURE-CHECK tools/check-doc-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-rule-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-rule-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-todo-references.sh
+LOOP-MEASURE-CHECK tools/check-openspec-hygiene.sh
+LOOP-MEASURE-CHECK tools/tests/check-openspec-hygiene-selftest.sh
+LOOP-MEASURE-CHECK tools/check-portability.sh
+LOOP-MEASURE-CHECK tools/tests/check-portability-selftest.sh
+LOOP-MEASURE-CHECK tools/tests/mutate-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/portability-mutations.json --list
+LOOP-MEASURE-CHECK tools/issues/tests/issue-tooling-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list
+LOOP-MEASURE-SUITE cases=749 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE fix-a-landed-item-carries-the-change-it-names scenarios=2 cases=2 unnamed=0
+LOOP-MEASURE-TALLY openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/after-change.xml tests=1 failures=0 time=49s
+LOOP-MEASURE-TALLY openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/focused-cases.xml tests=4 failures=0 time=61s
+LOOP-MEASURE-TALLY openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/red-on-HEAD.xml tests=1 failures=1 time=47s
+LOOP-MEASURE-TALLY openspec/changes/fix-a-landed-item-carries-the-change-it-names/evidence/reproduction-clean.xml tests=1 failures=0 time=22s
+LOOP-MEASURE-SURFACE none — the proposal carries no surface: line
+LOOP-MEASURE-END

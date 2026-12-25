@@ -1941,6 +1941,13 @@ already carries the base is skipped) and a dry run skips it and writes nothing. 
 `run#aConflictingStandingRequestIsRebasedAtTheBoundary` with `prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked`;
 its mutation is `tools/loop/tests/loop-mutations.sh` 1497.1.
 
+The branch carries the item's plan before it lands (issue #1452): `end-item` refuses a branch that carries neither
+the change the item names, `<family>/<change>`, nor its archived twin `<family>/archive/*-<change>/`, with
+`LOOP-CHANGE-MISSING: the branch carries no <family>/<change> and no archived copy of it — the item is blocked, not
+landed`, and the run records the item blocked whether or not a first commit moved HEAD, opening no request and
+closing nothing. The guard is `run#anItemWhoseChangeTheBranchLacksIsNotLanded`; its mutation is
+`tools/loop/tests/loop-mutations.sh` 1452.1.
+
 ## §7e Leftovers, the report and the queue
 
 A publish the remote refused is a **leftover**, and the report names it. `push_branch` is the loop's only push and it

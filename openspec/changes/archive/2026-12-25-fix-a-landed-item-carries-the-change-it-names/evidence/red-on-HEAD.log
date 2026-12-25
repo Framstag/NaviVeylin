@@ -1,0 +1,223 @@
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   an item whose branch lacks its change is blocked, not landed: agent-issue-loop: items=1 minutes=90 review=on pre-gate-review=on may-close=yes push=no max-decisions=10 max-review-rounds=2 review-read-only=on strict-outside-write=no child-max-seconds=7200 child-turns-max=worker:300,worker-gate:100,worker-tail:65,worker-rework:150,reviewer:120,reviewer-pre-gate:110 child-checks-max=40 item-context-warn=90000 item-context-max=250000 item-context-bounds=worker:250000,worker-gate:250000,worker-tail:250000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:250000 min-free-mib=1024 free-mib=8700 dry-run=0 reset-worktree=0 agent-roles=worker-gate,worker-tail,worker-rework,reviewer,reviewer-pre-gate quota=off record=/home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/run-events.jsonl record-max=4194304
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| run: the pre-screen runs next and is not instant; live view: bash tools/loop/state.sh show · state directory /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| lock held: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/lock (owner 592720)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| state: budget 1 items / 90 min · review on · may-close yes · max-decisions 10 · max-review-rounds 2 · base 19ae23876e8c
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| state: bounds result 2000 · context warn 90000 · context max 250000 · worker prompt 32500
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| state: deadline 2026-12-25T12:20:13Z
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| base-red: measured by the gate that first needs a step — no pre-flight runs at the start
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: pre-screen · 6s · started — its own output follows as it is written, its text is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/prescreen.log
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   #31 [improvement/tooling] rank 1 — §31 A tier-B item whose change a person prepared and gated
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: pre-screen · 9s · finished (exit 0) — the run decides on it next
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261225-105018')
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| HEAD ist jetzt bei 19ae238 the readiness checker for the prepared change
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| worktree /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop on branch loop-20261225-105018 from 19ae23876e8c (1 local.prop* copied)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| worktree: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop on loop-20261225-105018 from 19ae23876e8c
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: worktree · 10s · ready — loop on loop-20261225-105018 from 19ae23876e8c
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| state: the open pull-request count 'gh pr list --limit 100 --json number --jq length' could not be read — the bound is not applied
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| stub gh: recorded `gh issue edit`
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| pick #31
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: item · 14s · picked #31 — its report is written to /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/items/31/worker-report.md
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: worker-prompt started (log /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/items/31/worker-report.md)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: worker-prompt finished in 0s (exit 0, log 223 B)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: worker-tail-prompt started (log /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/items/31/worker-tail-report.md)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: worker-tail-prompt finished in 0s (exit 0, log 223 B)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: commit · 18s · end-item returned — HEAD e86bed635d65 (base 19ae23876e8c)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: gate · 19s · read — 1 XML in the gate's tally directory app/build/test-results/loop-gate
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (b7e8831)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: reviewer-prompt-1 started (log /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/items/31/reviewer-report-1.md)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| loop: reviewer-prompt-1 finished in 1s (exit 0, log 14 B)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (0b73148)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| run: item #31 rebased fix/issue-31-a-tier-b-item-whose-change-a-person-prep onto main before publishing it — 0 commit(s) behind, 4 ahead: current
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| To /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/origin.git
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|  * [new branch]      fix/issue-31-a-tier-b-item-whose-change-a-person-prep -> fix/issue-31-a-tier-b-item-whose-change-a-person-prep
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| Branch 'fix/issue-31-a-tier-b-item-whose-change-a-person-prep' folgt nun 'origin/fix/issue-31-a-tier-b-item-whose-change-a-person-prep'.
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| run: item #31 opened pull request #41: fix/issue-31-a-tier-b-item-whose-change-a-person-prep → main — checks unknown, mergeable unknown, 0 openrun: item #31 asked the forge to land request #41 onto main — commit d17d3f3cbc43329d385df5aae416a0b464cce416, landing forge
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| HEAD ist jetzt bei 0b73148 review: 2026-01-01-fix-demo round 1 passed (#31)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| Branch fix/issue-31-a-tier-b-item-whose-change-a-person-prep entfernt (war 0b73148).
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| released: branch fix/issue-31-a-tier-b-item-whose-change-a-person-prep removed (the forge landed its work)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| stub gh: recorded `gh issue edit`
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| stub gh: recorded `gh issue edit`
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| closed #31 (completed)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| close #31
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   landing #31 d17d3f3cbc43329d385df5aae416a0b464cce416: unscored — the pipeline runs of this commit could not be read
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| item #31: closed (2026-01-01-fix-demo) · 11.843s · 1 review round(s)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| state: the open pull-request count 'gh pr list --limit 100 --json number --jq length' could not be read — the bound is not applied
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| stop: item cap reached (1/1)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| **agent-issue-loop — 2026-12-25T10:50:41Z** (budget 1 items / 90 min · review on · review rounds 2 · may-close yes · max-decisions 10 · base d17d3f3cbc43)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| 
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| source: the state file is the authority for every figure below · the record is a cross-check (--from-events)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| 
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| bounds: result bound 2000 · context warn 90000 · context max 250000 · worker prompt 32500
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| 
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| closed 1 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 · budget left 0 items / 90 min · spent 0 min
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| 
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| stop: item cap reached (1/1)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| 
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| over the item token bound (16858818 tokens): none
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| bound: 0 of 1 items (0.0 %) · archive: -
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| route: - · no guideline directory at guidelines — a route cannot resolve, so none is counted
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| archive classes: -
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| rounds a bound ended: 0 of 1 item(s) · none
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| closed 1 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 of 1 items · budget 90 min
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| 
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| | issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round | model |
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| | #31 | improvement | closed | 2026-01-01-fix-demo | the fixture has exactly one cause | Demo#case fails on HEAD — XML tests=1 failures=1 (2026-01-01T00:00:00Z) | tests=1 failures=0 (fixture) | 1 | 11s | - | - | - | done | - | - | - | - | - | - | - |
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| 
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| merged finished attempts: #31 fix/issue-31-a-tier-b-item-whose-change-a-person-prep · commits d17d3f3 · evidence 
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| no exclusions
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| 
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| skipped: none
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| mis-diagnosed: none
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| excluded before any work: none
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| cut short by the run's own bound: none
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| what the bound cut from a round's input: none
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| rounds a bound cut and the run restarted: none
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| by epic: none — no item of this run recorded an epic
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| decisions the owner owes: none
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| reshape requests: none
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| branches: loop-20261225-105018
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| landed, removable: loop-20261225-105018
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| publish refused: none
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| worktree: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop (kept for the next run)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| state: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/run.json
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| 
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| trend — this run's own items; no rate is green or red in one run:
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   review: 1/1 first rounds passed · 0 undecided · 0 never reviewed
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   waived: 0 of 1 closed items · no close was over a gate that did not pass
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   attributed: 0 of 1 items recorded which tree fails the case their gate named · no red gate was attributed
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   retried: 0 of 1 items were asked their change child twice
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   wall:   median 12 s (min 12, max 12) · 1 items
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   calls:  - · no item recorded a turn
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   reads:  - · no item recorded a file read · the rule counted no second read
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   volume: no item recorded a file read
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   phases: - · no item recorded a phase duration
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   gate share: - · no item recorded a phase duration, so no item holds a gate bucket to take a share of
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   outside items: 57.7 % — 16.2 s of the 28 s window outside every item wall (11.8 s over 1 item)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   roles:  - · no item recorded a session role
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   after the first gate: - · no item of this run ran a gate in its stream
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   truncated: - · no item had its stream rotated
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   landings: - · no landing is scored yet · 1 unscored
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| 
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| actions the caller owes: decide 0 · land 0 · resume 0 · worktree 1 (/home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded|   1. keep or remove the worktree /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop — the next run reuses its warm build; --clean-worktree removes it at the end of a run
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| worktree: removed app/build (16384 B)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| worktree: 1 build path(s) removed from the kept worktree: 16384 B — its sources and its git state stay
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| worktree kept for the next run: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| removed loop-20261225-105018 (its patches are in the base)
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| kept origin/fix/issue-31-a-tier-b-item-whose-change-a-person-prep — the open pull requests could not be read
+run#anItemWhoseChangeTheBranchLacksIsNotLanded| worktree: 1 landed branch(es) removed · 0 kept (carries work the base does not) · 0 kept (checked out) · 0 kept (the reviewer refused it) · 1 kept (the open pull requests could not be read): expected 'blocked', got 'done'
+--- run#anItemWhoseChangeTheBranchLacksIsNotLanded[0] (exit 1)
+  an item whose branch lacks its change is blocked, not landed: agent-issue-loop: items=1 minutes=90 review=on pre-gate-review=on may-close=yes push=no max-decisions=10 max-review-rounds=2 review-read-only=on strict-outside-write=no child-max-seconds=7200 child-turns-max=worker:300,worker-gate:100,worker-tail:65,worker-rework:150,reviewer:120,reviewer-pre-gate:110 child-checks-max=40 item-context-warn=90000 item-context-max=250000 item-context-bounds=worker:250000,worker-gate:250000,worker-tail:250000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:250000 min-free-mib=1024 free-mib=8700 dry-run=0 reset-worktree=0 agent-roles=worker-gate,worker-tail,worker-rework,reviewer,reviewer-pre-gate quota=off record=/home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/run-events.jsonl record-max=4194304
+run: the pre-screen runs next and is not instant; live view: bash tools/loop/state.sh show · state directory /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop
+lock held: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/lock (owner 592720)
+state: budget 1 items / 90 min · review on · may-close yes · max-decisions 10 · max-review-rounds 2 · base 19ae23876e8c
+state: bounds result 2000 · context warn 90000 · context max 250000 · worker prompt 32500
+state: deadline 2026-12-25T12:20:13Z
+base-red: measured by the gate that first needs a step — no pre-flight runs at the start
+loop: pre-screen · 6s · started — its own output follows as it is written, its text is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/prescreen.log
+pre-screen: 1 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+  #31 [improvement/tooling] rank 1 — §31 A tier-B item whose change a person prepared and gated
+loop: pre-screen · 9s · finished (exit 0) — the run decides on it next
+Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261225-105018')
+HEAD ist jetzt bei 19ae238 the readiness checker for the prepared change
+worktree /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop on branch loop-20261225-105018 from 19ae23876e8c (1 local.prop* copied)
+worktree: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop on loop-20261225-105018 from 19ae23876e8c
+loop: worktree · 10s · ready — loop on loop-20261225-105018 from 19ae23876e8c
+state: the open pull-request count 'gh pr list --limit 100 --json number --jq length' could not be read — the bound is not applied
+stub gh: recorded `gh issue edit`
+pick #31
+loop: item · 14s · picked #31 — its report is written to /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/items/31/worker-report.md
+loop: worker-prompt started (log /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/items/31/worker-report.md)
+loop: worker-prompt finished in 0s (exit 0, log 223 B)
+loop: worker-tail-prompt started (log /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/items/31/worker-tail-report.md)
+loop: worker-tail-prompt finished in 0s (exit 0, log 223 B)
+loop: commit · 18s · end-item returned — HEAD e86bed635d65 (base 19ae23876e8c)
+loop: gate · 19s · read — 1 XML in the gate's tally directory app/build/test-results/loop-gate
+recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (b7e8831)
+loop: reviewer-prompt-1 started (log /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/items/31/reviewer-report-1.md)
+loop: reviewer-prompt-1 finished in 1s (exit 0, log 14 B)
+recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (0b73148)
+run: item #31 rebased fix/issue-31-a-tier-b-item-whose-change-a-person-prep onto main before publishing it — 0 commit(s) behind, 4 ahead: current
+To /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/origin.git
+ * [new branch]      fix/issue-31-a-tier-b-item-whose-change-a-person-prep -> fix/issue-31-a-tier-b-item-whose-change-a-person-prep
+Branch 'fix/issue-31-a-tier-b-item-whose-change-a-person-prep' folgt nun 'origin/fix/issue-31-a-tier-b-item-whose-change-a-person-prep'.
+run: item #31 opened pull request #41: fix/issue-31-a-tier-b-item-whose-change-a-person-prep → main — checks unknown, mergeable unknown, 0 openrun: item #31 asked the forge to land request #41 onto main — commit d17d3f3cbc43329d385df5aae416a0b464cce416, landing forge
+HEAD ist jetzt bei 0b73148 review: 2026-01-01-fix-demo round 1 passed (#31)
+Branch fix/issue-31-a-tier-b-item-whose-change-a-person-prep entfernt (war 0b73148).
+released: branch fix/issue-31-a-tier-b-item-whose-change-a-person-prep removed (the forge landed its work)
+stub gh: recorded `gh issue edit`
+stub gh: recorded `gh issue edit`
+closed #31 (completed)
+close #31
+  landing #31 d17d3f3cbc43329d385df5aae416a0b464cce416: unscored — the pipeline runs of this commit could not be read
+item #31: closed (2026-01-01-fix-demo) · 11.843s · 1 review round(s)
+state: the open pull-request count 'gh pr list --limit 100 --json number --jq length' could not be read — the bound is not applied
+stop: item cap reached (1/1)
+**agent-issue-loop — 2026-12-25T10:50:41Z** (budget 1 items / 90 min · review on · review rounds 2 · may-close yes · max-decisions 10 · base d17d3f3cbc43)
+
+source: the state file is the authority for every figure below · the record is a cross-check (--from-events)
+
+bounds: result bound 2000 · context warn 90000 · context max 250000 · worker prompt 32500
+
+closed 1 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 · budget left 0 items / 90 min · spent 0 min
+
+stop: item cap reached (1/1)
+
+over the item token bound (16858818 tokens): none
+bound: 0 of 1 items (0.0 %) · archive: -
+route: - · no guideline directory at guidelines — a route cannot resolve, so none is counted
+archive classes: -
+rounds a bound ended: 0 of 1 item(s) · none
+closed 1 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 of 1 items · budget 90 min
+
+| issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round | model |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| #31 | improvement | closed | 2026-01-01-fix-demo | the fixture has exactly one cause | Demo#case fails on HEAD — XML tests=1 failures=1 (2026-01-01T00:00:00Z) | tests=1 failures=0 (fixture) | 1 | 11s | - | - | - | done | - | - | - | - | - | - | - |
+
+merged finished attempts: #31 fix/issue-31-a-tier-b-item-whose-change-a-person-prep · commits d17d3f3 · evidence 
+no exclusions
+
+skipped: none
+mis-diagnosed: none
+excluded before any work: none
+cut short by the run's own bound: none
+what the bound cut from a round's input: none
+rounds a bound cut and the run restarted: none
+by epic: none — no item of this run recorded an epic
+decisions the owner owes: none
+reshape requests: none
+branches: loop-20261225-105018
+landed, removable: loop-20261225-105018
+publish refused: none
+worktree: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop (kept for the next run)
+state: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/issue-loop/run.json
+
+trend — this run's own items; no rate is green or red in one run:
+  review: 1/1 first rounds passed · 0 undecided · 0 never reviewed
+  waived: 0 of 1 closed items · no close was over a gate that did not pass
+  attributed: 0 of 1 items recorded which tree fails the case their gate named · no red gate was attributed
+  retried: 0 of 1 items were asked their change child twice
+  wall:   median 12 s (min 12, max 12) · 1 items
+  calls:  - · no item recorded a turn
+  reads:  - · no item recorded a file read · the rule counted no second read
+  volume: no item recorded a file read
+  phases: - · no item recorded a phase duration
+  gate share: - · no item recorded a phase duration, so no item holds a gate bucket to take a share of
+  outside items: 57.7 % — 16.2 s of the 28 s window outside every item wall (11.8 s over 1 item)
+  roles:  - · no item recorded a session role
+  after the first gate: - · no item of this run ran a gate in its stream
+  truncated: - · no item had its stream rotated
+  landings: - · no landing is scored yet · 1 unscored
+
+actions the caller owes: decide 0 · land 0 · resume 0 · worktree 1 (/home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop)
+  1. keep or remove the worktree /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop — the next run reuses its warm build; --clean-worktree removes it at the end of a run
+worktree: removed app/build (16384 B)
+worktree: 1 build path(s) removed from the kept worktree: 16384 B — its sources and its git state stay
+worktree kept for the next run: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.lhhRTO/cases/000/tree/case.6ly1qD/repo/.pi/worktrees/loop
+removed loop-20261225-105018 (its patches are in the base)
+kept origin/fix/issue-31-a-tier-b-item-whose-change-a-person-prep — the open pull requests could not be read
+worktree: 1 landed branch(es) removed · 0 kept (carries work the base does not) · 0 kept (checked out) · 0 kept (the reviewer refused it) · 1 kept (the open pull requests could not be read): expected 'blocked', got 'done'
+FAIL run#anItemWhoseChangeTheBranchLacksIsNotLanded
+loop-selftest: 1 of 1 cases failed

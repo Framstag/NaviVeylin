@@ -291,6 +291,23 @@ copy_named_change() { # <issue> <change> — refuses when the tree holds no such
   printf 'change: %s copied into the worktree for #%s (%s file(s), %s B)\n' "$rel" "$issue" "$files" "$bytes"
 }
 
+# The branch carries the plan (issue #1452): a change is committed with the item that planned it, so its directory is
+# either live on the branch or archived on it, and neither means the item has no plan of its own. The archive's date
+# prefix is stripped by the same derivation the gate's digest reads, so both shapes answer for the one name.
+change_on_branch() { # <change> → 0 when HEAD carries the change, live or under the archive
+  local change="${1:-}" family prefix path
+  [ -n "$change" ] || return 1
+  family=$(loop_change_family)
+  prefix=$(loop_conf_value LOOP_CHANGE_ARCHIVE_PREFIX)
+  while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    case "$(loop_change_path "$path" "$family" "$prefix")" in
+      "$family/$change/"*) return 0 ;;
+    esac
+  done < <(gitw ls-tree -r --name-only HEAD -- "$family" 2>/dev/null)
+  return 1
+}
+
 # The work a child the run ended at a bound left is the next attempt's input, not a record nobody reads (issue #754).
 # The run commits nothing the child did not claim — `keep_leftovers` writes the tree to the item's patch and the branch
 # stands at the base (`spec.md`, "A child the run ended itself leaves no commit") — so the next attempt had exactly one
@@ -617,6 +634,21 @@ cmd_end_item() {
       -m "fix: $slug (#$issue) — archive with its evidence" >&2 ||
       loop_die "end-item: could not commit the archive"
     committed="$committed archive"
+  fi
+  # The item is not landed on a branch that does not carry its change (issue #1452): the change is the item's plan,
+  # and a branch that lacks it has nothing a later reader can work from. The name is the one the run recorded for the
+  # item, because that is the one directory name the run itself wrote down.
+  local change family
+  change=""
+  if [ -f "$LOOP_STATE_FILE" ]; then
+    change=$(bash "$LOOP_DIR/state.sh" get ".changeCopies[\"$issue\"].change" 2>/dev/null | tr -d '"' || true)
+  fi
+  case "$change" in ''|null) change="" ;; esac
+  if [ -n "$change" ] && ! change_on_branch "$change"; then
+    family=$(loop_change_family)
+    printf 'LOOP-CHANGE-MISSING: the branch carries no %s/%s and no archived copy of it — the item is blocked, not landed\n' \
+      "$family" "$change"
+    return 1
   fi
   printf 'committed:%s\n' "${committed:- nothing}"
 }

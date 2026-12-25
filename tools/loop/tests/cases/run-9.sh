@@ -30,6 +30,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
   printf '%s\n' 'run#theItemsOwnChangeCopyIsNotDirt'
   printf '%s\n' 'run#aBoundEndedChildWithCommitsEndsDone'
+  printf '%s\n' 'run#anItemWhoseChangeTheBranchLacksIsNotLanded'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -995,4 +996,36 @@ EOF
   assert_eq "failed" "$(jq -r '.items[0].cutGate.result // ""' "$state2")" "and the gate's own result recorded beside it"
   assert_eq "0" "$(grep -c 'pr create' <<<"$log2" || true)" "no request is opened over a tree whose measurement failed"
   return 0
+}
+
+case_run_anItemWhoseChangeTheBranchLacksIsNotLanded() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/state.sh tools/loop/worktree.sh tools/loop/run.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/check-change-readiness.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out f note
+  d=$(scratch); p=$(new_project)
+  tier_b_change "$p" add-prepared-change
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario tier-b)
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' 'rm -rf openspec/changes/add-prepared-change'
+  out=$(run_loop "$p" --items 1 --minutes 90 2>&1) || true
+  f=$(state_file "$p"); note=$(jq -r '.items[0].note // ""' "$f")
+  assert_eq "blocked" "$(jq -r '.items[0].result' "$f")" "an item whose branch lacks its change is blocked, not landed: $out"
+  assert_contains "$note" "LOOP-CHANGE-MISSING" "the note names the refusal"
+  assert_contains "$note" "openspec/changes/add-prepared-change" "and names the change the branch lacks"
+  assert_eq "0" "$(grep -c 'pr create' "$d/gh.log" || true)" "the item opens no request"
+  assert_eq "0" "$(grep -c 'issue close' "$d/gh.log" || true)" "and is not closed"
+  # An archived twin of the change on the branch answers for it: `end-item` accepts the branch and commits its work.
+  local q w
+  q=$(new_project)
+  tier_b_change "$q" add-prepared-change
+  init_state "$q" 31 90
+  run_worktree "$q" create --branch loop-archived >/dev/null 2>&1 || fail "worktree create failed"
+  w="$q/.pi/worktrees/loop"
+  out=$(run_worktree "$q" start-item 31 a-prepared-change --change add-prepared-change) ||
+    fail "start-item refused the prepared change: $out"
+  mkdir -p "$w/openspec/changes/archive"
+  mv "$w/openspec/changes/add-prepared-change" "$w/openspec/changes/archive/2026-01-01-add-prepared-change"
+  out=$(run_worktree "$q" end-item 31 a-prepared-change 2>&1) ||
+    fail "end-item refused a branch that carries the archived twin: $out"
+  assert_contains "$(git -C "$w" ls-tree -r --name-only HEAD)" \
+    "openspec/changes/archive/2026-01-01-add-prepared-change/proposal.md" \
+    "the archived twin of the change is committed on the branch"
 }

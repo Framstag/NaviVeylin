@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 590 records (labels: 1452.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-mutations.ljOltr
+RED    1452.1  run#anItemWhoseChangeTheBranchLacksIsNotLanded   (the refusal of a branch that carries no copy of the change the item names (issue #1452)) [53164 ms]
+       2026-12-25T10:49:00Z — case log line 104: 1. keep or remove the worktree /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.TENw9Q/cases/000/tree/case.zRAieJ/repo/.pi/worktrees/loop — the next run reuses its warm build; --clean-worktree removes it at the end o
+restore 1452.1 run#anItemWhoseChangeTheBranchLacksIsNotLanded green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 53.1 s, green 33.8 s, total 87.1 s

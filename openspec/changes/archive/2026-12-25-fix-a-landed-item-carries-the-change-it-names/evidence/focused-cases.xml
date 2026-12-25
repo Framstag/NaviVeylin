@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="focused driver cases of issue 1452" tests="4" failures="0" errors="0" time="61">
+  <properties>
+    <property name="run" value="2026-12-25T10:52:10Z"/>
+    <property name="base" value="c8868f367fce35e3819fcdbfd7db84fb03f1d989"/>
+  </properties>
+  <testcase classname="driver" name="noEngineFileExceedsItsBound"/>
+  <testcase classname="driver" name="anOwnedFunctionIsInItsOwnersFile"/>
+  <testcase classname="driver" name="theSharedNamesAreDeclared"/>
+  <testcase classname="driver" name="theSourceOrderIsDeclared"/>
+</testsuite>

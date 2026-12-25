@@ -1931,16 +1931,17 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
     # the change child did make — so the reading taken in the phase decides here, and the reason names the phase a
     # person has to look at instead of the item's tree.
     step_classify child-failed phase-failure phase_failure="$phase_failure"
+  elif [ "$commit_refused" -eq 1 ]; then
+    # A refused commit is blocked whether or not `end-item` committed a first part before refusing (issue #1452):
+    # the refusal's line decides the item, not a HEAD that happens to match the base, so a partial commit cannot fall
+    # through to landing as if the branch carried the plan it names.
+    step_classify uncommitted commit-refused commit_status="$end_item_status" commit_words="$end_item_words" \
+      head="${head_now:0:12} (base ${base:0:12}) and is kept as the child left it$(item_outside_write_clause)"
   elif [ "$head_now" = "$base" ]; then
     # A refused commit and a child that wrote nothing are the same tree and not the same fact (issue #1264): the
     # first has work standing in it and a cause outside the item, the second has neither, so the note a person reads
     # names the refusal and the head it left rather than blaming the item for an empty tree.
-    if [ "$commit_refused" -eq 1 ]; then
-      step_classify uncommitted commit-refused commit_status="$end_item_status" commit_words="$end_item_words" \
-        head="${head_now:0:12} (base ${base:0:12}) and is kept as the child left it$(item_outside_write_clause)"
-    else
-      step_classify uncommitted tree-at-base write_clause="$(item_outside_write_clause)"
-    fi
+    step_classify uncommitted tree-at-base write_clause="$(item_outside_write_clause)"
   elif [ -z "$change" ]; then
     step_classify uncommitted no-archived-change
   elif [ -n "$LOOP_GATE_CMD" ] && [ -n "$gate_claim" ] && [ "$gate_found" -eq 0 ]; then

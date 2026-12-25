@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="clean#aConsumedChangeIsReported" tests="1" failures="0" errors="0" time="22">
+  <properties>
+    <property name="run" value="2026-12-25T10:51:45Z"/>
+    <property name="base" value="c8868f367fce35e3819fcdbfd7db84fb03f1d989"/>
+  </properties>
+  <testcase classname="clean" name="aConsumedChangeIsReported"/>
+</testsuite>

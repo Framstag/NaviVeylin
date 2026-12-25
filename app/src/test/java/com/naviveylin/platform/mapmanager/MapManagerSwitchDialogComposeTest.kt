@@ -8,7 +8,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.dp
-import com.naviveylin.data.MapSourceSwitchPlan
+import com.naviveylin.mapsource.MapSourceSwitchPlan
 import com.naviveylin.test.ComposeSandboxRule
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

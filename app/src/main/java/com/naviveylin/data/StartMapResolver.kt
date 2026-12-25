@@ -3,6 +3,7 @@ package com.naviveylin.data
 import android.util.Log
 import com.naviveylin.core.runtime.StartMapSelection
 import com.naviveylin.core.mapsource.MapTreeDiscovery
+import com.naviveylin.mapsource.MapStorageManager
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineDispatcher

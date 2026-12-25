@@ -24,7 +24,7 @@ class StructureReportTest {
         )
 
         assertTrue("the project's own tree must pass the check: ${report.summary()}", report.passed)
-        assertEquals("every declaration row must be read: ${report.summary()}", 58, report.rows)
+        assertEquals("every declaration row must be read: ${report.summary()}", 59, report.rows)
         assertEquals(
             "every main and test source file of the three modules must be classified: ${report.summary()}",
             ProjectSources.sourceFiles().size,

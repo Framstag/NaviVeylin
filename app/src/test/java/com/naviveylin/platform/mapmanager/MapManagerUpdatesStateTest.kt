@@ -12,11 +12,11 @@ import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
 import com.naviveylin.core.mapsource.port.MapSourceRecord
 import com.naviveylin.data.AppSettings
-import com.naviveylin.data.BasemapRegistrar
+import com.naviveylin.mapsource.BasemapRegistrar
 import com.naviveylin.data.FakeRepositoryServer
 import com.naviveylin.data.HttpUrlFetcher
-import com.naviveylin.data.MapSourceRegistry
-import com.naviveylin.data.MapStorageManager
+import com.naviveylin.mapsource.MapSourceRegistry
+import com.naviveylin.mapsource.MapStorageManager
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.withSelectedMapSource
 import com.naviveylin.test.MainDispatcherRule
@@ -154,7 +154,7 @@ class MapManagerUpdatesStateTest {
      * than a copy the view model keeps (spec `unit-test-suite-runtime` — a case drives its work and reads the
      * state it needs).
      */
-    private fun TestScope.checkedState(viewModel: MapManagerViewModel): com.naviveylin.data.MapUpdatesState {
+    private fun TestScope.checkedState(viewModel: MapManagerViewModel): com.naviveylin.mapsource.MapUpdatesState {
         viewModel.checkForUpdates()
         advanceUntilIdle()
         return viewModel.updates.value
@@ -167,7 +167,7 @@ class MapManagerUpdatesStateTest {
         return viewModel(updates = mapUpdates(fetcher = server))
     }
 
-    private suspend fun viewModel(updates: com.naviveylin.data.MapUpdates): MapManagerViewModel {
+    private suspend fun viewModel(updates: com.naviveylin.mapsource.MapUpdates): MapManagerViewModel {
         val registry = MapSourceRegistry(settings, provider, HttpUrlFetcher())
         val notifier = BasemapReloadNotifier()
         val viewModel = mapManagerViewModelForTest(
@@ -192,7 +192,7 @@ class MapManagerUpdatesStateTest {
 
     private suspend fun mapUpdates(
         fetcher: com.naviveylin.core.mapsource.port.RepositoryFetcher
-    ): com.naviveylin.data.MapUpdates {
+    ): com.naviveylin.mapsource.MapUpdates {
         val registry = MapSourceRegistry(settings, provider, HttpUrlFetcher())
         val updates = mapUpdatesForTest(settings, registry, storageManager, fetcher)
         updates.ioDispatcher = mainDispatcherRule.dispatcher

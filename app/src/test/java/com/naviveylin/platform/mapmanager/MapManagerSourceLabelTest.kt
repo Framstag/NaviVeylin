@@ -8,7 +8,7 @@ import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
 import com.naviveylin.core.mapsource.port.MapSourceRecord
-import com.naviveylin.data.MapStorageManager
+import com.naviveylin.mapsource.MapStorageManager
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -161,9 +161,9 @@ class MapManagerSourceLabelTest {
             storageManager,
             provider,
             storage,
-            com.naviveylin.data.MapSourceRegistry(storage, provider, com.naviveylin.data.HttpUrlFetcher()),
+            com.naviveylin.mapsource.MapSourceRegistry(storage, provider, com.naviveylin.data.HttpUrlFetcher()),
             com.naviveylin.core.runtime.BasemapReloadNotifier(),
-            com.naviveylin.data.BasemapRegistrar(
+            com.naviveylin.mapsource.BasemapRegistrar(
                 com.framstag.libosmscout.client.FakeOSMScoutClient(),
                 com.naviveylin.core.runtime.BasemapReloadNotifier()
             )

@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.mapsource
 
 import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.OSMScoutClient

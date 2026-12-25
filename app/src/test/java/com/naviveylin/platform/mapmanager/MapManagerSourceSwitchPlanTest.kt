@@ -13,9 +13,9 @@ import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
 import com.naviveylin.core.mapsource.port.MapSourceRecord
 import com.naviveylin.data.AppSettings
-import com.naviveylin.data.MapSourceRegistry
-import com.naviveylin.data.MapSourceSwitcher
-import com.naviveylin.data.MapStorageManager
+import com.naviveylin.mapsource.MapSourceRegistry
+import com.naviveylin.mapsource.MapSourceSwitcher
+import com.naviveylin.mapsource.MapStorageManager
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.withSelectedMapSource
 import com.naviveylin.test.MainDispatcherRule
@@ -238,7 +238,7 @@ class MapManagerSourceSwitchPlanTest {
             settings,
             registry,
             BasemapReloadNotifier(),
-            com.naviveylin.data.BasemapRegistrar(client, BasemapReloadNotifier())
+            com.naviveylin.mapsource.BasemapRegistrar(client, BasemapReloadNotifier())
         )
         viewModel.ioDispatcher = mainDispatcherRule.dispatcher
         kotlinx.coroutines.runBlocking { settings.save(AppSettings().withSelectedMapSource(activeSource)) }

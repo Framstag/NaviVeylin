@@ -10,9 +10,9 @@ import com.framstag.libosmscout.client.OSMScoutClient
 import com.framstag.libosmscout.client.OSMScoutClientBuilder
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.data.AssetCopier
-import com.naviveylin.data.BasemapAdmission
-import com.naviveylin.data.BasemapDataFormat
-import com.naviveylin.data.MapStorageManager
+import com.naviveylin.mapsource.BasemapAdmission
+import com.naviveylin.mapsource.BasemapDataFormat
+import com.naviveylin.mapsource.MapStorageManager
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

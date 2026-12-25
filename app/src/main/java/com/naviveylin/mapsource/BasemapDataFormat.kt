@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.mapsource
 
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import java.nio.ByteBuffer

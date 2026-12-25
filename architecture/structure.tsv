@@ -7,6 +7,9 @@
 # The mapsource migration (item #1635) split com.naviveylin.core.mapsource: the interfaces and the
 # types they speak are com.naviveylin.core.mapsource.port, the parsers and services stay in
 # com.naviveylin.core.mapsource, so the row set went 57 → 58 — one row split into two, not a row added.
+# The map-source domain migration (item #1656) moved nine Android and libosmscout bound files out of
+# com.naviveylin.data into com.naviveylin.mapsource, so the row set went 58 → 59 — one row split into
+# two, not a row added.
 # The share migration (item #1052) split com.naviveylin.share: the pure outcome types and the handler are
 # com.naviveylin.feature.share, the intent parser is com.naviveylin.platform.share, so the row set went
 # 34 → 35 — one row split into two, not a row added.
@@ -66,6 +69,7 @@
 app	com.naviveylin	shell	-	any
 app	com.naviveylin.concept	concept	-	-
 app	com.naviveylin.data	platform	-	concept,port
+app	com.naviveylin.mapsource	platform	-	concept,port
 app	com.naviveylin.di	shell	-	any
 app	com.naviveylin.feature.favourites	feature	favourites	concept,port
 app	com.naviveylin.feature.share	feature	share	concept,port

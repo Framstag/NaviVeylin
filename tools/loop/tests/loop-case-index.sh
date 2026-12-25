@@ -851,6 +851,7 @@ loop_run_shell_case() {
     'land#aReplayRefusalSetsTheBranchAside') fn=case_land_aReplayRefusalSetsTheBranchAside ;;
     'leftovers#aCleanRequestIsLanded') fn=case_leftovers_aCleanRequestIsLanded ;;
     'leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure') fn=case_leftovers_anAdoptionTheBaseDidNotTakeRefusesTheClosure ;;
+    'land#aReplayRefusalLeavesNoConflictMarkerBehind') fn=case_land_aReplayRefusalLeavesNoConflictMarkerBehind ;;
     'prescreen#aConflictingRequestIsOfferedAsRework') fn=case_prescreen_aConflictingRequestIsOfferedAsRework ;;
     'prescreen#aReworkStopsAtItsBound') fn=case_prescreen_aReworkStopsAtItsBound ;;
     'prescreen#anItemOverALiveBranchesPathIsDeferred') fn=case_prescreen_anItemOverALiveBranchesPathIsDeferred ;;

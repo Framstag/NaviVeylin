@@ -1954,6 +1954,10 @@ MUTATIONS=(
   # "was merged" (issue #1670): without the question the closure rests on the adoption report alone, and
   # the item and its request leave every queue on a claim the tree contradicts.
   '1670.1@-@tools/loop/leftovers.sh@leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure@an adoption the base did not take refuses the closure (issue #1670)@s|^  if \[ -n "\$unlanded" \]; then$|  if false; then|'
+  # 1672.1 — a failed replay into the project tree puts a marked file back before it refuses (issue #1672):
+  # without the restoration the marker stays and every later landing refuses over the run's own half-applied
+  # patch, which is how five items were cut on 2026-12-25.
+  '1672.1@-@tools/loop/worktree.sh@land#aReplayRefusalLeavesNoConflictMarkerBehind@a failed replay leaves no conflict marker in the project tree (issue #1672)@s|^      restore_marked_paths$|      : # the mutation restores nothing|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

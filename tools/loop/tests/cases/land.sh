@@ -12,6 +12,7 @@ loop_shell_cases() {
   printf '%s\n' 'land#aReplayRefusalSetsTheBranchAside'
   printf '%s\n' 'leftovers#aCleanRequestIsLanded'
   printf '%s\n' 'leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure'
+  printf '%s\n' 'land#aReplayRefusalLeavesNoConflictMarkerBehind'
 }
 
 case_leftovers_aCleanRequestIsLanded() {
@@ -339,4 +340,51 @@ case_leftovers_anAdoptionTheBaseDidNotTakeRefusesTheClosure() {
     "and the run records no finished item"
   assert_contains "$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/**')" "$branch" \
     "the branch stays: its work is not in the base and nothing is released"
+}
+case_land_aReplayRefusalLeavesNoConflictMarkerBehind() {
+  # files: tools/loop/worktree.sh tools/loop/lib.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/state.sh
+  # A replay into the project tree that fails must not leave the tree marked (issue #1672). Measured 2026-12-25
+  # 00:46:52: `tools/loop/layout.tsv` carried `<<<<<<< HEAD` and three `>>>>>>> <sha> (Loop-Interrupted: …)` lines
+  # while `.git/MERGE_HEAD` was absent and `git ls-files -u` was empty — the abort had taken the state and left the
+  # working file marked, and five items were then cut at their landing over that dirt. The tree is measured after a
+  # refusal that met a marked file, and the difference the run is allowed to merge over is measured beside it.
+  local p branch out status after
+  p=$(new_project)
+  branch="fix/issue-21-a-marked-attempt"
+  git -C "$p" switch -c "$branch" >/dev/null 2>&1 || fail "could not create the attempt's branch"
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-marked/evidence"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-marked/proposal.md"
+  printf '<testsuite tests="2" failures="1" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-marked/evidence/TEST-marked-red-on-HEAD.xml"
+  printf '<testsuite tests="2" failures="0" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-marked/evidence/TEST-marked.xml"
+  printf 'the previous attempt\n' > "$p/contested.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the previous attempt (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the attempt"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not return to the base"
+  printf 'the base moved under it\n' > "$p/contested.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the base moved on" >/dev/null 2>&1 ||
+    fail "could not commit on the base"
+  init_state "$p" 1 90
+  # The state a failed replay leaves, written here because a working `git` cleans it up and the case is about the tree
+  # that reaches the refusal in the field: a marked tracked file, an index with no stage, no sequencer state.
+  printf '<<<<<<< HEAD\nthe base\n=======\nthe attempt\n>>>>>>> a1d8a85bb (Loop-Interrupted: the work the kept worktree carried)\n' \
+    > "$p/contested.txt"
+  # A difference the run is allowed to merge over, unmarked: the restoration must not touch it.
+  printf 'a difference of the run\n' > "$p/allowed.txt"
+  out=$(cd "$p" && bash "$LOOP_ENGINE/worktree.sh" adopt-item 21 "$branch" \
+    --outside-write-decides no \
+    --outside-write-note "read before the pre-screen: this run's pre-flight found the project tree clean" 2>&1); status=$?
+  assert_eq "2" "$status" "a replay over a marked tree ends the run rather than landing: $out"
+  after=$(cat "$p/contested.txt")
+  assert_eq "the base moved under it" "$after" \
+    "the file the failed replay left marked is put back to the commit the tree was on"
+  assert_eq "" "$(grep -rlE '^(<<<<<<<|>>>>>>>) ' "$p" --include='*.txt' 2>/dev/null)" \
+    "no marked file is left in the tree"
+  assert_eq "a difference of the run" "$(cat "$p/allowed.txt")" \
+    "and the difference the run is allowed to merge over is left alone"
+  assert_contains "$out" "contested.txt was put back from HEAD" "and the refusal names the path it put back"
+  assert_contains "$out" "replaying $branch onto the base failed" "naming the replay that failed"
 }

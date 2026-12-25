@@ -29,8 +29,8 @@ naming that directory and counting the paths it left out. No other behaviour cha
 other untracked or ignored path are still carried as before, and the patch remains a record beside the unchanged tree.
 
 surface: 1 case added, 1 dispatch arm, 1 mutation added, 1 guideline paragraph, 1 spec requirement added —
-`./tools/look.sh 'each untracked file'` prints `LOOK: 9 matches in 9 files` (3 live sites: `tools/loop/leftovers.sh`,
-`guidelines/Backlog.recipes.md`, `openspec/specs/agent-issue-loop/spec.md`; the other 6 are archived changes).
+`./tools/look.sh 'each untracked file'` prints `LOOK: 10 matches in 10 files` (3 live sites: `tools/loop/leftovers.sh`,
+`guidelines/Backlog.recipes.md`, `openspec/specs/agent-issue-loop/spec.md`; the other 7 are archived changes).
 
 ## Impact
 

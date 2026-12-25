@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.architecture.DataMapsourceSplitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:15:04.204Z" hostname="dingens" time="4.528">
+  <properties/>
+  <testcase name="mapsourceDomainLeavesDataForItsOwnDeclaredPackage" classname="com.naviveylin.architecture.DataMapsourceSplitTest" time="4.522"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -456,6 +456,7 @@ loop_state() {
 }
 gh() {
   case "$*" in
+    "issue view 44 --json state --jq .state") printf 'OPEN\n' ;;
     "issue view 55 --json state --jq .state") printf 'OPEN\n' ;;
     "issue view 66 --json state --jq .state") printf 'OPEN\n' ;;
     "issue view 77 --json state --jq .state") printf 'OPEN\n' ;;
@@ -466,6 +467,10 @@ gh() {
 }
 close_settled_items
 EOS
+  # #44: the branch that names it is the base's own tip — a rebase left the attempt empty, and "contained" is all
+  # that branch says. The base holds no commit naming the item, so it is work, not a landing (measured 2026-12-25:
+  # #1348 #1558 #1561 #1562 #1662 were closed on exactly this evidence and all five were reopened).
+  git -C "$p" branch fix/issue-44-an-empty-attempt main >/dev/null 2>&1
   head_before=$(git -C "$p" rev-parse main)
   out=$(bash "$d/probe.sh" "$LOOP_PROJECT_ROOT/tools/loop" "$p" "$log" 2>&1)
   closed=$(grep -E '^labels close ' "$log" | sed -E 's/^labels close ([0-9][0-9]*).*/\1/' | sort -un | tr '\n' ' ')
@@ -481,6 +486,7 @@ EOS
   assert_contains "$out" "item-closed issue=77 result=closed settled=yes" "and the one whose branch is in the base"
   if grep -q '^labels close 88' "$log"; then fail "an item whose remote branch still carries commits was closed"; fi
   if grep -q '^labels close 66' "$log"; then fail "an item with a leftover the base does not carry was closed"; fi
+  if grep -q '^labels close 44' "$log"; then fail "an item whose only ref is the base's own tip was closed"; fi
   if grep -q '^labels close 99' "$log"; then fail "the item the run is working was closed"; fi
   assert_eq "$head_before" "$(git -C "$p" rev-parse main)" "and the sweep writes nothing to the tree"
 }

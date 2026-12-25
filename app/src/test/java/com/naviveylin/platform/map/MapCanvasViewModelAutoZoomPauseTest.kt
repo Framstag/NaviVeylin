@@ -23,6 +23,17 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.disengageFollowMode
+import com.naviveylin.mapstate.enterFreeDrive
+import com.naviveylin.mapstate.exitFreeDrive
+import com.naviveylin.mapstate.onManualRotation
+import com.naviveylin.mapstate.resetDrivePreset
+import com.naviveylin.mapstate.updateMagnification
+import com.naviveylin.mapstate.zoomIn
+import com.naviveylin.mapstate.zoomOut
 
 /**
  * Verifies FREE_DRIVE suspension (spec: map-modes — drive suspension and

@@ -26,6 +26,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.initMap
+import com.naviveylin.mapstate.saveViewport
 
 /**
  * A viewport save without a map key writes no file

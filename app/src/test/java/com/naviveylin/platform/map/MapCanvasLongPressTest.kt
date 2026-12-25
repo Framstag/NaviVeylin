@@ -33,6 +33,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import kotlin.math.PI
 import kotlin.math.abs
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onLongPress
+import com.naviveylin.mapstate.updateAngle
+import com.naviveylin.mapstate.updateCenter
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * End-to-end long-press conversion: [fireLongPress] must convert the press

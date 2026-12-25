@@ -19,6 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapMode
 
 /**
  * Compose tests for [FreeDrivingStreetPill] (spec: current-road-info —

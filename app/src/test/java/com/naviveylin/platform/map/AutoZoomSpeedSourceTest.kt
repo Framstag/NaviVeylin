@@ -6,6 +6,7 @@ import com.naviveylin.core.follow.SpeedZoomTable
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.naviveylin.mapstate.filterSpeed
 
 /**
  * Verifies the speed the phone's auto-zoom is computed from (spec: `auto-speed-zoom` — Auto-zoom

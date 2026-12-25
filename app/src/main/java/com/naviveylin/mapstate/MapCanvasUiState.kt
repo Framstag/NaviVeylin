@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapstate
 
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.lifecycle.ViewModel
@@ -17,6 +17,7 @@ import com.naviveylin.data.RenderMode
 import com.naviveylin.data.ViewportState
 import com.naviveylin.location.GpsFix
 import kotlinx.coroutines.flow.map
+import com.naviveylin.platform.map.MapRenderer
 
 enum class GpsFixQuality {
     NONE,

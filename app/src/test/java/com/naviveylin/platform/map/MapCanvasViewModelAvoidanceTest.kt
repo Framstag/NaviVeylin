@@ -24,6 +24,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onSetAvoidFerries
+import com.naviveylin.mapstate.onSetAvoidTolls
+import com.naviveylin.mapstate.onSetAvoidUnpaved
 
 /**
  * The phone's routing-avoidance switches (spec: `routing-avoidance` — Avoidance is a persisted

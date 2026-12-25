@@ -10,6 +10,9 @@ import com.naviveylin.core.follow.ZoomAnimation
 import com.naviveylin.core.follow.ZoomWalk
 import com.naviveylin.core.geometry.OverrunWindow
 import com.naviveylin.feature.map.PanWindowRules
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.renderMap
+import com.naviveylin.mapstate.updateCenter
 
 /** The display-animation and pan state holders one map canvas keeps, for [MapDisplayActions]. */
 internal class MapDisplayStates(

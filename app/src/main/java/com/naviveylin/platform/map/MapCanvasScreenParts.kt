@@ -80,6 +80,14 @@ import kotlin.math.round
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import kotlin.math.sin
+import com.naviveylin.mapstate.GpsFixQuality
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.disengageFollowMode
+import com.naviveylin.mapstate.onLongPress
+import com.naviveylin.mapstate.renderMap
+import com.naviveylin.mapstate.updateCenter
+import com.naviveylin.mapstate.updateMagnification
 
 
 /**

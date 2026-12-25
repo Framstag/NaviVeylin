@@ -68,6 +68,33 @@ import com.naviveylin.core.follow.ZoomWalk
 import com.naviveylin.R
 import kotlin.math.round
 import kotlin.math.sin
+import com.naviveylin.mapstate.MapCanvasUiState
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.clearSnackbar
+import com.naviveylin.mapstate.dismissRoutePanel
+import com.naviveylin.mapstate.enterFreeDrive
+import com.naviveylin.mapstate.exitFreeDrive
+import com.naviveylin.mapstate.getCurrentLocation
+import com.naviveylin.mapstate.initMap
+import com.naviveylin.mapstate.onSetFreeFormOrientation
+import com.naviveylin.mapstate.onSetNavOrientation
+import com.naviveylin.mapstate.onToggleFollowMode
+import com.naviveylin.mapstate.recenterInBrowse
+import com.naviveylin.mapstate.refreshAddressBookAvailability
+import com.naviveylin.mapstate.releasePhoneRenderStorage
+import com.naviveylin.mapstate.renderMap
+import com.naviveylin.mapstate.resetDrivePreset
+import com.naviveylin.mapstate.saveViewport
+import com.naviveylin.mapstate.setMapOverlayInsets
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.setRoutePanelViewModel
+import com.naviveylin.mapstate.showMapDuringCarSession
+import com.naviveylin.mapstate.showSnackbar
+import com.naviveylin.mapstate.snapshotPreNavigationMode
+import com.naviveylin.mapstate.startLocationUpdates
+import com.naviveylin.mapstate.stopLocationUpdates
+import com.naviveylin.mapstate.updateCenter
 
 /**
  * The screen's lifecycle observer: the viewport is saved and location updates stop on pause, and the grant is

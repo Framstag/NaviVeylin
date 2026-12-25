@@ -45,6 +45,21 @@ import org.robolectric.Shadows.shadowOf
 import java.io.File
 import kotlin.math.log2
 import com.naviveylin.test.engineUnderTest
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.applyRenderedFrame
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.commitMagnification
+import com.naviveylin.mapstate.onFavoriteSelected
+import com.naviveylin.mapstate.onToggleFollowMode
+import com.naviveylin.mapstate.openRoutePanelWithStart
+import com.naviveylin.mapstate.renderMap
+import com.naviveylin.mapstate.setMapRendererForTest
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.setOverlayCoveredPx
+import com.naviveylin.mapstate.setRoutePanelViewModel
+import com.naviveylin.mapstate.setScreenSize
+import com.naviveylin.mapstate.updateCenter
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * Verifies the route-overview camera fit (spec: route-map-overview): when a

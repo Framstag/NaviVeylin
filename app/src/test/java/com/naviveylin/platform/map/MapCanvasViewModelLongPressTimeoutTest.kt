@@ -22,6 +22,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onSetLongPressTimeoutMs
 
 /**
  * The phone's long-press duration (spec: `map-long-press-timeout` — The long-press timeout is a

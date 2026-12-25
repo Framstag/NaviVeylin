@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapstate
 
 import android.util.Log
 import androidx.compose.ui.graphics.asImageBitmap
@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import com.naviveylin.platform.map.MapRenderer
 
 /**
  * Report the regions the map's own overlays cover (px), so the anchor preset

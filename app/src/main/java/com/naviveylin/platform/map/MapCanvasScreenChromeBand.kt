@@ -31,6 +31,22 @@ import androidx.compose.ui.unit.dp
 import com.naviveylin.ui.OsmAttributionOverlay
 import com.naviveylin.ui.navigation.NavigationStateOverlay
 import com.naviveylin.ui.navigation.NextTurnOverlay
+import com.naviveylin.mapstate.GpsFixQuality
+import com.naviveylin.mapstate.MapCanvasUiState
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.disengageFollowMode
+import com.naviveylin.mapstate.getCurrentLocation
+import com.naviveylin.mapstate.onSetFreeFormOrientation
+import com.naviveylin.mapstate.onSetNavOrientation
+import com.naviveylin.mapstate.onToggleAutoZoom
+import com.naviveylin.mapstate.onToggleFollowMode
+import com.naviveylin.mapstate.openSearch
+import com.naviveylin.mapstate.renderMap
+import com.naviveylin.mapstate.showSnackbar
+import com.naviveylin.mapstate.toggleFavoritesSheet
+import com.naviveylin.mapstate.updateCenter
+import com.naviveylin.mapstate.zoomIn
+import com.naviveylin.mapstate.zoomOut
 
 private const val ZOOM_IN_PRESSED_LOG = "zoom+ pressed"
 private const val TAG = "MapCanvasScreen"

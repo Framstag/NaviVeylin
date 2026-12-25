@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapstate
 
 import android.util.Log
 import androidx.lifecycle.viewModelScope
@@ -18,6 +18,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.naviveylin.platform.map.MapDaylightApplier
+import com.naviveylin.platform.map.MapDaylightPush
+import com.naviveylin.platform.map.rejectedLoadMessage
+import com.naviveylin.platform.map.rejectedVariantMessage
 
 /** Toggle keep-screen-on during navigation. */
 fun MapCanvasViewModel.onToggleKeepScreenOn(enabled: Boolean) {

@@ -32,6 +32,15 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.GpsFixQuality
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.disengageFollowMode
+import com.naviveylin.mapstate.onManualRotation
+import com.naviveylin.mapstate.onSearchResultSelected
+import com.naviveylin.mapstate.onSetNavOrientation
+import com.naviveylin.mapstate.onToggleFollowMode
 
 /**
  * Verifies follow mode state transitions and re-center button visibility condition.

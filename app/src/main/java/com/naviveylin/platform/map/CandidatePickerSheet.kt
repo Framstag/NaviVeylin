@@ -23,6 +23,7 @@ import com.framstag.libosmscout.client.ObjectDescription
 import com.naviveylin.R
 import com.naviveylin.feature.map.objectName
 import com.naviveylin.core.search.candidateTypeLabel
+import com.naviveylin.mapstate.onCandidateSelected
 
 /**
  * Bottom sheet listing all reasonable objects at a long-pressed coordinate,

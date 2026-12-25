@@ -21,6 +21,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
+import com.naviveylin.mapstate.onLongPress
 
 /**
  * Compose UI tests for the map canvas gesture handler ([mapGestureHandler]):

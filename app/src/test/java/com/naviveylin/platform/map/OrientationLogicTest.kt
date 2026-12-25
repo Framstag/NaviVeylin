@@ -3,6 +3,10 @@ package com.naviveylin.platform.map
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import kotlin.math.PI
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.computeMapAngle
+import com.naviveylin.mapstate.computeMarkerBearing
+import com.naviveylin.mapstate.normalizeAngle
 
 /**
  * Tests for the orientation logic in [MapCanvasViewModel]: the marker arrow

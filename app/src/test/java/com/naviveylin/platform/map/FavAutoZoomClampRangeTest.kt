@@ -7,6 +7,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.onFavoriteSelected
 
 /**
  * Holds `fav-auto-zoom`'s stated clamp range to the range `computeAreaZoom` applies

@@ -42,6 +42,22 @@ import androidx.compose.ui.unit.dp
 import com.naviveylin.R
 import com.naviveylin.core.geometry.ProjectionUtils
 import kotlin.math.abs
+import com.naviveylin.mapstate.MapCanvasUiState
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.disengageFollowMode
+import com.naviveylin.mapstate.onLongPress
+import com.naviveylin.mapstate.onManualRotationStart
+import com.naviveylin.mapstate.openSearch
+import com.naviveylin.mapstate.renderMap
+import com.naviveylin.mapstate.retryRender
+import com.naviveylin.mapstate.saveViewport
+import com.naviveylin.mapstate.sessionHoldsCamera
+import com.naviveylin.mapstate.setScreenSize
+import com.naviveylin.mapstate.updateAngle
+import com.naviveylin.mapstate.updateCenter
+import com.naviveylin.mapstate.updateMagnification
+import com.naviveylin.mapstate.zoomIn
+import com.naviveylin.mapstate.zoomOut
 
 
 /**

@@ -33,6 +33,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.distanceMeters
+import com.naviveylin.mapstate.onFavoriteSelected
+import com.naviveylin.mapstate.onPoiEntryClick
+import com.naviveylin.mapstate.setScreenSize
+import com.naviveylin.mapstate.updateAngle
+import com.naviveylin.mapstate.updateCenter
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * Verifies the area-favorite fit end to end through the ViewModel (spec:

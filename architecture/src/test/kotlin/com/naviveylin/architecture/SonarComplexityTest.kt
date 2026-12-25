@@ -58,8 +58,8 @@ class SonarComplexityTest {
         const val MAP_BAND = "app/src/main/java/com/naviveylin/platform/map/MapCanvasMapBand.kt"
         const val ROUTE_PANEL = "app/src/main/java/com/naviveylin/ui/route/RoutePanel.kt"
         const val RENDER_PATH = "app/src/main/java/com/naviveylin/platform/map/MapRendererRenderPath.kt"
-        const val FOLLOW_WIRING = "app/src/main/java/com/naviveylin/platform/map/MapCanvasViewModelFollowWiring.kt"
-        const val ROUTE = "app/src/main/java/com/naviveylin/platform/map/MapCanvasViewModelRoute.kt"
+        const val FOLLOW_WIRING = "app/src/main/java/com/naviveylin/mapstate/MapCanvasViewModelFollowWiring.kt"
+        const val ROUTE = "app/src/main/java/com/naviveylin/mapstate/MapCanvasViewModelRoute.kt"
     }
 }
 

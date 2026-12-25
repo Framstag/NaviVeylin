@@ -28,6 +28,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasUiState
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onSetAmbientLightSensitivity
+import com.naviveylin.mapstate.onSetDarkModePreference
+import com.naviveylin.mapstate.setEnvironmentDark
+import com.naviveylin.mapstate.setSensorDark
 
 /**
  * Verifies that resolved dark presentation reaches the native client as a

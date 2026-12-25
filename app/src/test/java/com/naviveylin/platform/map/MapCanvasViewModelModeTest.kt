@@ -35,6 +35,18 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.test.engineUnderTest
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.disengageFollowMode
+import com.naviveylin.mapstate.enterFreeDrive
+import com.naviveylin.mapstate.exitFreeDrive
+import com.naviveylin.mapstate.onToggleFollowMode
+import com.naviveylin.mapstate.resetDrivePreset
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.setRoutePanelViewModel
+import com.naviveylin.mapstate.snapshotPreNavigationMode
+import com.naviveylin.mapstate.updateMagnification
 
 /**
  * Verifies the explicit map mode model (spec: map-modes): the derived MapMode

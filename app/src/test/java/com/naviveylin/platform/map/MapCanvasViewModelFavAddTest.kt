@@ -25,6 +25,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.addSelectedToFavorites
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onLongPress
 
 /**
  * Verifies the details-sheet "Add to Favorites" flow: creating a brand-new

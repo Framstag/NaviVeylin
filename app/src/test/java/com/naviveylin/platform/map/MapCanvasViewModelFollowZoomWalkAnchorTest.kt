@@ -34,6 +34,17 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.applyRenderedFrame
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.enterFreeDrive
+import com.naviveylin.mapstate.followRenderCenterLat
+import com.naviveylin.mapstate.followRenderCenterLon
+import com.naviveylin.mapstate.followRenderTarget
+import com.naviveylin.mapstate.renderMap
+import com.naviveylin.mapstate.setFreeDrivingAnchor
+import com.naviveylin.mapstate.setMapRendererForTest
+import com.naviveylin.mapstate.setScreenSize
 
 /**
  * Regression guard for the follow-mode bounded zoom walk: each walked frame is

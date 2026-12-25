@@ -46,6 +46,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.GpsFixQuality
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.cancelScopeForTest
 
 /**
  * Verifies the GPS fix quality of [MapCanvasViewModel] (spec: `gps-fix-quality`).
@@ -468,7 +472,7 @@ class MapCanvasViewModelFixQualityTest {
         const val TICK_WINDOWS = 3
 
         /** The subject of [CountingMainDispatcher]'s attribution. */
-        const val VIEW_MODEL_CLASS = "com.naviveylin.platform.map.MapCanvasViewModel"
+        const val VIEW_MODEL_CLASS = "com.naviveylin.mapstate.MapCanvasViewModel"
 
         /** Time the main-dispatcher case gives the construction-time work to settle. */
         const val SETTLE_MS = 600L

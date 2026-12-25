@@ -28,6 +28,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onSearchQueryChanged
+import com.naviveylin.mapstate.searchLocations
 
 /**
  * Verifies that free-text search results (POIs, regions, other objects found

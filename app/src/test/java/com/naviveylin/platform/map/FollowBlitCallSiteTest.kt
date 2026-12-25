@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import com.naviveylin.mapstate.MapCanvasUiState
 
 /**
  * Holds the phone follow blit offset to spec `smooth-follow` — "Single resolved anchor across render,

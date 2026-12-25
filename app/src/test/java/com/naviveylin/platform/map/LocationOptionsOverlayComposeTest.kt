@@ -11,6 +11,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapMode
 
 /**
  * Compose UI tests for the map settings bottom sheet ([LocationOptionsOverlay]):

@@ -3,6 +3,7 @@ package com.naviveylin.platform.map
 import com.naviveylin.feature.map.PanWindowRules
 
 import com.naviveylin.core.geometry.OverrunWindow
+import com.naviveylin.mapstate.MapCanvasUiState
 
 /**
  * The phone follow display's blit offset, extracted from the map screen's frame loop so the anchor it

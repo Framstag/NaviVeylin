@@ -16,6 +16,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.naviveylin.core.geometry.VehicleAnchorPosition
+import com.naviveylin.mapstate.MapMode
 
 /**
  * Bottom-center street-name pill for the phone map in free driving (spec:

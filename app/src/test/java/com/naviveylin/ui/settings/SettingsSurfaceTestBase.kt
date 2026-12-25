@@ -41,10 +41,10 @@ import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.navigation.NavigationViewModel
 import com.naviveylin.test.engineUnderTest
-import com.naviveylin.platform.map.MapCanvasViewModel
-import com.naviveylin.platform.map.openRoutePanelWithStart
-import com.naviveylin.platform.map.setNavigationViewModel
-import com.naviveylin.platform.map.setRoutePanelViewModel
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.openRoutePanelWithStart
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.setRoutePanelViewModel
 import com.naviveylin.ui.route.RouteOverlayAnchor
 import com.naviveylin.ui.route.RoutePanelViewModel
 import com.naviveylin.ui.route.RouteSessionState

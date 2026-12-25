@@ -30,6 +30,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.SearchMode
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onPoiCategorySelected
+import com.naviveylin.mapstate.onSearchQueryChanged
+import com.naviveylin.mapstate.performPoiSearch
+import com.naviveylin.mapstate.setSearchMode
 
 /**
  * The POI search's request lifecycle (spec: `poi-search`, spec: `search-request-lifecycle`).

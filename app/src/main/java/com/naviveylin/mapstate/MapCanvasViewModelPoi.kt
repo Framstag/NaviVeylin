@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapstate
 
 import android.util.Log
 import androidx.lifecycle.viewModelScope
@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
+import com.naviveylin.platform.map.verifiedAreaFit
 
 /**
  * The text a POI entry shows when it carries no name (spec: poi-search — an entry shows "(unnamed)").

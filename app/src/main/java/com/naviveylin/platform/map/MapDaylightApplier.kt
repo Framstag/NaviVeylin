@@ -8,6 +8,11 @@ import com.naviveylin.core.runtime.MapStyleLoadReporter
 import com.naviveylin.core.platform.stringResolver
 import java.util.Collections
 import java.util.WeakHashMap
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapStyleApplyReason
+import com.naviveylin.mapstate.ensureMapStyle
+import com.naviveylin.mapstate.reportStyleLoadFailure
+import com.naviveylin.mapstate.resolvedDaylight
 
 /** Outcome of one [MapDaylightApplier.push]. */
 internal enum class MapDaylightPush {

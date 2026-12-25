@@ -18,6 +18,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.GraphicsMode
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import com.naviveylin.mapstate.GpsFixQuality
 
 /**
  * The compass needle's stroke SHALL be a density-independent size — the same visual

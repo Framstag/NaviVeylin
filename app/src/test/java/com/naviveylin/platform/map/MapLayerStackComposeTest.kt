@@ -73,6 +73,16 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import java.io.File
+import com.naviveylin.mapstate.GpsFixQuality
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.dismissRoutePanel
+import com.naviveylin.mapstate.openRoutePanelWithStart
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.setOverlayCoveredPx
+import com.naviveylin.mapstate.setRoutePanelViewModel
+import com.naviveylin.mapstate.showSnackbar
+import com.naviveylin.mapstate.zoomOut
 
 /**
  * The phone map screen's layer bands (spec: `map-canvas-screen` — Phone map overlay layer stack,

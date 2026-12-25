@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapstate
 
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.ViewModel
@@ -151,7 +151,7 @@ class MapCanvasViewModel @Inject constructor(
     /** Whether the search panel is currently open (drives eager region resolution). */
     internal var searchPanelOpen: Boolean = false
 
-    internal var mapRenderer: MapRenderer? = null
+    internal var mapRenderer: com.naviveylin.platform.map.MapRenderer? = null
 
     internal var rendererScope: CoroutineScope? = null
 

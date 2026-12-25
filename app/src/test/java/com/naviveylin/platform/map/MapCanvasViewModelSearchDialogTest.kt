@@ -23,6 +23,14 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.SearchMode
+import com.naviveylin.mapstate.closeSearch
+import com.naviveylin.mapstate.onPoiCategorySelected
+import com.naviveylin.mapstate.onSearchQueryChanged
+import com.naviveylin.mapstate.openSearch
+import com.naviveylin.mapstate.setSearchMode
+import com.naviveylin.mapstate.updateCenter
 
 /**
  * ViewModel tests for the unified search dialog state (spec: search-dialog —

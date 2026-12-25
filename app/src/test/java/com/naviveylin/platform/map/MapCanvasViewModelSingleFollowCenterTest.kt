@@ -35,6 +35,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.test.engineUnderTest
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.followRenderTarget
+import com.naviveylin.mapstate.onToggleFollowMode
+import com.naviveylin.mapstate.setNavigationViewModel
 
 /**
  * Verifies the single follow center (spec: smooth-follow — Prediction state

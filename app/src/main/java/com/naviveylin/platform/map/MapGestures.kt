@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.ViewConfiguration
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
+import com.naviveylin.mapstate.onLongPress
 
 private const val TAG = "MapGestures"
 

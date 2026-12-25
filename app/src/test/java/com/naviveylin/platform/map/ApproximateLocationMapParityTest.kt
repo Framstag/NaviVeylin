@@ -27,6 +27,10 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onToggleFollowMode
+import com.naviveylin.mapstate.startLocationUpdates
 
 /**
  * The navigation gate must not over-reach (spec: `location-permissions` — Starting

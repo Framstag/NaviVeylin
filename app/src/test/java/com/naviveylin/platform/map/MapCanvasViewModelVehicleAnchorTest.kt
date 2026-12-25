@@ -44,6 +44,19 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import com.naviveylin.test.engineUnderTest
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.disengageFollowMode
+import com.naviveylin.mapstate.followRenderTarget
+import com.naviveylin.mapstate.onToggleFollowMode
+import com.naviveylin.mapstate.recenterInBrowse
+import com.naviveylin.mapstate.setFreeDrivingAnchor
+import com.naviveylin.mapstate.setMapOverlayInsets
+import com.naviveylin.mapstate.setNavigationViewModel
+import com.naviveylin.mapstate.setRoutingAnchor
+import com.naviveylin.mapstate.setScreenSize
+import com.naviveylin.mapstate.updateCenter
 
 /**
  * Verifies the phone follow-mode vehicle anchor selection (spec:

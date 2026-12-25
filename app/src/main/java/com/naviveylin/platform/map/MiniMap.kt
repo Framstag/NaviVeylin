@@ -49,6 +49,7 @@ import com.naviveylin.core.geometry.ProjectionUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import com.naviveylin.mapstate.MapCanvasViewModel
 
 /**
  * Reusable interactive mini map widget (spec: mini-map).

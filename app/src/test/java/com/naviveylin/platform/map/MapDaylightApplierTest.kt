@@ -8,6 +8,9 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.MapStyleApplyReason
+import com.naviveylin.mapstate.ensureMapStyle
 
 /**
  * The phone's one app-side record of the stylesheet `daylight` flag

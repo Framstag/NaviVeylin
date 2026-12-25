@@ -31,6 +31,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.onSetNavOrientation
+import com.naviveylin.mapstate.onToggleFollowMode
 
 /**
  * The start-up read of the persisted settings is a suspension point, so an orientation the user picks

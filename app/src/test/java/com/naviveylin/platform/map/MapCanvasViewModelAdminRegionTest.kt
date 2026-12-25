@@ -28,6 +28,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.clearSearch
+import com.naviveylin.mapstate.onSearchPanelOpened
+import com.naviveylin.mapstate.searchAdminRegionHandleForFix
+import com.naviveylin.mapstate.searchLocations
 
 /**
  * Verifies admin-region scoping of local search:

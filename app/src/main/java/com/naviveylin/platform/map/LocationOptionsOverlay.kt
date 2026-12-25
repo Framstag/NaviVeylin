@@ -41,6 +41,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.naviveylin.R
+import com.naviveylin.mapstate.MapMode
+import com.naviveylin.mapstate.onSetFreeFormOrientation
+import com.naviveylin.mapstate.onSetNavOrientation
+import com.naviveylin.mapstate.onToggleAutoZoom
 
 /**
  * What the quick sheet renders: the current mode's live controls and the writers for them.

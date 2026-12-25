@@ -23,6 +23,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.updateMagnification
+import com.naviveylin.mapstate.zoomIn
+import com.naviveylin.mapstate.zoomOut
 
 /**
  * Verifies the zoom range: the zoom control and the pinch/rotation gesture

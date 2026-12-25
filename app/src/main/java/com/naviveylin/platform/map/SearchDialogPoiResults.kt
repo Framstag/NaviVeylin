@@ -29,6 +29,7 @@ import com.naviveylin.R
 import com.naviveylin.core.search.poiDisplayLabel
 import com.naviveylin.core.search.poiTypeLabel
 import com.naviveylin.util.formatDistanceKm
+import com.naviveylin.mapstate.MapCanvasViewModel
 
 /**
  * Results region: embedded map + result list. Portrait puts the map above the

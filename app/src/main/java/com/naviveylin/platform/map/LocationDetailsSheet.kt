@@ -65,6 +65,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import com.naviveylin.mapstate.showSnackbar
 
 /**
  * Full-screen details view for a selected object (spec: enhanced-details-sheet).

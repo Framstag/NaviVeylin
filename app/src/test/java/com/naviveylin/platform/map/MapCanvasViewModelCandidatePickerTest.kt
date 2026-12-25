@@ -31,6 +31,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.util.Locale
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.dismissCandidatePicker
+import com.naviveylin.mapstate.onCandidateSelected
+import com.naviveylin.mapstate.onLongPress
 
 /**
  * Candidate-picker flow (spec: long-press-candidate-picker): long-press with

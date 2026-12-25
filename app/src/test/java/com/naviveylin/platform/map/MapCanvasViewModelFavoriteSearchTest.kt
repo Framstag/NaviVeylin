@@ -27,6 +27,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.File
+import com.naviveylin.mapstate.MapCanvasViewModel
+import com.naviveylin.mapstate.cancelScopeForTest
+import com.naviveylin.mapstate.mergeSearchResults
+import com.naviveylin.mapstate.onSearchQueryChanged
+import com.naviveylin.mapstate.onSearchResultSelected
 
 /**
  * Verifies the favorite-search merge in [MapCanvasViewModel] (spec:

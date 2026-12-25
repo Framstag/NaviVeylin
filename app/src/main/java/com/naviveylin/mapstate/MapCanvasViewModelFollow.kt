@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapstate
 
 import com.naviveylin.feature.map.diagnosticNumber
 import android.util.Log

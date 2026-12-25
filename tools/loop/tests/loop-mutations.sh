@@ -1975,6 +1975,7 @@ MUTATIONS=(
   # record format without escaping that a reader cannot check, and `1496.2` already makes the same statement — the
   # witness test is the invariant, and blanking it closes #44. A record that cannot be read is not a guard.
   '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2655\t#run.sh\t2654\t#'
+  '1655.1@-@tools/loop/state-item.sh@state#aClosureTheTrackerWasToldToTakeNamesItsCommit@a closure the tracker was told to take names its commit (issue #1655)@s|^  if \[ "\$verdict" = closed \] && \[ "\$closed" = yes \] && \[ -z "\$merged_sha" \]; then$|  if false; then|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

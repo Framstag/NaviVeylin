@@ -27,6 +27,7 @@ loop_shell_cases() {
   printf '%s\n' 'state#aBlockedItemNamesTheMechanismThatStoppedIt'
   printf '%s\n' 'state#aBlockedItemCarriesItsReason'
   printf '%s\n' 'state#anAdoptionRefusalIsRecordedBesideTheExclusion'
+  printf '%s\n' 'state#aClosureTheTrackerWasToldToTakeNamesItsCommit'
   printf '%s\n' 'state#anAdoptedClosureIsRecordedAsOne'
   printf '%s\n' 'state#defaultsComeFromLoopConf'
   printf '%s\n' 'state#aPendingLandingIsWrittenOnTheItem'
@@ -1504,4 +1505,28 @@ case_state_aPendingLandingIsWrittenOnTheItem() {
   out=$(run_state "$p" done 44 --result done --verdict closed --change "fix-a-fourth-thing" \
     --landing-state merged --landing-request 12 2>&1) && fail "a state word outside the vocabulary was accepted"
   assert_contains "$out" "must be request-open" "and the second refusal names the one word it takes"
+}
+case_state_aClosureTheTrackerWasToldToTakeNamesItsCommit() {
+  # files: tools/loop/state-item.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # A verdict of `closed` that tells the tracker to close the item owes the commit the closure rests on (issue #1655).
+  # Measured 2026-12-25: slot 2 recorded an item as `done/closed` with no commit and the tracker still read OPEN — a
+  # closure no reader can check. A run told not to close leaves the tracker's answer unsaid and owes nothing here.
+  local p out status sf
+  p=$(new_project)
+  init_state "$p" 1 90
+  sf=$(state_file "$p")
+  out=$(run_state "$p" done 21 --result done --verdict closed --closed yes --change fix-demo 2>&1); status=$?
+  assert_eq "2" "$status" "a close the tracker was told to take, with no commit, is refused: $out"
+  assert_contains "$out" "names the commit the closure rests on" "and the refusal says what is missing"
+  assert_eq "0" "$(jq -r '(.items // []) | length' "$sf" 2>/dev/null)" "nothing is recorded for it"
+
+  out=$(run_state "$p" done 21 --result done --verdict closed --closed skipped --change fix-demo 2>&1); status=$?
+  assert_eq "0" "$status" "a run told not to close records the verdict with no commit: $out"
+
+  out=$(run_state "$p" done 22 --result done --verdict closed --closed yes --change fix-demo \
+    --merged-sha a1b2c3d4e5f60718293a4b3c4d5e6f708192a3b4 2>&1); status=$?
+  assert_eq "0" "$status" "a close with its commit is recorded: $out"
+  assert_eq "a1b2c3d4e5f60718293a4b3c4d5e6f708192a3b4" \
+    "$(jq -r '.items[] | select(.issue == 22) | .merged.sha' "$sf")" \
+    "and the record carries it"
 }

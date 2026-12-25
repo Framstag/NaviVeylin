@@ -417,6 +417,14 @@ cmd_done() {
     loop_die "done: the gate is red ($gate) and the close records no waiver — --gate-waived names the one clause it closed over, or --gate-attribution flaked names the red the second look did not reproduce"
   fi
   [ -n "$verdict" ] || verdict=$(if [ "$result" = done ]; then printf 'closed'; elif [ "$result" = cut ]; then printf 'cut'; else printf 'unspecified'; fi)
+  # A verdict of `closed` that tells the tracker to close the item owes the commit the closure rests on (issue #1655).
+  # Measured 2026-12-25: slot 2 recorded #1655 as `result: done, verdict: closed` with `closed: null` and no commit of
+  # any kind while the tracker still read OPEN — a closure no reader can check, the mirror of #1670's, which claimed a
+  # merge the base did not hold. The refusal is on the shape that names the tracker (`--closed yes`); a run told not to
+  # close (`--closed skipped`) leaves the tracker's answer unsaid by design and owes no commit here.
+  if [ "$verdict" = closed ] && [ "$closed" = yes ] && [ -z "$merged_sha" ]; then
+    loop_die "done: an item closed on the tracker names the commit the closure rests on — --merged-sha <commit>; a verdict of closed with no commit is a claim no reader can check"
+  fi
   # The class travels from the pre-screen into the record, so the report can rank without re-reading
   # the tracker; an item with no queue entry (a resumed run) falls back to the empty string.
   # `--decision-label` is the label the run's escalation *wrote* on the item — not the verdict the worker

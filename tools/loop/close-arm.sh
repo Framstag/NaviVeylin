@@ -388,6 +388,17 @@ close_settled_items() { # → 0; prints each item it closed
       loop_note "settled: #$n carries work the base holds and the tracker refused its closure"
     fi
   done
+  # …and a closure the run's own record claims while no commit backs it is named, not left invisible (issue #1655):
+  # measured 2026-12-25, slot 2 recorded #1655 as `done/closed` with no commit of any kind while the tracker still
+  # read OPEN. The sweep cannot close it — the base holds nothing — so what a reader can act on is the sentence.
+  if [ -n "${LOOP_STATE_FILE:-}" ] && [ -r "$LOOP_STATE_FILE" ]; then
+    jq -r '.items[]? | select((.verdict // "") == "closed") | select(((.merged.sha // "") | length) == 0) | .issue' \
+      "$LOOP_STATE_FILE" 2>/dev/null | while IFS= read -r n; do
+      [ -n "$n" ] || continue
+      [ "$(gh issue view "$n" --json state --jq .state 2>/dev/null || true)" = "OPEN" ] || continue
+      loop_note "settled: #$n is recorded as closed and nothing in the base backs it — the tracker still holds it open, so it is work again"
+    done
+  fi
   return 0
 }
 

@@ -621,7 +621,7 @@ while [ "$scan_index" -lt "$count" ]; do
   # A device item is workable when the project's probe answers for this slot (#1660), and that has to be decided
   # before the hold is read: this project parks device work on `status/on-hold` beside `agent/needs-device`, so a hold
   # read first would make the probe unreachable for exactly the items it exists for — measured 2026-12-24, when #124
-  # was excluded as `held` while the AVD it needed was answering `adb devices`.
+  # was excluded as `held` while the device it needed was answering the project's own probe.
   device_allowed=0
   if [ -n "$device_status" ] && device_probe_answers; then
     case ",$(label_values "$labels" agent)," in
@@ -739,7 +739,7 @@ while [ "$scan_index" -lt "$count" ]; do
   fi
 
   # A device item the probe allowed keeps its queued verdict, and its record names the device that answered (#1660):
-  # the worker's proof is the screenshot and the logcat that device produced, so which device it was belongs beside
+  # the worker's proof is the screenshot and the log that device produced, so which device it was b
   # the verdict rather than only in the run log.
   if [ "$verdict" = "$queued_verdict" ] && [ "$device_allowed" -eq 1 ] && [ -n "${device_probe_reason:-}" ]; then
     evidence="$device_probe_reason"

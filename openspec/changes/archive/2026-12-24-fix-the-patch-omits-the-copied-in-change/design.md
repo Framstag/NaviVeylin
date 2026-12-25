@@ -12,7 +12,7 @@ the run itself copied in, so the copied change directory's files are recorded as
 
 - Read the item's copied-in change directory from the run state `.changeCopies[<item>].source`
   (`tools/loop/state-item.sh:44-66`), falling back to `<item dir>/change-copy.json` written by
-  `tools/loop/worktree-arm.sh:281-283`, and validate it belongs to `LOOP_CHANGE_SOURCE_DIR`.
+  `tools/loop/worktree-arm.sh:305-309`, and validate it belongs to `LOOP_CHANGE_SOURCE_DIR`.
 - In each of the three `keep_leftovers` enumerations (untracked paths, ignored paths under the record directory,
   other ignored paths), skip any path under that directory and increment a counter.
 - Emit one header line in the patch naming that directory and the number of paths left out:

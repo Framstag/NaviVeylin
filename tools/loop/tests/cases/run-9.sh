@@ -30,6 +30,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
   printf '%s\n' 'run#theItemsOwnChangeCopyIsNotDirt'
   printf '%s\n' 'run#aBoundEndedChildWithCommitsEndsDone'
+  printf '%s\n' 'run#aChangeEmptiedUnderTheRunIsNamed'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -995,4 +996,49 @@ EOF
   assert_eq "failed" "$(jq -r '.items[0].cutGate.result // ""' "$state2")" "and the gate's own result recorded beside it"
   assert_eq "0" "$(grep -c 'pr create' <<<"$log2" || true)" "no request is opened over a tree whose measurement failed"
   return 0
+
+# A live change that lost its files is named by the run's pre-screen arm (issue #1530): a directory under the change
+# family holding its `.openspec.yaml` and no other file is a change whose artifacts are gone, so the arm reports
+# `change-empty=<path>` and exits non-zero instead of letting the run continue and say ok.
+case_run_aChangeEmptiedUnderTheRunIsNamed() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/prescreen-arm.sh tools/loop/prescreen.sh tools/loop/state.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out status f reason control ctl_out ctl_status fake
+  d=$(scratch); p=$(new_project)
+  mkdir -p "$p/openspec/changes/a-change-emptied-under-the-run" ||
+    fail "could not create the emptied change directory"
+  printf 'schema: spec-driven\ncreated: 2026-01-01\nx-issue: none\n' \
+    > "$p/openspec/changes/a-change-emptied-under-the-run/.openspec.yaml"
+  init_state "$p" 3 90
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_success "$d"
+  out=$(run_loop "$p" --items 1 --minutes 90 2>&1); status=$?
+  assert_eq "5" "$status" "a run whose live change lost its files is refused by its pre-screen arm"
+  assert_contains "$out" "change-empty=openspec/changes/a-change-emptied-under-the-run" \
+    "the arm names the emptied change directory"
+  f=$(state_file "$p")
+  reason=$(jq -r '.run.stop.reason // ""' "$f")
+  assert_contains "$reason" "exit 5" "the run records the arm's exit status"
+  assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started for the emptied set"
+  # the control: a live change carrying one artifact beside its metadata is an ordinary change, named by nothing
+  control=$(new_project)
+  mkdir -p "$control/openspec/changes/a-live-change-holding-its-files"
+  printf 'schema: spec-driven\ncreated: 2026-01-01\nx-issue: none\n' \
+    > "$control/openspec/changes/a-live-change-holding-its-files/.openspec.yaml"
+  printf '# Proposal — the live change\n' \
+    > "$control/openspec/changes/a-live-change-holding-its-files/proposal.md"
+  init_state "$control" 3 90
+  ctl_out=$(bash -c '
+    root="$1"; engine="$2"; log="$3"
+    here="$engine"
+    LOOP_ROOT="$root"
+    LOOP_STATE_FILE="$root/.pi/issue-loop/run.json"
+    LOOP_RUN_EVENTS="$root/.pi/issue-loop/events.jsonl"
+    dry_run=0
+    source "$engine/prescreen-arm.sh"
+    pre_screen "$log"
+  ' probe "$control" "$LOOP_ENGINE" "$d/control.log" 2>&1); ctl_status=$?
+  if [ "$ctl_status" = "5" ]; then
+    fail "a live change still holding its files was refused by the pre-screen arm: $ctl_out"
+  fi
+  assert_not_contains "$ctl_out" "change-empty=" "and the arm names no empty change"
 }

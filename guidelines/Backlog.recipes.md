@@ -1915,6 +1915,13 @@ the pre-screen at the item boundary and its exit status (issue #1472). Measured 
 as an empty queue and ended the run politely on `queue empty`. The guard is
 `run#aBoundaryWithoutAReadingKeepsItsQueue`; its mutation is `tools/loop/tests/loop-mutations.sh` 1472.1.
 
+A live change that lost its files is refused before any item is selected (issue #1530): a directory under the
+change family (`LOOP_CHANGE_SOURCE_DIR`) other than `archive` that carries its `.openspec.yaml` and no other
+file is named `change-empty=<family>/<name>` on the pre-screen's stderr, and `pre_screen`
+(`tools/loop/prescreen-arm.sh`) returns `LOOP_REFUSE` (5) so the run records the arm's exit status and starts
+no agent. A live change still holding another file passes the walk unchanged. The guard is
+`run#aChangeEmptiedUnderTheRunIsNamed`; its mutation is `tools/loop/tests/loop-mutations.sh` 1530.1.
+
 **An item whose change request is waiting on its required check is a record, not a second attempt** (issue #1485).
 When the forge answers that a required check is still running, the close arm records `landed: request-open` with the
 request's number and the check (`state.sh done --landing-state request-open --landing-request <n> --landing-check

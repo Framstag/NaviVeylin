@@ -88,7 +88,7 @@ loop_base_ref	lib.sh	close-arm.sh gate.sh labels.sh leftovers.sh loop-clean.sh r
 loop_bound_under_ceiling	lib.sh	gate.sh
 loop_bytes_of	lib.sh	loop-clean.sh worktree.sh
 loop_change_archive_dir	lib.sh	child.sh evidence.sh run.sh
-loop_change_family	lib.sh	evidence.sh report.sh
+loop_change_family	lib.sh	evidence.sh prescreen-arm.sh report.sh
 loop_change_identity	lib.sh	evidence.sh gate.sh
 loop_change_path	lib.sh	report.sh
 loop_change_restore	lib.sh	run.sh
@@ -127,14 +127,14 @@ loop_own_branches	lib.sh	loop-clean.sh worktree.sh
 loop_pids_under	lib.sh	evidence.sh
 loop_profile	lib.sh	child.sh prescreen.sh
 loop_project_dirt	lib.sh	run.sh
-LOOP_REFUSE	lib.sh	leftovers.sh run.sh state-run.sh worktree.sh
+LOOP_REFUSE	lib.sh	leftovers.sh prescreen-arm.sh run.sh state-run.sh worktree.sh
 loop_refuse	lib.sh	state-item.sh worktree.sh
 loop_remote_branches	lib.sh	worktree.sh
 loop_render	lib.sh	child.sh
 loop_resolve	lib.sh	gate.sh labels.sh loop-clean.sh measure.sh phase.sh poll.sh prescreen.sh report.sh run.sh state-common.sh worktree.sh
 loop_role	lib.sh	labels.sh prescreen.sh report.sh run.sh state-queue.sh worktree-arm.sh
 loop_roles_load	lib.sh	labels.sh prescreen.sh report.sh run.sh state-common.sh
-LOOP_ROOT	lib.sh	child.sh close-arm.sh evidence.sh gate.sh labels.sh leftovers.sh loop-clean.sh phase.sh prescreen.sh report.sh run.sh state-common.sh state-queue.sh state-run.sh worktree-arm.sh worktree.sh
+LOOP_ROOT	lib.sh	child.sh close-arm.sh evidence.sh gate.sh labels.sh leftovers.sh loop-clean.sh phase.sh prescreen-arm.sh prescreen.sh report.sh run.sh state-common.sh state-queue.sh state-run.sh worktree-arm.sh worktree.sh
 loop_route_divergence	lib.sh	review-arm.sh
 loop_route_ids	lib.sh	evidence-check.sh
 loop_route_lines	lib.sh	evidence-check.sh report.sh

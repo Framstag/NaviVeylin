@@ -838,6 +838,7 @@ loop_run_shell_case() {
     'run#aCreatedChangeIsCommittedWithTheItem') fn=case_run_aCreatedChangeIsCommittedWithTheItem ;;
     'run#theBaseAheadOfItsRemoteIsRefused') fn=case_run_theBaseAheadOfItsRemoteIsRefused ;;
     'run#theItemsOwnChangeCopyIsNotDirt') fn=case_run_theItemsOwnChangeCopyIsNotDirt ;;
+    'run#aChangeEmptiedUnderTheRunIsNamed') fn=case_run_aChangeEmptiedUnderTheRunIsNamed ;;
     'core#theAgentCommandChainIsOneAnswer') fn=case_core_theAgentCommandChainIsOneAnswer ;;
     'step#theInputRecordCarriesWhatTheArmsRead') fn=case_step_theInputRecordCarriesWhatTheArmsRead ;;
     'step#uncommittedAndRefusedAreFunctionsOfTheRecord') fn=case_step_uncommittedAndRefusedAreFunctionsOfTheRecord ;;

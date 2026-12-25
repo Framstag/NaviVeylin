@@ -807,7 +807,9 @@
         "Backlog.md §5 \"a reviewed falsification closes the item as mis-diagnosed, and only on an unchanged tree.\"",
         "Backlog.md §5 \"a stale skip asks its own question, and is never parked on a bare hold.\"",
         "Backlog.md §5 \"an answer reaches the next worker's package.\"",
-        "Backlog.md §5 \"the queue reads the whole labelled set, and refuses one it could not cover.\""
+        "Backlog.md §5 \"the queue reads the whole labelled set, and refuses one it could not cover.\"",
+        "Backlog.md §3 \"the same screen judges the container, not only the child — and a container nothing can close is refused as\"",
+        "Backlog.md §3 \"an open container names at least one child, or it is reported.\""
       ]
     },
     {

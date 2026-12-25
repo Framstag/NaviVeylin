@@ -24,6 +24,25 @@ source "$here/leftovers.sh"
 
 pre_screen() { # <the log the pre-screen's own output is kept in> → the pre-screen's exit status
   local prescreen_args log=$1 prescreen_status
+  # A live change that lost its files is refused before the pre-screen reads anything (issue #1530): a
+  # directory under the change family holding its `.openspec.yaml` and no other file has lost every artifact,
+  # so the arm names it `change-empty=<path>` and returns LOOP_REFUSE instead of letting the run work on and
+  # report ok. `archive` is not a live change.
+  local family change_dir change_name other emptied=1
+  family=$(loop_change_family)
+  if [ -d "$LOOP_ROOT/$family" ]; then
+    for change_dir in "$LOOP_ROOT/$family"/*/; do
+      [ -d "$change_dir" ] && [ -f "$change_dir/.openspec.yaml" ] || continue
+      change_name=$(basename "$change_dir")
+      [ "$change_name" = "archive" ] && continue
+      other=$(find "$change_dir" -type f ! -name '.openspec.yaml' -print -quit 2>/dev/null)
+      if [ -z "$other" ]; then
+        loop_emit change-empty change="$family/$change_name" --stderr
+        emptied=0
+      fi
+    done
+  fi
+  [ "$emptied" -eq 0 ] && return "$LOOP_REFUSE"
   # A dry run writes no label (D6): the pre-screen's refusal labels are skipped on it, so "what would
   # happen" stays a statement about the run and not about the tracker.
   prescreen_args=()

@@ -646,6 +646,11 @@ if [ -n "$base" ]; then init_args+=(--base "$base"); fi
 init_args+=(--owner-pid "$$")
 loop_state init "${init_args[@]}" || exit $?
 base=$(loop_state get run.base)
+# What the project tree read before this run wrote anything (issue #1511). A path dirty now and clean then was
+# written by this run, so a phase that meets it takes it back instead of calling it the caller's — the rule
+# `restore_project_difference` reads, and the reason one un-restored phase no longer makes a path everyone's.
+loop_start_tree_file >/dev/null 2>&1 &&
+  git -C "$LOOP_ROOT" status --porcelain -uall 2>/dev/null > "$(loop_start_tree_file)" || true
 
 # A label is a projection of the record (issue #1176), and the record this run replaced names the items
 # whose labels may be stale: the run that claimed them is gone and this one has adopted none of them, so

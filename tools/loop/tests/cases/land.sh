@@ -11,6 +11,7 @@ loop_shell_cases() {
   printf '%s\n' 'land#aRequestOpenItemIsNotWorkedAgain'
   printf '%s\n' 'land#aReplayRefusalSetsTheBranchAside'
   printf '%s\n' 'leftovers#aCleanRequestIsLanded'
+  printf '%s\n' 'leftovers#aCleanStartTakesItsOwnLeftoverDirtBack'
   printf '%s\n' 'leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure'
   printf '%s\n' 'land#aSettledItemIsClosedInsteadOfWorkedAgain'
   printf '%s\n' 'land#aReplayRefusalLeavesNoConflictMarkerBehind'
@@ -489,4 +490,49 @@ EOS
   if grep -q '^labels close 44' "$log"; then fail "an item whose only ref is the base's own tip was closed"; fi
   if grep -q '^labels close 99' "$log"; then fail "the item the run is working was closed"; fi
   assert_eq "$head_before" "$(git -C "$p" rev-parse main)" "and the sweep writes nothing to the tree"
+}
+case_leftovers_aCleanStartTakesItsOwnLeftoverDirtBack() {
+  # files: tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/run.sh tools/loop/evidence.sh tools/loop/state.sh
+  # A path that was clean when the run started and is dirty now was written by this run, so a phase that meets it takes
+  # it back instead of calling it the caller's (issue #1511). Measured 2026-12-25: ` M openspec/specs/agent-issue-loop/
+  # spec.md` — a stale child's downgrade of the slot requirement — was restored by no phase after the first one failed,
+  # every later phase read it as the caller's own edit, and 27 items were cut at their landing over it.
+  local d p out report
+  d=$(scratch); p=$(new_project); report="$d/report.txt"
+  mkdir -p "$p/openspec/specs"
+  printf 'the shipped requirement\n' > "$p/openspec/specs/x.md"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "init the spec" >/dev/null 2>&1 ||
+    fail "could not commit the spec"
+  init_state "$p" 1 90
+  cat > "$d/probe.sh" <<'EOS'
+set -u
+here="$1"; root="$2"; report="$3"; what="$4"
+source "$here/lib.sh" 2>/dev/null || true
+source "$here/evidence.sh" 2>/dev/null || true
+source "$here/leftovers.sh"
+LOOP_ROOT="$root"; LOOP_PROJECT_ROOT="$root"; LOOP_DIR="$here"
+LOOP_STATE_FILE="$root/.pi/issue-loop/run.json"
+start=$(loop_start_tree_file)
+case "$what" in
+  clean) : > "$start" ;;
+  dirty) printf ' M openspec/specs/x.md\n' > "$start" ;;
+esac
+printf 'a downgrade\n' > "$root/openspec/specs/x.md"
+before=$(project_state)
+after="$before"
+restore_project_difference "$report" "$before" "$after" || true
+EOS
+  out=$(bash "$d/probe.sh" "$LOOP_PROJECT_ROOT/tools/loop" "$p" "$report" clean 2>&1)
+  assert_eq "the shipped requirement" "$(cat "$p/openspec/specs/x.md")" \
+    "a path clean at the run's start is taken back even though the phase that met it did not write it: $out"
+  assert_contains "$(cat "$report")" "LOOP-OUTSIDE-WRITE-RESTORED: openspec/specs/x.md" \
+    "and the record names the path it put back"
+
+  rm -f "$report"
+  out=$(bash "$d/probe.sh" "$LOOP_PROJECT_ROOT/tools/loop" "$p" "$report" dirty 2>&1)
+  assert_eq "a downgrade" "$(cat "$p/openspec/specs/x.md")" \
+    "while a path the run's own start found dirty is the caller's, and stays: $out"
+  assert_contains "$(cat "$report")" "LOOP-OUTSIDE-WRITE-NOT-OURS: openspec/specs/x.md" \
+    "and the record says it was not the run's to take back"
 }

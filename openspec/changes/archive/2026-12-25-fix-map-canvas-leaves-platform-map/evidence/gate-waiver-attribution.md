@@ -1,56 +1,71 @@
 # Gate-waiver attribution — phase F, item #1662
 
-Gate line (quoted by the tail, not re-run): `tests=14 failures=22 errors=0 … — failing: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache`.
+Gate line (quoted by the tail, not re-run): `tests=67 failures=27 errors=0 (./gradlew test -PforceTests -PjvmTestsOnly
+--no-build-cache 322s, … ) — failing: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache — base-red:
+tools/check-rule-routes.sh:1, tools/tests/check-rule-routes-selftest.sh:1` (this gate: run=2913051, base
+`30ff5662573d97e77adebefe09caac69284d2d12`, tree `head=6595731433b5f4a2b6130f5085b3377eeebe6485`; log copied here as
+`gate4-gate.log`, tally as `gate4-gradlew_test_-PforceTests_-PjvmTestsOnly_--no-build-cache.xml`). The two
+`check-rule-routes` steps were subtracted by the gate itself as base-red and are not charged here. The one step
+charged is the Gradle suite below.
 
 ## Red before this work
 
-The run's own base measurement of that exact step on base `0d3fbdfbb535` did not pass:
+The run's own base measurement of that exact step on base `30ff5662573d` did not pass: 20 failing cases on the clean
+base, recorded in the cache the gate itself read (`gate4-gate.log:1138`
+`LOOP-GATE-BASERED-CACHED:./gradlew test … read from …-_gradlew_test…-30ff5662….json`), copied here as
+`base-red-record-30ff5662.json` (cases: `StructureDeclarationTest` ×7, `StructureHookTest` ×2, `StructureReportTest`,
+`StructureScopeTest` ×4, `GateSuiteListTest`, `DataMapsourceSplitTest`, `DataSearchAddressSplitTest`,
+`MapOverlaySplitTest`, `MapsourceSplitTest`, `MapStateSplitTest`). The suite was red on the base before this change
+existed, and it is red again after it.
 
-- `base-red.log` line 992581: `# 2026-12-25T14:09:00Z — ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache on 0d3fbdfbb535, gate exit 1`
-- line 992822: `BUILD FAILED in 1m 28s` — `:architecture:test` died with `Test process encountered an unexpected problem. > Process 'Gradle Test Executor 16' finished with non-zero exit value 1`
-- line 992827: `LOOP-BASERED: tests=0 failures=0 errors=1 (./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 89s) — failing: ./gradlew test …`
-- the record was cached and read by this gate: `gate.log:970` `LOOP-GATE-BASERED-CACHED:./gradlew test … — this step's base state on 0d3fbdfbb535 was measured already …`
-- the cache JSON is copied here as `base-red-record.json`; the window of `base-red.log` around the measurement as `base-red-step-window.txt`.
+## The same fixed tree failed three gates today, with a different set each time
 
-A step that ends `errors=1` did not pass: the suite was red at base before this change existed.
+`LOOP-GATE-BASE 30ff566` / `head=6595731` is identical in every log — the bytes the delta contributes cannot change
+between runs, yet the failures do:
 
-## Stays red after, and why the 22 cases are not this delta's
-
-Three attempts of the same step on this same tree (change archived 19:48:50 local, gate window 19:51–19:56):
-
-| attempt | finished | tally | Gradle's own summary | named failing sets |
+| gate | finished (local) | gate tally | Gradle's own summary | signature in its log |
 |---|---|---|---|---|
-| `cut-gate.log` | 15:49 | `failures=4` | 1032/44 + 2369/263 failed | MapCanvasLifecycleTest `uiHiddenKeepsNativeTileCache`, RoutePanelViewModelStepAnalysisTest, SettingsSurfaceCarAnchorTest ×2 |
-| `scratch/gate-prev.log` | 19:33 | (cut) | 2369/155 failed | LocationMarkerEdgeCueTest `theCueClearsTheColumnInsetBounds` |
-| `gate.log` (the gate) | 19:56 | `failures=22` | 1032/7 + 2369/152 failed (gate.log:256, gate.log:911) | 7 classes, see below |
+| earlier gate (files `gate-*`, `gate-failing-*`, copied 20:06) | 19:56 | `failures=22` | 1032/7 + 2369/152 | disk-quota `IOException` ×11 in `MapCanvasViewModelDarkModeTest.setUp` |
+| `cut-gate.log` (run=1601187) | 21:16 | (log kept) | 1032/37 + 2369/260 | `java.lang.AssertionError: Unable to load Robolectric native runtime library` (`cut-gate.log:232`) |
+| **this gate** (run=2913051) | 22:07 | `failures=27` | 1032/7 + 2369/155 | disk-quota `IOException` ×13 (`gate4-gate.log:261, :295, :824–:954`) |
 
-The sets differ run to run while the tree is fixed — a signature of the host, not of a package move. The 22 named
-cases of the gate, by cause (`gate.log` line numbers):
+## The 27 named cases of this gate, by cause (`gate4-gate.log` line numbers)
 
-1. **Host disk quota — 11 cases.** `MapCanvasViewModelDarkModeTest` ×11 fail in `setUp` with
-   `java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten` (`gate.log:745`–`:875`,
-   `gate-failing-MapCanvasViewModelDarkModeTest.xml`).
-2. **Robolectric native runtime — 5 cases.** `LocationMarkerEdgeCueTest` — `AssertionError: Unable to load
-   Robolectric native runtime library` (`gate.log:242`); `LocationMarkerOverlayPaletteTest` ×4 —
-   `UnsatisfiedLinkError: 'long android.graphics.RenderNode.$$robo$$nCreate…'` (`gate.log:312`,
-   `gate-failing-LocationMarkerOverlayPaletteTest.xml`).
-3. **Persistence-reload assertions on production this delta does not move — 5 cases.**
-   `MapCanvasViewModelAvoidanceTest` ×2 and `MapCanvasViewModelSpeedWidgetTest` ×1 exercise
-   `com.naviveylin.mapstate.MapCanvasViewModel` (`app/src/main/java/com/naviveylin/mapstate/MapCanvasViewModel.kt`);
-   `LocationOptionsVoiceSwitchesTest` ×2 exercise `com.naviveylin.mapoverlay.LocationOptionsOverlay`. This delta
-   moves only the fifteen `platform.map` canvas files to `com.naviveylin.mapcanvas` and rewrites import lines —
-   the moved set (`tasks.md` 1.2) contains none of these classes.
-4. **One nondeterministic diagnostics case — 1 case.** `MapCanvasLifecycleTest` failed
-   `uiHiddenReleasesPhoneRenderStorage` here (`gate.log:280`, `gate-failing-MapCanvasLifecycleTest.xml`) but
-   `uiHiddenKeepsNativeTileCache` in the 15:49 attempt (`cut-gate.log:240`) — two cases with opposite
-   expectations, so not one deterministic break; the common driver is the host's native/disk distress above.
+1. **Host disk quota — 11 named cases directly, 13 quota messages in all.** `MapCanvasViewModelDarkModeTest` ×11
+   fail in `setUp` with `java.io.IOException: Der zugewiesene Plattenplatz (Quota) ist überschritten`
+   (`:823`–`:954`, evidence `gate4-failing-…MapCanvasViewModelDarkModeTest.xml`); the same exception is the
+   `Caused by:` under `LocationMarkerEdgeCueTest` (`:261`) and `CompassNeedleStrokeTest` (`:295`), and it also sits
+   in the untouched package's `gate4-failing-…mapmanager.MapManagerSourceLabelTest.xml`.
+2. **Robolectric native runtime — 4 named cases.** `LocationMarkerOverlayPaletteTest` ×4 —
+   `UnsatisfiedLinkError: 'long android.graphics.RenderNode.$$robo$$nCreate…'` (`:391` …,
+   evidence `gate4-failing-…LocationMarkerOverlayPaletteTest.xml`); the 21:16 gate failed a class of this same
+   suite at runner setup with `Unable to load Robolectric native runtime library` (`cut-gate.log:232`).
+3. **Persistence read-back assertions whose write the quota swallowed — 8 named cases.**
+   `MapCanvasViewModelLongPressTimeoutTest` ×2 (`expected:<900> but was:<500>`, `expected:<250> but was:<500>`),
+   `MapCanvasViewModelSpeedWidgetTest` (`expected:<12> but was:<5>` — *survives reload*),
+   `MapCanvasViewModelNavEndRestoreTest`, `MapCanvasViewModelAvoidanceTest` ×2, `LocationOptionsVoiceSwitchesTest`
+   ×2 — every message is a configured value read back as its default, i.e. the settings-file write never landed.
+   Their subjects are `com.naviveylin.mapstate.MapCanvasViewModel` and `com.naviveylin.mapoverlay.LocationOptionsOverlay`;
+   neither is in the moved set (`tasks.md` 1.2), and an import rewrite cannot change a persisted value at runtime.
+4. **One nondeterministic diagnostics case — 1 named case.** `MapCanvasLifecycleTest.uiHiddenReleasesPhoneRenderStorage`
+   asserts on `DiagnosticsLog.readEntries()` of a log **file** (test line 170) — the same file writes the quota
+   breaks — and the 21:16 gate on this identical tree failed the *opposite* method of the same class
+   (`uiHiddenKeepsNativeTileCache`, `cut-gate.log:231`): not one deterministic break.
+5. The remaining named cases (`LocationMarkerEdgeCueTest` ×2, `CompassNeedleStrokeTest`) carry the quota exception
+   above; `EdgeCue` also flips between gates (`theCueClearsTheColumnInsetBounds` failed the 19:56 gate,
+   `theCueSitsOnTheEdgeTowardTheVehicle` this one).
+
+Gradle's per-class failing set (item dir `gate4-failing-*.xml`, ~30 classes) additionally spans packages this diff
+never edits: `platform.mapmanager`, `ui.settings`, `ui.route`, `ui.navigation` — production the base itself carries.
 
 ## What the change answers for — green inside this gate
 
 - Its red test is red on HEAD and green after: `red-MapCanvasSplitTest.xml` `tests="1" failures="1"`
-  (2026-12-25T03:32:24.913Z), and the gate run's own `gate-MapCanvasSplitTest.xml` `failures="0"`
-  (2026-12-25T18:51:09.575Z) — the arch module passed inside the gate (`gate.log:231`, no `FAILED` after).
-- `tasks.md` fully checked; archive directory existed before the gate (mtime 19:48:50 local < gate 19:51).
-- The other seven gate steps passed (gate line names only `./gradlew test` as failing).
+  (2026-12-25T03:32:24.913Z) and `green-MapCanvasSplitTest.xml` `tests="1" failures="0"`; in **this** gate the
+  architecture suite ran clean (`gate4-gate.log:228 > Task :architecture:test`, no `com.naviveylin.architecture`
+  class among the gate's failures — no `gate4-failing-com.naviveylin.architecture*` exists).
+- `./gradlew :app:assembleMobileDebug --no-build-cache` green in this gate; every shell step green except the two
+  the gate itself subtracted as base-red.
+- `tasks.md` fully checked (1.1–2.4 `[x]`), archived before the gate (2.4: "Done before the gate").
 
 Waived clause: `LOOP-GATE-WAIVED`, suite: `LOOP-GATE-WAIVED-SUITE: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache`.

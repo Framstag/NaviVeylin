@@ -616,8 +616,15 @@ restore_project_difference() { # restore_project_difference <report file> <befor
     # the run's own record, which is the tree's dirt only because a project need not gitignore `.pi/`
     [ -n "$state_dir_rel" ] && [ "$state_dir_rel" != "." ] || state_dir_rel=""
     case "$p" in "$state_dir_rel"|"$state_dir_rel"/*) continue ;; esac
-    # a path the caller had already changed is theirs, not the round's
+    # A path the caller had already changed is theirs, not the round's — unless the run's own start found the
+    # tree clean (issue #1511): then the only writer of that path is a phase of this run, and a phase that meets
+    # dirt its predecessor left must take it back, or the first phase that failed to restore makes the path the
+    # caller's for the rest of the run. Measured 2026-12-25: 27 items were cut at their landing over
+    # ` M openspec/specs/agent-issue-loop/spec.md` — a stale child's downgrade of the slot requirement — because
+    # the marker below said "clean", no phase would restore it, and every landing refused over it.
     entry=$(printf '%s\n' "$before" | sed '/^work-tree=/d;s/^...//' | grep -F -x -- "$p" | head -1)
+    loop_start_tree_state
+    if [ -n "$entry" ] && [ "$loop_start_state" = clean ]; then entry=""; fi
     if [ -n "$entry" ]; then kept="$kept$p "; continue; fi
     case "$p" in /*|*..*|"") continue ;; esac
     # Tracked or not is asked of the index, not of the reading: a path the project ignores (`openspec/changes/*/` is)

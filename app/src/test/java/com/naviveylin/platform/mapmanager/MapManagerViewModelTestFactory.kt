@@ -12,11 +12,11 @@ import com.naviveylin.core.mapsource.port.RepositoryFailure
 import com.naviveylin.core.mapsource.port.RepositoryFetcher
 import com.naviveylin.core.mapsource.port.TextFetch
 import com.naviveylin.data.AssetCopier
-import com.naviveylin.data.BasemapRegistrar
-import com.naviveylin.data.MapDataRegistrar
-import com.naviveylin.data.MapSourceRegistry
-import com.naviveylin.data.MapStorageManager
-import com.naviveylin.data.MapUpdates
+import com.naviveylin.mapsource.BasemapRegistrar
+import com.naviveylin.mapsource.MapDataRegistrar
+import com.naviveylin.mapsource.MapSourceRegistry
+import com.naviveylin.mapsource.MapStorageManager
+import com.naviveylin.mapsource.MapUpdates
 import com.naviveylin.data.SettingsStorage
 
 /**

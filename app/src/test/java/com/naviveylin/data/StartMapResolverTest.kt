@@ -1,5 +1,7 @@
 package com.naviveylin.data
 
+import com.naviveylin.mapsource.MapStorageManager
+
 import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.InstalledMaps
 import com.naviveylin.ui.Routes

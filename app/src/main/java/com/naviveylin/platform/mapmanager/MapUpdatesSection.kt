@@ -24,8 +24,8 @@ import com.naviveylin.R
 import com.naviveylin.core.mapsource.port.MapUpdateItem
 import com.naviveylin.core.mapsource.port.MapUpdateKind
 import com.naviveylin.core.mapsource.port.UpdateState
-import com.naviveylin.data.MapCheckReport
-import com.naviveylin.data.MapUpdatesState
+import com.naviveylin.mapsource.MapCheckReport
+import com.naviveylin.mapsource.MapUpdatesState
 import android.text.format.DateUtils
 
 /**

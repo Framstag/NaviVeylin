@@ -4,7 +4,7 @@ import android.app.Application
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.platform.AndroidDiagnosticsPlatform
 import com.naviveylin.core.platform.configureDiagnosticsLog
-import com.naviveylin.data.MapUpdates
+import com.naviveylin.mapsource.MapUpdates
 import com.naviveylin.memory.MemoryPressureResponder
 import com.naviveylin.navigation.NavigationNotificationController
 import dagger.hilt.android.HiltAndroidApp

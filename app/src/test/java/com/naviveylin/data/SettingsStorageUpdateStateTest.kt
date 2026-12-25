@@ -1,5 +1,9 @@
 package com.naviveylin.data
 
+import com.naviveylin.mapsource.StoredMapUpdate
+import com.naviveylin.mapsource.toItem
+import com.naviveylin.mapsource.toStored
+
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import java.io.File

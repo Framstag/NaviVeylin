@@ -1,5 +1,9 @@
 package com.naviveylin.data
 
+import com.naviveylin.mapsource.MapSourceSwitchPlan
+import com.naviveylin.mapsource.MapSourceSwitchUseCase
+import com.naviveylin.mapsource.MapSourceSwitcher
+
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.core.runtime.BasemapReloadNotifier

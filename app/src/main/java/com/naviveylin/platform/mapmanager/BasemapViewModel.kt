@@ -21,10 +21,10 @@ import com.naviveylin.core.mapsource.port.MapSource
 import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
 import com.naviveylin.core.mapsource.port.MapSourceRecord
-import com.naviveylin.data.BasemapAdmission
-import com.naviveylin.data.BasemapDataFormat
-import com.naviveylin.data.BasemapRegistrar
-import com.naviveylin.data.MapSourceRegistry
+import com.naviveylin.mapsource.BasemapAdmission
+import com.naviveylin.mapsource.BasemapDataFormat
+import com.naviveylin.mapsource.BasemapRegistrar
+import com.naviveylin.mapsource.MapSourceRegistry
 import com.naviveylin.service.MapDownloadService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher

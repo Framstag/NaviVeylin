@@ -10,8 +10,8 @@ import androidx.compose.ui.test.performClick
 import com.naviveylin.core.mapsource.port.MapUpdateItem
 import com.naviveylin.core.mapsource.port.MapUpdateKind
 import com.naviveylin.core.mapsource.port.UpdateState
-import com.naviveylin.data.MapCheckReport
-import com.naviveylin.data.MapUpdatesState
+import com.naviveylin.mapsource.MapCheckReport
+import com.naviveylin.mapsource.MapUpdatesState
 import com.naviveylin.test.ComposeSandboxRule
 import org.junit.Assert.assertEquals
 import org.junit.Rule

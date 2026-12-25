@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.mapsource
 
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.mapsource.port.MapSource

@@ -8,7 +8,7 @@ import com.naviveylin.core.mapsource.port.MapSource
 import com.naviveylin.core.mapsource.port.MapSourceRecord
 import com.naviveylin.core.mapsource.port.RepositoryFailure
 import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
-import com.naviveylin.data.MapSourceSwitchPlan
+import com.naviveylin.mapsource.MapSourceSwitchPlan
 import com.naviveylin.R
 import kotlinx.coroutines.flow.update
 import java.nio.file.Path

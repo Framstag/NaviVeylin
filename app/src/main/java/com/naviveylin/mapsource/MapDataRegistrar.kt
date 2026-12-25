@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.mapsource
 
 import android.util.Log
 import com.framstag.libosmscout.client.OSMScoutClient

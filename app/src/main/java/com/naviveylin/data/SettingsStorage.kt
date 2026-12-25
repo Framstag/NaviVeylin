@@ -2,6 +2,7 @@ package com.naviveylin.data
 
 import android.content.Context
 import android.util.Log
+import com.naviveylin.mapsource.StoredMapUpdate
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers

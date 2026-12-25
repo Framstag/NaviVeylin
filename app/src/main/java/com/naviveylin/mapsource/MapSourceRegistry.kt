@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.mapsource
 
 import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.MapProvider
@@ -9,6 +9,8 @@ import com.naviveylin.core.mapsource.RepositoryBasemap
 import com.naviveylin.core.mapsource.RepositoryDatabaseInstaller
 import com.naviveylin.core.mapsource.port.RepositoryFetcher
 import com.naviveylin.core.mapsource.RepositorySource
+import com.naviveylin.data.SettingsStorage
+import com.naviveylin.data.selectedMapSource
 import javax.inject.Inject
 import javax.inject.Singleton
 

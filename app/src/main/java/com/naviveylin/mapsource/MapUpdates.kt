@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.mapsource
 
 import android.util.Log
 import com.framstag.libosmscout.client.InstalledMaps
@@ -13,6 +13,7 @@ import com.naviveylin.core.mapsource.port.RepositoryFetcher
 import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
 import com.naviveylin.core.mapsource.SlotInstall
 import com.naviveylin.core.mapsource.port.UpdateState
+import com.naviveylin.data.SettingsStorage
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope

@@ -13,10 +13,10 @@ import com.framstag.libosmscout.client.BasemapManager
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.core.runtime.BasemapReloadNotifier
-import com.naviveylin.data.BasemapAdmission
-import com.naviveylin.data.BasemapRegistrar
+import com.naviveylin.mapsource.BasemapAdmission
+import com.naviveylin.mapsource.BasemapRegistrar
 import com.naviveylin.data.HttpUrlFetcher
-import com.naviveylin.data.MapSourceRegistry
+import com.naviveylin.mapsource.MapSourceRegistry
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.test.ComposeSandboxRule
 import com.sun.net.httpserver.HttpExchange

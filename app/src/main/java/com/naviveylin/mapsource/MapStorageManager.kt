@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.mapsource
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext

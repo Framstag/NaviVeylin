@@ -3,6 +3,7 @@ package com.naviveylin.data
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.MapDownloadManager
 import com.naviveylin.core.runtime.BasemapReloadNotifier
+import com.naviveylin.mapsource.BasemapRegistrar
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test

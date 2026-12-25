@@ -9,8 +9,8 @@ import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.HttpUrlFetcher
-import com.naviveylin.data.MapSourceRegistry
-import com.naviveylin.data.MapStorageManager
+import com.naviveylin.mapsource.MapSourceRegistry
+import com.naviveylin.mapsource.MapStorageManager
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi

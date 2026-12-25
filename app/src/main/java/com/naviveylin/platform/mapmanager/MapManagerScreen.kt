@@ -64,7 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.framstag.libosmscout.client.AvailableMapEntry
 import com.naviveylin.core.mapsource.port.MapSource
-import com.naviveylin.data.MapSourceSwitchPlan
+import com.naviveylin.mapsource.MapSourceSwitchPlan
 import com.naviveylin.R
 
 

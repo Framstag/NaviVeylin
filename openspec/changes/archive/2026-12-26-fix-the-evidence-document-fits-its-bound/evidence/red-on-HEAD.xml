@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docsize" tests="3" failures="2">
+  <testcase classname="docsize" name="theEvidenceDocumentFitsItsBound"><failure message="BuildEvidence.md is 34306 bytes, past the bound 32000"></failure></testcase>
+  <testcase classname="docsize" name="theSectionMovedToTheNativeDocument"><failure message="section 11 is still carried by BuildEvidence.md"></failure></testcase>
+  <testcase classname="docsize" name="theNativeDocumentFitsItsBound"></testcase>
+</testsuite>

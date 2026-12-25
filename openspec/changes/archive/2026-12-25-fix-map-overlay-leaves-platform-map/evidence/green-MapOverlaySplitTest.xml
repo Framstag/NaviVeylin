@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.naviveylin.architecture.MapOverlaySplitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-25T04:05:55.326Z" hostname="dingens" time="5.074">
+<testsuite name="com.naviveylin.architecture.MapOverlaySplitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-25T05:20:12.993Z" hostname="dingens" time="0.572">
   <properties/>
-  <testcase name="mapOverlayHalfLeavesPlatformMapForItsOwnDeclaredPackage" classname="com.naviveylin.architecture.MapOverlaySplitTest" time="5.056"/>
+  <testcase name="mapOverlayHalfLeavesPlatformMapForItsOwnDeclaredPackage" classname="com.naviveylin.architecture.MapOverlaySplitTest" time="0.572"/>
   <system-out><![CDATA[]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>

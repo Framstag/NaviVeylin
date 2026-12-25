@@ -10,8 +10,8 @@ LOOP-ROUTE: guidelines/Structure.md §5
 
 - [x] 1.1 Add `app  com.naviveylin.mapoverlay  platform  -  concept,port` to `architecture/structure.tsv`
   beside the remaining `com.naviveylin.platform.map` row, and record the migration in the comment block.
-  Verify: the declaration reads 61 rows and the structure check passes.
-  — Done. Row added; comment records 60 → 61; `StructureReportTest` row figure updated 60 → 61.
+  Verify: the declaration reads 62 rows and the structure check passes.
+  — Done. Row added; comment records 61 → 62; `StructureReportTest` row figure updated 61 → 62.
 - [x] 1.2 Move `LocationDetailsSheet.kt`, `PreciseLocationRequiredDialog.kt`, `LocationOptionsOverlay.kt`,
   `LocationMarkerOverlay.kt`, `RouteSegmentHighlightOverlay.kt`, `CarSessionIndicator.kt`,
   `CarSessionSurface.kt`, `CompassButton.kt`, `ZoomControls.kt`, `SpeedWidget.kt`, `StreetNamePill.kt`,

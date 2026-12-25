@@ -27,11 +27,11 @@ on HEAD it fails because `com.naviveylin.mapoverlay` is undeclared and the fourt
   `com.naviveylin.mapoverlay`.
 - Declare `app  com.naviveylin.mapoverlay  platform  -  concept,port` in `architecture/structure.tsv` beside
   the remaining `com.naviveylin.platform.map` row, and record the migration in the comment block. The row
-  set goes 60 → 61 — one row split into two, not a row added.
+  set goes 61 → 62 — one row split into two, not a row added.
 - Rewrite the imports of the remaining `platform.map` sources and their unit tests, which now read the moved
   declarations from `com.naviveylin.mapoverlay`, and add the imports the moved files still need from
   `com.naviveylin.platform.map` (`MiniMap`, `MapRenderer`).
-- Update the structure report's row figure (60 → 61) and the earlier state-split test's remaining
+- Update the structure report's row figure (61 → 62) and the earlier state-split test's remaining
   `platform.map` count (34 → 20).
 
 No behaviour changes: no file is split, no declaration is renamed and no signature changes.

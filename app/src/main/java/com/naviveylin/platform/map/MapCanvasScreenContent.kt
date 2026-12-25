@@ -314,7 +314,7 @@ var showPermissionRationale by showPermissionRationaleState
 val showAddressBookRationaleState = remember { mutableStateOf(false) }
 var showAddressBookRationale by showAddressBookRationaleState
     val addressBookRationaleStore = remember {
-        com.naviveylin.data.AddressBookRationaleStore(context.applicationContext)
+        com.naviveylin.searchaddress.AddressBookRationaleStore(context.applicationContext)
     }
 
     // While navigation is active, reject system back on the base map so the

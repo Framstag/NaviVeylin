@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.searchaddress
 
 import android.util.Log
 import com.framstag.libosmscout.client.LocationEntry

@@ -8,7 +8,7 @@ import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.DarkModeController
 import com.naviveylin.data.FavoriteRepository
-import com.naviveylin.data.SearchHistoryRepository
+import com.naviveylin.searchaddress.SearchHistoryRepository
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.ui.settings.SettingsController
 import com.naviveylin.data.ViewportState

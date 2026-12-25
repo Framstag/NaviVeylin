@@ -75,7 +75,7 @@ import com.naviveylin.core.search.ResultMarking
 import com.naviveylin.core.search.SearchReference
 import com.naviveylin.core.search.SearchResultRanker
 import com.naviveylin.core.search.resultMarkingOf
-import com.naviveylin.data.SearchHistoryEntry
+import com.naviveylin.searchaddress.SearchHistoryEntry
 import com.naviveylin.util.formatDistanceKm
 import kotlin.math.roundToInt
 import com.naviveylin.mapstate.MapCanvasViewModel

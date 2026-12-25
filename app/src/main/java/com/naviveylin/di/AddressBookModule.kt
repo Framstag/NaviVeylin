@@ -2,8 +2,8 @@ package com.naviveylin.di
 
 import com.naviveylin.core.addressbook.AddressBookContactsProvider
 import com.naviveylin.core.addressbook.AddressBookSearchProvider
-import com.naviveylin.data.AddressBookResolver
-import com.naviveylin.data.ContactsRepository
+import com.naviveylin.searchaddress.AddressBookResolver
+import com.naviveylin.searchaddress.ContactsRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.searchaddress
 
 import android.content.ContentProvider
 import android.content.ContentValues

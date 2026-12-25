@@ -11,7 +11,7 @@ import com.naviveylin.core.guidance.FailureReason
 import com.naviveylin.core.guidance.RouteEndpoint
 import com.naviveylin.core.guidance.hasMapManagerAction
 import com.naviveylin.data.FavoriteRepository
-import com.naviveylin.data.SearchHistoryRepository
+import com.naviveylin.searchaddress.SearchHistoryRepository
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.test.MainDispatcherRule

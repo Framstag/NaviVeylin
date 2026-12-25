@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.searchaddress
 
 import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.core.addressbook.ContactPostalAddress

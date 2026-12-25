@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.searchaddress
 
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertFalse

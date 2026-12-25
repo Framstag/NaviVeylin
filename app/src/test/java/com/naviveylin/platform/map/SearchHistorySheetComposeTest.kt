@@ -4,7 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import com.naviveylin.data.SearchHistoryEntry
+import com.naviveylin.searchaddress.SearchHistoryEntry
 import com.naviveylin.core.search.SearchReference
 import com.naviveylin.test.ComposeSandboxRule
 import org.junit.Assert.assertEquals

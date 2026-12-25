@@ -33,7 +33,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.framstag.libosmscout.client.LocationEntry
 import com.naviveylin.R
 import com.naviveylin.core.addressbook.ContactAddressBookEntry
-import com.naviveylin.data.AddressParser
+import com.naviveylin.searchaddress.AddressParser
 
 /**
  * Address-book person search embedded as the Contacts mode of the unified

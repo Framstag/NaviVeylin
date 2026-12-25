@@ -94,7 +94,6 @@
 # core.mapsource.port (12), and the ten interface entries the feature row held, whose interfaces moved to the
 # port row.
 row app	com.naviveylin.platform.map	row-extent	platform-map-split
-row app	com.naviveylin.data	row-extent	data-package-split
 core/src/main/java/com/naviveylin/core/search/SearchGate.kt	interface is a port	feature-port-migration
 core/src/main/java/com/naviveylin/core/search/SearchRequestClient.kt	interface is a port	feature-port-migration
 app/src/main/java/com/naviveylin/feature/about/LicenseInventory.kt	interface is a port	feature-port-migration

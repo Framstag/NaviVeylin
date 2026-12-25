@@ -24,8 +24,8 @@ import com.naviveylin.core.search.SearchQueryParser
 import com.naviveylin.core.search.SearchReference
 import com.naviveylin.core.search.SearchResultRanker
 import com.naviveylin.data.FavoriteRepository
-import com.naviveylin.data.StructuredAddressSearch
-import com.naviveylin.data.SearchHistoryRepository
+import com.naviveylin.searchaddress.StructuredAddressSearch
+import com.naviveylin.searchaddress.SearchHistoryRepository
 import com.naviveylin.data.SettingsStorage
 import com.naviveylin.data.toAppSettings
 import com.naviveylin.data.toAutoSettings

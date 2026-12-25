@@ -23,8 +23,8 @@ import com.naviveylin.core.search.SearchSlots
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.data.DarkModeController
 import com.naviveylin.data.FavoriteRepository
-import com.naviveylin.data.SearchHistoryEntry
-import com.naviveylin.data.SearchHistoryRepository
+import com.naviveylin.searchaddress.SearchHistoryEntry
+import com.naviveylin.searchaddress.SearchHistoryRepository
 import com.naviveylin.data.ViewportState
 import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationLease

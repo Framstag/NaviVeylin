@@ -790,6 +790,7 @@ loop_run_shell_case() {
     'run#aFreeTextReasonSurvivesTheRoundTrip') fn=case_run_aFreeTextReasonSurvivesTheRoundTrip ;;
     'run#aGreenCutIsTheItemsDelivery') fn=case_run_aGreenCutIsTheItemsDelivery ;;
     'run#aBoundEndedChildOnItsOwnDeliveryIsNotACut') fn=case_run_aBoundEndedChildOnItsOwnDeliveryIsNotACut ;;
+    'run#aBoundEndedChildWithCommitsEndsDone') fn=case_run_aBoundEndedChildWithCommitsEndsDone ;;
     'run#theCheckpointFollowsTheItemsCategory') fn=case_run_theCheckpointFollowsTheItemsCategory ;;
     'core#theDigestIsTheCompileKey') fn=case_core_theDigestIsTheCompileKey ;;
     'core#theDigestReadsASymlinkedCore') fn=case_core_theDigestReadsASymlinkedCore ;;

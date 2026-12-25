@@ -2408,7 +2408,56 @@ $worker_recommends"
       # The queue's own pass is not taken after this item: the branch it leaves carries the commits the run made, and a
       # pre-screen asking about them would name the item the run has just recorded — with a question the run answered.
       bound_cut=1
+      # The work this cut keeps is gated before the item ends (issue #885): the tree is still the one the ended child
+      # wrote to, so this is the only moment the gate can measure that work on the base it was made against, and the
+      # caller's resume action then carries a result instead of a patch nobody has run anything against. An item whose
+      # delivery decision above already ran it is not measured twice (issue #1160). The call stands here, before the note
+      # below is composed, because what it answers decides whether this item is a cut at all (issue #1597).
+      [ "${cut_gate_ran:-0}" -eq 1 ] || gate_the_kept_work "$issue" "$item_dir"
+      cut_gate_ran=1
+      cut_gate_args=()
+      if [ -n "$cut_gate_result" ]; then
+        cut_gate_args+=(--cut-gate "$cut_gate_log" --cut-gate-result "$cut_gate_result")
+        progress note "#${issue} ends with its work kept, so its gate ran on that tree before the item ends: $cut_gate_result — $cut_gate_log"
+      fi
+      # A child the run ended at its own bound is not the item's loss when the branch it left carries commits and the
+      # kept work passes the gate with no `BLOCKING:` finding (issue #1597): the work is finished and only the phase that
+      # would have reported it did not. 18 of 41 items ended `cut` on that shape, and a cut keeps the branch **and** the
+      # item, so the backlog never drained. Such an item ends `done` as any finished item does — the branch published and
+      # a standing request the boundary's `land_clean_requests` lands — through `open_pull_request`, the loop's one push
+      # and one request, so no second road to the forge is opened.
+      #
+      # What it does not take: a report naming a `BLOCKING:` finding, a gate result of `failed` or `bound`, a child that
+      # committed nothing (the delivery arm above reads that tree instead), and a bound-ended child whose tree is clean —
+      # `gate_the_kept_work` runs on a kept patch, so a clean tree leaves no gate result to pass and that shape keeps
+      # today's cut. A branch the run cannot publish falls back to the cut with the refusal in its note, because a `done`
+      # with no published branch is work nobody can land. The bound travels in the note and in the event stream and not as
+      # a `--stop-reason`: `bound` is the class a cut carries, and a delivered item is not held.
+      cut_delivery=0
+      cut_result="cut"
+      cut_verdict="cut"
+      cut_write_args=()
+      delivery_branch="fix/issue-$issue-$slug"
+      delivery_refusal=""
+      if [ "$stop_reason" = bound ] && [ "$cut_tree_uncommitted" -eq 1 ] && [ "$head_now" != "$base" ] &&
+        [ "${cut_gate_result:-}" = passed ]; then
+        green_cut_blocking=$(blocking_findings "${final_report:-}" 2>/dev/null || true)
+        if [ "${green_cut_blocking:-0}" -ne 0 ]; then
+          delivery_refusal="its report names $green_cut_blocking BLOCKING: finding(s), so the work it kept is not the item's delivery"
+        elif [ "$open_pr" != yes ]; then
+          delivery_refusal="a run asked for no change request publishes none, so the branch it committed stays in this tree"
+        elif ! open_pull_request "$issue" "$delivery_branch" "$(loop_base_ref)"; then
+          delivery_refusal="the branch $delivery_branch could not be published, so its commits stay in this tree"
+        else
+          cut_delivery=1
+          cut_result="done"
+          cut_verdict="closed"
+          cut_write_args=(--landing-state request-open --landing-request "$pr_number" --landing-check "")
+          progress note "#${issue} is done: the child the run ended left $delivery_branch, the gate passed on the work it kept, and request #$pr_number stands for it"
+        fi
+      fi
       cut_note="${blocked_reason:-the run ended the phase at a bound}"
+      [ -z "$cut_gate_result" ] || cut_note="$cut_note · the gate ran on the work it kept and $cut_gate_result — $cut_gate_log"
       # A child the run ended says in the item's own note what became of the attempt (issues #786, #790): the tree it
       # left was mid-phase, so nothing about the item was measured, and a reader of the state — the next run's
       # pre-screen among them — must not have to derive that from the absence of a label.
@@ -2423,7 +2472,14 @@ $worker_recommends"
       # because each of those leaves a phase the next run resumes at the size it was. The two sentences are exclusive:
       # a note that said both that the item is held and that it is the next run's to resume is the state this issue
       # answers, so the size finding's sentence takes the place of the phase one rather than standing beside it.
-      if [ "$stop_reason" = bound ] && [ "$bound_key" = LOOP_CHILD_TURNS_MAX_WORKER ]; then
+      # A delivered item is not one of the two sentences below: its bound is why the attempt ended and its kept work is
+      # what the run did with that, so `too-wide` — whose ground is a tree still at the base — is not its finding, and
+      # neither is "left for the next run".
+      if [ "$cut_delivery" -eq 1 ]; then
+        cut_note="$cut_note · the run ended this attempt at a bound it enforces (${timeout_claim:-the recorded bound}) and the gate passed on the work it kept, so the item ends with that work as its delivery: branch $delivery_branch, published as request #$pr_number"
+      elif [ -n "$delivery_refusal" ]; then
+        cut_note="$cut_note · $delivery_refusal, so the item is left for the next run"
+      elif [ "$stop_reason" = bound ] && [ "$bound_key" = LOOP_CHILD_TURNS_MAX_WORKER ]; then
         cut_note="$cut_note · the run ended this attempt at the worker's own turn bound with nothing merged, so the item is held as too-wide for a person to reshape rather than handed to the next run"
         if ! loop_labels too-wide "$issue" \
           --reason "the item's own worker reached the worker role's turn bound of ${bound_value:-?} turn(s) with nothing merged, so the item does not fit one child: the tree it leaves is the base, and the next run would spend the same bound on it" \
@@ -2449,25 +2505,15 @@ $worker_recommends"
       if [ -n "$round_bound_key" ]; then
         bound_args+=(--round-bound "$round_bound_round" --round-bound-key "$round_bound_key" --round-bound-value "$round_bound_value")
       fi
-      # The work this cut keeps is gated before the item ends (issue #885): the tree is still the one the ended child
-      # wrote to, so this is the only moment the gate can measure that work on the base it was made against, and the
-      # caller's resume action then carries a result instead of a patch nobody has run anything against. An item whose
-      # delivery decision above already ran it is not measured twice (issue #1160).
-      [ "${cut_gate_ran:-0}" -eq 1 ] || gate_the_kept_work "$issue" "$item_dir"
-      cut_gate_ran=1
-      cut_gate_args=()
-      if [ -n "$cut_gate_result" ]; then
-        cut_note="$cut_note · the gate ran on the work it kept and $cut_gate_result — $cut_gate_log"
-        cut_gate_args+=(--cut-gate "$cut_gate_log" --cut-gate-result "$cut_gate_result")
-        progress note "#${issue} is cut with its work kept, so its gate ran on that tree before the item ends: $cut_gate_result — $cut_gate_log"
-      fi
-      loop_state done "$issue" --result cut --verdict cut --change "$change_claim" \
+      # One write, whose result is the one the arm above decided: the delivery's, or the cut's.
+      [ "$cut_delivery" -eq 1 ] || cut_write_args=(--stop-reason "$stop_reason" ${bound_args[@]+"${bound_args[@]}"})
+      loop_state done "$issue" --result "$cut_result" --verdict "$cut_verdict" --change "$change_claim" \
         --wall "$wall" --pi-exit "$worker_exit" --rounds "$review_rounds" \
         --gate "$gate_field" ${attribution_args[@]+"${attribution_args[@]}"} \
         --root-cause "$root_cause" --red-test "$red_test" --note "$cut_note" \
         --events "$events_file" --leftover "$leftover_patch" \
         ${cut_gate_args[@]+"${cut_gate_args[@]}"} \
-        --stop-reason "$stop_reason" ${bound_args[@]+"${bound_args[@]}"} \
+        ${cut_write_args[@]+"${cut_write_args[@]}"} \
         --label-failures "$label_failures" \
         --route-divergence "$route_divergence" \
         --review-verdict "$review_verdict" --review-input "$review_input_cut_scale" --review-restart "$review_restart_line" >/dev/null

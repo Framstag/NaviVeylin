@@ -29,6 +29,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#theRestoreReadsTheProjectTreeNotThePatch'
   printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
   printf '%s\n' 'run#theItemsOwnChangeCopyIsNotDirt'
+  printf '%s\n' 'run#aBoundEndedChildWithCommitsEndsDone'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -842,4 +843,156 @@ case_run_theItemsOwnChangeCopyIsNotDirt() {
   assert_eq "5" "$status" "dirt beside the copy still refuses the start"
   assert_contains "$out" "wip.txt" "the refusal names the path that is dirt"
   assert_not_contains "$out" "openspec/changes/add-prepared-change" "the refusal names none of the copied change"
+}
+case_run_aBoundEndedChildWithCommitsEndsDone() {
+  # files: tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  # A child the run ended at its own bound whose branch carries commits, on work the gate passes with no `BLOCKING:`
+  # finding, is the item's delivery (issue #1597): the work is finished and only the phase that would have reported it
+  # did not. 18 of 41 items ended `cut` on that shape, and a cut keeps the branch **and** the item, so the backlog never
+  # drained. The item ends `done`/`closed` with its branch published and a standing request the boundary's
+  # `land_clean_requests` lands; a gate that failed on the same shape still cuts.
+  local d p conf fifo fixture action pid i status out state log gate origin branch
+  d=$(scratch); p=$(new_project)
+  origin=$(git -C "$p" remote get-url origin 2>/dev/null) || origin=""
+  [ -n "$origin" ] || fail "the throwaway project carries no remote to publish a branch to"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  conf="$d/loop.conf"
+  sed -e 's/^LOOP_CHILD_TURNS_MAX_WORKER=.*/LOOP_CHILD_TURNS_MAX_WORKER=3/' "$LOOP_CONF" > "$conf" ||
+    fail "could not record a small worker turn bound"
+  grep -qx 'LOOP_CHILD_TURNS_MAX_WORKER=3' "$conf" ||
+    fail "this case could not shorten the worker's turn bound in loop.conf"
+  # The run's gate on the work the cut keeps, as the profile names it: it records the tree it was started in and the
+  # commit that tree carries, so the case can tell a gate that ran on the child's own work from one that never ran.
+  # Its exit status is the whole of what decides the item below.
+  gate="$d/kept-gate.sh"
+  cat > "$gate" <<'GATE'
+#!/usr/bin/env bash
+{ printf 'kept-gate cwd=%s\n' "$PWD"; git log --oneline -1; git status --porcelain -uall; } > "$BOUND_COMMIT_GATE_MARK"
+exit "${BOUND_COMMIT_GATE_STATUS:-0}"
+GATE
+  chmod +x "$gate" || fail "this case could not write the gate stub"
+  printf 'LOOP_GATE_CMD=%s\n' "$gate" >> "$conf"
+  stub_success "$d"
+  fixture="$d/events.jsonl"
+  for i in 1 2 3; do printf '{"type":"turn_end","message":{"role":"assistant"}}\n'; done > "$fixture"
+  # The child the run ends: it commits the change it archived — the branch the rule is about — and leaves the half it
+  # was writing uncommitted, because the kept patch is what the run's own gate measures (`gate_the_kept_work` runs on
+  # that patch, and a clean tree would leave nothing to pass).
+  action="$d/commit-child.sh"
+  cat > "$action" <<'EOF'
+#!/usr/bin/env bash
+case "$1" in
+  worker*)
+    mkdir -p openspec/changes/archive/2026-01-01-fix-demo
+    printf 'archived\n' > openspec/changes/archive/2026-01-01-fix-demo/proposal.md
+    printf 'the fix\n' > demo-fix.txt
+    git add -A >/dev/null 2>&1
+    git commit -qm 'loop: fix/issue-21-the-demo (#21)' >/dev/null 2>&1
+    printf 'and this half is still being written\n' > demo-half.txt
+    ;;
+esac
+ev="${LOOP_CHILD_EVENTS:-}"
+[ -n "$ev" ] || exit 1
+cat "${CASE_TURNS_FIXTURE:?}" >> "$ev"
+EOF
+  export PI_STUB_ACTION="$action" CASE_TURNS_FIXTURE="$fixture"
+  export BOUND_COMMIT_GATE_MARK="$d/kept-gate-mark.txt"
+  fifo="$d/wait.fifo"; mkfifo "$fifo"
+  set -m
+  ( export LOOP_CONF="$conf" PI_STUB_WAIT="$fifo"
+    run_loop "$p" --items 1 --minutes 90 --review off > "$d/out" 2>&1 ) &
+  pid=$!
+  set +m
+  wait_for_stub_child "$fifo.ready" || true
+  [ -e "$fifo.ready" ] || fail "the stub child never started"
+  exec 8<> "$fifo"
+  for i in $(seq 1 900); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  if kill -0 "$pid" 2>/dev/null; then
+    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    printf 'go\n' >&8 2>/dev/null || true
+    wait "$pid" 2>/dev/null
+    exec 8>&-
+    fail "the run was still waiting after 90 s on a child that had taken 3 turns past a recorded bound of 3"
+  fi
+  wait "$pid"; status=$?
+  exec 8>&-
+  out=$(cat "$d/out")
+  state=$(state_file "$p")
+  log=$(cat "$GH_STUB_RECORD")
+
+  assert_eq "0" "$status" "a child the run itself ended is not a failed run: $out"
+  [ -f "$BOUND_COMMIT_GATE_MARK" ] || fail "the run gated nothing on the work its child committed: $out"
+  assert_contains "$(cat "$BOUND_COMMIT_GATE_MARK")" "fix/issue-21-the-demo" \
+    "the gate ran on the tree the bound-ended child left, the commit it made included"
+  assert_contains "$(cat "$BOUND_COMMIT_GATE_MARK")" "demo-half.txt" \
+    "and on the work that tree still carried uncommitted, which is what the gate is given"
+  assert_eq "done" "$(jq -r '.items[0].result' "$state")" \
+    "a bound-ended child whose branch carries commits on work the gate passed is the item's delivery, not its loss: $out"
+  assert_eq "closed" "$(jq -r '.items[0].verdict' "$state")" "so the item ends closed, as any finished work does"
+  assert_eq "" "$(jq -r '.items[0].stopReason // ""' "$state")" \
+    "and carries no stop class: 'bound' is the class a cut carries, and this item was delivered"
+  assert_eq "passed" "$(jq -r '.items[0].cutGate.result // ""' "$state")" \
+    "the gate that decided it is recorded beside the item, where the boundary and the report read it"
+  assert_contains "$(jq -r '.items[0].note' "$state")" "the item ends with that work as its delivery" \
+    "and the note says which shape it covered"
+  assert_contains "$(jq -r '.items[0].note' "$state")" "LOOP_CHILD_TURNS_MAX_WORKER" \
+    "naming the bound that ended the attempt, from the child's own line"
+  assert_contains "$(jq -r '.items[0].note' "$state")" "its work is kept at" \
+    "and the patch the run kept beside it"
+  # The publication is the closed ending's own: the head is pushed and a request stands on it, and the record says the
+  # landing is the boundary's to take.
+  branch=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/fix/issue-21-*' | head -1)
+  [ -n "$branch" ] || fail "the item left no branch to publish: $out"
+  assert_contains "$log" "pr create --head $branch" "a standing request was opened on the item's branch"
+  assert_eq "$(git -C "$p" rev-parse "$branch")" "$(git -C "$origin" rev-parse "refs/heads/$branch" 2>/dev/null)" \
+    "and the branch survives on the remote, published by the request's own push"
+  assert_eq "request-open" "$(jq -r '.items[0].landed.state // ""' "$state")" \
+    "the record hands the landing to the boundary rather than to the next child"
+  assert_eq "41" "$(jq -r '.items[0].landed.request // ""' "$state")" "with the request's own number"
+  assert_contains "$out" "is done: the child the run ended left $branch" \
+    "and the run says so on its own line"
+  assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" \
+    "the run closes nothing: the item is closed when the boundary lands the request"
+  assert_eq "0" "$(grep -c 'too-wide' "$GH_STUB_RECORD" || true)" \
+    "and no shaping hold is written over work whose branch carries the change: the ground that finding states is a tree still at the base"
+
+  # …and the same shape with the gate failing keeps the cut: the result is what decides, not the commits.
+  local d2 p2 out2 state2 log2
+  d2=$(scratch); p2=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  conf="$d2/loop.conf"
+  sed -e 's/^LOOP_CHILD_TURNS_MAX_WORKER=.*/LOOP_CHILD_TURNS_MAX_WORKER=3/' "$LOOP_CONF" > "$conf" ||
+    fail "could not record the second project's turn bound"
+  printf 'LOOP_GATE_CMD=%s\n' "$gate" >> "$conf"
+  stub_success "$d2"
+  for i in 1 2 3; do printf '{"type":"turn_end","message":{"role":"assistant"}}\n'; done > "$d2/events.jsonl"
+  export PI_STUB_ACTION="$action" CASE_TURNS_FIXTURE="$d2/events.jsonl"
+  export BOUND_COMMIT_GATE_MARK="$d2/kept-gate-mark.txt" BOUND_COMMIT_GATE_STATUS=1
+  fifo="$d2/wait.fifo"; mkfifo "$fifo"
+  set -m
+  ( export LOOP_CONF="$conf" PI_STUB_WAIT="$fifo"
+    run_loop "$p2" --items 1 --minutes 90 --review off > "$d2/out" 2>&1 ) &
+  pid=$!
+  set +m
+  wait_for_stub_child "$fifo.ready" || true
+  [ -e "$fifo.ready" ] || fail "the stub child of the second project never started"
+  exec 8<> "$fifo"
+  for i in $(seq 1 900); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  if kill -0 "$pid" 2>/dev/null; then
+    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    printf 'go\n' >&8 2>/dev/null || true
+    wait "$pid" 2>/dev/null
+    exec 8>&-
+    fail "the second run was still waiting after 90 s on a child past its recorded bound"
+  fi
+  wait "$pid"; exec 8>&-
+  out2=$(cat "$d2/out")
+  state2=$(state_file "$p2")
+  log2=$(cat "$GH_STUB_RECORD")
+  assert_eq "cut" "$(jq -r '.items[0].result' "$state2")" \
+    "a gate that failed on the same shape keeps the cut the bound leaves: $out2"
+  assert_eq "bound" "$(jq -r '.items[0].stopReason // ""' "$state2")" "with the bound as its stop class"
+  assert_eq "failed" "$(jq -r '.items[0].cutGate.result // ""' "$state2")" "and the gate's own result recorded beside it"
+  assert_eq "0" "$(grep -c 'pr create' <<<"$log2" || true)" "no request is opened over a tree whose measurement failed"
+  return 0
 }

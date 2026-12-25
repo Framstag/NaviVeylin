@@ -906,7 +906,7 @@ MUTATIONS=(
   # same day. Three sites, each with the case that owns the shape: the result the cut arm writes, the cut that is
   # written on the branch so the round is not read as one nobody answered, and the queue's second pass the run skips
   # after a cut, which would re-exclude the item whose branch the cut child had just made.
-  '80.1@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the result a round the run ended at a bound records, so it is a block its owner owes an answer to (issue #785)@s|--result cut --verdict cut|--result blocked --verdict blocked|'
+  '80.1@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the result a round the run ended at a bound records, so it is a block its owner owes an answer to (issue #785)@s|--result "\$cut_result" --verdict "\$cut_verdict"|--result blocked --verdict blocked|'
   '80.2@-@tools/loop/child.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the cut written on the branch, so the round the run ended is read as one nobody answered and the branch as a question only a person can answer (issues #785, #262)@s|^  bash .*record-review-round .*"\$1" cut >&2.*$|  : # the mutation leaves the round announced and unanswered|'
   '80.3@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the guard that skips the queue second pass after a bound cut an item the run just worked (issue #785)@s|^  if \[ "\$queue_passes" -gt 0 \] && \[ "\$deadline_cut" -eq 0 \] && \[ "\$bound_cut" -eq 0 \]; then$|  if [ "$queue_passes" -gt 0 ]; then|'
   # 81.x — a block the run's own bound caused is no refusal (issue #786): the mechanism itself (81.1) and the streak
@@ -1026,7 +1026,7 @@ MUTATIONS=(
   # `leftover-from-killed-run.patch`, and a note naming the turn bound the run itself had enforced. The ids
   # 85.x–91.x are taken on the base by #782, #794, #796, #803, #802 and #797.
   '92.1@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the result a bound-ended child records, so the item is read as a refusal the run'"'"'s own bound never measured (issues #786, #790)@s|^  if \[ "\$pre_gate_cut" -eq 1 \] \|\| \[ "\$stop_reason" = bound \]; then$|  if [ "$pre_gate_cut" -eq 1 ]; then|'
-  '92.2@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the mechanism a cut keeps beside its result, so the spend of the bound that ended the phase is totalled under no name (issue #790)@s|^        --stop-reason "\$stop_reason" |        --stop-reason "" |'
+  '92.2@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the mechanism a cut keeps beside its result, so the spend of the bound that ended the phase is totalled under no name (issue #790)@s|^      \[ "\$cut_delivery" -eq 1 \] \|\| cut_write_args=(--stop-reason "\$stop_reason" |      [ "$cut_delivery" -eq 1 ] \|\| cut_write_args=(--stop-reason "" |'
   '92.3@-@tools/loop/run.sh@run#treeOfACapEndedReworkOfARefusingRoundIsNotCommitted@the result a rework worker the bound ends records, so the item is read as a refusal the run'"'"'s own bound never measured (issue #790)@s|^        stop_reason="bound"$|        stop_reason=""|'
 
   # 93.x — a child pays for the full gate only the number of times the profile records (issue #756). Measured
@@ -1746,7 +1746,7 @@ MUTATIONS=(
   # 200 turns three times on #1021 and twice on #984, and the write the case reads never reaches the tracker: one hold,
   # the shaping label beside it and the in-progress mark off. Child A landed as #1039; this record is what makes the arm
   # falsifiable, which is the half the record case never covered.
-  '1040.1@-@tools/loop/run.sh@run#aBoundCutItemAtTheWorkerTurnBoundIsHeldAsTooWide@the arm that holds a cut at the worker-role turn bound as `too-wide`, so the item is unpicked back to `agent/eligible` and the same bound is paid again on it (issue #1040)@s|^      if \[ "\$stop_reason" = bound \] && \[ "\$bound_key" = LOOP_CHILD_TURNS_MAX_WORKER \]; then$|      if false; then|'
+  '1040.1@-@tools/loop/run.sh@run#aBoundCutItemAtTheWorkerTurnBoundIsHeldAsTooWide@the arm that holds a cut at the worker-role turn bound as `too-wide`, so the item is unpicked back to `agent/eligible` and the same bound is paid again on it (issue #1040)@s|^      elif \[ "\$stop_reason" = bound \] && \[ "\$bound_key" = LOOP_CHILD_TURNS_MAX_WORKER \]; then$|      elif false; then|'
   # 974.1/974.2 — the route a report names (issue #974, landed as #1081). A report said which rule it was worked
   # against in prose no step resolved, so a section number a document does not have was filed, reviewed and archived as
   # a route. The two records are the two halves of the resolution: one makes a § that does not exist resolve, one makes
@@ -1795,6 +1795,10 @@ MUTATIONS=(
   # round the run's own bound ended is recorded `cut` and the item stays open although its gate passed and its branch
   # is ready to land — the shape three items of one afternoon were landed and closed by hand from (#1137, #1131, #1129).
   '1160.1@-@tools/loop/run.sh@run#aBoundEndedChildOnItsOwnDeliveryIsNotACut@the arm that reads a bound-ended kept tree as the delivery is never taken, so a round that ended at a bound with its change archived and its gate passed is recorded cut and landed by hand (issue #1160)@s|if \[ "\${cut_delivery:-0}" -eq 1 \]; then|if false; then|'
+  # 1597.1 — the arm a bound-ended child’s own commits deliver (issue #1597). The shape the run’s own bound creates most
+  # often is a child ended at that bound with its change committed and the kept work passing the gate; without this arm
+  # it is recorded cut, and a cut keeps the branch **and** the item — the backlog’s biggest outflow, 18 of 41 items.
+  '1597.1@-@tools/loop/run.sh@run#aBoundEndedChildWithCommitsEndsDone@the arm that reads a passed gate on the patch a cut keeps as the delivery is read as one that requires a failure, so a child the bound ended on work the gate passed is recorded cut with its branch and its item kept (issue #1597)@s|^        \[ "\${cut_gate_result:-}" = passed \]; then$|        [ "${cut_gate_result:-}" = failed ]; then|'
 
   # 1064.x — the adoption fact #1064 wrote, given its falsification (issue #1068). The requirement is three sites and
   # its case reads all three, so one record would leave two of them revertible: the key a new record is built with,
@@ -1966,7 +1970,7 @@ MUTATIONS=(
   # 1496.3 was written and removed the same hour: the witness line's own sed pattern could not be expressed in the
   # record format without escaping that a reader cannot check, and `1496.2` already makes the same statement — the
   # witness test is the invariant, and blanking it closes #44. A record that cannot be read is not a guard.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2609\t#run.sh\t2608\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2655\t#run.sh\t2654\t#'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

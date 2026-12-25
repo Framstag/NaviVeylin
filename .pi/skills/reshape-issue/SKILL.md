@@ -158,6 +158,13 @@ tools/issues/create.sh --type Task --parent <the container's number> ...   # onc
 tools/issues/update.sh <issue> --body ... --status open   # once for the item's own new shape
 ```
 
+`create.sh` refuses an untyped child of a container (`child-untyped`) and reads the parent link back, repairing it
+once and failing loudly when it still does not land. After the last child is filed, read the container's sub-issues
+back (`gh api repos/{owner}/{repo}/issues/<the container's number>/sub_issues --jq 'map(.number)'`) and confirm
+every child is listed; a child that is missing is linked with `tools/issues/update.sh <child> --parent <the
+container's number> --type Task`. Do not report a reshape as done while the container lists fewer children than
+the comment names — an unlinked child leaves the container looking empty and the loop refuses it as work.
+
 Every child's call carries `--type` and `--parent` beside the cause it files: the two are the tracker's own
 classification and not labels, the child's type is one of the types the account declares (`Task` under a container)
 and the parent is the container's number. `roles.containerType` in `tools/tooling.json` names the type this

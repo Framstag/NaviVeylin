@@ -45,6 +45,7 @@ CASES=(
   'check#aDisplacedSettledStateIsReported'
   'check#unrankedIsNotAViolation'
   'check#untypedItemIsReported'
+  'check#anEmptyContainerIsReported'
   'check#selfCheckIsGreen'
   'check#theLiveReadIsTheWholeSet'
 )
@@ -252,6 +253,24 @@ case_theLiveReadIsTheWholeSet() {
   expect_contains "with its container" "container #41" "$CHECK_OUT"
 }
 
+case_anEmptyContainerIsReported() {
+  run_check --issues "$fixtures/container-empty.json"
+  expect "an open container no issue names as parent exits non-zero" "1" "$CHECK_STATUS"
+  expect_contains "and names the item and the invariant" "#71 container-no-children" "$CHECK_OUT"
+  expect_contains "with the container type it carries" "container type Epic" "$CHECK_OUT"
+  expect_not_contains "a closed container is not called empty" "#72" "$CHECK_OUT"
+
+  # one child naming the container as its parent takes the violation away, whatever state the child is in
+  jq '. + [{number: 73, title: "a child of the open container", body: "", labels: [], state: "CLOSED",
+              issueType: {name: "Task"}, parent: {number: 71}},
+           {number: 74, title: "an ordinary open item", body: "", labels: [], state: "OPEN"}]' \
+    "$fixtures/container-empty.json" > "$tmp/with-child.json"
+  run_check --issues "$tmp/with-child.json"
+  expect "a container with a child exits 0" "0" "$CHECK_STATUS"
+  expect_contains "and reports no violation" "· 0 violation(s)" "$CHECK_OUT"
+  expect_not_contains "and does not name the container" "container-no-children" "$CHECK_OUT"
+}
+
 case_selfCheckIsGreen() {
   # The token-free mode CI runs: the profile's bands, the marker grammar's single home, and the two write
   # paths' refusal to name the opt-in — all on the committed tree, with no tracker.
@@ -309,6 +328,7 @@ if [ -n "$only_case" ]; then
     'check#aDisplacedSettledStateIsReported') case_aDisplacedSettledStateIsReported ;;
     'check#unrankedIsNotAViolation') case_unrankedIsNotAViolation ;;
     'check#untypedItemIsReported') case_untypedItemIsReported ;;
+    'check#anEmptyContainerIsReported') case_anEmptyContainerIsReported ;;
     'check#selfCheckIsGreen') case_selfCheckIsGreen ;;
     'check#theLiveReadIsTheWholeSet') case_theLiveReadIsTheWholeSet ;;
     *) echo "check-metadata-selftest: no such case: $only_case" >&2; exit 2 ;;
@@ -331,6 +351,7 @@ for name in "${CASES[@]}"; do
     'check#aDisplacedSettledStateIsReported') case_aDisplacedSettledStateIsReported ;;
     'check#unrankedIsNotAViolation') case_unrankedIsNotAViolation ;;
     'check#untypedItemIsReported') case_untypedItemIsReported ;;
+    'check#anEmptyContainerIsReported') case_anEmptyContainerIsReported ;;
     'check#selfCheckIsGreen') case_selfCheckIsGreen ;;
     'check#theLiveReadIsTheWholeSet') case_theLiveReadIsTheWholeSet ;;
   esac

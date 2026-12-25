@@ -452,11 +452,16 @@ case "$group" in
         done
         need_file issues.json
         # The node id of an item the fixtures cannot hold: `issue create` answers issue 1, so the item a case just
-        # filed has no fixture entry, and its handle is the only field a writer asks for after the create. A number
-        # the fixtures *do* hold is answered from them, and every other field still refuses an unknown issue.
-        if [ "$fields" = "id" ] && [ "$number" = "1" ] &&
+        # filed has no fixture entry, and the fields a writer reads back after the create are answered from what
+        # that create carried. A number the fixtures *do* hold is answered from them, and every other field still
+        # refuses an unknown issue.
+        if [ "$number" = "1" ] &&
            ! jq -e --argjson n "$number" 'any(.[]; .number == $n)' "$(fixture_path issues.json)" >/dev/null 2>&1; then
-          view_out='{"id":"ISSUE_1"}'
+          created=$(cat "$stub_state/created-1.json" 2>/dev/null || printf '{"id":"ISSUE_1"}')
+          view_out=$(printf '%s' "$created" | jq --arg fields "$fields" '
+            . as $issue
+            | reduce ($fields | split(",")[]) as $k ({};
+                if ($issue | has($k)) then . + {($k): $issue[$k]} else . end)' )
         else
           # `--json a,b` selects fields on the real CLI, and it is the only thing that makes a caller's field list
           # observable: a reader that forgets one (issue #196: `comments`, so the recorded answer never reached the
@@ -491,7 +496,25 @@ case "$group" in
             printf 'https://example.invalid/%s/issues/%s#issuecomment-%s\n' \
               "$(cat "$(fixture_path repo.txt)" 2>/dev/null | tr -d '\n')" "$1" "$((9000 + seq))"
             ;;
-          create) printf 'https://example.invalid/%s/issues/1\n' "$(cat "$(fixture_path repo.txt)" 2>/dev/null || echo repo)" ;;
+          create)
+            # Remember the classification fields the create carried, so a read-back of the item the stub just filed
+            # answers them: `--parent` and `--type` are the tracker's own fields and a writer verifies them after
+            # the write. `GH_STUB_DROP_PARENT` simulates the link the tracker/CLI did not keep.
+            created_parent=""; created_type=""; prev=""
+            for arg in "$@"; do
+              [ "$prev" = "--parent" ] && created_parent="$arg"
+              [ "$prev" = "--type" ] && created_type="$arg"
+              prev="$arg"
+            done
+            drop_parent=0
+            [ -n "${GH_STUB_DROP_PARENT:-}" ] && drop_parent=1
+            jq -n --arg type "$created_type" --arg parent "$created_parent" --argjson drop "$drop_parent" '
+              {id: "ISSUE_1"}
+              + (if $type == "" then {} else {issueType: {name: $type}} end)
+              + (if $parent == "" or $drop == 1 then {} else {parent: {number: ($parent | tonumber)}} end)' \
+              > "$stub_state/created-1.json"
+            printf 'https://example.invalid/%s/issues/1\n' "$(cat "$(fixture_path repo.txt)" 2>/dev/null || echo repo)"
+            ;;
           *) printf 'stub gh: recorded `gh issue %s`\n' "$sub" ;;
         esac
         ;;

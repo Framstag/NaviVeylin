@@ -203,6 +203,22 @@ if [ -n "$type_name" ]; then
   fi
 fi
 
+# A container's child carries a type of its own (#911, `guidelines/Backlog.md` §3): attaching an untyped item
+# to a container is refused before the edit, unless the call names the type it gives the child or the child
+# already carries one. A parent the tracker cannot answer as the container type stays out of scope — `gh`
+# itself refuses a parent it cannot resolve.
+container_type=$(jq -r '.roles.containerType // empty' "$profile" 2>/dev/null)
+if [ -n "$parent_number" ] && [ -z "$type_name" ] && [ -n "$container_type" ]; then
+  parent_type=$(issues_issue_type "$parent_number")
+  if [ "$parent_type" = "$container_type" ]; then
+    item_type=$(issues_issue_type "$number")
+    if [ -z "$item_type" ]; then
+      issues_refuse "child-untyped" \
+        "#${number} carries no issue type and the parent #$parent_number is a '$parent_type' container — pass --type <name> beside --parent; nothing was written"
+    fi
+  fi
+fi
+
 if [ "${#labels[@]}" -gt 0 ]; then
   issues_check_labels "$profile" "${labels[@]}"
 fi

@@ -4703,6 +4703,31 @@ case_create_writesTheTypeItWasGiven() {
   assert_contains "$out" "type-opaque" "with the reason the vocabulary gate uses for an unknown value"
   assert_contains "$out" "Task Bug Feature" "and names the set the account declares"
   [ ! -s "$log" ] || fail "a refused type still created an item: $(cat "$log")"
+
+  # A container's child carries a type of its own (#911): a child filed under the container without a type is
+  # refused before any write, and the same call with a type lands. A parent that is not a container is out of scope.
+  jq -n '[{number: 88, title: "the container", state: "OPEN", body: "b", comments: [],
+           labels: [], author: {login: "Framstag"}, issueType: {name: "Epic"}}]' > "$dir/issues.json"
+  export GH_STUB_DIR="$dir"
+  : > "$log"
+  out=$(printf '%s' "$finding" | run_tool create.sh --parent 88 --json 2>&1); status=$?
+  assert_eq "3" "$status" "an untyped child of a container is refused"
+  assert_contains "$out" "child-untyped" "with the invariant's own reason code"
+  assert_contains "$out" "'Epic' container" "and the container type it read"
+  [ ! -s "$log" ] || fail "a refused untyped child still called gh: $(cat "$log")"
+  : > "$log"
+  printf '%s' "$finding" | run_tool create.sh --type Task --parent 88 --json >/dev/null 2>&1 ||
+    fail "a typed child of a container was refused"
+  line=$(grep 'issue create' "$log" | head -1)
+  assert_contains "$line" "--parent 88" "the typed child reaches the tracker with its parent"
+
+  # The link is read back after filing: a parent flag the tracker did not keep is repaired once and, when the link
+  # still does not land, the filing is reported as half-written with the item's number.
+  : > "$log"
+  out=$(printf '%s' "$finding" | GH_STUB_DROP_PARENT=1 run_tool create.sh --type Task --parent 88 --json 2>&1); status=$?
+  assert_eq "1" "$status" "a parent link that did not land is not reported as filed"
+  assert_contains "$out" "#1 was filed but its parent #88 link did not land" "naming the item and the parent"
+  assert_contains "$(cat "$log")" "issue edit 1 --parent 88" "and the one repair attempt is visible"
 }
 
 # A dependency edge (#919) is the tracker's own relation — `Issue.blockedBy` reads it and `addBlockedBy` writes it —
@@ -4790,4 +4815,21 @@ case_update_writesTheTypeItWasGiven() {
   assert_eq "3" "$status" "an undeclared type name is refused"
   assert_contains "$out" "type-opaque" "with the reason the vocabulary gate uses for an unknown value"
   [ ! -s "$log" ] || fail "a refused type still called gh: $(cat "$log")"
+
+  # Attaching an untyped item to a container is refused before the edit; naming the type in the same call
+  # lands, and the type the child already carries leaves a parent-only write out of scope.
+  dir=$(scratch)
+  jq -n '[{number: 838, title: "the container", state: "OPEN", body: "b", comments: [],
+           labels: [], author: {login: "Framstag"}, issueType: {name: "Epic"}},
+          {number: 11, title: "the child", state: "OPEN", body: "b", comments: [],
+           labels: [], author: {login: "Framstag"}, issueType: null}]' > "$dir/issues.json"
+  : > "$log"
+  out=$(GH_STUB_DIR="$dir" run_tool update.sh 11 --parent 838 2>&1); status=$?
+  assert_eq "3" "$status" "an untyped item cannot be linked to a container without a type"
+  assert_contains "$out" "child-untyped" "with the invariant's own reason code"
+  assert_contains "$out" "--type" "and names the flag the caller must add"
+  [ ! -s "$log" ] || fail "a refused untyped link still called gh: $(cat "$log")"
+  out=$(GH_STUB_DIR="$dir" run_tool update.sh 11 --parent 838 --type Task 2>&1); status=$?
+  assert_eq "0" "$status" "the same link naming the type succeeds: $out"
+  assert_contains "$(cat "$log")" "--parent 838" "and reaches the tracker's own flag"
 }

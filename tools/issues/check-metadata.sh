@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # check-metadata.sh — the per-item invariants, as a command.
 #
-# Six things can be true of an issue, and a hand edit can break any of them: the band label is inside the
+# Seven things can be true of an issue, and a hand edit can break any of them: the band label is inside the
 # vocabulary, an issue carries at most one band, the marker and the label are both there, they agree with each
-# other, an item whose body keeps a settled state of its own carries a settled state label (#683), and an item
-# sitting under a container of the profile's `roles.containerType` carries an issue type of its own (#911).
-# This script asserts all six (`issue-metadata-loop`, D1/D7), plus the two things that make the pass safe: the
-# marker's score is inside the model's range, and the pass never wrote the automation opt-in.
+# other, an item whose body keeps a settled state of its own carries a settled state label (#683), an item
+# sitting under a container of the profile's `roles.containerType` carries an issue type of its own (#911), and an
+# open container has at least one issue naming it as parent. This script asserts all seven (`issue-metadata-loop`,
+# D1/D7), plus the two things that make the pass safe: the marker's score is inside the model's range, and the
+# pass never wrote the automation opt-in.
 #
 # Beside those it reports a **census**: every open item carrying no issue type, named in human mode and under one
 # `--json` field, and never in the exit status — the tracker's shape is measured, an item is not refused for
@@ -141,6 +142,11 @@ if [ "$mode" = "self" ]; then
   else
     violate "census" "not-wired" "the untyped fixture is not named by the report"
   fi
+  if container_probe=$(bash "$0" --issues "$census_fixtures/container-empty.json" 2>&1); then
+    violate "container" "not-wired" "the empty-container fixture is not reported"
+  elif ! printf '%s\n' "$container_probe" | grep -q '#[0-9][0-9]* container-no-children'; then
+    violate "container" "not-wired" "the empty-container fixture is not named by the report"
+  fi
   report
 fi
 
@@ -190,8 +196,13 @@ fi
 type_axis=$(printf '%s' "$issues_json" | jq -r '
   .[] | [ (.number | tostring),
           (.issueType | if type == "object" then (.name // "") elif type == "string" then . else "" end),
-          (.parent | if type == "object" then ((.number // "") | tostring) else ((. // "") | tostring) end) ]
+          (.parent | if type == "object" then ((.number // "") | tostring) else ((. // "") | tostring) end),
+          (.state // "OPEN") ]
   | @tsv')
+# Every parent another issue names, in any state: a container's children are counted from the same document the
+# type axis reads, so an empty container costs no second call and a finished epic with closed children is not
+# called empty.
+parents_named=$(printf '%s\n' "$type_axis" | awk -F'\t' '$3 != "" { print $3 }' | sort -u)
 
 issue_numbers=$(printf '%s' "$issues_json" | jq -r '.[].number')
 # An item's settled state is stated twice: by the label the pre-screen reads as settled, and by the record a
@@ -209,15 +220,24 @@ for number in $issue_numbers; do
   # Which type a child carries is the filer's judgement; that it carries one is the tracker's rule. A parent that
   # is not a container leaves the child out of scope, and so does a parent this window did not carry — the check
   # reads the parent's type from the same document rather than spending a call on it.
-  child_fields=$(printf '%s\n' "$type_axis" | awk -F'\t' -v n="$number" '$1 == n { print $2 "\t" $3; exit }')
+  child_fields=$(printf '%s\n' "$type_axis" | awk -F'\t' -v n="$number" '$1 == n { print $2 "\t" $3 "\t" $4; exit }')
   item_type=${child_fields%%$'\t'*}
-  parent_number=${child_fields##*$'\t'}
+  rest=${child_fields#*$'\t'}
+  parent_number=${rest%%$'\t'*}
+  item_state=${rest#*$'\t'}
   parent_type=""
   if [ -n "$parent_number" ]; then
     parent_type=$(printf '%s\n' "$type_axis" | awk -F'\t' -v n="$parent_number" '$1 == n { print $2; exit }')
   fi
   if [ -n "$container_type" ] && [ "$parent_type" = "$container_type" ] && [ -z "$item_type" ]; then
     violate "$number" "untyped-child" "container #$parent_number ($container_type), child type absent"
+  fi
+  # A container no issue names as parent is an empty container: a reshape that filed its children without
+  # linking them leaves the parent looking empty, and the loop refuses it as work without ever saying so.
+  if [ -n "$container_type" ] && [ "$item_type" = "$container_type" ] && [ "${item_state:-OPEN}" != "CLOSED" ]; then
+    if ! printf '%s\n' "$parents_named" | grep -qxF "$number"; then
+      violate "$number" "container-no-children" "container type $container_type, no issue names it as parent"
+    fi
   fi
 
   bands_found=0

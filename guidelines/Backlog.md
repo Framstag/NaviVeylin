@@ -119,9 +119,20 @@ this run.
 that carries none does not appear under its container at all — nine children of a finished epic read as an empty epic
 although `parent` and `subIssues.totalCount` were both correct (measured 2026-11-14, issue #911). Any type the account
 declares satisfies the rule: what an item *is* stays the filer's judgement, so the tooling defaults none.
-`tools/issues/check-metadata.sh` is the pass that reports a child of a `roles.containerType` item carrying no type,
-naming the child, its container and the type it lacks — and the `metadata-invariant` row runs that pass once a day
-(`BacklogTooling.recipes.md` §9).
+`tools/issues/create.sh` and `tools/issues/update.sh` refuse an untyped child of a `roles.containerType` item before
+the write (`child-untyped`), and `tools/issues/create.sh` reads a named parent back after filing, repairing the link
+once and failing loudly when it still does not land. `tools/issues/check-metadata.sh` is the pass that reports a child
+of a `roles.containerType` item carrying no type, naming the child, its container and the type it lacks — and the
+`metadata-invariant` row runs that pass once a day (`BacklogTooling.recipes.md` §9).
+
+**Rule: an open container names at least one child, or it is reported.** A reshape that files children without
+linking them leaves the parent looking like an empty container: `prescreen.sh` refuses it as work with the verdict
+`container`, no issue records the missing link, and the work under it is invisible to the tracker's grouping. The same
+`check-metadata.sh` pass therefore reports an open item of `roles.containerType` that no issue names as its parent
+(`container-no-children`), counting children in any state; a closed container is out of the rule, and a finished
+epic whose children are all closed still has a parent relation and stays silent. The row's fingerprint is
+`(issue, code)`, so each empty container is one condition that closes itself when a child is linked or the container
+is closed.
 
 **The census is reported and never refused, and the number is re-taken rather than remembered.** Every open item
 carrying no issue type is a *report* `tools/issues/check-metadata.sh` prints — one line per item, counted in its

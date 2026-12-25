@@ -234,6 +234,17 @@ issues_issue_node_id() { # <number> → the id, or nothing
   gh issue view "$1" --json id --jq .id 2>/dev/null
 }
 
+# The tracker's own classification reads (#911): the type name an issue carries and its parent's number. Both
+# print nothing when the tracker carries no value or cannot answer, so the caller decides what an empty answer
+# means — a missing type on a child of a container is the invariant, an unreadable parent leaves the check alone.
+issues_issue_type() { # <number> → the issue type name, or nothing
+  gh issue view "$1" --json issueType --jq '.issueType.name? // ""' 2>/dev/null
+}
+
+issues_issue_parent() { # <number> → the parent issue number, or nothing
+  gh issue view "$1" --json parent --jq '.parent.number? // ""' 2>/dev/null
+}
+
 # Write one dependency edge. The tracker holds it natively — `Issue.blockedBy` reads it and `addBlockedBy` writes
 # it — so nothing in the item's body carries the relation and nothing has to parse prose (#919).
 issues_blocked_by_add() { # <issue-id> <blocking-issue-id>

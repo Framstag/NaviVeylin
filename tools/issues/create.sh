@@ -144,6 +144,20 @@ esac
 [ -n "$clazz" ] || issues_die "create: the finding has no class"
 [ -n "$category" ] || issues_die "create: the finding has no category"
 
+# A container's child carries a type of its own (#911, `guidelines/Backlog.md` §3): the tracker groups a
+# container's sub-issues by type, so an untyped child does not appear under it at all. The daily metadata pass
+# reports that shape after the fact; this refusal stops the writer creating it, before any write. Only a parent
+# the tracker answers as the profile's container type is in scope, and an unreadable parent stays out of scope
+# rather than reading as a container — `gh` itself refuses a parent it cannot resolve.
+container_type=$(jq -r '.roles.containerType // empty' "$profile" 2>/dev/null)
+if [ -n "$parent_number" ] && [ -z "$type_name" ] && [ -n "$container_type" ]; then
+  parent_type=$(issues_issue_type "$parent_number")
+  if [ "$parent_type" = "$container_type" ]; then
+    issues_refuse "child-untyped" \
+      "the parent #$parent_number is a '$parent_type' container, and a container's child must carry a type of its own — pass --type <name>; nothing was written"
+  fi
+fi
+
 # ── the shape (`backlog-source-of-truth`, "A finding is filed in one of two shapes") ──────────────────────────
 #
 # A worker that may not ask can only be handed an item that leaves it nothing to decide, so the filing path
@@ -488,6 +502,26 @@ fi
 
 url=$(gh "${args[@]}") || exit $?
 number="${url##*/}"
+
+# The parent link is read back: `gh issue create --parent` is the tracker's own flag, and a link that did
+# not land leaves an item that looks like no child of any container — the empty-epic shape the metadata pass can
+# only report later. When the flag was named and the read-back does not show the parent, one `gh issue edit`
+# repairs it; if the link is still absent the filing is reported as half-written, with the item's number, before
+# the caller can call it filed.
+if [ -n "$parent_number" ]; then
+  linked=$(issues_issue_parent "$number")
+  if [ "$linked" != "$parent_number" ]; then
+    if ! gh issue edit "$number" --parent "$parent_number" >/dev/null 2>&1; then
+      :
+    fi
+    linked=$(issues_issue_parent "$number")
+    if [ "$linked" != "$parent_number" ]; then
+      printf 'create: #%s was filed but its parent #%s link did not land — add it with `tools/issues/update.sh %s --parent %s`\n' \
+        "$number" "$parent_number" "$number" "$parent_number" >&2
+      exit 1
+    fi
+  fi
+fi
 
 if [ "${#blocker_ids[@]}" -gt 0 ]; then
   new_id=$(issues_issue_node_id "$number") || true

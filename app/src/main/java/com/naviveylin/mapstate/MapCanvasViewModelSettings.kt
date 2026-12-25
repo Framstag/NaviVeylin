@@ -18,10 +18,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.naviveylin.platform.map.MapDaylightApplier
-import com.naviveylin.platform.map.MapDaylightPush
-import com.naviveylin.platform.map.rejectedLoadMessage
-import com.naviveylin.platform.map.rejectedVariantMessage
+import com.naviveylin.mapcanvas.MapDaylightApplier
+import com.naviveylin.mapcanvas.MapDaylightPush
+import com.naviveylin.mapcanvas.rejectedLoadMessage
+import com.naviveylin.mapcanvas.rejectedVariantMessage
 
 /** Toggle keep-screen-on during navigation. */
 fun MapCanvasViewModel.onToggleKeepScreenOn(enabled: Boolean) {

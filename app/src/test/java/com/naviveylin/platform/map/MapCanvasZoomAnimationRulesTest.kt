@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.zoomAnimationAnchor
+
 import androidx.compose.ui.geometry.Offset
 import com.naviveylin.core.geometry.ResolvedAnchor
 import com.naviveylin.core.geometry.VehicleAnchorPosition

@@ -1,4 +1,7 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapcanvas
+
+import com.naviveylin.platform.map.CandidatePickerSheet
+import com.naviveylin.platform.map.SearchDialog
 
 import android.Manifest
 import android.content.Intent

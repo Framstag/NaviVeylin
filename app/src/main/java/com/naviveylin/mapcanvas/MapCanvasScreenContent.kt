@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapcanvas
 
 import com.naviveylin.feature.map.PanWindowRules
 import android.util.Log
@@ -286,7 +286,7 @@ internal fun MapCanvasScreenContent(
     // resume. The advisory pill below therefore only appears once the user has overridden the
     // suspension: it is the surface's compact form, never a second claim beside it.
     if (state.phoneMapSuspended) {
-        CarSessionSurface(
+        com.naviveylin.mapoverlay.CarSessionSurface(
             navigationState = navState,
             onShowMap = { viewModel.showMapDuringCarSession() }
         )
@@ -690,9 +690,9 @@ var showAddressBookRationale by showAddressBookRationaleState
     // ask, otherwise send the user to the app's settings (spec: `location-permissions`
     // — Phone offers the upgrade action).
     val onPreciseLocationAction: () -> Unit = {
-        when (preciseLocationAction(permanentlyDenied = showPermissionRationale)) {
-            PreciseLocationAction.REQUEST_PERMISSION -> requestLocationPermission()
-            PreciseLocationAction.OPEN_SETTINGS -> openLocationSettings()
+        when (com.naviveylin.mapoverlay.preciseLocationAction(permanentlyDenied = showPermissionRationale)) {
+            com.naviveylin.mapoverlay.PreciseLocationAction.REQUEST_PERMISSION -> requestLocationPermission()
+            com.naviveylin.mapoverlay.PreciseLocationAction.OPEN_SETTINGS -> openLocationSettings()
         }
     }
 
@@ -773,7 +773,7 @@ var showAddressBookRationale by showAddressBookRationaleState
 
         // On-map speed widget (spec: map-speed-widget): navigation engine
         // values while navigating, GPS-derived values in follow mode.
-        val speedInput = speedWidgetInput(
+        val speedInput = com.naviveylin.mapoverlay.speedWidgetInput(
             isNavigating = navState.isNavigating,
             navCurrentSpeedKmH = navState.currentSpeedKmH,
             navMaxSpeedKmH = navState.maxSpeedKmH,
@@ -925,7 +925,7 @@ var showAddressBookRationale by showAddressBookRationaleState
         // the pill sits on top (bottom-row anchor), the bottom inset is zeroed.
         // Keyed on [pillAtTop] too — the pill size does not change on an anchor
         // toggle, so the inset decision must not depend on a size callback alone.
-        val pillAtTop = streetPillAtTop(viewModel.mode, state.activeFollowAnchor)
+        val pillAtTop = com.naviveylin.mapoverlay.streetPillAtTop(viewModel.mode, state.activeFollowAnchor)
         LaunchedEffect(navState.isNavigating, overlayTopInset, overlayBottomInset, overlayRightInset, overlayPillInset, pillAtTop) {
             viewModel.setMapOverlayInsets(
                 top = if (navState.isNavigating) overlayTopInset else 0,

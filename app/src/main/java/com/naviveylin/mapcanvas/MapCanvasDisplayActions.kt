@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapcanvas
 
 import android.content.Context
 import android.util.Log

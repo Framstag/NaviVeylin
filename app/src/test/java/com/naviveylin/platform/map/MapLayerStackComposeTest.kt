@@ -1,5 +1,8 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.MapLayer
+import com.naviveylin.mapcanvas.MapRightWidgetColumn
+
 import android.Manifest
 import android.app.Application
 import android.content.Context

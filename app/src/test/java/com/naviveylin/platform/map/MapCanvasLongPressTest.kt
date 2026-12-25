@@ -1,4 +1,6 @@
 package com.naviveylin.platform.map
+
+import com.naviveylin.mapcanvas.fireLongPress
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 
 import android.content.Context

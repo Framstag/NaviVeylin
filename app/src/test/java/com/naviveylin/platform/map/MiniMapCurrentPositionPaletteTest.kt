@@ -1,5 +1,8 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.drawCurrentPositionMarker
+import com.naviveylin.mapcanvas.miniMapMarkerColors
+
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect

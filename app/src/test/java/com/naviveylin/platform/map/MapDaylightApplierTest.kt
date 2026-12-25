@@ -1,5 +1,8 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.MapDaylightApplier
+import com.naviveylin.mapcanvas.MapDaylightPush
+
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

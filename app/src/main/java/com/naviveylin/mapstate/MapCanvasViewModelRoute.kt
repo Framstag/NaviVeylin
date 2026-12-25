@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
-import com.naviveylin.platform.map.verifiedAreaFit
+import com.naviveylin.mapcanvas.verifiedAreaFit
 
 /** Set the NavigationViewModel for location forwarding during navigation. */
 fun MapCanvasViewModel.setNavigationViewModel(vm: com.naviveylin.navigation.NavigationViewModel) {

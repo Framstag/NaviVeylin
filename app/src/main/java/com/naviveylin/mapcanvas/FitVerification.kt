@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapcanvas
 
 import com.naviveylin.core.geometry.ProjectedViewport
 import com.naviveylin.core.geometry.ProjectionUtils

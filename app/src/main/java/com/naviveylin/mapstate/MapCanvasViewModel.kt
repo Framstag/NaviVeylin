@@ -151,7 +151,7 @@ class MapCanvasViewModel @Inject constructor(
     /** Whether the search panel is currently open (drives eager region resolution). */
     internal var searchPanelOpen: Boolean = false
 
-    internal var mapRenderer: com.naviveylin.platform.map.MapRenderer? = null
+    internal var mapRenderer: com.naviveylin.mapcanvas.MapRenderer? = null
 
     internal var rendererScope: CoroutineScope? = null
 

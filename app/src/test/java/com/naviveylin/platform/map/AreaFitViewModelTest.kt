@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.fitsVisibleArea
+
 import android.Manifest
 import android.app.Application
 import android.content.Context

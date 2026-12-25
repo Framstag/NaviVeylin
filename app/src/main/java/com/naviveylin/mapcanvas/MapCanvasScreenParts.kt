@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapcanvas
 
 import android.content.pm.PackageManager
 import android.view.WindowManager

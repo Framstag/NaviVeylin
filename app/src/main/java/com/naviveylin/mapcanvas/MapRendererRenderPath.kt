@@ -1,14 +1,14 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapcanvas
 
+import com.naviveylin.mapcanvas.MapRenderer.MarkerSnapshot
+import com.naviveylin.mapcanvas.MapRenderer.RenderJob
+import com.naviveylin.mapcanvas.MapRenderer.RenderViewport
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.RectF
 import android.util.Log
 import com.naviveylin.core.geometry.ProjectedViewport
 import com.naviveylin.core.geometry.ProjectionUtils
-import com.naviveylin.platform.map.MapRenderer.MarkerSnapshot
-import com.naviveylin.platform.map.MapRenderer.RenderJob
-import com.naviveylin.platform.map.MapRenderer.RenderViewport
 import com.naviveylin.core.platform.MapRenderUtil
 import com.naviveylin.core.platform.RenderBitmapPool
 import com.naviveylin.data.RenderMode

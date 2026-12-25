@@ -15,7 +15,7 @@ import org.junit.Test
  */
 class MapCanvasContentSizeTest {
 
-    private val sources = File("src/main/java/com/naviveylin/platform/map")
+    private val sources = File("src/main/java/com/naviveylin/mapcanvas")
 
     @Test
     fun theContentFileStaysUnderTheSourceBound() {

@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.mapcanvas
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable

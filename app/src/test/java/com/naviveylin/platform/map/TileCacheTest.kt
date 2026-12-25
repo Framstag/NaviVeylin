@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.TileCache
+
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test

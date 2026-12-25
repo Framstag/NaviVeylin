@@ -1,5 +1,8 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.MapRenderer
+import com.naviveylin.mapcanvas.mapCanvasLifecycleObserver
+
 import android.content.Context
 import android.graphics.Bitmap
 import androidx.lifecycle.Lifecycle

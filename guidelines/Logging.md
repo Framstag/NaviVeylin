@@ -78,9 +78,8 @@ one bridge) plus a route here.
   that rather than a reviewer's eye. The record is bounded (`LOOP_RUN_EVENTS_MAX_BYTES`) and its rotation is an event
   of its own; one file holds every run of this project, so a run's facts are the rows after its `run-start` and a
   rotation can split a run across two files, making a rotated record a lower bound. **Every line the engine prints
-  for a run fact is one of these rows** (issue #907): a site that printed without recording failed the suite
-  (`driver#everyPrintOnlySiteIsConverted`) and was converted rather than kept beside an emit, so a reader may take
-  any run's line from the record instead of a transcript. A number a person quotes from a run comes from `jq` over the
+  for a run fact is one of these rows**: a reader may take any run's line from the
+  record instead of a transcript. A number a person quotes from a run comes from `jq` over the
   record, not a transcript line — and `report.sh --from-events` prints that reading beside the figures it derives
   from the state, which stays the authority.
 

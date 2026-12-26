@@ -51,6 +51,9 @@ adb logcat -s NaviVeylin
 - The search request line is written once per request at `Info`, so
   `adb logcat -s NaviVeylin` reads it without enabling native debug.
 - The bridge links `osmscout_client_java`.
+- Provenance: the rule that **every line the engine prints for a run fact is one of the declared rows** was added
+  when a site that printed without recording failed the suite (`driver#everyPrintOnlySiteIsConverted`) and was
+  converted rather than kept beside an emit (issue #907).
 
 ## §3 Kotlin (app) logging
 

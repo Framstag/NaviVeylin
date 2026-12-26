@@ -1,0 +1,5 @@
+prescreen#theSnapshotAnswersWhatTheTrackerWould|   the snapshot has to save reads: 6 with it, 6 without
+--- prescreen#theSnapshotAnswersWhatTheTrackerWould[0] (exit 1)
+  the snapshot has to save reads: 6 with it, 6 without
+FAIL prescreen#theSnapshotAnswersWhatTheTrackerWould
+loop-selftest: 1 of 1 cases failed

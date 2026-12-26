@@ -1,0 +1,87 @@
+loop-selftest: set unpriced: 68 of 68 case(s) carry no figure — running 0.00 s of measured cases, ceiling 3000 s
+PASS prescreen#anUnpricedItemIsWorkedAndNamed
+PASS prescreen#ranksBugsFirstAndKeepsFeatures
+PASS prescreen#anItemOverTheReadsWindowIsRefused
+PASS prescreen#oneHarnessImprovementPerFourAppItems
+prescreen#aRefusedClassStillStopsTheScreen| stub gh: recorded `gh issue edit`
+prescreen#aRefusedClassStillStopsTheScreen| exclude-feature #25
+PASS prescreen#aRefusedClassStillStopsTheScreen
+PASS prescreen#missingPathIsReportedNotRefused
+PASS prescreen#refusesReservedLabelInSelection
+PASS prescreen#doesNotClaimJudgementGates
+prescreen#theRefusedVerdictNamesNoClassValue| stub gh: recorded `gh issue edit`
+prescreen#theRefusedVerdictNamesNoClassValue| exclude-feature #24
+PASS prescreen#theRefusedVerdictNamesNoClassValue
+PASS prescreen#withoutTheOptInIsNeverQueued
+PASS prescreen#theReadsWindowIsTheProfilesOwn
+PASS prescreen#aBlockedCandidateWaitsForItsPredecessor
+PASS prescreen#settledItemIsDropped
+PASS prescreen#theRunHoldsWhatItsBlockedItemShares
+prescreen#anEmptyBlockedVerdictBlocksNothing| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/reb1281/.pi/tmp/loop-selftest.aPQEDa/cases/003/tree/case.4qFQ4r/repo/.pi/issue-loop/runs/2026-12-26T12:17:44Z.json
+PASS prescreen#deviceItemIsAVerdictNotWork
+PASS prescreen#aHeldDeviceTheProbeAnswersIsWork
+PASS prescreen#aDeviceTheProjectAnswersIsWork
+PASS prescreen#aDeviceTheProbeRefusesStaysAVerdict
+prescreen#landedBranchIsNotADecision| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/reb1281/.pi/tmp/loop-selftest.aPQEDa/cases/001/tree/case.BHWGlX/repo/.pi/issue-loop/runs/2026-12-26T12:17:48Z.json
+PASS prescreen#readsTheVerdictsFromTheProfile
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked| HEAD ist jetzt bei 26251bb init
+PASS prescreen#anEmptyBlockedVerdictBlocksNothing
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked| run: item #21 rebased fix/issue-21-an-attempt onto main before publishing it — 1 commit(s) behind, 1 ahead: rebased
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked| To /home/tim/projects/NaviVeylin/.pi/worktrees/reb1281/.pi/tmp/loop-selftest.aPQEDa/cases/000/tree/case.y2y5OD/origin.git
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked|  + d12d6a7...fbc7bdb fix/issue-21-an-attempt -> fix/issue-21-an-attempt (forced update)
+prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked| Branch 'fix/issue-21-an-attempt' folgt nun 'origin/fix/issue-21-an-attempt'.
+PASS prescreen#aBlockedAttemptBranchIsWork
+PASS prescreen#aFinishedAttemptBranchIsADecision
+PASS prescreen#landedBranchIsNotADecision
+PASS prescreen#itemAwaitingADecisionIsNotQueued
+PASS prescreen#harnessItemsLeadTheQueue
+PASS prescreen#theQueueIsWrittenInRankOrder
+PASS prescreen#aPinnedItemLeadsTheQueue
+PASS prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked
+PASS prescreen#aHoldForReshapingNamesItsShapingLabel
+PASS prescreen#aRenamedLeadingCategoryLeads
+PASS prescreen#anUndeclaredRoleStopsTheScreen
+PASS prescreen#anUndeclaredLeadingIntervalStopsTheScreen
+PASS prescreen#aContainerTypeIsNotWork
+PASS prescreen#priorityCategoriesAreReadFromTheProfile
+PASS prescreen#priorityDoesNotBypassTheGate
+PASS prescreen#aProfileWithNoPinPinsNothing
+PASS prescreen#aHoldWithNoDecisionIsNotADecision
+PASS prescreen#escalatedItemKeepsItsBranchAsEvidence
+PASS prescreen#aFixInTheSubmoduleIsAPersonsPatch
+PASS prescreen#aQuotedSubmodulePathIsEvidenceNotAClaim
+PASS prescreen#anUnansweredTrackerIsNotAnEmptyQueue
+PASS prescreen#oneUnreadableCandidateDoesNotStopTheScreen
+PASS prescreen#aTierAItemPassesUnchanged
+PASS prescreen#refusalLeavesATraceInTheTracker
+PASS prescreen#aChangeThatIsNoLongerReadyIsRefused
+PASS prescreen#anIssueTwoOpenChangesNameIsRefused
+PASS prescreen#aReworkCutBranchIsWork
+PASS prescreen#aClosedItemIsNotSelected
+prescreen#anAnsweredBranchIsWorkNotADecision| set-aside: branch fix/issue-21-a-refused-attempt renamed to loop/leftover/issue-21-a-refused-attempt-20261226T121812Z, its commits are kept
+prescreen#anAnswerSurvivesARebasedHead| set-aside: branch fix/issue-21-a-rebased-attempt renamed to loop/leftover/issue-21-a-rebased-attempt-20261226T121814Z, its commits are kept
+PASS prescreen#anAnsweredBranchIsWorkNotADecision
+PASS prescreen#anAnswerSurvivesARebasedHead
+PASS prescreen#begunWorkLeadsTheQueue
+PASS prescreen#anAnswerToAnotherAttemptDoesNotReworkTheBranch
+PASS prescreen#theScreenRecordsTheItemsEpic
+PASS prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot
+PASS prescreen#anAheadBranchIsWorkNotAQuestion
+PASS prescreen#aLowerBandIsWorkedBeforeAHigherOne
+PASS prescreen#theLadderBreaksATieInsideABand
+PASS prescreen#anUnscoredItemWaitsBehindTheScoredOnes
+PASS prescreen#thePinOutranksTheBand
+PASS prescreen#aContainerCutAtABoundTakesNoFurtherSlot
+PASS prescreen#aConflictingRequestIsOfferedAsRework
+PASS prescreen#anItemOverALiveBranchesPathIsDeferred
+PASS prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible
+PASS prescreen#aReworkStopsAtItsBound
+prescreen#aReworkTheTrackerWillNotOfferIsScreened| stub gh: recorded `gh issue edit`
+prescreen#aReworkTheTrackerWillNotOfferIsScreened| exclude-settled #25
+PASS prescreen#aReworkTheTrackerWillNotOfferIsScreened
+PASS prescreen#aReworkLeadsTheQueue
+PASS prescreen#aFinishedAttemptOfItsOwnIsWorked
+PASS prescreen#theSnapshotAnswersWhatTheTrackerWould
+loop-selftest: prescreen 68 cases 304.28 s
+loop-selftest: all 68 cases passed (JDK 21, offline, no token, no sandbox) — 60.61 s, selection: --group prescreen

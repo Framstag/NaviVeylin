@@ -9,7 +9,7 @@
 #
 # The declared set of this file alone: the driver reads `loop_shell_cases` immediately after this source.
 loop_shell_cases() {
-  printf '%s\n' 'run#childClaimWithoutCommitIsBlocked'
+  printf '%s\n' 'run#childClaimWithoutCommitIsACut'
   printf '%s\n' 'run#anItemAnsweredMidRunIsWorkedByTheSameRun'
   printf '%s\n' 'run#aPersonMovedItemIsWorkedBeforeTheQueueHead'
   printf '%s\n' 'run#theTickPicksTheFirstReadyItem'
@@ -23,8 +23,8 @@ loop_shell_cases() {
   printf '%s\n' 'run#aRebaseMarksTheGateEvidenceStale'
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
-  printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
-  printf '%s\n' 'run#aMergeableRequestBehindTheBaseIsBroughtUpToDate'
+
+
   printf '%s\n' 'run#aSettledRequestIsNotRebased'
   printf '%s\n' 'run#aCreatedChangeIsCommittedWithTheItem'
   printf '%s\n' 'run#theRestoreReadsTheProjectTreeNotThePatch'
@@ -32,7 +32,10 @@ loop_shell_cases() {
   printf '%s\n' 'run#theItemsOwnChangeCopyIsNotDirt'
   printf '%s\n' 'run#aBoundEndedChildWithCommitsEndsDone'
   printf '%s\n' 'run#aChildTheRunEndedLeavesItsTreeCommitted'
+  printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
+  printf '%s\n' 'run#aMergeableRequestBehindTheBaseIsBroughtUpToDate'
   printf '%s\n' 'run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree'
+  printf '%s\n' 'run#aRunFaultBlockAsksNoQuestion'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -359,24 +362,53 @@ case_run_aPersonMovedItemIsWorkedBeforeTheQueueHead() {
   assert_eq "0" "$status" "an empty set is a set with nothing in it: $out"
   assert_eq "21" "$(printf '%s\n' "$out" | tail -1)" "and the head of the queue is next again"
 }
-case_run_childClaimWithoutCommitIsBlocked() {
+case_run_childClaimWithoutCommitIsACut() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
-  local d p out
+  local d p out f
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
-  # a child that reports success and produces nothing: the wrapper must not close the item
+  # a child that reports success and produces nothing: the wrapper must not close the item, and the block the claim
+  # earns is a class of the run's own child rather than a finding about the item (issue #961)
   printf '#!/usr/bin/env bash\n: # this child leaves the tree exactly as it found it\n' > "$d/worker-action.sh"
   out=$(run_loop "$p" --items 1 --minutes 90 2>&1)
-  assert_eq "1" "$(jq -r '.items | length' "$(state_file "$p")")" "the item was recorded"
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$(state_file "$p")")" "a claim without a commit is blocked"
-  assert_contains "$(jq -r '.items[0].note' "$(state_file "$p")")" "base commit" "the reason names what was missing"
+  f=$(state_file "$p")
+  assert_eq "1" "$(jq -r '.items | length' "$f")" "the item was recorded"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$f")" "a claim without a commit ends the attempt as a cut"
+  assert_eq "uncommitted" "$(jq -r '.items[0].stopReason' "$f")" "and the record names the class that ended it"
+  assert_contains "$(jq -r '.items[0].note' "$f")" "base commit" "the reason names what was missing"
   # …and a record that carries no outside-write reading keeps the sentence as it is (issue #983): the clause the
   # sibling case `run#anEmptyTreeWithAnOutsideWriteNamesThePaths` reads is a qualification, not a replacement, and a
   # child that wrote nowhere else must not be told its work is in the caller's tree.
-  assert_not_contains "$(jq -r '.items[0].note' "$(state_file "$p")")" "caller's tree" \
+  assert_not_contains "$(jq -r '.items[0].note' "$f")" "caller's tree" \
     "a child that wrote nothing outside its tree carries no claim about the caller's tree"
   assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "the item was not closed"
+}
+
+# A block whose class is a fault of the run's own child asks nobody anything (issue #961): the child answered nothing,
+# so nothing about the item was measured, and escalating it would spend a decision slot, a comment and a queue entry on
+# a fork the item never posed.
+case_run_aRunFaultBlockAsksNoQuestion() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out f log
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  # The gate phase's child exits 0 and answers nothing, which the run classifies `child-failed`: a fault of the
+  # run's own child, and no finding about the item.
+  stub_write "$d" "$STUB_CHANGE_REPORT" 'VERDICT: PASS' \
+    'case "$1" in worker-prompt.md) printf "the fix\n" > demo-fix.txt ;; worker-tail*) ;; esac'
+  : > "$d/no-answer.txt"
+  export PI_STUB_REPORT_GATE="$d/no-answer.txt"
+  out=$(run_loop "$p" --items 1 --minutes 90 --review on 2>&1) || fail "the run itself failed"
+  unset PI_STUB_REPORT_GATE
+  f=$(state_file "$p")
+  assert_eq "cut" "$(jq -r '.items[0].result' "$f")" "a block whose class is the run's own child ends the item as a cut"
+  assert_eq "child-failed" "$(jq -r '.items[0].stopReason' "$f")" "and the record names the class that ended it"
+  # No decision label, no comment and no queue entry: the class holds no question, so the run invents none.
+  log=$(cat "$GH_STUB_RECORD")
+  assert_not_contains "$log" "agent/needs-decision" "a run-fault block writes no decision label"
+  assert_not_contains "$log" "retry the item, or abandon it" "and no comment invents the fork such a block leaves"
+  assert_not_contains "$out" "retry the item, or abandon it" "and the run's own words carry no such question either"
 }
 
 # The forge is asked to merge the request the run opened, and the base is read back for it (issue #1349): the head CI

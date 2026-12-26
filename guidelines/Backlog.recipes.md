@@ -1504,6 +1504,15 @@ into an 8 h budget — two questions nobody had asked, and two of its three deci
 itself, and one that left work behind, stay blocked items: the first carries its own transcript line and no
 commit, the second its branch, which is what a later pass escalates.
 
+A block whose class is a fault of the run's own child asks nobody anything (issue #961). `child-failed` (a child that
+exited short of a bound, or a phase that answered nothing), `uncommitted` (a report whose claim the tree does not
+carry) and `unverified` (a gate result the tally does not hold) say nothing about the item, so the item is recorded
+`cut` with that class and the next run starts it again: no `agent/needs-decision` label, no comment and no queue
+entry, which is the decision slot such a block used to spend on "retry the item, or abandon it" — a fork the item
+never posed. The classes that name a finding about the item — `outside-write`, `refused`, `unmergeable`,
+`child-blocked` — stay blocks and are still escalated, and `state.sh done` refuses one of them beside a `cut`, because a
+record that says `cut` and `refused` in two fields says two contradictory things.
+
 A transient failure is retried before it is a stop (issue #752). The stop above is the run's own, but the run used to
 read it as a statement about the window and end there, and a refusal whose cause is outside the item — a provider that
 refuses every request, an adapter that refuses the child's argv, a lock, a transient refusal — is not a verdict about
@@ -1628,7 +1637,7 @@ which is the judgement the requirement "A difference the run cannot attribute do
 sentence says where the work is *if* the difference is this item's, and never that the child wrote it. Measured
 2026-11-20 (issue #983): item #894 of the run 09:58:14Z→17:19:36Z ended `blocked` / `uncommitted` on the bare sentence
 after 3.27 Mtok and 69 turns, while nine of its paths stood in the caller's tree and nothing named them as an item's
-work. Cases `run#anEmptyTreeWithAnOutsideWriteNamesThePaths` and `run#childClaimWithoutCommitIsBlocked`, record 983.1.
+work. Cases `run#anEmptyTreeWithAnOutsideWriteNamesThePaths` and `run#childClaimWithoutCommitIsACut`, record 983.1.
 
 Which reading each site reads (issue #991): the two arms above name no child in their sentence, so they read that order.
 The run's own stop names one — "the child could not start — the $last_child exited …" — and its clause is the reading

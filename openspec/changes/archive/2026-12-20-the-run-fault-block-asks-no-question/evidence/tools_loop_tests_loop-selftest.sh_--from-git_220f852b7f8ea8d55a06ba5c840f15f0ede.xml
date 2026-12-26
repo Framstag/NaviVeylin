@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 220f852b7f8ea8d55a06ba5c840f15f0edeb7872 --tier fast" tests="307" failures="0" errors="0" time="258" run="2028350">
+  <system-out>loop-selftest: block 5 cases 6.97 s loop-selftest: land 2 cases 4.49 s loop-selftest: all 307 cases passed (JDK 21, offline, no token, no sandbox) — 257.02 s, selection: --from-git 220f852b7f8ea8d55a06ba5c840f15f0edeb7872</system-out>
+</testsuite>

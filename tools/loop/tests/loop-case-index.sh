@@ -418,7 +418,7 @@ loop_run_shell_case() {
     'run#anItemAnsweredMidRunIsWorkedByTheSameRun') fn=case_run_anItemAnsweredMidRunIsWorkedByTheSameRun ;;
     'run#aPersonMovedItemIsWorkedBeforeTheQueueHead') fn=case_run_aPersonMovedItemIsWorkedBeforeTheQueueHead ;;
     'run#theTickPicksTheFirstReadyItem') fn=case_run_theTickPicksTheFirstReadyItem ;;
-    'run#childClaimWithoutCommitIsBlocked') fn=case_run_childClaimWithoutCommitIsBlocked ;;
+    'run#childClaimWithoutCommitIsACut') fn=case_run_childClaimWithoutCommitIsACut ;;
     'run#anEmptyTreeIsRefusedBeforeTheGateChild') fn=case_run_anEmptyTreeIsRefusedBeforeTheGateChild ;;
     'run#blockedItemIsEscalatedWithItsReason') fn=case_run_blockedItemIsEscalatedWithItsReason ;;
     'run#aFailedEscalationWriteIsNamed') fn=case_run_aFailedEscalationWriteIsNamed ;;
@@ -520,7 +520,7 @@ loop_run_shell_case() {
     'run#stateNamesTheItemInProgress') fn=case_run_stateNamesTheItemInProgress ;;
     'run#skipEscalationCarriesTheDecision') fn=case_run_skipEscalationCarriesTheDecision ;;
     'run#workPackageCarriesTheRecordedDecision') fn=case_run_workPackageCarriesTheRecordedDecision ;;
-    'run#claimedGateWithoutEvidenceIsBlocked') fn=case_run_claimedGateWithoutEvidenceIsBlocked ;;
+    'run#claimedGateWithoutEvidenceIsACut') fn=case_run_claimedGateWithoutEvidenceIsACut ;;
     'run#theGateColumnNamesThisItemsGateResult') fn=case_run_theGateColumnNamesThisItemsGateResult ;;
     'run#aSkipIsNoGateToRerun') fn=case_run_aSkipIsNoGateToRerun ;;
     'run#citedEvidenceMustTravelWithTheChange') fn=case_run_citedEvidenceMustTravelWithTheChange ;;
@@ -778,6 +778,7 @@ loop_run_shell_case() {
     'report#theRouteShareNamesItsDenominator') fn=case_report_theRouteShareNamesItsDenominator ;;
     'report#theArchivesClassesAreDerivedNotInvented') fn=case_report_theArchivesClassesAreDerivedNotInvented ;;
     'state#aCutRecordsTheFilesItsPatchCarries') fn=case_state_aCutRecordsTheFilesItsPatchCarries ;;
+    'state#aCutNamesTheRunFaultThatEndedIt') fn=case_state_aCutNamesTheRunFaultThatEndedIt ;;
     'census#theCensusIsANumber') fn=case_census_theCensusIsANumber ;;
     'census#aClosedPatronWithNoCaseIsCounted') fn=case_census_aClosedPatronWithNoCaseIsCounted ;;
     'census#anUnreadCountIsNamed') fn=case_census_anUnreadCountIsNamed ;;
@@ -800,6 +801,8 @@ loop_run_shell_case() {
     'run#aBoundEndedChildOnItsOwnDeliveryIsNotACut') fn=case_run_aBoundEndedChildOnItsOwnDeliveryIsNotACut ;;
     'run#aBoundEndedChildWithCommitsEndsDone') fn=case_run_aBoundEndedChildWithCommitsEndsDone ;;
     'run#aChildTheRunEndedLeavesItsTreeCommitted') fn=case_run_aChildTheRunEndedLeavesItsTreeCommitted ;;
+    'run#aConflictingStandingRequestIsRebasedAtTheBoundary') fn=case_run_aConflictingStandingRequestIsRebasedAtTheBoundary ;;
+    'run#aMergeableRequestBehindTheBaseIsBroughtUpToDate') fn=case_run_aMergeableRequestBehindTheBaseIsBroughtUpToDate ;;
     'run#theCheckpointFollowsTheItemsCategory') fn=case_run_theCheckpointFollowsTheItemsCategory ;;
     'core#theDigestIsTheCompileKey') fn=case_core_theDigestIsTheCompileKey ;;
     'core#theDigestReadsASymlinkedCore') fn=case_core_theDigestReadsASymlinkedCore ;;
@@ -842,12 +845,17 @@ loop_run_shell_case() {
     'run#aRebaseMarksTheGateEvidenceStale') fn=case_run_aRebaseMarksTheGateEvidenceStale ;;
     'run#aBoundaryWithoutAReadingKeepsItsQueue') fn=case_run_aBoundaryWithoutAReadingKeepsItsQueue ;;
     'run#theStartNamesTheBoundaryThatOfferedIt') fn=case_run_theStartNamesTheBoundaryThatOfferedIt ;;
-    'run#aConflictingStandingRequestIsRebasedAtTheBoundary') fn=case_run_aConflictingStandingRequestIsRebasedAtTheBoundary ;;
-    'run#aMergeableRequestBehindTheBaseIsBroughtUpToDate') fn=case_run_aMergeableRequestBehindTheBaseIsBroughtUpToDate ;;
+
+
     'run#aSettledRequestIsNotRebased') fn=case_run_aSettledRequestIsNotRebased ;;
     'run#aCreatedChangeIsCommittedWithTheItem') fn=case_run_aCreatedChangeIsCommittedWithTheItem ;;
     'run#theBaseAheadOfItsRemoteIsRefused') fn=case_run_theBaseAheadOfItsRemoteIsRefused ;;
     'run#theItemsOwnChangeCopyIsNotDirt') fn=case_run_theItemsOwnChangeCopyIsNotDirt ;;
+    'run#aRunFaultBlockAsksNoQuestion') fn=case_run_aRunFaultBlockAsksNoQuestion ;;
+
+
+
+
     'core#theAgentCommandChainIsOneAnswer') fn=case_core_theAgentCommandChainIsOneAnswer ;;
     'step#theInputRecordCarriesWhatTheArmsRead') fn=case_step_theInputRecordCarriesWhatTheArmsRead ;;
     'step#uncommittedAndRefusedAreFunctionsOfTheRecord') fn=case_step_uncommittedAndRefusedAreFunctionsOfTheRecord ;;

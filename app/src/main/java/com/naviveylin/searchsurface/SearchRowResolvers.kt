@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.searchsurface
 
 import androidx.compose.runtime.mutableStateMapOf
 import com.framstag.libosmscout.client.LocationEntry

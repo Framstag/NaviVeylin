@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.searchsurface.CandidatePickerSheet
+
 import com.naviveylin.feature.map.rankCandidatesByName
 
 import androidx.compose.ui.test.assertIsDisplayed

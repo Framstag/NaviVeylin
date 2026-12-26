@@ -1,5 +1,8 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.searchsurface.SearchResultItem
+import com.naviveylin.searchsurface.SearchRowIconTag
+
 import android.graphics.Bitmap
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed

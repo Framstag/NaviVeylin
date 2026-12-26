@@ -1,5 +1,8 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.searchsurface.RowAddressCache
+import com.naviveylin.searchsurface.resolveRowAddress
+
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.framstag.libosmscout.client.LocationEntry
 import kotlinx.coroutines.test.runTest

@@ -1,4 +1,7 @@
-package com.naviveylin.platform.map
+package com.naviveylin.searchsurface
+
+import com.naviveylin.platform.map.MiniMap
+import com.naviveylin.platform.map.verifiedAreaFit
 
 import com.naviveylin.mapcanvas.MiniMap
 import com.naviveylin.mapcanvas.verifiedAreaFit

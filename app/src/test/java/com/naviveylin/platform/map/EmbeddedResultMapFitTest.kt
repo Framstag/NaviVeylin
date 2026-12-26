@@ -1,6 +1,7 @@
 package com.naviveylin.platform.map
 
 import com.naviveylin.mapcanvas.fitsVisibleArea
+import com.naviveylin.searchsurface.poiFitMagnification
 
 import com.framstag.libosmscout.client.PoiEntry
 import com.naviveylin.core.geometry.ProjectionUtils

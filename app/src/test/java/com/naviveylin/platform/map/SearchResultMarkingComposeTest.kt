@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.searchsurface.SearchDialog
+
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription

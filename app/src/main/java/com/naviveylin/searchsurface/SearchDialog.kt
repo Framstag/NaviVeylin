@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.searchsurface
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image

@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.searchsurface.SearchDialog
+
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.test.core.app.ApplicationProvider

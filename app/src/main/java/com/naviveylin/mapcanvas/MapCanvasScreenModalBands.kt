@@ -70,6 +70,8 @@ import com.naviveylin.mapstate.onSearchQueryChanged
 import com.naviveylin.mapstate.onSearchResultSelected
 import com.naviveylin.mapstate.openRoutePanelWithStart
 import com.naviveylin.mapstate.openSearch
+import com.naviveylin.searchsurface.CandidatePickerSheet
+import com.naviveylin.searchsurface.SearchDialog
 import com.naviveylin.mapstate.performPoiSearch
 import com.naviveylin.mapstate.removeSelectedFromFavorites
 import com.naviveylin.mapstate.selectCurrentLocation

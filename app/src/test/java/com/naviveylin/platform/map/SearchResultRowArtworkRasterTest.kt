@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.searchsurface.SearchResultItem
+
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.activity.ComponentActivity

@@ -47,9 +47,9 @@ import com.naviveylin.core.platform.ResultMarkings
 import com.naviveylin.core.search.needsResolvedAddress
 import com.naviveylin.core.search.rowDetail
 import com.naviveylin.core.search.rowTitle
-import com.naviveylin.platform.map.RowAddressCache
-import com.naviveylin.platform.map.rememberRowTypeIcon
-import com.naviveylin.platform.map.resolveRowAddress
+import com.naviveylin.searchsurface.RowAddressCache
+import com.naviveylin.searchsurface.rememberRowTypeIcon
+import com.naviveylin.searchsurface.resolveRowAddress
 import com.naviveylin.core.search.ResultMarking
 import com.naviveylin.core.search.SearchQueryCriteria
 import com.naviveylin.core.search.SearchQueryParser

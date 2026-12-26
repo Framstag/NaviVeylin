@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.architecture.MapOverlaySplitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-25T12:36:46.021Z" hostname="dingens" time="10.971">
+  <properties/>
+  <testcase name="mapOverlayHalfLeavesPlatformMapForItsOwnDeclaredPackage" classname="com.naviveylin.architecture.MapOverlaySplitTest" time="10.945"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

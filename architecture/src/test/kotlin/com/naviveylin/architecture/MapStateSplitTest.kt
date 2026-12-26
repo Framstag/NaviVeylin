@@ -49,8 +49,8 @@ class MapStateSplitTest {
         }
         assertTrue("the ten map-state files must leave com.naviveylin.platform.map, found: $staleMap", staleMap.isEmpty())
         assertEquals(
-            "the ten moved files must leave com.naviveylin.platform.map with five production files",
-            5,
+            "the ten moved files must leave com.naviveylin.platform.map with no production files",
+            0,
             production.count { it.packageName == "com.naviveylin.platform.map" },
         )
         assertEquals(

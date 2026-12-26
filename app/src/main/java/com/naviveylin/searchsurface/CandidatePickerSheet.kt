@@ -1,4 +1,4 @@
-package com.naviveylin.platform.map
+package com.naviveylin.searchsurface
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column

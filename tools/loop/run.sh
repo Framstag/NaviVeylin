@@ -495,11 +495,9 @@ answer_what_the_rule_settles() { # <candidate issue numbers, space separated> �
     [ "$answered" -lt "$limit" ] || break
     case "$number" in ''|*[!0-9]*) continue ;; esac
     body=$(gh issue view "$number" --json comments --jq '.comments[-1].body // ""' 2>/dev/null) || continue
-    # An item whose last comment is already an answer is not asked again (issue #1749): `answer.sh` writes the
-    # answer as a comment carrying `<!-- answers: … -->` beside its outcome marker, and `tools/issues/decisions.sh`
-    # reads exactly that pair — an item it reads as answered keeps the decision label and is still counted, because
-    # a park still awaits a person. The read is the one above, already paid, so the skip costs one `case`.
-    case "$body" in *'<!-- answers: '*|*'<!-- park -->'*) continue ;; esac
+    # The last comment is the sheet a child wrote, so it is read rather than the whole thread: once the rule has
+    # answered, the last comment is the answer itself and carries no block, so a settled escalation is not answered
+    # again — the item keeps `agent/needs-decision` and its place in the queue, which is what a park means.
     case "$body" in *'<!-- decision-scores -->'*) ;; *) continue ;; esac
     reading=$(printf '%s' "$body" | bash "$LOOP_ROOT/tools/issues/decision-sheet-check.sh" - 2>/dev/null) || continue
     outcome=$(printf '%s\n' "$reading" | sed -n 's/^auto-answer: fires .* outcome=\([a-z][a-z]*\).*/\1/p' | head -1)

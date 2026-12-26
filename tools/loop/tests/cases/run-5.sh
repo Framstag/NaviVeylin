@@ -1065,9 +1065,10 @@ case_run_aSheetTheArithmeticSettlesIsAnswered() {
   assert_eq "0" "$(grep -c 'remove-label agent/needs-decision' "$GH_STUB_RECORD" || true)" \
     "and the decision label is not taken off, so a person still sees the item waiting"
   assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "and closes nothing — a park leaves the item open"
-  # …and the answer is not read as a question again (#1749): the item's last comment is an answer, which is the pair
-  # `tools/issues/decisions.sh` reads as answered-and-still-waiting, so the rule passes over it. The answer is staged
-  # in the fixture because the tracker the stub records is not read back into it.
+  # …and the rule is not handed the answer as if it were a sheet: it reads the *last* comment, which is now the
+  # answer and carries no block, so an item the arithmetic settled is not answered twice (#1749 — falsified: the
+  # skip this change first added was removed again, because `mutation 1749.2` proved the case passes without it).
+  # The answer is staged in the fixture because the tracker the stub records is not read back into it.
   jq --argjson n 21 '
     [ .[] | if .number == $n then
         .comments = [ { body: ("**The decision:** the item is done, so park it or retire it.\n"

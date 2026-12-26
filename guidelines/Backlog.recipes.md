@@ -2365,6 +2365,23 @@ and an authored closure under a provider that streams no usage carries the same 
 `report#zeroUsagePrintsDashNotZero` exists for). A record written before that field existed reports `of which adopted
 0` and keeps reading `done` in its row, so no state is rewritten to be read.
 
+The line also prices a landing (issue #1077): `tokens per landed item X` after `of which adopted M`, printed by the
+report's three endings and by the live `show`, `X` the run's own
+items' tokens divided by `closed`. The numerator is the sum the item table's `tokens` column and the `by epic:` line
+already take — `input + output + cacheRead + cacheWrite` per item, over every item that reported one, landed or not —
+because the price of a landing is what the run paid to make one; the denominator is `closed` as the line counts it,
+adoptions included. It prints in Mtok as `by epic:` prints its sums, and `-` — not `0` — where the run landed nothing
+or no item reported tokens. The division the paragraph above does by hand is that figure, and the command that takes
+it from a state file is
+
+    jq -r '([.items[].metrics.tokens // empty | .input + .output + .cacheRead + .cacheWrite] | add)
+           / ([.items[] | select(.result == "done")] | length)' .pi/issue-loop/runs/<run>.json
+
+whose arithmetic the case `report#theYieldLinePricesALanding` asserts over two items of 1 000 000 tokens each with
+one closure — `2 Mtok`, the run's own items over its landings. It is a ratio over the run's own items and not a
+quality measure of what they shipped: a run of cheap items and a run of expensive ones are not comparable from this
+line alone.
+
 ## §8 The human lane
 
 

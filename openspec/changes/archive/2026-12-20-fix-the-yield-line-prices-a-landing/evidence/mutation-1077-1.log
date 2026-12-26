@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 577 records (labels: 1077.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.unuii2
+RED    1077.1  report#theYieldLinePricesALanding   (the price of a landing the yield line carries, so a finished run prints what it landed and nothing about what the landings cost (issue #1077)) [2409 ms]
+       2026-12-20T05:01:48Z — case log line 1: the yield line prices the landing: the run's own two items' tokens over its one closure, not the closed item's own: 'of which adopted 0 · tokens per landed item 2 Mtok' not found in: closed 1 · mis-diagnosed 0 · skipped 0 · blocked 1 · cut 
+restore 1077.1 report#theYieldLinePricesALanding green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 2.4 s, green 2.6 s, total 5.1 s

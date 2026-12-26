@@ -1790,6 +1790,10 @@ MUTATIONS=(
   # report print beside `cut N`, and the outcome column that says `adopted`. Each is read from the recorded field, so
   # dropping either leaves an adoption reaching the reader as an authored closure the run spent nothing on.
   '1065.2@-@tools/loop/state-readers.sh@report#anAdoptedClosureSaysSo@the split the live show and the run report count beside cut N, so an adoption is counted as an authored closure and the run shape reads as if it had spent on it (issue #1065)@s|· of which adopted|· adopted|'
+  # 1077.1 — the price the yield line carries beside its counts (issue #1077). Dropping the clause leaves the line
+  # counting how a run's items ended and saying nothing about what they cost, which is the state the item was filed
+  # against; the case that reads the price fails on the missing clause.
+  '1077.1@-@tools/loop/report.sh@report#theYieldLinePricesALanding@the price of a landing the yield line carries, so a finished run prints what it landed and nothing about what the landings cost (issue #1077)@s|· tokens per landed item %s ·|· |'
   '1065.3@-@tools/loop/state-readers.sh@report#anAdoptedClosureSaysSo@the outcome column that says an adopted closure is one, so the row says a spent closure where the run spent nothing (issue #1065)@s|then "adopted" else|then .result else|'
   # 1140.1 — the arm that reads a bound-ended review round on a green gate as the item's delivery. Without it the
   # round the run's own bound ended is recorded `cut` and the item stays open although its gate passed and its branch

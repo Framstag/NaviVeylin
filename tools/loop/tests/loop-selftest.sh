@@ -197,17 +197,10 @@ export LOOP_CONF="${LOOP_CONF:-$root/tools/loop/loop.conf}"
 # from the environment and only `--jobs` reached the runner. A caller's value wins over the profile's empty default and
 # loses to the profile's recorded one only when the caller gave none.
 caller_jobs="${LOOP_SELFTEST_JOBS:-}"
-<<<<<<< HEAD
-# The forge wait a case pays for a landing it does not assert, read **before** the profile is sourced for the reason the
-# pool above is: `loop.conf` *assigns* this key, so a value read after that is the profile's own and the default below
-# never applies — the first shape of this line (`${LOOP_PR_MERGE_WAIT_SECONDS-1}`) exported 900 and left the suite paying
-# the wait it was written to remove (measured 2026-12-17).
-=======
 # The forge wait a case pays for a landing it does not assert, read before the profile is sourced for the reason the
 # pool above is: the profile *assigns* `LOOP_PR_MERGE_WAIT_SECONDS` (900 s), so a value read after it would be the
 # profile's and the suite's own default would never apply (the assignment `${VAR-1}` sees a set variable and keeps it —
 # measured while fixing this, the first shape of the line below exported 900).
->>>>>>> 9b860b2a5 (fix: a suite case does not wait 900 s for a landing it does not assert (#1433))
 caller_merge_wait="${LOOP_PR_MERGE_WAIT_SECONDS:-}"
 # shellcheck source=tools/loop/loop.conf
 source "$LOOP_CONF"
@@ -667,16 +660,6 @@ export GH_STUB_DIR="$LOOP_ISSUE_FIXTURES"
 chmod +x "$LOOP_FIXTURES/pi" "$LOOP_ISSUE_FIXTURES/gh" 2>/dev/null || true
 export PATH="$LOOP_FIXTURES:$LOOP_ISSUE_FIXTURES:$PATH"
 # How long a case waits for the forge to report a landing it does not assert. The close arm re-asks the forge for
-<<<<<<< HEAD
-# `LOOP_PR_MERGE_WAIT_SECONDS` — 900 s in the profile — while the stub reports `mergeable: unknown`, and five cases that
-# land one item were paying that wait whole: measured 2026-12-17 in this suite's own cost table,
-# `clean#aConsumedChangeIsReported` 924.18 s and `state#anItemsClassSelectsTheWorkerCommand` 926.72 s, against 12.48 s
-# and 26.51 s with the wait at zero — 4 623 s, 37 % of the set's 12 449 s, for a wait no case asserts. The two cases that
-# read the arm's refusal already export their own value (`cases/run-4.sh`, `cases/worktree.sh`), so this is the same rule
-# applied to the ones that never thought about it: one read, one ask, and a merge the stub answers at once. A case that
-# ever does assert the wait sets the number it asserts, and a caller's value still wins (it is read above, before the
-# profile is sourced, because the profile assigns this key).
-=======
 # `LOOP_PR_MERGE_WAIT_SECONDS` — 900 s in the profile — when the stub reports no checks yet, and five cases that land
 # one item were paying that wait whole: measured 2026-12-17 in this suite's own cost table,
 # `clean#aConsumedChangeIsReported` 924.18 s and `state#anItemsClassSelectsTheWorkerCommand` 926.72 s, against 12.48 s
@@ -684,7 +667,6 @@ export PATH="$LOOP_FIXTURES:$LOOP_ISSUE_FIXTURES:$PATH"
 # that read the arm's refusal already export 0 for themselves (`cases/run-4.sh`, `cases/worktree.sh`), so this default
 # is the same rule applied to the ones that never thought about it: one ask, and a stub that answers merges at once. A
 # case that ever does assert the wait sets the number it asserts, and the caller's value still wins.
->>>>>>> 9b860b2a5 (fix: a suite case does not wait 900 s for a landing it does not assert (#1433))
 export LOOP_PR_MERGE_WAIT_SECONDS="${caller_merge_wait:-1}"
 
 # The cases files the suite sources — `LOOP_CASE_FILES`, repository-relative and space-separated, from the profile

@@ -1,0 +1,4 @@
+tests=3 failures=1
+  FAIL theLoggingDocumentCarriesNoMeasuredFigure — Logging.md carries 1 measured figure(s)
+  PASS theMovedFigureIsInTheCompanion
+  PASS theStylesheetRuleStays

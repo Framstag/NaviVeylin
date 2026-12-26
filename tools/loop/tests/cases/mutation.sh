@@ -35,7 +35,18 @@ case_mutation_aSetOverItsBudgetIsRefused() {
   harness="$d/loop-mutations.sh"
   cp "$LOOP_ENGINE/tests/loop-mutations.sh" "$harness" || fail "could not copy the mutation set"
   log="$d/out.log"
-  TMPDIR="$d" bash "$harness" --files "tools/loop/evidence.sh tools/loop/run.sh" --budget 60 --engine "$LOOP_ENGINE" \
+  # The engine is a **copy**, never the live tree (issue #1504). This case applies a record, and `apply_mutation` is
+  # `sed -i` on the file the record names — against `$LOOP_ENGINE` that tears the file under every sibling the pool
+  # runs beside this case, which is the flake whose signature was `state.sh: line 1765: unexpected EOF while looking
+  # for matching ",` and a `Datei oder Verzeichnis nicht gefunden` for a case file. Alone it was green because nothing
+  # read the file in that window; in the pool the failing set was whichever case landed in it. The layout is the one
+  # `tools/loop/tests/loop-mutations-selftest.sh` builds (`loop` with `issues` and `gate-attribute.sh` beside it).
+  engine="$d/engine/tools/loop"
+  mkdir -p "$d/engine/tools"
+  cp -a "$LOOP_ENGINE" "$engine" || fail "could not copy the engine"
+  ln -s "$LOOP_PROJECT_ROOT/tools/issues" "$d/engine/tools/issues"
+  ln -s "$LOOP_PROJECT_ROOT/tools/gate-attribute.sh" "$d/engine/tools/gate-attribute.sh"
+  TMPDIR="$d" bash "$harness" --files "tools/loop/evidence.sh tools/loop/run.sh" --budget 60 --engine "$engine" \
     > "$log" 2>&1
   status=$?
   out=$(cat "$log")
@@ -44,7 +55,7 @@ case_mutation_aSetOverItsBudgetIsRefused() {
   assert_not_contains "$out" "RED" "no record is applied: $out"
   # …and a selection that fits runs: the same runner, a budget the same selection can meet, and the records go through.
   TMPDIR="$d" bash "$harness" --only "$(grep -oE "^  '[0-9]+\.[0-9]+@" "$harness" | head -1 | tr -d "'@" )" --budget 900 \
-    --engine "$LOOP_ENGINE" > "$log" 2>&1
+    --engine "$engine" > "$log" 2>&1
   status=$?
   out=$(cat "$log")
   [ "$status" -ne 3 ] || fail "a selection inside its budget was refused: $out"

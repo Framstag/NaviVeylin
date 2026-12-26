@@ -344,8 +344,12 @@ of a write in the project tree (issue #1495): a path only the patch names belong
 it stands. Every path is removed, placed or not, because the writes this was measured on all read `attributed=none`: a worker's own
 shell in the project is deliberately unplaced, so a removal limited to placed differences would remove none of them.
 Two paths are left where they stand and named on the transcript instead — the run's own state directory, which this
-process wrote, and a path the caller had already changed before the round began, which `checkout --` would discard
-with the child's — and what the reading still shows after the removal is named rather than assumed clean, because
+process wrote, and a path the run's own start found dirty, which `checkout --` would discard with the caller's own
+edit (issue #988). A path the run's own start found *clean* is not the caller's at all — this run is its only writer —
+so every round that meets it takes it back, and a round that cannot put it back names it under
+`LOOP-OUTSIDE-WRITE-KEPT:` rather than letting the first round that failed make it the caller's for the rest of the
+run (issue #1511, measured 2026-12-25: 27 items cut at their landing over ` M openspec/specs/agent-issue-loop/spec.md`).
+What the reading still shows after the removal is named rather than assumed clean, because
 the next round's start-time check reads the same tree and refuses on it.
 The `LOOP-OUTSIDE-WRITE-RESTORED:` reading carries only the paths the round's own restore put back — the checkout's
 exit status deciding each one — so a path it could not take back is named by the `LOOP-OUTSIDE-WRITE-KEPT:` reading

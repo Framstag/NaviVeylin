@@ -1980,7 +1980,9 @@ MUTATIONS=(
   # 1496.3 was written and removed the same hour: the witness line's own sed pattern could not be expressed in the
   # record format without escaping that a reader cannot check, and `1496.2` already makes the same statement — the
   # witness test is the invariant, and blanking it closes #44. A record that cannot be read is not a guard.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2684\t#run.sh\t2683\t#'
+  # 1511.1 — a path the run%ss own start found clean is taken back by the phase that meets it (issue #1511):
+  '1511.1@-@tools/loop/leftovers.sh@leftovers#aCleanStartTakesItsOwnLeftoverDirtBack@a clean start lets the run take its own leftover dirt back (issue #1511)@s|^    loop_start_tree_state$|    : # the mutation reads no start reading|'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2689\t#run.sh\t2688\t#'
   '1655.1@-@tools/loop/state-item.sh@state#aClosureTheTrackerWasToldToTakeNamesItsCommit@a closure the tracker was told to take names its commit (issue #1655)@s|^  if \[ "\$verdict" = closed \] && \[ "\$closed" = yes \] && \[ -z "\$merged_sha" \]; then$|  if false; then|'
   '13.4@-@tools/loop/run.sh@run#dirtyKeptWorktreeIsARecordedRefusal@the refusal being recorded under the item its branch marker names@s|^    if \[ "$dry_run" -eq 0 \] && \[ -n "$owner_item" \]; then$|    if false; then|'
   '13.11@-@tools/loop/worktree-arm.sh@run#aRetriedStartStopsWithItsOwnReason@the retry'"'"'s own refusal written down instead of the dirt it was retried over@s|^          case "\$start_out" in$|          case "not clean" in|'

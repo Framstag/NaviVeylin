@@ -1158,6 +1158,29 @@ loop_leftover_patch_of() { # <item> → the patch that item's ended work is kept
   printf '%s/items/%s/leftover-from-killed-run.patch' "$(dirname "$LOOP_STATE_FILE")" "$1"
 }
 
+# What the project tree looked like when this run started, kept beside its state (issue #1511). A path that is
+# dirty now and was clean then can have been written only by this run, so a phase that meets it takes it back
+# instead of calling it the caller's for the rest of the run. One derivation, because the writer (`run.sh`) and
+# the reader (`restore_project_difference`) must name the same file, and no path is stored anywhere.
+loop_start_tree_file() { # → the file the run's start-time reading is kept in
+  printf '%s/start-tree' "$(dirname "$LOOP_STATE_FILE")"
+}
+
+# → `clean`, `dirty` or `unknown`: what the tree read at this run's start. `unknown` is a run that kept no
+# reading — a bare call, or a state file this tree does not own — and it keeps the rule that came before.
+# → sets `loop_start_state` to `clean`, `dirty` or `unknown`: what the tree read at this run's start. `unknown` is
+# a run that kept no reading — a bare call, or a state file this tree does not own — and it keeps the rule that
+# came before. A caller reads the variable rather than a command substitution, so the answer is not a line the
+# run prints.
+loop_start_state=unknown
+loop_start_tree_state() {
+  local f
+  loop_start_state=unknown
+  f=$(loop_start_tree_file)
+  [ -f "$f" ] || return 0
+  if [ -s "$f" ]; then loop_start_state=dirty; else loop_start_state=clean; fi
+}
+
 # The branches the loop names: one per item it worked, one per run for its worktree, and one per blocked attempt it
 # set aside. The same set the report lists, so a reader and the sweep ask about the same branches. The third
 # namespace is not work in progress — it is a previous attempt's only copy — and what protects it is the reading

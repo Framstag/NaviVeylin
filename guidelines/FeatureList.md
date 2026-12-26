@@ -3,7 +3,8 @@
 How the user-facing feature catalogue, the release notes and the store listing are derived from the shipped
 specs, what may keep them honest, and why nothing in them is hand-written.
 
-This document owns the rules and the measurements that proved them. The facts — where the tool lives, how to run
+This document owns the rules; the measurements that proved them, and their rationale, are in
+`guidelines/FeatureList.why.md` §4. The facts — where the tool lives, how to run
 it — are `AGENTS.md` "Documentation Map"; the behaviour contract is the capability specs
 `openspec/specs/spec-feature-index`, `feature-list-generation`, `release-notes-generation` and
 `store-listing-rendering`.
@@ -179,17 +180,6 @@ it is missing, and the tool names the open change that owes the line. When the c
 row is the gate child's: `tools/loop/prompts/worker-gate.md` step 2 adds it in the completion that stands before the
 gate, because that child is the last one that may write the tree the gate measures and no phase after it may
 (issue #914).
-
-The split between the two states is report-only: nothing the run writes downstream reads it, so the only thing holding
-it is the suite's assertions on the two figures. Those assertions do notice a changed expression — a mutation of
-either `comm` set or of either count reds them (measured 2026-11-20, `tools/tests/gen-feature-list-mutations.json`
-run against the base suite: five of five records red) — but an assertion is edited together with the expression
-beside it, which is how the split itself landed. `tools/tests/gen-feature-list-mutations.json` is the versioned form
-that outlives such a pair edit: one record per expression, each naming the case it reds, run by
-`bash tools/mutate.sh --mutations tools/tests/gen-feature-list-mutations.json` (`.pi/skills/mutation-runner`), and
-`tools/loop/loop.conf` names it against the classifier's path so the gate lists it. The suite's own `mutation:` case
-pins that every record still quotes exactly one line of the tool, so a record a moved expression orphaned fails the
-gate instead of waiting for a run nobody owes.
 
 ## 5. Car support is a tag; the car platform has one area
 

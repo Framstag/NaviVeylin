@@ -8501,6 +8501,7 @@ tracker.
 - **THEN** the yield line reads `tokens per landed item -`, the dash a figure nobody measured carries, and never the
   `0` a sum of nothing would read as, because a dash means *not measured* and a zero means a measurement of nothing
 - **Case**: `report#aRunThatLandedNothingPricesNoLanding`
+
 ### Requirement: An item's spend is read beside the outcome the run recorded
 
 `tools/loop-spend.py` SHALL read each item's `result`, `verdict` and `attempts` from the run's state records
@@ -8530,6 +8531,7 @@ tracker.
 - **THEN** `perItem`'s row for `500` reads `result=done verdict=closed`, so a reworked item is published as what it
   ended as rather than as what it was at its first attempt
 - **Case**: `spend#theLatestRunRecordAnswersTheItem`
+
 ### Requirement: A tracked path no glob names is refused
 
 The gate SHALL walk its profile's globs against the whole tracked tree and SHALL refuse by name every tracked path no
@@ -8563,6 +8565,7 @@ path and a row with no reason SHALL each be refused. A glob of `*` SHALL NOT cou
 - **THEN** the gate's plan for it owes `bash tools/check-gate-coverage.sh`, and the plan is not the empty green
   `nothing owed` verdict
 - **Case**: `gate#aPathNoGlobNamesIsRedNotGreen`
+
 ### Requirement: A base-carried change is not overwritten from the working tree
 
 A copy-in of a named change SHALL refuse when the worktree's `HEAD` already carries `HEAD:<change path>`, naming both
@@ -8592,3 +8595,24 @@ no child.
 - **WHEN** a tier-B item names a change whose `.openspec.yaml` declares `x-issue: none` and the artifact check accepts it
 - **THEN** the pre-screen exits with an empty queue, records the item `change-not-ready`, quotes a `LOOP-CHANGE-READY: refused change-unreadable=` line containing `x-issue: none`, and names the change directory as its evidence
 - **Case**: `changes#aChangeWithNoIssueIsAccepted`
+
+### Requirement: The pre-screen reads the tracker once per run
+
+The pre-screen SHALL build one snapshot of the tracker's issues with a single `gh issue list` carrying the fields
+its candidate decisions read, and SHALL answer a candidate read from it: a round asks the tracker once, not once per
+candidate. A comment read, an item the snapshot lacks and a snapshot that cannot be built SHALL each go to the
+tracker, and a snapshot that cannot be built SHALL be no error — the screen then reads every candidate on its own.
+
+#### Scenario: One read answers the whole candidate set
+
+- **WHEN** a pre-screen reads a tracker holding more than one candidate
+- **THEN** one `gh issue list` covers the backlog, the per-candidate `gh issue view` calls fall below the number the
+  per-item path makes, and no candidate's decision is read on its own
+- **Case**: `prescreen#theSnapshotAnswersWhatTheTrackerWould`
+
+#### Scenario: The snapshot moves the call and not the answer
+
+- **WHEN** one tracker is screened with the snapshot and again with its read refused
+- **THEN** the two queues are byte-identical — the same items, verdicts, reasons, ranks and fields — and the refused
+  snapshot is not an error
+- **Case**: `prescreen#theSnapshotAnswersWhatTheTrackerWould`

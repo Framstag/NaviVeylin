@@ -200,9 +200,9 @@ case_run_theStartAfterTheRunsOwnEndedChildIsNotRefused() {
   conf="$d/loop.conf"
   conf_with_child_cap 2 "$conf"
   grep -qx 'LOOP_CHILD_MAX_SECONDS=2' "$conf" || fail "this case could not shorten the child cap in loop.conf"
-  # The first item's child writes, then outlasts the 2 s cap, so the run ends it and its work is what the tree
-  # carries when the second item's start is refused. The second item's child works and ends by itself, which is
-  # the start the run lost.
+  # The first item's child writes, then outlasts the 2 s cap, so the run ends it and its work is committed on its own
+  # branch; the second item's start is not refused. The second item's child works and ends by itself, which is the
+  # start the run lost.
   stub_per_item_worker "$d" 'VERDICT: PASS' 'VERDICT: PASS' '
     if [ "$n" -eq 1 ]; then
       printf "half-applied\n" > half-applied.txt
@@ -220,7 +220,10 @@ case_run_theStartAfterTheRunsOwnEndedChildIsNotRefused() {
   assert_contains "$(cat "$patch")" "half-applied.txt" "the patch still carries the dirt the run discarded"
   assert_eq "2" "$(grep -c '^prompt: worker-prompt.md$' "$PI_STUB_LOG" || true)" \
     "the item after the cap-ended one starts, so one item's cap no longer ends its run: $out"
-  assert_contains "$out" "the work #21 left" "the run says which item's work it discards, and where the record is"
+  assert_contains "$(git -C "$tree" log -1 --format='%B' "$(git -C "$tree" branch --list 'fix/issue-21*' --format='%(refname:short)' | head -1)")" \
+    "Loop-Interrupted:" "the work #21 left is a marked commit on its own branch, not dirt the next start refuses"
+  assert_not_contains "$out" "carries commits the base does not" \
+    "and the next start is not refused for it"
   [ ! -f "$tree/half-applied.txt" ] || fail "the recorded dirt was not discarded, so the next start is refused"
   assert_eq "" "$(git -C "$tree" status --porcelain)" "and the run leaves a tree the next start accepts"
   assert_not_contains "$reason" "the worktree is not clean" "the stop is a count of items, not the tree: $reason"

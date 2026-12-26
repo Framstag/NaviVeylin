@@ -19,6 +19,7 @@
 #   worktree.sh create [--base <sha>] [--branch <name>]
 #   worktree.sh start-item <issue> <slug> [--change <name>]
 #   worktree.sh continue-item <issue> [checkpoint|bound]
+#   worktree.sh commit-interrupted <issue> <slug> <why>
 #   worktree.sh end-item <issue> <slug>
 #   worktree.sh adopt-item <issue> <branch> [--outside-write-decides yes|no] [--outside-write-note <note>]
 #   worktree.sh branch-state <issue> <branch>
@@ -571,6 +572,38 @@ carry_gate_record() { # → the gate's record in the archived change the tree ca
     done
   done <<< "$(gitw ls-files --others --exclude-standard -- openspec/changes/archive 2>/dev/null |
     awk -F/ 'NF > 4 {print $1"/"$2"/"$3"/"$4}' | sort -u)"
+}
+
+# The tree a child the run itself ended leaves behind, committed (issue #1345). A child ended at the item's clock can
+# have the whole change written and its report unwritten; `end-item` is skipped for it because the run ended it, so
+# the work survives only as a patch file under the item's directory and as a tree nobody committed.
+#
+# The commit is the tree and nothing else: it carries the run's own message and a `Loop-Interrupted:` trailer, so it
+# reads as a record of what the tree held rather than as a delivery, and the item's result stays `cut`. It lands in
+# the state the loop already resumes: `branch-state` answers `interrupted` for a branch with commits and no archived
+# change, and the pre-screen already treats that as work. Nothing here decides anything about the change.
+cmd_commit_interrupted() { # <issue> <slug> <why> -> "committed:<sha>" or "nothing"
+  local issue="${1:-}" slug="${2:-}" why="${3:-}" who_name who_email head
+  case "$issue" in ''|*[!0-9]*) loop_die "commit-interrupted: usage: worktree.sh commit-interrupted <issue> <slug> <why>" ;; esac
+  [ -n "$slug" ] || loop_die "commit-interrupted: usage: worktree.sh commit-interrupted <issue> <slug> <why>"
+  [ -d "$worktree" ] || loop_die "commit-interrupted: no worktree at $worktree"
+  # The gate's own record travels with the work when it is there: it is what the next round reads to know how far the
+  # gate got, and a commit without it would make the tree look like one the gate never saw.
+  carry_gate_record
+  gitw add -A >&2
+  if gitw diff --cached --quiet; then
+    printf 'nothing\n'
+    return 0
+  fi
+  IFS=$'\t' read -r who_name who_email <<< "$(loop_commit_identity)"
+  # The trailer is the whole difference between this commit and a delivery: a reader may look for it, and the
+  # adoption path may refuse to treat such a commit as an answer.
+  gitw -c user.name="$who_name" -c user.email="$who_email" commit -q \
+    -m "wip: $slug (#$issue) — the run ended the child before it answered" \
+    -m "Loop-Interrupted: ${why:-the item clock ended the child}" >&2 ||
+    loop_die "commit-interrupted: could not commit the tree"
+  head=$(gitw rev-parse --short HEAD 2>/dev/null)
+  printf 'committed:%s\n' "${head:-unknown}"
 }
 
 cmd_end_item() {
@@ -1618,6 +1651,7 @@ case "$cmd" in
   start-item) cmd_start_item "$@" ;;
   continue-item) continue_from_leftover "$@" ;;
   end-item) cmd_end_item "$@" ;;
+  commit-interrupted) cmd_commit_interrupted "$@" ;;
   record-review-round) cmd_record_review_round "$@" ;;
   record-review-failure) cmd_record_review_failure "$@" ;;
   adopt-item) cmd_adopt_item "$@" ;;

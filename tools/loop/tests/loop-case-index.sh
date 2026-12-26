@@ -442,7 +442,7 @@ loop_run_shell_case() {
     'run#aBoundCutRoundIsRestartedWithItsFindings') fn=case_run_aBoundCutRoundIsRestartedWithItsFindings ;;
     'run#aReviewRoundBoundIsTheItemsStopClass') fn=case_run_aReviewRoundBoundIsTheItemsStopClass ;;
     'run#detachedProcessInTheWorktreeIsEndedByTheCap') fn=case_run_detachedProcessInTheWorktreeIsEndedByTheCap ;;
-    'run#treeOfAChildTheCapEndedIsNotCommitted') fn=case_run_treeOfAChildTheCapEndedIsNotCommitted ;;
+    'run#treeOfAChildTheCapEndedIsCommitted') fn=case_run_treeOfAChildTheCapEndedIsCommitted ;;
     'run#treeOfACapEndedChildIsKeptAsAPatch') fn=case_run_treeOfACapEndedChildIsKeptAsAPatch ;;
     'run#aBoundEndedItemsKeptWorkIsResumedByTheNextStart') fn=case_run_aBoundEndedItemsKeptWorkIsResumedByTheNextStart ;;
     'run#aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase') fn=case_run_aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase ;;
@@ -796,6 +796,7 @@ loop_run_shell_case() {
     'run#aGreenCutIsTheItemsDelivery') fn=case_run_aGreenCutIsTheItemsDelivery ;;
     'run#aBoundEndedChildOnItsOwnDeliveryIsNotACut') fn=case_run_aBoundEndedChildOnItsOwnDeliveryIsNotACut ;;
     'run#aBoundEndedChildWithCommitsEndsDone') fn=case_run_aBoundEndedChildWithCommitsEndsDone ;;
+    'run#aChildTheRunEndedLeavesItsTreeCommitted') fn=case_run_aChildTheRunEndedLeavesItsTreeCommitted ;;
     'run#theCheckpointFollowsTheItemsCategory') fn=case_run_theCheckpointFollowsTheItemsCategory ;;
     'core#theDigestIsTheCompileKey') fn=case_core_theDigestIsTheCompileKey ;;
     'core#theDigestReadsASymlinkedCore') fn=case_core_theDigestReadsASymlinkedCore ;;

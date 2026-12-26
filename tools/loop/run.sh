@@ -1701,6 +1701,7 @@ while true; do
   # discarded without `--reset-worktree` (issue #173), and the next start refuses it and names it.
   head_now=$(loop_worktree head 2>/dev/null)
   cut_tree_uncommitted=0
+  cut_tree_had_commits=0
   cut_delivery=0
   cut_gate_ran=0
   # `end-item`'s status is a fact about the tree and not a line to throw away (issue #1264): a `pre-commit` hook the
@@ -1714,7 +1715,27 @@ while true; do
   end_item_out=""
   if [ "$last_exit" -eq "$LOOP_CHILD_TIMEOUT" ] || [ -n "$timeout_claim" ]; then
     cut_tree_uncommitted=1
-    progress commit "end-item skipped — the run ended this child, so its tree is not committed; HEAD is ${head_now:0:12} (base ${base:0:12})"
+    # Whether the branch already carried commits before this arm commits the tree (issue #1597): a child that committed
+    # its own work and was ended on it is the item's delivery when the gate passes; a commit the run alone makes as the
+    # record of the tree is not (issue #1345).
+    [ "$head_now" = "$base" ] || cut_tree_had_commits=1
+    # The run ended this child, so `end-item` is not asked for its two commits: the change is not the child's answer
+    # and the result stays `cut`. What the tree *holds* is still committed (issue #1345) — a marked commit the
+    # adoption path may refuse and `branch-state` already reads as `interrupted` — so the clock is a stop and not a
+    # loss, and the kept patch below is a difference beside a commit rather than the only copy of the work.
+    interrupted_out=$(bash "$LOOP_DIR/worktree.sh" commit-interrupted "$issue" "$slug" \
+      "the item clock ended the child" 2>&1) || true
+    interrupted_words=$(printf '%s\n' "$interrupted_out" | tail -1)
+    head_now=$(bash "$LOOP_DIR/worktree.sh" head 2>/dev/null)
+    case "$interrupted_words" in
+      committed:*)
+        commit_words="end-item skipped — the run ended this child, so its answer is not a delivery; the tree was committed as ${interrupted_words#committed:} (HEAD ${head_now:0:12}, base ${base:0:12})"
+        ;;
+      *)
+        commit_words="end-item skipped — the run ended this child, so its tree is not committed; HEAD is ${head_now:0:12} (base ${base:0:12})"
+        ;;
+    esac
+    progress commit "$commit_words"
   else
     # The status is read (`|| end_item_status=$?`) and so is the one line the commit refused with, because the arm that
     # follows decides on it: the work stays where `end-item` left it — nothing is discarded because a hook is the
@@ -1824,7 +1845,7 @@ while true; do
   # item's own delivery: the change archived, the tally the tree was measured by green, and the child's report naming no
   # `BLOCKING:` finding. There the commit is what lets the review read the diff, which is the reading #271 never had: that
   # item was blocked and its branch pushed unexamined.
-  if [ "$cut_tree_uncommitted" -eq 1 ] && [ "$head_now" = "$base" ]; then
+  if [ "$cut_tree_uncommitted" -eq 1 ] && [ "$cut_tree_had_commits" -eq 0 ]; then
     # The change is read off the **uncommitted** tree here, because the commit is what this arm is deciding: `change`
     # above reads the archives the base..HEAD diff carries, and a child the run ended carries none. Git answers which
     # directories the tree holds, never which of them is *this item's* — a cut child may have created and archived more
@@ -2439,7 +2460,7 @@ $worker_recommends"
       cut_write_args=()
       delivery_branch="fix/issue-$issue-$slug"
       delivery_refusal=""
-      if [ "$stop_reason" = bound ] && [ "$cut_tree_uncommitted" -eq 1 ] && [ "$head_now" != "$base" ] &&
+      if [ "$stop_reason" = bound ] && [ "$cut_tree_uncommitted" -eq 1 ] && [ "$cut_tree_had_commits" -eq 1 ] && [ "$head_now" != "$base" ] &&
         [ "${cut_gate_result:-}" = passed ]; then
         green_cut_blocking=$(blocking_findings "${final_report:-}" 2>/dev/null || true)
         if [ "${green_cut_blocking:-0}" -ne 0 ]; then

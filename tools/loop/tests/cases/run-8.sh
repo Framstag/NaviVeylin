@@ -295,7 +295,7 @@ case_run_aCutRunsItsGateOnTheKeptWork() {
   gate="$d/cut-gate.sh"
   cat > "$gate" <<'GATE'
 #!/usr/bin/env bash
-{ printf 'cut-gate cwd=%s\n' "$PWD"; git status --porcelain -uall; } > "$CUT_GATE_MARK"
+{ printf 'cut-gate cwd=%s\n' "$PWD"; git status --porcelain -uall; ls demo-fix*.txt 2>/dev/null; } > "$CUT_GATE_MARK"
 exit "${CUT_GATE_STATUS:-0}"
 GATE
   chmod +x "$gate" || fail "this case could not write the gate stub"

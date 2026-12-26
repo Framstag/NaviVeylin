@@ -439,6 +439,10 @@ read by nobody, so a cut round bought a rework worker for a change nobody refuse
 no second pass over the queue once the deadline has ended one: the pass would re-exclude the item whose branch the
 cut run had just made, and the report's decision list would name a decision for the item the clock cut.
 
+The pre-screen's own start is part of that cost, and it is one read now: measured 2026-12-26, the same live backlog
+screened in one tree took 344 s with a per-candidate read and 148 s with one read of the whole backlog, and the two
+queues were byte-identical (issue #1281).
+
 The clock is not the only budget an item spends. Measured 2026-10-19 (issue #209) on one host: #126's gate found
 194 MB free RAM and 18 GB of swap and spent 30 min inside `:app:kspMobileDebugUnitTestKotlin`, the same 5 680
 tests took 3m47s on the same tree when the machine was quiet, and a `free` taken during another run read 467 MB

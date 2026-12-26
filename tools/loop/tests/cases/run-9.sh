@@ -1114,6 +1114,8 @@ ACTION
     "the file the child wrote is in the commit"
   assert_contains "$out" "end-item skipped — the run ended this child" "the run still says end-item was not asked"
   assert_contains "$out" "the tree was committed as" "and it says what it committed instead"
+}
+
 # A change the base already carries is never replaced from a working tree (issue #1453): the copy-in arm refuses to
 # overwrite the committed directory, and the restore arm refuses over a live copy and names both paths.
 case_run_aChangeTheBaseCarriesIsNotOverwrittenFromTheTree() {

@@ -1823,6 +1823,8 @@ case_prescreen_theSnapshotAnswersWhatTheTrackerWould() {
     "the snapshot moves the call and not the answer: the same queue, the same verdicts, the same fields"
   assert_eq "5" "$(printf '%s' "$one" | jq -r '[.[] | select(.verdict == "eligible")] | length')" \
     "and the compared run is the run that ranked five items"
+}
+
 # A change's `x-issue:` field is the check's own row (issue #931) and `none` is a declaration that the change answers no
 # item (issue #999). The item below names such a change: the artifact check accepts the directory, and the run refuses
 # it as unreadable rather than handing a worker a plan written for nobody (issue #1453).

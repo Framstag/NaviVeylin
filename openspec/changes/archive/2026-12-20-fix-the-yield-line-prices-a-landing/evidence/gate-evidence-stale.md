@@ -1,6 +1,6 @@
 # Gate evidence stale after rebase
 
-Branch `fix/issue-1077-the-report-s-yield-line-counts-how-items` was rebased onto `7b302adc4f3bf376a2e573af7fa01bd0f4a41a63` after its gate ran. The rebase rewrote the commits the gate read,
+Branch `fix/issue-1077-the-report-s-yield-line-counts-how-items` was rebased onto `52f7c07a38f5d6995eb9cf803f3c3f0702d67097` after its gate ran. The rebase rewrote the commits the gate read,
 so the gate evidence below no longer describes the tree the base receives. The landing must not read it
 as a verdict; CI on the new head validates the rebased branch.
 

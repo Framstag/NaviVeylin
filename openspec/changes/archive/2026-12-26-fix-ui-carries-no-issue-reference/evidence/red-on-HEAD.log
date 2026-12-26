@@ -1,0 +1,4 @@
+tests=3 failures=2
+  FAIL theUiDocumentCarriesNoIssueReference — UI.md carries 1 issue reference(s)
+  FAIL theMovedProvenanceIsInTheWhyCompanion — UI.why.md lacks #1328
+  PASS theWhyCompanionMayCarryProvenance

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docpurity" tests="3" failures="0">
+  <testcase classname="docpurity" name="theUiDocumentCarriesNoIssueReference"></testcase>
+  <testcase classname="docpurity" name="theMovedProvenanceIsInTheWhyCompanion"></testcase>
+  <testcase classname="docpurity" name="theWhyCompanionMayCarryProvenance"></testcase>
+</testsuite>

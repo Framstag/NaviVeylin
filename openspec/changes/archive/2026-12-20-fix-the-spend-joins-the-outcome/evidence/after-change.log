@@ -1,0 +1,15 @@
+--- spend#theOutcomeJoinsTheFreshShare
+loop-spend-selftest
+  ok   spend#theOutcomeJoinsTheFreshShare
+
+loop-spend-selftest: all 1 cases passed
+--- spend#anItemsAttemptsAreItsRunRecords
+loop-spend-selftest
+  ok   spend#anItemsAttemptsAreItsRunRecords
+
+loop-spend-selftest: all 1 cases passed
+--- spend#theLatestRunRecordAnswersTheItem
+loop-spend-selftest
+  ok   spend#theLatestRunRecordAnswersTheItem
+
+loop-spend-selftest: all 1 cases passed

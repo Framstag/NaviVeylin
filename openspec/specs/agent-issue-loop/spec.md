@@ -619,7 +619,7 @@ child answers nothing is a failed phase.
 
 - **WHEN** an agent process reports success but the working tree shows nothing committed
 - **THEN** the item is recorded as blocked and the item is not closed
-- **Case**: `run#childClaimWithoutCommitIsBlocked`
+- **Case**: `run#childClaimWithoutCommitIsACut`
 
 #### Scenario: An empty tree is read at the diff, before the child that runs the gate
 
@@ -666,7 +666,7 @@ child answers nothing is a failed phase.
 
 - **WHEN** an item claims a gate result
 - **THEN** the run quotes the evidence it found and does not repeat the claim
-- **Case**: `run#claimedGateWithoutEvidenceIsBlocked`
+- **Case**: `run#claimedGateWithoutEvidenceIsACut`
 
 #### Scenario: Evidence outlives the run
 
@@ -722,7 +722,7 @@ terms — reviewed, with its measurement as the evidence, and only when closure 
 - **THEN** it is not closed, and the reason is written on the item in the same pass, while the run still holds
   it — the decision label, the status that holds it, and one comment naming the reason and the work already
   done, with the evidence directory and the branch as the evidence
-- **Case**: `run#blockedItemIsEscalatedWithItsReason`, `run#childClaimWithoutCommitIsBlocked`
+- **Case**: `run#blockedItemIsEscalatedWithItsReason`, `run#childClaimWithoutCommitIsACut`
 
 ### Requirement: The run survives interruption
 
@@ -6406,7 +6406,7 @@ arm's own sentence and SHALL place the difference on no child. An item whose rec
 
 - **WHEN** the same tree at the base is read for a child that wrote nothing into the project's own tree
 - **THEN** the reason is the arm's own sentence, with no clause about the caller's tree
-- **Case**: `run#childClaimWithoutCommitIsBlocked`
+- **Case**: `run#childClaimWithoutCommitIsACut`
 
 ### Requirement: A container that cannot advance takes no slot
 

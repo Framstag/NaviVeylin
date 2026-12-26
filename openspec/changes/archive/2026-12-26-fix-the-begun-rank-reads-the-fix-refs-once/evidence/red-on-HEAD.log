@@ -1,0 +1,5 @@
+prescreen#theBegunRankCostsOneReadPerCandidate|   the branch question reads the fix ref namespace once for the pass: expected '1', got '0'
+--- prescreen#theBegunRankCostsOneReadPerCandidate[0] (exit 1)
+  the branch question reads the fix ref namespace once for the pass: expected '1', got '0'
+FAIL prescreen#theBegunRankCostsOneReadPerCandidate
+loop-selftest: 1 of 1 cases failed

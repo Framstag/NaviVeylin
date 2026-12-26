@@ -74,6 +74,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#aReworkTheTrackerWillNotOfferIsScreened'
   printf '%s\n' 'prescreen#aReworkLeadsTheQueue'
   printf '%s\n' 'prescreen#aFinishedAttemptOfItsOwnIsWorked'
+  printf '%s\n' 'prescreen#theSnapshotAnswersWhatTheTrackerWould'
 }
 
 case_prescreen_ranksBugsFirstAndKeepsFeatures() {
@@ -279,14 +280,20 @@ case_prescreen_aQuotedSubmodulePathIsEvidenceNotAClaim() {
     "the three items whose fix is this tree's reach the queue, and nothing else"
 }
 case_prescreen_oneUnreadableCandidateDoesNotStopTheScreen() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/lib.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
   local p out status reason
   p=$(new_project)
   init_state "$p" 3 90
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario two)
+  # A candidate is read on its own only when no snapshot holds it (issue #1281): the snapshot is the run's one read of the
+  # whole backlog, and an item it carries cannot be unreadable on its own — a tracker that cannot answer for one item
+  # fails the list read instead, which is `anUnansweredTrackerIsNotAnEmptyQueue` below. So the refusal of the snapshot read
+  # is what puts this case on the path it names, and it is the path every run took before the snapshot existed.
+  export GH_STUB_TRANSIENT_FAIL='--limit 500' GH_STUB_TRANSIENT_TIMES=1 GH_STUB_TRANSIENT_STATE="$p/transient"
+  export ISSUES_GH_RETRY_DELAYS=""
   export GH_STUB_READ_FAIL="gh issue view 21 "
   out=$(run_prescreen "$p" --json 2>"$p/prescreen.err"); status=$?
-  unset GH_STUB_READ_FAIL
+  unset GH_STUB_READ_FAIL GH_STUB_TRANSIENT_FAIL GH_STUB_TRANSIENT_TIMES GH_STUB_TRANSIENT_STATE ISSUES_GH_RETRY_DELAYS
   assert_eq "0" "$status" "a candidate that cannot be read does not end the screen"
   assert_eq "22" "$(printf '%s' "$out" | jq -r '[.[] | select(.verdict == "eligible") | .issue] | join(" ")')" \
     "the candidates that did answer are still queued"
@@ -299,14 +306,19 @@ case_prescreen_oneUnreadableCandidateDoesNotStopTheScreen() {
   assert_eq "1" "$(jq -r '.queue | length' "$(state_file "$p")")" "only the readable item reaches the queue"
 }
 case_prescreen_anUnansweredTrackerIsNotAnEmptyQueue() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/lib.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
   local p status err
   p=$(new_project)
   init_state "$p" 3 90
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario two)
+  # The snapshot read is refused first, so every candidate is read on its own and all of them fail (issue #1281): a run
+  # whose snapshot answers needs the *list* read to fail to reach this state, and that refusal is the next line of this
+  # case's own scenario — the fallback is what is under test here.
+  export GH_STUB_TRANSIENT_FAIL='--limit 500' GH_STUB_TRANSIENT_TIMES=1 GH_STUB_TRANSIENT_STATE="$p/transient"
+  export ISSUES_GH_RETRY_DELAYS=""
   export GH_STUB_READ_FAIL="gh issue view"
   run_prescreen "$p" --json >/dev/null 2>"$p/prescreen.err"; status=$?
-  unset GH_STUB_READ_FAIL
+  unset GH_STUB_READ_FAIL GH_STUB_TRANSIENT_FAIL GH_STUB_TRANSIENT_TIMES GH_STUB_TRANSIENT_STATE ISSUES_GH_RETRY_DELAYS
   err=$(cat "$p/prescreen.err")
   assert_eq "2" "$status" "an unanswered tracker stops the screen rather than reporting an empty one"
   assert_contains "$err" "could not be read" "the stop names the unreadable candidates"
@@ -1767,4 +1779,45 @@ case_prescreen_begunWorkLeadsTheQueue() {
     "begun work is still work: the leading item is queued, not made a decision"
   assert_eq "5" "$(printf '%s' "$out" | jq -r '[.[] | select(.verdict == "eligible")] | length')" \
     "and it excludes nothing: the begun item is one of the same five"
+}
+
+case_prescreen_theSnapshotAnswersWhatTheTrackerWould() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/lib.sh tools/loop/state.sh tools/pi-child-events.sh tools/issues/tests/fixtures/gh tools/tooling.json
+  local p d out one views_snapshot views_per_item
+  p=$(new_project); d=$(scratch)
+  init_state "$p" 5 90
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
+  # Run one: the snapshot builds, and the whole backlog is one read. The comment reads a snapshot cannot carry
+  # (`loop_issue_json … --comments`, lib.sh) still reach the tracker, so the per-item reads fall and do not reach zero.
+  export GH_STUB_CALL_LOG="$d/calls-snapshot.log"; : > "$GH_STUB_CALL_LOG"
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed with a snapshot"
+  assert_eq "1" "$(grep -c '^gh issue list --limit 500' "$GH_STUB_CALL_LOG")" \
+    "the whole backlog is one issue list read, however many candidates it holds"
+  views_snapshot=$(grep -c '^gh issue view' "$GH_STUB_CALL_LOG")
+  # Run two: the snapshot cannot be built — the transport fails the one call it makes (`GH_STUB_TRANSIENT_FAIL` is the
+  # stub's socket, and it fails reads as well as writes) — so every candidate is read on its own, which is what every
+  # run did before this existed.
+  export GH_STUB_CALL_LOG="$d/calls-per-item.log"; : > "$GH_STUB_CALL_LOG"
+  # The retry seam is switched off for the refusal (`ISSUES_GH_RETRY_DELAYS` empty): a single failed read is the answer
+  # here, where a live outage is retried three times over 85 s before the run falls back.
+  export GH_STUB_TRANSIENT_FAIL='--limit 500' GH_STUB_TRANSIENT_TIMES=1 GH_STUB_TRANSIENT_STATE="$d/transient"
+  export ISSUES_GH_RETRY_DELAYS=""
+  one=$(run_prescreen "$p" --json) || fail "the pre-screen failed without a snapshot"
+  unset GH_STUB_TRANSIENT_FAIL GH_STUB_TRANSIENT_TIMES GH_STUB_TRANSIENT_STATE ISSUES_GH_RETRY_DELAYS
+  # The refused call was made and it was the snapshot's: a run that never attempted it would leave no counter behind,
+  # and its silence would read as a fallback that was never exercised.
+  assert_eq "1" "$(cat "$d/transient" 2>/dev/null || printf '0')" \
+    "the snapshot read was attempted once and the socket refused it"
+  assert_eq "0" "$(grep -c '^gh issue list --limit 500' "$GH_STUB_CALL_LOG")" \
+    "and a snapshot that cannot be built is not an error: the run reads the tracker per candidate"
+  views_per_item=$(grep -c '^gh issue view' "$GH_STUB_CALL_LOG")
+  [ "$views_per_item" -gt "$views_snapshot" ] ||
+    fail "the snapshot has to save reads: $views_snapshot with it, $views_per_item without"
+  # The acceptance test the item names: byte-identical verdicts, not a speed claim. The queue is compared as the
+  # document it is — the same items, the same verdicts, the same reasons, in the same order — so a snapshot that
+  # changed any reader's answer is red here.
+  assert_eq "$out" "$one" \
+    "the snapshot moves the call and not the answer: the same queue, the same verdicts, the same fields"
+  assert_eq "5" "$(printf '%s' "$one" | jq -r '[.[] | select(.verdict == "eligible")] | length')" \
+    "and the compared run is the run that ranked five items"
 }

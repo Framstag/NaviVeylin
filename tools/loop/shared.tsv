@@ -114,6 +114,7 @@ LOOP_HOLD_READ	lib.sh	state-queue.sh
 loop_indent	lib.sh	leftovers.sh run.sh worktree-arm.sh
 loop_is_project_residue	lib.sh	run.sh
 loop_issue_json	lib.sh	labels.sh poll.sh prescreen.sh worktree-arm.sh
+loop_issues_snapshot	lib.sh	prescreen.sh
 loop_issue_tool	lib.sh	labels.sh prescreen.sh run.sh
 loop_labels	lib.sh	close-arm.sh leftovers.sh prescreen.sh run.sh worktree-arm.sh
 loop_landed_on_base	lib.sh	labels.sh

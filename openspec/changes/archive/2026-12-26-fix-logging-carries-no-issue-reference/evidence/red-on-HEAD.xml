@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docpurity" tests="3" failures="2">
+  <testcase classname="docpurity" name="theLoggingDocumentHoldsNoIssueCitation"><failure message="Logging.md carries 1 issue reference(s)"></failure></testcase>
+  <testcase classname="docpurity" name="theMovedProvenanceIsInTheRecipesCompanion"><failure message="Logging.recipes.md lacks #907"></failure></testcase>
+  <testcase classname="docpurity" name="theRulerFindsAnIssueReference"></testcase>
+</testsuite>

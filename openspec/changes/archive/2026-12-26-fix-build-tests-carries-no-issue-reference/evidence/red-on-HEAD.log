@@ -1,0 +1,4 @@
+tests=3 failures=2
+  FAIL theBuildTestsDocumentCarriesNoIssueReference — BuildTests.md carries 2 issue reference(s)
+  FAIL theMovedProvenanceIsInTheWhyCompanion — BuildTests.why.md lacks #1340, #887
+  PASS theWhyCompanionMayCarryProvenance

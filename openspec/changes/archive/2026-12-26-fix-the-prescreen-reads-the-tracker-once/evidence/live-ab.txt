@@ -1,0 +1,17 @@
+The one-tree A/B the item's acceptance clause names. Measured 2026-12-26 on the live tracker (211 open items),
+in one checkout, one untracked set, both engines, back to back, writing nothing (`--dry-run --json`):
+
+  main's tools/loop/lib.sh + prescreen.sh     5 min 44 s    (344 s)
+  this change's                               2 min 28 s    (148 s)
+
+  diff of the two queues                      identical     100 967 bytes, 111 eligible
+
+So no verdict, rank, refusal or reason moved, and the saving is the per-candidate reads. The 148 s that remains is
+the citation classifier and the branch reads per item — the next measurement, not this change's (the 2026-12-07
+comment on #1281 already named it).
+
+Why the A/B could not be read before 2026-12-26: the 2026-12-08 attempt compared two *checkouts*, and the citation
+index is built from untracked files (`git ls-files --cached --others --exclude-standard`), so `absentCitation`
+differed by tree and not by engine. Re-measured on 2026-12-26: all 211 open items answer a byte-identical `title`
+and `body` from `gh issue list` as from `gh issue view`, and `sheet.md` classifies `suffix` with
+`tools/scratch/sheet.md` present and `absent` in an index of tracked paths alone. Filed as #1740.

@@ -1,0 +1,6 @@
+FAIL routed-read#bound — §8a is 15395 bytes, above the 12000-byte bound
+ok routed-read#route — every row routing §8a also names §8c, and §8c's cost is stated
+FAIL routed-read#numbers — tools/check-doc-routes.sh reported an unresolved reference
+FAIL routed-read#verbatim — §8c does not carry the base commit's lines 151-212 verbatim
+=== mutation "bound": probe output ===
+REVERT-CHECK bound: the named case failed as required

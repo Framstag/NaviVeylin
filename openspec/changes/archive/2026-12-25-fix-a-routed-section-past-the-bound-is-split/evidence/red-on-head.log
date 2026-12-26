@@ -1,0 +1,4 @@
+FAIL routed-read#bound — §8a is 12305 bytes, above the 12000-byte bound
+FAIL routed-read#route — 2 row(s) route §8a without naming §8c; 0 row(s) state §8c's cost
+ok routed-read#numbers — every section reference resolves
+FAIL routed-read#verbatim — §8c does not carry the base commit's lines 151-212 verbatim

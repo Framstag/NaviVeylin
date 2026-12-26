@@ -2,7 +2,8 @@
 
 The seams between the phone and the car variant and the build/test rules that follow from them, carried over
 under their own numbers §6 (rendering pipeline), §7 (follow mode & GPS), §8 (Android Auto & cross-variant, split
-into §8a the car host path and the surface, and §8b the screen-observation seam, parity and distribution), §10
+into §8a the car host path and the surface, §8b the screen-observation seam, parity and distribution, and §8c
+the fault isolation every host-mutating scope carries), §10
 (build & release) and §11 (testing), from the `Design.md` document this cluster was cut out of.
 
 **Rule naming** — a rule begins with a bold `Rule:` token, and the first bold span of its bullet is the rule's
@@ -62,7 +63,8 @@ the route check resolves.
 ## 8. Android Auto & cross-variant
 
 The cross-variant rules, split under this unchanged number: §8a is the car host path and the surface, §8b the
-screen-observation seam, cross-variant parity and distribution.
+screen-observation seam, cross-variant parity and distribution, and §8c the fault isolation every host-mutating
+scope carries.
 
 ## 8a. The car host path and the surface
 
@@ -148,6 +150,42 @@ screen-observation seam, cross-variant parity and distribution.
   rejection is a logged no-op, and each of the four `ScreenManager` operations has
   exactly one seam call site per screen — never a bare `screenManager.push(...)` in a
   click listener.
+## 8b. The screen-observation seam, cross-variant parity and distribution
+
+- **Rule: a car screen's shared-state observations are scoped to its started period** **MUST**: a car screen's shared-state observations are scoped to its **started
+  period** — one instance of each per start, all cancelled on stop. The host stops
+  and starts a screen on every background round trip and on every push/pop of
+  another screen, so per-collector job bookkeeping leaks: the screen it belonged to
+  ran a second copy of the GPS, favorites, dark-mode and basemap observations after
+  every start, and each copy kept requesting renders, native lookups and template
+  refreshes (the count grew monotonically with the number of starts).
+  `CarScreenObservations` (`:auto`) owns the lifetime and a per-screen
+  `<Screen>Observations` class owns what is observed; a stopped screen touches
+  neither the renderer nor the host, and work that must survive a stop (e.g. the
+  free-driving stale-speed ticker) stays on the screen's own scope. **All five screens** run their
+  observations through that seam — the browse map (GPS position, favorites, resolved dark
+  presentation, basemap revisions), the destination details (GPS position, favorites, basemap
+  revisions), the favorites list (favorites + stored group order + stored starred order as one
+  combined observation), navigation and free driving — while a screen's own one-shot work (renderer
+  construction and publish, an address lookup, a settings load) stays on its `carScreenScope`, because
+  it must run once per screen instance, not once per started period. Every observed source is a
+  `StateFlow`, so re-establishing an observation on start applies the current value exactly once —
+  that is how a change made while the screen was stopped reaches it, and it is why `auto-favorites`'
+  "update when the stored order changes while the screen is open" means the **started period**: an
+  observation kept alive across a stop is the defect this rule exists to prevent. See
+  `openspec/specs/auto/screen-observation/spec.md`.
+- **Rule: cross-variant parity - same labels and visual hierarchy wherever the platform allows** Cross-variant parity: same labels and visual hierarchy wherever the
+  platform allows; deviate only as much as required. Shared logic and data
+  have one source; one variant's UI is a thin adapter.
+- **Rule: phone and AAOS are separate build flavors under one applicationId** **MUST**: distribution — phone and AAOS are separate build flavors under one
+  applicationId; the automotive flavor declares the automotive hardware
+  feature and drops the projection metadata. A single AAB declaring both is
+  rejected by Play. The reversal this rule exists for, and why, is recorded in `guidelines/Design.why.md` §13.
+- **Rule: OSM attribution is visible and the licence is reachable at all times** OSM attribution is visible on the map and the licence is reachable at all
+  times (OSMF guidelines), on both flavors.
+- UI rules and parity decisions: `guidelines/UI.md`.
+## 8c. The fault isolation of host-mutating work
+
 - **Rule: every scope that owns host-mutating work carries the shared fault handler** **MUST**: every **scope that owns host-mutating work carries the shared fault
   handler** (`carFaultHandler` / `carSessionScope` / `carScreenScope`): the session
   scope, each car screen's own scope (including the renderer's) and the screen
@@ -210,40 +248,6 @@ screen-observation seam, cross-variant parity and distribution.
   delivered, so the next changed trip is sent again, and at most three consecutive refusals (a run with no
   accepted send in between) are spent before publishing stops until the next navigation start
   (spec: `car-host-fault-isolation` — A rejected trip update re-arms publishing within a retry budget).
-## 8b. The screen-observation seam, cross-variant parity and distribution
-
-- **Rule: a car screen's shared-state observations are scoped to its started period** **MUST**: a car screen's shared-state observations are scoped to its **started
-  period** — one instance of each per start, all cancelled on stop. The host stops
-  and starts a screen on every background round trip and on every push/pop of
-  another screen, so per-collector job bookkeeping leaks: the screen it belonged to
-  ran a second copy of the GPS, favorites, dark-mode and basemap observations after
-  every start, and each copy kept requesting renders, native lookups and template
-  refreshes (the count grew monotonically with the number of starts).
-  `CarScreenObservations` (`:auto`) owns the lifetime and a per-screen
-  `<Screen>Observations` class owns what is observed; a stopped screen touches
-  neither the renderer nor the host, and work that must survive a stop (e.g. the
-  free-driving stale-speed ticker) stays on the screen's own scope. **All five screens** run their
-  observations through that seam — the browse map (GPS position, favorites, resolved dark
-  presentation, basemap revisions), the destination details (GPS position, favorites, basemap
-  revisions), the favorites list (favorites + stored group order + stored starred order as one
-  combined observation), navigation and free driving — while a screen's own one-shot work (renderer
-  construction and publish, an address lookup, a settings load) stays on its `carScreenScope`, because
-  it must run once per screen instance, not once per started period. Every observed source is a
-  `StateFlow`, so re-establishing an observation on start applies the current value exactly once —
-  that is how a change made while the screen was stopped reaches it, and it is why `auto-favorites`'
-  "update when the stored order changes while the screen is open" means the **started period**: an
-  observation kept alive across a stop is the defect this rule exists to prevent. See
-  `openspec/specs/auto/screen-observation/spec.md`.
-- **Rule: cross-variant parity - same labels and visual hierarchy wherever the platform allows** Cross-variant parity: same labels and visual hierarchy wherever the
-  platform allows; deviate only as much as required. Shared logic and data
-  have one source; one variant's UI is a thin adapter.
-- **Rule: phone and AAOS are separate build flavors under one applicationId** **MUST**: distribution — phone and AAOS are separate build flavors under one
-  applicationId; the automotive flavor declares the automotive hardware
-  feature and drops the projection metadata. A single AAB declaring both is
-  rejected by Play. The reversal this rule exists for, and why, is recorded in `guidelines/Design.why.md` §13.
-- **Rule: OSM attribution is visible and the licence is reachable at all times** OSM attribution is visible on the map and the licence is reachable at all
-  times (OSMF guidelines), on both flavors.
-- UI rules and parity decisions: `guidelines/UI.md`.
 ## 10. Build & release
 
 - **Rule: one version-bumping command, gated at configuration time** One version-bumping command, gated at configuration time (versions are

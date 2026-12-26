@@ -241,8 +241,9 @@ Moved to `DesignCrossVariant.md` §7.
 
 ## 8. Android Auto & cross-variant
 
-Moved to `DesignCrossVariant.md` §8 (split into §8a, the car host path and the surface, and §8b, the
-screen-observation seam, parity and distribution).
+Moved to `DesignCrossVariant.md` §8 (split into §8a, the car host path and the surface, §8b, the
+screen-observation seam, parity and distribution, and §8c, the fault isolation every host-mutating scope
+carries).
 
 ## 9. Data, persistence & search
 

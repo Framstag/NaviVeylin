@@ -1,0 +1,6 @@
+ok routed-read#bound — worst section §11 is 7709 bytes, at or below 12000
+FAIL routed-read#route — 1 row(s) route §8a without naming §8c; 1 row(s) state §8c's cost
+ok routed-read#numbers — every section reference resolves
+ok routed-read#verbatim — §8c carries the base commit's lines 151-212 verbatim
+=== mutation "route": probe output ===
+REVERT-CHECK route: the named case failed as required

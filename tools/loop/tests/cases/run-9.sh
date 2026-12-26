@@ -1091,6 +1091,7 @@ EOF
   assert_eq "failed" "$(jq -r '.items[0].cutGate.result // ""' "$state2")" "and the gate's own result recorded beside it"
   assert_eq "0" "$(grep -c 'pr create' <<<"$log2" || true)" "no request is opened over a tree whose measurement failed"
   return 0
+}
 
 # A live change that lost its files is named by the run's pre-screen arm (issue #1530): a directory under the change
 # family holding its `.openspec.yaml` and no other file is a change whose artifacts are gone, so the arm reports

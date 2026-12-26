@@ -263,6 +263,9 @@ copy_named_change() { # <issue> <change> — refuses when the tree holds no such
   rel="$family/$change"
   src="$LOOP_ROOT/$rel"
   dest="$worktree/$rel"
+  if gitw cat-file -e "HEAD:$rel" 2>/dev/null; then
+    loop_refuse "start-item: the base already carries $rel (HEAD:$rel), so refusing to replace it from $src — a change the base carries is not overwritten from the working tree"
+  fi
   if [ ! -d "$src" ]; then
     loop_refuse "the change '$change' that #$issue names is not in the tree — looked for $rel: the worktree is cut from the base and a new change lives only in the project tree until its first commit, so the run copies it in, and an absent source is a refusal rather than an empty directory"
   fi

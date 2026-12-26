@@ -254,6 +254,7 @@ loop_run_shell_case() {
     'prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot') fn=case_prescreen_aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot ;;
     'prescreen#aContainerCutAtABoundTakesNoFurtherSlot') fn=case_prescreen_aContainerCutAtABoundTakesNoFurtherSlot ;;
     'prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible') fn=case_prescreen_thePreScreenArmEndsTheRunWhenNothingIsEligible ;;
+    'changes#aChangeWithNoIssueIsAccepted') fn=case_changes_aChangeWithNoIssueIsAccepted ;;
     'prescreen#aLowerBandIsWorkedBeforeAHigherOne') fn=case_prescreen_aLowerBandIsWorkedBeforeAHigherOne ;;
     'prescreen#theLadderBreaksATieInsideABand') fn=case_prescreen_theLadderBreaksATieInsideABand ;;
     'prescreen#anUnscoredItemWaitsBehindTheScoredOnes') fn=case_prescreen_anUnscoredItemWaitsBehindTheScoredOnes ;;
@@ -761,6 +762,7 @@ loop_run_shell_case() {
     'run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies') fn=case_run_thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies ;;
     'run#aLandedItemIsTheForgesMerge') fn=case_run_aLandedItemIsTheForgesMerge ;;
     'run#theForgeMergesTheVerifiedPullRequest') fn=case_run_theForgeMergesTheVerifiedPullRequest ;;
+    'run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree') fn=case_run_aChangeTheBaseCarriesIsNotOverwrittenFromTheTree ;;
     'run#theRecordedZeroKeepsTheContextBoundOff') fn=case_run_theRecordedZeroKeepsTheContextBoundOff ;;
     'state#aQuotaWindowIsAHoldNotAStop') fn=case_state_aQuotaWindowIsAHoldNotAStop ;;
     'run#theQuotaSwitchIsExplicit') fn=case_run_theQuotaSwitchIsExplicit ;;

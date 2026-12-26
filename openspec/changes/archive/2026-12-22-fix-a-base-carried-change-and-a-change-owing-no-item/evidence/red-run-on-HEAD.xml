@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own summary — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree" tests="1" failures="1" errors="0" timestamp="2026-12-22T17:45:42Z">
+  <testcase classname="run" name="aChangeTheBaseCarriesIsNotOverwrittenFromTheTree">
+    <failure message="the copy-in replaced a change the base already carries">On base f3b951605d tools/loop/worktree.sh:257 copy_named_change has no HEAD:$rel check, so the copy-in succeeds over the tracked change and the case fails its first refusal assertion; the runner ends `loop-selftest: 1 of 1 cases failed`.</failure>
+  </testcase>
+</testsuite>

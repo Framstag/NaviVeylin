@@ -123,7 +123,7 @@ The car map renderer MUST initialize off the car-app main thread (spec:
   (`AutoFavoritesProvider.snapshotIfResolved`) and `FavoritesScreenObservations`
   publishes it before the hop, so the row stands only for a store the provider has
   not resolved — on device the published state then arrives in 1–9 ms instead of
-  623–1719 ms. **The row's other deadline is the observation itself** (issue #995):
+  623–1719 ms. **The row's other deadline is the observation itself**:
   the readiness it waits on was produced by one `init` call outside the screen —
   the session's warmup step — so a warmup that timed out, was cancelled or failed
   left every favourites screen on the row for its lifetime. The observation

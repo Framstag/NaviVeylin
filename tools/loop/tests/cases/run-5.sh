@@ -124,12 +124,14 @@ case_run_aRecordedItemsLeftoversAreKeptAndTheStartGoesOn() {
   tree="$p/.pi/worktrees/loop"
   patch="$p/.pi/issue-loop/items/21/leftover-from-killed-run.patch"
   reason=$(jq -r '.run.stop.reason // ""' "$f")
-  # The item whose work the tree holds is recorded once, by its own arm, with its own reason and its own escalation.
+  # The item whose work the tree holds is recorded once, by its own arm, with its own reason. Its own end-item commit
+  # was refused, and a claim the tree does not carry is the run's own child's: the attempt ends a cut, which the next
+  # run retries, so the run writes nothing to the tracker for it (issue #961).
   assert_eq "1" "$(jq -r '[.items[] | select(.issue == 21)] | length' "$f")" \
     "the item whose work the tree holds is recorded once, not once per account of it"
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$f")" "and it is blocked, which is what its own arm decided"
-  assert_eq "agent/needs-decision" "$(jq -r '.items[0].escalatedLabel' "$f")" \
-    "with the escalation its arm wrote, so the discard is not a silent one"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$f")" "and it is a cut, which is what its own arm decided"
+  assert_eq "" "$(jq -r '.items[0].escalatedLabel // ""' "$f")" \
+    "and no escalation is written for a cut — the next run starts the item again"
   # …and the work it left is written down **before** it is discarded (issue #308): the record is the whole reason the
   # dirt is discardable at all.
   [ -f "$patch" ] || fail "the work of an item this run recorded was discarded without a record: $out"
@@ -544,7 +546,8 @@ case "$1" in
 esac
 ACTION
   run_loop "$p" --items 1 --minutes 90 --review on >/dev/null 2>&1 || fail "the run itself failed"
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$(state_file "$p")")" "evidence that does not travel with the change is blocked"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$(state_file "$p")")" \
+    "evidence that does not travel with the change is a cut, not a block (issue #961)"
   assert_contains "$(jq -r '.items[0].note' "$(state_file "$p")")" "carries no evidence" "the reason names the missing half"
 }
 case_run_needsDecisionIsEscalatedWithTheWork() {

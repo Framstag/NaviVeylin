@@ -554,12 +554,19 @@ case_run_anItemAnsweredMidRunIsWorkedByTheSameRun() {
     2>/dev/null && export LOOP_CONF="$d/run.conf"
   stub_success "$d"
   # The worker that files the item: the first item's worker appends a pinned, eligible #77 to the tracker the run is
-  # reading. It runs before the stub's own edits, so the item still closes the way every other case's does.
+  # reading. It does the work the stub's own action does first, because an item whose child commits nothing is a cut
+  # and the run retries it rather than moving on (issue #961) — and this case is about the item that follows.
   cat > "$d/worker-action.sh" <<ACTION
 #!/usr/bin/env bash
 case "\${1:-}" in
   worker-tail*|worker-gate*) exit 0 ;;
   worker*)
+    mkdir -p openspec/changes/archive/2026-01-01-fix-demo/evidence
+    printf 'archived\n' > openspec/changes/archive/2026-01-01-fix-demo/proposal.md
+    mkdir -p app/build/test-results/loop-gate
+    printf '<testsuite tests="1" failures="0"></testsuite>\n' > app/build/test-results/loop-gate/TEST-demo.xml
+    cp app/build/test-results/loop-gate/TEST-demo.xml openspec/changes/archive/2026-01-01-fix-demo/evidence/TEST-demo.xml
+    printf 'the fix\n' > demo-fix.txt
     n=\$(cat "$d/items-worked" 2>/dev/null || printf 0)
     n=\$((n + 1)); printf '%s\n' "\$n" > "$d/items-worked"
     [ "\$n" -eq 1 ] || exit 0

@@ -1,4 +1,8 @@
 package com.naviveylin.data
+import com.naviveylin.settings.toAutoSettings
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.SettingsStorage
+import com.naviveylin.settings.toAppSettings
 
 import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.core.port.AutoSettings

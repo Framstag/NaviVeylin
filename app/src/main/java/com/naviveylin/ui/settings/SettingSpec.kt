@@ -1,7 +1,7 @@
 package com.naviveylin.ui.settings
 
 import androidx.annotation.StringRes
-import com.naviveylin.data.AppSettings
+import com.naviveylin.settings.AppSettings
 
 /**
  * Which surface a settings row belongs to (design D1; spec: `settings-taxonomy` — "Every row

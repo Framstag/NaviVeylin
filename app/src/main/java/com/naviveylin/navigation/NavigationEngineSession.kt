@@ -13,7 +13,7 @@ import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.guidance.FailureReason
 import com.naviveylin.core.guidance.NavigationFailure
 import com.naviveylin.core.guidance.NavigationState
-import com.naviveylin.data.routingProfileFor
+import com.naviveylin.settings.routingProfileFor
 import com.naviveylin.core.guidance.navigationFailureOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel

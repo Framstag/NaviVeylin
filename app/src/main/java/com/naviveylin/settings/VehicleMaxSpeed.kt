@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.settings
 
 import com.framstag.libosmscout.client.RoutingProfile
 import com.framstag.libosmscout.client.Vehicle

@@ -1,4 +1,4 @@
-package com.naviveylin.data
+package com.naviveylin.settings
 
 import com.naviveylin.core.port.AutoSettings
 

@@ -13,7 +13,7 @@ import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.geometry.haversineDistanceMeters
 import com.naviveylin.core.runtime.EngineDispatchers
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.feature.navigation.VoiceOutput
 import com.naviveylin.location.LocationService
 import com.naviveylin.navigation.NavigationEngine

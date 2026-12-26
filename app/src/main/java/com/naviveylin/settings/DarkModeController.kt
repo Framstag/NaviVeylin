@@ -1,5 +1,6 @@
-package com.naviveylin.data
+package com.naviveylin.settings
 
+import com.naviveylin.data.AmbientLightSensitivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

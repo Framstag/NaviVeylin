@@ -17,7 +17,7 @@ const val DEBOUNCE_MS = 10_000L
  * mode remains the environment signal); [HIGH] is the current behavior and
  * enters dark least reluctantly; [MEDIUM] and [LOW] require progressively
  * darker surroundings to enter dark and progressively brighter surroundings to
- * leave it (wider hysteresis band). Persisted on [AppSettings].
+ * leave it (wider hysteresis band). Persisted on [com.naviveylin.settings.AppSettings].
  */
 @Serializable
 enum class AmbientLightSensitivity(

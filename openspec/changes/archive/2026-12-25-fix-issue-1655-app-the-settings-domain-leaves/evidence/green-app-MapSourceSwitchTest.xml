@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.data.MapSourceSwitchTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:34:38.994Z" hostname="dingens" time="26.563">
+  <properties/>
+  <testcase name="diagnosticsLineCarriesCountsAndNoCoordinates" classname="com.naviveylin.data.MapSourceSwitchTest" time="23.471"/>
+  <testcase name="selectionPersistedOnlyAfterDeletion" classname="com.naviveylin.data.MapSourceSwitchTest" time="0.19"/>
+  <testcase name="undeletableDirectoryIsReportedByName" classname="com.naviveylin.data.MapSourceSwitchTest" time="0.218"/>
+  <testcase name="switchStillApplies" classname="com.naviveylin.data.MapSourceSwitchTest" time="0.23"/>
+  <testcase name="basemapOfTheTargetSourceIsKeptAndDoesNotSignalReload" classname="com.naviveylin.data.MapSourceSwitchTest" time="0.237"/>
+  <testcase name="remainingDirectoriesKeepTheirOwnSource" classname="com.naviveylin.data.MapSourceSwitchTest" time="0.181"/>
+  <testcase name="deleteMapIsCalledPerDirectory" classname="com.naviveylin.data.MapSourceSwitchTest" time="0.114"/>
+  <testcase name="anUnregisterThatAlreadyDeletedTheDirectoryIsNotAFailure" classname="com.naviveylin.data.MapSourceSwitchTest" time="0.193"/>
+  <testcase name="basemapIsDeletedAndReloadSignalled" classname="com.naviveylin.data.MapSourceSwitchTest" time="0.161"/>
+  <testcase name="deletesAndUnregistersEveryOtherSourceDirectory" classname="com.naviveylin.data.MapSourceSwitchTest" time="0.163"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

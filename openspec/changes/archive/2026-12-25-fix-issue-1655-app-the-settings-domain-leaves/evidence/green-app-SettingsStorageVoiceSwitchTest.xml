@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.data.SettingsStorageVoiceSwitchTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:35:09.618Z" hostname="dingens" time="0.584">
+  <properties/>
+  <testcase name="theSharedGpsValueIsOneField" classname="com.naviveylin.data.SettingsStorageVoiceSwitchTest" time="0.142"/>
+  <testcase name="carMappingNeverWritesThePhoneVoiceField" classname="com.naviveylin.data.SettingsStorageVoiceSwitchTest" time="0.103"/>
+  <testcase name="aCarWriteLeavesThePhoneVoiceValueAlone" classname="com.naviveylin.data.SettingsStorageVoiceSwitchTest" time="0.088"/>
+  <testcase name="olderSettingsDecodeToTheDefaults" classname="com.naviveylin.data.SettingsStorageVoiceSwitchTest" time="0.123"/>
+  <testcase name="freshSettingsHaveBothVoiceSwitchesOn" classname="com.naviveylin.data.SettingsStorageVoiceSwitchTest" time="0.115"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

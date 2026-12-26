@@ -1,4 +1,6 @@
 package com.naviveylin.data
+import com.naviveylin.settings.DarkModePreference
+import com.naviveylin.settings.resolveDarkPresentation
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

@@ -11,7 +11,7 @@ import com.naviveylin.core.geometry.ProjectedViewport
 import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.core.platform.MapRenderUtil
 import com.naviveylin.core.platform.RenderBitmapPool
-import com.naviveylin.data.RenderMode
+import com.naviveylin.settings.RenderMode
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive

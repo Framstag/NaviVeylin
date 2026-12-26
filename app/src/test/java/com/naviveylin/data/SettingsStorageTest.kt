@@ -1,4 +1,8 @@
 package com.naviveylin.data
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.DarkModePreference
+import com.naviveylin.settings.RenderMode
+import com.naviveylin.settings.SettingsStorage
 
 import androidx.test.core.app.ApplicationProvider
 import java.util.concurrent.CyclicBarrier

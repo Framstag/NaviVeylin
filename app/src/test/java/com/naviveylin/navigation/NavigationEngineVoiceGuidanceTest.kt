@@ -13,8 +13,8 @@ import com.framstag.libosmscout.client.RouteStep
 import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.runtime.EngineDispatchers
 import com.naviveylin.core.guidance.SurfaceOrigin
-import com.naviveylin.data.AppSettings
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.location.GpsFix
 import com.naviveylin.location.LocationService
 import com.naviveylin.ui.settings.SettingsController

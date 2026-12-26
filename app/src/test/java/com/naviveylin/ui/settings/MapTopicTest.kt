@@ -1,8 +1,8 @@
 package com.naviveylin.ui.settings
 
 import com.naviveylin.data.AmbientLightSensitivity
-import com.naviveylin.data.AppSettings
-import com.naviveylin.data.DarkModePreference
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.DarkModePreference
 import com.naviveylin.ui.settings.specs.mapTopicRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

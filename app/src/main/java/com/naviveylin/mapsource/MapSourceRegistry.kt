@@ -9,8 +9,8 @@ import com.naviveylin.core.mapsource.RepositoryBasemap
 import com.naviveylin.core.mapsource.RepositoryDatabaseInstaller
 import com.naviveylin.core.mapsource.port.RepositoryFetcher
 import com.naviveylin.core.mapsource.RepositorySource
-import com.naviveylin.data.SettingsStorage
-import com.naviveylin.data.selectedMapSource
+import com.naviveylin.settings.SettingsStorage
+import com.naviveylin.settings.selectedMapSource
 import javax.inject.Inject
 import javax.inject.Singleton
 

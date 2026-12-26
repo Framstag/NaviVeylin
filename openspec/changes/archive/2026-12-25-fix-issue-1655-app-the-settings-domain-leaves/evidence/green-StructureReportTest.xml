@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.architecture.StructureReportTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:34:26.557Z" hostname="dingens" time="0.834">
+  <properties/>
+  <testcase name="greenRunPrintsFigures" classname="com.naviveylin.architecture.StructureReportTest" time="0.825"/>
+  <testcase name="aNestedCopyOfASourceRootIsNotTheTree" classname="com.naviveylin.architecture.StructureReportTest" time="0.002"/>
+  <testcase name="theClassifiedFileCountIsNotPinnedToTheTree" classname="com.naviveylin.architecture.StructureReportTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

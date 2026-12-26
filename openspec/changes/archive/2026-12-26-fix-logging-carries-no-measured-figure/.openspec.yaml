@@ -1,0 +1,9 @@
+# This change carries no spec delta: it edits no requirement text, and writing the sentences it already
+# satisfies as a change-relative delta would merge nothing at archive. It satisfies `documentation-ownership`
+# "A normative document carries no rationale and no procedure" by removing one `(measured YYYY-…)` figure from
+# the normative document `guidelines/Logging.md`, whose companion `guidelines/Logging.recipes.md` already
+# states it.
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1699
+skip_specs: true

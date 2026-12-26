@@ -2565,7 +2565,8 @@ case_gate_aPathNoGlobNamesIsRedNotGreen() {
   cov="$d/tree"
   mkdir -p "$cov" && git -C "$cov" init -q
   printf 'a note\n' > "$cov/notes.md"
-  git -C "$cov" add -A >/dev/null 2>&1 && git -C "$cov" commit -qm 'a note' >/dev/null 2>&1 \
+  git -C "$cov" add -A >/dev/null 2>&1 && git -C "$cov" -c user.name=selftest -c user.email=selftest@example.invalid \
+    commit -qm 'a note' >/dev/null 2>&1 \
     || fail "could not commit the throwaway tree"
   conf="$d/cov.conf"
   printf 'LOOP_GATE_SUITES="notes/*|true"\n' > "$conf"

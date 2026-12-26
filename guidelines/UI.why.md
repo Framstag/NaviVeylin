@@ -110,3 +110,8 @@ drew; the rule that it does is what the §8d reference holds.
 Car template chrome was dark-only by default from 2019; Google's system light theme started rolling
 out from late 2025. A user report of "UI always black, map flips" is expected host behavior, not an
 app bug — the host-side theme switch is the control.
+
+The start-window presentation rule in the normative document (`guidelines/UI.md` §9) was added by the
+change `the-start-window-carries-the-presentation` (spec `dark-mode`, issue #1328): a start in night
+mode must not draw a light window behind the start-map resolve, so the rule belongs beside the theme
+resource rather than the app's own preference.

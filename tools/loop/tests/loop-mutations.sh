@@ -466,7 +466,7 @@ MUTATIONS=(
   # #262 was ended by the cap at 23:48 with mutation 19.2 applied, `end-item` committed that tree 18 s later, and
   # the dead arm stayed on `origin/fix/issue-262-…` until a person amended it by hand at 05:05. The mutation
   # restores the unconditional commit, so the case reads a branch the run must have left at the base.
-  '45.1@-@tools/loop/run.sh@run#treeOfAChildTheCapEndedIsNotCommitted@the guard that leaves the tree of a child the run ended uncommitted (issue #271)@s|^  if \[ "\$last_exit" -eq "\$LOOP_CHILD_TIMEOUT" \] \|\| \[ -n "\$timeout_claim" \]; then$|  if false; then|'
+  '45.1@-@tools/loop/run.sh@run#treeOfAChildTheCapEndedIsCommitted@the guard that leaves the tree of a child the run ended uncommitted (issue #271)@s|^  if \[ "\$last_exit" -eq "\$LOOP_CHILD_TIMEOUT" \] \|\| \[ -n "\$timeout_claim" \]; then$|  if false; then|'
   # 45.2 is the same rule at the second commit site, and it is a separate record because it is a separate guard:
   # the first one leaving the item's own worker uncommitted says nothing about the worker a refusing review round
   # sends the change back with (issue #271, found by that change's round-1 review — the requirement was universal
@@ -1856,6 +1856,7 @@ MUTATIONS=(
   '1349.1@-@tools/loop/close-arm.sh@run#theForgeMergesTheVerifiedPullRequest@the close arm asking the forge to land, so a request the run opened is never merged and the record says the local landing stands for an item the forge would have taken@s|^  forge_merge_landing "\$issue" "\$number" "\$branch"$|  :|'
   '1192.1@-@tools/loop/run.sh@driver#theRunsReportIsTheArmsBody@the entry entering the run own record, so a run that ends prints no report and leaves its worktree and branches behind@s|^  run_report_arm$|  :|'
   '1346.1@-@tools/loop/worktree.sh@worktree#anInterruptedCommitIsNamedAsTheRunsOwn@the trailer the state reads, so a tree that holds the whole change is named the same as one that holds nothing@s#^  if \[ -z "\$change" \] && gitr log -1 .*$#  if false; then#'
+  '1345.1@-@tools/loop/run.sh@run#aChildTheRunEndedLeavesItsTreeCommitted@the call that commits the tree the run ended a child on, so the work is a patch and a tree nobody committed again@s|commit-interrupted "\$issue" "\$slug"|branch-state "$issue" "$slug"|'
   '1311.1@-@tools/loop/prescreen.sh@prescreen#anItemOverTheReadsWindowIsRefused@the comparison of the figure against the window, so an item past it is worked and the window is a number nothing reads@s|^        if \[ "\$reads_max" -gt 0 \] && \[ "\$reads" -gt "\$reads_max" \]; then$|        if :; then|'
   '1344.1@-@tools/loop/core/Tick.java@run#aPersonMovedItemIsWorkedBeforeTheQueueHead@the head the set picks, so a moved item is counted as ready and then ignored by the answer@s|^        Map<String, Object> pick = movedFirst == null ? first : movedFirst;$|        Map<String, Object> pick = first;|'
   '1343.1@-@tools/loop/poll.sh@poll#aMovedItemIsNamedAndASteadyOneIsNot@the comparison of the stamp, so an edited item reads as steady and a move late in the night is never named@s,^       elif \$was.updatedAt != \$e.value.updatedAt then "edited"$,       elif false then "edited",'
@@ -1974,7 +1975,7 @@ MUTATIONS=(
   # 1496.3 was written and removed the same hour: the witness line's own sed pattern could not be expressed in the
   # record format without escaping that a reader cannot check, and `1496.2` already makes the same statement — the
   # witness test is the invariant, and blanking it closes #44. A record that cannot be read is not a guard.
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2655\t#run.sh\t2654\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2676\t#run.sh\t2675\t#'
   '1655.1@-@tools/loop/state-item.sh@state#aClosureTheTrackerWasToldToTakeNamesItsCommit@a closure the tracker was told to take names its commit (issue #1655)@s|^  if \[ "\$verdict" = closed \] && \[ "\$closed" = yes \] && \[ -z "\$merged_sha" \]; then$|  if false; then|'
 )
 

@@ -16,7 +16,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aBoundCutRoundIsRestartedWithItsFindings'
   printf '%s\n' 'run#aReviewRoundBoundIsTheItemsStopClass'
   printf '%s\n' 'run#detachedProcessInTheWorktreeIsEndedByTheCap'
-  printf '%s\n' 'run#treeOfAChildTheCapEndedIsNotCommitted'
+  printf '%s\n' 'run#treeOfAChildTheCapEndedIsCommitted'
   printf '%s\n' 'run#treeOfACapEndedChildIsKeptAsAPatch'
   printf '%s\n' 'run#aBoundEndedItemsKeptWorkIsResumedByTheNextStart'
   printf '%s\n' 'run#aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase'
@@ -676,7 +676,7 @@ case_run_detachedProcessInTheWorktreeIsEndedByTheCap() {
   out=$(loop_pids_under "$tree")
   [ -z "$out" ] || fail "process(es) of the ended child are still working in the worktree: $out"
 }
-case_run_treeOfAChildTheCapEndedIsNotCommitted() {
+case_run_treeOfAChildTheCapEndedIsCommitted() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
   local d p conf fifo pid i status out tree base report files
   d=$(scratch); p=$(new_project)
@@ -739,13 +739,15 @@ case_run_treeOfAChildTheCapEndedIsNotCommitted() {
   # commit was skipped rather than made, so the sentence the requirement states is asserted here too.
   assert_contains "$out" "end-item skipped" \
     "the run's own line says the commit was skipped — the branch is not the only record of it"
-  # The branch is the assertion: `end-item` committed the tree the ended child left, so the item's branch carries a
-  # commit of work the child never claimed — and the half-applied file with it.
-  assert_eq "$base" "$(git -C "$tree" rev-parse HEAD)" \
-    "the tree a child the run ended left behind is not committed — the branch stays at the base"
-  files=$(git -C "$tree" status --porcelain)
-  assert_contains "$files" "half-applied.txt" \
-    "and the tree the ended child left is kept as it left it, named for the person who repairs it"
+  # The branch is the assertion, and it is the one this change sets (issue #1345): the tree a child the run ended
+  # left behind is a commit — the work is a record rather than a patch to re-apply by hand — and the commit says it
+  # is the run's own, so nothing may read it as the child's answer.
+  [ "$(git -C "$tree" rev-parse HEAD)" != "$base" ] \
+    || fail "the tree a child the run ended left behind was not committed — the branch stays at the base"
+  assert_contains "$(git -C "$tree" log -1 --format='%B')" "Loop-Interrupted:" \
+    "the commit carries the trailer that says it is the run's record of an ended child and not a delivery"
+  git -C "$tree" cat-file -e HEAD:half-applied.txt 2>/dev/null \
+    || fail "the commit does not carry the file the child wrote"
   assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "nothing is closed on a child the run ended"
 }
 case_run_treeOfACapEndedChildIsKeptAsAPatch() {
@@ -812,8 +814,10 @@ case_run_treeOfACapEndedChildIsKeptAsAPatch() {
   assert_contains "$out" "leftover-from-killed-run.patch" "with the path the work it left is kept at"
   assert_not_contains "$out" "recover #21" \
     "and names it once, not again as work the run's clock ended — the cap is a bound the run ended it at (issue #850)"
-  assert_eq "$(git -C "$tree" status --porcelain | grep -c 'half-applied.txt' || true)" "1" \
-    "and the tree still carries what the child left, so the patch is a record beside it and not a replacement"
+  git -C "$tree" cat-file -e HEAD:half-applied.txt 2>/dev/null \
+    || fail "the commit the run made does not carry the file the child wrote"
+  assert_contains "$(cat "$patch")" "half-applied.txt" \
+    "and the patch is a record beside the commit rather than the only copy of the work"
   return 0
 }
 case_run_aBoundEndedItemsKeptWorkIsResumedByTheNextStart() {

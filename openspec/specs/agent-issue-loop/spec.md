@@ -2476,26 +2476,21 @@ tracker cannot see. The run SHALL NOT record a decision label it did not write.
   report names the mark nobody is holding any more
 - **Case**: `run#aFailedUnpickIsNamed`
 
-### Requirement: A child the run ended itself leaves no commit
+### Requirement: A child the run ended itself leaves a marked commit
 
-The run SHALL commit an item's tree only after the child that produced it has finished by its own exit. A child the
-run ended — the wall-clock cap's status, or the `LOOP-TIMEOUT` line its transcript carries — SHALL leave the branch as
-it stood: the item is recorded `cut` with that transcript, and the tree is kept exactly as the child left it, because
-nothing is discarded unrecorded: `--reset-worktree` discards it, and so does this run before it starts its next item,
-the patch having been written first. It holds for the rework worker a refusing review round starts as well. The tree
-that child left SHALL be readable without the tree itself: before the run moves to its next item, the changes it left
-— the tracked diff and each untracked file — SHALL be written to `<item dir>/leftover-from-killed-run.patch`, and the
-transcript the ended child leaves SHALL carry a `LOOP-LEFTOVERS:` line naming that file. The item's own state record
-SHALL name that file as well, so the report can point a caller at the work an ended child left (issue #674), and SHALL
-carry no decision label, because the clock that ended it is the run's budget rather than a finding.
+A child the run ended SHALL leave its tree **committed**, not only as a patch (issue #1345): the commit carries the
+run's own message and a `Loop-Interrupted:` trailer, so nothing reads it as the child's answer. The item is recorded
+`cut` with that transcript and the gate still decides. The tracked diff and each untracked file SHALL also be written
+to `<item dir>/leftover-from-killed-run.patch`, named by a `LOOP-LEFTOVERS:` line and by the item's state. The rework
+worker a refusing round starts is still left uncommitted, which is the remainder of #1345.
 
-#### Scenario: A worker the cap ends leaves the branch at the base
+#### Scenario: A worker the cap ends leaves a marked commit
 
 - **WHEN** the wall-clock cap ends an item's worker and that worker has left changes in the change root
-- **THEN** the run commits none of them — the change root's `HEAD` is still the base commit — the item is recorded
-  `cut` with its `LOOP-TIMEOUT` transcript, the tree still carries what the child left (kept, not discarded), and the
-  run's own line says the commit was skipped
-- **Case**: `run#treeOfAChildTheCapEndedIsNotCommitted`
+- **THEN** the run commits what the tree holds as its own record — the change root's `HEAD` is past the base, the
+  commit carries a `Loop-Interrupted:` trailer and the files the child wrote — the item is recorded `cut` with its
+  `LOOP-TIMEOUT` transcript, the patch is written beside the commit, and nothing is closed on the item
+- **Case**: `run#treeOfAChildTheCapEndedIsCommitted`, `run#aChildTheRunEndedLeavesItsTreeCommitted`
 
 #### Scenario: The cap ends the rework worker of a refusing review round
 
@@ -3921,7 +3916,7 @@ and the report SHALL count those rounds on a line of its own rather than folding
 - **THEN** the item is recorded `cut` with `bound` as its stop reason, the run commits none of the work — the change
   root's `HEAD` is still the base commit — the tree still carries what the child left, the item's note names the
   patch it was written to and says the attempt is the next run's to resume, and no decision label is written for it
-- **Case**: `run#childOutlastingTheWallClockIsCut`, `run#treeOfAChildTheCapEndedIsNotCommitted`
+- **Case**: `run#childOutlastingTheWallClockIsCut`, `run#treeOfAChildTheCapEndedIsCommitted`
 
 #### Scenario: A child the run's own deadline ended is recorded cut
 

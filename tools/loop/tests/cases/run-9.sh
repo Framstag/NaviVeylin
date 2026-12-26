@@ -31,6 +31,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
   printf '%s\n' 'run#theItemsOwnChangeCopyIsNotDirt'
   printf '%s\n' 'run#aBoundEndedChildWithCommitsEndsDone'
+  printf '%s\n' 'run#aChildTheRunEndedLeavesItsTreeCommitted'
 }
 
 case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree() {
@@ -868,7 +869,7 @@ case_run_aBoundEndedChildWithCommitsEndsDone() {
   gate="$d/kept-gate.sh"
   cat > "$gate" <<'GATE'
 #!/usr/bin/env bash
-{ printf 'kept-gate cwd=%s\n' "$PWD"; git log --oneline -1; git status --porcelain -uall; } > "$BOUND_COMMIT_GATE_MARK"
+{ printf 'kept-gate cwd=%s\n' "$PWD"; git log --oneline -5; git status --porcelain -uall; ls demo-half.txt 2>/dev/null; } > "$BOUND_COMMIT_GATE_MARK"
 exit "${BOUND_COMMIT_GATE_STATUS:-0}"
 GATE
   chmod +x "$gate" || fail "this case could not write the gate stub"
@@ -1055,4 +1056,61 @@ EOS
   assert_eq "$(git -C "$p" rev-parse fix/issue-21-behind)" \
     "$(git -C "$p" rev-parse refs/remotes/origin/fix/issue-21-behind 2>/dev/null || printf '?')" \
     "and the rewritten branch was published, or the forge keeps reading the old head"
+}
+case_run_aChildTheRunEndedLeavesItsTreeCommitted() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  local d p conf fifo pid i status out branch base trailer
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  # The run writes labels through the stub tracker, and a stub without a record file refuses the write (the same
+  # seam every case that lets a run reach its first child opens).
+  export GH_STUB_RECORD="$d/gh.log"; : > "$d/gh.log"
+  conf="$d/loop.conf"
+  conf_with_child_cap 2 "$conf"
+  # The child writes the change into the worktree and then never answers: the state four rounds in twelve hours
+  # reached, where the whole change was written and the report was not (issue #1323, first half #1345).
+  cat > "$d/action.sh" <<'ACTION'
+cd "${LOOP_WORKTREE:-$PWD}" || exit 1
+printf 'the change\n' > demo-fix.txt
+mkdir -p openspec/changes/fix-demo
+printf '# demo\n' > openspec/changes/fix-demo/proposal.md
+ACTION
+  fifo="$d/wait.fifo"; mkfifo "$fifo"
+  set -m
+  ( export LOOP_CONF="$conf" PI_STUB_WAIT="$fifo" PI_STUB_ACTION="$d/action.sh"
+    run_loop "$p" --items 1 --minutes 90 --review off > "$d/out" 2>&1 ) &
+  pid=$!
+  set +m
+  wait_for_stub_child "$fifo.ready" || true
+  [ -e "$fifo.ready" ] || fail "the stub child never started"
+  exec 8<> "$fifo"
+  for i in $(seq 1 600); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  if kill -0 "$pid" 2>/dev/null; then
+    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    printf 'go\n' >&8 2>/dev/null || true
+    wait "$pid" 2>/dev/null
+    exec 8>&-
+    fail "the run was still waiting after 60 s on a child that outlasted its 2 s cap"
+  fi
+  wait "$pid"; status=$?
+  exec 8>&-
+  out=$(cat "$d/out")
+  assert_eq "0" "$status" "a child the run itself ended is not a failed run"
+  # The result is not a delivery: the gate still decides and nothing is closed on the item.
+  assert_eq "cut" "$(jq -r '.items[0].result' "$(state_file "$p")")" "the item is still cut, not blocked"
+  # …and the tree is a commit: the whole point of the change. The branch is the item's own, and its tip carries the
+  # run's message with the trailer that says this commit is the run's record of the tree and not the child's answer.
+  branch=$(git -C "$p" branch --list 'fix/issue-21*' --format='%(refname:short)' | head -1)
+  [ -n "$branch" ] || fail "the item's branch is gone, so nothing could have been committed: $out"
+  base=$(jq -r '.items[0].base // "main"' "$(state_file "$p")" 2>/dev/null)
+  case "$base" in ''|null) base=main ;; esac
+  [ "$(git -C "$p" rev-parse "$branch")" != "$(git -C "$p" rev-parse "$base")" ] \
+    || fail "the tree was left at the base: the change the child wrote is not committed"
+  trailer=$(git -C "$p" log -1 --format='%B' "$branch")
+  assert_contains "$trailer" "Loop-Interrupted:" "the commit says it is the run's record of an ended child"
+  assert_contains "$trailer" "#21" "and it names the item it belongs to"
+  assert_eq "demo-fix.txt" "$(git -C "$p" diff --name-only "$base" "$branch" | head -1)" \
+    "the file the child wrote is in the commit"
+  assert_contains "$out" "end-item skipped — the run ended this child" "the run still says end-item was not asked"
+  assert_contains "$out" "the tree was committed as" "and it says what it committed instead"
 }

@@ -2540,6 +2540,8 @@ CHECK
     *merged-tree*) fail "the trial merge left its worktree behind: $(git -C "$p" worktree list --porcelain)" ;;
   esac
   return 0
+}
+
 case_gate_aPathNoGlobNamesIsRedNotGreen() {
   # files: tools/loop/gate.sh tools/loop/loop.conf tools/check-gate-coverage.sh tools/gate-coverage-allow.txt tools/tooling.json
   local d p conf cov allow out status plan base

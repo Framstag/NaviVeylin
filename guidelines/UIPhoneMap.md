@@ -319,33 +319,6 @@ Source: changes `fix-roundabout-exit-number`, `fix-compass-needle-stroke-density
   light-tone status fill in dark presentation, and never by taking the dark scheme's role for that hue
   (M3's dark `error` is a light pink that would fail contrast with white text).
 
-## 8a. Daylight map palette (base map)
-
-Source: spec `daylight-map-palette` (change `daylight-palette-route-and-roads`). One stylesheet
-serves both surfaces, so phone and Android Auto cannot diverge here.
-
-- **Rule: the daylight road fills are the standard stylesheet's named fills.** Daylight road fills
-  (`standard.oss`; `winter-sports.oss` carries the same two blues) are motorway `#7d7af5`, trunk
-  `#a3a1f5`, primary `#f58b8b`, secondary `#fdd08a`, tertiary `#fef271`. The night branch and
-  `cycle.oss` are out of scope.
-- **Rule: a constant derived from a fill is tuned for its own job, not derived blindly.** The
-  stylesheet's `lighten`/`darken` are plain lerps toward white/black, so a lighter base weakens
-  everything derived from it. Highway shields — which draw WHITE text — SHALL use their own darker
-  constant `darken(base, 0.45)` (`#454387` / `#5a5987` / `#874c4c`). `thinXColor` (the
-  `SIZE ... <0.45mm:3px` hairline branch) SHALL use `lighten(base, 0.2)` and is judged on **1.6:1 plus
-  a 25-degree hue separation from land**, not on the text threshold. `motorwayJunctionLabelColor`
-  SHALL use `lighten(base, 0.3)`, its junction label relying on `style: emphasize` (the Cairo painter
-  strokes a white glyph halo).
-- **Rule: the palette's legibility is guarded from the packaged stylesheets.** A guard case SHALL
-  compute the colours from the **packaged** stylesheets, evaluating the stylesheet's own
-  `lighten`/`darken` expressions, so a colour edit that re-breaks legibility fails in unit tests
-  instead of on a device (`DaylightPaletteContrastTest`; `StylesheetHexColorCaseTest` guards the
-  lowercase-hex rule of §8d).
-
-The measured contrast ratios each constant was chosen against — the former fills' failures, the new
-fills' 5.97 / 8.97 / 8.95 / 14.57, and the hairline's 1.6:1-plus-hue convention — are
-`UIPhone.why.md` §8a.
-
 ## 10a. Phone surface while a car session is active
 
 While a car session is live, the phone does not show the map: it shows the

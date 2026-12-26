@@ -22,7 +22,7 @@
         "UIPhoneMap.md §8",
         "UIPhoneMap.md §8b",
         "UIPhoneMap.md §8c",
-        "UIPhoneMap.md §8a",
+        "MapStyling.md §8a",
         "UIPhoneMap.md §10a",
         "UIPhoneMap.md §11",
         "UIPhone.md §12",
@@ -235,9 +235,9 @@
         "UIPhoneMap.md §8c \"the compass palette is per-presentation, never a theme role.\"",
         "UIPhoneMap.md §8c \"the speed badge uses the standard overlay card container.\"",
         "UIPhoneMap.md §8c \"a status hue dims to a dark tone of its own family.\"",
-        "UIPhoneMap.md §8a \"the daylight road fills are the standard stylesheet's named fills.\"",
-        "UIPhoneMap.md §8a \"a constant derived from a fill is tuned for its own job, not derived blindly.\"",
-        "UIPhoneMap.md §8a \"the palette's legibility is guarded from the packaged stylesheets.\"",
+        "MapStyling.md §8a \"the daylight road fills are the standard stylesheet's named fills.\"",
+        "MapStyling.md §8a \"a constant derived from a fill is tuned for its own job, not derived blindly.\"",
+        "MapStyling.md §8a \"the palette's legibility is guarded from the packaged stylesheets.\"",
         "UIPhoneMap.md §10a \"the car-session surface states the pill's own label as its headline.\"",
         "UIPhoneMap.md §10a \"the car-session surface shows the shared guidance summary.\"",
         "UIPhoneMap.md §10a \"the car-session surface's one action is a per-session *Show map here* override.\"",
@@ -695,7 +695,8 @@
         "MapStyling.md §16",
         "MapStyling.md §16a",
         "MapStyling.md §16b",
-        "MapStyling.md §17"
+        "MapStyling.md §17",
+        "MapStyling.md §8a"
       ],
       "rules": [
         "MapStyling.md §20 \"The character count is the bound that wraps\"",
@@ -717,7 +718,10 @@
         "MapStyling.md §17 \"The one lowering path is an explicit release\"",
         "MapStyling.md §17 \"Triggers\"",
         "MapStyling.md §17 \"Measured retention ceiling\"",
-        "MapStyling.md §17 \"No fault escapes a release\""
+        "MapStyling.md §17 \"No fault escapes a release\"",
+        "MapStyling.md §8a \"the daylight road fills are the standard stylesheet's named fills.\"",
+        "MapStyling.md §8a \"a constant derived from a fill is tuned for its own job, not derived blindly.\"",
+        "MapStyling.md §8a \"the palette's legibility is guarded from the packaged stylesheets.\""
       ]
     },
     {
@@ -1158,9 +1162,6 @@
         "UIPhoneMap.md §8c \"the compass palette is per-presentation, never a theme role.\"",
         "UIPhoneMap.md §8c \"the speed badge uses the standard overlay card container.\"",
         "UIPhoneMap.md §8c \"a status hue dims to a dark tone of its own family.\"",
-        "UIPhoneMap.md §8a \"the daylight road fills are the standard stylesheet's named fills.\"",
-        "UIPhoneMap.md §8a \"a constant derived from a fill is tuned for its own job, not derived blindly.\"",
-        "UIPhoneMap.md §8a \"the palette's legibility is guarded from the packaged stylesheets.\"",
         "UIPhoneMap.md §10a \"the car-session surface states the pill's own label as its headline.\"",
         "UIPhoneMap.md §10a \"the car-session surface shows the shared guidance summary.\"",
         "UIPhoneMap.md §10a \"the car-session surface's one action is a per-session *Show map here* override.\"",

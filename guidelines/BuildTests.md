@@ -20,7 +20,7 @@ change, only the document that carries them.
   `classes` row reads its inheritance edge from the class declaration (`class ConcreteTest : AbstractTestBase()`),
   so a case that sits in an abstract base still resolves under the concrete class a spec names — which is the name
   a JUnit run reports, and the one a source-size split leaves behind.
-- **Rule: a case derives a figure that moves with the tree; it never pins it** (issue #1340, change
+- **Rule: a case derives a figure that moves with the tree; it never pins it** (change
   `fix-the-classified-count-is-derived-not-pinned`). `StructureReportTest#greenRunPrintsFigures` compared the
   check's classified file count against `921` and repeated that figure in the expected summary, so CI run
   48990106472 reddened `:architecture:test` with `expected:<923> but was:<921>` on a tree whose check passed, and
@@ -238,5 +238,3 @@ for unit tests", §6i "A frame from the render pipeline".
   pipeline produced (`MapRenderer.DEFAULT_CANVAS_OVERRUN` times the reported surface), not the surface's own —
   a 120×200 surface yields a 144×240 frame. No JNI call and no device is involved (§6a still applies: default
   Robolectric sandbox, because the fake loads the stub client).
-
-(The finding that produced this rule is issue #887; the on-device walk it was read from is recorded there.)

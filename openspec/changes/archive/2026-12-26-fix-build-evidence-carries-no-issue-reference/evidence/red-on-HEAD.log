@@ -1,0 +1,4 @@
+tests=3 failures=2
+  FAIL theEvidenceDocumentCarriesNoIssueReference — BuildEvidence.md carries 6 issue reference(s)
+  FAIL theMovedProvenanceIsInTheWhyCompanion — BuildEvidence.why.md lacks #1279, #861, #921, #944, #1391, #907
+  PASS theWhyCompanionMayCarryProvenance

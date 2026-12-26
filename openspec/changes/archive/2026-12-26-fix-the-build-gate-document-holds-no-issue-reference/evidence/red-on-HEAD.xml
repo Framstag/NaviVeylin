@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="purity" tests="3" failures="2">
+  <testcase classname="purity" name="theBuildGateDocumentHoldsNoIssueCitation"><failure message="BuildGate.md names 8 issue citation(s); the normative layer holds none"></failure></testcase>
+  <testcase classname="purity" name="theBuildGateDocumentNamesNoBareIssueNumber"><failure message="BuildGate.md carries 2 bare issue number(s) in bold"></failure></testcase>
+  <testcase classname="purity" name="theRationaleCompanionCarriesTheProvenance"></testcase>
+</testsuite>

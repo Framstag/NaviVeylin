@@ -116,13 +116,13 @@ quotes no measurement. (The costs that motivated them are `guidelines/BuildGate.
   submodule included), `ctx_grep` or `ctx_read` — never a shell `grep`/`head`/`ls`/`sed`/`cat` chain. `--path <file>`
   scopes the walk to one document, which is how that document's section list is read
   (`tools/look.sh '^## ' --path guidelines/Build.md`); that call is the one every phase prompt names, because a tool
-  that fails on the host is not an answer about the tree (issue #796). A range of a known file is that tool's own
+  that fails on the host is not an answer about the tree. A range of a known file is that tool's own
   call — `ctx_read`'s `offset` and `limit` — and every phase prompt names it as the range and puts no shell range read
-  beside it (issue #1007). The child's own policy refuses a shell *tree search* and answers it with the tools, and a
+  beside it. The child's own policy refuses a shell *tree search* and answers it with the tools, and a
   `sed`'s quiet range arm or a `tail`'s range flag is that search when the file it names is one: a range read of a
   tracked file is refused, while a filter of another command's output (`… | grep -c`), a `sed` that substitutes or
   writes, and a range read of a build log under `/tmp` or of an item's own artefact still stand — `guidelines/Build.md`
-  §10 reads a build's log with them — but they are not how a tree question is answered (issues #1006, #1083).
+  §10 reads a build's log with them — but they are not how a tree question is answered.
 - **Rule: a prompt is charged on every turn, so its size is a recorded bound.** A child's prompt is byte-identical for
   every item and re-sent with every turn of its session, so it is not paid once: the worker's was 32 580 B across the
   loop's archive, about 11.6 k of the 15 649 tok a turn was charged. The blocks a child only *consults* — the project's
@@ -132,12 +132,11 @@ quotes no measurement. (The costs that motivated them are `guidelines/BuildGate.
   the batching rule, because those have to change behaviour before a question can be asked. The composed prompt's
   size is the recorded bound `LOOP_WORKER_PROMPT_MAX_BYTES` (`tools/loop/loop.conf`), and a prompt over it is a line in
   the run's own record and console naming the size and the bound (`run#theWorkerPromptFitsItsBudget`): a prompt that
-  grew is paid at every turn of every item, which is the one cost this loop cannot leave to a reader's eye (issue
-  #1082). The figure the case reads is the template's and not the tree's: ten of the prompt's substitutions are
+  grew is paid at every turn of every item, which is the one cost this loop cannot leave to a reader's eye.
+  The figure the case reads is the template's and not the tree's: ten of the prompt's substitutions are
   absolute paths under the shell suite's own scratch root, so the driver names each case's slot in a fixed width and
-  `driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot` refuses a name whose length moves with the pool slot
-  (issue #1115 — one digit of slot was ten bytes of prompt, and a change that touched nothing the prompt renders was
-  held red by it). A bound the pool can trip is a question about where the work sits, not about what the prompt says.
+  `driver#aCasesScratchRootIsTheSameWidthWhateverTheSlot` refuses a name whose length moves with the pool slot.
+  A bound the pool can trip is a question about where the work sits, not about what the prompt says.
 
 ## 2b. Liveness guard and shell recipes
 
@@ -197,7 +196,7 @@ quotes no measurement. (The costs that motivated them are `guidelines/BuildGate.
 - **Rule: do not use `/tmp` for large map imports.** It is a RAM tmpfs (~7.7 GB quota), so an import there
   competes with the build for memory — use a disk path.
 - **Rule: a rotated child stream still answers every turn — read the pair before calling a figure a lower
-  bound.** Since issue #971 `tools/pi-child-events.sh` replaces the oldest turns of a stream it has to rotate
+  bound.** `tools/pi-child-events.sh` replaces the oldest turns of a stream it has to rotate
   with one `turn_end` record each: the record carries what the spend is counted in (usage, the tool names and
   their count) and not the payload it was counted from. So `turns`/`calls`/`tokens` read off a rotated stream are
   the item's figures and not a floor, and its first line states `turns_summarised` and `turns_kept` beside
@@ -231,7 +230,7 @@ The baseline, the levers measured against it and the aggregate gate's numbers ar
 work, never as elapsed time.
 
 **Rule: a self-test selection is priced from what its cases last cost, and one that cannot fit its bound is refused
-before it is paid (issue #1146).** The suite already measured every case it ran — `--times` prints the figure beside the
+before it is paid.** The suite already measured every case it ran — `--times` prints the figure beside the
 case and the summary names what each group cost — and threw the figure away, so the `tools/loop/**` item that owed the
 whole set learned what that cost only by paying it. Each run now keeps one row per case beside the suite's scratch root
 (`$LOOP_TMP_DIR/selftest-costs.tsv`, `<case>\t<digest>\t<seconds>`) keyed by the digest of the files the case's
@@ -257,12 +256,8 @@ The baseline that bound is read against — 2026-12-01, a detached worktree at `
 | the other 15 groups | — | 1 276 s | 5.8 % |
 | **all** | 597 | **22 138 s** | quiet host: **883 s** |
 
-Two neighbours this change names and does not absorb: **#1145** (the pool a caller may name — what the projection is
-divided by, and what the refusal names) and **#908** (the protocol's move to the core, which is what shortens `run#`,
-the 68.9 % above).
-
 **Rule: a case that could not write is the host's failure and not the change's, and the suite refuses to start on a
-root that cannot hold its fixtures (issue #1154).** A case's fixture is a write, so a full disk turns every case into a
+root that cannot hold its fixtures.** A case's fixture is a write, so a full disk turns every case into a
 failure that reads like a defect: measured 2026-12-02, a full-suite run reported **34 of 610 cases failed** on a host
 whose filesystem was 97 % used, and every sampled failure carried its own fixture's `printf: Schreibfehler: Der
 zugewiesene Plattenplatz (Quota) ist überschritten` — the run blamed a change for the host, and both ways a person

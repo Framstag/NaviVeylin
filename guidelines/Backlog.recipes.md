@@ -1459,6 +1459,20 @@ the window cannot reach is a fixture its own bound contradicts, and it reddens t
 gates (issue #915, `phase#aResultOverTheBoundIsCutAndNamed`). What gives way when the state alone fills the bound is a
 decision about the answer's shape and not a case's to make.
 
+**A tracked path no glob names is red, and not owed nothing.** A delta's steps are selected from the paths it touched,
+so the profile's globs are the whole of what the gate can measure: a path no `<glob>|<command>` pair and no
+compiled-pattern names owes no step, and an empty step list is answered `nothing owed` in **green** — the same green
+a measured delta prints, which is how 97 of 13 801 tracked paths came to be gated by nothing. The table had no
+counterpart to the invariant `tools/check-rule-routes.sh` enforces for documentation, and `LOOP_GATE_FIRST_STEPS`'s
+`*` pair is what closes the empty branch: a step owed by every path means no delta with a tracked path can owe
+nothing. `tools/check-gate-coverage.sh` SHALL read the profile's three lists and `tools/gate-coverage-allow.txt`
+without executing the profile, match with the gate's own rule (`matches` in `tools/loop/gate.sh`), print every path
+neither names as `LOOP-GATE-COVERAGE-UNNAMED: <path>` and exit 1; a row with no reason and an absent allowlist SHALL
+each be refused with exit 2, because a refusal is not a pass. Every allowlist row carries its reason, `tools/` and the
+repository root are rowed by exact path so a new tool is a question rather than a silent member of a family, and a
+path added under an allowlisted family is read as a decision someone wrote down. `gate#aPathNoGlobNamesIsRedNotGreen`
+reads this rule.
+
 
 **A structural check is measured over the merge the request will build.** A step whose subject is a comparison
 between two files — the figures a routing row states against the sections it names, the rule-routes table against

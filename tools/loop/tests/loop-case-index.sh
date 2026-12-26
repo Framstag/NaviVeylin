@@ -133,6 +133,7 @@ loop_run_shell_case() {
     'state#aBlockedItemNamesTheMechanismThatStoppedIt') fn=case_state_aBlockedItemNamesTheMechanismThatStoppedIt ;;
     'state#aBlockedItemCarriesItsReason') fn=case_state_aBlockedItemCarriesItsReason ;;
     'state#anAdoptionRefusalIsRecordedBesideTheExclusion') fn=case_state_anAdoptionRefusalIsRecordedBesideTheExclusion ;;
+    'state#aClosureTheTrackerWasToldToTakeNamesItsCommit') fn=case_state_aClosureTheTrackerWasToldToTakeNamesItsCommit ;;
     'state#anAdoptedClosureIsRecordedAsOne') fn=case_state_anAdoptedClosureIsRecordedAsOne ;;
     'state#defaultsComeFromLoopConf') fn=case_state_defaultsComeFromLoopConf ;;
     'state#aPendingLandingIsWrittenOnTheItem') fn=case_state_aPendingLandingIsWrittenOnTheItem ;;

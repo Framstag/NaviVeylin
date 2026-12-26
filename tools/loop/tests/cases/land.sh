@@ -437,6 +437,8 @@ case_land_aSettledItemIsClosedInsteadOfWorkedAgain() {
   git -C "$p" switch main >/dev/null 2>&1
   init_state "$p" 1 90
   run_state "$p" done 99 --result in-progress >/dev/null 2>&1 || true
+  # #33: a closure the record claims and no commit backs (issue #1655) — the sweep cannot close it, so it says so.
+  run_state "$p" done 33 --result done --verdict closed --closed skipped --change fix-a-claimed-close >/dev/null 2>&1 || true
   cat > "$d/probe.sh" <<'EOS'
 set -u
 here="$1"; root="$2"; log="$3"
@@ -445,6 +447,7 @@ source "$here/lib.sh" 2>/dev/null || true
 source "$here/evidence.sh" 2>/dev/null || true
 source "$here/close-arm.sh"
 LOOP_ROOT="$root"; LOOP_PROJECT_ROOT="$root"; LOOP_DIR="$here"
+LOOP_STATE_FILE="$root/.pi/issue-loop/run.json"
 loop_labels() { printf 'labels %s\n' "$*" >> "$log"; return 0; }
 loop_note() { printf 'note %s\n' "$*" >> "$log"; }
 loop_emit() { printf 'emit %s\n' "$*"; }
@@ -457,6 +460,7 @@ loop_state() {
 gh() {
   case "$*" in
     "issue view 44 --json state --jq .state") printf 'OPEN\n' ;;
+    "issue view 33 --json state --jq .state") printf 'OPEN\n' ;;
     "issue view 55 --json state --jq .state") printf 'OPEN\n' ;;
     "issue view 66 --json state --jq .state") printf 'OPEN\n' ;;
     "issue view 77 --json state --jq .state") printf 'OPEN\n' ;;
@@ -487,6 +491,8 @@ EOS
   if grep -q '^labels close 88' "$log"; then fail "an item whose remote branch still carries commits was closed"; fi
   if grep -q '^labels close 66' "$log"; then fail "an item with a leftover the base does not carry was closed"; fi
   if grep -q '^labels close 44' "$log"; then fail "an item whose only ref is the base's own tip was closed"; fi
+  assert_contains "$(cat "$log")" "settled: #33 is recorded as closed and nothing in the base backs it" \
+    "a closure the record claims and no commit backs is named rather than left invisible"
   if grep -q '^labels close 99' "$log"; then fail "the item the run is working was closed"; fi
   assert_eq "$head_before" "$(git -C "$p" rev-parse main)" "and the sweep writes nothing to the tree"
 }

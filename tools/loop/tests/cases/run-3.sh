@@ -869,11 +869,14 @@ case_run_childWriteOutsideTheWorktreeIsNoted() {
   worker_report=$(find "$p/.pi/issue-loop/items" -name 'worker-report.md' | head -1)
   assert_contains "$(cat "$worker_report")" "LOOP-OUTSIDE-WRITE-KEPT:  D caller/demo-theirs.txt" \
     "a path the restore could not put back is named as the tree still reads it, and the function reports it"
-  # The round that follows reads that path in its own start reading, so it is the caller's and nothing of it is
-  # removed — the arm that keeps a person's own edit from being discarded with the child's (#988).
+  # The round that follows reads that path in its own start reading, and the path was clean when the run started, so
+  # it is this run's own dirt rather than the caller's: the round tries to take it back too — and, because it cannot
+  # (the round before it made the directory read-only), it names the path it could not put back instead of calling it
+  # the caller's (issue #1511). The path the run's own start found dirty is the arm the case
+  # `leftovers#aCleanStartTakesItsOwnLeftoverDirtBack` owns.
   assert_contains "$(cat "$(find "$p/.pi/issue-loop/items" -name 'reviewer-report-1.md' | head -1)")" \
-    "LOOP-OUTSIDE-WRITE-NOT-OURS: caller/demo-theirs.txt" \
-    "a path the caller had already changed is named before this round began and left where it stands"
+    "LOOP-OUTSIDE-WRITE-KEPT:  D caller/demo-theirs.txt" \
+    "the round that follows names the path it could not take back rather than leaving it unnamed"
   assert_eq " D caller/demo-theirs.txt" "$(git -C "$p" status --porcelain -uall -- caller/demo-theirs.txt)" \
     "and the deletion still stands in the tree, which is what the next round's own reading refuses on"
   # A write under the gitignored change records is in neither status reading, so the project tree's own reading

@@ -602,7 +602,7 @@ discard_kept_worktree() { # discard_kept_worktree <the name this repair prints i
 # same refusal leaves it alone — this process wrote it (`run.sh:649-654`).
 restore_project_difference() { # restore_project_difference <report file> <before> <after> [kept patch] → 0 when every path is back
   local report="$1" before="$2" after="$3"
-  local paths p entry now clause restored="" kept="" state_rel state_dir_rel rc=0
+  local paths p entry now clause restored="" kept="" ours_left="" ours=0 state_rel state_dir_rel rc=0
   # The project tree's own reading is the only evidence of a write there (issue #1495): the paths the two readings
   # name are the round's candidates, and the patch the round kept (`$4`, #1092) records the difference for a person to
   # read but never decides what is removed — a path it names alone is the worktree's diff against the base.
@@ -624,7 +624,8 @@ restore_project_difference() { # restore_project_difference <report file> <befor
     # the marker below said "clean", no phase would restore it, and every landing refused over it.
     entry=$(printf '%s\n' "$before" | sed '/^work-tree=/d;s/^...//' | grep -F -x -- "$p" | head -1)
     loop_start_tree_state
-    if [ -n "$entry" ] && [ "$loop_start_state" = clean ]; then entry=""; fi
+    ours=0
+    if [ -n "$entry" ] && [ "$loop_start_state" = clean ]; then entry=""; ours=1; fi
     if [ -n "$entry" ]; then kept="$kept$p "; continue; fi
     case "$p" in /*|*..*|"") continue ;; esac
     # Tracked or not is asked of the index, not of the reading: a path the project ignores (`openspec/changes/*/` is)
@@ -640,6 +641,14 @@ restore_project_difference() { # restore_project_difference <report file> <befor
       if [ -e "$LOOP_ROOT/$p" ]; then rm -rf -- "$LOOP_ROOT/$p"; fi
       if [ ! -e "$LOOP_ROOT/$p" ]; then restored="$restored$p "; fi
     fi
+    # …and a path this round owns but could not put back is a remainder of its own (issue #1511). The reading below
+    # names what the two readings differ by, which is empty for a path that was already dirty when this round began:
+    # without this line the very path the rule exists for — dirt a predecessor left, met again by this phase — is
+    # taken back, fails, and is named nowhere. Measured 2026-12-25: 27 items were cut at their landing over
+    # ` M openspec/specs/agent-issue-loop/spec.md` and no transcript named the path a person had to repair.
+    if [ "$ours" -eq 1 ]; then
+      case " $restored " in *" $p "*) ;; *) ours_left="$ours_left$p " ;; esac
+    fi
   done <<EOF
 $paths
 EOF
@@ -654,6 +663,14 @@ EOF
   fi
   if [ -n "$restored" ]; then
     printf 'LOOP-OUTSIDE-WRITE-RESTORED: %s\n' "${restored% }" >> "$report"
+  fi
+  if [ -n "$ours_left" ]; then
+    clause=$(printf '%s\n' "$before" | sed '/^work-tree=/d' |
+      awk -v list=" $ours_left " '{ p=substr($0,4); if (index(list, " " p " ")) { print } }' |
+      paste -sd'; ' - 2>/dev/null)
+    [ -n "$clause" ] || clause="${ours_left% }"
+    printf 'LOOP-OUTSIDE-WRITE-KEPT: %s\n' "$clause" >> "$report"
+    rc=1
   fi
   if [ -n "$kept" ]; then
     printf 'LOOP-OUTSIDE-WRITE-NOT-OURS: %s — changed before this round began, so nothing of it was removed\n' "${kept% }" \

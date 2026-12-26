@@ -10,6 +10,12 @@ stay there.
   request that introduces the delta. Provenance: the CI step that names the id was added alongside the gate
   (issue #101, `TODO.md` §157's second candidate).
 - Run it directly with `bash tools/gen-feature-list.sh --check-classification`.
+- The classification's two states — pending (an id an open change's delta introduces) and stale (an id no longer
+  shipped) — were conflated until 2026-11-15 (issue #926): the run that printed `stale: 7` held five pending
+  lines and two ids the tree no longer had, and the `stale: 0` a change promised itself was unreachable for as
+  long as an open change owed a line.
+- The gate child is the last phase that may write the tree the gate measures, so a classification line a change's
+  own child misses is added in that completion (issue #914).
 
 ## §6 The prose gates, not a reviewer's memory
 

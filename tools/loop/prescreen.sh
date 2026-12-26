@@ -73,6 +73,13 @@ if [ -n "$ISSUES_CITATION_INDEX" ]; then
   trap 'rm -f "$ISSUES_CITATION_INDEX"' EXIT
 fi
 
+# One read of the backlog for the whole pre-screen (issue #1281): the candidates below are then answered from it
+# instead of one `gh issue view` each — measured 2026-12-07, 65 open items and three and a half minutes before the first
+# `round:` line. A snapshot that cannot be built leaves every read on the tracker, which is what every run did before.
+if loop_issues_snapshot; then
+  trap 'rm -rf "${LOOP_ISSUES_SNAPSHOT_DIR:-}" "${ISSUES_CITATION_INDEX:-}"' EXIT
+fi
+
 # The loop's rules are stated over the tracker's vocabulary, and every value is read from the profile's
 # `roles` section — a second project renames its vocabulary in the profile, not in this script (D16).
 vocabulary() { loop_compat_profile_value "$1"; }

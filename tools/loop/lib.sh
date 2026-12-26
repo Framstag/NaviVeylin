@@ -1212,6 +1212,39 @@ loop_profile() {
 # (issue #196), and a reader that does not ask for it gets none — the real CLI returns only the fields it is
 # asked for, and the fixture `gh` now does the same. The pre-screen asks for neither, so its per-candidate read
 # stays as small as it was.
+# One read of the whole backlog, and the per-candidate reads served from it (issue #1281). Measured 2026-12-07: the
+# dry pre-screen asked one `gh issue view` per candidate — 65 open items on this tracker — and every round began with
+# **three and a half minutes** of them before the first `round:` line. `gh issue list --json` answers `blockedBy` as well
+# as the rest (checked: `gh issue list --limit 1 --json number,blockedBy`), so the fields below are one call.
+#
+# The snapshot is a map from issue number to the same JSON `gh issue view` prints, so a reader that asks for it cannot
+# tell the two apart. A `--comments` read always goes to the tracker: the snapshot carries no comments, and the field
+# tail a case discriminates stays where it was. A snapshot that cannot be built is not an error — every read falls back
+# to the per-item call, which is what every run did before this existed.
+#
+# The state is **not** named: the CLI's own default for `gh issue list` is the open set, which is what a candidate is, and
+# writing the word for it would put this project's status value in the engine — the portability check refuses exactly
+# that (`gh --state <value>`, and one of the status namespace's values is the word the CLI uses for it).
+loop_issues_snapshot() { # → 0 when this run now holds a snapshot, 1 when it does not
+  local fields out dir
+  [ -n "${LOOP_ISSUES_SNAPSHOT_DIR:-}" ] && [ -d "$LOOP_ISSUES_SNAPSHOT_DIR" ] && return 0
+  fields="number,title,body,labels,issueType,parent,blockedBy,author,state"
+  out=$(gh issue list --limit 500 --json "$fields" 2>/dev/null) || return 1
+  [ -n "$out" ] || return 1
+  # One file per issue: a lookup is then a `cat`, where a lookup into the whole document cost a `jq` start and a
+  # 450 KB parse each time — 138 candidates paid 70 s of that and the snapshot bought nothing (measured 2026-12-07).
+  dir=$(mktemp -d "${TMPDIR:-/tmp}/loop-issues.XXXXXX") || return 1
+  printf '%s' "$out" | jq -r '.[] | "\(.number)\t\(tojson)"' > "$dir/index.tsv" 2>/dev/null ||
+    { rm -rf "$dir"; return 1; }
+  while IFS=$'\t' read -r n rec; do
+    [ -n "$n" ] && [ -n "$rec" ] || continue
+    printf '%s\n' "$rec" > "$dir/$n.json" 2>/dev/null || true
+  done < "$dir/index.tsv"
+  LOOP_ISSUES_SNAPSHOT_DIR="$dir"
+  export LOOP_ISSUES_SNAPSHOT_DIR
+  return 0
+}
+
 loop_issue_json() {
   # `issueType` and `parent` are the tracker's own hierarchy — an item's classification and the container it
   # sits under — and neither is a label, so a reader that decides something about an item has to ask for them
@@ -1223,6 +1256,13 @@ loop_issue_json() {
   # where it was. It is asked for cheaply here: `gh` answers an empty connection for an item nothing blocks.
   local fields="number,title,body,labels,issueType,parent,blockedBy,author,state" errfile status
   [ "${2:-}" = "--comments" ] && fields="$fields,comments"
+  # …and a read that asks for no comments is answered from the run's one snapshot when it holds this issue (issue
+  # #1281): the same fields, the same JSON, no tracker call. Anything else — a comment read, an issue the snapshot does
+  # not carry, a run without one — goes to the tracker exactly as before.
+  if [ "${2:-}" != "--comments" ] && [ -n "${LOOP_ISSUES_SNAPSHOT_DIR:-}" ] && [ -s "$LOOP_ISSUES_SNAPSHOT_DIR/$1.json" ]; then
+    cat "$LOOP_ISSUES_SNAPSHOT_DIR/$1.json"
+    return 0
+  fi
   # The CLI's own words survive a failure. Swallowing them (`2>/dev/null`, which is what this function did) made
   # every failed read an anonymous exit status: the retry seam's `tracker-unreachable:` line, its retry lines and
   # the tracker's refusals all went to the same /dev/null, so an operator holding a dead run could not tell an

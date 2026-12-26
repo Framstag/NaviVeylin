@@ -577,14 +577,20 @@ case_run_theDecisionCapRecordsItsStopReason() {
   assert_not_contains "$out" "it was killed" "and not the sentence a killed process leaves"
 }
 case_run_aFailedPreScreenRecordsItsStopReason() {
-  # files: tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/prescreen.sh tools/loop/state.sh tools/loop/tests/fixtures/scenarios/ tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
+  # files: tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/prescreen.sh tools/loop/lib.sh tools/loop/state.sh tools/loop/tests/fixtures/scenarios/ tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
   local d p out status reason
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario two)
   stub_success "$d"
+  # The tracker answers nothing, and it is the *list* read that fails first (issue #1281): the pre-screen's one read of
+  # the whole backlog is what a tracker that cannot answer shows, and only then is a candidate read on its own and
+  # refused. A run whose snapshot answers has no unreadable candidate at all, so this is the scenario and not the
+  # reason — refused below in the same shape a dead tracker has.
+  export GH_STUB_TRANSIENT_FAIL='--limit 500' GH_STUB_TRANSIENT_TIMES=1 GH_STUB_TRANSIENT_STATE="$d/transient"
+  export ISSUES_GH_RETRY_DELAYS=""
   export GH_STUB_READ_FAIL="gh issue view"
   out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1); status=$?
-  unset GH_STUB_READ_FAIL
+  unset GH_STUB_READ_FAIL GH_STUB_TRANSIENT_FAIL GH_STUB_TRANSIENT_TIMES GH_STUB_TRANSIENT_STATE ISSUES_GH_RETRY_DELAYS
   assert_eq "2" "$status" "an unanswered tracker ends the run"
   assert_contains "$out" "stop: the pre-screen ended with exit 2" "the end is announced as itself"
   reason=$(jq -r '.run.stop.reason // ""' "$(state_file "$p")")

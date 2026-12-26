@@ -164,7 +164,7 @@ the bridge's two sides, the two database-open entries and the submodule discipli
   short or unreadable `types.dat` — decides nothing and stays published, so the reader remains the authority.
   Do not replace this with a basemap path exemption: `DBThread`'s exemption keys on the basemap lookup
   directory, and the app unsets that very directory when it refuses the basemap, so such an exemption is dead
-  code in the one case that needs it (issue #716, change `fix-basemap-scan-format`).
+  code in the one case that needs it.
 - **Rule: the submodule is pinned and kept clean** **The submodule is pinned and kept clean.** This repository pins its SHA in the gitlink and bumps it
   (commit) after every submodule commit; uncommitted submodule changes are not built by CI or by a fresh
   clone.

@@ -17,3 +17,6 @@ issue behind the bridge's two sides. Read it beside the section its `## §N` anc
 - **What the drift class cost** (issue #174, the class `TODO.md` §119 fixed by hand): for the five overridden
   files the override is the only Java copy the APK sees, so a native declared on one side only reaches the other
   as a `NoSuchMethodError` at the first call — no compiler error, no failing test.
+- **Why the basemap path exemption was refused** (issue #716, change `fix-basemap-scan-format`): `DBThread`'s
+  exemption keys on the basemap lookup directory, and the app unsets that very directory when it refuses the
+  basemap, so a basemap path exemption in the map scan is dead code in the one case that needs it.

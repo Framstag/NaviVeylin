@@ -1,0 +1,4 @@
+tests=3 failures=2
+  FAIL theDesignNativeDocumentCarriesNoIssueReference — DesignNative.md carries 1 issue reference(s)
+  FAIL theMovedProvenanceIsInTheWhyCompanion — DesignNative.why.md lacks #716
+  PASS theBasemapExemptionRuleStays

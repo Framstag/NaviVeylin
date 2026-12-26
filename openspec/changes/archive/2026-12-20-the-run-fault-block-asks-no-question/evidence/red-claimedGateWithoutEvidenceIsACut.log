@@ -1,0 +1,5 @@
+run#claimedGateWithoutEvidenceIsACut|   a gate claim with no evidence ends the attempt as a cut: expected 'cut', got 'blocked'
+--- run#claimedGateWithoutEvidenceIsACut[0] (exit 1)
+  a gate claim with no evidence ends the attempt as a cut: expected 'cut', got 'blocked'
+FAIL run#claimedGateWithoutEvidenceIsACut
+loop-selftest: 1 of 1 cases failed

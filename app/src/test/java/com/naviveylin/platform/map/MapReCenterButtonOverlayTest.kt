@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.MapReCenterButton
+
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule

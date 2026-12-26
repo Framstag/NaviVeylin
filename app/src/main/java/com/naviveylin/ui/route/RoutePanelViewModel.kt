@@ -15,8 +15,8 @@ import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.R
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.searchaddress.SearchHistoryRepository
-import com.naviveylin.data.SettingsStorage
-import com.naviveylin.data.routingProfileFor
+import com.naviveylin.settings.SettingsStorage
+import com.naviveylin.settings.routingProfileFor
 import com.naviveylin.location.LocationService
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.guidance.FailureReason

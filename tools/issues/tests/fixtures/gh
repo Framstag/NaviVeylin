@@ -15,7 +15,8 @@
 #                                                    `--limit`, sliced newest-created first — the order the real CLI
 #                                                    answers in, which is why a caller's window can miss the oldest
 #                                                    items (issue #805). A fixture smaller than its window is served
-#                                                    whole and in its own order.
+#                                                    whole and in its own order.  Carries only the fields named after
+#                                                    `--json`, as `view` below does and as the real CLI does.
 #   gh issue view <n> --json …                    -> issue <n> of $GH_STUB_DIR/issues.json, carrying only the
 #                                                    fields named after --json (as the real CLI does, so a
 #                                                    reader that forgets a field is red here)
@@ -56,6 +57,7 @@
 #   --add-label, --remove-label or --body-file is refused, as the real CLI refuses it (#165).
 #
 # Env: GH_STUB_DIR (fixture directory, default: this file's directory), GH_STUB_RECORD (write log),
+#      GH_STUB_CALL_LOG (the invocations the stub serves, reads included, one `gh …` line per call)
 #      GH_STUB_FAIL (a substring of an invocation the stub must refuse, so a case can watch what a writer does
 #      when `gh` itself fails mid-sequence — matched against the invocation as `gh <group> <sub> …`, so
 #      `issue edit` is precise and `edit` is not), GH_STUB_COUNT_LAG (a number the graphql count answers short of the
@@ -195,6 +197,15 @@ record_write() {
 [ $# -gt 0 ] || refuse "(no arguments)"
 
 group="$1"; shift
+
+# Every invocation the stub serves is appended, one `gh …` line each, to GH_STUB_CALL_LOG when a case asks for it: the
+# write log carries the writes alone, and a case that has to see *which* call answered a question — one `issue list`
+# covering the whole backlog instead of one `issue view` per candidate (issue #1281) — cannot read that from it. A call
+# the failure levers above cut short never reaches here, so the log holds the calls the fixtures actually answered.
+# Off by default, so no existing case pays for the line.
+if [ -n "${GH_STUB_CALL_LOG:-}" ]; then
+  printf 'gh %s %s\n' "$group" "$*" >> "$GH_STUB_CALL_LOG" 2>/dev/null || true
+fi
 
 case "$group" in
   api)
@@ -406,13 +417,13 @@ case "$group" in
     sub="${1:-}"; shift || true
     case "$sub" in
       list)
-        state=""; limit=""; labels=()
+        state=""; limit=""; labels=(); fields=""
         while [ $# -gt 0 ]; do
           case "$1" in
             --state) state="${2:-}"; shift 2 ;;
             --label) labels+=("${2:-}"); shift 2 ;;
             --limit) limit="${2:-}"; shift 2 ;;
-            --json) shift 2 ;;
+            --json) fields="${2:-}"; shift 2 ;;
             --paginate) shift ;;
             *) refuse "issue list $*" ;;
           esac
@@ -420,7 +431,7 @@ case "$group" in
         case "$limit" in ''|*[!0-9]*) [ -z "$limit" ] || refuse "issue list --limit $limit" ;; esac
         labels_json=$(printf '%s\n' ${labels[@]+"${labels[@]}"} | jq -Rs 'split("\n") | map(select(. != ""))')
         need_file issues.json
-        jq --arg state "$state" --argjson limit "${limit:-999999999}" --argjson labels "$labels_json" '
+        jq --arg state "$state" --arg fields "$fields" --argjson limit "${limit:-999999999}" --argjson labels "$labels_json" '
           [ .[]
             | select(($state == "" or $state == "all")
                      or ($state == "open" and (.state // "OPEN") != "CLOSED")
@@ -435,7 +446,15 @@ case "$group" in
           # than the window keeps a fixture smaller than its window served whole and in its own order.
           | if length > $limit
             then (sort_by([(.createdAt // ""), (.number // 0)]) | reverse | .[0:$limit])
-            else . end' "$(fixture_path issues.json)"
+            else . end
+          # `--json` selects fields on the real CLI, and a list read carries the fields the caller named exactly as a
+          # `view` does (issue #1281): a snapshot built from `list` has to answer the same JSON a `view` would, or a
+          # reader served from it would read a field the fixture never named.
+          | if $fields == "" then . else
+              map(. as $issue
+                  | reduce ($fields | split(",")[]) as $k ({};
+                      if ($issue | has($k)) then . + {($k): $issue[$k]} else . end))
+            end' "$(fixture_path issues.json)"
         ;;
       view)
         number="${1:-}"; shift || true

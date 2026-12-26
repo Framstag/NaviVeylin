@@ -1,5 +1,8 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.MapLayer
+import com.naviveylin.mapcanvas.MapMenu
+
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
@@ -101,7 +104,7 @@ class MapMenuBackOrderComposeTest {
         // The three bands are composed by `MapCanvasScreenContent`, which `MapCanvasScreen` forwards to
         // (issue #1276's split): the screen itself is the surface contract and composes nothing.
         val source = java.io.File(
-            "src/main/java/com/naviveylin/platform/map/MapCanvasScreenContent.kt"
+            "src/main/java/com/naviveylin/mapcanvas/MapCanvasScreenContent.kt"
         ).readText()
         val chrome = source.indexOf("zIndex(MapLayer.CHROME.z)")
         val menu = source.indexOf("zIndex(MapLayer.MENU.z)")

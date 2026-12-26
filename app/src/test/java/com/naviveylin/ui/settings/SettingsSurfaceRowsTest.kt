@@ -38,10 +38,10 @@ import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.R
 import com.naviveylin.core.runtime.BundledMapStyles
 import com.naviveylin.core.geometry.VehicleAnchorPosition
-import com.naviveylin.data.AppSettings
-import com.naviveylin.data.DarkModePreference
-import com.naviveylin.data.SettingsStorage
-import com.naviveylin.data.routingProfileFor
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.DarkModePreference
+import com.naviveylin.settings.SettingsStorage
+import com.naviveylin.settings.routingProfileFor
 import com.naviveylin.mapoverlay.CompassButton
 import com.naviveylin.mapstate.GpsFixQuality
 import com.naviveylin.mapoverlay.LocationOptionsOverlay

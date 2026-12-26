@@ -8,6 +8,10 @@ anchors to.
 Measured 2026-10-22: the sub-sections cost 1 057–5 271 bytes each, against 22 053 bytes for §6 before the
 split.
 
+- **The pinned figure.** issue #1340, change `fix-the-classified-count-is-derived-not-pinned`: a case compared
+  the check's classified file count against `921` and repeated that figure, so a CI run reddened on a tree whose
+  check passed and a stale figure read exactly like a real refusal.
+
 ## §6a The JNI stub and the classloader sandbox
 
 A second Robolectric sandbox makes the host stub "already loaded in another classloader". The case lives in
@@ -115,3 +119,8 @@ started; the per-module form measured 1 m 58 s with the native build warm.
 
 The Android `.so` cannot load on the host JVM; the stub is the host-compiled stand-in. See
 `guidelines/Build.recipes.md` §6h for the stub names and the `java.library.path` wiring.
+
+## §6i A frame from the render pipeline
+
+- **The pixels rule.** issue #887: the finding that produced it, and the on-device walk it was read from, are
+  recorded there.

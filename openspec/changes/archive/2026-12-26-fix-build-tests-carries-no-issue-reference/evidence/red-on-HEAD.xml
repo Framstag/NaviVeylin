@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docpurity" tests="3" failures="2">
+  <testcase classname="docpurity" name="theBuildTestsDocumentCarriesNoIssueReference"><failure message="BuildTests.md carries 2 issue reference(s)"></failure></testcase>
+  <testcase classname="docpurity" name="theMovedProvenanceIsInTheWhyCompanion"><failure message="BuildTests.why.md lacks #1340, #887"></failure></testcase>
+  <testcase classname="docpurity" name="theWhyCompanionMayCarryProvenance"></testcase>
+</testsuite>

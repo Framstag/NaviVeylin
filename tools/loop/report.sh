@@ -282,16 +282,33 @@ if is_num "$run_epoch" && is_num "${stop_epoch:-}"; then
   window_secs=$(( stop_epoch - run_epoch ))
   [ "$window_secs" -gt 0 ] || window_secs=""
 fi
+# The price of a landing (issue #1077). Until this figure the yield line counted how a run's items ended and nothing
+# about what they cost, so `closed 1` read the same for a run that spent 1 Mtok and one that spent 40, and the
+# division was the reader's — the guideline section that owns the line had to do it by hand for the archived run of
+# 2026-11-20 (`44.8 Mtok a closure over the four`). It is the ratio the item states, over the run's **own** items: the
+# tokens the item table's `tokens` column and the `by epic:` line already sum — input, output and the cache reads and
+# writes — over the closures the line prints, adopted ones included, because the line's other counts are that same
+# set. A run that landed nothing prices no landing, and a run whose items reported no tokens has nothing to divide:
+# both print the dash this report already prints for an unmeasured spend, never the zero a sum of nothing would read
+# as. It is a ratio over the run's own items and no quality measure of what they shipped.
+per_landing=$(jq -r --argjson closed "$closed" '
+  def mtok: ((. / 1000000 * 10 | round) / 10 | "\(.) Mtok");
+  [ .items[]
+    | (.metrics.tokens // null)
+    | if . == null then null else ((.input // 0) + (.output // 0) + (.cacheRead // 0) + (.cacheWrite // 0)) end
+    | select(. != null) ] as $t
+  | if $closed == 0 or ($t | length) == 0 then "-"
+    else (($t | add) / $closed | mtok) end' "$state_file")
 if [ "$owner_gone" -eq 1 ]; then
-  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · of which adopted %s · budget left unknown: the run that wrote this state is gone (pid %s) — it was killed and recorded no stop\n\n' \
-    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" "$adopted_closed" "$owner_pid"
+  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · of which adopted %s · tokens per landed item %s · budget left unknown: the run that wrote this state is gone (pid %s) — it was killed and recorded no stop\n\n' \
+    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" "$adopted_closed" "$per_landing" "$owner_pid"
 elif [ -n "$spent_min" ]; then
-  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · of which adopted %s · budget left %s items / %s min · spent %s min%s\n\n' \
-    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" "$adopted_closed" \
+  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · of which adopted %s · tokens per landed item %s · budget left %s items / %s min · spent %s min%s\n\n' \
+    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" "$adopted_closed" "$per_landing" \
     "$((items - closed - misdiagnosed - skipped - blocked - cut))" "$((minutes - spent_min))" "$spent_min" "$paused_note"
 else
-  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · of which adopted %s · budget left unknown: these numbers belong to another run — its window closed at %s and it recorded no stop\n\n' \
-    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" "$adopted_closed" "$deadline_at"
+  printf 'closed %s · mis-diagnosed %s · skipped %s · blocked %s · cut %s · of which adopted %s · tokens per landed item %s · budget left unknown: these numbers belong to another run — its window closed at %s and it recorded no stop\n\n' \
+    "$closed" "$misdiagnosed" "$skipped" "$blocked" "$cut" "$adopted_closed" "$per_landing" "$deadline_at"
 fi
 # …and the record's own reading of the same figures, where `--from-events` asked for it (D3).
 record_crosscheck

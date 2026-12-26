@@ -1,0 +1,7 @@
+state#aCutNamesTheRunFaultThatEndedIt| loop: done: --stop-reason belongs to a blocked item, or to a cut one recorded bound, and this one is cut
+state#aCutNamesTheRunFaultThatEndedIt|   a cut carrying the child-failed class was refused
+--- state#aCutNamesTheRunFaultThatEndedIt[0] (exit 1)
+loop: done: --stop-reason belongs to a blocked item, or to a cut one recorded bound, and this one is cut
+  a cut carrying the child-failed class was refused
+FAIL state#aCutNamesTheRunFaultThatEndedIt
+loop-selftest: 1 of 1 cases failed

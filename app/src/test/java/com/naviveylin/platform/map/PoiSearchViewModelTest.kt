@@ -10,10 +10,10 @@ import com.framstag.libosmscout.client.PoiCategories
 import com.framstag.libosmscout.client.PoiEntry
 import com.naviveylin.core.search.POI_CANDIDATE_CAP
 import com.naviveylin.data.AssetCopier
-import com.naviveylin.data.DarkModeController
+import com.naviveylin.settings.DarkModeController
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.searchaddress.SearchHistoryRepository
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.ui.settings.SettingsController
 import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationService

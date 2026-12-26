@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.rotationDisplayTheta
+
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import kotlin.math.PI

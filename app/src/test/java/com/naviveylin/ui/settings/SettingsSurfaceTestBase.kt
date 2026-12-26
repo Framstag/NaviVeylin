@@ -8,7 +8,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.R
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.test.ComposeSandboxRule
 import com.naviveylin.test.MainDispatcherRule
 import java.io.File
@@ -32,9 +32,9 @@ import com.framstag.libosmscout.client.LocationEntry
 import com.framstag.libosmscout.client.RouteEntry
 import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.runtime.BasemapReloadNotifier
-import com.naviveylin.data.AppSettings
+import com.naviveylin.settings.AppSettings
 import com.naviveylin.data.AssetCopier
-import com.naviveylin.data.DarkModeController
+import com.naviveylin.settings.DarkModeController
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.searchaddress.SearchHistoryRepository
 import com.naviveylin.data.ViewportStorage

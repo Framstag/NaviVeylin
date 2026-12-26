@@ -20,6 +20,16 @@ The template-rate check is recorded in `TODO.md` §64.
   stale `outputs/` APK until the intermediate APK was installed; the same trap as the stale asset APK in
   `TODO.md` §17, one layer down. The class may live in `classes3.dex`.
 
+## §11 Measuring a phone UI finding
+
+Change `route-planning-session` spent nine review rounds on a pixel finding (`ki_processing_failures.log`) and
+found both real causes only after measuring. The detector is covered device-free by
+`bash tools/tests/measure-highlight-selftest.sh` and by the older `.pi/skills/pixel-check/selftest.sh`
+(ImageMagick). Measured 2026-10-06 on a frame with no route: `px=18`, `band=[0,2400]`, `verdict: inside` —
+the look caught the colour coincidence (`TODO.md` §147). Since issue #90 that frame is refused instead: a
+verdict requires the app's same-moment `MapCanvasVM: segment focus:` line, and a capture without one prints
+`verdict: REFUSED (no-focus-line)`, exit 2 (harness case `no-focus-line`, `tools/tests/measure-highlight-selftest.sh`).
+
 ## §12b Configured feature headers
 
 `app/src/main/cpp/CMakeLists.txt` *used* to render the same four headers from the cache values that stood

@@ -1,5 +1,8 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.MiniMap
+import com.naviveylin.mapcanvas.verifiedAreaFit
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints

@@ -1,0 +1,10 @@
+report#theYieldLinePricesALanding|   the yield line prices the landing: the run's own two items' tokens over its one closure, not the closed item's own: 'of which adopted 0 · tokens per landed item 2 Mtok' not found in: closed 1 · mis-diagnosed 0 · skipped 0 · blocked 1 · cut 0 · of which adopted 0 · budget left 0 items / 90 min · spent 0 min
+--- report#theYieldLinePricesALanding[0] (exit 1)
+  the yield line prices the landing: the run's own two items' tokens over its one closure, not the closed item's own: 'of which adopted 0 · tokens per landed item 2 Mtok' not found in: closed 1 · mis-diagnosed 0 · skipped 0 · blocked 1 · cut 0 · of which adopted 0 · budget left 0 items / 90 min · spent 0 min
+FAIL report#theYieldLinePricesALanding
+loop-selftest: 1 of 1 cases failed
+report#aRunThatLandedNothingPricesNoLanding|   a run that landed nothing prices no landing, in the dash a figure nobody measured carries: 'tokens per landed item -' not found in: closed 0 · mis-diagnosed 0 · skipped 1 · blocked 0 · cut 0 · of which adopted 0 · budget left 0 items / 90 min · spent 0 min
+--- report#aRunThatLandedNothingPricesNoLanding[0] (exit 1)
+  a run that landed nothing prices no landing, in the dash a figure nobody measured carries: 'tokens per landed item -' not found in: closed 0 · mis-diagnosed 0 · skipped 1 · blocked 0 · cut 0 · of which adopted 0 · budget left 0 items / 90 min · spent 0 min
+FAIL report#aRunThatLandedNothingPricesNoLanding
+loop-selftest: 1 of 1 cases failed

@@ -1,7 +1,7 @@
 package com.naviveylin.ui.settings
 
-import com.naviveylin.data.AppSettings
-import com.naviveylin.data.RenderMode
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.RenderMode
 import com.naviveylin.ui.settings.specs.advancedTopicRows
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

@@ -1,0 +1,3 @@
+FAIL theFeatureListDocumentHoldsNoIssueCitation — FeatureList.md carries 2 issue reference(s)
+FAIL theMovedProvenanceIsInTheRecipesCompanion — FeatureList.recipes.md lacks #926, #914
+PASS theRulerFindsAnIssueReference

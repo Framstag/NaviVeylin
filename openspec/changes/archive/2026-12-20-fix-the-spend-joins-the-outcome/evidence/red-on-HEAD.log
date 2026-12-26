@@ -1,0 +1,66 @@
+--- spend#theOutcomeJoinsTheFreshShare
+loop-spend-selftest
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; d=json.load(sys.stdin)["byOutcome"]["done"]; print(d["items"], d["attempts"], d["fresh"], d["billed"], d["share"])
+                       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyError: 'byOutcome'
+  FAIL spend#theOutcomeJoinsTheFreshShare
+         expected: 1 2 400 10000 4 | 1 1 100 10000 1 | 1 2 400 10000 4
+         actual:    |  | 
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; d=json.load(sys.stdin)["byOutcome"]; print("done", d["done"]["attempts"], d["blocked"]["attempts"])
+                       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyError: 'byOutcome'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; p={i["issue"]: i for i in json.load(sys.stdin)["perItem"]}; print("500", p["500"]["result"], p["500"]["verdict"], "501", p["501"]["result"])
+                                                                                              ~~~~~~~~^^^^^^^^^^
+KeyError: 'result'
+
+loop-spend-selftest: 1 of 1 cases failed
+--- spend#anItemsAttemptsAreItsRunRecords
+loop-spend-selftest
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; d=json.load(sys.stdin)["byOutcome"]["done"]; print(d["items"], d["attempts"], d["fresh"], d["billed"], d["share"])
+                       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyError: 'byOutcome'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; d=json.load(sys.stdin)["byOutcome"]; print("done", d["done"]["attempts"], d["blocked"]["attempts"])
+                       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyError: 'byOutcome'
+  FAIL spend#anItemsAttemptsAreItsRunRecords
+         expected: done 2 1
+         actual:   
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; p={i["issue"]: i for i in json.load(sys.stdin)["perItem"]}; print("500", p["500"]["result"], p["500"]["verdict"], "501", p["501"]["result"])
+                                                                                              ~~~~~~~~^^^^^^^^^^
+KeyError: 'result'
+
+loop-spend-selftest: 1 of 1 cases failed
+--- spend#theLatestRunRecordAnswersTheItem
+loop-spend-selftest
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; d=json.load(sys.stdin)["byOutcome"]["done"]; print(d["items"], d["attempts"], d["fresh"], d["billed"], d["share"])
+                       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyError: 'byOutcome'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; d=json.load(sys.stdin)["byOutcome"]; print("done", d["done"]["attempts"], d["blocked"]["attempts"])
+                       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+KeyError: 'byOutcome'
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    import json,sys; p={i["issue"]: i for i in json.load(sys.stdin)["perItem"]}; print("500", p["500"]["result"], p["500"]["verdict"], "501", p["501"]["result"])
+                                                                                              ~~~~~~~~^^^^^^^^^^
+KeyError: 'result'
+  FAIL spend#theLatestRunRecordAnswersTheItem
+         expected: 500 done closed 501 blocked
+         actual:   
+
+loop-spend-selftest: 1 of 1 cases failed

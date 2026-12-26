@@ -8,10 +8,10 @@ import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.data.AssetCopier
-import com.naviveylin.data.DarkModeController
+import com.naviveylin.settings.DarkModeController
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.searchaddress.SearchHistoryRepository
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.ui.settings.SettingsController
 import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.GpsFix

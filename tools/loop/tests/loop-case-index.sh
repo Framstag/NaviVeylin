@@ -14,6 +14,8 @@ LOOP_SHELL_CASES=(
   'driver#aCaseWhoseArmMovedOwesThatCase'
   'report#headerAndTableShape'
   'report#yieldIsCountedFromState'
+  'report#theYieldLinePricesALanding'
+  'report#aRunThatLandedNothingPricesNoLanding'
   'report#anAdoptedClosureSaysSo'
   'report#escalatedSkipNamesTheLabelWritten'
   'report#failedReviewEscalationIsNamed'
@@ -131,6 +133,7 @@ loop_run_shell_case() {
     'state#aBlockedItemNamesTheMechanismThatStoppedIt') fn=case_state_aBlockedItemNamesTheMechanismThatStoppedIt ;;
     'state#aBlockedItemCarriesItsReason') fn=case_state_aBlockedItemCarriesItsReason ;;
     'state#anAdoptionRefusalIsRecordedBesideTheExclusion') fn=case_state_anAdoptionRefusalIsRecordedBesideTheExclusion ;;
+    'state#aClosureTheTrackerWasToldToTakeNamesItsCommit') fn=case_state_aClosureTheTrackerWasToldToTakeNamesItsCommit ;;
     'state#anAdoptedClosureIsRecordedAsOne') fn=case_state_anAdoptedClosureIsRecordedAsOne ;;
     'state#defaultsComeFromLoopConf') fn=case_state_defaultsComeFromLoopConf ;;
     'state#aPendingLandingIsWrittenOnTheItem') fn=case_state_aPendingLandingIsWrittenOnTheItem ;;
@@ -251,6 +254,7 @@ loop_run_shell_case() {
     'prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot') fn=case_prescreen_aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot ;;
     'prescreen#aContainerCutAtABoundTakesNoFurtherSlot') fn=case_prescreen_aContainerCutAtABoundTakesNoFurtherSlot ;;
     'prescreen#thePreScreenArmEndsTheRunWhenNothingIsEligible') fn=case_prescreen_thePreScreenArmEndsTheRunWhenNothingIsEligible ;;
+    'changes#aChangeWithNoIssueIsAccepted') fn=case_changes_aChangeWithNoIssueIsAccepted ;;
     'prescreen#aLowerBandIsWorkedBeforeAHigherOne') fn=case_prescreen_aLowerBandIsWorkedBeforeAHigherOne ;;
     'prescreen#theLadderBreaksATieInsideABand') fn=case_prescreen_theLadderBreaksATieInsideABand ;;
     'prescreen#anUnscoredItemWaitsBehindTheScoredOnes') fn=case_prescreen_anUnscoredItemWaitsBehindTheScoredOnes ;;
@@ -335,6 +339,7 @@ loop_run_shell_case() {
     'gate#aStepCannotReadTheCallersStdin') fn=case_gate_aStepCannotReadTheCallersStdin ;;
     'gate#aStepIsBoundedAndTheOverrunNamesIt') fn=case_gate_aStepIsBoundedAndTheOverrunNamesIt ;;
     'gate#aStoppedStepIsNamedBeforeItsBound') fn=case_gate_aStoppedStepIsNamedBeforeItsBound ;;
+    'gate#aPathNoGlobNamesIsRedNotGreen') fn=case_gate_aPathNoGlobNamesIsRedNotGreen ;;
     'gate#aGateEndedAtItsBoundEndsTheStepGroups') fn=case_gate_aGateEndedAtItsBoundEndsTheStepGroups ;;
     'gate#aBaseThatMovedDuringTheGateIsStillMeasured') fn=case_gate_aBaseThatMovedDuringTheGateIsStillMeasured ;;
     'gate#aBaseRedMeasurementIsNotPaidTwice') fn=case_gate_aBaseRedMeasurementIsNotPaidTwice ;;
@@ -413,7 +418,7 @@ loop_run_shell_case() {
     'run#anItemAnsweredMidRunIsWorkedByTheSameRun') fn=case_run_anItemAnsweredMidRunIsWorkedByTheSameRun ;;
     'run#aPersonMovedItemIsWorkedBeforeTheQueueHead') fn=case_run_aPersonMovedItemIsWorkedBeforeTheQueueHead ;;
     'run#theTickPicksTheFirstReadyItem') fn=case_run_theTickPicksTheFirstReadyItem ;;
-    'run#childClaimWithoutCommitIsBlocked') fn=case_run_childClaimWithoutCommitIsBlocked ;;
+    'run#childClaimWithoutCommitIsACut') fn=case_run_childClaimWithoutCommitIsACut ;;
     'run#anEmptyTreeIsRefusedBeforeTheGateChild') fn=case_run_anEmptyTreeIsRefusedBeforeTheGateChild ;;
     'run#blockedItemIsEscalatedWithItsReason') fn=case_run_blockedItemIsEscalatedWithItsReason ;;
     'run#aFailedEscalationWriteIsNamed') fn=case_run_aFailedEscalationWriteIsNamed ;;
@@ -439,7 +444,7 @@ loop_run_shell_case() {
     'run#aBoundCutRoundIsRestartedWithItsFindings') fn=case_run_aBoundCutRoundIsRestartedWithItsFindings ;;
     'run#aReviewRoundBoundIsTheItemsStopClass') fn=case_run_aReviewRoundBoundIsTheItemsStopClass ;;
     'run#detachedProcessInTheWorktreeIsEndedByTheCap') fn=case_run_detachedProcessInTheWorktreeIsEndedByTheCap ;;
-    'run#treeOfAChildTheCapEndedIsNotCommitted') fn=case_run_treeOfAChildTheCapEndedIsNotCommitted ;;
+    'run#treeOfAChildTheCapEndedIsCommitted') fn=case_run_treeOfAChildTheCapEndedIsCommitted ;;
     'run#treeOfACapEndedChildIsKeptAsAPatch') fn=case_run_treeOfACapEndedChildIsKeptAsAPatch ;;
     'run#aBoundEndedItemsKeptWorkIsResumedByTheNextStart') fn=case_run_aBoundEndedItemsKeptWorkIsResumedByTheNextStart ;;
     'run#aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase') fn=case_run_aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase ;;
@@ -515,7 +520,7 @@ loop_run_shell_case() {
     'run#stateNamesTheItemInProgress') fn=case_run_stateNamesTheItemInProgress ;;
     'run#skipEscalationCarriesTheDecision') fn=case_run_skipEscalationCarriesTheDecision ;;
     'run#workPackageCarriesTheRecordedDecision') fn=case_run_workPackageCarriesTheRecordedDecision ;;
-    'run#claimedGateWithoutEvidenceIsBlocked') fn=case_run_claimedGateWithoutEvidenceIsBlocked ;;
+    'run#claimedGateWithoutEvidenceIsACut') fn=case_run_claimedGateWithoutEvidenceIsACut ;;
     'run#theGateColumnNamesThisItemsGateResult') fn=case_run_theGateColumnNamesThisItemsGateResult ;;
     'run#aSkipIsNoGateToRerun') fn=case_run_aSkipIsNoGateToRerun ;;
     'run#citedEvidenceMustTravelWithTheChange') fn=case_run_citedEvidenceMustTravelWithTheChange ;;
@@ -595,6 +600,8 @@ loop_run_shell_case() {
     'driver#aCaseWhoseArmMovedOwesThatCase') fn=case_driver_aCaseWhoseArmMovedOwesThatCase ;;
     'report#headerAndTableShape') fn=case_report_headerAndTableShape ;;
     'report#yieldIsCountedFromState') fn=case_report_yieldIsCountedFromState ;;
+    'report#theYieldLinePricesALanding') fn=case_report_theYieldLinePricesALanding ;;
+    'report#aRunThatLandedNothingPricesNoLanding') fn=case_report_aRunThatLandedNothingPricesNoLanding ;;
     'report#anAdoptedClosureSaysSo') fn=case_report_anAdoptedClosureSaysSo ;;
     'report#escalatedSkipNamesTheLabelWritten') fn=case_report_escalatedSkipNamesTheLabelWritten ;;
     'report#failedReviewEscalationIsNamed') fn=case_report_failedReviewEscalationIsNamed ;;
@@ -755,6 +762,7 @@ loop_run_shell_case() {
     'run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies') fn=case_run_thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies ;;
     'run#aLandedItemIsTheForgesMerge') fn=case_run_aLandedItemIsTheForgesMerge ;;
     'run#theForgeMergesTheVerifiedPullRequest') fn=case_run_theForgeMergesTheVerifiedPullRequest ;;
+    'run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree') fn=case_run_aChangeTheBaseCarriesIsNotOverwrittenFromTheTree ;;
     'run#theRecordedZeroKeepsTheContextBoundOff') fn=case_run_theRecordedZeroKeepsTheContextBoundOff ;;
     'state#aQuotaWindowIsAHoldNotAStop') fn=case_state_aQuotaWindowIsAHoldNotAStop ;;
     'run#theQuotaSwitchIsExplicit') fn=case_run_theQuotaSwitchIsExplicit ;;
@@ -770,6 +778,7 @@ loop_run_shell_case() {
     'report#theRouteShareNamesItsDenominator') fn=case_report_theRouteShareNamesItsDenominator ;;
     'report#theArchivesClassesAreDerivedNotInvented') fn=case_report_theArchivesClassesAreDerivedNotInvented ;;
     'state#aCutRecordsTheFilesItsPatchCarries') fn=case_state_aCutRecordsTheFilesItsPatchCarries ;;
+    'state#aCutNamesTheRunFaultThatEndedIt') fn=case_state_aCutNamesTheRunFaultThatEndedIt ;;
     'census#theCensusIsANumber') fn=case_census_theCensusIsANumber ;;
     'census#aClosedPatronWithNoCaseIsCounted') fn=case_census_aClosedPatronWithNoCaseIsCounted ;;
     'census#anUnreadCountIsNamed') fn=case_census_anUnreadCountIsNamed ;;
@@ -790,6 +799,10 @@ loop_run_shell_case() {
     'run#aFreeTextReasonSurvivesTheRoundTrip') fn=case_run_aFreeTextReasonSurvivesTheRoundTrip ;;
     'run#aGreenCutIsTheItemsDelivery') fn=case_run_aGreenCutIsTheItemsDelivery ;;
     'run#aBoundEndedChildOnItsOwnDeliveryIsNotACut') fn=case_run_aBoundEndedChildOnItsOwnDeliveryIsNotACut ;;
+    'run#aBoundEndedChildWithCommitsEndsDone') fn=case_run_aBoundEndedChildWithCommitsEndsDone ;;
+    'run#aChildTheRunEndedLeavesItsTreeCommitted') fn=case_run_aChildTheRunEndedLeavesItsTreeCommitted ;;
+    'run#aConflictingStandingRequestIsRebasedAtTheBoundary') fn=case_run_aConflictingStandingRequestIsRebasedAtTheBoundary ;;
+    'run#aMergeableRequestBehindTheBaseIsBroughtUpToDate') fn=case_run_aMergeableRequestBehindTheBaseIsBroughtUpToDate ;;
     'run#theCheckpointFollowsTheItemsCategory') fn=case_run_theCheckpointFollowsTheItemsCategory ;;
     'core#theDigestIsTheCompileKey') fn=case_core_theDigestIsTheCompileKey ;;
     'core#theDigestReadsASymlinkedCore') fn=case_core_theDigestReadsASymlinkedCore ;;
@@ -832,11 +845,17 @@ loop_run_shell_case() {
     'run#aRebaseMarksTheGateEvidenceStale') fn=case_run_aRebaseMarksTheGateEvidenceStale ;;
     'run#aBoundaryWithoutAReadingKeepsItsQueue') fn=case_run_aBoundaryWithoutAReadingKeepsItsQueue ;;
     'run#theStartNamesTheBoundaryThatOfferedIt') fn=case_run_theStartNamesTheBoundaryThatOfferedIt ;;
-    'run#aConflictingStandingRequestIsRebasedAtTheBoundary') fn=case_run_aConflictingStandingRequestIsRebasedAtTheBoundary ;;
+
+
     'run#aSettledRequestIsNotRebased') fn=case_run_aSettledRequestIsNotRebased ;;
     'run#aCreatedChangeIsCommittedWithTheItem') fn=case_run_aCreatedChangeIsCommittedWithTheItem ;;
     'run#theBaseAheadOfItsRemoteIsRefused') fn=case_run_theBaseAheadOfItsRemoteIsRefused ;;
     'run#theItemsOwnChangeCopyIsNotDirt') fn=case_run_theItemsOwnChangeCopyIsNotDirt ;;
+    'run#aRunFaultBlockAsksNoQuestion') fn=case_run_aRunFaultBlockAsksNoQuestion ;;
+
+
+
+
     'core#theAgentCommandChainIsOneAnswer') fn=case_core_theAgentCommandChainIsOneAnswer ;;
     'step#theInputRecordCarriesWhatTheArmsRead') fn=case_step_theInputRecordCarriesWhatTheArmsRead ;;
     'step#uncommittedAndRefusedAreFunctionsOfTheRecord') fn=case_step_uncommittedAndRefusedAreFunctionsOfTheRecord ;;
@@ -860,6 +879,7 @@ loop_run_shell_case() {
     'prescreen#aReworkTheTrackerWillNotOfferIsScreened') fn=case_prescreen_aReworkTheTrackerWillNotOfferIsScreened ;;
     'prescreen#aReworkLeadsTheQueue') fn=case_prescreen_aReworkLeadsTheQueue ;;
     'prescreen#aFinishedAttemptOfItsOwnIsWorked') fn=case_prescreen_aFinishedAttemptOfItsOwnIsWorked ;;
+    'prescreen#theSnapshotAnswersWhatTheTrackerWould') fn=case_prescreen_theSnapshotAnswersWhatTheTrackerWould ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

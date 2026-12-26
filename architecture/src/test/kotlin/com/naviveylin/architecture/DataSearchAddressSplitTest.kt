@@ -54,8 +54,8 @@ class DataSearchAddressSplitTest {
             production.count { it.packageName == "com.naviveylin.searchaddress" },
         )
         assertEquals(
-            "com.naviveylin.data must fall to the 15-file ceiling after the move",
-            15,
+            "com.naviveylin.data must hold 10 production files after the settings split",
+            10,
             production.count { it.packageName == "com.naviveylin.data" },
         )
         val report = StructureReport.of(

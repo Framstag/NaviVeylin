@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own summary — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case changes#aChangeWithNoIssueIsAccepted" tests="1" failures="1" errors="0" timestamp="2026-12-22T17:45:42Z">
+  <testcase classname="changes" name="aChangeWithNoIssueIsAccepted">
+    <failure message="an item whose change owes no item leaves nothing eligible: expected '3', got '0'">On base f3b951605d tools/loop/prescreen.sh:716 checks only that the named change directory exists and the readiness gate answers ok, so a change declaring x-issue: none leaves the item eligible and the case fails its status assertion; the runner ends `loop-selftest: 1 of 1 cases failed`.</failure>
+  </testcase>
+</testsuite>

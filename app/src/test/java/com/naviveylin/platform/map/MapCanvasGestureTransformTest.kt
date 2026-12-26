@@ -1,5 +1,9 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.clampGestureVisualZoom
+import com.naviveylin.mapcanvas.gestureEndMagnification
+import com.naviveylin.mapcanvas.gestureTransformTranslation
+
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import org.junit.Assert.assertEquals

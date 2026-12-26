@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.map.FollowBlitCallSiteTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-25T07:40:48.439Z" hostname="dingens" time="0.443">
+  <properties/>
+  <testcase name="the follow blit offset is computed by the seam and not inline in the frame loop" classname="com.naviveylin.platform.map.FollowBlitCallSiteTest" time="0.424"/>
+  <testcase name="the follow offset path cannot read the raw preset" classname="com.naviveylin.platform.map.FollowBlitCallSiteTest" time="0.002"/>
+  <system-out><![CDATA[followBlitCallSite seamCalls=1 inlineCalls=0 callSiteRawReads=0
+followBlitSeam readsResolved=1 readsRawPreset=0 callsOffset=1
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

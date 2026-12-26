@@ -1,0 +1,15 @@
+--- report#theYieldLinePricesALanding
+PASS report#theYieldLinePricesALanding
+--- report#aRunThatLandedNothingPricesNoLanding
+PASS report#aRunThatLandedNothingPricesNoLanding
+--- report#yieldIsCountedFromState
+PASS report#yieldIsCountedFromState
+--- report#anAdoptedClosureSaysSo
+PASS report#anAdoptedClosureSaysSo
+--- report#impossibleBudgetNamesAnotherRun
+PASS report#impossibleBudgetNamesAnotherRun
+--- report#aKilledRunIsNotALiveRun
+report#aKilledRunIsNotALiveRun| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.2iDKSp/cases/0/tree/case.hO8z2C/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (bf306f2ffaafd65a → dbdf64712050c256); a field was edited outside this script
+PASS report#aKilledRunIsNotALiveRun
+--- state#initAndShowRoundTrips
+PASS state#initAndShowRoundTrips

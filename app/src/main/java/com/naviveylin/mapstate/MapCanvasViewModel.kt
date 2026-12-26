@@ -21,7 +21,7 @@ import com.naviveylin.core.search.SearchGate
 import com.naviveylin.core.search.SearchRegionScope
 import com.naviveylin.core.search.SearchSlots
 import com.naviveylin.data.AssetCopier
-import com.naviveylin.data.DarkModeController
+import com.naviveylin.settings.DarkModeController
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.searchaddress.SearchHistoryEntry
 import com.naviveylin.searchaddress.SearchHistoryRepository
@@ -151,7 +151,7 @@ class MapCanvasViewModel @Inject constructor(
     /** Whether the search panel is currently open (drives eager region resolution). */
     internal var searchPanelOpen: Boolean = false
 
-    internal var mapRenderer: com.naviveylin.platform.map.MapRenderer? = null
+    internal var mapRenderer: com.naviveylin.mapcanvas.MapRenderer? = null
 
     internal var rendererScope: CoroutineScope? = null
 

@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import com.naviveylin.platform.map.MapRenderer
+import com.naviveylin.mapcanvas.MapRenderer
 
 /**
  * The off-main half of [initMap]: the asset/stylesheet refresh, the database opens, the

@@ -1,5 +1,8 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.MapRenderer
+import com.naviveylin.mapcanvas.fitsVisibleArea
+
 import android.Manifest
 import android.app.Application
 import android.content.Context
@@ -10,10 +13,10 @@ import com.framstag.libosmscout.client.RouteEntry
 import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.data.AssetCopier
-import com.naviveylin.data.DarkModeController
+import com.naviveylin.settings.DarkModeController
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.searchaddress.SearchHistoryRepository
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.ui.settings.SettingsController
 import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationService

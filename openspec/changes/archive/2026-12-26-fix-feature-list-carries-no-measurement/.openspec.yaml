@@ -1,0 +1,8 @@
+# This change carries no spec delta: it edits no requirement text, and writing the sentences it already
+# satisfies as a change-relative delta would merge nothing at archive. It satisfies `documentation-ownership`
+# "A normative document carries no rationale and no procedure" by moving a dated measurement out of the
+# normative document `guidelines/FeatureList.md` into its `.why.md` companion.
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1698
+skip_specs: true

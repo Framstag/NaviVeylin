@@ -13,7 +13,7 @@ import com.naviveylin.core.guidance.NavigationFailure
 import com.naviveylin.core.guidance.RouteEndpoint
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.searchaddress.SearchHistoryRepository
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -42,7 +42,7 @@ import java.io.File
  *
  * The snackbar *display* path (spec scenario "Calc failure shows snackbar while
  * navigating") is intentionally NOT covered by a Compose test here: it requires
- * the full [com.naviveylin.platform.map.MapCanvasScreen] composition (three Hilt
+ * the full [com.naviveylin.mapcanvas.MapCanvasScreen] composition (three Hilt
  * view models, map renderer init, navigation controller). The pieces are covered
  * at unit level (routeErrorEvent emission, this file) and the filter-by-
  * `isNavigating` collector is verified on-device (see tasks.md §5, logcat

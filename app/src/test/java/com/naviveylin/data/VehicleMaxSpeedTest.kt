@@ -1,4 +1,6 @@
 package com.naviveylin.data
+import com.naviveylin.settings.maxSpeedKmhFor
+import com.naviveylin.settings.AppSettings
 
 import com.framstag.libosmscout.client.Vehicle
 import org.junit.Assert.assertEquals

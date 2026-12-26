@@ -3,8 +3,8 @@ package com.naviveylin.ui.settings.specs
 import com.naviveylin.R
 import com.naviveylin.core.runtime.BundledMapStyles
 import com.naviveylin.data.AmbientLightSensitivity
-import com.naviveylin.data.AppSettings
-import com.naviveylin.data.DarkModePreference
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.DarkModePreference
 import com.naviveylin.ui.settings.SettingChoice
 import com.naviveylin.ui.settings.SettingControl
 import com.naviveylin.ui.settings.SettingControlPayload

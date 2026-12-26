@@ -1,7 +1,7 @@
 package com.naviveylin.ui.settings.specs
 
 import com.naviveylin.R
-import com.naviveylin.data.RenderMode
+import com.naviveylin.settings.RenderMode
 import com.naviveylin.ui.settings.SettingChoice
 import com.naviveylin.ui.settings.SettingControl
 import com.naviveylin.ui.settings.SettingControlPayload

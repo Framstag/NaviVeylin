@@ -11,13 +11,13 @@ import com.naviveylin.core.geometry.ResolvedAnchor
 import com.naviveylin.core.search.MergedSearchResult
 import com.naviveylin.core.search.SearchReference
 import com.naviveylin.data.AmbientLightSensitivity
-import com.naviveylin.data.AppSettings
-import com.naviveylin.data.DarkModePreference
-import com.naviveylin.data.RenderMode
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.DarkModePreference
+import com.naviveylin.settings.RenderMode
 import com.naviveylin.data.ViewportState
 import com.naviveylin.location.GpsFix
 import kotlinx.coroutines.flow.map
-import com.naviveylin.platform.map.MapRenderer
+import com.naviveylin.mapcanvas.MapRenderer
 
 enum class GpsFixQuality {
     NONE,

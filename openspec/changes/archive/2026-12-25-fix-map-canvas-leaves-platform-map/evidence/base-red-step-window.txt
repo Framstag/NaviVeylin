@@ -1,0 +1,14 @@
+# 2026-12-25T14:09:00Z — ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache on 0d3fbdfbb535, gate exit 1
+LOOP-GATE-BASE: 0d3fbdfbb53572c5f1bc37f21e9d15d83b65e163 (from --base)
+LOOP-BASERED: measuring the profile's 1 step(s) on 0d3fbdfbb53572c5f1bc37f21e9d15d83b65e163 — this pre-flight writes no tally
+> Task :architecture:testClasses UP-TO-DATE
+> Task :architecture:test
+> Task :architecture:test FAILED
+* What went wrong:
+Execution failed for task ':architecture:test' (registered by plugin 'org.gradle.jvm-test-suite').
+   > Process 'Gradle Test Executor 16' finished with non-zero exit value 1
+BUILD FAILED in 1m 28s
+LOOP-BASERED-STEP:./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache|1
+LOOP-BASERED-LINE:./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache|> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+LOOP-BASERED: tests=0 failures=0 errors=1 (./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 89s) — failing: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+# 2026-12-25T17:48:16Z — tools/check-rule-routes.sh on 0d3fbdfbb535, gate exit 1

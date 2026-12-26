@@ -1,0 +1,4 @@
+tests=3 failures=2
+  FAIL theFeatureListDocumentCarriesNoMeasuredFigure — FeatureList.md carries 1 measured figure(s)
+  FAIL theMovedMeasurementIsInTheWhyCompanion — FeatureList.why.md carries no measured figure
+  PASS theRuleStatementStaysInTheBaseDocument

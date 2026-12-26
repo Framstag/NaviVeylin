@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.data.SettingsStorageTest" tests="24" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:35:05.650Z" hostname="dingens" time="3.954">
+  <properties/>
+  <testcase name="missingSymbolIconPreferenceDefaultsToIconFirst" classname="com.naviveylin.data.SettingsStorageTest" time="0.141"/>
+  <testcase name="missingFileDefaultsToAutomatic" classname="com.naviveylin.data.SettingsStorageTest" time="0.153"/>
+  <testcase name="roundTripPersistsRenderMode" classname="com.naviveylin.data.SettingsStorageTest" time="0.269"/>
+  <testcase name="unknownKeysDoNotBreakAnUpdate" classname="com.naviveylin.data.SettingsStorageTest" time="0.456"/>
+  <testcase name="updateTouchesOnlyTheFieldsTheWriterOwns" classname="com.naviveylin.data.SettingsStorageTest" time="0.11"/>
+  <testcase name="updateAppliesToTheCurrentFileNotAStaleSnapshot" classname="com.naviveylin.data.SettingsStorageTest" time="0.141"/>
+  <testcase name="oldSettingsJsonWithoutLastMapPathLoadsAsNull" classname="com.naviveylin.data.SettingsStorageTest" time="0.117"/>
+  <testcase name="roundTripPersistsSymbolIconPreference" classname="com.naviveylin.data.SettingsStorageTest" time="0.119"/>
+  <testcase name="oldSettingsJsonWithoutSymbolIconPreferenceLoadsAsIconFirst" classname="com.naviveylin.data.SettingsStorageTest" time="0.11"/>
+  <testcase name="concurrentWritersLoseNoUpdate" classname="com.naviveylin.data.SettingsStorageTest" time="0.623"/>
+  <testcase name="oldSettingsJsonWithoutStyleSheetLoadsAsStandard" classname="com.naviveylin.data.SettingsStorageTest" time="0.146"/>
+  <testcase name="saveOffAndReload" classname="com.naviveylin.data.SettingsStorageTest" time="0.16"/>
+  <testcase name="roundTripPersistsOverspeedWarningDelta" classname="com.naviveylin.data.SettingsStorageTest" time="0.095"/>
+  <testcase name="otherSettingsSurviveDarkModeRoundTrip" classname="com.naviveylin.data.SettingsStorageTest" time="0.13"/>
+  <testcase name="missingFileDefaultsToTiles" classname="com.naviveylin.data.SettingsStorageTest" time="0.124"/>
+  <testcase name="saveOverwritesPreviousPreference" classname="com.naviveylin.data.SettingsStorageTest" time="0.104"/>
+  <testcase name="oldSettingsJsonWithoutOverspeedDeltaLoadsAsFive" classname="com.naviveylin.data.SettingsStorageTest" time="0.117"/>
+  <testcase name="missingFileDefaultsOverspeedDeltaToFive" classname="com.naviveylin.data.SettingsStorageTest" time="0.079"/>
+  <testcase name="unknownAndMissingMaximumSpeedKeysDoNotBreakALoadOrWrite" classname="com.naviveylin.data.SettingsStorageTest" time="0.102"/>
+  <testcase name="missingStyleSheetDefaultsToStandard" classname="com.naviveylin.data.SettingsStorageTest" time="0.151"/>
+  <testcase name="oldSettingsJsonWithoutRenderModeLoadsAsTiles" classname="com.naviveylin.data.SettingsStorageTest" time="0.133"/>
+  <testcase name="roundTripPersistsLastOpenedMap" classname="com.naviveylin.data.SettingsStorageTest" time="0.119"/>
+  <testcase name="roundTripPersistsDarkModePreference" classname="com.naviveylin.data.SettingsStorageTest" time="0.08"/>
+  <testcase name="roundTripPersistsStyleSheet" classname="com.naviveylin.data.SettingsStorageTest" time="0.127"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

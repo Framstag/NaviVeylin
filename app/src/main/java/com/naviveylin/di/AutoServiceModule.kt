@@ -26,9 +26,9 @@ import com.naviveylin.core.search.SearchResultRanker
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.searchaddress.StructuredAddressSearch
 import com.naviveylin.searchaddress.SearchHistoryRepository
-import com.naviveylin.data.SettingsStorage
-import com.naviveylin.data.toAppSettings
-import com.naviveylin.data.toAutoSettings
+import com.naviveylin.settings.SettingsStorage
+import com.naviveylin.settings.toAppSettings
+import com.naviveylin.settings.toAutoSettings
 import com.naviveylin.location.LocationConsumers
 import com.naviveylin.location.LocationLease
 import com.naviveylin.location.LocationService

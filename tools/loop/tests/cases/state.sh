@@ -27,6 +27,7 @@ loop_shell_cases() {
   printf '%s\n' 'state#aBlockedItemNamesTheMechanismThatStoppedIt'
   printf '%s\n' 'state#aBlockedItemCarriesItsReason'
   printf '%s\n' 'state#anAdoptionRefusalIsRecordedBesideTheExclusion'
+  printf '%s\n' 'state#aClosureTheTrackerWasToldToTakeNamesItsCommit'
   printf '%s\n' 'state#anAdoptedClosureIsRecordedAsOne'
   printf '%s\n' 'state#defaultsComeFromLoopConf'
   printf '%s\n' 'state#aPendingLandingIsWrittenOnTheItem'
@@ -51,6 +52,7 @@ loop_shell_cases() {
   printf '%s\n' 'state#aQuotaCheckThatCannotBeMadeIsNotARefusal'
   printf '%s\n' 'state#noQuotaCommandAsksNothing'
   printf '%s\n' 'state#aHoldMovesTheDeadlineWithIt'
+  printf '%s\n' 'state#aCutNamesTheRunFaultThatEndedIt'
 }
 
 case_state_aQuotaWindowIsAHoldNotAStop() {
@@ -1504,4 +1506,65 @@ case_state_aPendingLandingIsWrittenOnTheItem() {
   out=$(run_state "$p" done 44 --result done --verdict closed --change "fix-a-fourth-thing" \
     --landing-state merged --landing-request 12 2>&1) && fail "a state word outside the vocabulary was accepted"
   assert_contains "$out" "must be request-open" "and the second refusal names the one word it takes"
+}
+case_state_aClosureTheTrackerWasToldToTakeNamesItsCommit() {
+  # files: tools/loop/state-item.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # A verdict of `closed` that tells the tracker to close the item owes the commit the closure rests on (issue #1655).
+  # Measured 2026-12-25: slot 2 recorded an item as `done/closed` with no commit and the tracker still read OPEN — a
+  # closure no reader can check. A run told not to close leaves the tracker's answer unsaid and owes nothing here.
+  local p out status sf
+  p=$(new_project)
+  init_state "$p" 1 90
+  sf=$(state_file "$p")
+  out=$(run_state "$p" done 21 --result done --verdict closed --closed yes --change fix-demo 2>&1); status=$?
+  assert_eq "2" "$status" "a close the tracker was told to take, with no commit, is refused: $out"
+  assert_contains "$out" "names the commit the closure rests on" "and the refusal says what is missing"
+  assert_eq "0" "$(jq -r '(.items // []) | length' "$sf" 2>/dev/null)" "nothing is recorded for it"
+
+  out=$(run_state "$p" done 21 --result done --verdict closed --closed skipped --change fix-demo 2>&1); status=$?
+  assert_eq "0" "$status" "a run told not to close records the verdict with no commit: $out"
+
+  out=$(run_state "$p" done 22 --result done --verdict closed --closed yes --change fix-demo \
+    --merged-sha a1b2c3d4e5f60718293a4b3c4d5e6f708192a3b4 2>&1); status=$?
+  assert_eq "0" "$status" "a close with its commit is recorded: $out"
+  assert_eq "a1b2c3d4e5f60718293a4b3c4d5e6f708192a3b4" \
+    "$(jq -r '.items[] | select(.issue == 22) | .merged.sha' "$sf")" \
+    "and the record carries it"
+}
+
+# A cut carries the class that ended it, and the three classes a fault of the run's own child earns are what it may
+# carry beside `bound` (issue #961). A class naming a finding about the item is a block's, and a cut that carried one
+# would say two contradictory things in two fields, so the writer refuses it.
+case_state_aCutNamesTheRunFaultThatEndedIt() {
+  # files: tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p f out status before
+  p=$(new_project)
+  init_state "$p" 3 90
+  printf '[{"issue":21,"class":"improvement","verdict":"eligible","rank":1},{"issue":22,"class":"improvement","verdict":"eligible","rank":2},{"issue":23,"class":"improvement","verdict":"eligible","rank":3}]' |
+    run_state "$p" queue >/dev/null
+  run_state "$p" done 21 --result cut --verdict cut --stop-reason child-failed >/dev/null ||
+    fail "a cut carrying the child-failed class was refused"
+  run_state "$p" done 22 --result cut --verdict cut --stop-reason uncommitted >/dev/null ||
+    fail "a cut carrying the uncommitted class was refused"
+  run_state "$p" done 23 --result cut --verdict cut --stop-reason unverified >/dev/null ||
+    fail "a cut carrying the unverified class was refused"
+  f=$(state_file "$p")
+  assert_eq "child-failed" "$(jq -r '.items[] | select(.issue == 21) | .stopReason' "$f")" \
+    "a cut records the run fault that ended it"
+  assert_eq "uncommitted" "$(jq -r '.items[] | select(.issue == 22) | .stopReason' "$f")" \
+    "and so does the claim the tree does not carry"
+  assert_eq "unverified" "$(jq -r '.items[] | select(.issue == 23) | .stopReason' "$f")" \
+    "and the gate result the tally does not hold"
+  assert_eq "cut" "$(jq -r '.items[] | select(.issue == 21) | .result' "$f")" "and the result stays the run's cut"
+  # The report prints the class in the column a reader of the state reads it in, which is the cut's reason.
+  out=$(run_state "$p" report 2>/dev/null)
+  assert_contains "$out" "child-failed" "the report prints the class the cut was recorded with"
+  # The refusal happens *before* the record is written, so the state is the byte-identical file it was: asserting
+  # only the exit status would leave a writer that validates after `patch_state` unnoticed (issue #280).
+  before=$(cat "$f")
+  out=$(run_state "$p" done 21 --result cut --verdict cut --stop-reason outside-write 2>&1); status=$?
+  assert_eq "2" "$status" "a class that names a finding about the item is refused beside a cut"
+  assert_contains "$out" "a cut carries the run-fault class that ended it" \
+    "and the refusal names what a cut may carry"
+  assert_eq "$before" "$(cat "$f")" "and the state is not written"
 }

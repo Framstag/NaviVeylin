@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="purity" tests="3" failures="0">
+  <testcase classname="purity" name="theBuildGateDocumentHoldsNoIssueCitation"></testcase>
+  <testcase classname="purity" name="theBuildGateDocumentNamesNoBareIssueNumber"></testcase>
+  <testcase classname="purity" name="theRationaleCompanionCarriesTheProvenance"></testcase>
+</testsuite>

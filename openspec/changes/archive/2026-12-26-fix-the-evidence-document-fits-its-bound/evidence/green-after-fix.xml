@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docsize" tests="3" failures="0">
+  <testcase classname="docsize" name="theEvidenceDocumentFitsItsBound"></testcase>
+  <testcase classname="docsize" name="theSectionMovedToTheNativeDocument"></testcase>
+  <testcase classname="docsize" name="theNativeDocumentFitsItsBound"></testcase>
+</testsuite>

@@ -1,0 +1,5 @@
+gate#aPathNoGlobNamesIsRedNotGreen|   a path no glob names owes the census that names it: LOOP-GATE: nothing owed — no path this profile gates changed since 258eafddd58e9dba73cde3ad4ff4e196e63fe071: 'bash tools/check-gate-coverage.sh' not found in: LOOP-GATE: nothing owed — no path this profile gates changed since 258eafddd58e9dba73cde3ad4ff4e196e63fe071
+--- gate#aPathNoGlobNamesIsRedNotGreen[0] (exit 1)
+  a path no glob names owes the census that names it: LOOP-GATE: nothing owed — no path this profile gates changed since 258eafddd58e9dba73cde3ad4ff4e196e63fe071: 'bash tools/check-gate-coverage.sh' not found in: LOOP-GATE: nothing owed — no path this profile gates changed since 258eafddd58e9dba73cde3ad4ff4e196e63fe071
+FAIL gate#aPathNoGlobNamesIsRedNotGreen
+loop-selftest: 1 of 1 cases failed

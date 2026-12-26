@@ -230,7 +230,7 @@ Source: spec `dark-mode` (changes `aa-dark-mode-follow-host`, `phone-ambient-lig
   driving was missing all of it until `compass-day-night-palette`: its map kept
   the daylight variant at night and its rose could never reach the night palette.
 - **Rule: the window before the first frame carries the presentation.**
-  (change `the-start-window-carries-the-presentation`, spec `dark-mode`, issue #1328.)
+  (change `the-start-window-carries-the-presentation`, spec `dark-mode`.)
   `Theme.NaviVeylin` SHALL paint the window the platform creates before the first
   Compose frame from `@color/start_window_background`, defined in `values/` (white, the
   light `SurfaceLight`) and again in `values-night/` (`#FF121212`, the dark

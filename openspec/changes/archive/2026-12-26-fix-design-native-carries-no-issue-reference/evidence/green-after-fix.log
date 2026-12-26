@@ -1,0 +1,4 @@
+tests=3 failures=0
+  PASS theDesignNativeDocumentCarriesNoIssueReference
+  PASS theMovedProvenanceIsInTheWhyCompanion
+  PASS theBasemapExemptionRuleStays

@@ -19,7 +19,7 @@ import com.naviveylin.core.guidance.StringResolver
 import com.naviveylin.core.geometry.haversineDistanceMeters
 import com.naviveylin.core.guidance.manoeuvreFromStep
 import com.naviveylin.core.platform.stringResolver
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.navigation.NavigationEngine
 import com.naviveylin.navigation.VoiceGuidance

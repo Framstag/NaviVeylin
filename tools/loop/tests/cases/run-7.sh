@@ -1088,6 +1088,10 @@ case "\$1" in
     printf 'archived\n' > openspec/changes/archive/2026-01-01-fix-demo/proposal.md
     mkdir -p app/build/test-results/loop-gate
     printf '<testsuite tests="1" failures="0"></testsuite>\n' > app/build/test-results/loop-gate/TEST-demo.xml
+    # …and the change carries the evidence it cites: a change that names a tally it does not carry is the run's own
+    # child's claim, which ends the item a cut (issue #961) — and this case's subject is the child that follows, so
+    # the item must run to its own end.
+    cp app/build/test-results/loop-gate/TEST-demo.xml openspec/changes/archive/2026-01-01-fix-demo/evidence/TEST-demo.xml
     printf 'the fix\n' > demo-fix.txt
     # …held past the run's first whole-second reading, so what bounds this child is read while it still runs.
     sleep 3

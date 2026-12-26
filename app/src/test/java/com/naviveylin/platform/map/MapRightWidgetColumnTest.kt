@@ -1,5 +1,8 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.LocalOverlayWidthProbe
+import com.naviveylin.mapcanvas.MapRightWidgetColumn
+
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.FilledTonalIconButton

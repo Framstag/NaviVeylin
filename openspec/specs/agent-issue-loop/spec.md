@@ -619,7 +619,7 @@ child answers nothing is a failed phase.
 
 - **WHEN** an agent process reports success but the working tree shows nothing committed
 - **THEN** the item is recorded as blocked and the item is not closed
-- **Case**: `run#childClaimWithoutCommitIsBlocked`
+- **Case**: `run#childClaimWithoutCommitIsACut`
 
 #### Scenario: An empty tree is read at the diff, before the child that runs the gate
 
@@ -666,7 +666,7 @@ child answers nothing is a failed phase.
 
 - **WHEN** an item claims a gate result
 - **THEN** the run quotes the evidence it found and does not repeat the claim
-- **Case**: `run#claimedGateWithoutEvidenceIsBlocked`
+- **Case**: `run#claimedGateWithoutEvidenceIsACut`
 
 #### Scenario: Evidence outlives the run
 
@@ -722,7 +722,7 @@ terms — reviewed, with its measurement as the evidence, and only when closure 
 - **THEN** it is not closed, and the reason is written on the item in the same pass, while the run still holds
   it — the decision label, the status that holds it, and one comment naming the reason and the work already
   done, with the evidence directory and the branch as the evidence
-- **Case**: `run#blockedItemIsEscalatedWithItsReason`, `run#childClaimWithoutCommitIsBlocked`
+- **Case**: `run#blockedItemIsEscalatedWithItsReason`, `run#childClaimWithoutCommitIsACut`
 
 ### Requirement: The run survives interruption
 
@@ -2476,26 +2476,21 @@ tracker cannot see. The run SHALL NOT record a decision label it did not write.
   report names the mark nobody is holding any more
 - **Case**: `run#aFailedUnpickIsNamed`
 
-### Requirement: A child the run ended itself leaves no commit
+### Requirement: A child the run ended itself leaves a marked commit
 
-The run SHALL commit an item's tree only after the child that produced it has finished by its own exit. A child the
-run ended — the wall-clock cap's status, or the `LOOP-TIMEOUT` line its transcript carries — SHALL leave the branch as
-it stood: the item is recorded `cut` with that transcript, and the tree is kept exactly as the child left it, because
-nothing is discarded unrecorded: `--reset-worktree` discards it, and so does this run before it starts its next item,
-the patch having been written first. It holds for the rework worker a refusing review round starts as well. The tree
-that child left SHALL be readable without the tree itself: before the run moves to its next item, the changes it left
-— the tracked diff and each untracked file — SHALL be written to `<item dir>/leftover-from-killed-run.patch`, and the
-transcript the ended child leaves SHALL carry a `LOOP-LEFTOVERS:` line naming that file. The item's own state record
-SHALL name that file as well, so the report can point a caller at the work an ended child left (issue #674), and SHALL
-carry no decision label, because the clock that ended it is the run's budget rather than a finding.
+A child the run ended SHALL leave its tree **committed**, not only as a patch (issue #1345): the commit carries the
+run's own message and a `Loop-Interrupted:` trailer, so nothing reads it as the child's answer. The item is recorded
+`cut` with that transcript and the gate still decides. The tracked diff and each untracked file SHALL also be written
+to `<item dir>/leftover-from-killed-run.patch`, named by a `LOOP-LEFTOVERS:` line and by the item's state. The rework
+worker a refusing round starts is still left uncommitted, which is the remainder of #1345.
 
-#### Scenario: A worker the cap ends leaves the branch at the base
+#### Scenario: A worker the cap ends leaves a marked commit
 
 - **WHEN** the wall-clock cap ends an item's worker and that worker has left changes in the change root
-- **THEN** the run commits none of them — the change root's `HEAD` is still the base commit — the item is recorded
-  `cut` with its `LOOP-TIMEOUT` transcript, the tree still carries what the child left (kept, not discarded), and the
-  run's own line says the commit was skipped
-- **Case**: `run#treeOfAChildTheCapEndedIsNotCommitted`
+- **THEN** the run commits what the tree holds as its own record — the change root's `HEAD` is past the base, the
+  commit carries a `Loop-Interrupted:` trailer and the files the child wrote — the item is recorded `cut` with its
+  `LOOP-TIMEOUT` transcript, the patch is written beside the commit, and nothing is closed on the item
+- **Case**: `run#treeOfAChildTheCapEndedIsCommitted`, `run#aChildTheRunEndedLeavesItsTreeCommitted`
 
 #### Scenario: The cap ends the rework worker of a refusing review round
 
@@ -3918,10 +3913,10 @@ and the report SHALL count those rounds on a line of its own rather than folding
 #### Scenario: A child the item's own wall clock ended is recorded cut, not blocked
 
 - **WHEN** the wall-clock cap ends an item's worker that has left changes in the change root
-- **THEN** the item is recorded `cut` with `bound` as its stop reason, the run commits none of the work — the change
-  root's `HEAD` is still the base commit — the tree still carries what the child left, the item's note names the
+- **THEN** the item is recorded `cut` with `bound` as its stop reason, what the tree holds is committed as the run's
+  own marked commit (`Loop-Interrupted:`, issue #1345) with the patch written beside it, the item's note names the
   patch it was written to and says the attempt is the next run's to resume, and no decision label is written for it
-- **Case**: `run#childOutlastingTheWallClockIsCut`, `run#treeOfAChildTheCapEndedIsNotCommitted`
+- **Case**: `run#childOutlastingTheWallClockIsCut`, `run#treeOfAChildTheCapEndedIsCommitted`
 
 #### Scenario: A child the run's own deadline ended is recorded cut
 
@@ -6411,7 +6406,7 @@ arm's own sentence and SHALL place the difference on no child. An item whose rec
 
 - **WHEN** the same tree at the base is read for a child that wrote nothing into the project's own tree
 - **THEN** the reason is the arm's own sentence, with no clause about the caller's tree
-- **Case**: `run#childClaimWithoutCommitIsBlocked`
+- **Case**: `run#childClaimWithoutCommitIsACut`
 
 ### Requirement: A container that cannot advance takes no slot
 
@@ -8480,3 +8475,177 @@ its own first start made rather than refusing it as dirt.
 - **THEN** the second start succeeds on the tree the first made, and a path written beside the copy still refuses
   the start with exit 5, naming that path and none under the copied change
 - **Case**: `run#theItemsOwnChangeCopyIsNotDirt`
+
+### Requirement: The yield line prices a landing
+
+Every ending that prints the yield line — the report's three endings and the live `show`'s `progress` line — SHALL
+carry `tokens per landed item X` after `of which adopted M`, printed in Mtok: `X` the run's own items' tokens
+(`input`, `output`, `cacheRead`, `cacheWrite`) divided by `closed`, or `-` where the run landed nothing or reported no
+tokens. It SHALL be read from the state the report already reads, never a second record, a model's report or a
+tracker.
+
+#### Scenario: A run whose spend is known prices each landing
+
+- **WHEN** a state holds two items whose event streams report 1 000 000 tokens each, the first closed and the second
+  blocked, so the run printed `closed 1` and spent 2 000 000 tokens over its own items
+- **THEN** the yield line reads `… of which adopted 0 · tokens per landed item 2 Mtok`, the run's own items' tokens
+  (the same sum the item table's `tokens` column and the `by epic:` line use) divided by its one closure and not the
+  closed item's own spend
+- **THEN** the live `show`'s `progress` line carries the same clause beside the same counts, so the two readers of one
+  fact say the same thing
+- **Case**: `report#theYieldLinePricesALanding`
+
+#### Scenario: A run that landed nothing prices no landing
+
+- **WHEN** a run's items ended without a closure — one skipped — while their event streams report spend
+- **THEN** the yield line reads `tokens per landed item -`, the dash a figure nobody measured carries, and never the
+  `0` a sum of nothing would read as, because a dash means *not measured* and a zero means a measurement of nothing
+- **Case**: `report#aRunThatLandedNothingPricesNoLanding`
+
+### Requirement: An item's spend is read beside the outcome the run recorded
+
+`tools/loop-spend.py` SHALL read each item's `result`, `verdict` and `attempts` from the run's state records
+(`runs/*.json`, `run.json`) and join them onto the item's row, in `--json`'s `perItem` and `byOutcome` and in one
+`LOOP-SPEND-OUTCOME` line and table row per result, whose fresh share is
+`(input + output) / (input + output + cacheRead)`. An item no record names is `unknown` with `0` attempts.
+
+#### Scenario: The fresh share is printed against the outcome, on arithmetic the fixture fixes
+
+- **WHEN** two items sit under one loop directory — `500` with one turn of input 200, output 200 and cacheRead 9 600,
+  `501` with one turn of input 0, output 100 and cacheRead 9 900 — and the run records name `500` `done` and `501`
+  `blocked`
+- **THEN** the `done` row reads `items=1 fresh=400 billed=10000 share=4`, the `blocked` row reads
+  `items=1 fresh=100 billed=10000 share=1`, and `--json`'s `byOutcome.done` holds the same four figures
+- **Case**: `spend#theOutcomeJoinsTheFreshShare`
+
+#### Scenario: An item's attempts are the run records that carry its result
+
+- **WHEN** the records hold `500` once `blocked` and later `done`, and `501` once `blocked`
+- **THEN** `byOutcome.done.attempts` reads `2` and `byOutcome.blocked.attempts` reads `1`, so attempts are counted from
+  the run's records and not from the item's sessions or rounds
+- **Case**: `spend#anItemsAttemptsAreItsRunRecords`
+
+#### Scenario: The latest record answers the item
+
+- **WHEN** those two records both name `500` and the later one says `done` / `closed`
+- **THEN** `perItem`'s row for `500` reads `result=done verdict=closed`, so a reworked item is published as what it
+  ended as rather than as what it was at its first attempt
+- **Case**: `spend#theLatestRunRecordAnswersTheItem`
+
+### Requirement: A tracked path no glob names is refused
+
+The gate SHALL walk its profile's globs against the whole tracked tree and SHALL refuse by name every tracked path no
+step's glob names and no reasoned row of `tools/gate-coverage-allow.txt` names. An absent allowlist, a row naming no
+path and a row with no reason SHALL each be refused. A glob of `*` SHALL NOT count as naming a path.
+
+#### Scenario: A tracked path no glob names is refused by name
+
+- **WHEN** a project's profile names globs that leave one of its tracked paths unmatched, and no allowlist row names
+  that path
+- **THEN** `tools/check-gate-coverage.sh` prints that path as `LOOP-GATE-COVERAGE-UNNAMED: <path>`, prints `unnamed=1`
+  and exits 1
+- **Case**: `gate#aPathNoGlobNamesIsRedNotGreen`
+
+#### Scenario: A path the allowlist names with its reason passes
+
+- **WHEN** the allowlist carries a row for that path with a reason
+- **THEN** the tool names no path, prints `allowlisted=1` and `unnamed=0`, and exits 0
+- **Case**: `gate#aPathNoGlobNamesIsRedNotGreen`
+
+#### Scenario: A row that explains nothing or names no path is refused
+
+- **WHEN** the allowlist carries a row with no reason or no path, or the allowlist the profile names is not there
+- **THEN** `tools/check-gate-coverage.sh` prints a `LOOP-GATE-COVERAGE-REFUSED` line naming the row or the absent file
+  and exits 2
+- **Case**: `gate#aPathNoGlobNamesIsRedNotGreen`
+
+#### Scenario: Every delta owes the coverage step
+
+- **WHEN** a delta touches any tracked path, whatever the profile's globs name
+- **THEN** the gate's plan for it owes `bash tools/check-gate-coverage.sh`, and the plan is not the empty green
+  `nothing owed` verdict
+- **Case**: `gate#aPathNoGlobNamesIsRedNotGreen`
+
+### Requirement: A base-carried change is not overwritten from the working tree
+
+A copy-in of a named change SHALL refuse when the worktree's `HEAD` already carries `HEAD:<change path>`, naming both
+the base's copy and the working tree's source path, and a restore over a live copy SHALL refuse naming both the live
+copy and the archived directory.
+
+#### Scenario: The copy-in refuses a change the base already carries
+
+- **WHEN** the named change directory is already committed at `HEAD` in the worktree the run cut from the base
+- **THEN** the copy-in exits non-zero with a refusal saying `refusing to replace` and naming `HEAD:openspec/changes/<name>` and the working tree's copy path
+- **Case**: `run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree`
+
+#### Scenario: The restore refusal names both copies
+
+- **WHEN** `loop_change_restore` is asked to move an archived change back while the live directory already exists
+- **THEN** it exits 1 and its refusal names both the live copy and the archived copy it would move
+- **Case**: `run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree`
+
+### Requirement: A change that owes no item refuses its item
+
+When an item names a change whose `.openspec.yaml` declares `x-issue: none`, the pre-screen SHALL refuse the item as
+`change-not-ready` with a `LOOP-CHANGE-READY: refused change-unreadable=` line naming `x-issue: none`, and SHALL start
+no child.
+
+#### Scenario: A change declaring x-issue none refuses its item
+
+- **WHEN** a tier-B item names a change whose `.openspec.yaml` declares `x-issue: none` and the artifact check accepts it
+- **THEN** the pre-screen exits with an empty queue, records the item `change-not-ready`, quotes a `LOOP-CHANGE-READY: refused change-unreadable=` line containing `x-issue: none`, and names the change directory as its evidence
+- **Case**: `changes#aChangeWithNoIssueIsAccepted`
+
+### Requirement: The pre-screen reads the tracker once per run
+
+The pre-screen SHALL build one snapshot of the tracker's issues with a single `gh issue list` carrying the fields
+its candidate decisions read, and SHALL answer a candidate read from it: a round asks the tracker once, not once per
+candidate. A comment read, an item the snapshot lacks and a snapshot that cannot be built SHALL each go to the
+tracker, and a snapshot that cannot be built SHALL be no error — the screen then reads every candidate on its own.
+
+#### Scenario: One read answers the whole candidate set
+
+- **WHEN** a pre-screen reads a tracker holding more than one candidate
+- **THEN** one `gh issue list` covers the backlog, the per-candidate `gh issue view` calls fall below the number the
+  per-item path makes, and no candidate's decision is read on its own
+- **Case**: `prescreen#theSnapshotAnswersWhatTheTrackerWould`
+
+#### Scenario: The snapshot moves the call and not the answer
+
+- **WHEN** one tracker is screened with the snapshot and again with its read refused
+- **THEN** the two queues are byte-identical — the same items, verdicts, reasons, ranks and fields — and the refused
+  snapshot is not an error
+- **Case**: `prescreen#theSnapshotAnswersWhatTheTrackerWould`
+
+### Requirement: A block whose class is a run fault is a cut
+
+A block whose class is a fault of the run's own child — `child-failed`, `uncommitted` or `unverified` — SHALL end the
+attempt as a `cut` carrying that class, and SHALL write no decision label, no comment and no queue entry, so the next
+run starts the item again. The classes that name a finding about the item — `outside-write`, `refused`,
+`unmergeable`, `child-blocked` — SHALL stay blocks, and a `cut` SHALL be refused beside one.
+
+#### Scenario: A child that answered nothing ends the item as a cut
+
+- **WHEN** a child exits short of its bound or answers nothing, and the run classifies the block `child-failed`
+- **THEN** the item is recorded `cut` with that class, its branch carries the work, and no `agent/needs-decision`
+  label, comment or queue entry is written for it
+- **Case**: `run#aRunFaultBlockAsksNoQuestion`
+
+#### Scenario: A cut names the run fault that ended it
+
+- **WHEN** a `cut` records the class that ended it
+- **THEN** the record carries that class and the report prints it as the cut's reason, and a class naming a finding
+  about the item is refused beside a cut
+- **Case**: `state#aCutNamesTheRunFaultThatEndedIt`
+
+#### Scenario: A child's own claim the tree does not carry is a cut
+
+- **WHEN** a report claims a commit the tree does not carry
+- **THEN** the item ends `cut` with `uncommitted`, not a block
+- **Case**: `run#childClaimWithoutCommitIsACut`
+
+#### Scenario: A gate result the tally does not hold is a cut
+
+- **WHEN** a report claims a gate result the tally does not hold
+- **THEN** the item ends `cut` with `unverified`, not a block, and no decision label is written
+- **Case**: `run#claimedGateWithoutEvidenceIsACut`

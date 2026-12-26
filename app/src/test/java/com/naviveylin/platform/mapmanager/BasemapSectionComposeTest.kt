@@ -17,7 +17,7 @@ import com.naviveylin.mapsource.BasemapAdmission
 import com.naviveylin.mapsource.BasemapRegistrar
 import com.naviveylin.data.HttpUrlFetcher
 import com.naviveylin.mapsource.MapSourceRegistry
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.test.ComposeSandboxRule
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer

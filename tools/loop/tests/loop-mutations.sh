@@ -130,7 +130,7 @@ MUTATIONS=(
   '9.2@-@tools/loop/worktree.sh@worktree#refusesWhenMainAdvanced@the stale-base refusal@s|^  if \[ "$current" != "$base" \]; then|  if false; then|'
   '9.3@writes@tools/loop/child.sh@labels#writesOnlyBetweenChildren@one writer per tree: the child runs while the wrapper writes state@s|^  run_child "$item_dir/worker-prompt.md" "$worker_report"$|  ( cd "$worktree" \&\& $LOOP_AGENT_CMD "$item_dir/worker-prompt.md" ) > "$worker_report" 2>\&1 \&\n  worker_pid=$!\n  ( while kill -0 "$worker_pid" 2>/dev/null; do bash "$LOOP_DIR/state.sh" step A --name during-child --status running >/dev/null 2>\&1; sleep 0.02; done ) \&\n  wait "$worker_pid"|'
   '9.4@-@tools/loop/run.sh@labels#trapRemovesInProgressOnSignal@the signal trap that removes the in-progress label@s|^      loop_labels unpick "$in_progress" >&2 \|\| true$|      : # the mutation keeps the in-progress label|'
-  '9.5@-@tools/loop/run.sh@run#childClaimWithoutCommitIsBlocked@the run verifying instead of trusting the child@s|^  elif \[ "\$last_exit" -ne 0 \]; then|  elif false; then|;;s|^  elif \[ "\$verdict_claim" = "skipped" \]; then|  elif false; then|;;s|^  elif \[ "\$head_now" = "\$base" \]; then|  elif false; then|;;s|^  elif \[ -z "\$change" \]; then|  elif false; then|;;s|^  elif \[ -n "\$LOOP_GATE_CMD" \] && \[ -n "\$gate_claim" \] && \[ "\$gate_found" -eq 0 \]; then|  elif false; then|;;s|^  elif \[ "\$cited_evidence" -eq 1 \] && \[ "\$carried" -eq 0 \]; then|  elif false; then|'
+  '9.5@-@tools/loop/run.sh@run#childClaimWithoutCommitIsACut@the run verifying instead of trusting the child@s|^  elif \[ "\$last_exit" -ne 0 \]; then|  elif false; then|;;s|^  elif \[ "\$verdict_claim" = "skipped" \]; then|  elif false; then|;;s|^  elif \[ "\$head_now" = "\$base" \]; then|  elif false; then|;;s|^  elif \[ -z "\$change" \]; then|  elif false; then|;;s|^  elif \[ -n "\$LOOP_GATE_CMD" \] && \[ -n "\$gate_claim" \] && \[ "\$gate_found" -eq 0 \]; then|  elif false; then|;;s|^  elif \[ "\$cited_evidence" -eq 1 \] && \[ "\$carried" -eq 0 \]; then|  elif false; then|'
   '9.6@-@tools/loop/run.sh@run#decisionCapRefusesToStart@the decision cap that stops a run@s|^if \[ "${open_decisions:-0}" -ge "$max_decisions" \]; then|if false; then|'
   '9.7@-@tools/loop/close-arm.sh@run#mayCloseNoLeavesTheIssueOpen@the closure opt-out@s|^    if \[ "$may_close" = "no" \]; then close_args+=(--no-close); fi$|    : # the mutation closes anyway|'
   '9.8@-@tools/loop/worktree.sh@worktree#oneBranchPerItemOffTheBase@one branch per item@s|switch -c "$branch" "$base"|switch -c "fix/loop-branch" "$base"|'
@@ -328,6 +328,10 @@ MUTATIONS=(
   '29.1@-@tools/loop/run.sh@run#blockedItemAsksItsOwnQuestion@the question a block asks when the reviewer wrote none (issue #225)@s|^\*\*The decision:\*\* retry the item, or abandon it.*$|:|'
   '29.2@-@../issues/close.sh@labels#closeRemovesTheDecisionLabel@the closure taking the decision label off the item it ends (issue #225)@s|^    remove_args=(--remove-label "\$decision_label_closed")$|    remove_args=()|'
   '29.3@-@tools/loop/run.sh@run#aBlockedItemCarriesTheWorkersDecision@the worker decision read beside the reviewer one (issue #960)@s#^      \[ -n "$decision_field" \] || { decision_field=.*$#      :#'
+  # 29.4–29.5 — a block whose class is a fault of the run's own child (issue #961): the arm that reads the class
+  # before it escalates, and the refusal that keeps a cut carrying a finding about the item out of the record.
+  '29.4@-@tools/loop/run.sh@run#aRunFaultBlockAsksNoQuestion@the block arm reading the class before it escalates (issue #961)@s#^  case "\$stop_reason" in child-failed|uncommitted|unverified) outcome="cut"#  case "\$stop_reason" in none) outcome="cut"#'
+  '29.5@-@tools/loop/state-item.sh@state#aCutNamesTheRunFaultThatEndedIt@the refusal beside a cut (issue #961)@s#^    cut:\*) loop_die #    cut:*) : #'
   '29.6@-@tools/loop/run.sh@run#aReviewersDecisionOutranksTheWorkers@the reviewer decision kept ahead of the worker one (issue #960)@s#^      \[ -n "$decision_field" \] || { decision_field=.*$#      decision_field="$worker_decision"#'
   # 29.7–29.9 — a path no child of the run could have written is not a write (issues #958, #962): the filter is read
   # at the source of each reading, so removing it where the readings differ decides the phase on an editor's swap file.
@@ -428,6 +432,7 @@ MUTATIONS=(
   # the strip, the suite the pipeline runs as three legs names the driver as a command the map does not carry, so
   # the loop's suite is red for a landing the pipeline would accept.
   '54.11@-@tools/loop/tests/cases/gate.sh@gate#theMapCoversEveryPipelineStep@the strip that reads a leg'"'"'s group selection as the driver'"'"'s own entry (issue #781)@s|^  strip() .*$|  strip() { sed -e '"'"'s/ --from-git [^ ]*$//'"'"'; }|'
+  '54.12@-@tools/loop/loop.conf@gate#aPathNoGlobNamesIsRedNotGreen@the pair that owes the census for every tracked path (issue #943)@s#;\*|bash tools/check-gate-coverage.sh##'
   # 41.x — the lock that keeps one run per repository, taken before the run writes anything (measured
   # 2026-10-22: the run that started at 19:34 replaced the state of the run that started at 18:46, merged
   # that run's unfinished item into main and closed it, and was refused at the lock two minutes into a
@@ -466,7 +471,7 @@ MUTATIONS=(
   # #262 was ended by the cap at 23:48 with mutation 19.2 applied, `end-item` committed that tree 18 s later, and
   # the dead arm stayed on `origin/fix/issue-262-…` until a person amended it by hand at 05:05. The mutation
   # restores the unconditional commit, so the case reads a branch the run must have left at the base.
-  '45.1@-@tools/loop/run.sh@run#treeOfAChildTheCapEndedIsNotCommitted@the guard that leaves the tree of a child the run ended uncommitted (issue #271)@s|^  if \[ "\$last_exit" -eq "\$LOOP_CHILD_TIMEOUT" \] \|\| \[ -n "\$timeout_claim" \]; then$|  if false; then|'
+  '45.1@-@tools/loop/run.sh@run#treeOfAChildTheCapEndedIsCommitted@the guard that leaves the tree of a child the run ended uncommitted (issue #271)@s|^  if \[ "\$last_exit" -eq "\$LOOP_CHILD_TIMEOUT" \] \|\| \[ -n "\$timeout_claim" \]; then$|  if false; then|'
   # 45.2 is the same rule at the second commit site, and it is a separate record because it is a separate guard:
   # the first one leaving the item's own worker uncommitted says nothing about the worker a refusing review round
   # sends the change back with (issue #271, found by that change's round-1 review — the requirement was universal
@@ -906,7 +911,7 @@ MUTATIONS=(
   # same day. Three sites, each with the case that owns the shape: the result the cut arm writes, the cut that is
   # written on the branch so the round is not read as one nobody answered, and the queue's second pass the run skips
   # after a cut, which would re-exclude the item whose branch the cut child had just made.
-  '80.1@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the result a round the run ended at a bound records, so it is a block its owner owes an answer to (issue #785)@s|--result cut --verdict cut|--result blocked --verdict blocked|'
+  '80.1@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the result a round the run ended at a bound records, so it is a block its owner owes an answer to (issue #785)@s|--result "\$cut_result" --verdict "\$cut_verdict"|--result blocked --verdict blocked|'
   '80.2@-@tools/loop/child.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the cut written on the branch, so the round the run ended is read as one nobody answered and the branch as a question only a person can answer (issues #785, #262)@s|^  bash .*record-review-round .*"\$1" cut >&2.*$|  : # the mutation leaves the round announced and unanswered|'
   '80.3@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the guard that skips the queue second pass after a bound cut an item the run just worked (issue #785)@s|^  if \[ "\$queue_passes" -gt 0 \] && \[ "\$deadline_cut" -eq 0 \] && \[ "\$bound_cut" -eq 0 \]; then$|  if [ "$queue_passes" -gt 0 ]; then|'
   # 81.x — a block the run's own bound caused is no refusal (issue #786): the mechanism itself (81.1) and the streak
@@ -1026,7 +1031,7 @@ MUTATIONS=(
   # `leftover-from-killed-run.patch`, and a note naming the turn bound the run itself had enforced. The ids
   # 85.x–91.x are taken on the base by #782, #794, #796, #803, #802 and #797.
   '92.1@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the result a bound-ended child records, so the item is read as a refusal the run'"'"'s own bound never measured (issues #786, #790)@s|^  if \[ "\$pre_gate_cut" -eq 1 \] \|\| \[ "\$stop_reason" = bound \]; then$|  if [ "$pre_gate_cut" -eq 1 ]; then|'
-  '92.2@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the mechanism a cut keeps beside its result, so the spend of the bound that ended the phase is totalled under no name (issue #790)@s|^        --stop-reason "\$stop_reason" |        --stop-reason "" |'
+  '92.2@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the mechanism a cut keeps beside its result, so the spend of the bound that ended the phase is totalled under no name (issue #790)@s|^      \[ "\$cut_delivery" -eq 1 \] \|\| cut_write_args=(--stop-reason "\$stop_reason" |      [ "$cut_delivery" -eq 1 ] \|\| cut_write_args=(--stop-reason "" |'
   '92.3@-@tools/loop/run.sh@run#treeOfACapEndedReworkOfARefusingRoundIsNotCommitted@the result a rework worker the bound ends records, so the item is read as a refusal the run'"'"'s own bound never measured (issue #790)@s|^        stop_reason="bound"$|        stop_reason=""|'
 
   # 93.x — a child pays for the full gate only the number of times the profile records (issue #756). Measured
@@ -1746,7 +1751,7 @@ MUTATIONS=(
   # 200 turns three times on #1021 and twice on #984, and the write the case reads never reaches the tracker: one hold,
   # the shaping label beside it and the in-progress mark off. Child A landed as #1039; this record is what makes the arm
   # falsifiable, which is the half the record case never covered.
-  '1040.1@-@tools/loop/run.sh@run#aBoundCutItemAtTheWorkerTurnBoundIsHeldAsTooWide@the arm that holds a cut at the worker-role turn bound as `too-wide`, so the item is unpicked back to `agent/eligible` and the same bound is paid again on it (issue #1040)@s|^      if \[ "\$stop_reason" = bound \] && \[ "\$bound_key" = LOOP_CHILD_TURNS_MAX_WORKER \]; then$|      if false; then|'
+  '1040.1@-@tools/loop/run.sh@run#aBoundCutItemAtTheWorkerTurnBoundIsHeldAsTooWide@the arm that holds a cut at the worker-role turn bound as `too-wide`, so the item is unpicked back to `agent/eligible` and the same bound is paid again on it (issue #1040)@s|^      elif \[ "\$stop_reason" = bound \] && \[ "\$bound_key" = LOOP_CHILD_TURNS_MAX_WORKER \]; then$|      elif false; then|'
   # 974.1/974.2 — the route a report names (issue #974, landed as #1081). A report said which rule it was worked
   # against in prose no step resolved, so a section number a document does not have was filed, reviewed and archived as
   # a route. The two records are the two halves of the resolution: one makes a § that does not exist resolve, one makes
@@ -1790,11 +1795,19 @@ MUTATIONS=(
   # report print beside `cut N`, and the outcome column that says `adopted`. Each is read from the recorded field, so
   # dropping either leaves an adoption reaching the reader as an authored closure the run spent nothing on.
   '1065.2@-@tools/loop/state-readers.sh@report#anAdoptedClosureSaysSo@the split the live show and the run report count beside cut N, so an adoption is counted as an authored closure and the run shape reads as if it had spent on it (issue #1065)@s|· of which adopted|· adopted|'
+  # 1077.1 — the price the yield line carries beside its counts (issue #1077). Dropping the clause leaves the line
+  # counting how a run's items ended and saying nothing about what they cost, which is the state the item was filed
+  # against; the case that reads the price fails on the missing clause.
+  '1077.1@-@tools/loop/report.sh@report#theYieldLinePricesALanding@the price of a landing the yield line carries, so a finished run prints what it landed and nothing about what the landings cost (issue #1077)@s|· tokens per landed item %s ·|· |'
   '1065.3@-@tools/loop/state-readers.sh@report#anAdoptedClosureSaysSo@the outcome column that says an adopted closure is one, so the row says a spent closure where the run spent nothing (issue #1065)@s|then "adopted" else|then .result else|'
   # 1140.1 — the arm that reads a bound-ended review round on a green gate as the item's delivery. Without it the
   # round the run's own bound ended is recorded `cut` and the item stays open although its gate passed and its branch
   # is ready to land — the shape three items of one afternoon were landed and closed by hand from (#1137, #1131, #1129).
   '1160.1@-@tools/loop/run.sh@run#aBoundEndedChildOnItsOwnDeliveryIsNotACut@the arm that reads a bound-ended kept tree as the delivery is never taken, so a round that ended at a bound with its change archived and its gate passed is recorded cut and landed by hand (issue #1160)@s|if \[ "\${cut_delivery:-0}" -eq 1 \]; then|if false; then|'
+  # 1597.1 — the arm a bound-ended child’s own commits deliver (issue #1597). The shape the run’s own bound creates most
+  # often is a child ended at that bound with its change committed and the kept work passing the gate; without this arm
+  # it is recorded cut, and a cut keeps the branch **and** the item — the backlog’s biggest outflow, 18 of 41 items.
+  '1597.1@-@tools/loop/run.sh@run#aBoundEndedChildWithCommitsEndsDone@the arm that reads a passed gate on the patch a cut keeps as the delivery is read as one that requires a failure, so a child the bound ended on work the gate passed is recorded cut with its branch and its item kept (issue #1597)@s|^        \[ "\${cut_gate_result:-}" = passed \]; then$|        [ "${cut_gate_result:-}" = failed ]; then|'
 
   # 1064.x — the adoption fact #1064 wrote, given its falsification (issue #1068). The requirement is three sites and
   # its case reads all three, so one record would leave two of them revertible: the key a new record is built with,
@@ -1848,6 +1861,7 @@ MUTATIONS=(
   '1349.1@-@tools/loop/close-arm.sh@run#theForgeMergesTheVerifiedPullRequest@the close arm asking the forge to land, so a request the run opened is never merged and the record says the local landing stands for an item the forge would have taken@s|^  forge_merge_landing "\$issue" "\$number" "\$branch"$|  :|'
   '1192.1@-@tools/loop/run.sh@driver#theRunsReportIsTheArmsBody@the entry entering the run own record, so a run that ends prints no report and leaves its worktree and branches behind@s|^  run_report_arm$|  :|'
   '1346.1@-@tools/loop/worktree.sh@worktree#anInterruptedCommitIsNamedAsTheRunsOwn@the trailer the state reads, so a tree that holds the whole change is named the same as one that holds nothing@s#^  if \[ -z "\$change" \] && gitr log -1 .*$#  if false; then#'
+  '1345.1@-@tools/loop/run.sh@run#aChildTheRunEndedLeavesItsTreeCommitted@the call that commits the tree the run ended a child on, so the work is a patch and a tree nobody committed again@s|commit-interrupted "\$issue" "\$slug"|branch-state "$issue" "$slug"|'
   '1311.1@-@tools/loop/prescreen.sh@prescreen#anItemOverTheReadsWindowIsRefused@the comparison of the figure against the window, so an item past it is worked and the window is a number nothing reads@s|^        if \[ "\$reads_max" -gt 0 \] && \[ "\$reads" -gt "\$reads_max" \]; then$|        if :; then|'
   '1344.1@-@tools/loop/core/Tick.java@run#aPersonMovedItemIsWorkedBeforeTheQueueHead@the head the set picks, so a moved item is counted as ready and then ignored by the answer@s|^        Map<String, Object> pick = movedFirst == null ? first : movedFirst;$|        Map<String, Object> pick = first;|'
   '1343.1@-@tools/loop/poll.sh@poll#aMovedItemIsNamedAndASteadyOneIsNot@the comparison of the stamp, so an edited item reads as steady and a move late in the night is never named@s,^       elif \$was.updatedAt != \$e.value.updatedAt then "edited"$,       elif false then "edited",'
@@ -1968,7 +1982,13 @@ MUTATIONS=(
   # witness test is the invariant, and blanking it closes #44. A record that cannot be read is not a guard.
   # 1511.1 — a path the run%ss own start found clean is taken back by the phase that meets it (issue #1511):
   '1511.1@-@tools/loop/leftovers.sh@leftovers#aCleanStartTakesItsOwnLeftoverDirtBack@a clean start lets the run take its own leftover dirt back (issue #1511)@s|^    loop_start_tree_state$|    : # the mutation reads no start reading|'
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2614\t#run.sh\t2613\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2689\t#run.sh\t2688\t#'
+  '1655.1@-@tools/loop/state-item.sh@state#aClosureTheTrackerWasToldToTakeNamesItsCommit@a closure the tracker was told to take names its commit (issue #1655)@s|^  if \[ "\$verdict" = closed \] && \[ "\$closed" = yes \] && \[ -z "\$merged_sha" \]; then$|  if false; then|'
+  '13.4@-@tools/loop/run.sh@run#dirtyKeptWorktreeIsARecordedRefusal@the refusal being recorded under the item its branch marker names@s|^    if \[ "$dry_run" -eq 0 \] && \[ -n "$owner_item" \]; then$|    if false; then|'
+  '13.11@-@tools/loop/worktree-arm.sh@run#aRetriedStartStopsWithItsOwnReason@the retry'"'"'s own refusal written down instead of the dirt it was retried over@s|^          case "\$start_out" in$|          case "not clean" in|'
+  '1294.2@-@tools/loop/review-arm.sh@run#aPassingRoundEndsTheReview@the exit a passing round takes, so the rounds go on past a review that already answered and the next one reads the same report@s|^      return 2$|      return 0|'
+  '1292.2@-@tools/loop/review-arm.sh@run#aCutReadingIsRestartedInAFreshSession@the continue a restart takes, so the round is restarted and its fresh session never entered, and the item reads the bound as its own cut@s|^      continue$|      break|'
+  '1494.1@-@tools/loop/loop.conf@run#aConflictedRequestIsNotCounted@the count excluding requests recorded as conflicting (issue #1494)@s|^LOOP_OPEN_PRS_CMD=.*$|LOOP_OPEN_PRS_CMD="gh pr list --limit 100 --json number --jq length"|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

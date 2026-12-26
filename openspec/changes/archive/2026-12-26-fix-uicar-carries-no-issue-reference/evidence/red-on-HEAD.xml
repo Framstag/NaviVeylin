@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docpurity" tests="3" failures="1">
+  <testcase classname="docpurity" name="theUICarDocumentCarriesNoIssueReference"><failure message="UICar.md carries 1 issue reference(s)"></failure></testcase>
+  <testcase classname="docpurity" name="theIssueRationaleIsInTheCompanion"></testcase>
+  <testcase classname="docpurity" name="theCarWaitRuleStays"></testcase>
+</testsuite>

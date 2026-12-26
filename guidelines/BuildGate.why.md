@@ -23,6 +23,12 @@ The costs that put these rules in place:
 - **Rule 6 (one call per tree question).** The loop's children spent 9 338 of 16 987 shell calls (55 %) on
   `grep`/`head`/`ls`/`sed`/`cat` at a p50 of 52 per item, and chained them (`grep -> grep` 1 017× in 132
   items, `grep -> sed` 385×), which is why the child's own policy refuses a shell *tree search* (issue #687).
+- **Rule 6's provenance, moved out of the normative document.** A shell range read of a tracked file is refused
+  because a tool that fails on the host is not an answer about the tree (issue #796), and every phase prompt names
+  the read call instead of a shell range (issue #1007); the refusals and the exceptions to them are
+  (issues #1006, #1083). The prompt's own size is a recorded bound because it is re-sent every turn (issue
+  #1082), and the fixed-width case slot exists because a scratch-root path's length moved with the pool slot
+  (issue #1115).
 
 ## §2b Liveness guard and shell recipes
 
@@ -33,6 +39,8 @@ The costs that put these rules in place:
 - The allowlist probe was verified 2026-10-03 (python3 3.14.7, perl, tesseract 5.5.3; `TODO.md` §106's device
   pass used `tesseract`).
 - `pkill -f "gradlew …"` is §40.2; the `/tmp` import limit is §40.7; the edit-in-flight probe is §40.46.
+- The rotated child stream's `turn_end` record — what `tools/pi-child-events.sh` leaves in place of the oldest
+  turns — is why `turns`/`calls`/`tokens` read off a rotated stream are a lower bound (issue #971).
 
 ## §2c Gate timing record and baseline
 
@@ -85,6 +93,14 @@ were chosen against (§6c), so `:app` stays at two forks: dropping to one costs 
 buys nothing measurable here. Each suite is still slower than its own isolated row (`:app` 2m02s → 2m40s /
 3m00s, `:auto` 40.0s → 1m16s), which is the contention this paragraph is about — read §6d's table as
 single-suite, and this record as the gate the project actually runs (issue #83).
+- **The self-test selection's price.** A selection is refused before it is paid (issue #1146): the suite had
+  measured every case it ran and threw the figure away, so the item that owed the whole set learned what it cost
+  only by paying it.
+- **The unwritable fixture.** A suite refuses to start on a root that cannot hold its fixtures (issue #1154): a
+  full disk turns every case into a failure that reads like a defect.
+- **Two neighbours this change names and does not absorb:** **#1145** (the pool a caller may name — what the
+  projection is divided by, and what the refusal names) and **#908** (the protocol's move to the core, which is
+  what shortens `run#`, the 68.9 % above).
 
 ## §2d The build JVM (daemon JVM criteria)
 

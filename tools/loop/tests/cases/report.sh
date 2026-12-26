@@ -225,6 +225,67 @@ case_report_yieldIsCountedFromState() {
   assert_contains "$out" "#21 needs-decision" "a skip is reported with its verdict"
 }
 
+# A run that spent without landing said nothing about what the landing cost (issue #1077): the yield line counted how
+# the items ended, so `closed 1` read the same for a run that spent 1 Mtok and one that spent 40, and the division was
+# left to the reader — the guideline section that owns the line did it by hand for one archived run (44.8 Mtok a
+# closure over the four). The figure is the run's own items' tokens over the closures it printed, and this fixture
+# knows both numbers: two items of 1 000 000 tokens each, the first closed and the second blocked, so the price of
+# the one landing is 2 Mtok and not the closed item's own 1.
+case_report_theYieldLinePricesALanding() {
+  # files: tools/loop/report.sh tools/loop/state.sh tools/loop/state-run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out line show
+  d=$(scratch); p=$(new_project)
+  cat > "$d/spend-21.jsonl" <<'JSONL'
+{"type":"session","version":3,"id":"s21"}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"/items/21/worker-prompt.md"}]}}
+{"type":"turn_end","message":{"role":"assistant","model":"deepseek-v4.1-flash","usage":{"input":0,"output":0,"cacheRead":1000000,"cacheWrite":0},"durationMs":1000,"content":[]},"toolResults":[]}
+JSONL
+  cat > "$d/spend-22.jsonl" <<'JSONL'
+{"type":"session","version":3,"id":"s22"}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"/items/22/worker-prompt.md"}]}}
+{"type":"turn_end","message":{"role":"assistant","model":"deepseek-v4.1-flash","usage":{"input":0,"output":0,"cacheRead":1000000,"cacheWrite":0},"durationMs":1000,"content":[]},"toolResults":[]}
+JSONL
+  init_state "$p" 2 90
+  printf '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2}]' |
+    run_state "$p" queue >/dev/null
+  run_state "$p" done 21 --result done --verdict closed --wall 42 --events "$d/spend-21.jsonl" >/dev/null
+  run_state "$p" done 22 --result blocked --verdict blocked --wall 43 --events "$d/spend-22.jsonl" >/dev/null
+  out=$(run_report "$p") || fail "the report failed"
+  line=$(printf '%s\n' "$out" | grep 'of which adopted' | head -n 1)
+  assert_contains "$line" "closed 1 · mis-diagnosed 0 · skipped 0 · blocked 1" \
+    "the endings the line counts are the ones the state records"
+  assert_contains "$line" "of which adopted 0 · tokens per landed item 2 Mtok" \
+    "the yield line prices the landing: the run's own two items' tokens over its one closure, not the closed item's own"
+  show=$(run_state "$p" show) || fail "show failed"
+  assert_contains "$show" "of which adopted 0 · tokens per landed item 2 Mtok" \
+    "the live show prints the same price beside the same counts, so the two readers of one fact agree"
+}
+
+# The price of no landing is no number, and a zero is a number (issue #1077): a figure nobody measured carries the dash
+# the report already prints for an unreported spend, so a run that landed nothing does not read as a landing that cost
+# nothing. The item this case writes is skipped — it spent, and the run has nothing to divide by.
+case_report_aRunThatLandedNothingPricesNoLanding() {
+  # files: tools/loop/report.sh tools/loop/state.sh tools/loop/state-run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out line
+  d=$(scratch); p=$(new_project)
+  cat > "$d/spend-21.jsonl" <<'JSONL'
+{"type":"session","version":3,"id":"s21"}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"/items/21/worker-prompt.md"}]}}
+{"type":"turn_end","message":{"role":"assistant","model":"deepseek-v4.1-flash","usage":{"input":0,"output":0,"cacheRead":1000000,"cacheWrite":0},"durationMs":1000,"content":[]},"toolResults":[]}
+JSONL
+  init_state "$p" 1 90
+  printf '[{"issue":21,"class":"bug","verdict":"eligible","rank":1}]' | run_state "$p" queue >/dev/null
+  run_state "$p" done 21 --result skipped --verdict needs-decision --wall 42 --events "$d/spend-21.jsonl" >/dev/null
+  out=$(run_report "$p") || fail "the report failed"
+  line=$(printf '%s\n' "$out" | grep 'of which adopted' | head -n 1)
+  assert_contains "$line" "closed 0 · mis-diagnosed 0 · skipped 1 · blocked 0" \
+    "the endings the line counts are the ones the state records"
+  assert_contains "$line" "tokens per landed item -" \
+    "a run that landed nothing prices no landing, in the dash a figure nobody measured carries"
+  assert_not_contains "$line" "tokens per landed item 0" \
+    "and never as the zero a sum of nothing would read as"
+}
+
 # A closure the run did not work is not the closure it did (issue #1065). The state records which one it was
 # (`done --adopted yes`, #1064) and the readers have to say it: without the split, a run that landed two branches an
 # earlier attempt left prints the same shape as a run that spent on both — `closed 2` and a row reading `done`

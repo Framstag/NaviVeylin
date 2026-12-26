@@ -20,7 +20,7 @@ import com.naviveylin.core.guidance.NavigationFailure
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.core.follow.SpeedStaleness
 import com.naviveylin.core.guidance.SurfaceOrigin
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.location.LocationConsumers
 import com.naviveylin.location.LocationLease
 import com.naviveylin.location.LocationService

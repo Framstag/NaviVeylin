@@ -6,7 +6,7 @@ import com.framstag.libosmscout.client.LaneTurn
 import com.framstag.libosmscout.client.NavigationListener
 import com.framstag.libosmscout.client.NavigationPosition
 import com.framstag.libosmscout.client.RouteStep
-import com.naviveylin.data.AppSettings
+import com.naviveylin.settings.AppSettings
 import com.naviveylin.core.diagnostics.DiagnosticsLog
 import com.naviveylin.core.guidance.guidanceStep
 import com.naviveylin.core.guidance.NavigationState

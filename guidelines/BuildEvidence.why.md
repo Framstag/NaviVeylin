@@ -45,6 +45,9 @@ split.
 - **Forcing.** Measured 2026-10-04 on `:core`: `:core:compileDebugKotlin UP-TO-DATE` with `30 actionable
   tasks: 2 executed, 28 up-to-date`, where `--rerun-tasks` re-executes every compile, package and native task.
 - **`-PjvmTestsOnly`.** Issue #270: 26 s of configuration failure, no test task reached its action.
+- **The branch-protection check's state.** Measured 2026-12-10: `Framstag/NaviVeylin`'s `main` carries no
+  protection at all, so the merge half of the parent change's task 5.2 is still open (issue #1279) and the CI
+  step reports it.
 
 ## §4c Native scope, pruned configurations and a restored mutation
 
@@ -72,6 +75,15 @@ split.
   in `NonConcurrentlyModifiable.getValue` (`TestMainDispatcher.kt:73`), or the `Caused by: java.lang.Throwable:
   reader location` when the writer was the caller; the frames were `DispatchedCoroutine.afterResume` ←
   `CoroutineScheduler$Worker.run`.
+- **The gate-attribution `flaked` answer.** issue #861: a case that passes on the one re-run, so the red
+  reproduced nowhere and the item is not blocked on it.
+- **The base-red subtraction, by pair.** issue #921, measured 2026-11-14: a gate step red on the base the run
+  starts from is not charged to the item.
+- **The lazy base measurement.** issue #944, measured 2026-11-16: a pre-flight over the profile's whole step set
+  cost 1 772 s at the run's start, 1 251 s of it in steps no item of the night would consult, so the base state
+  is measured one step at a time, when a gate first needs it.
+- **The unnamed base red's pair.** issue #1391: the count a step reports is one for every unnamed red, so the
+  line it failed on is the only pair there is.
 
 ## §4e Falsification, flakes and scheduling traps
 
@@ -108,6 +120,8 @@ split.
 - Search scope extent: measured 2026-10-29, the location index of `Tests/data/testregion` is a 77-byte header
   carrying no region; the full import writes a `coord.dat` of several hundred MB (764 MB here), deleted once
   done.
+- The run's own record is complete (issue #907): every run fact the engine prints is a row of it, so
+  `report.sh --from-events` can recompute the run-level counts.
 
 ## §7 Code coverage
 
@@ -153,12 +167,3 @@ split.
   sources, so the count quoted (731) sat beside a scan that read 768 of 805 (change
   `fix-the-scan-skips-sources-under-a-directory-named-build`).
 
-## §11 Measuring a phone UI finding
-
-Change `route-planning-session` spent nine review rounds on a pixel finding (`ki_processing_failures.log`) and
-found both real causes only after measuring. The detector is covered device-free by
-`bash tools/tests/measure-highlight-selftest.sh` and by the older `.pi/skills/pixel-check/selftest.sh`
-(ImageMagick). Measured 2026-10-06 on a frame with no route: `px=18`, `band=[0,2400]`, `verdict: inside` —
-the look caught the colour coincidence (`TODO.md` §147). Since issue #90 that frame is refused instead: a
-verdict requires the app's same-moment `MapCanvasVM: segment focus:` line, and a capture without one prints
-`verdict: REFUSED (no-focus-line)`, exit 2 (harness case `no-focus-line`, `tools/tests/measure-highlight-selftest.sh`).

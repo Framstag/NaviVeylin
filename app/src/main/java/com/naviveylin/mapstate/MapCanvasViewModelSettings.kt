@@ -8,20 +8,20 @@ import com.naviveylin.core.runtime.MapStyleLoadReporter
 import com.naviveylin.core.platform.stringResolver
 import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.data.AmbientLightSensitivity
-import com.naviveylin.data.AppSettings
-import com.naviveylin.data.DarkModePreference
-import com.naviveylin.data.clampLongPressTimeoutMs
-import com.naviveylin.data.RenderMode
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.DarkModePreference
+import com.naviveylin.settings.clampLongPressTimeoutMs
+import com.naviveylin.settings.RenderMode
 import com.naviveylin.core.platform.ResultMarkings
 import com.naviveylin.core.platform.SearchRowIcons
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import com.naviveylin.platform.map.MapDaylightApplier
-import com.naviveylin.platform.map.MapDaylightPush
-import com.naviveylin.platform.map.rejectedLoadMessage
-import com.naviveylin.platform.map.rejectedVariantMessage
+import com.naviveylin.mapcanvas.MapDaylightApplier
+import com.naviveylin.mapcanvas.MapDaylightPush
+import com.naviveylin.mapcanvas.rejectedLoadMessage
+import com.naviveylin.mapcanvas.rejectedVariantMessage
 
 /** Toggle keep-screen-on during navigation. */
 fun MapCanvasViewModel.onToggleKeepScreenOn(enabled: Boolean) {

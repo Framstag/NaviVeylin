@@ -14,7 +14,7 @@ import com.framstag.libosmscout.client.Vehicle
 import com.naviveylin.core.guidance.NavigationState
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.searchaddress.SearchHistoryRepository
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.location.LocationService
 import com.naviveylin.core.runtime.EngineDispatchers
 import com.naviveylin.test.MainDispatcherRule

@@ -1,0 +1,14 @@
+# `normative-purity` row after the change
+
+Command, run from the change root:
+
+    SENSORS_ROOT="$PWD" SENSORS_ROW='{"scope":"normative-purity"}' SENSORS_THRESHOLD=1 \
+      SENSORS_CONDITIONS='[]' SENSORS_PROFILE="$PWD/tools/tooling.json" \
+      bash tools/sensors/metrics/doc-context.sh
+
+Result: 26 condition lines in total, **0** of them naming `"document":"UICar"`. The other documents' conditions
+belong to their own items; this change's subject is `UICar` alone. The full output is
+`sensor-normative-purity-full.txt`.
+
+On the base, the same row reported `guidelines/UICar.md line 126 carries a issue the normative layer must not
+hold`; the row's own scan of that line is `evidence/sensor-on-HEAD.txt` (`126\tissue`).

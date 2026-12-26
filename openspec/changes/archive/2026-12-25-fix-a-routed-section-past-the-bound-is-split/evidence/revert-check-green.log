@@ -1,0 +1,4 @@
+ok routed-read#bound — worst section §11 is 7709 bytes, at or below 12000
+ok routed-read#route — every row routing §8a also names §8c, and §8c's cost is stated
+ok routed-read#numbers — every section reference resolves
+ok routed-read#verbatim — §8c carries the base commit's lines 151-212 verbatim

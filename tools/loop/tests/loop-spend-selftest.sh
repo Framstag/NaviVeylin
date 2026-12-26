@@ -236,6 +236,50 @@ expect "spend#anUnmatchedPromptKeepsItsOwnReading" 'prompt-something-else=1/1/12
 out_since="$(python3 "$TOOL" --items "$WORK/items" --since 2026-10-27 2>&1)"
 expect "spend#sinceFiltersEarlierItems" 1 "$(field "$out_since" ITEMS n)"
 
+# The join the item is about (issue #1078): an item's spend read beside the outcome the run recorded for it. The
+# fixture is two items and three run records in the shape `tools/loop/state.sh` writes (`items[]` carrying `issue`,
+# `result`, `verdict` and `at`), so the arithmetic is fixed and the join is the only thing that moves a number: item
+# 500 was worked twice and ended `done` on the later record, item 501 was worked once and ended `blocked`.
+#   item 500: input 200 + output 200 of 10 000 billed -> fresh 400, 4 %
+#   item 501: input   0 + output 100 of 10 000 billed -> fresh 100, 1 %
+mkdir -p "$WORK/outcome/items/500" "$WORK/outcome/items/501" "$WORK/outcome/runs"
+cat > "$WORK/outcome/items/500/events.jsonl" <<'JSONL'
+{"type":"session","version":3,"id":"o1","timestamp":"2026-12-01T05:00:00.000Z"}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"/p/.pi/issue-loop/items/500/worker-prompt.md"}]}}
+{"type":"turn_end","message":{"role":"assistant","usage":{"input":200,"output":200,"cacheRead":9600,"cacheWrite":0,"cost":{"total":0}},"durationMs":100,"timestamp":"2026-12-01T05:00:01.000Z","content":[]},"toolResults":[]}
+JSONL
+cat > "$WORK/outcome/items/501/events.jsonl" <<'JSONL'
+{"type":"session","version":3,"id":"o2","timestamp":"2026-12-01T06:00:00.000Z"}
+{"type":"message_start","message":{"role":"user","content":[{"type":"text","text":"/p/.pi/issue-loop/items/501/worker-prompt.md"}]}}
+{"type":"turn_end","message":{"role":"assistant","usage":{"input":0,"output":100,"cacheRead":9900,"cacheWrite":0,"cost":{"total":0}},"durationMs":100,"timestamp":"2026-12-01T06:00:01.000Z","content":[]},"toolResults":[]}
+JSONL
+cat > "$WORK/outcome/runs/2026-12-01T05:00:00Z.json" <<'JSON'
+{"items":[{"issue":500,"result":"blocked","verdict":"needs-decision","at":"2026-12-01T05:30:00Z"},
+          {"issue":501,"result":"blocked","verdict":"needs-decision","at":"2026-12-01T05:30:00Z"}]}
+JSON
+cat > "$WORK/outcome/runs/2026-12-02T05:00:00Z.json" <<'JSON'
+{"items":[{"issue":500,"result":"done","verdict":"closed","at":"2026-12-02T05:30:00Z"}]}
+JSON
+
+outcome_out="$(python3 "$TOOL" --items "$WORK/outcome/items" --quiet 2>&1)"
+outcome_json="$(python3 "$TOOL" --items "$WORK/outcome/items" --json 2>&1)"
+outcome_row() { # outcome_row <result> -> that row's items, attempts, fresh, billed, share
+  printf '%s\n' "$outcome_out" |
+    sed -n "s/^LOOP-SPEND-OUTCOME result=$1 items=\([^ ]*\) attempts=\([^ ]*\) fresh=\([^ ]*\) billed=\([^ ]*\) share=\([^ ]*\)$/\1 \2 \3 \4 \5/p"
+}
+# One row per outcome, and the row's fresh share is the item's own input + output against what it billed — the same
+# four figures in the block, the table and `--json`, so a document that quotes one of them quotes all three.
+expect "spend#theOutcomeJoinsTheFreshShare" \
+  "1 2 400 10000 4 | 1 1 100 10000 1 | 1 2 400 10000 4" \
+  "$(outcome_row done) | $(outcome_row blocked) | $(
+    printf '%s' "$outcome_json" | python3 -c 'import json,sys; d=json.load(sys.stdin)["byOutcome"]["done"]; print(d["items"], d["attempts"], d["fresh"], d["billed"], d["share"])')"
+# The attempts are the run records that carry a result for that issue, not the item's sessions or its rounds.
+expect "spend#anItemsAttemptsAreItsRunRecords" "done 2 1" "$(
+  printf '%s' "$outcome_json" | python3 -c 'import json,sys; d=json.load(sys.stdin)["byOutcome"]; print("done", d["done"]["attempts"], d["blocked"]["attempts"])')"
+# A reworked item's earlier record says what it was before the rework: the latest `at` answers the item.
+expect "spend#theLatestRunRecordAnswersTheItem" "500 done closed 501 blocked" "$(
+  printf '%s' "$outcome_json" | python3 -c 'import json,sys; p={i["issue"]: i for i in json.load(sys.stdin)["perItem"]}; print("500", p["500"]["result"], p["500"]["verdict"], "501", p["501"]["result"])')"
+
 # --quiet prints the LOOP-SPEND lines and nothing else, which is what a prompt quotes.
 out_quiet="$(python3 "$TOOL" --items "$WORK/items" --quiet 2>&1)"
 noise="$(printf '%s\n' "$out_quiet" | grep -vc '^LOOP-SPEND-')"

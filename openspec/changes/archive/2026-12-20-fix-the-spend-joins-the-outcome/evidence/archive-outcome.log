@@ -1,0 +1,17 @@
+LOOP-SPEND-ITEMS n=304
+LOOP-SPEND-SESSIONS n=947
+LOOP-SPEND-TURNS n=76268
+LOOP-SPEND-TOKENS input=180944820 cacheRead=4660684520 output=36952121 total=4878581461
+LOOP-SPEND-COST total=1.5803
+LOOP-SPEND-BASELINE tokens=15769 charged=1205070224
+LOOP-SPEND-READS calls=22616 duplicate=10887
+LOOP-SPEND-GATE after=314296248 suite=272070145
+LOOP-SPEND-OUTCOME result=done items=107 attempts=225 fresh=107094629 billed=2202323276 share=5
+LOOP-SPEND-OUTCOME result=blocked items=83 attempts=154 fresh=59744230 billed=1224725328 share=5
+LOOP-SPEND-OUTCOME result=cut items=39 attempts=87 fresh=30742363 billed=714073522 share=4
+LOOP-SPEND-OUTCOME result=skipped items=65 attempts=107 fresh=17854742 billed=644301891 share=3
+LOOP-SPEND-OUTCOME result=unknown items=3 attempts=0 fresh=974458 billed=50499952 share=2
+LOOP-SPEND-OUTCOME result=falsified items=7 attempts=7 fresh=1486519 billed=42657492 share=3
+LOOP-SPEND-CAP4K saved=269643866
+LOOP-SPEND-CAP8K saved=39279170
+LOOP-SPEND-CAP16K saved=2809104

@@ -73,6 +73,13 @@ if [ -n "$ISSUES_CITATION_INDEX" ]; then
   trap 'rm -f "$ISSUES_CITATION_INDEX"' EXIT
 fi
 
+# One read of the backlog for the whole pre-screen (issue #1281): the candidates below are then answered from it
+# instead of one `gh issue view` each — measured 2026-12-07, 65 open items and three and a half minutes before the first
+# `round:` line. A snapshot that cannot be built leaves every read on the tracker, which is what every run did before.
+if loop_issues_snapshot; then
+  trap 'rm -rf "${LOOP_ISSUES_SNAPSHOT_DIR:-}" "${ISSUES_CITATION_INDEX:-}"' EXIT
+fi
+
 # The loop's rules are stated over the tracker's vocabulary, and every value is read from the profile's
 # `roles` section — a second project renames its vocabulary in the profile, not in this script (D16).
 vocabulary() { loop_compat_profile_value "$1"; }
@@ -832,6 +839,13 @@ the item is left open and no child was started: archive one of the two changes, 
       else
         change_refusal="LOOP-CHANGE-READY: refused change-unreadable=$changes_family/$named_change — the tree holds no such change directory, and no archived change of that name either"
       fi
+    # …and a directory the tree does hold whose declaration answers no item is refused rather than handed to a worker
+    # (issue #1453): `x-issue: none` is what a change carries when it shipped without an item, so a child spent on it
+    # would be work no number owns. The two arms are siblings because they answer the two states a missing item leaves
+    # a change in — not in the tree at all, or in it and not answerable.
+    elif [ -f "$LOOP_ROOT/$changes_family/$named_change/.openspec.yaml" ] &&
+         [ "$(sed -n 's/^x-issue:[[:space:]]*//p' "$LOOP_ROOT/$changes_family/$named_change/.openspec.yaml" | head -1 | tr -d "\"' \t")" = "none" ]; then
+      change_refusal="LOOP-CHANGE-READY: refused change-unreadable=$changes_family/$named_change/.openspec.yaml — the change declares x-issue: none, so it owes no item and cannot answer #$number"
     else
       readiness_gate=$(jq -r '.checks.changeReady // ""' "$profile" 2>/dev/null | head -1)
       readiness_line=""

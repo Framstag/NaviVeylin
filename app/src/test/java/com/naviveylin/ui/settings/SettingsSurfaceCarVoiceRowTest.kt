@@ -16,10 +16,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.R
-import com.naviveylin.data.AppSettings
-import com.naviveylin.data.SettingsStorage
-import com.naviveylin.data.toAppSettings
-import com.naviveylin.data.toAutoSettings
+import com.naviveylin.settings.AppSettings
+import com.naviveylin.settings.SettingsStorage
+import com.naviveylin.settings.toAppSettings
+import com.naviveylin.settings.toAutoSettings
 import com.naviveylin.test.ComposeSandboxRule
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi

@@ -1,0 +1,5 @@
+run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree|   the copy-in replaced a change the base already carries
+--- run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree[0] (exit 1)
+  the copy-in replaced a change the base already carries
+FAIL run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree
+loop-selftest: 1 of 1 cases failed

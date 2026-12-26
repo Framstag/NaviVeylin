@@ -439,6 +439,10 @@ read by nobody, so a cut round bought a rework worker for a change nobody refuse
 no second pass over the queue once the deadline has ended one: the pass would re-exclude the item whose branch the
 cut run had just made, and the report's decision list would name a decision for the item the clock cut.
 
+The pre-screen's own start is part of that cost, and it is one read now: measured 2026-12-26, the same live backlog
+screened in one tree took 344 s with a per-candidate read and 148 s with one read of the whole backlog, and the two
+queues were byte-identical (issue #1281).
+
 The clock is not the only budget an item spends. Measured 2026-10-19 (issue #209) on one host: #126's gate found
 194 MB free RAM and 18 GB of swap and spent 30 min inside `:app:kspMobileDebugUnitTestKotlin`, the same 5 680
 tests took 3m47s on the same tree when the machine was quiet, and a `free` taken during another run read 467 MB
@@ -1138,6 +1142,15 @@ once per step, leaving the bound to end it — the line names the fact, it is no
 clock. `gate#aStoppedStepIsNamedBeforeItsBound` is the case it owes, and it asserts both halves: one line, and the
 overrun still recorded.
 
+**What the spend was earned on.** `tools/loop-spend.py` reads each item's spend beside the outcome the run recorded
+for it — `result`, `verdict` and `attempts`, joined from `runs/*.json` and `run.json` by `read_outcomes`
+(`tools/loop-spend.py:247`) — and prints one `LOOP-SPEND-OUTCOME` line and one `Per outcome` row per result, where the
+fresh share is `(input + output) / (input + output + cacheRead)`: the tokens the cache did not serve, against all that
+the item billed. Over this archive's 304 items it buys no lever a price — the fresh share averages 4.9 % and
+correlates with an item ending `done` at r = −0.002 — because item difficulty dominates the variance, the archive's
+settings changed under the covariate and no arm was randomised
+(`docs/2026-12-20-fresh-share-quality-analysis.md`, which is what an arm experiment would have to beat).
+
 ## §7c The gate and its suite
 
 
@@ -1450,6 +1463,20 @@ the window cannot reach is a fixture its own bound contradicts, and it reddens t
 gates (issue #915, `phase#aResultOverTheBoundIsCutAndNamed`). What gives way when the state alone fills the bound is a
 decision about the answer's shape and not a case's to make.
 
+**A tracked path no glob names is red, and not owed nothing.** A delta's steps are selected from the paths it touched,
+so the profile's globs are the whole of what the gate can measure: a path no `<glob>|<command>` pair and no
+compiled-pattern names owes no step, and an empty step list is answered `nothing owed` in **green** — the same green
+a measured delta prints, which is how 97 of 13 801 tracked paths came to be gated by nothing. The table had no
+counterpart to the invariant `tools/check-rule-routes.sh` enforces for documentation, and `LOOP_GATE_FIRST_STEPS`'s
+`*` pair is what closes the empty branch: a step owed by every path means no delta with a tracked path can owe
+nothing. `tools/check-gate-coverage.sh` SHALL read the profile's three lists and `tools/gate-coverage-allow.txt`
+without executing the profile, match with the gate's own rule (`matches` in `tools/loop/gate.sh`), print every path
+neither names as `LOOP-GATE-COVERAGE-UNNAMED: <path>` and exit 1; a row with no reason and an absent allowlist SHALL
+each be refused with exit 2, because a refusal is not a pass. Every allowlist row carries its reason, `tools/` and the
+repository root are rowed by exact path so a new tool is a question rather than a silent member of a family, and a
+path added under an allowlisted family is read as a decision someone wrote down. `gate#aPathNoGlobNamesIsRedNotGreen`
+reads this rule.
+
 
 **A structural check is measured over the merge the request will build.** A step whose subject is a comparison
 between two files — the figures a routing row states against the sections it names, the rule-routes table against
@@ -1480,6 +1507,15 @@ recorded two items `blocked`, escalated both, and stopped on "two consecutive it
 into an 8 h budget — two questions nobody had asked, and two of its three decision slots (#212). A child the run ended
 itself, and one that left work behind, stay blocked items: the first carries its own transcript line and no
 commit, the second its branch, which is what a later pass escalates.
+
+A block whose class is a fault of the run's own child asks nobody anything (issue #961). `child-failed` (a child that
+exited short of a bound, or a phase that answered nothing), `uncommitted` (a report whose claim the tree does not
+carry) and `unverified` (a gate result the tally does not hold) say nothing about the item, so the item is recorded
+`cut` with that class and the next run starts it again: no `agent/needs-decision` label, no comment and no queue
+entry, which is the decision slot such a block used to spend on "retry the item, or abandon it" — a fork the item
+never posed. The classes that name a finding about the item — `outside-write`, `refused`, `unmergeable`,
+`child-blocked` — stay blocks and are still escalated, and `state.sh done` refuses one of them beside a `cut`, because a
+record that says `cut` and `refused` in two fields says two contradictory things.
 
 A transient failure is retried before it is a stop (issue #752). The stop above is the run's own, but the run used to
 read it as a statement about the window and end there, and a refusal whose cause is outside the item — a provider that
@@ -1605,7 +1641,7 @@ which is the judgement the requirement "A difference the run cannot attribute do
 sentence says where the work is *if* the difference is this item's, and never that the child wrote it. Measured
 2026-11-20 (issue #983): item #894 of the run 09:58:14Z→17:19:36Z ended `blocked` / `uncommitted` on the bare sentence
 after 3.27 Mtok and 69 turns, while nine of its paths stood in the caller's tree and nothing named them as an item's
-work. Cases `run#anEmptyTreeWithAnOutsideWriteNamesThePaths` and `run#childClaimWithoutCommitIsBlocked`, record 983.1.
+work. Cases `run#anEmptyTreeWithAnOutsideWriteNamesThePaths` and `run#childClaimWithoutCommitIsACut`, record 983.1.
 
 Which reading each site reads (issue #991): the two arms above name no child in their sentence, so they read that order.
 The run's own stop names one — "the child could not start — the $last_child exited …" — and its clause is the reading
@@ -2364,6 +2400,23 @@ where wall, tools and tokens would be — 44.8 Mtok a closure over the four, 89.
 and an authored closure under a provider that streams no usage carries the same one (the provider
 `report#zeroUsagePrintsDashNotZero` exists for). A record written before that field existed reports `of which adopted
 0` and keeps reading `done` in its row, so no state is rewritten to be read.
+
+The line also prices a landing (issue #1077): `tokens per landed item X` after `of which adopted M`, printed by the
+report's three endings and by the live `show`, `X` the run's own
+items' tokens divided by `closed`. The numerator is the sum the item table's `tokens` column and the `by epic:` line
+already take — `input + output + cacheRead + cacheWrite` per item, over every item that reported one, landed or not —
+because the price of a landing is what the run paid to make one; the denominator is `closed` as the line counts it,
+adoptions included. It prints in Mtok as `by epic:` prints its sums, and `-` — not `0` — where the run landed nothing
+or no item reported tokens. The division the paragraph above does by hand is that figure, and the command that takes
+it from a state file is
+
+    jq -r '([.items[].metrics.tokens // empty | .input + .output + .cacheRead + .cacheWrite] | add)
+           / ([.items[] | select(.result == "done")] | length)' .pi/issue-loop/runs/<run>.json
+
+whose arithmetic the case `report#theYieldLinePricesALanding` asserts over two items of 1 000 000 tokens each with
+one closure — `2 Mtok`, the run's own items over its landings. It is a ratio over the run's own items and not a
+quality measure of what they shipped: a run of cheap items and a run of expensive ones are not comparable from this
+line alone.
 
 ## §8 The human lane
 

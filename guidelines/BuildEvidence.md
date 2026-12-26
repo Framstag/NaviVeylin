@@ -1,8 +1,7 @@
-# Build Evidence Guidelines — verdicts, evidence rules, coverage and phone measurement
+# Build Evidence Guidelines — verdicts, evidence rules and coverage
 
-What a run's result means, what evidence it owes, what the coverage reports are, and how a phone-UI finding
-is measured before code changes. This document was cut from `Build.md`; the numbers did not change, only the
-document that carries them.
+What a run's result means, what evidence it owes, and what the coverage reports are. This document was cut
+from `Build.md`; the numbers did not change, only the document that carries them.
 
 > Rationale, baselines and case histories are `guidelines/BuildEvidence.why.md`; the command transcripts and
 > tallies are `guidelines/Build.recipes.md`.
@@ -78,9 +77,7 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   reads the branch's protection and the required set, derives the status context from the workflow's own job
   name (never a literal here), and exits 1 when a protected branch omits it. A branch that carries **no**
   protection is reported rather than refused — that is an owner's setting, not a defect in this tree, and a
-  check that reddens for it would be red for everyone until somebody with admin rights acts. Measured
-  2026-12-10: `Framstag/NaviVeylin`'s `main` carries no protection at all, so the merge half of task 5.2 is
-  still open (issue #1279) and the CI step reports it.
+  check that reddens for it would be red for everyone until somebody with admin rights acts.
 - **Rule: report tallies, not vibes** — quote `tests/failures/errors` per module from the XML
   (`app/build/test-results/testMobileDebugUnitTest/*.xml` etc.). A bare `BUILD SUCCESSFUL` says nothing about
   what ran.
@@ -141,7 +138,7 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
 - **Rule: the loop records which tree fails the case its gate named** — an item whose gate tally is red carries
   `metrics.gateAttribution`, one of `delta | flaked | base | unattributable`, beside the tally and the waiver fields
   (`tools/loop/state.sh`). `delta` is a case that fails again when the run re-runs it once in the item's own
-  worktree; `flaked` is a case that passes on that one re-run (issue #861) — the red reproduced nowhere, so the item
+  worktree; `flaked` is a case that passes on that one re-run — the red reproduced nowhere, so the item
   is not blocked on it and the answer stands in the waiver's place, with no clause to name; `base` is a case
   that also fails in a detached tree at the run's base commit, and it is a pre-existing red rather than a finding
   about the delta; `unattributable` is a log naming no case, a base tree that could not be made, or a case the base
@@ -151,9 +148,8 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   `delta`, `base` and `unattributable` the field rewrites no tally's prose and changes nothing a red gate does to an
   item — it makes the block readable.
 - **Rule: a red the base carried is subtracted from the tally, by pair** — a gate step red on the base the run
-  starts from is not charged to the item (issue #921, measured 2026-11-14). The step's base state is measured **when a
-  gate first needs it** (issue #944, measured 2026-11-16: a pre-flight over the profile's whole step set cost 1 772 s
-  at the run's start, 1 251 s of it in steps no item of the night would consult), one step at a time, in the item whose
+  starts from is not charged to the item. The step's base state is measured **when a
+  gate first needs it**, one step at a time, in the item whose
   gate went red at it: `gate.sh` re-runs that step on the base in a clean tree at the base commit — the repository's
   main worktree, or the gate's own tree when that is the base — keeps its output beside the run
   (`.pi/issue-loop/base-red.log`), and `state.sh base-red-step` merges it into `run.baseRed`, a map from step to the
@@ -168,7 +164,7 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   step left with none of its own red counts green with the red quoted; a step red on the base **and** red for a case the
   base never had is still red. A step that fails without naming a case is the base's only when the base named none
   there either **and** the two quote the same line: the count the step reports is one for every unnamed red, so the
-  line is the only pair there is (issue #1391). A step whose line differs, or whose record holds no line at all, keeps
+  line is the only pair there is. A step whose line differs, or whose record holds no line at all, keeps
   its red, and the gate names it `LOOP-GATE-BASERED-UNNAMED:<step>` so a reader sees which red it refused to waive.
   Because the measurement is the gate's, the gate that takes it is the one that pays its seconds, and the
   run's start no longer does: nothing is measured before the first item.
@@ -255,7 +251,7 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   directory, bounded by `LOOP_RUN_EVENTS_MAX_BYTES` and rotated to `<file>.1` with a `record-rotated` event as the new
   file's first line. A figure a person quotes from a run is read back from that file with `jq` rather than grepped
   out of the run's transcript, and a record that carries a rotation is quoted as the lower bound it is — the state
-  file stays the authority for the arithmetic the report states. Since issue #907 the record is **complete**, not a
+  file stays the authority for the arithmetic the report states. The record is **complete**, not a
   selection: every run fact the engine prints is a row of it (a print-only site fails
   `driver#everyPrintOnlySiteIsConverted`), so `report.sh --from-events` can recompute the run-level counts from the
   record and print them beside the state's — a difference is named on its own line and the state's figure is still the
@@ -365,38 +361,3 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
 (The baseline figures, the engine/agent timings, the deprecation baselines and the case histories are
 `guidelines/BuildEvidence.why.md` §7; the sample commands and tallies are `guidelines/Build.recipes.md` §7.)
 
-## 11. Measuring a phone UI finding (do this before changing code)
-
-A finding that lives in pixels ("the segment is still not completely visible", "the card is too high", "the
-highlight is the wrong one") cannot be settled by reading projection, fit or layout code: the model and the
-tests you write from it are self-consistent by construction.
-
-1. **Rule: make the app tell you the numbers, coordinate-free.** Add (or read) a diagnostics line that reports
-   indices, pixels, the free band and a verdict — never a position (spec `auto-diagnostics`). The route analysis
-   carries `MapCanvasVM: segment focus: range=… mag=… covered=… band=[0,…] margin=… bboxPx=[…] inside=…`.
-2. **Rule: look at the screenshot, then measure it — never only describe it.** Have a throwaway child session
-   read the frame (§1, "Looking at a screenshot") and say what is on screen; that look is triage, and only its
-   text enters this session. The verdict comes from `tools/measure-highlight.py`, which finds the
-   analysed-segment highlight by its casing colour, derives the card top from a `uiautomator dump` and prints
-   the highlight's bounding box against the free band (exit 0 inside / 1 clipped / 2 no highlight). Only the
-   script's numbers and exit code are evidence — a vision description never replaces them. Screenshot, dump and
-   the app's own `MapCanvasVM: segment focus:` line must come from the same moment, and the script takes that
-   literal line as a required input (`--state`) — the line is printed only for an analysed step, so a verdict is
-   answered only for a frame that carries one, and a band that ends at the canvas bottom or disagrees with the
-   shot's is refused.
-   A refusal is `verdict: REFUSED (<reason>)` with the no-highlight exit 2, never `inside`; a positive verdict
-   still needs the match to be a stroke — hundreds or thousands of `px` over many rows, not tens of pixels
-   spread wide.
-3. **Rule: compare the two verdicts.** Model `inside=true` + measured `CLIPPED` is the bug. Model `inside=true`
-   + measured `inside=true` means the symptom is somewhere else — ask the owner *where* and *when* before
-   changing anything.
-4. **Rule: say when a measurement was impossible** (a stationary emulator cannot produce follow drift) instead
-   of implying device proof.
-5. **Rule: iterate with focused suites and drive the device with one reusable script** —
-   `--tests "com.naviveylin.ui.<area>.*"`, the full both-flavor gate once before the commit, and a scratch
-   script kept outside the tracked tree (`.pi/logs/<check-name>/`, `/tmp`), never beside a skill. The skills
-   under `.pi/skills/` are versioned (§1) — rules that must survive belong here, in `AGENTS.md` or in
-   `openspec/config.yaml`.
-
-(The detector's coverage, the measured false-positive case and the worked example are
-`guidelines/BuildEvidence.why.md` §11.)

@@ -1,0 +1,3 @@
+FAIL theBuildGateDocumentHoldsNoIssueCitation — BuildGate.md names 8 issue citation(s); the normative layer holds none
+FAIL theBuildGateDocumentNamesNoBareIssueNumber — BuildGate.md carries 2 bare issue number(s) in bold
+PASS theRationaleCompanionCarriesTheProvenance

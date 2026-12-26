@@ -64,17 +64,3 @@ HEAD, re-measurable by reverting `3.dp.toPx()` to `3f`). The speed badge's warni
 theme-derived, so white text stays readable in both light and dark schemes — the M3 dark-scheme `error`
 color is a light pink that would fail contrast with white text.
 
-## §8a The daylight palette's contrast derivations
-
-Way labels are drawn after way fills and carry no halo, so every road fill is a black label's backdrop.
-The former motorway `#4440ec` gave only 3.19:1; the new fills give 5.97 / 8.97 / 8.95 / 14.57. Highway
-shields draw WHITE text, so their own darker constant `darken(base, 0.45)` (`#454387` / `#5a5987` /
-`#874c4c`) gives white text 8.73 / 6.53 / 6.63; reusing the road fill would leave shield text at
-3.52 / 2.34 / 2.35, and the trunk and primary shields were already failing at 3.83 / 3.90. The
-`thinXColor` hairline (the `<0.45mm:3px` branch, which the renderer enters only below 0.45 mm *and* 3 px) is
-judged on 1.6:1 plus a 25-degree hue separation from land, not on the text threshold — the palette already
-ships `thinSecondaryColor` at 1.22:1 and `thinTertiaryColor` at 1.08:1, and a luminance-only floor of 2.0 is
-unsatisfiable for the new trunk and primary fills, which are themselves only 2.02:1 and 2.03:1 against land.
-`motorwayJunctionLabelColor` relies on `style: emphasize` (the Cairo painter strokes a white glyph halo),
-which is part of the requirement, not an optional extra.
-

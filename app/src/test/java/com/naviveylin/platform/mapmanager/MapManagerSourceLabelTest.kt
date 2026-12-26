@@ -153,7 +153,7 @@ class MapManagerSourceLabelTest {
     private fun viewModel(): MapManagerViewModel {
         downloadManager = FakeMapDownloadManager(installedDirs = { installedDirectories() })
         val context = ApplicationProvider.getApplicationContext<Application>()
-        val storage = com.naviveylin.data.SettingsStorage(context)
+        val storage = com.naviveylin.settings.SettingsStorage(context)
         val provider = MapProvider("karry.cz", "https://osmscout.karry.cz", "")
         val viewModel = mapManagerViewModelForTest(
             context,

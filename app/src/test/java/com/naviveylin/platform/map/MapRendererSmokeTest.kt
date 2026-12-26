@@ -1,8 +1,10 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.MapRenderer
+
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.naviveylin.core.platform.RenderBitmapPool
-import com.naviveylin.data.RenderMode
+import com.naviveylin.settings.RenderMode
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.CoroutineScope

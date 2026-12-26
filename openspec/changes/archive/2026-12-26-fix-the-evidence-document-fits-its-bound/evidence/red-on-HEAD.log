@@ -1,0 +1,7 @@
+docsize probe over /home/tim/projects/NaviVeylin/.pi/worktrees/item-2
+  BuildEvidence.md bytes=34306 section11=1
+  BuildNative.md bytes=15634 section11=0
+  FAIL theEvidenceDocumentFitsItsBound — BuildEvidence.md is 34306 bytes, past the bound 32000
+  FAIL theSectionMovedToTheNativeDocument — section 11 is still carried by BuildEvidence.md
+  PASS theNativeDocumentFitsItsBound
+tests=3 failures=2

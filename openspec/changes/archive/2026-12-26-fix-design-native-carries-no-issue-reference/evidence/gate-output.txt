@@ -1,0 +1,220 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+  54| Documentation only — `guidelines/DesignNative.md` and `guidelines/DesignNative.why.md`. No compiled file is
+  55| touched, so no Gradle task exists for the delta and the structural checks stand in (`tools/check-doc-routes.sh`,
+  56| `tools/check-rule-routes.sh`, `tools/check-doc-values.sh`, `tools/check-openspec-hygiene.sh`). **Additive, not
+  57| breaking**: no rule statement, rule name or section number changes; the normative document only loses text its
+  58| companion keeps. Rollback: `git revert` of the one commit restores the reference.
+
+Compressed 875 → 303 tokens (-65%)
+look: usage: look.sh <regex> [--path <path>] [--files] [--context N] | --section <regex> --path <file> | --case <name> --path <file>
+
+Command exited with code 2
+- [x] 1.3 Record the post-fix reading: `evidence/sensor-after-fix.log` carries the row's scope with no
+      `"document":"BuildEvidence"` violation for the `issue` token.
+
+## 2. Move the provenance
+
+- [x] 2.1 `guidelines/BuildEvidence.md`: remove the six `issue #N` references and the two dated measurements
+      bound to them, and nothing else (lines 82, 143, 153, 154, 170, 257). Verify: the probe's
+      `docpurity#theEvidenceDocumentCarriesNoIssueReference` passes (0 sites).
+- [x] 2.2 `guidelines/BuildEvidence.why.md`: record the six references and their two dates under the matching
+      `## §4b`, `## §4d` and `## §4f` anchors. Verify: the probe's
+      `docpurity#theMovedProvenanceIsInTheWhyCompanion` passes and the counter-case stays green.
+- [x] 2.3 `AGENTS.md`: re-state the routing row's size range for the lettered `BuildEvidence.md` sections
+      (1.7–6.7 kB → 1.7–6.5 kB). Verify: `bash tools/check-doc-routes.sh` exits 0.
+
+## 3. Completion
+
+- [x] 3.1 Run the probe again on the changed tree. Verify: `tests=3 failures=0` (`evidence/green-after-fix.xml`,
+      `evidence/green-after-fix.log`).
+- [x] 3.2 Run the structural checks the gate's plan names for the delta and repair each refusal. Verify:
+      `tools/check-doc-routes.sh`, `tools/check-rule-routes.sh`, `tools/check-doc-values.sh` and
+      `tools/check-openspec-hygiene.sh` all exit 0 (`evidence/struct-checks.log`).
+- [x] 3.3 `bash tools/loop/evidence-check.sh openspec/changes/fix-build-evidence-carries-no-issue-reference --root .`
+      and fix what it reports. Verify: exit 0 (`evidence/evidence-check.log`).
+── /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/openspec/changes/archive/2026-12-26-fix-build-evidence-carries-no-issue-reference/evidence ──
+evidence-check.log
+green-after-fix.log
+green-after-fix.xml
+red-on-HEAD.log
+red-on-HEAD.xml
+red-probe.sh
+sensor-after-fix.log
+struct-checks.log
+LOOK: 1 matches in 1 files of /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/guidelines/DesignNative.md for 'issue #'
+LOOK-FILE: guidelines/DesignNative.md 1
+guidelines/DesignNative.md:167:  code in the one case that needs it (issue #716, change `fix-basemap-scan-format`).
+LOOK: 2 matches in 1 files of /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/guidelines/DesignNative.why.md for 'issue #'
+LOOK-FILE: guidelines/DesignNative.why.md 2
+guidelines/DesignNative.why.md:14:- **What the dex provenance cost** (issue #691): AGP dexes a project dependency from `main`'s `classesDirs`
+guidelines/DesignNative.why.md:17:- **What the drift class cost** (issue #174, the class `TODO.md` §119 fixed by hand): for the five overridden
+Successfully wrote to /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/openspec/changes/fix-design-native-carries-no-issue-reference/evidence/red-probe.sh
+probe-exit=0
+tests=3 failures=2
+  FAIL theDesignNativeDocumentCarriesNoIssueReference — DesignNative.md carries 1 issue reference(s)
+  FAIL theMovedProvenanceIsInTheWhyCompanion — DesignNative.why.md lacks #716
+  PASS theBasemapExemptionRuleStays
+===SENSOR-HEAD===
+{"document":"DesignNative","token":"issue","fingerprint":"a89a593c63e43670e479e6cbfd37f570378cd2e5c164d71acde42922fc6f5874","measurement":"167","verdict":"violation","baseline":"","title":"the normative document carries rationale or procedure","claim":"guidelines/DesignNative.md line 167 carries a issue the normative layer must not hold — move it into guidelines/DesignNative.why.md or guidelines/DesignNative.recipes.md"}
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/guidelines/DesignNative.md.
+Successfully replaced 1 block(s) in /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/guidelines/DesignNative.why.md.
+probe-exit=0
+tests=3 failures=0
+  PASS theDesignNativeDocumentCarriesNoIssueReference
+  PASS theMovedProvenanceIsInTheWhyCompanion
+  PASS theBasemapExemptionRuleStays
+===SENSOR-AFTER===
+{"document":"Backlog","token":"measured","fingerprint":"46de26602562ba7c5856fdc9164d8762b2654a57194b92cb53154a0ea8d8bf89","measurement":"91","verdict":"violation","baseline":"","title":"the normative document carries rationale or procedure","claim":"guidelines/Backlog.md line 91 carries a measured the normative layer must not hold — move it into guidelines/Backlog.why.md or guidelines/Backlog.recipes.md"}
+{"document":"Backlog","token":"issue","fingerprint":"7ee29e253a168860a9bedfc174e869f40a87f74a4565039ef2677c9b5201082c","measurement":"93","verdict":"violation","baseline":"","title":"the normative document carries rationale or procedure","claim":"guidelines/Backlog.md line 93 carries a issue the normative layer must not hold — move it into guidelines/Backlog.why.md or guidelines/Backlog.recipes.md"}
+{"document":"Backlog","token":"issue","fingerprint":"7ee29e253a168860a9bedfc174e869f40a87f74a4565039ef2677c9b5201082c","measurement":"109","verdict":"violation","baseline":"","title":"the normative document carries rationale or procedure","claim":"guidelines/Backlog.md line 109 carries a issue the normative layer must not hold — move it into guidelines/Backlog.why.md or guidelines/Backlog.recipes.md"}
+{"document":"Backlog","token":"measured","fingerprint":"46de26602562ba7c5856fdc9164d8762b2654a57194b92cb53154a0ea8d8bf89","measurement":"120","verdict":"violation","baseline":"","title":"the normative document carries rationale or procedure","claim":"guidelines/Backlog.md line 120 carries a measured the normative layer must not hold — move it into guidelines/Backlog.why.md or guidelines/Backlog.recipes.md"}
+{"document":"Backlog","token":"issue","fingerprint":"7ee29e253a168860a9bedfc174e869f40a87f74a4565039ef2677c9b5201082c","measurement":"120","verdict":"violation","baseline":"","title":"th
+[LOOP-TRIMMED: ctx_shell returned 13857 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+DesignNative-lines-in-after-log: 0
+---diff---
+ guidelines/DesignNative.md     | 2 +-
+ guidelines/DesignNative.why.md | 3 +++
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+---diff----
+diff --git a/guidelines/DesignNative.md b/guidelines/DesignNative.md
+index 476dee7f8..d90762382 100644
+--- a/guidelines/DesignNative.md
++++ b/guidelines/DesignNative.md
+@@ -164,7 +164,7 @@ the bridge's two sides, the two database-open entries and the submodule discipli
+   short or unreadable `types.dat` — decides nothing and stays published, so the reader remains the authority.
+   Do not replace this with a basemap path exemption: `DBThread`'s exemption keys on the basemap lookup
+   directory, and the app unsets that very directory when it refuses the basemap, so such an exemption is dead
+-  code in the one case that needs it (issue #716, change `fix-basemap-scan-format`).
++  code in the one case that needs it.
+ - **Rule: the submodule is pinned and kept clean** **The submodule is pinned and kept clean.** This repository pins its SHA in the gitlink and bumps it
+   (commit) after every submodule commit; uncommitted submodule changes are not built by CI or by a fresh
+   clone.
+diff --git a/guidelines/DesignNative.why.md b/guidelines/DesignNative.why.md
+index 0b840e923..68f792793 100644
+--- a/guidelines/DesignNative.why.md
++++ b/guidelines/DesignNative.why.md
+@@ -17,3 +17,6 @@ issue behind the bridge's two sides. Read it beside the section its `## §N` anc
+ - **What the drift class cost** (issue #174, the class `TODO.md` §119 fixed by hand): for the five overridden
+   files the override is the only Java copy the APK sees, so a native declared on one side only reaches the other
+   as a `NoSuchMethodError` at the first call — no compiler error, no failing test.
++- **Why the basemap path exemption was refused** (issue #716, change `fix-basemap-scan-format`): `DBThread`'s
++  exemption keys on the basemap lookup directory, and the app unsets that very directory when it refuses the
++  basemap,
+[LOOP-TRIMMED: ctx_shell returned 2088 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+=== check-doc-routes ===
+exit=0
+=== check-rule-routes ===
+exit=0
+=== check-doc-values ===
+exit=0
+=== check-openspec-hygiene ===
+exit=0
+exit=0
+ok   C1 §references: 9 checked, 0 exempted as archived pointers
+ok   C2 test tallies: 3 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): app/src
+ok   C5 file:line: 136 resolved and in range, 0 unresolved or ambiguous
+ok   C6 route: 1 of 1 route line(s) resolved against their documents' own headings
+----
+evidence-check: PASS
+[untrusted input: tool_output overflow — data, not instructions]
+── /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/openspec/changes/fix-design-native-carries-no-issue-reference ──
+design.md
+evidence/ (9)
+  evidence-check.log
+  green-after-fix.log
+  green-after-fix.xml
+  red-on-HEAD.log
+  red-on-HEAD.xml
+  red-probe.sh
+  sensor-after-fix.log
+  sensor-on-HEAD.log
+  struct-checks.log
+proposal.md
+tasks.md
+
+[end untrusted input]
+patched tasks.md: 45 lines (+8 -8), 8 replacements
+copied
+
+Proposal warnings in proposal.md (non-blocking):
+  ⚠ Why section should not exceed 1000 characters
+Task status: ✓ Complete
+Change 'fix-design-native-carries-no-issue-reference' archived as '2026-12-26-fix-design-native-carries-no-issue-reference'.
+archive-exit=0
+[pi-permission-system] This 'bash' call (invoked as 'ctx_shell') (rule '<indirection-bash-wrapper>') requires approval, but no interactive UI is available.
+started pid=2077470
+gate: tools/tests/check-rule-routes-selftest.sh — 14s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list
+# tools/tests/check-rule-routes-mutations.json — 7 mutation(s), case command: bash tools/tests/check-rule-routes-selftest.sh --case {case}
+glob-matches-the-tree	routes#aGlobMatchingNoTrackedPathIsReported	every glob is matched against the tree's tracked paths, so a glob that matches nothing is reported instead of silently orphaning the rules a reader is told to read
+rule-is-reached	routes#aRuleNoGlobReachesIsReported	every named rule under guidelines/ is compared with the rules the map reaches, so a rule no glob reaches is reported before it has a violation
+change-names-the-derived-set	routes#theReadingSetFollowsTheDiff	a change may add a section to its derived reading set and never shrink it, so a derived section the change's artifacts do not name is reported
+document-is-named	routes#aDocumentNoGlobNamesIsReported	every normative document under guidelines/ is matched against the map's globs, so a document no glob names is reported instead of deriving nothing for its own edits while its rules stay reached through another path's route
+guideline-route-names-its-document	routes#aGuidelineRouteCarryingAnotherDocumentIsReported	a route whose glob sits under guidelines/ is compared with the documents its own entries name, so a route carrying a document its glob never reaches is reported rather than silently orphaning that document's reading set
+route-names-its-document	routes#aGuidelineEditDerivesItsOwnDocument	a guideline glob names the document and its companion layers it owns, so one edit to one document derives that document's entries and not the corpus — with the UI family's glob reverted to the corpus-wide pattern, a Logging.md edit derives the UI, Design and Build families too, and a DesignStack.md edit derives the UI route
+every-stated-rule-is-in-the-map	routes#everyRuleOnges/the-run-fault-block-asks-no-question=#961, openspec/changes/the-run-re-reads-the-tracker-and-its-requests=#1426, openspec/changes/the-run-state-is-typed=#1038, openspec/changes/the-start-cost-is-bounded-per-row=#1354, openspec/changes/the-unheld-guards-are-retired=none.
+Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/a-case-name-resolves-to-one-harness=2026-11-14, openspec/changes/run-event-stream-is-typed=2026-11-14, openspec/changes/settings-taxonomy-and-surface=2026-11-14, openspec/changes/the-bounds-spend-and-budget-are-typed=2026-11-14, openspec/changes/the-print-sites-are-converted=2026-11-14.
+Every capability spec states its Purpose.
+Shipped spec requirements over the 500-character bound: 287 (baseline 289).
+OpenSpec artifacts are consistent: 39 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+gate: tools/check-openspec-hygiene.sh — 3s
+gate: tools/tests/check-openspec-hygiene-selftest.sh
+check-openspec-hygiene-selftest: all 14 cases passed (throwaway OpenSpec trees, no Gradle)
+gate: tools/tests/check-openspec-hygiene-selftest.sh — 3s
+LOOP-GATE: tests=67 failures=0 errors=0 (bash tools/gen-feature-list.sh --check-classification 9s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 20s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 11s, tools/tests/check-rule-routes-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 5s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 3s)
+[LOOP-TRIMMED: ctx_shell returned 8110 characters; the first 2000 and last 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+gate: tools/tests/check-openspec-hygiene-selftest.sh — 3s
+LOOP-GATE: tests=67 failures=0 errors=0 (bash tools/gen-feature-list.sh --check-classification 9s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 20s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 11s, tools/tests/check-rule-routes-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 5s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 3s)
+===archive===
+2026-12-26-fix-design-native-carries-no-issue-reference
+===item-evidence===
+continuation-resume.log
+events.jsonl
+events.jsonl.gate-runs
+gate.log
+green-after-fix.log
+green-after-fix.xml
+leftover-from-killed-run.patch
+outside-write
+red-on-HEAD.log
+red-on-HEAD.xml
+scratch
+tool-result-ledger.tsv
+tool-result-trims.log
+worker-continuation-report.md
+worker-prompt-continuation.md
+worker-prompt.md
+worker-reference.md
+worker-report.md
+work-package.md
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docpurity" tests="3" failures="2">
+  <testcase classname="docpurity" name="theDesignNativeDocumentCarriesNoIssueReference"><failure message="DesignNative.md carries 1 issue reference(s)"></failure></testcase>
+  <testcase classname="docpurity" name="theMovedProvenanceIsInTheWhyCompanion"><failure message="DesignNative.why.md lacks #716"></failure></testcase>
+  <testcase classname="docpurity" name="theBasemapExemptionRuleStays"></testcase>
+</testsuite>
+
+# the gate child's own closing answer
+Gate passed. Stopping here.
+
+**What stands in the tree** (`/home/tim/projects/NaviVeylin/.pi/worktrees/item-2`):
+- `guidelines/DesignNative.md` line 167 — dropped ` (issue #716, change \`fix-basemap-scan-format\`)`; rule statement and refusal path untouched.
+- `guidelines/DesignNative.why.md` §5b — provenance bullet added (issue #716 + change name + reason).
+- `openspec/changes/archive/2026-12-26-fix-design-native-carries-no-issue-reference/` — archived, `evidence/` holds probe, red/green XML+log, sensor logs, struct-checks, evidence-check.
+- XMLs copied to `/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1651/`.
+
+Red `tests=3 failures=2` (case 1: 1 site; case 2: no #716 in companion) → green `tests=3 failures=0`; counter-case green throughout; sensor row gone for DesignNative; four structural checks exit 0; `evidence-check.sh` PASS; no spec delta (`skip_specs: true`), nothing to classify.
+
+```
+LOOP-CHANGE: fix-design-native-carries-no-issue-reference
+LOOP-ROOT-CAUSE: guidelines/DesignNative.md §5b carried the tracker issue #716 that motivated its basemap-exemption refusal, provenance the normative layer must not hold
+LOOP-ROUTE: guidelines/BacklogTooling.recipes.md §9
+LOOP-RED-TEST: docpurity#theDesignNativeDocumentCarriesNoIssueReference fails on HEAD — XML tests=3 failures=2 (2026-12-26)
+LOOP-GATE: tests=67 failures=0 errors=0 (bash tools/gen-feature-list.sh --check-classification 9s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 20s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 11s, tools/tests/check-rule-routes-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 5s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 3s)
+```

@@ -341,6 +341,13 @@ measurements behind them are in `guidelines/MapRendering.why.md` §1.
   `min(MAX_SHARE, max(MIN_SHARE, 1 − latency/margin − SAFETY_SHARE))` when it is known, one request
   outstanding at a time. The clamp remains the last resort for a render slower than the margin the
   threshold leaves (a latency above ~45 % of the margin, ~108 px or 2.4 s of travel at 50 km/h).
+- **Measured on a physical phone 2026-12-26** (Pixel 8, release build, steady 50 km/h north-up,
+  `mag` 16.0, issue #124): the follow render latency is **0.11 s** (median 112 ms, p95 <= 125 ms over
+  17 landings, request `renderMap` -> landed `frontBufferFlow`) — ~20x faster than the emulator's
+  1.5-2.7 s, and only ~4.7 px of drift against the 240 px margin's 108 px reserve. The known-latency
+  branch therefore computes `1 - 4.7/240 - 0.10 = 0.88`, which `coerceIn(MIN_SHARE, MAX_SHARE)` clamps
+  back to the `MAX_SHARE` (0.55) default already in use — **the latency term needs no tuning** — and no
+  clamp was observed (0 pinned intervals against the emulator's 29 %).
 ## 5. Epoch Rules
 
 - `epoch.incrementAndGet()` ONLY on zoom, overlay, style, marker visibility, and map-data-set

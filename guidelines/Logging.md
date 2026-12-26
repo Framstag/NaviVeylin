@@ -49,14 +49,12 @@ one bridge) plus a route here.
   the type names the installed database cannot resolve as **one line per parsed style file** (`Unknown types in '<file>': N (<sample>, N more)`) — never one line per rule occurrence; the
   complete per-name list needs `osmscout::log.Debug(true)` (native debug is off by default). The count is a
   property of the **installed data**, not of the app: a database whose type configuration predates the
-  shipped stylesheet reports many names per file (measured 2026-11-13 on `emulator-5554` with a stale
-  `andorra` + a format-26 basemap: 196 names per load over 8 style files, `amenity.oss` 103 of them),
-  while a database downloaded from the map source reports **at most two** by-design names
-  (`natural_waterfall` — `map.ost` "deliberately NOT defined as a regular import type";
-  `basemap_boundary_country` — declared in `basemap.ost` and reached by the main parse). The remedy for
-  the first shape is a re-download from the source, never a code change. A startup loads the set more than
-  once (5 loads measured 2026-11-13; 13 in the 2026-10-02 measurement = 104 lines, `TODO.md` §120), so
-  compare per file and not the raw total; a per-occurrence warning wall means the condensation regressed
+  shipped stylesheet reports many names per file, while a database downloaded from the map source reports
+  **at most two** by-design names (`natural_waterfall` — `map.ost` "deliberately NOT defined as a regular
+  import type"; `basemap_boundary_country` — declared in `basemap.ost` and reached by the main parse). The
+  remedy for the first shape is a re-download from the source, never a code change. A startup loads the set
+  more than once, so compare per file and not the raw total; a per-occurrence warning wall means the
+  condensation regressed
   (`guidelines/Build.md` §10)
 - **Rule: the search request line is written once per request at `Info`.** The **search request line** —
   `search: slot=<name> gen=<n> aborted=<bool> nativeMs=<ms>` — is written once
@@ -78,9 +76,8 @@ one bridge) plus a route here.
   that rather than a reviewer's eye. The record is bounded (`LOOP_RUN_EVENTS_MAX_BYTES`) and its rotation is an event
   of its own; one file holds every run of this project, so a run's facts are the rows after its `run-start` and a
   rotation can split a run across two files, making a rotated record a lower bound. **Every line the engine prints
-  for a run fact is one of these rows** (issue #907): a site that printed without recording failed the suite
-  (`driver#everyPrintOnlySiteIsConverted`) and was converted rather than kept beside an emit, so a reader may take
-  any run's line from the record instead of a transcript. A number a person quotes from a run comes from `jq` over the
+  for a run fact is one of these rows**: a reader may take any run's line from the
+  record instead of a transcript. A number a person quotes from a run comes from `jq` over the
   record, not a transcript line — and `report.sh --from-events` prints that reading beside the figures it derives
   from the state, which stays the authority.
 

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docpurity" tests="3" failures="2">
+  <testcase classname="docpurity" name="theFeatureListDocumentCarriesNoMeasuredFigure"><failure message="FeatureList.md carries 1 measured figure(s)"></failure></testcase>
+  <testcase classname="docpurity" name="theMovedMeasurementIsInTheWhyCompanion"><failure message="FeatureList.why.md carries no measured figure"></failure></testcase>
+  <testcase classname="docpurity" name="theRuleStatementStaysInTheBaseDocument"></testcase>
+</testsuite>

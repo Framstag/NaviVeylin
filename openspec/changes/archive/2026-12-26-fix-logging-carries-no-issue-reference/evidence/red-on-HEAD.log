@@ -1,0 +1,3 @@
+FAIL theLoggingDocumentHoldsNoIssueCitation — Logging.md carries 1 issue reference(s)
+FAIL theMovedProvenanceIsInTheRecipesCompanion — Logging.recipes.md lacks #907
+PASS theRulerFindsAnIssueReference

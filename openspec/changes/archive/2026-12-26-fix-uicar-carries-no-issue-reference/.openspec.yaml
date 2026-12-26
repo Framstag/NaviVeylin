@@ -1,0 +1,8 @@
+# This change carries no spec delta: it removes one `issue #N` reference from a normative guideline, and
+# `documentation-ownership`' "A normative document carries no rationale and no procedure"
+# (openspec/specs/documentation-ownership/spec.md:642) already forbids that reference. Writing the same sentence
+# again as a change-relative delta would merge nothing at archive. See proposal.md, "Spec delta: none, and why".
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1702
+skip_specs: true

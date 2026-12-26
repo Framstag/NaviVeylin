@@ -5,13 +5,13 @@ import androidx.test.core.app.ApplicationProvider
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.data.AmbientLightSensitivity
-import com.naviveylin.data.AppSettings
+import com.naviveylin.settings.AppSettings
 import com.naviveylin.data.AssetCopier
-import com.naviveylin.data.DarkModeController
-import com.naviveylin.data.DarkModePreference
+import com.naviveylin.settings.DarkModeController
+import com.naviveylin.settings.DarkModePreference
 import com.naviveylin.data.FavoriteRepository
 import com.naviveylin.searchaddress.SearchHistoryRepository
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.ui.settings.SettingsController
 import com.naviveylin.data.ViewportStorage
 import com.naviveylin.location.LocationService

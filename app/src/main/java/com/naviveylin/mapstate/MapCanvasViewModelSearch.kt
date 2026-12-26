@@ -343,7 +343,7 @@ private fun MapCanvasViewModel.beginFavoriteSelection(fav: com.framstag.libosmsc
  */
 private fun MapCanvasViewModel.fitFavoriteBoundingBox(bbox: DoubleArray?, lat: Double, lon: Double) {
     val targetMag = if (bbox != null && bbox.size == 4) {
-        com.naviveylin.platform.map.verifiedAreaFit(
+        com.naviveylin.mapcanvas.verifiedAreaFit(
             bbox, lat, lon, screenWidth, screenHeight, projectionDpi,
             minZoom = MapCanvasViewModel.MIN_AREA_ZOOM, angleRad = _uiState.value.viewport.angle
         )

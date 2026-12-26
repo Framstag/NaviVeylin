@@ -21,7 +21,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#stateNamesTheItemInProgress'
   printf '%s\n' 'run#skipEscalationCarriesTheDecision'
   printf '%s\n' 'run#workPackageCarriesTheRecordedDecision'
-  printf '%s\n' 'run#claimedGateWithoutEvidenceIsBlocked'
+  printf '%s\n' 'run#claimedGateWithoutEvidenceIsACut'
   printf '%s\n' 'run#theGateColumnNamesThisItemsGateResult'
   printf '%s\n' 'run#aSkipIsNoGateToRerun'
   printf '%s\n' 'run#citedEvidenceMustTravelWithTheChange'
@@ -124,12 +124,14 @@ case_run_aRecordedItemsLeftoversAreKeptAndTheStartGoesOn() {
   tree="$p/.pi/worktrees/loop"
   patch="$p/.pi/issue-loop/items/21/leftover-from-killed-run.patch"
   reason=$(jq -r '.run.stop.reason // ""' "$f")
-  # The item whose work the tree holds is recorded once, by its own arm, with its own reason and its own escalation.
+  # The item whose work the tree holds is recorded once, by its own arm, with its own reason. Its own end-item commit
+  # was refused, and a claim the tree does not carry is the run's own child's: the attempt ends a cut, which the next
+  # run retries, so the run writes nothing to the tracker for it (issue #961).
   assert_eq "1" "$(jq -r '[.items[] | select(.issue == 21)] | length' "$f")" \
     "the item whose work the tree holds is recorded once, not once per account of it"
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$f")" "and it is blocked, which is what its own arm decided"
-  assert_eq "agent/needs-decision" "$(jq -r '.items[0].escalatedLabel' "$f")" \
-    "with the escalation its arm wrote, so the discard is not a silent one"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$f")" "and it is a cut, which is what its own arm decided"
+  assert_eq "" "$(jq -r '.items[0].escalatedLabel // ""' "$f")" \
+    "and no escalation is written for a cut — the next run starts the item again"
   # …and the work it left is written down **before** it is discarded (issue #308): the record is the whole reason the
   # dirt is discardable at all.
   [ -f "$patch" ] || fail "the work of an item this run recorded was discarded without a record: $out"
@@ -200,9 +202,9 @@ case_run_theStartAfterTheRunsOwnEndedChildIsNotRefused() {
   conf="$d/loop.conf"
   conf_with_child_cap 2 "$conf"
   grep -qx 'LOOP_CHILD_MAX_SECONDS=2' "$conf" || fail "this case could not shorten the child cap in loop.conf"
-  # The first item's child writes, then outlasts the 2 s cap, so the run ends it and its work is what the tree
-  # carries when the second item's start is refused. The second item's child works and ends by itself, which is
-  # the start the run lost.
+  # The first item's child writes, then outlasts the 2 s cap, so the run ends it and its work is committed on its own
+  # branch; the second item's start is not refused. The second item's child works and ends by itself, which is the
+  # start the run lost.
   stub_per_item_worker "$d" 'VERDICT: PASS' 'VERDICT: PASS' '
     if [ "$n" -eq 1 ]; then
       printf "half-applied\n" > half-applied.txt
@@ -220,7 +222,10 @@ case_run_theStartAfterTheRunsOwnEndedChildIsNotRefused() {
   assert_contains "$(cat "$patch")" "half-applied.txt" "the patch still carries the dirt the run discarded"
   assert_eq "2" "$(grep -c '^prompt: worker-prompt.md$' "$PI_STUB_LOG" || true)" \
     "the item after the cap-ended one starts, so one item's cap no longer ends its run: $out"
-  assert_contains "$out" "the work #21 left" "the run says which item's work it discards, and where the record is"
+  assert_contains "$(git -C "$tree" log -1 --format='%B' "$(git -C "$tree" branch --list 'fix/issue-21*' --format='%(refname:short)' | head -1)")" \
+    "Loop-Interrupted:" "the work #21 left is a marked commit on its own branch, not dirt the next start refuses"
+  assert_not_contains "$out" "carries commits the base does not" \
+    "and the next start is not refused for it"
   [ ! -f "$tree/half-applied.txt" ] || fail "the recorded dirt was not discarded, so the next start is refused"
   assert_eq "" "$(git -C "$tree" status --porcelain)" "and the run leaves a tree the next start accepts"
   assert_not_contains "$reason" "the worktree is not clean" "the stop is a count of items, not the tree: $reason"
@@ -406,7 +411,7 @@ case_run_workPackageCarriesTheRecordedDecision() {
   assert_contains "$(cat "$package")" 'decision: 2' "and the answer itself"
   assert_eq "1" "$(grep -c '^ITEM_DECISION$' "$package" || true)" "exactly one closing marker"
 }
-case_run_claimedGateWithoutEvidenceIsBlocked() {
+case_run_claimedGateWithoutEvidenceIsACut() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
   local d p
   d=$(scratch); p=$(new_project)
@@ -424,9 +429,12 @@ case "$1" in
 esac
 ACTION
   run_loop "$p" --items 1 --minutes 90 --review on >/dev/null 2>&1 || fail "the run itself failed"
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$(state_file "$p")")" "a gate claim with no evidence is blocked"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$(state_file "$p")")" "a gate claim with no evidence ends the attempt as a cut"
+  assert_eq "unverified" "$(jq -r '.items[0].stopReason' "$(state_file "$p")")" "and the record names the class that ended it"
   assert_contains "$(jq -r '.items[0].note' "$(state_file "$p")")" "the gate's tally directory holds no XML" "the reason names what the run looked for"
   assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "and the item is not closed"
+  assert_eq "0" "$(grep -c 'add-label agent/needs-decision' "$GH_STUB_RECORD" || true)" \
+    "and no decision label is written, because the item was never read"
 }
 case_run_theGateColumnNamesThisItemsGateResult() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/report.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
@@ -538,7 +546,8 @@ case "$1" in
 esac
 ACTION
   run_loop "$p" --items 1 --minutes 90 --review on >/dev/null 2>&1 || fail "the run itself failed"
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$(state_file "$p")")" "evidence that does not travel with the change is blocked"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$(state_file "$p")")" \
+    "evidence that does not travel with the change is a cut, not a block (issue #961)"
   assert_contains "$(jq -r '.items[0].note' "$(state_file "$p")")" "carries no evidence" "the reason names the missing half"
 }
 case_run_needsDecisionIsEscalatedWithTheWork() {

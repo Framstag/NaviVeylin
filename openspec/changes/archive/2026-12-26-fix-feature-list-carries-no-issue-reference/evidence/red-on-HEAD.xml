@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docpurity" tests="3" failures="2">
+  <testcase classname="docpurity" name="theFeatureListDocumentHoldsNoIssueCitation"><failure message="FeatureList.md carries 2 issue reference(s)"></failure></testcase>
+  <testcase classname="docpurity" name="theMovedProvenanceIsInTheRecipesCompanion"><failure message="FeatureList.recipes.md lacks #926, #914"></failure></testcase>
+  <testcase classname="docpurity" name="theRulerFindsAnIssueReference"></testcase>
+</testsuite>

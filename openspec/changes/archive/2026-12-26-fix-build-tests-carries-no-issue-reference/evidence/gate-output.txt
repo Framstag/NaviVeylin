@@ -1,0 +1,216 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+
+worker.md 320L lines:258-320
+ 258| 
+ 259| A finding you make here is not a reason to stop. Fix it, or — when it is outside this item — name it as a `NOTE:`
+ 260| in your report, so the reviewer meets it already named rather than paying a round to find it.
+ 261| 
+ 262| {{GATE_STEP}}
+ 263| 
+ 264| ## What the run reads back from your report
+ 265| 
+ 266| End your output with exactly these lines, and keep them the last lines. The run verifies each of them
+ 267| against the tree itself, and it starts the tail process from them: a line you leave out is a fact that process does
+ 268| not get.
+ 269| 
+ 270| ```
+ 271| LOOP-CHANGE: <the change name, or - when nothing was planned>
+ 272| LOOP-ROOT-CAUSE: <one line>
+ 273| LOOP-ROUTE: guidelines/<doc>.md §<id>
+ 274| LOOP-RED-TEST: <case name> fails on HEAD — XML tests=<n> failures=<n> (<timestamp>)
+ 275| LOOP-GATE: tests=<n> failures=<n> errors=<n> (<flavour/module coverage>)
+ 276| LOOP-DIFF-READY: <the change name — required in place of the gate line when the gate is not yours>
+ 277| ```
+ 278| 
+ 279| `LOOP-ROUTE` is the line the change's own markdown carries as well, and the markdown is the copy that matters: C6
+ 280| reads that file, resolves the id against the headings the named document carries, and refuses an id it does not
+ 281| carry — so a route that only this block printed would resolve nothing.
+ 282| 
+ 283| **The gate line, or the diff marker, is what ends your session** — whichever Phase D put at the end of it. `LOOP-GATE`
+ 284| is required when you ran the gate, and a `LOOP-GATE` you did not run is a false claim the tree contradicts.
+ 285| `LOOP-DIFF-READY` is required when the gate was deferred, and its value is the change whose diff is ready to be read:
+ 286| that is what the run hands the gate child and the reviewer in place of a gate line, and printing a gate line there
+ 287| instead is a claim about a gate that has not been run.
+ 288| 
+ 289| **A verdict is yours only when the item never reached the end of Phase D.*
+[LOOP-TRIMMED: ctx_read returned 2201 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+worker.md 320L lines:288-320
+ 288| 
+ 289| **A verdict is yours only when the item never reached the end of Phase D.** Print `LOOP-VERDICT: skipped` with its
+ 290| `LOOP-SKIP-VERDICT` when the item never reached Phase D — the claim did not hold, or one of the eligibility gate's
+ 291| conditions failed — or `LOOP-VERDICT: blocked` when the work stopped before your session's end (tests red after three
+ 292| focused attempts, a measurement the change needed and could not take). Omit `LOOP-VERDICT` when you left a gate line or
+ 293| `LOOP-DIFF-READY`: the item's verdict is written by the child that follows you, because it is a claim about work — the
+ 294| gate, the archive — that you did not finish.
+ 295| 
+ 296| ```
+ 297| LOOP-VERDICT: skipped|blocked
+ 298| LOOP-SKIP-VERDICT: <one of the gate's verdicts, when LOOP-VERDICT is skipped>
+ 299| LOOP-DECISION: <the question in one sentence, then the options in order, then the one you recommend and why>
+ 300| LOOP-RECOMMENDS: <continue|device|park|retire>
+ 301| LOOP-FALSIFIED: <the mechanism the item blames, quoted — only with LOOP-SKIP-VERDICT: falsified>
+ 302| LOOP-MEASURED: <the number you measured instead, and how you took it: case name, command, or probe>
+ 303| ```
+ 304| 
+ 305| `LOOP-DECISION` is required when your verdict leaves a person a choice — a skip on `needs-decision`,
+ 306| `needs-diagnosis` or `stale`, or a blocked item. It is what the item's escalation carries onto the tracker, and it is the
+ 307| only thing a later reader will see: name what must be chosen between, what each option costs, and which one you
+ 308| recommend. An escalation that carries a verdict and no question is a state nobody can answer.
+ 309| 
+ 310| `LOOP-RECOMMENDS` names the outcome your recommendation implies — `continue`, `device`, `park` or `retire` — and is
+ 311| written whenever `LOOP-DECISION` is. The run writes it beside the question as `<!-- recommend: <outcome> -->`, which the
+ 312| answer transcribes into the shadow line (issue #12
+[LOOP-TRIMMED: ctx_read returned 2201 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+=== red mtime ===
+2026-12-26 04:14:38.860946081 +0100
+=== gate last line ===
+LOOP-GATE: tests=67 failures=0 errors=0 (bash tools/gen-feature-list.sh --check-classification 9s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 20s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 11s, tools/tests/check-rule-routes-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 5s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 3s)
+=== evidence in item dir ===
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1649/green-after-fix.xml
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1649/red-on-HEAD.xml
+=== LOOP-CHANGE parsing ===
+zsh:1: no matches found: tools/loop/*.py
+tools/loop/lib.sh:937:loop_change_restore() { # <tree> <change name> → `LOOP-CHANGE-RESTORED:` or `LOOP-CHANGE-RESTORE-REFUSED:`
+tools/loop/lib.sh:941:    ''|.|..|*/*) printf 'LOOP-CHANGE-RESTORE-REFUSED: %s is not a change\047s name\n' "${name:-an empty value}"; return 1 ;;
+tools/loop/lib.sh:943:  [ -d "$tree" ] || { printf 'LOOP-CHANGE-RESTORE-REFUSED: %s is not a tree\n' "${tree:-an empty value}"; return 1; }
+tools/loop/lib.sh:947:    printf 'LOOP-CHANGE-RESTORE-REFUSED: no directory under %s/archive names %s\n' "$family" "$name"
+tools/loop/lib.sh:951:    printf 'LOOP-CHANGE-RESTORE-REFUSED: %s already carries a directory\n' "$target"
+tools/loop/lib.sh:956:    printf 'LOOP-CHANGE-RESTORE-REFUSED: %s could not be moved back to %s\n' "$archived" "$target"
+tools/loop/lib.sh:959:  printf 'LOOP-CHANGE-RESTORED: %s → %s\n' "$archived" "$target"
+tools/loop/run.sh:1561:  change_claim=$(report_field "$final_report" LOOP-CHANGE)
+tools/loop/run.sh:1618:      change_claim=$(report_field "$final_report" LOOP-CHANGE)
+tools/loop/run.sh:1669:    restore_name=$(report_field "$final_report" LOOP-CHANGE)
+tools/loop/run.sh:1686:        --status "$(case "$gate_restore_line" in LOOP-CHANGE-RESTORED:*) printf ok ;; *) printf skip ;; esac)" \
+tools/loop/prescreen.sh:818:      change_refusal="LOOP-CHANGE-READY: refused change-unreadable — the item records tier: b and names no change, so there is no directory to hand a worker"
+tools/loop/prescreen.sh:820:      change_refusal="LOOP-CHANGE-READY: refused change-unreadable=$named_change — a change is named by one directory name, not by a path"
+tools/loop/prescreen.sh:833:        change_refusal="LOOP-CHANGE-READY: refused change-unreadable=$changes_family/$named_change — the tree holds no such change directory, and no archived change of that name either"
+tools/loop/prescreen.sh:839:        change_refusal="LOOP-CHANGE-READY: refused gate-not-configured — the profile declares no checks.changeReady, so this project has no readiness check to run"
+[LOOP-TRIMMED: ctx_shell returned 3497 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+run.sh 2655L lines:1550-1630
+1550|   last_child="$gate_child"
+1551|   last_exit="$gate_exit"
+1552|   if [ "$tail_started" -eq 1 ]; then
+1553|     final_report="$tail_report"
+1554|     final_prompt="$item_dir/worker-tail-prompt.md"
+1555|     last_child="tail worker"
+1556|     last_exit="$tail_exit"
+1557|   fi
+1558| 
+1559|   verdict_claim=$(report_field "$final_report" LOOP-VERDICT)
+1560|   skip_verdict=$(report_field "$final_report" LOOP-SKIP-VERDICT)
+1561|   change_claim=$(report_field "$final_report" LOOP-CHANGE)
+1562|   root_cause=$(report_field "$final_report" LOOP-ROOT-CAUSE)
+1563|   worker_decision=$(report_field "$final_report" LOOP-DECISION 2>/dev/null || true)
+1564|   worker_recommends=$(recommend_marker_of "$final_report")
+1565|   red_test=$(report_field "$final_report" LOOP-RED-TEST)
+1566|   gate_claim=$(report_field "$final_report" LOOP-GATE)
+1567| 
+1568|   # the clause it was waived with, and the suite the clause names where it names one, travel to the record beside
+1569|   # the tally so a report can count them.
+1570|   gate_waived=$(report_field "$final_report" LOOP-GATE-WAIVED)
+1571|   gate_waived_suite=$(report_field "$final_report" LOOP-GATE-WAIVED-SUITE)
+1572|   outside_write=$(report_field "$final_report" LOOP-OUTSIDE-WRITE)
+1573|   timeout_claim=$(report_field "$final_report" LOOP-TIMEOUT)
+1574|   # The run's own deadline is a different clock from the item's wall-clock cap (issue #227): the transcript says
+1575|   # which one ended the child, and only the deadline's cut leaves the item for the next run instead of asking a
+1576|   # question about it (issue #674).
+1577|   deadline_claim=$(report_field "$final_report" LOOP-DEADLINE 2>/dev/null || true)
+1578|   # A falsification is the one skip whose finding is not a question: the worker measured that the mechanism the
+1579|   # item blames does not hold. Both halves are required before the run treats it as one — what was blamed, and
+1580|   # what was measured instead with how it was taken — becaus
+[LOOP-TRIMMED: ctx_read returned 6604 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+lib.sh 1550L lines:925-960
+ 925| # compares the two — so both call this, and neither can hold a path set of its own. A gate's own evidence is written
+ 926| # into the change directory *after* the gate names its tree and before the run writes the diff, which is why the
+ 927| # generated trees the round's diff leaves out have to leave this derivation out too: otherwise the ordinary flow reads
+ 928| # as a corrected one and item 3 refuses every change (found in this change's round-1 review).
+ 929| loop_change_identity() { # <tree> <base> → `head=<sha> diff=<digest>` over what the round's diff carries
+ 930|   loop_tree_identity "${1:-}" "${2:-}" "$(loop_conf_value LOOP_REVIEW_EXCLUDE_PATHSPEC)"
+ 931| }
+ 932| 
+ 933| # A red gate is not a landing (issue #837): the change is completed and archived *before* the gate measures it, so a
+ 934| # gate that does not pass leaves a change nobody may read as archived, and this restores it to its unarchived name
+ 935| # before the run commits or a reader opens the item. It moves one directory and nothing else: the delta the archive
+ 936| # merged into the capability spec stays in the tree, because the change's own work is what the next attempt reads.
+ 937| loop_change_restore() { # <tree> <change name> → `LOOP-CHANGE-RESTORED:` or `LOOP-CHANGE-RESTORE-REFUSED:`
+ 938|   local tree="${1:-}" name="${2:-}" family archived target
+ 939|   family=$(loop_change_family)
+ 940|   case "$name" in
+ 941|     ''|.|..|*/*) printf 'LOOP-CHANGE-RESTORE-REFUSED: %s is not a change\047s name\n' "${name:-an empty value}"; return 1 ;;
+ 942|   esac
+ 943|   [ -d "$tree" ] || { printf 'LOOP-CHANGE-RESTORE-REFUSED: %s is not a tree\n' "${tree:-an empty value}"; return 1; }
+ 944|   target="$family/$name"
+ 945|   archived=$(loop_change_archive_dir "$tree" "$name")
+ 946|   if [ -z "$archived" ]; then
+ 947|     printf 'LOOP-CHANGE-RESTORE-REFUSED: no directory under %s/archive names %s\n' "$family" "$name"
+ 948|     return 1
+ 949|   fi
+ 950|   if [ -e "$tree/$tar
+[LOOP-TRIMMED: ctx_read returned 2498 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+run.sh 2655L lines:1655-1700
+1655|   # readers share. It happens before the run commits, so the tree the next attempt reads is the unarchived change and
+1656|   # no reader meets an archive no gate passed.
+1657|   gate_did_not_pass=0
+1658|   gate_restore_line=""
+1659|   if [ "$verdict_claim" = blocked ]; then gate_did_not_pass=1; fi
+1660|   if [ "$tail_started" -eq 0 ]; then
+1661|     gate_tally_at_restore=$(report_field "$gate_report" LOOP-GATE)
+1662|     if [ "$(gate_tally_state "$gate_tally_at_restore")" = red ]; then gate_did_not_pass=1; fi
+1663|     case "$gate_tally_at_restore" in *"not run"*) gate_did_not_pass=1 ;; esac
+1664|     # A gate child that archived and then answered nothing twice leaves no verdict and no tally (issue #810, the
+1665|     # `phase_failure` arm above): nothing speaks for that gate, so the archive it wrote is restored like a red one.
+1666|     if [ -z "$verdict_claim" ] && [ -z "$gate_tally_at_restore" ] && [ -n "$phase_failure" ]; then gate_did_not_pass=1; fi
+1667|   fi
+1668|   if [ "$gate_did_not_pass" -eq 1 ]; then
+1669|     restore_name=$(report_field "$final_report" LOOP-CHANGE)
+1670|     case "$restore_name" in ''|-) restore_name="${change_diff_ready:-}" ;; esac
+1671|     case "$restore_name" in
+1672|       ''|-|none) gate_did_not_pass=0 ;;
+1673|       *) # Nothing to restore is not a refusal to report: a child that never started, or one that answered nothing, names
+1674|          # no change and leaves no archive, so this arm stays silent rather than printing a refusal into a transcript that
+1675|          # asked for none — and only a tree that really carries the archive is moved.
+1676|          [ -n "$(loop_change_archive_dir "$worktree" "$restore_name")" ] || gate_did_not_pass=0 ;;
+1677|     esac
+1678|   fi
+1679|   if [ "$gate_did_not_pass" -eq 1 ]; then
+1680|     gate_restore_line=$(loop_change_restore "$worktree" "$restore_name" 2>&1) || true
+1681|     if [ -n "$gate_restore_line" ]; then
+1682|       relay "$gate_restore_lin
+[LOOP-TRIMMED: ctx_read returned 2190 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+evidence-check.log
+green-after-fix.log
+green-after-fix.xml
+red-on-HEAD.log
+red-on-HEAD.xml
+red-probe.sh
+sensor-after-fix.log
+struct-checks.log
+=== refs ===
+base=0 why=3
+=== route ===
+3:LOOP-ROUTE: guidelines/BacklogTooling.recipes.md §9
+=== git status ===
+ M guidelines/BuildTests.md
+ M guidelines/BuildTests.why.md
+?? openspec/changes/archive/2026-12-26-fix-build-tests-carries-no-issue-reference/
+
+# the gate child's own closing answer
+Change complete, archived, gate green.
+
+- Fixed `guidelines/BuildTests.md`: removed `issue #1340` from line 23 parenthetical, removed the `issue #887` sentence at line 242.
+- Recorded provenance in `guidelines/BuildTests.why.md`: `issue #1340` bullet under §6, new `§6i` section carrying `issue #887` (base doc carries §6i, so anchor valid).
+- Evidence written and checked; `evidence-check: PASS`; four structural checks exit 0; red probe `tests=3 failures=2` on HEAD, `tests=3 failures=0` after.
+- Archived as `2026-12-26-fix-build-tests-carries-no-issue-reference`.
+- Gate run once, passed.
+
+LOOP-CHANGE: fix-build-tests-carries-no-issue-reference
+LOOP-ROOT-CAUSE: `guidelines/BuildTests.md` states two rules beside the tracker issue that motivated each, so the normative layer carries provenance the `documentation-ownership` requirement sends to its `.why.md` companion.
+LOOP-ROUTE: guidelines/BacklogTooling.recipes.md §9
+LOOP-RED-TEST: docpurity#theBuildTestsDocumentCarriesNoIssueReference fails on HEAD — XML tests=3 failures=2 (2026-12-26 04:14:38 +0100)
+LOOP-GATE: tests=67 failures=0 errors=0 (bash tools/gen-feature-list.sh --check-classification 9s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 20s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 11s, tools/tests/check-rule-routes-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 5s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 3s)

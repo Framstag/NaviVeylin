@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.MapRenderer
+
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import com.naviveylin.core.geometry.ProjectionUtils
 import com.naviveylin.test.MainDispatcherRule

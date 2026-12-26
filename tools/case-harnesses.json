@@ -13,6 +13,7 @@
         "adapter",
         "block",
         "census",
+        "changes",
         "check",
         "clean",
         "core",

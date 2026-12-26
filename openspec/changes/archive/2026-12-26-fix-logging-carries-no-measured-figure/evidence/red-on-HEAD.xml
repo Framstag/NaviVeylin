@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docpurity" tests="3" failures="1">
+  <testcase classname="docpurity" name="theLoggingDocumentCarriesNoMeasuredFigure"><failure message="Logging.md carries 1 measured figure(s)"></failure></testcase>
+  <testcase classname="docpurity" name="theMovedFigureIsInTheCompanion"></testcase>
+  <testcase classname="docpurity" name="theStylesheetRuleStays"></testcase>
+</testsuite>

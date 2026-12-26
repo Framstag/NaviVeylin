@@ -289,7 +289,10 @@ case_run_blockedItemAsksItsOwnQuestion() {
   local d p out body
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
-  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  # The worker blocks the item and asks no question of its own, so the run's fallback sentence is what the escalation
+  # carries — and its class is the worker's `child-blocked`, which stays a block (issue #961).
+  stub_write "$d" 'LOOP-VERDICT: blocked
+LOOP-ROOT-CAUSE: the delta reaches three packages and one child cannot hold them' 'VERDICT: PASS'
   printf '#!/usr/bin/env bash\n: # this child leaves the tree exactly as it found it\n' > "$d/worker-action.sh"
   out=$(run_loop "$p" --items 1 --minutes 90 2>&1)
   body=$(grep 'issue comment' "$GH_STUB_RECORD" 2>/dev/null || true)
@@ -577,14 +580,20 @@ case_run_theDecisionCapRecordsItsStopReason() {
   assert_not_contains "$out" "it was killed" "and not the sentence a killed process leaves"
 }
 case_run_aFailedPreScreenRecordsItsStopReason() {
-  # files: tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/prescreen.sh tools/loop/state.sh tools/loop/tests/fixtures/scenarios/ tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
+  # files: tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/prescreen.sh tools/loop/lib.sh tools/loop/state.sh tools/loop/tests/fixtures/scenarios/ tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
   local d p out status reason
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario two)
   stub_success "$d"
+  # The tracker answers nothing, and it is the *list* read that fails first (issue #1281): the pre-screen's one read of
+  # the whole backlog is what a tracker that cannot answer shows, and only then is a candidate read on its own and
+  # refused. A run whose snapshot answers has no unreadable candidate at all, so this is the scenario and not the
+  # reason — refused below in the same shape a dead tracker has.
+  export GH_STUB_TRANSIENT_FAIL='--limit 500' GH_STUB_TRANSIENT_TIMES=1 GH_STUB_TRANSIENT_STATE="$d/transient"
+  export ISSUES_GH_RETRY_DELAYS=""
   export GH_STUB_READ_FAIL="gh issue view"
   out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1); status=$?
-  unset GH_STUB_READ_FAIL
+  unset GH_STUB_READ_FAIL GH_STUB_TRANSIENT_FAIL GH_STUB_TRANSIENT_TIMES GH_STUB_TRANSIENT_STATE ISSUES_GH_RETRY_DELAYS
   assert_eq "2" "$status" "an unanswered tracker ends the run"
   assert_contains "$out" "stop: the pre-screen ended with exit 2" "the end is announced as itself"
   reason=$(jq -r '.run.stop.reason // ""' "$(state_file "$p")")
@@ -675,7 +684,7 @@ case_run_anEmptyTreeIsRefusedBeforeTheGateChild() {
   # `run#aChildThatExitsZeroWithAnEmptyAnswerIsTheRunsFault` owns) — so it is named here with the run's own last words.
   assert_eq "1" "$(jq -r '.items | length' "$state")" \
     "the item is recorded — the run said: $(printf '%s' "$out" | grep '^stop:' | tail -1)"
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$state")" "a claim with nothing committed is blocked"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$state")" "a claim with nothing committed is a cut, not a block (issue #961)"
   assert_contains "$(jq -r '.items[0].note' "$state")" \
     "reported success but the tree is still at the base commit — nothing was committed" \
     "and the reason is the one the outcome block's arm already writes"
@@ -706,18 +715,18 @@ case_run_blockedItemIsEscalatedWithItsReason() {
   local d p log
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
-  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
-  # a child that reports success and commits nothing: the run blocks the item for a reason that is not a
-  # failed review, and the reason must reach the tracker in the same pass — the state that holds it is
-  # rewritten wholesale by the next run (issue #174)
-  printf '#!/usr/bin/env bash\n: # this child leaves the tree exactly as it found it\n' > "$d/worker-action.sh"
+  # a child that reads the item and blocks it: the reason must reach the tracker in the same pass (the state that
+  # holds it is rewritten wholesale by the next run, issue #174), and `child-blocked` stays a block (issue #961)
+  stub_write "$d" 'LOOP-VERDICT: blocked
+LOOP-ROOT-CAUSE: the conversion is 170 sites and one child cannot finish them' 'VERDICT: PASS' \
+    'printf "the half of the conversion\n" > demo-fix.txt'
   run_loop "$p" --items 1 --minutes 90 --review on >/dev/null 2>&1 || fail "the run itself failed"
   assert_eq "blocked" "$(jq -r '.items[0].result' "$(state_file "$p")")" "the item is blocked"
   log=$(cat "$GH_STUB_RECORD")
   assert_contains "$log" "agent/needs-decision" "a blocked item is marked as awaiting a decision"
   assert_contains "$log" "status/on-hold" "and put on hold"
   assert_eq "1" "$(grep -c 'issue comment' "$GH_STUB_RECORD" || true)" "the block's reason is named in one comment"
-  assert_contains "$log" "base commit" "the comment carries the reason the run blocked it"
+  assert_contains "$log" "170 sites" "the comment carries the reason the worker blocked it"
   assert_contains "$log" "fix/issue-21-" "and the branch that carries the attempt"
   assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "nothing is closed"
   assert_eq "agent/needs-decision" "$(jq -r '.items[0].escalatedLabel // ""' "$(state_file "$p")")" \
@@ -728,7 +737,9 @@ case_run_aFailedEscalationWriteIsNamed() {
   local d p out state
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
-  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  # The escalation is the write this case is about, so its item must block rather than cut (`child-blocked` stays one, #961).
+  stub_write "$d" 'LOOP-VERDICT: blocked
+LOOP-ROOT-CAUSE: the delta reaches three packages and one child cannot hold them' 'VERDICT: PASS'
   printf '#!/usr/bin/env bash\n: # this child leaves the tree exactly as it found it\n' > "$d/worker-action.sh"
   # The escalation's own label write fails the way a socket does, on every attempt. `pick` adds the in-progress
   # mark and the unpick removes it, so the decision label is the only write this names — the one the block needs
@@ -752,7 +763,8 @@ case_run_aFailedUnpickIsNamed() {
   local d p out state
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
-  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  stub_write "$d" 'LOOP-VERDICT: blocked
+LOOP-ROOT-CAUSE: the delta reaches three packages and one child cannot hold them' 'VERDICT: PASS'
   printf '#!/usr/bin/env bash\n: # this child leaves the tree exactly as it found it\n' > "$d/worker-action.sh"
   # Only the write that takes the mark off fails: `pick` adds the label in another call, so the item is worked
   # and marked exactly as usual before this write is refused.

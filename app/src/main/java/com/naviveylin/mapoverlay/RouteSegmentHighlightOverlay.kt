@@ -1,4 +1,7 @@
 package com.naviveylin.mapoverlay
+
+import com.naviveylin.mapcanvas.MapRenderer
+
 import android.util.Log
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,7 +20,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.naviveylin.core.geometry.ProjectionUtils
-import com.naviveylin.platform.map.MapRenderer
 
 /** Test tag of the analysed-segment layer; absent when no step is analysed. */
 internal const val ROUTE_SEGMENT_HIGHLIGHT_TAG = "RouteSegmentHighlightOverlay"

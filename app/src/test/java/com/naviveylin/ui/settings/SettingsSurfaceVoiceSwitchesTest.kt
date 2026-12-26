@@ -16,7 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.naviveylin.R
-import com.naviveylin.data.SettingsStorage
+import com.naviveylin.settings.SettingsStorage
 import com.naviveylin.test.ComposeSandboxRule
 import com.naviveylin.test.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -96,7 +96,7 @@ class SettingsSurfaceVoiceSwitchesTest {
      * rule's scheduler and lands in the file on the storage's own dispatcher, so the click alone is
      * not the persisted value.
      */
-    private fun awaitStored(holds: (com.naviveylin.data.AppSettings) -> Boolean) {
+    private fun awaitStored(holds: (com.naviveylin.settings.AppSettings) -> Boolean) {
         composeRule.waitForIdle()
         mainDispatcherRule.dispatcher.scheduler.advanceUntilIdle()
         composeRule.waitUntil(timeoutMillis = 5_000) {

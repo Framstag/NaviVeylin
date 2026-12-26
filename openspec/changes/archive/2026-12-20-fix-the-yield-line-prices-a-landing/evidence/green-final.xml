@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bash tools/loop/tests/loop-selftest.sh, one --case per run (see green-final.log)" tests="7" failures="0" errors="0" time="0" timestamp="2026-12-20T05:02:33Z">
+  <testcase name="report#theYieldLinePricesALanding" classname="report"/>
+  <testcase name="report#aRunThatLandedNothingPricesNoLanding" classname="report"/>
+  <testcase name="report#yieldIsCountedFromState" classname="report"/>
+  <testcase name="report#anAdoptedClosureSaysSo" classname="report"/>
+  <testcase name="report#impossibleBudgetNamesAnotherRun" classname="report"/>
+  <testcase name="report#aKilledRunIsNotALiveRun" classname="report"/>
+  <testcase name="state#initAndShowRoundTrips" classname="state"/>
+</testsuite>

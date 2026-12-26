@@ -1,5 +1,7 @@
 package com.naviveylin.platform.map
 
+import com.naviveylin.mapcanvas.MapRenderer
+
 import com.framstag.libosmscout.client.FakeOSMScoutClient
 import android.graphics.Bitmap
 import android.graphics.Canvas

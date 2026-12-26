@@ -1,0 +1,50 @@
+PASS report#theYieldLinePricesALanding
+report#theYieldLinePricesALanding exit=0
+PASS report#aRunThatLandedNothingPricesNoLanding
+report#aRunThatLandedNothingPricesNoLanding exit=0
+PASS report#yieldIsCountedFromState
+report#yieldIsCountedFromState exit=0
+PASS report#anAdoptedClosureSaysSo
+report#anAdoptedClosureSaysSo exit=0
+PASS report#impossibleBudgetNamesAnotherRun
+report#impossibleBudgetNamesAnotherRun exit=0
+report#aKilledRunIsNotALiveRun| state: drift — /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.Bcex1S/cases/0/tree/case.iC9iai/repo/.pi/issue-loop/run.json no longer matches the digest state.sh wrote (54849416b8f9d064 → 6399b5be42c34bbb); a field was edited outside this script
+PASS report#aKilledRunIsNotALiveRun
+report#aKilledRunIsNotALiveRun exit=0
+PASS state#initAndShowRoundTrips
+state#initAndShowRoundTrips exit=0
+report#anAdoptedClosureSaysSo| jq: error (at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.Gncq8d/cases/0/tree/case.yvo24t/repo/.pi/issue-loop/run.json:1): null (null) and number (2) cannot be divided
+report#anAdoptedClosureSaysSo|   the live show splits the adopted closure out too: 'progress closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 1' not found in: agent-issue-loop — no item in progress
+report#anAdoptedClosureSaysSo| budget   2 items / 90 min · 0 left · deadline 2026-12-16T15:02:58Z · 89 min left
+report#anAdoptedClosureSaysSo| flags    review on · review rounds 2 · may-close yes · max-decisions 10 · base b4f0325e310a7dcfaaf1d9bcabd8985a23ed015e
+report#anAdoptedClosureSaysSo| bounds   result bound 2000 · context warn 90000 · context max 200000 · worker prompt 30000
+report#anAdoptedClosureSaysSo| stop     not stopped — the run is still going, or it ended without recording a reason
+--- report#anAdoptedClosureSaysSo[0] (exit 1)
+jq: error (at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.Gncq8d/cases/0/tree/case.yvo24t/repo/.pi/issue-loop/run.json:1): null (null) and number (2) cannot be divided
+  the live show splits the adopted closure out too: 'progress closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 1' not found in: agent-issue-loop — no item in progress
+budget   2 items / 90 min · 0 left · deadline 2026-12-16T15:02:58Z · 89 min left
+flags    review on · review rounds 2 · may-close yes · max-decisions 10 · base b4f0325e310a7dcfaaf1d9bcabd8985a23ed015e
+bounds   result bound 2000 · context warn 90000 · context max 200000 · worker prompt 30000
+stop     not stopped — the run is still going, or it ended without recording a reason
+FAIL report#anAdoptedClosureSaysSo
+loop-selftest: 1 of 1 cases failed
+report#anAdoptedClosureSaysSo exit=1
+PASS report#impossibleBudgetNamesAnotherRun
+report#impossibleBudgetNamesAnotherRun exit=0
+run#theProgressLineKeepsItsInterval| 2 running line(s) for a 4 s child at a 2 s interval
+PASS run#theProgressLineKeepsItsInterval
+run#theProgressLineKeepsItsInterval exit=0
+PASS report#anAdoptedClosureSaysSo
+report#anAdoptedClosureSaysSo exit=0
+PASS state#initAndShowRoundTrips
+state#initAndShowRoundTrips exit=0
+PASS report#theYieldLinePricesALanding
+report#theYieldLinePricesALanding exit=0
+PASS report#aRunThatLandedNothingPricesNoLanding
+report#aRunThatLandedNothingPricesNoLanding exit=0
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+driver#everyCaseDeclaresTheFilesItCanReach exit=0
+PASS report#theYieldLinePricesALanding
+report#theYieldLinePricesALanding exit=0
+PASS report#aRunThatLandedNothingPricesNoLanding
+report#aRunThatLandedNothingPricesNoLanding exit=0

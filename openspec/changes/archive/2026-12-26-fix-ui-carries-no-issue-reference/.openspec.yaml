@@ -1,0 +1,8 @@
+# This change carries no spec delta: it edits no requirement text, and writing the sentences it already
+# satisfies as a change-relative delta would merge nothing at archive. It satisfies `documentation-ownership`
+# "A guideline document carries one kind of text" by moving one tracker issue reference out of the normative
+# document `guidelines/UI.md` into its `.why.md` companion.
+schema: spec-driven
+created: 2026-12-26
+x-issue: 1701
+skip_specs: true

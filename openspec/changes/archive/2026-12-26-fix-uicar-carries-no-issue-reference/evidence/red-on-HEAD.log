@@ -1,0 +1,3 @@
+FAIL  docpurity#theUICarDocumentCarriesNoIssueReference — UICar.md carries 1 issue reference(s)
+PASS  docpurity#theIssueRationaleIsInTheCompanion
+PASS  docpurity#theCarWaitRuleStays

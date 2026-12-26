@@ -20,8 +20,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.naviveylin.data.AmbientLightMonitor
 import com.naviveylin.data.AmbientLightSensitivity
-import com.naviveylin.data.DarkModeController
-import com.naviveylin.data.DarkModePreference
+import com.naviveylin.settings.DarkModeController
+import com.naviveylin.settings.DarkModePreference
 import com.naviveylin.data.StartMapResolver
 import com.naviveylin.ui.NavGraph
 import com.naviveylin.feature.share.SharedLocationHandler

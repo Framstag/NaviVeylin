@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.data.AutoSettingsMappingTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-25T08:34:34.200Z" hostname="dingens" time="0.494">
+  <properties/>
+  <testcase name="appToAutoResolvesTheCarAnchorFromThePhoneUntilTheCarHasItsOwn" classname="com.naviveylin.data.AutoSettingsMappingTest" time="0.34"/>
+  <testcase name="autoToAppWritesOnlyTheCarAnchorFields" classname="com.naviveylin.data.AutoSettingsMappingTest" time="0.002"/>
+  <testcase name="everyAnchorIdSurvivesRoundTripInBothDirections" classname="com.naviveylin.data.AutoSettingsMappingTest" time="0.087"/>
+  <testcase name="genericCarWriteNeverTouchesTheCarAnchorFields" classname="com.naviveylin.data.AutoSettingsMappingTest" time="0.001"/>
+  <testcase name="autoToAppPreservesPhoneOnlyFields" classname="com.naviveylin.data.AutoSettingsMappingTest" time="0.001"/>
+  <testcase name="defaultDeltaRoundTripsUnchanged" classname="com.naviveylin.data.AutoSettingsMappingTest" time="0.001"/>
+  <testcase name="autoToAppCopiesOverspeedWarningDelta" classname="com.naviveylin.data.AutoSettingsMappingTest" time="0.001"/>
+  <testcase name="appToAutoCopiesOverspeedWarningDelta" classname="com.naviveylin.data.AutoSettingsMappingTest" time="0.001"/>
+  <testcase name="defaultAnchorsRoundTripUnchanged" classname="com.naviveylin.data.AutoSettingsMappingTest" time="0.001"/>
+  <testcase name="appToAutoPreservesDeltaWithOtherFields" classname="com.naviveylin.data.AutoSettingsMappingTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

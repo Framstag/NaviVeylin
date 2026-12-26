@@ -1,0 +1,1 @@
+{"cases":{"./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache":[]},"lines":{"./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache":"> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED"}}

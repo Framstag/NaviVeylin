@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="routed-read" tests="4" failures="3">
+    <testcase name="routed-read#bound" classname="routed-read">
+      <failure message="§8a is 12305 bytes, above the 12000-byte bound"/>
+    </testcase>
+    <testcase name="routed-read#route" classname="routed-read">
+      <failure message="2 row(s) route §8a without naming §8c; 0 row(s) state §8c's cost"/>
+    </testcase>
+    <testcase name="routed-read#numbers" classname="routed-read">
+    </testcase>
+    <testcase name="routed-read#verbatim" classname="routed-read">
+      <failure message="§8c does not carry the base commit's lines 151-212 verbatim"/>
+    </testcase>
+</testsuite>

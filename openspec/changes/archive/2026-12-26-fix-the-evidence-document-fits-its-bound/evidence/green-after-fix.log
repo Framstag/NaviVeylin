@@ -1,0 +1,7 @@
+docsize probe over /home/tim/projects/NaviVeylin/.pi/worktrees/item-2
+  BuildEvidence.md bytes=31341 section11=0
+  BuildNative.md bytes=18523 section11=1
+  PASS theEvidenceDocumentFitsItsBound
+  PASS theSectionMovedToTheNativeDocument
+  PASS theNativeDocumentFitsItsBound
+tests=3 failures=0

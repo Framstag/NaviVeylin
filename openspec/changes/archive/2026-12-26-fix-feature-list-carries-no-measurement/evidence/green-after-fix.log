@@ -1,0 +1,4 @@
+tests=3 failures=0
+  PASS theFeatureListDocumentCarriesNoMeasuredFigure
+  PASS theMovedMeasurementIsInTheWhyCompanion
+  PASS theRuleStatementStaysInTheBaseDocument

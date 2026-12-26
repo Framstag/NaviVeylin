@@ -542,6 +542,7 @@ loop_run_shell_case() {
     'run#escalationCarriesTheDecision') fn=case_run_escalationCarriesTheDecision ;;
     'run#mayCloseNoLeavesTheIssueOpen') fn=case_run_mayCloseNoLeavesTheIssueOpen ;;
     'run#metricsRecordedPerItem') fn=case_run_metricsRecordedPerItem ;;
+    'run#aSheetTheArithmeticSettlesIsAnswered') fn=case_run_aSheetTheArithmeticSettlesIsAnswered ;;
     'run#childUsageIsRecordedPerItem') fn=case_run_childUsageIsRecordedPerItem ;;
     'run#aRedGateIsBlockedByTheTail') fn=case_run_aRedGateIsBlockedByTheTail ;;
     'run#aBlockedItemRecordsTheRoundThatReadIt') fn=case_run_aBlockedItemRecordsTheRoundThatReadIt ;;

@@ -488,20 +488,34 @@ park_dirty_submodules() { # <worktree> <item, may be empty>
 # read, so the cap counts what is left after it. A sheet with no block, no recommendation, or a winner the profile does not
 # enable is left to its owner exactly as it stands — the rule's silence is never a refusal of the item.
 answer_what_the_rule_settles() { # <candidate issue numbers, space separated> → the number it answered
-  local limit="${LOOP_DECISION_ANSWERS_PER_RUN:-10}" answered=0 number body reading outcome rows
+  local limit="${LOOP_DECISION_ANSWERS_PER_RUN:-10}" answered=0 number body reading outcome rows verb evidence
+  local -a answer_args
   case "$limit" in ''|*[!0-9]*|0) limit=10 ;; esac
   for number in $1; do
     [ "$answered" -lt "$limit" ] || break
     case "$number" in ''|*[!0-9]*) continue ;; esac
     body=$(gh issue view "$number" --json comments --jq '.comments[-1].body // ""' 2>/dev/null) || continue
+    # The last comment is the sheet a child wrote, so it is read rather than the whole thread: once the rule has
+    # answered, the last comment is the answer itself and carries no block, so a settled escalation is not answered
+    # again — the item keeps `agent/needs-decision` and its place in the queue, which is what a park means.
     case "$body" in *'<!-- decision-scores -->'*) ;; *) continue ;; esac
     reading=$(printf '%s' "$body" | bash "$LOOP_ROOT/tools/issues/decision-sheet-check.sh" - 2>/dev/null) || continue
     outcome=$(printf '%s\n' "$reading" | sed -n 's/^auto-answer: fires .* outcome=\([a-z][a-z]*\).*/\1/p' | head -1)
     [ -n "$outcome" ] || continue
     rows=$(printf '%s\n' "$reading" | grep '^row: ' | paste -sd';' - 2>/dev/null | sed 's/;/; /g' || true)
+    # The transition is a verb, and the sheet's own recommendation names it: `--recommended` records the shadow and
+    # performs nothing (`answer.sh`, "It applies nothing"), so a call that hands it alone answers the item on the
+    # tracker and moves no label — the item stays a candidate and is answered again every run. `--retire` owes the
+    # proof a closure carries, which is the arithmetic's own rows.
+    answer_args=()
+    case "$outcome" in
+      park) answer_args=(--park) ;;
+      retire) answer_args=(--retire --evidence "the sheet's own arithmetic settled it: ${rows:-no row}") ;;
+      *) continue ;;
+    esac
     bash "$LOOP_ROOT/tools/issues/answer.sh" "$number" \
       --decision "the sheet's own arithmetic settles this question, so it is answered rather than asked: ${rows:-no row} — outcome $outcome." \
-      --recommended "$outcome" >&2 || continue
+      --recommended "$outcome" "${answer_args[@]}" >&2 || continue
     loop_emit decision-answered issue="$number" outcome="$outcome"
     answered=$((answered + 1))
   done

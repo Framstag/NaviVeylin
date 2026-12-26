@@ -43,6 +43,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#escalationCarriesTheDecision'
   printf '%s\n' 'run#mayCloseNoLeavesTheIssueOpen'
   printf '%s\n' 'run#metricsRecordedPerItem'
+  printf '%s\n' 'run#aSheetTheArithmeticSettlesIsAnswered'
 }
 
 case_run_resetWorktreeDiscardsWhatItNames() {
@@ -1026,4 +1027,58 @@ case_run_metricsRecordedPerItem() {
   assert_eq "true" "$(jq -r '.items[0].metrics.closed == "yes"' "$f")" "whether it closed"
   assert_eq "true" "$(jq -r '(.items[0].metrics.rootCause | length) > 0' "$f")" "the root cause"
   assert_eq "true" "$(jq -r '(.items[0].metrics.redTest | length) > 0' "$f")" "the red test"
+}
+case_run_aSheetTheArithmeticSettlesIsAnswered() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json tools/issues/answer.sh tools/issues/decision-sheet-check.sh tools/issues/lib.sh tools/issues/policy.sh
+  # This case lives in chunk 5 rather than the last chunk, which the chunk headers ask for: `run-9.sh` is at its
+  # 1 200-line bound, and a chunk is a slice whose rows it declares, so the slice is a legal home wherever it sits.
+  local d p out
+  d=$(scratch); p=$(new_project)
+  mkdir -p "$d/fixture"
+  cp -r "$(scenario one)"/. "$d/fixture"/
+  printf 'Framstag\n' > "$d/fixture/login.txt"
+  export GH_STUB_DIR="$d/fixture"
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  # The run answers a decision through the project's own tooling (`$LOOP_ROOT/tools/issues/…`), and the fixture
+  # project carries none by default: one link, committed, so the tree the run reads is clean.
+  ln -s "$LOOP_PROJECT_ROOT/tools/issues" "$p/tools/issues" 2>/dev/null || true
+  git -C "$p" add -A >/dev/null 2>&1 && git -C "$p" commit -qm 'fixture: the issue tooling' >/dev/null 2>&1 || true
+  # The item is already escalated and its last comment is the sheet the escalation carried: the sheet names the
+  # outcome the rule performs and carries the block the arithmetic reads (issues #1387, #1749). One row per option,
+  # `park` inside `full` (8-10) and `retire` inside `partial` (4-5), so the runner-up clears the floor of 4 and the
+  # winner holds 5 over it — both inside `decisionScores.autoAnswer`'s bracket in `tools/tooling.json`.
+  jq --argjson n 21 '
+    [ .[] | if .number == $n then
+        .labels = ((.labels // []) | if any(.[]; .name == "agent/needs-decision") then . else . + [{name: "agent/needs-decision"}] end)
+        | .comments = [ { body: ("**The decision:** the item is done, so park it or retire it.\n"
+            + "**Recommendation: park**\n<!-- recommend: park -->\n<!-- decision-scores -->\n"
+            + "| option | points | outcome | anchor |\n|---|---|---|---|\n"
+            + "| park | 9 | full | tools/issues/answer.sh keeps the item and its label, so the queue still holds it |\n"
+            + "| retire | 4 | partial | the reading the item still owes, named by its own condition |") } ]
+      else . end ]' "$d/fixture/issues.json" > "$d/fixture/issues.new" &&
+    mv "$d/fixture/issues.new" "$d/fixture/issues.json" || fail "could not stage the escalated item"
+  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1) || fail "the run itself failed: $out"
+  # The sheet's own arithmetic answers it, and the answer is the transition the sheet named — a park, which the
+  # answer path performs as a verb, not as a recommendation (#1749: `--recommended` alone moves nothing).
+  assert_contains "$out" "is answered, not asked" "the sheet's own arithmetic answers it before a person is asked"
+  assert_contains "$(cat "$GH_STUB_RECORD")" "<!-- park -->" "and the answer is the park the sheet named"
+  assert_eq "0" "$(grep -c 'remove-label agent/needs-decision' "$GH_STUB_RECORD" || true)" \
+    "and the decision label is not taken off, so a person still sees the item waiting"
+  assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "and closes nothing — a park leaves the item open"
+  # …and the rule is not handed the answer as if it were a sheet: it reads the *last* comment, which is now the
+  # answer and carries no block, so an item the arithmetic settled is not answered twice (#1749 — falsified: the
+  # skip this change first added was removed again, because `mutation 1749.2` proved the case passes without it).
+  # The answer is staged in the fixture because the tracker the stub records is not read back into it.
+  jq --argjson n 21 '
+    [ .[] | if .number == $n then
+        .comments = [ { body: ("**The decision:** the item is done, so park it or retire it.\n"
+            + "**The answer:** park — the arithmetic settled it.\n"
+            + "<!-- answers: the item is done, so park it or retire it -->\n<!-- park -->") } ]
+      else . end ]' "$d/fixture/issues.json" > "$d/fixture/issues.new" &&
+    mv "$d/fixture/issues.new" "$d/fixture/issues.json" || fail "could not stage the answer"
+  : > "$GH_STUB_RECORD"
+  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1) || fail "the second run failed: $out"
+  assert_not_contains "$out" "is answered, not asked" "an item the rule already answered is not answered again"
+  assert_eq "0" "$(grep -c 'issue comment' "$GH_STUB_RECORD" || true)" "so the second run writes no answer at all"
+  assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "and the item it left for a person is still open"
 }

@@ -28,3 +28,9 @@
 
 - [x] 5.1 Revert-check: mutate the tile-cache byte eviction condition and the DEX threshold comparison one at a time, confirm the named cases fail, restore, and run forced green (`-PforceTests --no-build-cache`). (parent: `app-memory-budget`, `release-dex-requirement`) — TileCache mutation (drop byte-bound from eviction) made `byteBudgetEvictsLeastRecentlyUsed` and `byteBudgetShrinksWithHigherDpi` fail (XML tests="14" failures="2", `evidence/revert-tile-cache-byte-budget.xml`); restored, forced green tests="14" failures="0" (`evidence/green-TileCacheTest.xml`). Dex threshold mutation (`<= threshold + 1`) made `overThresholdIsRefused` fail (XML tests="4" failures="1", `evidence/revert-dex-threshold.xml`); restored, forced green tests="4" failures="0" (`evidence/green-DexSizeGateTest.xml`).
 - [ ] 5.2 Run the changed unit suites and the affected module tests; confirm the release target compiles and the DEX check passes on both flavors. (parent: `app-memory-budget`, `release-dex-requirement`) — changed suites green (MapCanvasLifecycleTest tests="4" failures="0", MapCanvasViewModelCarSessionTest tests="8" failures="0", MapRendererReleaseStorageTest tests="6" failures="0", TileCacheTest tests="14" failures="0", TileCacheRenderTest tests="6" failures="0", DexSizeGateTest tests="4" failures="0") and `checkDexSize*Release` tasks configure (`--dry-run` BUILD SUCCESSFUL); release bundle build not completed within the call ceiling (see 4.3).
+
+## 6. Before archiving
+
+- [ ] 6.1 Drop `specs/release-dex-requirement/` and `specs/app-memory-budget/` before this change archives: every
+      requirement they carry is already in the shipped specs of those capabilities, written there when the change
+      archived on 2026-12-23, so archiving a second time would append them again.

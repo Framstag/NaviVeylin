@@ -59,3 +59,20 @@ gate's step list — `jq '.rows|length' tools/sensors/sensors.json && ls tools/c
 No compiled file and no Gradle suite: the paths are shell gates, the doc routes and `tools/look.sh`. Every new
 row is filed as a child item and each is reversible on its own — a row that is reverted leaves the registry at
 its previous row count, and a check that is reverted leaves the gate's step list one line shorter.
+
+## Reopened 2026-12-26
+
+This change was archived on 2026-12-15 with **1 of 22 tasks done**, and it archived its spec delta: the requirement
+*A case that flips on one commit is reported* is in `openspec/specs/factory-self-measurement/spec.md`. The archive is
+not evidence that the change's work landed — 17 of the artifacts its tasks name are absent from `main`:
+
+    tools/sensors/metrics/{diff-coverage,fix-recurrence,review-escape,gate-retries,item-spend,decision-age,shaping-age,archived-case-drift}.sh
+    tools/check-{review-tier,falsification,prompt-fence,decision-shadow,arm-write-preconditions,spec-validity}.sh
+    tools/review-tiers.tsv, tools/tests/check-{falsification,spec-validity}-selftest.sh
+
+Its eighteen child items (#1359–#1376 minus #1365) were excluded from the loop as `agent/excluded-settled` on the
+strength of that archive; they are eligible again (`cleanup-todo`, 2026-12-26).
+
+**No spec delta is carried.** The delta landed in the shipped specs at archive time, so carrying it again would add
+that requirement a second time on the next archive. The remaining work is the tasks in `tasks.md`; when they are
+done the change archives without touching the shipped specs.

@@ -71,3 +71,13 @@ LOOP-ROUTE: guidelines/MapRendering.md §2
 LOOP-ROUTE: guidelines/Build.md §5
 
 surface: 2 capability deltas created and 0 modified — 4 requirement bodies added, 15 scenarios added; 2 app source files, 1 build-file, 1 buildSrc class, 1 guideline, 1 skill; `git diff --stat HEAD -- app buildSrc guidelines .pi/skills`
+
+## Reopened 2026-12-26
+
+This change was archived on 2026-12-23 with **11 of 14 tasks done**, and it archived its spec deltas: all four
+requirements of `specs/release-dex-requirement/spec.md` and `specs/app-memory-budget/spec.md` are in the shipped
+specs of those capabilities. Two children (#1643, #1644) were excluded from the loop as `agent/excluded-settled` on
+the strength of that archive; they are eligible again (`cleanup-todo`, 2026-12-26).
+
+**No spec delta is carried.** The deltas landed at archive time, so carrying them again would add every requirement
+a second time on the next archive. The remaining work is the tasks in `tasks.md`.

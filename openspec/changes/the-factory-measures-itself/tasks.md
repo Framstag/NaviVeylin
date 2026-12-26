@@ -77,3 +77,10 @@
   `guidelines/Backlog.md` section 7 names the two queue ages.
 - [ ] 6.3 `tools/check-doc-routes.sh` passes over the new references, and `tools/check-portability.sh` passes with
   the new scripts (no project value in a new engine file).
+
+## 7. Before archiving
+
+- [ ] 7.1 Drop `specs/factory-self-measurement/` before this change archives: the requirement it carries is already in
+      `openspec/specs/factory-self-measurement/spec.md`, written there when the change archived on 2026-12-15, so
+      archiving it a second time would append it again. Archive with `openspec archive the-factory-measures-itself`
+      after `git rm -r openspec/changes/the-factory-measures-itself/specs`.

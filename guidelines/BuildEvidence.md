@@ -77,9 +77,7 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   reads the branch's protection and the required set, derives the status context from the workflow's own job
   name (never a literal here), and exits 1 when a protected branch omits it. A branch that carries **no**
   protection is reported rather than refused — that is an owner's setting, not a defect in this tree, and a
-  check that reddens for it would be red for everyone until somebody with admin rights acts. Measured
-  2026-12-10: `Framstag/NaviVeylin`'s `main` carries no protection at all, so the merge half of task 5.2 is
-  still open (issue #1279) and the CI step reports it.
+  check that reddens for it would be red for everyone until somebody with admin rights acts.
 - **Rule: report tallies, not vibes** — quote `tests/failures/errors` per module from the XML
   (`app/build/test-results/testMobileDebugUnitTest/*.xml` etc.). A bare `BUILD SUCCESSFUL` says nothing about
   what ran.
@@ -140,7 +138,7 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
 - **Rule: the loop records which tree fails the case its gate named** — an item whose gate tally is red carries
   `metrics.gateAttribution`, one of `delta | flaked | base | unattributable`, beside the tally and the waiver fields
   (`tools/loop/state.sh`). `delta` is a case that fails again when the run re-runs it once in the item's own
-  worktree; `flaked` is a case that passes on that one re-run (issue #861) — the red reproduced nowhere, so the item
+  worktree; `flaked` is a case that passes on that one re-run — the red reproduced nowhere, so the item
   is not blocked on it and the answer stands in the waiver's place, with no clause to name; `base` is a case
   that also fails in a detached tree at the run's base commit, and it is a pre-existing red rather than a finding
   about the delta; `unattributable` is a log naming no case, a base tree that could not be made, or a case the base
@@ -150,9 +148,8 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   `delta`, `base` and `unattributable` the field rewrites no tally's prose and changes nothing a red gate does to an
   item — it makes the block readable.
 - **Rule: a red the base carried is subtracted from the tally, by pair** — a gate step red on the base the run
-  starts from is not charged to the item (issue #921, measured 2026-11-14). The step's base state is measured **when a
-  gate first needs it** (issue #944, measured 2026-11-16: a pre-flight over the profile's whole step set cost 1 772 s
-  at the run's start, 1 251 s of it in steps no item of the night would consult), one step at a time, in the item whose
+  starts from is not charged to the item. The step's base state is measured **when a
+  gate first needs it**, one step at a time, in the item whose
   gate went red at it: `gate.sh` re-runs that step on the base in a clean tree at the base commit — the repository's
   main worktree, or the gate's own tree when that is the base — keeps its output beside the run
   (`.pi/issue-loop/base-red.log`), and `state.sh base-red-step` merges it into `run.baseRed`, a map from step to the
@@ -167,7 +164,7 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   step left with none of its own red counts green with the red quoted; a step red on the base **and** red for a case the
   base never had is still red. A step that fails without naming a case is the base's only when the base named none
   there either **and** the two quote the same line: the count the step reports is one for every unnamed red, so the
-  line is the only pair there is (issue #1391). A step whose line differs, or whose record holds no line at all, keeps
+  line is the only pair there is. A step whose line differs, or whose record holds no line at all, keeps
   its red, and the gate names it `LOOP-GATE-BASERED-UNNAMED:<step>` so a reader sees which red it refused to waive.
   Because the measurement is the gate's, the gate that takes it is the one that pays its seconds, and the
   run's start no longer does: nothing is measured before the first item.
@@ -254,7 +251,7 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   directory, bounded by `LOOP_RUN_EVENTS_MAX_BYTES` and rotated to `<file>.1` with a `record-rotated` event as the new
   file's first line. A figure a person quotes from a run is read back from that file with `jq` rather than grepped
   out of the run's transcript, and a record that carries a rotation is quoted as the lower bound it is — the state
-  file stays the authority for the arithmetic the report states. Since issue #907 the record is **complete**, not a
+  file stays the authority for the arithmetic the report states. The record is **complete**, not a
   selection: every run fact the engine prints is a row of it (a print-only site fails
   `driver#everyPrintOnlySiteIsConverted`), so `report.sh --from-events` can recompute the run-level counts from the
   record and print them beside the state's — a difference is named on its own line and the state's figure is still the

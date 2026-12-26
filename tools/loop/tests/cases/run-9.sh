@@ -996,6 +996,8 @@ EOF
   assert_eq "failed" "$(jq -r '.items[0].cutGate.result // ""' "$state2")" "and the gate's own result recorded beside it"
   assert_eq "0" "$(grep -c 'pr create' <<<"$log2" || true)" "no request is opened over a tree whose measurement failed"
   return 0
+}
+
 case_run_aMergeableRequestBehindTheBaseIsBroughtUpToDate() {
   # files: tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/evidence.sh tools/loop/state.sh
   # A request the forge calls MERGEABLE but whose branch does not contain the base is red for a tree it predates, and

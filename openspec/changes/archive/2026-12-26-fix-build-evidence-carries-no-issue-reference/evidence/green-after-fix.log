@@ -1,0 +1,4 @@
+tests=3 failures=0
+  PASS theEvidenceDocumentCarriesNoIssueReference
+  PASS theMovedProvenanceIsInTheWhyCompanion
+  PASS theWhyCompanionMayCarryProvenance

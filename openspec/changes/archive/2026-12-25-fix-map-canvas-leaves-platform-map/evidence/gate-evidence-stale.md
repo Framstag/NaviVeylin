@@ -1,6 +1,7 @@
 # Gate evidence stale after rebase
 
 Branch `fix/issue-1662-app-platform-map-s-canvas-half-leaves-th` was rebased onto `main` after its gate ran. The rebase rewrote the commits the gate read,
+Branch `fix/issue-961-a-fault-of-the-run-s-own-child-escalates` was rebased onto `main` after its gate ran. The rebase rewrote the commits the gate read,
 so the gate evidence below no longer describes the tree the base receives. The landing must not read it
 as a verdict; CI on the new head validates the rebased branch.
 
@@ -8,6 +9,7 @@ Gate evidence invalidated by the rebase:
 - base-red-record-30ff5662.json
 - base-red-record.json
 - base-red-step-window.txt
+
 - gate2-bash_tools_gen-feature-list.sh_--check-classification.xml
 - gate2-failing-com.naviveylin.platform.map.CompassNeedleStrokeTest.xml
 - gate2-failing-com.naviveylin.platform.map.LocationMarkerOverlayPaletteTest.xml
@@ -54,3 +56,4 @@ Gate evidence invalidated by the rebase:
 - green-SonarComplexityTest.xml
 - green-StructureReportTest.xml
 - red-MapCanvasSplitTest.xml
+

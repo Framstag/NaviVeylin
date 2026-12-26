@@ -118,8 +118,9 @@ case_run_leftoverBranchIsRecordedNotDropped() {
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
   stub_success "$d"
-  # the first attempt archives a change but leaves no tally in the gate's directory, so the run blocks it — and the
-  # branch it committed on stays behind (issue #170)
+  # the first attempt archives a change but leaves no tally in the gate's directory, so the run cuts it — the claim is
+  # the run's own child's and a cut is retried rather than asked about (issue #961) — and the branch it committed on
+  # stays behind (issue #170)
   cat > "$d/worker-action.sh" <<'ACTION'
 case "$1" in
   worker*)
@@ -131,7 +132,7 @@ case "$1" in
 esac
 ACTION
   run_loop "$p" --items 1 --minutes 90 --review on >/dev/null 2>&1 || fail "the first run failed"
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$(state_file "$p")")" "the first attempt is blocked"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$(state_file "$p")")" "the first attempt ends a cut"
   branch=$(git -C "$p" branch --list 'fix/issue-21-*' --format='%(refname:short)')
   [ -n "$branch" ] || fail "the first attempt left no branch behind"
   git -C "$p" merge-base --is-ancestor "$(git -C "$p" rev-parse main)" "$branch" ||
@@ -701,8 +702,8 @@ case_run_staleTestResultsAreNotThisChildsGate() {
     fail "the run itself failed: $(cat "$run_log")"
   assert_eq "closed" "$(jq -r '.items[0].verdict' "$(state_file "$p")")" \
     "the first item closes on the gate its own worker ran"
-  assert_eq "blocked" "$(jq -r '.items[1].verdict' "$(state_file "$p")")" \
-    "the second item is not closed on a test result its own gate never wrote"
+  assert_eq "cut" "$(jq -r '.items[1].verdict' "$(state_file "$p")")" \
+    "the second item is not closed on a test result its own gate never wrote, and the claim is a cut (issue #961)"
   assert_contains "$(jq -r '.items[1].note' "$(state_file "$p")")" "the gate's tally directory holds no XML" \
     "the block names the gate result it could not find"
   assert_contains "$(cat "$run_log")" "app/build/test-results" \

@@ -1,0 +1,5 @@
+run#aRunFaultBlockAsksNoQuestion|   a block whose class is the run's own child ends the item as a cut: expected 'cut', got 'blocked'
+--- run#aRunFaultBlockAsksNoQuestion[0] (exit 1)
+  a block whose class is the run's own child ends the item as a cut: expected 'cut', got 'blocked'
+FAIL run#aRunFaultBlockAsksNoQuestion
+loop-selftest: 1 of 1 cases failed

@@ -435,7 +435,7 @@ ACT
   assert_contains "$note" "0 B on its log" "the bytes it left behind, which is the fact the archive had to infer"
   assert_contains "$note" "last event:" "and the last event the stream carried"
   # The item is the phase's, and the reason a person reads names that phase instead of the item's diff.
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$f")" "the item is recorded blocked"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$f")" "the item ends a cut, not a block (issue #961): the child is the run's own"
   note=$(jq -r '.items[0].note' "$f")
   assert_contains "$note" "the change worker" "the reason names the phase that answered nothing"
   assert_contains "$note" "wrote no answer" "and what it left"
@@ -443,8 +443,9 @@ ACT
     "not the item's diff, which claims the child reported success"
   assert_not_contains "$note" "still at the base commit" "nor a tree that committed nothing"
   assert_not_contains "$note" "could not start" "nor the run's own stop, which the empty tree earns"
-  # A block is the item's and reaches its tracker, with the branch that carries the attempt.
-  assert_contains "$(cat "$GH_STUB_RECORD")" "agent/needs-decision" "a blocked item is marked as awaiting a decision"
+  # A cut is the run's own and writes nothing to the tracker: no decision label, because the next run retries the item
+  # rather than asking a person about its own child (issue #961).
+  assert_eq "0" "$(grep -c 'agent/needs-decision' "$GH_STUB_RECORD" || true)" "a cut writes no decision label"
   assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" "nothing is closed"
 }
 case_run_aPhaseThatWroteNothingIsAskedOnceMore() {
@@ -612,7 +613,7 @@ case_run_aPhaseThatAnswersNothingIsThatPhasesFailure() {
   assert_contains "$(jq -r '[.steps[] | select(.name == "worker-gate") | .note] | join(" | ")' "$f")" \
     "exit 0 and no report" "and its note names the reading, not the status"
   # The item is the phase's, and the reason a person reads names that phase instead of the item's own tree.
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$f")" "the item is recorded blocked"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$f")" "the item ends a cut: the gate child is the run's own (issue #961)"
   note=$(jq -r '.items[0].note' "$f")
   assert_contains "$note" "the gate worker" "the reason names the phase that answered nothing"
   assert_contains "$note" "wrote no report" "and what it left"
@@ -1110,7 +1111,7 @@ case_run_anEmptyTreeWithAnOutsideWriteNamesThePaths() {
   stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
   printf '#!/usr/bin/env bash\nprintf "stray\\n" >> "$LOOP_CHILD_ROOT/demo-owned.txt"\n' > "$d/worker-action.sh"
   run_loop "$p" --items 1 --minutes 90 >/dev/null 2>&1 || fail "the run itself failed"
-  assert_eq "blocked" "$(jq -r '.items[0].result' "$(state_file "$p")")" "a claim with nothing committed is blocked"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$(state_file "$p")")" "a claim with nothing committed is a cut, not a block (issue #961)"
   assert_eq "uncommitted" "$(jq -r '.items[0].stopReason // ""' "$(state_file "$p")")" \
     "and the block keeps the class of the arm that stopped it"
   note=$(jq -r '.items[0].note' "$(state_file "$p")")

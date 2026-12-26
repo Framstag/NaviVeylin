@@ -257,7 +257,8 @@ cmd_done() {
   # `blocked`, so 198.8 M of refusing rounds could only be told from one 22.9 M merge refusal by reading the note).
   # `bound` is the third value (issues #786, #790): the run ended a child of the item at a bound it enforces — the
   # child's role's turns, the child clock or the run's own deadline — which is work the next run resumes and not a
-  # finding about the item. Such an item is recorded `cut`, so `bound` is the one mechanism a cut carries, and the
+  # finding about the item. Such an item is recorded `cut`, and so is one whose class is a fault of the run's own
+  # child, so a cut carries `bound` or one of `child-failed`, `uncommitted` and `unverified` (issue #961), and the
   # spend a mechanism is totalled by is the same field on either result.
   # The rest of the vocabulary is one class per arm that blocks (issue #865): `stopReason` was `null` on 108 of the
   # archive's 127 blocked items, so the report's `stop` column printed `-` for 85 % of them and the count the report
@@ -276,9 +277,16 @@ cmd_done() {
     *) loop_die "done: --stop-reason must name a block's class — refused, unmergeable, bound, child-blocked, child-failed, outside-write, uncommitted, unverified, unanswered, reviewer-wrote or contradicted" ;;
   esac
   # A mechanism on anything but a block would double-count the item as two kinds of stop, so it is refused too —
-  # except `bound` on a `cut`, which is the same fact one result over (issue #790).
-  [ -z "$stop_reason" ] || [ "$result" = blocked ] || { [ "$result" = cut ] && [ "$stop_reason" = bound ]; } ||
-    loop_die "done: --stop-reason belongs to a blocked item, or to a cut one recorded bound, and this one is $result"
+  # except the run-fault classes a `cut` carries: `bound` is the same fact one result over (issue #790), and
+  # `child-failed`, `uncommitted` and `unverified` name the run's own child's fault rather than a finding about the
+  # item (issue #961), which is what the arm above reads to end an attempt as a cut instead of escalating it. A cut
+  # carrying one of the four classes that *do* name a finding about the item would say two contradictory things in two
+  # fields, so that pair is refused here and the arms cannot drift into one another.
+  case "$result:$stop_reason" in
+    *:|blocked:*|cut:bound|cut:child-failed|cut:uncommitted|cut:unverified) ;;
+    cut:*) loop_die "done: a cut carries the run-fault class that ended it — bound, child-failed, uncommitted or unverified — and $stop_reason names a finding about the item, which only a block records" ;;
+    *) loop_die "done: --stop-reason belongs to a blocked item, or to a cut one recorded bound, and this one is $result" ;;
+  esac
   # Which bound a mechanism names is a figure beside a class and never on its own (issue #923): the key and the value
   # are `loop.conf`'s own, so they are accepted only beside `bound`, and accepted together — a figure with no key is
   # unreadable at the report and a key with no figure is the class twice. The round a bound ended is the other field —

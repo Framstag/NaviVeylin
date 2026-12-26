@@ -1,0 +1,5 @@
+run#childClaimWithoutCommitIsACut|   a claim without a commit ends the attempt as a cut: expected 'cut', got 'blocked'
+--- run#childClaimWithoutCommitIsACut[0] (exit 1)
+  a claim without a commit ends the attempt as a cut: expected 'cut', got 'blocked'
+FAIL run#childClaimWithoutCommitIsACut
+loop-selftest: 1 of 1 cases failed

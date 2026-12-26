@@ -513,7 +513,7 @@ Moved to `BuildNative.md` §10k.
 
 ## 11. Measuring a phone UI finding (do this before changing code)
 
-Moved to `BuildEvidence.md` §11.
+Moved to `BuildNative.md` §11.
 
 ## 12. Native build and vcpkg
 

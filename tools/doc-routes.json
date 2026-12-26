@@ -834,8 +834,7 @@
         "BuildEvidence.md §4d",
         "BuildEvidence.md §4e",
         "BuildEvidence.md §4f",
-        "BuildEvidence.md §7",
-        "BuildEvidence.md §11"
+        "BuildEvidence.md §7"
       ],
       "rules": [
         "BuildEvidence.md §4a \"a run succeeds on exit code `0` and `BUILD SUCCESSFUL`, and fails on a non-zero code or `BUILD FAILED`.\"",
@@ -899,11 +898,6 @@
         "BuildEvidence.md §7 \"generated-code exclusions are applied\"",
         "BuildEvidence.md §7 \"configuration cache is deliberately off\"",
         "BuildEvidence.md §7 \"CI generates the reports after \"Run unit tests\" and uploads them\"",
-        "BuildEvidence.md §11 \"make the app tell you the numbers, coordinate-free.\"",
-        "BuildEvidence.md §11 \"look at the screenshot, then measure it — never only describe it.\"",
-        "BuildEvidence.md §11 \"compare the two verdicts.\"",
-        "BuildEvidence.md §11 \"say when a measurement was impossible\"",
-        "BuildEvidence.md §11 \"iterate with focused suites and drive the device with one reusable script\"",
         "BuildEvidence.md §4d \"the loop records which tree fails the case its gate named\"",
         "BuildEvidence.md §4d \"a red the base carried is subtracted from the tally, by pair\"",
         "BuildEvidence.md §4f \"re-take the guard census before a cleanup, and quote the command with the date.\"",
@@ -959,6 +953,7 @@
       "glob": "guidelines/BuildNative.*",
       "sections": [
         "BuildNative.md §10",
+        "BuildNative.md §11",
         "BuildNative.md §12"
       ],
       "rules": [
@@ -971,7 +966,12 @@
         "BuildNative.md §10k \"measure the census before changing the row policy.\"",
         "BuildNative.md §10k \"both route lists read the same census\"",
         "BuildNative.md §10k \"take one city route and one motorway route before reading the policy off it, and record both lines verbatim.\"",
-        "BuildNative.md §10k \"a destination that no surface words is read from `tools/route-steps.sh`.\""
+        "BuildNative.md §10k \"a destination that no surface words is read from `tools/route-steps.sh`.\"",
+        "BuildNative.md §11 \"make the app tell you the numbers, coordinate-free.\"",
+        "BuildNative.md §11 \"look at the screenshot, then measure it — never only describe it.\"",
+        "BuildNative.md §11 \"compare the two verdicts.\"",
+        "BuildNative.md §11 \"say when a measurement was impossible\"",
+        "BuildNative.md §11 \"iterate with focused suites and drive the device with one reusable script\""
       ]
     },
     {

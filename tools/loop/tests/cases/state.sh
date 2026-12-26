@@ -1530,6 +1530,8 @@ case_state_aClosureTheTrackerWasToldToTakeNamesItsCommit() {
   assert_eq "a1b2c3d4e5f60718293a4b3c4d5e6f708192a3b4" \
     "$(jq -r '.items[] | select(.issue == 22) | .merged.sha' "$sf")" \
     "and the record carries it"
+}
+
 # A cut carries the class that ended it, and the three classes a fault of the run's own child earns are what it may
 # carry beside `bound` (issue #961). A class naming a finding about the item is a block's, and a cut that carried one
 # would say two contradictory things in two fields, so the writer refuses it.

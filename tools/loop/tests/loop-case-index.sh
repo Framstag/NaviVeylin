@@ -801,6 +801,8 @@ loop_run_shell_case() {
     'run#aBoundEndedChildOnItsOwnDeliveryIsNotACut') fn=case_run_aBoundEndedChildOnItsOwnDeliveryIsNotACut ;;
     'run#aBoundEndedChildWithCommitsEndsDone') fn=case_run_aBoundEndedChildWithCommitsEndsDone ;;
     'run#aChildTheRunEndedLeavesItsTreeCommitted') fn=case_run_aChildTheRunEndedLeavesItsTreeCommitted ;;
+    'run#aConflictingStandingRequestIsRebasedAtTheBoundary') fn=case_run_aConflictingStandingRequestIsRebasedAtTheBoundary ;;
+    'run#aMergeableRequestBehindTheBaseIsBroughtUpToDate') fn=case_run_aMergeableRequestBehindTheBaseIsBroughtUpToDate ;;
     'run#theCheckpointFollowsTheItemsCategory') fn=case_run_theCheckpointFollowsTheItemsCategory ;;
     'core#theDigestIsTheCompileKey') fn=case_core_theDigestIsTheCompileKey ;;
     'core#theDigestReadsASymlinkedCore') fn=case_core_theDigestReadsASymlinkedCore ;;

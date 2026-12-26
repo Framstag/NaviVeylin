@@ -32,6 +32,8 @@ loop_shell_cases() {
   printf '%s\n' 'run#theItemsOwnChangeCopyIsNotDirt'
   printf '%s\n' 'run#aBoundEndedChildWithCommitsEndsDone'
   printf '%s\n' 'run#aChildTheRunEndedLeavesItsTreeCommitted'
+  printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
+  printf '%s\n' 'run#aMergeableRequestBehindTheBaseIsBroughtUpToDate'
   printf '%s\n' 'run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree'
   printf '%s\n' 'run#aRunFaultBlockAsksNoQuestion'
 }

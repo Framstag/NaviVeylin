@@ -1,0 +1,7 @@
+docsize probe over /home/tim/projects/NaviVeylin/.pi/worktrees/item-2
+  UIPhoneMap.md bytes=31273 section8a=0
+  MapStyling.md bytes=24946 section8a=1
+  PASS thePhoneMapDocumentFitsItsBound
+  PASS thePaletteSectionMovedToTheStylingDocument
+  PASS theStylingDocumentFitsItsBound
+tests=3 failures=0

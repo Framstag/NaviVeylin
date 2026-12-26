@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docsize" tests="3" failures="2">
+  <testcase classname="docsize" name="thePhoneMapDocumentFitsItsBound"><failure message="UIPhoneMap.md is 33142 bytes, past the bound 32000"></failure></testcase>
+  <testcase classname="docsize" name="thePaletteSectionMovedToTheStylingDocument"><failure message="section 8a is still carried by UIPhoneMap.md"></failure></testcase>
+  <testcase classname="docsize" name="theStylingDocumentFitsItsBound"></testcase>
+</testsuite>

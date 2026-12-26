@@ -1,0 +1,7 @@
+docsize probe over /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1614/scratch/base
+  UIPhoneMap.md bytes=33142 section8a=1
+  MapStyling.md bytes=23070 section8a=0
+  FAIL thePhoneMapDocumentFitsItsBound — UIPhoneMap.md is 33142 bytes, past the bound 32000
+  FAIL thePaletteSectionMovedToTheStylingDocument — section 8a is still carried by UIPhoneMap.md
+  PASS theStylingDocumentFitsItsBound
+tests=3 failures=2

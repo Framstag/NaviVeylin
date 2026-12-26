@@ -156,9 +156,7 @@ Three things a reader must know about the classification:
   It is not demanded of the catalogue either: coverage is measured over what is still shipped, and a stale
   shortlist entry follows the same rule (§1). A line added ahead of the archive is a **second** state, reported as
   its own: it is *pending* — an id an open change's delta introduces, which the archiving move publishes — and it is
-  neither stale nor a failure. The two states were conflated until 2026-11-15 (issue #926): the run that printed
-  `stale: 7` held five pending lines and two ids the tree no longer had, and the `stale: 0` a change promised itself
-  was unreachable for as long as an open change owed a line.
+  neither stale nor a failure.
 - **`userVisible` is a property of the spec, not of each requirement.** A user-visible spec may contain a
   requirement that describes plumbing, and not every one of its requirements needs a bullet: which of them a
   bullet mentions is the phrasing step's editorial call. A user-visible *spec* that no highlight names is not a
@@ -178,8 +176,7 @@ stale entry`, `mutation: the classification's two sets and their counts are held
 it writes the delta spec, not when it archives. `.pi/skills/feature-list` and the tool both tell you the id when
 it is missing, and the tool names the open change that owes the line. When the change's own child misses it, the
 row is the gate child's: `tools/loop/prompts/worker-gate.md` step 2 adds it in the completion that stands before the
-gate, because that child is the last one that may write the tree the gate measures and no phase after it may
-(issue #914).
+gate, because that child is the last one that may write the tree the gate measures, and no phase after it may.
 
 ## 5. Car support is a tag; the car platform has one area
 

@@ -367,9 +367,9 @@ object NavigationTemplateMapper {
      * number, so a sub-bucket change cannot change the template, and rebuilding for it only
      * sends the host a new template (and a new lane image) per GPS update
      * (spec: car-host-fault-isolation — Bounded host-facing traffic while not visible).
-     * The remaining route distance is compared the same way (the ETA card shows the same
-     * rounding), while the arrival estimate keeps its own comparison: a shifted estimate is
-     * displayed content.
+     * The remaining route distance is compared the same way (the ETA card shows the same rounding);
+     * the arrival estimate through the minute the card displays (`Diag/HOST`: the arrival as a clock
+     * time and a whole minute, not a shifted number) — a sub-minute shift is not displayed content.
      */
     fun hasStateChanged(oldState: NavigationState?, newState: NavigationState): Boolean {
         val old = oldState ?: return true
@@ -383,7 +383,7 @@ object NavigationTemplateMapper {
                     manoeuvreFromStepOrNull(newState.nextStep)?.displayName ||
                 displayedDistanceBucket(old.remainingDistance) !=
                     displayedDistanceBucket(newState.remainingDistance) ||
-                old.etaMillis / 1000 != newState.etaMillis / 1000 ||
+                old.etaMillis / 60_000 != newState.etaMillis / 60_000 ||
                 old.currentSpeedKmH.toInt() != newState.currentSpeedKmH.toInt() ||
                 old.isRerouting != newState.isRerouting ||
                 old.laneCount != newState.laneCount ||

@@ -364,7 +364,12 @@ EOF
     "and on the work the continuation added beside it, because that is the tree the item ends on"
   f=$(state_file "$p")
   assert_eq "cut" "$(jq -r '.items[0].result' "$f")" "the item is still cut — a gate result is not a verdict"
-  assert_eq "bound" "$(jq -r '.items[0].stopReason // ""' "$f")" "and still names the bound that ended it"
+  # The class the item carries (issue #1759): the bound committed the tree it kept to the item's branch
+  # (`commit-interrupted`), so the branch reads `interrupted` and the class is `resumable` — the successor continues
+  # on that branch instead of re-cutting from the base. The case's own subject, the gate on the kept work, is
+  # unchanged; only the word the item carries moved with the branch.
+  assert_eq "resumable" "$(jq -r '.items[0].stopReason // ""' "$f")" \
+    "and names the class its branch decided, which is the bound's own consequence rather than a refusal"
   assert_eq "passed" "$(jq -r '.items[0].cutGate.result // ""' "$f")" \
     "with the gate's result recorded beside the cut, where the next run reads it: $out"
   assert_contains "$(jq -r '.items[0].cutGate.log // ""' "$f")" "cut-gate.log" \

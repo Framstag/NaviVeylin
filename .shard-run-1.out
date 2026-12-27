@@ -1,0 +1,177 @@
+loop-selftest: shard 1/4 — 60 of 240 selected case(s)
+loop-selftest: set unpriced: 60 of 60 case(s) carry no figure — running 0.00 s of measured cases, ceiling 3000 s
+PASS run#aVerdictOutsideTheListWritesNoLabel
+PASS run#aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen
+PASS run#anEditorSwapFileIsNotAChildsWrite
+PASS run#theItemsStateIsOneCommentEditedInPlace
+PASS run#falsificationWithAChangedTreeIsBlocked
+PASS run#aFailedPreScreenRecordsItsStopReason
+PASS run#aTierBItemWritesNoSecondChange
+run#childStartsInTheProjectRoot| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-165927')
+run#childStartsInTheProjectRoot| HEAD ist jetzt bei 9a8c28d init
+run#childStartsInTheProjectRoot| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#childStartsInTheProjectRoot| stub gh: recorded `gh issue edit`
+PASS run#headerNamesTheLiveView
+run#childStartsInTheProjectRoot| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (738bf1f)
+run#childStartsInTheProjectRoot| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (66ee3cc)
+run#childStartsInTheProjectRoot| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.xOp06I/cases/002/tree/case.1lQ12A/origin.git
+run#childStartsInTheProjectRoot|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#childStartsInTheProjectRoot| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+PASS run#anEmptyTreeIsRefusedBeforeTheGateChild
+run#childStartsInTheProjectRoot| HEAD ist jetzt bei 66ee3cc review: 2026-01-01-fix-demo round 1 passed (#21)
+run#childStartsInTheProjectRoot| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 66ee3cc).
+run#childStartsInTheProjectRoot| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#childStartsInTheProjectRoot| stub gh: recorded `gh issue edit`
+run#childStartsInTheProjectRoot| stub gh: recorded `gh issue edit`
+run#childStartsInTheProjectRoot| closed #21 (completed)
+run#childStartsInTheProjectRoot|   landing #21 426f04d752685b5ce5d11218250b90c35fd2ebce: unscored — the pipeline runs of this commit could not be read
+PASS run#childStartsInTheProjectRoot
+PASS run#theChildCapIsNeverBelowWhatOneItemsGateOwes
+PASS run#reviewerEndedAtTheRunsDeadlineIsNotADecision
+PASS run#aRoundTheRunEndedRecordsItsBound
+PASS run#treeOfAChildTheCapEndedIsCommitted
+PASS run#noProcessOfASignalledRunOutlivesIt
+PASS run#treeOfACapEndedReworkOfARefusingRoundIsNotCommitted
+PASS run#aPhaseThatWroteNothingIsAskedOnceMore
+PASS run#hostWithoutTheReadingPasses
+PASS run#aPhaseThatAnswersNothingIsThatPhasesFailure
+PASS run#anEmptyTreeWithAnOutsideWriteNamesThePaths
+PASS run#aWriterTheRunCanPlaceBlocksTheItem
+PASS run#theRemoteSweepKeepsAnOpenPullRequest
+PASS run#mergesOverADifferenceItCannotPlace
+PASS run#mergesItsCommittedBranchBeforeClosing
+PASS run#recordsAFailedReviewOnTheBranch
+PASS run#branchThatAppearsWhileTheRunIsOpenIsSetAside
+PASS run#aPreGateRoundItsCapHalvedIsSkipped
+run#resetWorktreeDiscardsWhatItNames| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-170214')
+run#resetWorktreeDiscardsWhatItNames| HEAD ist jetzt bei 387120b init
+run#resetWorktreeDiscardsWhatItNames| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-170216')
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| HEAD ist jetzt bei f72b6b6 the submodule the loop configuration names
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.xOp06I/cases/002/tree/case.QODjod/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| Fertig.
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| Submodul-Pfad 'app/src/main/cpp/libosmscout': '0a5fef8815584748f8d18e7cdf5735f81d4943ef' ausgecheckt
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#resetWorktreeDiscardsWhatItNames| stub gh: recorded `gh issue edit`
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| stub gh: recorded `gh issue edit`
+run#resetWorktreeDiscardsWhatItNames| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (6634da0)
+PASS run#aRoundCutTwiceKeepsBothReadingsFindings
+run#resetWorktreeDiscardsWhatItNames| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (1fac2ca)
+run#resetWorktreeDiscardsWhatItNames| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.xOp06I/cases/001/tree/case.jOi6Od/origin.git
+run#resetWorktreeDiscardsWhatItNames|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#resetWorktreeDiscardsWhatItNames| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (6a91101)
+run#resetWorktreeDiscardsWhatItNames| HEAD ist jetzt bei 1fac2ca review: 2026-01-01-fix-demo round 1 passed (#21)
+run#resetWorktreeDiscardsWhatItNames| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 1fac2ca).
+run#resetWorktreeDiscardsWhatItNames| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (1bbb75e)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.xOp06I/cases/002/tree/case.QODjod/origin.git
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#resetWorktreeDiscardsWhatItNames| stub gh: recorded `gh issue edit`
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| HEAD ist jetzt bei 1bbb75e review: 2026-01-01-fix-demo round 1 passed (#21)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 1bbb75e).
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#resetWorktreeDiscardsWhatItNames| stub gh: recorded `gh issue edit`
+run#resetWorktreeDiscardsWhatItNames| closed #21 (completed)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| stub gh: recorded `gh issue edit`
+run#resetWorktreeDiscardsWhatItNames|   landing #21 915dfeaea3fc1013619567d33b3418ffd850cd66: unscored — the pipeline runs of this commit could not be read
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| stub gh: recorded `gh issue edit`
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin| closed #21 (completed)
+run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin|   landing #21 a02096e36642b2f76eea14454cfc37572c9dd5c0: unscored — the pipeline runs of this commit could not be read
+PASS run#aSkipClearsTheInProgressMark
+PASS run#resetWorktreeDiscardsWhatItNames
+PASS run#placesTheModuleAndGoesOnWhenTheOnlyDirtIsThePin
+PASS run#stateNamesTheItemInProgress
+run#noGateStillRuns| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-170303')
+run#noGateStillRuns| HEAD ist jetzt bei a745970 init
+run#noGateStillRuns| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#theWorkerPromptFitsItsBudget| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-170305')
+run#theWorkerPromptFitsItsBudget| HEAD ist jetzt bei 8fe85f1 init
+run#theWorkerPromptFitsItsBudget| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#noGateStillRuns| stub gh: recorded `gh issue edit`
+run#theWorkerPromptFitsItsBudget| stub gh: recorded `gh issue edit`
+run#noGateStillRuns| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (d69d5d8)
+run#noGateStillRuns| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (8cca3d6)
+run#noGateStillRuns| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.xOp06I/cases/001/tree/case.qzOXdo/origin.git
+run#noGateStillRuns|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#noGateStillRuns| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#theWorkerPromptFitsItsBudget| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.xOp06I/cases/002/tree/case.4efQ9F/origin.git
+run#theWorkerPromptFitsItsBudget|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#theWorkerPromptFitsItsBudget| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#noGateStillRuns| HEAD ist jetzt bei 8cca3d6 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#noGateStillRuns| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 8cca3d6).
+run#noGateStillRuns| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#theWorkerPromptFitsItsBudget| HEAD ist jetzt bei ca2bd60 fix: an-eligible-bug-whose-cited-path-still-e (#21) — archive with its evidence
+run#theWorkerPromptFitsItsBudget| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war ca2bd60).
+run#theWorkerPromptFitsItsBudget| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#noGateStillRuns| stub gh: recorded `gh issue edit`
+run#theWorkerPromptFitsItsBudget| stub gh: recorded `gh issue edit`
+run#noGateStillRuns| stub gh: recorded `gh issue edit`
+run#noGateStillRuns| closed #21 (completed)
+run#theWorkerPromptFitsItsBudget| stub gh: recorded `gh issue edit`
+run#theWorkerPromptFitsItsBudget| closed #21 (completed)
+run#noGateStillRuns|   landing #21 314ef501488fc93ecd5c826b57b98d0d5eb9c2cc: unscored — the pipeline runs of this commit could not be read
+run#theWorkerPromptFitsItsBudget|   landing #21 281775d870ce95db0239494b2d3b04bf08c18efe: unscored — the pipeline runs of this commit could not be read
+PASS run#noGateStillRuns
+PASS run#aZeroBlockingRefusalClosesWithItsNotes
+PASS run#theGateColumnNamesThisItemsGateResult
+run#metricsRecordedPerItem| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-170350')
+run#metricsRecordedPerItem| HEAD ist jetzt bei 1fbef41 init
+run#metricsRecordedPerItem| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#metricsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#metricsRecordedPerItem| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (355e60d)
+PASS run#aReportCutTwiceBlocksAsTheTransportsFault
+run#metricsRecordedPerItem| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (4b7cf24)
+run#metricsRecordedPerItem| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.xOp06I/cases/003/tree/case.GmTptT/origin.git
+run#metricsRecordedPerItem|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#metricsRecordedPerItem| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+PASS run#theWorkerPromptFitsItsBudget
+run#metricsRecordedPerItem| HEAD ist jetzt bei 4b7cf24 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#metricsRecordedPerItem| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 4b7cf24).
+run#metricsRecordedPerItem| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#metricsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#metricsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#metricsRecordedPerItem| closed #21 (completed)
+run#metricsRecordedPerItem|   landing #21 f7e4eb5b5bbb687157c52427678f41ebd7a4bb25: unscored — the pipeline runs of this commit could not be read
+PASS run#metricsRecordedPerItem
+run#plainTextChildStillReports| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-170417')
+run#plainTextChildStillReports| HEAD ist jetzt bei fe82221 init
+run#plainTextChildStillReports| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS run#awaitingDecisionIsNotEscalatedAgain
+run#plainTextChildStillReports| stub gh: recorded `gh issue edit`
+PASS run#theRotationNamesTheTurnsItSummarised
+PASS run#aChildCheckSkipsTheGatesOwnSuite
+run#plainTextChildStillReports| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (836b420)
+PASS run#aBlockedItemRecordsTheRoundThatReadIt
+run#plainTextChildStillReports| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (9bf7c5f)
+run#plainTextChildStillReports| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.xOp06I/cases/001/tree/case.KieZCZ/origin.git
+run#plainTextChildStillReports|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#plainTextChildStillReports| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#plainTextChildStillReports| HEAD ist jetzt bei 9bf7c5f review: 2026-01-01-fix-demo round 1 passed (#21)
+run#plainTextChildStillReports| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 9bf7c5f).
+run#plainTextChildStillReports| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#plainTextChildStillReports| stub gh: recorded `gh issue edit`
+run#plainTextChildStillReports| stub gh: recorded `gh issue edit`
+run#plainTextChildStillReports| closed #21 (completed)
+run#plainTextChildStillReports|   landing #21 292b60f8784970d40c1a412e78d41315133a5e53: unscored — the pipeline runs of this commit could not be read
+PASS run#plainTextChildStillReports
+PASS run#reviewDiffExcludesTheEvidenceArchive
+PASS run#eachChildIsBoundedByItsOwnRolesTurns
+PASS run#aContextCutWorkerIsContinuedByItsOwnRun
+PASS run#aDeclaredKindMissingAFieldStopsTheRun
+PASS run#anEventNamesAnIssueAndAPhaseNeverAPosition
+PASS run#aContinuationRunsToTheStop
+PASS run#aWorkerBelowItsCheckpointIsNotSplit
+PASS run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn
+PASS run#theRecordedZeroKeepsTheContextBoundOff
+PASS run#thePreGateRoundAndTheCorrectiveRoundAreTheChildsOwnBodies
+PASS run#childClaimWithoutCommitIsACut
+PASS run#theRestoreReadsTheProjectTreeNotThePatch
+PASS run#aRoundThatAnsweredNothingTwiceLeavesACleanTree
+PASS run#aBoundaryWithoutAReadingKeepsItsQueue
+PASS run#aChildTheRunEndedLeavesItsTreeCommitted
+PASS run#aRunFaultBlockAsksNoQuestion
+PASS run#aGreenCutIsTheItemsDelivery
+loop-selftest: run 60 cases 1908.28 s
+loop-selftest: all 60 cases passed (JDK 21, offline, no token, no sandbox) — 505.90 s, selection: --group run --shard 1/4

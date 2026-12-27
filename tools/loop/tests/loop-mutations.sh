@@ -920,7 +920,7 @@ MUTATIONS=(
   # `run#childPastItsTurnBoundIsCut` asserts the same absence through the label stub's record. Measured 2026-11-05:
   # five of six runs stopped on the streak with 758 of 3 211 budgeted minutes used, and the first run carrying the
   # per-role turn bounds ended after 156 of its 480 minutes with three of six items ended at exactly 110 turns.
-  '81.1@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the mechanism a bound-ended item records, so a bound reads as a refusal (issue #786)@s|^    if \[ "\$last_exit" -eq "\$LOOP_CHILD_TIMEOUT" \] \|\| \[ -n "\$timeout_claim" \]; then stop_reason="bound"; fi$|    : # the mutation records no mechanism|'
+  '81.1@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the mechanism a bound-ended item records, so a bound reads as a refusal (issue #786)@s|^      stop_reason="bound"$|      : # the mutation records no mechanism|'
   '81.2@-@tools/loop/core/Budget.java@state#aBlockAtTheRunsBoundIsNoRefusal@the streak read from refusals only, so two bound blocks stop a run whose queue and clock are untouched (issue #786, moved to the core by #908)@s#!"blocked".equals(result) || "bound".equals(stopReason)#!"blocked".equals(result)#'
   # 982.1 — the verdict the streak reads (issue #982). Without the clause, an item the tracker never answered for
   # sits in the streak exactly as a refusal about the tree does, so an API outage ends a run whose items are all free.
@@ -1031,7 +1031,7 @@ MUTATIONS=(
   # `leftover-from-killed-run.patch`, and a note naming the turn bound the run itself had enforced. The ids
   # 85.x–91.x are taken on the base by #782, #794, #796, #803, #802 and #797.
   '92.1@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the result a bound-ended child records, so the item is read as a refusal the run'"'"'s own bound never measured (issues #786, #790)@s|^  if \[ "\$pre_gate_cut" -eq 1 \] \|\| \[ "\$stop_reason" = bound \]; then$|  if [ "$pre_gate_cut" -eq 1 ]; then|'
-  '92.2@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the mechanism a cut keeps beside its result, so the spend of the bound that ended the phase is totalled under no name (issue #790)@s|^      \[ "\$cut_delivery" -eq 1 \] \|\| cut_write_args=(--stop-reason "\$stop_reason" |      [ "$cut_delivery" -eq 1 ] \|\| cut_write_args=(--stop-reason "" |'
+  '92.2@-@tools/loop/run.sh@run#childPastItsTurnBoundIsCut@the mechanism a cut keeps beside its result, so the spend of the bound that ended the phase is totalled under no name (issue #790)@s|^      \[ "\$cut_delivery" -eq 1 \] \|\| cut_write_args=(--stop-reason "\$cut_class" |      [ "$cut_delivery" -eq 1 ] \|\| cut_write_args=(--stop-reason "" |'
   '92.3@-@tools/loop/run.sh@run#treeOfACapEndedReworkOfARefusingRoundIsNotCommitted@the result a rework worker the bound ends records, so the item is read as a refusal the run'"'"'s own bound never measured (issue #790)@s|^        stop_reason="bound"$|        stop_reason=""|'
 
   # 93.x — a child pays for the full gate only the number of times the profile records (issue #756). Measured
@@ -1991,7 +1991,7 @@ MUTATIONS=(
   # witness test is the invariant, and blanking it closes #44. A record that cannot be read is not a guard.
   # 1511.1 — a path the run%ss own start found clean is taken back by the phase that meets it (issue #1511):
   '1511.1@-@tools/loop/leftovers.sh@leftovers#aCleanStartTakesItsOwnLeftoverDirtBack@a clean start lets the run take its own leftover dirt back (issue #1511)@s|^    loop_start_tree_state$|    : # the mutation reads no start reading|'
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2706\t#run.sh\t2705\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2732\t#run.sh\t2731\t#'
   '1655.1@-@tools/loop/state-item.sh@state#aClosureTheTrackerWasToldToTakeNamesItsCommit@a closure the tracker was told to take names its commit (issue #1655)@s|^  if \[ "\$verdict" = closed \] && \[ "\$closed" = yes \] && \[ -z "\$merged_sha" \]; then$|  if false; then|'
   '13.4@-@tools/loop/run.sh@run#dirtyKeptWorktreeIsARecordedRefusal@the refusal being recorded under the item its branch marker names@s|^    if \[ "$dry_run" -eq 0 \] && \[ -n "$owner_item" \]; then$|    if false; then|'
   '13.11@-@tools/loop/worktree-arm.sh@run#aRetriedStartStopsWithItsOwnReason@the retry'"'"'s own refusal written down instead of the dirt it was retried over@s|^          case "\$start_out" in$|          case "not clean" in|'
@@ -2008,6 +2008,25 @@ MUTATIONS=(
   # 1507.3 — the branch the item's own record carries (issue #1597's delivery path, `run.sh:2506`): without it the resume
   # answers about whatever request its number happens to name and the branch it lands is not the one the item published.
   '1507.3@-@tools/loop/run.sh@run#aBoundEndedChildWithCommitsEndsDone@the branch a delivered item record names, so the resumed landing answers about the head the forge reads for another request (issues #1597, #1507)@s| --landing-check "" --landing-branch "\$delivery_branch"| --landing-check ""|'
+  # 1759.1 — a bound that ends an item whose branch the run committed is cut `resumable` (issue #1759). The
+  # mutation writes the plain `bound` class again, so the successor is given nothing to act on and the item is the
+  # cut it was: the work stays where the bound stopped it and is paid for a second time.
+  '1759.1@-@tools/loop/run.sh@run#aBoundEndedItemsBranchIsContinuedByTheNextStart@the class a bound leaves on an item whose branch carries the work, so the successor re-cuts from the base and pays the same bound twice (issue #1759)@s|^        resumable_class=1$|        resumable_class=0|'
+  # 1759.2 — the arm asks for the branch a bound left (issue #1759). The mutation drops the attempt, so the start
+  # meets the item's own branch unasked and sets it aside: the commits are kept under a leftover name and the
+  # successor derives the same route again from a fresh cut.
+  '1759.2@-@tools/loop/worktree-arm.sh@run#aBoundEndedItemsBranchIsContinuedByTheNextStart@the attempt the arm hands the start for a branch a bound left, so the branch is set aside and the successor re-cuts from the base (issue #1759)@s|attempt_args=(--attempt "fix/issue-\$issue-\$slug")|attempt_args=()|'
+  # 1759.3 — the verb continues a branch the caller asked for (issue #1759). The mutation takes the arm out, so an
+  # interrupted branch is set aside whatever the caller passed and the class names a continuation that never
+  # happens.
+  '1759.3@-@tools/loop/worktree.sh@run#aBoundEndedItemsBranchIsContinuedByTheNextStart@the start continuing a branch the caller asked for, so a branch a bound left is set aside and its work is applied to a fresh cut instead (issue #1759)@s|^    elif \[ "\$state" = "interrupted" \] && \[ "\$attempt" = "\$branch" \]; then$|    elif false; then|'
+  # 1759.4 — the item record's vocabulary accepts the fifth cut class (issue #1759). The mutation takes it out of
+  # the pairing, so the write that carries the class is refused and the item records no class at all.
+  '1759.4@-@tools/loop/state-item.sh@run#aBoundEndedItemsBranchIsContinuedByTheNextStart@the fifth cut class the item record accepts, so the run cannot write the class its branch decided (issue #1759)@s#cut:bound|cut:resumable|cut:child-failed#cut:bound|cut:child-failed#'
+  # 1759.5 — the same read against the case that pinned the *patch* before this change: the branch head is the run's
+  # marked commit and the work is inside it, which is what the restated assertions of that case read. The record
+  # names the arm's ask, so a mutation of it reddens the assertions that case now carries and not only the new case.
+  '1759.5@-@tools/loop/worktree-arm.sh@run#aBoundEndedItemsKeptWorkIsResumedByTheNextStart@the attempt the arm hands the start, so the resumption case reads a branch re-cut from the base with the work only in a patch (issue #1759)@s|attempt_args=(--attempt "fix/issue-\$issue-\$slug")|attempt_args=()|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

@@ -822,7 +822,7 @@ case_run_treeOfACapEndedChildIsKeptAsAPatch() {
 }
 case_run_aBoundEndedItemsKeptWorkIsResumedByTheNextStart() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
-  local d p conf fifo pid i status out tree base patch started
+  local d p conf fifo pid i status out tree base patch started branch
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
   conf="$d/loop.conf"
@@ -897,12 +897,19 @@ case_run_aBoundEndedItemsKeptWorkIsResumedByTheNextStart() {
   exec 8>&-
   assert_eq "0" "$status" "the run that resumed the item is not a failed run: $(cat "$d/out2")"
   [ -f "$started" ] || fail "the worker of the resumed item never started"
-  assert_contains "$(cat "$started")" "half-applied.txt" \
-    "the worker starts on the tree the kept patch was applied to — the untracked half of the earlier work is there"
-  assert_contains "$(cat "$started")" "tools/tooling.json" "and so is the tracked half"
   assert_contains "$(cat "$started")" "fix/issue-21-" "on the item's branch, which is not the base"
-  assert_eq "$base" "$(head -1 "$started")" \
-    "and the branch still points at the base: the resumed work is applied, never committed"
+  # The branch the bound left is the one the successor continues (issue #1759): its tip is the run's own marked
+  # commit, so the work the kept patch holds is carried by that commit and stands in the tree the worker starts in.
+  # These assertions used to read the base and an uncommitted patch — the re-cut this issue exists to end — and
+  # they now read the branch head and the work it carries.
+  branch=$(head -2 "$started" | tail -1)
+  [ "$base" != "$(head -1 "$started")" ] \
+    || fail "the branch still points at the base, so the successor re-cut instead of continuing the attempt"
+  assert_contains "$(git -C "$p" log -1 --format='%B' "$branch")" "Loop-Interrupted:" \
+    "and the branch's tip is the run's own commit for a child its clock ended, which is what makes it resumable"
+  [ -f "$tree/half-applied.txt" ] \
+    || fail "the worker starts on the tree the kept patch was applied to — the untracked half of the earlier work is there: $(cat "$started")"
+  assert_contains "$(cat "$tree/tools/tooling.json")" "unfinished edit" "and so is the tracked half"
   assert_contains "$(jq -r '.items[0].note' "$(state_file "$p")")" \
     "starts on the work a child an earlier run ended at a bound left" \
     "and the item's record carries the resume, so a reader of the attempt knows it began on earlier work"

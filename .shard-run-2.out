@@ -1,0 +1,136 @@
+loop-selftest: shard 2/4 — 60 of 240 selected case(s)
+loop-selftest: set unpriced: 60 of 60 case(s) carry no figure — running 0.00 s of measured cases, ceiling 3000 s
+PASS run#aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn
+PASS run#theShapingInboxDoesNotCountAgainstTheCeiling
+PASS run#decisionCapRefusesToStart
+PASS run#aForkCarriesTheRecommendationItsChildMade
+PASS run#aForkTheChangeDoesNotAnswerIsNamed
+PASS run#falsifiedSkipClosesWithItsMeasurement
+PASS run#anUnreadableItemIsNotTheEndOfTheRun
+PASS run#blockedItemIsEscalatedWithItsReason
+PASS run#childReportsWhileItWaits
+PASS run#prescreenAnnouncesItselfBeforeItReturns
+PASS run#childIsEndedAtTheRunsDeadline
+PASS run#aReviewerEndedAtItsTurnBoundIsNotARefusal
+PASS run#aHupEndedRunRecordsItsStopAndUnpicksItsItem
+PASS run#treeOfACapEndedChildIsKeptAsAPatch
+PASS run#aBoundCutRoundIsRestartedWithItsFindings
+PASS run#childThatNeverStartedIsTheRunsFault
+PASS run#aHostWithoutThePlacementReadingIsRefused
+PASS run#aChildTheRunEndedIsNotAskedAgain
+PASS run#anEmptyAnswerOverWorkIsRetriedBeforeTheStop
+PASS run#strictOutsideWriteBlocksTheItem
+PASS run#aChildIsGivenOneScratchDirectory
+PASS run#aStopThatNamesAChildReadsThatChildsOwnWrite
+PASS run#theSweepComparesAgainstTheFetchedBase
+PASS run#mergesAFinishedAttemptAndClosesTheItem
+PASS run#aRefusedLandingIsRecordedWithItsBranchAndPaths
+PASS run#aRestartQuotesTheRetriedReadingItReplaced
+PASS run#aPreGateRoundUnderHalfItsCapStillRuns
+PASS run#aRefusedRoundLeavesAnAnswerBesideItsAnnouncement
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-171230')
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| HEAD ist jetzt bei 9c49f29 the submodule the loop configuration names
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.Si1qi9/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.p7PhVV/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.Si1qi9/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Fehler beim Klonen von 'app/src/main/cpp/libosmscout'. Weiterer Versuch geplant
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.Si1qi9/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.p7PhVV/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.Si1qi9/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Zweiter Versuch 'app/src/main/cpp/libosmscout' zu klonen fehlgeschlagen, breche ab.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.Si1qi9/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.p7PhVV/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.Si1qi9/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Fehler beim Klonen von 'app/src/main/cpp/libosmscout'. Weiterer Versuch geplant
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.Si1qi9/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.p7PhVV/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.Si1qi9/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Zweiter Versuch 'app/src/main/cpp/libosmscout' zu klonen fehlgeschlagen, breche ab.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| worktree: the submodule could not be checked out — the build may not be able to run
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS run#aPinNoCloneHoldsIsRefusedBeforeThePrescreen
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| stub gh: recorded `gh issue edit`
+PASS run#aSkipIsNoGateToRerun
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (b06d863)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (cc6f702)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/001/tree/case.Si1qi9/origin.git
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| HEAD ist jetzt bei cc6f702 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war cc6f702).
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| stub gh: recorded `gh issue edit`
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| stub gh: recorded `gh issue edit`
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard| closed #21 (completed)
+run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard|   landing #21 621eb3f23952246aff8af8a9f4cfe29e5d6f9a12: unscored — the pipeline runs of this commit could not be read
+run#dryRunTouchesNothing| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/002/tree/case.mhvIvX/repo/.pi/issue-loop/runs/2026-12-27T17:12:42Z.json
+run#dryRunTouchesNothing| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+run#dryRunTouchesNothing| HEAD ist jetzt bei 1a2e280 init
+PASS run#staleSkipAsksItsQuestion
+PASS run#aZeroRoundBudgetIsRefused
+PASS run#skipEscalationCarriesTheDecision
+PASS run#dryRunTouchesNothing
+PASS run#resetWorktreeSyncsTheSubmoduleTheResetCannotDiscard
+PASS run#aSheetTheArithmeticSettlesIsAnswered
+PASS run#aFencedClosingBlockIsACompleteAnswer
+PASS run#aBlockingRefusalStillTakesTheRoundTwoPath
+run#commitsWithoutAnAmbientIdentity| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-171342')
+run#commitsWithoutAnAmbientIdentity| HEAD ist jetzt bei a8e249f init
+run#commitsWithoutAnAmbientIdentity| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#commitsWithoutAnAmbientIdentity| stub gh: recorded `gh issue edit`
+PASS run#emptyQueueIsNotAFailure
+run#commitsWithoutAnAmbientIdentity| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (2195351)
+run#commitsWithoutAnAmbientIdentity| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (f1cab74)
+run#commitsWithoutAnAmbientIdentity| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/000/tree/case.ZjCvNg/origin.git
+run#commitsWithoutAnAmbientIdentity|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#commitsWithoutAnAmbientIdentity| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#commitsWithoutAnAmbientIdentity| HEAD ist jetzt bei f1cab74 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#commitsWithoutAnAmbientIdentity| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war f1cab74).
+run#commitsWithoutAnAmbientIdentity| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#commitsWithoutAnAmbientIdentity| stub gh: recorded `gh issue edit`
+run#commitsWithoutAnAmbientIdentity| stub gh: recorded `gh issue edit`
+run#commitsWithoutAnAmbientIdentity| closed #21 (completed)
+run#commitsWithoutAnAmbientIdentity|   landing #21 a4d253991914494a138509ae5585793c6f232f46: unscored — the pipeline runs of this commit could not be read
+PASS run#commitsWithoutAnAmbientIdentity
+PASS run#aFocusedCaseIsStillAChildCheck
+PASS run#aReviewDiffNamesTheTreeItWasWrittenFrom
+PASS run#interruptedRunEndsTheChildItStarted
+run#aContinuationEndedOnTheSameCeilingStopsTooWide|   and the line the report holds is the one the child was told to write: this is the side a loss lands on (report 1588 B, head bytes:  s e c t i o n s 2 . 2 - 2 . 6  , 3 . x a n d 4 . x d o  n o t f i t o n e c h i ): expected 'sections 2.2-2.6, 3.x and 4.x do not fit one child's context bound', got 'done'
+--- run#eachRoleIsBoundedByItsOwnContext[3] (exit 1)
+  and the line the report holds is the one the child was told to write: this is the side a loss lands on (report 1588 B, head bytes:  s e c t i o n s 2 . 2 - 2 . 6  , 3 . x a n d 4 . x d o  n o t f i t o n e c h i ): expected 'sections 2.2-2.6, 3.x and 4.x do not fit one child's context bound', got 'done'
+FAIL run#aContinuationEndedOnTheSameCeilingStopsTooWide
+PASS run#theContinuationIsToldWhatItsFirstWorkerRead
+PASS run#aWorkerAtTheCheckpointWithNoWorkRunsOn
+run#aFullRecordRotatesAndSaysSo| run: the record passed 50 bytes and is rotated — the file it replaced is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/003/tree/case.ZnzrEo/run-events.jsonl.1
+PASS run#aFullRecordRotatesAndSaysSo
+PASS run#aCloseOverARedGateIsWaivedOrBlocked
+PASS run#aFactPrintedOnceIsRecordedOnce
+PASS run#aQuotaHoldPausesTheRunAndResumesIt
+run#resetWorktreeRestoresTheWriteBitItNeeds| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-171532')
+run#resetWorktreeRestoresTheWriteBitItNeeds| HEAD ist jetzt bei b5118f5 init
+run#resetWorktreeRestoresTheWriteBitItNeeds| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#resetWorktreeRestoresTheWriteBitItNeeds| stub gh: recorded `gh issue edit`
+PASS run#eachRoleIsBoundedByItsOwnContext
+run#resetWorktreeRestoresTheWriteBitItNeeds| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (10406ce)
+run#resetWorktreeRestoresTheWriteBitItNeeds| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (5391111)
+run#resetWorktreeRestoresTheWriteBitItNeeds| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VjeBw4/cases/003/tree/case.06lsJv/origin.git
+run#resetWorktreeRestoresTheWriteBitItNeeds|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#resetWorktreeRestoresTheWriteBitItNeeds| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#resetWorktreeRestoresTheWriteBitItNeeds| HEAD ist jetzt bei 5391111 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#resetWorktreeRestoresTheWriteBitItNeeds| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 5391111).
+run#resetWorktreeRestoresTheWriteBitItNeeds| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#resetWorktreeRestoresTheWriteBitItNeeds| stub gh: recorded `gh issue edit`
+run#resetWorktreeRestoresTheWriteBitItNeeds| stub gh: recorded `gh issue edit`
+run#resetWorktreeRestoresTheWriteBitItNeeds| closed #21 (completed)
+run#resetWorktreeRestoresTheWriteBitItNeeds|   landing #21 0cc24f93cf26b79a5a2c4a7b833261b30e3637e4: unscored — the pipeline runs of this commit could not be read
+PASS run#resetWorktreeRestoresTheWriteBitItNeeds
+PASS run#anItemAnsweredMidRunIsWorkedByTheSameRun
+PASS run#aRunEndedDuringItsCutGateEndsItAndRecordsTheBound
+PASS run#aBoundEndedChildOnItsOwnDeliveryIsNotACut
+PASS run#theStartNamesTheBoundaryThatOfferedIt
+PASS run#theBaseAheadOfItsRemoteIsRefused
+PASS run#aLandedItemIsTheForgesMerge
+PASS run#aConflictingStandingRequestIsRebasedAtTheBoundary
+PASS run#aConflictedRequestAtTheBoundaryIsRecorded
+loop-selftest: run 60 cases 1794.68 s
+loop-selftest: 1 of 60 cases failed — 480.69 s

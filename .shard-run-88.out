@@ -1,0 +1,55 @@
+loop-selftest: shard 8/8 — 30 of 240 selected case(s)
+loop-selftest: set unpriced: 30 of 30 case(s) carry no figure — running 0.00 s of measured cases, ceiling 3000 s
+PASS run#preflightRefusalStopsBeforeAnyWork
+PASS run#theDecisionCapRecordsItsStopReason
+PASS run#anEmptyAnswerOverACommitIsTheChangePhasesFailure
+PASS run#aFailedUnpickIsNamed
+PASS run#aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase
+PASS run#childOutlastingTheWallClockIsCut
+PASS run#aBoundCutItemAtTheWorkerTurnBoundIsHeldAsTooWide
+PASS run#aReviewersDecisionOutranksTheWorkers
+PASS run#hostAboveTheFloorRunsTheItem
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-193233')
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| HEAD ist jetzt bei 398de6f init
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| stub gh: recorded `gh issue edit`
+PASS run#theWorkersOwnShellWriteIsRecordedAndNotPlaced
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (1166a15)
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (3164110)
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.CvurnS/cases/004/tree/case.esCq1f/origin.git
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| HEAD ist jetzt bei 3164110 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 3164110).
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| stub gh: recorded `gh issue edit`
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| stub gh: recorded `gh issue edit`
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch| closed #21 (completed)
+run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch|   landing #21 1a97ab7177fdc9d5c5c6410fb6d716c087dc3802: unscored — the pipeline runs of this commit could not be read
+PASS run#claimedGateWithoutEvidenceIsACut
+PASS run#theEndSweepsTheLandedBranchesItMade
+PASS run#thePreGateReviewRunsBeforeTheGate
+PASS run#aRetriedStartContinuesTheAttemptItFound
+PASS run#aRotatedStreamKeepsEveryTurn
+PASS run#reviewBudgetIsARecordedValue
+PASS run#aCutReportIsRetriedInsteadOfRefused
+PASS run#theBoundIsARecordedValue
+PASS run#leftoverBranchIsRecordedNotDropped
+PASS run#dirtyKeptWorktreeIsCommittedOnTheItemsBranch
+PASS run#aRedGateIsBlockedByTheTail
+run#aRebaseMarksTheGateEvidenceStale| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+run#aRebaseMarksTheGateEvidenceStale| HEAD ist jetzt bei 3f4a513 init
+PASS run#theTickPicksTheFirstReadyItem
+PASS run#aRebaseMarksTheGateEvidenceStale
+PASS run#theRecordedZeroKeepsTheTurnBoundOff
+PASS run#theCheckpointIsTheSplitsOwnReading
+run#aCutRunsItsGateOnTheKeptWork|   and still names the bound that ended it: expected 'bound', got 'resumable'
+--- run#aCutRunsItsGateOnTheKeptWork[0] (exit 1)
+  and still names the bound that ended it: expected 'bound', got 'resumable'
+FAIL run#aCutRunsItsGateOnTheKeptWork
+PASS run#staleBaseStopsTheRunWithItsReason
+PASS run#aBoundEndedChildWithCommitsEndsDone
+PASS run#aDivergentRouteIsPrintedBesideTheVerdict
+PASS run#aBoundEndedItemsBranchIsContinuedByTheNextStart
+loop-selftest: run 30 cases 1208.23 s
+loop-selftest: 1 of 30 cases failed — 187.31 s

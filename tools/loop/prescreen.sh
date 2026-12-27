@@ -132,6 +132,10 @@ device_agent=$(loop_role deviceAgent)
 # work stays on the host, which is what every project got before the key existed: the engine may not name a serial, a
 # platform tool or a device, so the profile declares the probe and the engine reads its exit status alone.
 device_probe=$(jq -r '.checks.deviceAttached // ""' "$profile" 2>/dev/null | head -1)
+# The surface each category's items need, from the profile (#1748): a category absent here needs no particular surface,
+# which is every profile's behaviour before the key existed, and a profile that declares none serves every item.
+device_surfaces=$(jq -c '.deviceSurfaces.byCategory // {}' "$profile" 2>/dev/null | head -1)
+[ -n "$device_surfaces" ] || device_surfaces='{}'
 hold_status=$(loop_role holdStatus)
 # The label an escalation writes, and the state it leaves beside it: an item carrying either has already been
 # decided about, by this loop, and is its owner's until a person answers it (#183).
@@ -174,7 +178,13 @@ is_settled_status() { [ -n "$settled_statuses" ] && printf '%s\n' "$settled_stat
 # profile, told `LOOP_SLOT` so that a project whose device belongs to one slot answers `no` for the other, and its exit
 # status is the whole of what this engine reads. Its first line is kept for the record, so an item a probe allowed to
 # be worked carries the device's identity in its evidence beside the verdict it keeps.
+#
+# The line may also carry the surface the device offers, as `surface=<token>`, and an item whose category the profile
+# ties to a surface needs that token (#1748): the engine keeps no surface of its own — the token is compared against
+# the value the profile names — so a probe written before the key reports none and serves every category, exactly as
+# before.
 device_probe_reason=""
+device_probe_surface=""
 device_probe_answers() {
   [ -n "$device_probe" ] || return 1
   local path out status
@@ -186,7 +196,20 @@ device_probe_answers() {
   out=$(bash "$path" 2>/dev/null)
   status=$?
   device_probe_reason=$(printf '%s\n' "$out" | sed -n '1p')
+  device_probe_surface=$(printf '%s\n' "$device_probe_reason" | sed -n 's/.*[[:space:]]surface=\([^[:space:]]*\).*/\1/p')
   [ "$status" -eq 0 ]
+}
+# Does the answer serve every category the item carries? A category the profile ties to no surface needs none, and a
+# profile that ties none serves every item — the compatibility promise of #1748.
+device_surface_serves() { # <labels-json>
+  local cats
+  cats=$(label_values "$1" category)
+  [ -n "$cats" ] || return 0
+  printf '%s\n' "$device_surfaces" | jq -e --arg cats "$cats" --arg surface "${device_probe_surface:-}" '
+    ($cats | split(",")) as $c
+    | [to_entries[] | select(.key as $k | $c | index($k)) | .value] as $want
+    | ($want | length) == 0 or (($want - [$surface]) | length) == 0
+  ' >/dev/null 2>&1
 }
 allowed_authors=$(vocabulary allowedAuthors)
 # The refusal labels: the verdicts an item cannot escape by itself, and therefore the ones that must be
@@ -625,12 +648,13 @@ while [ "$scan_index" -lt "$count" ]; do
     awaiting_label=1
     awaiting_why="$decision_label"
   fi
-  # A device item is workable when the project's probe answers for this slot (#1660), and that has to be decided
-  # before the hold is read: this project parks device work on `status/on-hold` beside `agent/needs-device`, so a hold
-  # read first would make the probe unreachable for exactly the items it exists for — measured 2026-12-24, when #124
-  # was excluded as `held` while the device it needed was answering the project's own probe.
+  # A device item is workable when the project's probe answers for this slot (#1660) **and** the surface it reported
+  # serves every category the item carries (#1748), and that has to be decided before the hold is read: this project
+  # parks device work on `status/on-hold` beside `agent/needs-device`, so a hold read first would make the probe
+  # unreachable for exactly the items it exists for — measured 2026-12-24, when #124 was excluded as `held` while the
+  # device it needed was answering the project's own probe.
   device_allowed=0
-  if [ -n "$device_status" ] && device_probe_answers; then
+  if [ -n "$device_status" ] && device_probe_answers && device_surface_serves "$labels"; then
     case ",$(label_values "$labels" agent)," in
       *",${device_agent},"*) device_allowed=1 ;;
     esac

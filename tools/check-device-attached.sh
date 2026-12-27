@@ -46,5 +46,16 @@ if [ "$device_kinds" = "physical" ] && [ "$kind" = "emulator" ]; then
   exit 1
 fi
 
-printf 'LOOP-DEVICE-ATTACHED: attached serial=%s kind=%s\n' "$serial" "$kind"
+# The surface the device offers, so the profile can decide per item which surface its category needs (#1748).
+# `ro.build.characteristics` answers `automotive` on an AAOS image and not on a handset or the phone AVD this host
+# keeps, and a read that fails is `unknown`, which serves no item whose category names a surface. The engine never
+# reads this word: it compares the token the profile names for a category against the one printed here.
+characteristics=$(adb -s "$serial" shell getprop ro.build.characteristics 2>/dev/null | tr -d '\r' | head -1)
+case "$characteristics" in
+  *automotive*) surface=automotive ;;
+  '') surface=unknown ;;
+  *) surface=phone ;;
+esac
+
+printf 'LOOP-DEVICE-ATTACHED: attached serial=%s kind=%s surface=%s\n' "$serial" "$kind" "$surface"
 exit 0

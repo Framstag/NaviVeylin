@@ -1962,6 +1962,9 @@ MUTATIONS=(
   # 1660.1 — the device branch asks the profile's probe before it refuses (issue #1660): a branch that
   # refuses without asking spends no child on an item the host's device could have proved.
   '1660.1@-@tools/loop/prescreen.sh@prescreen#aDeviceTheProjectAnswersIsWork@the device branch refuses every device item, so a branch that refuses even when the probe answered must fail the case that says an answered device is work (issue #1660)@s|^  elif \[ "\$status" = "\$device_status" \] && \[ -n "\$device_status" \] && \[ "\$device_allowed" -eq 0 \]; then$|  elif [ "$status" = "$device_status" ]; then|'
+  # 1748.1 — the device branch compares the surface the probe reported against the categories the profile ties to a
+  # surface (issue #1748): a branch that offers on presence alone spends a child on a car item the phone cannot serve.
+  '1748.1@-@tools/loop/prescreen.sh@prescreen#aDeviceWithoutTheItemsSurfaceIsNoWork@the device branch compares the surface the probe reported against the categories the profile ties to a surface, so a branch that offers on presence alone must fail the case that keeps the car item verdict (issue #1748)@s|^  if \[ -n "\$device_status" \] && device_probe_answers && device_surface_serves "\$labels"; then$|  if true; then|'
   '1666.1@-@tools/loop/leftovers.sh@run#aSettledRequestIsNotRebased@the pass skips a request whose branch the base already contains, so a pass that rebases it anyway must fail its case (issue #1666)@s|^    if \[ "${ahead:-0}" -eq 0 \]; then$|    if false; then|'
   # 1667.1 — the item keeps its newest attempts and the older names are pruned (issue #1667): without the
   # bound a set-aside item accumulates one branch per pass, which the case that counts them measures.

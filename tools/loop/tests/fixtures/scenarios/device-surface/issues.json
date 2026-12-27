@@ -1,0 +1,46 @@
+[
+  {
+    "number": 83,
+    "title": "§83 A bug whose remaining evidence needs the car device",
+    "body": "no citation at all",
+    "author": {
+      "login": "Framstag"
+    },
+    "labels": [
+      {
+        "name": "class/bug"
+      },
+      {
+        "name": "category/car"
+      },
+      {
+        "name": "status/open-device"
+      },
+      {
+        "name": "agent/eligible"
+      }
+    ]
+  },
+  {
+    "number": 84,
+    "title": "§84 A bug whose remaining evidence needs a device of any surface",
+    "body": "no citation at all",
+    "author": {
+      "login": "Framstag"
+    },
+    "labels": [
+      {
+        "name": "class/bug"
+      },
+      {
+        "name": "category/verification"
+      },
+      {
+        "name": "status/open-device"
+      },
+      {
+        "name": "agent/eligible"
+      }
+    ]
+  }
+]

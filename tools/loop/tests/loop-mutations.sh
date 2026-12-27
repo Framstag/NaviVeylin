@@ -1953,6 +1953,9 @@ MUTATIONS=(
   # 1495.1 — the restore reads its paths from the project tree's own readings, not from the round's kept patch
   # (issue #1495): with the patch deciding again, the case reads ops.txt named back in place of round-wrote.txt.
   '1495.1@-@tools/loop/leftovers.sh@run#theRestoreReadsTheProjectTreeNotThePatch@the restore reading its paths from the project tree instead of the round'"'"'s kept patch (issue #1495)@s|^  paths=\$(printf .*loop_drop_ignorable_writes .*$|  paths=\$(sed -n '"'"'s#^diff --git a/.* b/##p'"'"' "$4")|'
+  # 1496.3 — a gitignored path the round did not write stands (issue #1496): without the `git check-ignore` guard
+  # the untracked arm's `clean`/`rm` pair deletes the operator's path, and the case's standing-file assertion reddens.
+  '1496.3@-@tools/loop/leftovers.sh@run#anIgnoredPathTheRoundDidNotWriteStands@the guard leaving a gitignored path the round did not write standing, so the restore deletes the operator own path (issue #1496)@s|^      if git -C "\$LOOP_ROOT" check-ignore -q -- "\$p" >/dev/null 2>&1; then$|      if false; then|'
   # 1463.1 — a base branch ahead of its remote's base branch is refused before the pre-screen (issue #1463): without
   # the reading the run works the items on a base the next reset drops, while the tracker still says the work landed.
   '1463.1@-@tools/loop/run.sh@run#theBaseAheadOfItsRemoteIsRefused@the refusal of a base carrying commits the remote base branch lacks (issue #1463)@s|^if \[ "\$ahead_count" -gt 0 \]; then$|if false; then|'

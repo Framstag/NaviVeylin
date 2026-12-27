@@ -2030,6 +2030,11 @@ MUTATIONS=(
   # marked commit and the work is inside it, which is what the restated assertions of that case read. The record
   # names the arm's ask, so a mutation of it reddens the assertions that case now carries and not only the new case.
   '1759.5@-@tools/loop/worktree-arm.sh@run#aBoundEndedItemsKeptWorkIsResumedByTheNextStart@the attempt the arm hands the start, so the resumption case reads a branch re-cut from the base with the work only in a patch (issue #1759)@s|attempt_args=(--attempt "fix/issue-\$issue-\$slug")|attempt_args=()|'
+  # 1773.1 — the in-flight exclusion holds an item only on a live claim (issue #1773): `status/in-flight` is a person's
+  # marker the loop never writes, and without a live run behind it — `agent/in-progress` or the run's own record — it
+  # excludes nothing. The mutation drops the live-claim test, so the bare marker excludes again and the item that
+  # should be screened is held.
+  '1773.1@-@tools/loop/prescreen.sh@prescreen#aBareInFlightMarkerIsNotAHold@the in-flight exclusion holding an item only on a live claim, never on the bare marker a person wrote (issue #1773)@s|^  elif \[ "\$status" = "\$inflight_status" \] \&\& \[ -n "\$inflight_status" \] \&\& \[ "\$claimed_live" -eq 1 \]; then$|  elif [ "$status" = "$inflight_status" ] \&\& [ -n "$inflight_status" ]; then|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

@@ -887,6 +887,7 @@ loop_run_shell_case() {
     'prescreen#aReworkLeadsTheQueue') fn=case_prescreen_aReworkLeadsTheQueue ;;
     'prescreen#aFinishedAttemptOfItsOwnIsWorked') fn=case_prescreen_aFinishedAttemptOfItsOwnIsWorked ;;
     'prescreen#theSnapshotAnswersWhatTheTrackerWould') fn=case_prescreen_theSnapshotAnswersWhatTheTrackerWould ;;
+    'prescreen#aBareInFlightMarkerIsNotAHold') fn=case_prescreen_aBareInFlightMarkerIsNotAHold ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

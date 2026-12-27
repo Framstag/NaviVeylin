@@ -140,6 +140,13 @@ hold_status=$(loop_role holdStatus)
 # The label an escalation writes, and the state it leaves beside it: an item carrying either has already been
 # decided about, by this loop, and is its owner's until a person answers it (#183).
 decision_label="agent${separator}${decision_verdict}"
+# The loop's own per-item live claim (issue #1773): `agent/in-progress`, written at `pick` and removed at `unpick`
+# on every exit path. It is NOT the `status/in-flight` marker, which a person writes under the change convention
+# (`update-issue/SKILL.md`) and the loop never touches: an item is held only on this mark, or on the run's own
+# record, never on the bare marker.
+in_progress_agent=$(loop_role inProgressAgent)
+in_progress_label=""
+[ -z "$in_progress_agent" ] || in_progress_label="agent${separator}${in_progress_agent}"
 # The label a shaping verdict writes beside its hold — the loop's own ask that the item be split. A hold a person
 # parked by hand leaves the same status and no such label, and the report reads this one to tell them apart (#1067),
 # from this record and never from the tracker. Empty is a project with no shaping inbox: then no request exists.
@@ -506,6 +513,18 @@ if [ -n "$LOOP_STATE_FILE" ] && [ -r "$LOOP_STATE_FILE" ]; then
 fi
 [ -n "$cut_within_run" ] || cut_within_run='[]'
 
+# The items this run's own record claims in flight (issue #1773): `.live[]` names the item a `start` recorded, and
+# `.projection[<issue>].inFlight` mirrors the `pick`. A `status/in-flight` marker a person wrote is a hold only
+# while this record — or the loop's own `agent/in-progress` mark — names the item; the marker alone holds nothing.
+inflight_within_run='[]'
+if [ -n "$LOOP_STATE_FILE" ] && [ -r "$LOOP_STATE_FILE" ]; then
+  inflight_within_run=$(jq -c '
+    [ ((.live // [])[] | .issue),
+      ((.projection // {}) | to_entries[] | select((.value.inFlight // "no") == "yes") | (.key | tonumber)) ]
+    | unique' "$LOOP_STATE_FILE" 2>/dev/null) || inflight_within_run='[]'
+fi
+[ -n "$inflight_within_run" ] || inflight_within_run='[]'
+
 # Two open changes describing one item (#931): the pre-screen is where a picked item learns it, because the archive
 # that exposes the collision is the one place a session has already spent its planning half. The reading is the
 # project's artifact check — its own fifth class — so the class keeps one owner and this screen greps that finding
@@ -692,6 +711,18 @@ while [ "$scan_index" -lt "$count" ]; do
       *) kill -0 "$other_owner" 2>/dev/null || other_slot="" ;;
     esac
   fi
+  # Whether a live run holds this item (issue #1773): the loop's own per-item mark, or this run's own record. A
+  # `status/in-flight` marker a person wrote carries neither once the change behind it is gone, so the pre-screen
+  # holds the item only on a live claim — and it never removes the person's marker.
+  claimed_live=0
+  if [ -n "$in_progress_label" ] && [ -n "$labels" ] &&
+     printf '%s' "$labels" | jq -e --arg l "$in_progress_label" 'any(.[]; .name == $l)' >/dev/null 2>&1; then
+    claimed_live=1
+  fi
+  if [ "$claimed_live" -eq 0 ] &&
+     printf '%s' "$inflight_within_run" | jq -e --argjson n "$number" 'index($n) != null' >/dev/null 2>&1; then
+    claimed_live=1
+  fi
   if [ -n "$other_slot" ]; then
     verdict="$held_verdict"
     reason="another slot of this engine holds this item ($other_slot) — it is that run's work until its own exit clears the mark"
@@ -749,7 +780,10 @@ while [ "$scan_index" -lt "$count" ]; do
     # refused feature — a project value this engine may not carry.
     verdict="class-refused"
     reason="class${separator}${class} is not worked by this loop"
-  elif [ "$status" = "$inflight_status" ] && [ -n "$inflight_status" ]; then
+  # The item is held only on a live claim (issue #1773): a bare `status/in-flight` marker — a person's, with no run
+  # behind it — does not exclude the item. The item's change being gone, it screens normally, and the run names the
+  # stale marker below; the marker itself is never written or removed here.
+  elif [ "$status" = "$inflight_status" ] && [ -n "$inflight_status" ] && [ "$claimed_live" -eq 1 ]; then
     verdict="$inflight_status"
     reason="status${separator}${status} — another change already holds it"
   elif [ "$gh_state" = "CLOSED" ] || is_settled_status "$status"; then
@@ -767,6 +801,15 @@ while [ "$scan_index" -lt "$count" ]; do
     verdict="$device_agent"
     reason="status${separator}${status} — the remaining evidence needs a device attached to the host"
     [ -z "${device_probe_reason:-}" ] || evidence="$device_probe_reason"
+  fi
+
+  # A `status/in-flight` marker with no live claim is a person's and is not a hold (issue #1773): the item screens
+  # normally, and the run names the marker in its own log so a person can see which item the loop walked past. The
+  # marker is never written or removed here — a label the loop did not write is not the loop's to clear.
+  if [ "$status" = "$inflight_status" ] && [ -n "$inflight_status" ] && [ "$claimed_live" -eq 0 ] &&
+     [ "$verdict" != "$inflight_status" ]; then
+    printf 'pre-screen: #%s carries %s, but no live run holds it — the marker is a person'\''s and does not exclude the item\n' \
+      "$number" "status${separator}${status}" >&2
   fi
 
   # A device item the probe allowed keeps its queued verdict, and its record names the device that answered (#1660):

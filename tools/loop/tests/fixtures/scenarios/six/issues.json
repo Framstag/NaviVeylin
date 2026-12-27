@@ -61,13 +61,14 @@
   },
   {
     "number": 26,
-    "title": "§26 A bug another change already holds",
+    "title": "§26 A bug a live run already holds",
     "body": "no citation at all",
     "author": { "login": "Framstag" },
     "labels": [
       { "name": "class/bug" },
       { "name": "category/ui" },
       { "name": "status/in-flight" },
+      { "name": "agent/in-progress" },
       { "name": "agent/eligible" }
     ]
   }

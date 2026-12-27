@@ -76,6 +76,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#aReworkLeadsTheQueue'
   printf '%s\n' 'prescreen#aFinishedAttemptOfItsOwnIsWorked'
   printf '%s\n' 'prescreen#theSnapshotAnswersWhatTheTrackerWould'
+  printf '%s\n' 'prescreen#aBareInFlightMarkerIsNotAHold'
   # A change that owes no item (`x-issue: none`) is group `changes`: it is a statement about the change directory and not
   # about any item's selection (issue #1453).
   printf '%s\n' 'changes#aChangeWithNoIssueIsAccepted'
@@ -1716,6 +1717,38 @@ case_prescreen_aReworkTheTrackerWillNotOfferIsScreened() {
     "and the branch it continues is the record's"
   assert_eq "settled" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 25) | .verdict')" \
     "a closed item whose branch still has a record is settled, not work"
+}
+
+case_prescreen_aBareInFlightMarkerIsNotAHold() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/state-item.sh tools/tooling.json
+  # `status/in-flight` is a person's marker (`update-issue/SKILL.md`), not the loop's, and the loop never writes it;
+  # the loop's own per-item live claim is `agent/in-progress` (written at `pick`, removed at `unpick`). An item is
+  # held only on a live claim — that mark, or the run's own record — so a bare marker whose change is gone screens
+  # normally, and the run names it so a person can see which item it walked past (issue #1773).
+  local p out d
+  p=$(new_project)
+  init_state "$p" 5 90
+  d=$(mktemp -d); cp -R "$(scenario six)/." "$d/" || fail "could not copy the fixture"
+  # #26 is stripped back to the bare marker (no live claim); #22 carries the loop's own `agent/in-progress` mark and
+  # #23 is named by the run's own record — both are live claims, whatever else the tracker holds.
+  jq -c 'map(
+      if .number == 26 then .labels = ((.labels // []) | map(select(.name != "agent/in-progress")))
+      elif .number == 22 then .labels = ((.labels // []) | map(select(.name != "status/open")) + [{"name":"status/in-flight"},{"name":"agent/in-progress"}])
+      elif .number == 23 then .labels = ((.labels // []) | map(select(.name != "status/open")) + [{"name":"status/in-flight"}])
+      else . end)' \
+    "$d/issues.json" > "$d/issues.json.new" && mv "$d/issues.json.new" "$d/issues.json" ||
+    fail "could not shape the fixture"
+  run_state "$p" projection 23 --in-flight yes >/dev/null 2>&1 ||
+    fail "the run's in-flight record could not be written"
+  export GH_STUB_DIR="$d"
+  out=$(run_prescreen "$p" --json 2>"$d/err") || fail "the pre-screen failed"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 26) | .verdict')" \
+    "a bare status/in-flight marker holds nothing — the item is screened"
+  assert_contains "$(cat "$d/err")" "status/in-flight" "the run names the stale marker on the item it walked past"
+  assert_eq "in-flight" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .verdict')" \
+    "the loop's own agent/in-progress mark is a live claim and holds the item"
+  assert_eq "in-flight" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 23) | .verdict')" \
+    "an item the run's own record names is a live claim and holds the item"
 }
 
 case_prescreen_aReworkLeadsTheQueue() {

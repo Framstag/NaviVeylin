@@ -1,4 +1,4 @@
-package com.naviveylin.core.platform
+package com.naviveylin.core.diagnostics.platform
 
 import android.util.Log
 import com.naviveylin.core.diagnostics.DiagnosticsPlatform

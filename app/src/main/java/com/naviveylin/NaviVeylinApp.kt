@@ -2,8 +2,8 @@ package com.naviveylin
 
 import android.app.Application
 import com.naviveylin.core.diagnostics.DiagnosticsLog
-import com.naviveylin.core.platform.AndroidDiagnosticsPlatform
-import com.naviveylin.core.platform.configureDiagnosticsLog
+import com.naviveylin.core.diagnostics.platform.AndroidDiagnosticsPlatform
+import com.naviveylin.core.diagnostics.platform.configureDiagnosticsLog
 import com.naviveylin.mapsource.MapUpdates
 import com.naviveylin.memory.MemoryPressureResponder
 import com.naviveylin.navigation.NavigationNotificationController

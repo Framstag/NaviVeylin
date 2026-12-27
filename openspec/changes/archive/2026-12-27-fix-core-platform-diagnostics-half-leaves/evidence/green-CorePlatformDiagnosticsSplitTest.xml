@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.architecture.CorePlatformDiagnosticsSplitTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-27T09:16:22.354Z" hostname="dingens" time="4.012">
+  <properties/>
+  <testcase name="diagnosticsHalfLeavesCorePlatformForItsOwnDeclaredPackage" classname="com.naviveylin.architecture.CorePlatformDiagnosticsSplitTest" time="4.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

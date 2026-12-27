@@ -1,0 +1,5 @@
+run#anIgnoredPathTheRoundDidNotWriteStands|   a gitignored path the round did not write is left standing: expected 'the operator own file', got ''
+--- run#anIgnoredPathTheRoundDidNotWriteStands[0] (exit 1)
+  a gitignored path the round did not write is left standing: expected 'the operator own file', got ''
+FAIL run#anIgnoredPathTheRoundDidNotWriteStands
+loop-selftest: 1 of 1 cases failed

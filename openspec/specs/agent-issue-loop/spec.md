@@ -7524,7 +7524,9 @@ succeeded, so a path whose checkout exited non-zero — a path under a directory
 named by the `LOOP-OUTSIDE-WRITE-KEPT:` reading alone. Its paths SHALL come from the project tree's own readings
 (`project_state` before and after the round), the only evidence of a write there; the round's kept patch SHALL
 remain the record of what the round left and SHALL NOT decide what is removed, so a path only the patch names is
-left where it stands.
+left where it stands. A path the project ignores (`git check-ignore`) SHALL be left standing too, because the
+readings never carry an ignored path: one the restore is handed is the operator's, not a write the round made, while
+a gitignored write the round did make is carried by its kept patch (#1099) and named by that record.
 
 #### Scenario: A restore reports each of its three arms
 
@@ -7543,6 +7545,13 @@ left where it stands.
 - **THEN** the restore takes back the reading's path and names it under `LOOP-OUTSIDE-WRITE-RESTORED:`, and leaves
   the patch-only path standing without naming it as restored
 - **Case**: `run#theRestoreReadsTheProjectTreeNotThePatch`
+
+#### Scenario: A gitignored path the round did not write stands
+
+- **WHEN** the project tree's after reading names a path the project ignores and the round's kept patch does not
+  create it
+- **THEN** the restore leaves that path standing and does not name it under `LOOP-OUTSIDE-WRITE-RESTORED:`
+- **Case**: `run#anIgnoredPathTheRoundDidNotWriteStands`
 
 ### Requirement: A suite prices the set it is asked for from what its cases last cost
 

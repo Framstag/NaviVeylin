@@ -637,6 +637,12 @@ restore_project_difference() { # restore_project_difference <report file> <befor
     if git -C "$LOOP_ROOT" ls-files --error-unmatch -- "$p" >/dev/null 2>&1; then
       if git -C "$LOOP_ROOT" checkout -- "$p" >/dev/null 2>&1; then restored="$restored$p "; fi
     else
+      # A path the project ignores (`git check-ignore`) is the operator's, not the round's (issue #1496): the project
+      # tree's readings never carry an ignored path, so one handed here is not a write the round made — the round's
+      # own gitignored write is carried by its kept patch (#1099) — and it is left standing rather than deleted.
+      if git -C "$LOOP_ROOT" check-ignore -q -- "$p" >/dev/null 2>&1; then
+        continue
+      fi
       git -C "$LOOP_ROOT" clean -qfd -- "$p" >/dev/null 2>&1
       if [ -e "$LOOP_ROOT/$p" ]; then rm -rf -- "$LOOP_ROOT/$p"; fi
       if [ ! -e "$LOOP_ROOT/$p" ]; then restored="$restored$p "; fi

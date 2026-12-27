@@ -341,7 +341,10 @@ Nothing of that difference is left standing in the tree (issue #1098): the recor
 the project tree's two readings name is taken back before the round ends — a tracked path restored with
 `git checkout --`, an untracked one deleted. The kept patch is the round's record beside the item and not evidence
 of a write in the project tree (issue #1495): a path only the patch names belongs to the worktree and is left where
-it stands. Every path is removed, placed or not, because the writes this was measured on all read `attributed=none`: a worker's own
+it stands. A path the project ignores (`git check-ignore`) is the operator's and is left standing too (issue #1496):
+the two readings never carry an ignored path, so one the restore is handed is not a write the round made — the
+round's own gitignored write is carried by its kept patch (#1099) — and the untracked arm must not delete it. Every
+path the round wrote is removed, placed or not, because the writes this was measured on all read `attributed=none`: a worker's own
 shell in the project is deliberately unplaced, so a removal limited to placed differences would remove none of them.
 Two paths are left where they stand and named on the transcript instead — the run's own state directory, which this
 process wrote, and a path the run's own start found dirty, which `checkout --` would discard with the caller's own

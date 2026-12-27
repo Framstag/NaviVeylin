@@ -470,6 +470,7 @@ loop_run_shell_case() {
     'run#aHostWithoutThePlacementReadingIsRefused') fn=case_run_aHostWithoutThePlacementReadingIsRefused ;;
     'run#childWriteOutsideTheWorktreeIsNoted') fn=case_run_childWriteOutsideTheWorktreeIsNoted ;;
     'run#theRestoreReadsTheProjectTreeNotThePatch') fn=case_run_theRestoreReadsTheProjectTreeNotThePatch ;;
+    'run#anIgnoredPathTheRoundDidNotWriteStands') fn=case_run_anIgnoredPathTheRoundDidNotWriteStands ;;
     'run#theRoundAfterAWriteStarts') fn=case_run_theRoundAfterAWriteStarts ;;
     'run#aWriterTheRunCanPlaceBlocksTheItem') fn=case_run_aWriterTheRunCanPlaceBlocksTheItem ;;
     'run#aChildIsGivenOneScratchDirectory') fn=case_run_aChildIsGivenOneScratchDirectory ;;

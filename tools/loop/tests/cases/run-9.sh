@@ -28,6 +28,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aSettledRequestIsNotRebased'
   printf '%s\n' 'run#aCreatedChangeIsCommittedWithTheItem'
   printf '%s\n' 'run#theRestoreReadsTheProjectTreeNotThePatch'
+  printf '%s\n' 'run#anIgnoredPathTheRoundDidNotWriteStands'
   printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
   printf '%s\n' 'run#theItemsOwnChangeCopyIsNotDirt'
   printf '%s\n' 'run#aBoundEndedChildWithCommitsEndsDone'
@@ -832,6 +833,40 @@ case_run_theRestoreReadsTheProjectTreeNotThePatch() {
     "the project reading's path is taken back"
   assert_not_contains "$(cat "$report")" "LOOP-OUTSIDE-WRITE-RESTORED:.*ops.txt" \
     "a path only the kept patch names is not named as restored in the project tree"
+}
+
+case_run_anIgnoredPathTheRoundDidNotWriteStands() {
+  # files: tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/evidence.sh tools/tooling.json
+  # A gitignored path the round did not write is the operator's (issue #1496): the project tree's readings never
+  # carry an ignored path, so one the restore is handed is not a write the round made — the round's own gitignored
+  # write is carried by its kept patch (#1099) — and the untracked arm's `clean`/`rm` pair must leave it standing.
+  # The probe hands `restore_project_difference` the two readings alone, the after reading naming the ignored path.
+  local d p report out status
+  d=$(scratch); p=$(new_project)
+  printf 'ignored/\n' >> "$p/.gitignore"
+  git -C "$p" commit -qam 'fixture: the operator path is gitignored' >/dev/null 2>&1 ||
+    fail "could not commit the fixture's ignore rule"
+  mkdir -p "$p/ignored"
+  printf 'the operator own file\n' > "$p/ignored/ops.txt"
+  git -C "$p" check-ignore -q ignored/ops.txt || fail "the fixture's path is not gitignored"
+  report="$d/probe-report.md"; : > "$report"
+  cat > "$d/probe.sh" <<'EOS'
+set -u
+here="$1"; root="$2"; report="$3"
+source "$here/lib.sh" 2>/dev/null || true
+source "$here/evidence.sh" 2>/dev/null || true
+source "$here/leftovers.sh"
+LOOP_ROOT="$root"; LOOP_PROJECT_ROOT="$root"; LOOP_DIR="$here"
+LOOP_STATE_FILE="$root/.pi/issue-loop/run.json"
+before=$(printf 'work-tree=true\n')
+after=$(printf 'work-tree=true\n?? ignored/ops.txt\n')
+restore_project_difference "$report" "$before" "$after" || true
+EOS
+  out=$(bash "$d/probe.sh" "$LOOP_ENGINE" "$p" "$report" 2>&1); status=$?
+  assert_eq 0 "$status" "the restore probe runs: $out"
+  assert_eq "the operator own file" "$(cat "$p/ignored/ops.txt" 2>/dev/null || true)" \
+    "a gitignored path the round did not write is left standing"
+  assert_not_contains "$(cat "$report")" "ignored/ops.txt" "and is not named as put back"
 }
 
 case_run_theBaseAheadOfItsRemoteIsRefused() {

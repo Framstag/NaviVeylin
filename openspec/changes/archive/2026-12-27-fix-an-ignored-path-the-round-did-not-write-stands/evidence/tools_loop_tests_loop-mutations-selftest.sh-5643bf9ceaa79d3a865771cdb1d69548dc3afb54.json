@@ -1,0 +1,1 @@
+{"cases":{"tools/loop/tests/loop-mutations-selftest.sh":["and it says the case did not notice: expected [did not notice the mutation] in [loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/tmp-run/loop-mutations.RXu0Z9","an unnoticed mutation exits non-zero: expected [1] got [0]"]},"lines":{}}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.guidance.RemainingMetersTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-26T21:35:23.161Z" hostname="dingens" time="0.048">
+  <properties/>
+  <testcase name="a known zero live distance is shown as zero, not replaced by the leg distance" classname="com.naviveylin.core.guidance.RemainingMetersTest" time="0.022"/>
+  <testcase name="an absent live distance falls back to the step's own leg distance, never 0 m" classname="com.naviveylin.core.guidance.RemainingMetersTest" time="0.001"/>
+  <testcase name="a NaN live distance falls back to the step's own leg distance, never 0 m" classname="com.naviveylin.core.guidance.RemainingMetersTest" time="0.0"/>
+  <testcase name="a known live remaining distance is used as published" classname="com.naviveylin.core.guidance.RemainingMetersTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

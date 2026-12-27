@@ -29,14 +29,17 @@ fun turnTypeFor(step: RouteStep): TurnType = turnTypeFor(manoeuvreFromStep(step)
 
 /**
  * The distance a live step still has to travel before its manoeuvre, in metres
- * (spec: `osmscout-jni` — Live guidance publishes route steps).
+ * (spec: `next-turn-overlay` — An unpublished live distance is not a fabricated zero; spec:
+ * `osmscout-jni` — Live guidance publishes route steps).
  *
- * `null` on the published record means the engine has not reported a progress value yet — a step of
- * a route that is not being navigated, or the very first publication — and is reported as `0.0` so a
- * surface shows "now" rather than a distance it invented.
+ * `null` or `NaN` on the published record means the engine has not reported a progress value yet — a
+ * step of a route that is not being navigated, or the very first publication. That is not a known zero,
+ * so the step's own leg distance stands in: it is the distance to the manoeuvre the route list already
+ * shows, and a surface then shows a distance rather than a fabricated `0 m` while the manoeuvre is still
+ * ahead. A published value, including a known `0.0`, is returned unchanged.
  */
 val RouteStep.remainingMeters: Double
-    get() = remainingDistance ?: 0.0
+    get() = remainingDistance?.takeIf { !it.isNaN() } ?: legDistance
 
 /**
  * The time a live step still needs before its manoeuvre, in seconds; `0.0` when the engine has not

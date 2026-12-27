@@ -271,22 +271,29 @@ cmd_done() {
   # is a round whose answer never arrived twice; `uncommitted` is a report whose claim the tree does not show — no
   # commit, no archived change; `unverified` is a gate result the report claims and the tally does not hold, or a
   # cited result with no evidence carried; and `contradicted` is a falsification whose unchanged tree had moved by
-  # the end of its review. An empty value stays accepted: a state a tree wrote before the field existed, and a
+  # the end of its review. `resumable` is the fifth cut class (issue #1759): the bound ended the item and the
+  # branch it left is `interrupted` — the run's own `Loop-Interrupted:` commit carries the work — so the
+  # successor continues on that branch rather than re-cutting from the base. It is a cut class like `bound` and
+  # not a finding about the item, and the result is unchanged by it.
+  # An empty value stays accepted: a state a tree wrote before the field existed, and a
   # caller that is not the run, are records this writer does not rewrite.
   case "$stop_reason" in
-    ""|refused|unmergeable|bound|child-blocked|child-failed|outside-write|uncommitted|unverified|unanswered|reviewer-wrote|contradicted) ;;
-    *) loop_die "done: --stop-reason must name a block's class — refused, unmergeable, bound, child-blocked, child-failed, outside-write, uncommitted, unverified, unanswered, reviewer-wrote or contradicted" ;;
+    ""|refused|unmergeable|bound|resumable|child-blocked|child-failed|outside-write|uncommitted|unverified|unanswered|reviewer-wrote|contradicted) ;;
+    *) loop_die "done: --stop-reason must name a block's class — refused, unmergeable, bound, resumable, child-blocked, child-failed, outside-write, uncommitted, unverified, unanswered, reviewer-wrote or contradicted" ;;
   esac
   # A mechanism on anything but a block would double-count the item as two kinds of stop, so it is refused too —
   # except the run-fault classes a `cut` carries: `bound` is the same fact one result over (issue #790), and
   # `child-failed`, `uncommitted` and `unverified` name the run's own child's fault rather than a finding about the
-  # item (issue #961), which is what the arm above reads to end an attempt as a cut instead of escalating it. A cut
-  # carrying one of the four classes that *do* name a finding about the item would say two contradictory things in two
+  # item (issue #961), which is what the arm above reads to end an attempt as a cut instead of escalating it.
+  # `resumable` is the same shape one state further on (issue #1759): the bound is the run's and the branch it left
+  # is work, so it is a cut class too — and a `done` still carries no bound of any name, which is the refusal this
+  # case exists for. A cut
+  # carrying one of the classes that *do* name a finding about the item would say two contradictory things in two
   # fields, so that pair is refused here and the arms cannot drift into one another.
   case "$result:$stop_reason" in
-    *:|blocked:*|cut:bound|cut:child-failed|cut:uncommitted|cut:unverified) ;;
-    cut:*) loop_die "done: a cut carries the run-fault class that ended it — bound, child-failed, uncommitted or unverified — and $stop_reason names a finding about the item, which only a block records" ;;
-    *) loop_die "done: --stop-reason belongs to a blocked item, or to a cut one recorded bound, and this one is $result" ;;
+    *:|blocked:*|cut:bound|cut:resumable|cut:child-failed|cut:uncommitted|cut:unverified) ;;
+    cut:*) loop_die "done: a cut carries the run-fault class that ended it — bound, resumable, child-failed, uncommitted or unverified — and $stop_reason names a finding about the item, which only a block records" ;;
+    *) loop_die "done: --stop-reason belongs to a blocked item, or to a cut one recorded bound or resumable, and this one is $result" ;;
   esac
   # Which bound a mechanism names is a figure beside a class and never on its own (issue #923): the key and the value
   # are `loop.conf`'s own, so they are accepted only beside `bound`, and accepted together — a figure with no key is

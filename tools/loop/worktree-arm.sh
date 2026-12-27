@@ -129,6 +129,14 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
     attempt_args=(--attempt "$item_rework")
     # The bound counts worker turns (#1588): this is the one place a turn is taken, so the record learns it here.
     loop_state rework-started "$issue" >/dev/null 2>&1 || true
+  elif [ "$(bash "$LOOP_DIR/worktree.sh" branch-state "$issue" "fix/issue-$issue-$slug" 2>/dev/null | cut -f1)" = interrupted ]; then
+    # The branch a bound left is resumable (issue #1759): `commit-interrupted` committed the tree the item's clock
+    # ended under a `Loop-Interrupted:` commit, so `branch-state` answers `interrupted` — the state the item's own
+    # `resumable` class records — and the successor continues on that branch instead of the verb setting it aside
+    # and re-cutting from the base, which pays the same bound on the same item a second time. The arm decides it
+    # here and the verb still infers nothing: a bare `start-item` keeps setting such a branch aside, which is what
+    # keeps the class a decision of this arm rather than a property of the state.
+    attempt_args=(--attempt "fix/issue-$issue-$slug")
   else
     attempt_args=()
   fi
@@ -272,9 +280,12 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
   fi
   # A blocked attempt's branch is kept under a name of its own instead of being overwritten (issue #232), and
   # the run prints exactly that line: the rename is the only record of where those commits went, and the start's
-  # captured output also holds git's own chatter, which the run does not repeat.
+  # captured output also holds git's own chatter, which the run does not repeat. The same one line is printed for
+  # the attempt the run *continued* (issue #1759): a run that resumes the work its predecessor's bound stopped says
+  # so, and the line is the start's own rather than a second sentence about it.
   case "$start_out" in
     *set-aside:*) printf '%s\n' "$start_out" | grep '^set-aside:' || true ;;
+    *'(resumable —'*) printf '%s\n' "$start_out" | grep '^item #' || true ;;
   esac
   loop_labels pick "$issue" || {
     loop_emit progress-mark-failed issue="$issue" --stderr

@@ -10,6 +10,124 @@ loop_shell_cases() {
   printf '%s\n' 'run#aConflictedRequestAtTheBoundaryIsRecorded'
   printf '%s\n' 'run#aVanishedWriterEndsTheWait'
   printf '%s\n' 'run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree'
+  printf '%s\n' 'run#aBoundEndedItemsBranchIsContinuedByTheNextStart'
+}
+case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-item.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/pi-child-events.sh tools/tooling.json
+  # A bound that ends an item whose child left its work behind ends the item `cut` and the class it carries is
+  # `resumable` (issue #1759): `commit-interrupted` wrote the tree to the item's branch under a `Loop-Interrupted:`
+  # commit, so the branch is where the work is and the successor continues on it instead of re-cutting from the
+  # base and paying the same bound on the same item again. The first half asserts the class and the branch; the
+  # second half pins the contract the other way — a start handed no attempt still sets the branch aside, because
+  # the verb infers nothing and the arm is what decides (worktree-arm.sh).
+  local d p conf fifo pid i status out tree base started branch slug aside attempt_sha
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  conf="$d/loop.conf"
+  conf_with_child_cap 2 "$conf"
+  grep -qx 'LOOP_CHILD_MAX_SECONDS=2' "$conf" || fail "this case could not shorten the child cap in loop.conf"
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  # The first child's work, half applied: an untracked file it never finished and an edit to a tracked one, written
+  # before it blocks on the fifo. The child archives nothing, so the commit the run takes for it is the run's own
+  # record of the tree and the branch reads `interrupted`.
+  {
+    printf 'case "$1" in\n'
+    printf '  worker*)\n'
+    printf '    printf "half-applied\\n" > half-applied.txt\n'
+    printf '    printf "unfinished edit\\n" >> tools/tooling.json\n'
+    printf '    ;;\n'
+    printf 'esac\n'
+  } > "$d/worker-action.sh"
+  export PI_STUB_ACTION="$d/worker-action.sh"
+  tree="$p/.pi/worktrees/loop"
+  base=$(git -C "$p" rev-parse HEAD)
+  fifo="$d/wait.fifo"; mkfifo "$fifo"
+  set -m
+  ( export LOOP_CONF="$conf" PI_STUB_WAIT="$fifo"
+    run_loop "$p" --items 1 --minutes 90 --review off > "$d/out1" 2>&1 ) &
+  pid=$!
+  set +m
+  wait_for_stub_child "$fifo.ready" || true
+  [ -e "$fifo.ready" ] || fail "the first run never reached its child: $(cat "$d/out1")"
+  exec 8<> "$fifo"
+  for i in $(seq 1 200); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  if kill -0 "$pid" 2>/dev/null; then
+    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    printf 'go\n' >&8 2>/dev/null || true
+    wait "$pid" 2>/dev/null
+    exec 8>&-
+    fail "the first run was still waiting after 20 s on a child that outlasted its 2 s cap"
+  fi
+  wait "$pid"; status=$?
+  exec 8>&-
+  assert_eq "0" "$status" "a child the run itself ended is not a failed run: $(cat "$d/out1")"
+  assert_eq "cut" "$(jq -r '.items[0].result' "$(state_file "$p")")" "the item a bound ended is recorded cut"
+  assert_eq "resumable" "$(jq -r '.items[0].stopReason // ""' "$(state_file "$p")")" \
+    "and its class says the branch the bound left is one the successor continues (issue #1759)"
+  branch=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/fix/issue-21-*' | head -1)
+  [ -n "$branch" ] || fail "the first run left no branch for the item"
+  slug=${branch#fix/issue-21-}
+  attempt_sha=$(git -C "$p" rev-parse "refs/heads/$branch")
+  [ "$attempt_sha" != "$base" ] || fail "the branch the bound left carries no commit of the run's own"
+  assert_contains "$(git -C "$p" log -1 --format='%B' "refs/heads/$branch")" "Loop-Interrupted:" \
+    "the branch carries the run's own marked commit, which is the state the class names"
+
+  # The second run. The child writes what it was handed before it blocks, which is the assertion: the branch it
+  # stands on and the tree it is standing in.
+  started="$d/started.txt"
+  {
+    printf 'case "$1" in\n'
+    printf '  worker*)\n'
+    printf '    { git rev-parse HEAD; git rev-parse --abbrev-ref HEAD; git status --porcelain; } > "%s"\n' "$started"
+    printf '    ;;\n'
+    printf 'esac\n'
+  } > "$d/worker-action-2.sh"
+  export PI_STUB_ACTION="$d/worker-action-2.sh"
+  rm -f "$fifo.ready"
+  set -m
+  ( export LOOP_CONF="$conf" PI_STUB_WAIT="$fifo"
+    run_loop "$p" --items 1 --minutes 90 --review off --reset-worktree > "$d/out2" 2>&1 ) &
+  pid=$!
+  set +m
+  wait_for_stub_child "$fifo.ready" || true
+  [ -e "$fifo.ready" ] || fail "the second run never reached its child: $(cat "$d/out2")"
+  exec 8<> "$fifo"
+  for i in $(seq 1 200); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  if kill -0 "$pid" 2>/dev/null; then
+    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    printf 'go\n' >&8 2>/dev/null || true
+    wait "$pid" 2>/dev/null
+    exec 8>&-
+    fail "the second run was still waiting after 20 s on a child that outlasted its 2 s cap"
+  fi
+  wait "$pid"; status=$?
+  exec 8>&-
+  assert_eq "0" "$status" "the run that resumed the item is not a failed run: $(cat "$d/out2")"
+  [ -f "$started" ] || fail "the worker of the resumed item never started"
+  assert_contains "$(cat "$d/out2")" "the attempt is continued on its own branch" \
+    "the successor's start continues the branch the bound left instead of re-cutting from the base"
+  assert_eq "$branch" "$(head -2 "$started" | tail -1)" "and the worker stands on the item's own branch"
+  assert_eq "$attempt_sha" "$(head -1 "$started")" \
+    "the tree is that branch's head, not the base a re-cut would have stood on"
+  assert_eq "0" "$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/loop/leftover/issue-21-*' | grep -c . || true)" \
+    "and no attempt was set aside: the branch the work is on is the one the item keeps"
+  [ -f "$tree/half-applied.txt" ] \
+    || fail "the work the bound stopped is not in the tree the successor starts in: $(cat "$started")"
+  assert_contains "$(cat "$tree/tools/tooling.json")" "unfinished edit" "and neither is the tracked half"
+  assert_contains "$(jq -r '.items[0].note' "$(state_file "$p")")" "starts on the work a child an earlier run ended at a bound left" \
+    "the kept patch is still applied onto the branch the successor continues"
+
+  # The other side of the contract: the verb infers nothing, so a start handed no attempt still sets the branch
+  # aside and cuts fresh. The tree the run left is cleaned the way `--reset-worktree` cleans it, because this half
+  # asks the branch question and not the dirt one.
+  git -C "$tree" reset -q --hard
+  git -C "$tree" clean -qfd
+  out=$(run_worktree "$p" start-item 21 "$slug" 2>&1) || true
+  assert_contains "$out" "fresh — the previous attempt was set aside" \
+    "a start handed no attempt still sets the resumable branch aside rather than continuing it"
+  aside=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/loop/leftover/issue-21-*' | head -1)
+  [ -n "$aside" ] || fail "the bare start set nothing aside, so the attempt was continued without being asked for"
+  return 0
 }
 
 case_run_aConflictedRequestAtTheBoundaryIsRecorded() {

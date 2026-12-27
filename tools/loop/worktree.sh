@@ -445,6 +445,13 @@ $dirty"
     if [ -z "$carried" ] || [ "$state" = "landed" ]; then
       gitw switch -C "$branch" "$base" >&2 || loop_die "start-item: git switch failed"
       printf 'item #%s on branch %s (reused — the branch carries no commit of its own)\n' "$issue" "$branch"
+    elif [ "$state" = "interrupted" ] && [ "$attempt" = "$branch" ]; then
+      # The run committed the tree its clock ended on this branch (`commit-interrupted`), so the branch is where the
+      # work is and the successor continues on it rather than re-cutting from the base (issue #1759). The attempt is
+      # the caller's: `worktree-arm.sh` reads this same state and asks for it, because the verb infers nothing — a
+      # start handed no attempt still takes the set-aside arm below, and the state alone continues no attempt.
+      gitw switch "$branch" >&2 || loop_die "start-item: git switch failed"
+      printf 'item #%s on branch %s (resumable — the attempt is continued on its own branch)\n' "$issue" "$branch"
     elif [ "$state" = "unfinished" ] || [ "$state" = "interrupted" ] || [ "$state" = "rework-cut" ]; then
       set_aside=$(leftover_name "$branch")
       gitw branch -m "$branch" "$set_aside" >&2 ||

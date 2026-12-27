@@ -1919,6 +1919,12 @@ while true; do
   # (issue #865). Every block reaches the record through `block` above, so the class and the result are written
   # together and the vocabulary `state.sh done --stop-reason` holds is the whole of it.
   stop_reason=""
+  # Whether the bound that ended this attempt left a branch the successor continues (issue #1759): the item is
+  # still cut, and the class it carries is `resumable` rather than `bound`. It is read off the branch below, where
+  # the branch is the one the bound left, and it is separate from `stop_reason` because every arm between here and
+  # the write decides on the mechanism the run enforced — the delivery, the bound's key and the note all read
+  # `bound` — and only the class a reader sees is the narrower word.
+  resumable_class=0
   # The pre-gate round comes first because it stopped the item before any gate ran (issue #758): its reason names the
   # round, and an item it ended has no gate result for the arms below to read.
   if [ -n "$pre_gate_refusal" ]; then
@@ -1952,7 +1958,18 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
     # nothing about the item was measured and the next item's failure is not predicted by this one's. That one word
     # is what `state.sh next` reads to keep such a block out of the pair it stops a run on, and what the block's
     # own escalation below reads to write no decision label.
-    if [ "$last_exit" -eq "$LOOP_CHILD_TIMEOUT" ] || [ -n "$timeout_claim" ]; then stop_reason="bound"; fi
+    if [ "$last_exit" -eq "$LOOP_CHILD_TIMEOUT" ] || [ -n "$timeout_claim" ]; then
+      stop_reason="bound"
+      # The tree this bound ended on is the item's branch, because `commit-interrupted` above wrote it under the
+      # run's own `Loop-Interrupted:` commit (issue #1345): `branch-state` names that shape `interrupted`, and the
+      # class the cut carries is `resumable` (issue #1759) — the work is where the bound stopped it, so the
+      # successor continues on that branch instead of re-cutting from the base and spending the same bound twice.
+      # A branch the child committed for itself carries no trailer and keeps the plain `bound`: that is an
+      # attempt the start still sets aside.
+      if [ "$(loop_worktree branch-state "$issue" "fix/issue-$issue-$slug" 2>/dev/null | cut -f1)" = interrupted ]; then
+        resumable_class=1
+      fi
+    fi
   elif outside_write_decides; then
     step_classify outside-write child child="$last_child" outside_write_note="$outside_write_note" outside_write_attributed="$outside_write_attributed"
   elif [ "$verdict_claim" = "skipped" ] && [ "${skip_verdict:-}" = "falsified" ] \
@@ -2031,7 +2048,10 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
   # own line — and one it ends after the gate is read below, where the round's fields are known (the run's item #898).
   bound_key=""
   bound_value=""
-  if [ "$stop_reason" = bound ]; then
+  # A `resumable` cut carries no key: the bound's key and figure are accepted beside `bound` alone
+  # (`state.sh done`), and the class says the bound's own consequence — the branch the successor continues —
+  # rather than which mechanism ended the attempt.
+  if [ "$stop_reason" = bound ] && [ "$resumable_class" -eq 0 ]; then
     bound_line=$(bound_key_value "${blocked_reason:-}")
     [ -n "$bound_line" ] || bound_line=$(bound_key_value "${timeout_claim:-}")
     bound_key="${bound_line%% *}"
@@ -2537,6 +2557,8 @@ $worker_recommends"
           --evidence "$item_dir, branch fix/issue-$issue-$slug, red test: ${red_test:-not reached}" >&2; then
           label_failures="${label_failures:+$label_failures and }the shaping hold"
         fi
+      elif [ "$resumable_class" -eq 1 ]; then
+        cut_note="$cut_note · the run ended this attempt at a bound it enforces and the branch it left carries the work, so the item is cut resumable: the next run continues on that branch instead of re-cutting from the base"
       elif [ "$stop_reason" = bound ]; then
         cut_note="$cut_note · the run ended this attempt at a bound it enforces, so the item is left for the next run rather than asked about"
       fi
@@ -2556,8 +2578,12 @@ $worker_recommends"
       if [ -n "$round_bound_key" ]; then
         bound_args+=(--round-bound "$round_bound_round" --round-bound-key "$round_bound_key" --round-bound-value "$round_bound_value")
       fi
-      # One write, whose result is the one the arm above decided: the delivery's, or the cut's.
-      [ "$cut_delivery" -eq 1 ] || cut_write_args=(--stop-reason "$stop_reason" ${bound_args[@]+"${bound_args[@]}"})
+      # One write, whose result is the one the arm above decided: the delivery's, or the cut's. The class is the
+      # one the branch decided — `resumable` where the bound left work the successor continues (issue #1759) — and
+      # a delivered item carries no class at all, because it is not held.
+      cut_class="$stop_reason"
+      [ "$resumable_class" -eq 0 ] || cut_class="resumable"
+      [ "$cut_delivery" -eq 1 ] || cut_write_args=(--stop-reason "$cut_class" ${bound_args[@]+"${bound_args[@]}"})
       loop_state done "$issue" --result "$cut_result" --verdict "$cut_verdict" --change "$change_claim" \
         --wall "$wall" --pi-exit "$worker_exit" --rounds "$review_rounds" \
         --gate "$gate_field" ${attribution_args[@]+"${attribution_args[@]}"} \

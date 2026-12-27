@@ -429,6 +429,7 @@ merge_refused_paths=()
 # that flag is the caller's own statement about what the previous run left there, and this step makes no
 # further decision about the tree's contents.
 end_run() { # the run's own record: `report-arm.sh`'s body (issue #1192)
+  resume_request_open_landings || true
   run_report_arm
 }
 
@@ -1247,6 +1248,7 @@ while true; do
     if [ "$worked" -lt "$budget" ]; then
       pre_screen_boundary "$prescreen_log" || break
       boundary_record_conflicted_requests
+      resume_request_open_landings || true
       escalate_prescreen_decisions
     fi
   fi
@@ -2501,7 +2503,7 @@ $worker_recommends"
           cut_delivery=1
           cut_result="done"
           cut_verdict="closed"
-          cut_write_args=(--landing-state request-open --landing-request "$pr_number" --landing-check "")
+          cut_write_args=(--landing-state request-open --landing-request "$pr_number" --landing-check "" --landing-branch "$delivery_branch")
           progress note "#${issue} is done: the child the run ended left $delivery_branch, the gate passed on the work it kept, and request #$pr_number stands for it"
         fi
       fi

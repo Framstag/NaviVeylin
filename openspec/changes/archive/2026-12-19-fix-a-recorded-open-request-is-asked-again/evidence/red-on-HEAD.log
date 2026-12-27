@@ -1,0 +1,5 @@
+land#aRequestRecordedOpenIsAskedAgain|   the request-open resume arm could not run
+--- land#aRequestRecordedOpenIsAskedAgain[0] (exit 1)
+  the request-open resume arm could not run
+FAIL land#aRequestRecordedOpenIsAskedAgain
+loop-selftest: 1 of 1 cases failed

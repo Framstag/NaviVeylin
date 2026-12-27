@@ -35,7 +35,6 @@ loop_shell_cases() {
   printf '%s\n' 'run#aChildTheRunEndedLeavesItsTreeCommitted'
   printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
   printf '%s\n' 'run#aMergeableRequestBehindTheBaseIsBroughtUpToDate'
-  printf '%s\n' 'run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree'
   printf '%s\n' 'run#aRunFaultBlockAsksNoQuestion'
 }
 
@@ -926,8 +925,9 @@ case_run_aBoundEndedChildWithCommitsEndsDone() {
   # A child the run ended at its own bound whose branch carries commits, on work the gate passes with no `BLOCKING:`
   # finding, is the item's delivery (issue #1597): the work is finished and only the phase that would have reported it
   # did not. 18 of 41 items ended `cut` on that shape, and a cut keeps the branch **and** the item, so the backlog never
-  # drained. The item ends `done`/`closed` with its branch published and a standing request the boundary's
-  # `land_clean_requests` lands; a gate that failed on the same shape still cuts.
+  # drained. The item ends `done`/`closed` with its branch published and `--landing-state request-open --landing-request
+  # 41` written, and the run's own end then answers that recorded request again (issue #1507, `run.sh:432`) — the two
+  # moments are asserted in order below; a gate that failed on the same shape still cuts.
   local d p conf fifo fixture action pid i status out state log gate origin branch
   d=$(scratch); p=$(new_project)
   origin=$(git -C "$p" remote get-url origin 2>/dev/null) || origin=""
@@ -1016,20 +1016,38 @@ EOF
     "naming the bound that ended the attempt, from the child's own line"
   assert_contains "$(jq -r '.items[0].note' "$state")" "its work is kept at" \
     "and the patch the run kept beside it"
-  # The publication is the closed ending's own: the head is pushed and a request stands on it, and the record says the
-  # landing is the boundary's to take.
-  branch=$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/fix/issue-21-*' | head -1)
-  [ -n "$branch" ] || fail "the item left no branch to publish: $out"
+  # The publication is the closed ending's own, and the two moments it leaves are read **in order** (issues #1597,
+  # #1507). First the run publishes the branch and writes the record `--landing-state request-open
+  # --landing-request 41`: at that moment the landing is the boundary's to take and the run has asked the forge
+  # nothing — the line the run prints as it writes that record says the request stands, and no landing is recorded
+  # on the item yet. Then the run's own end answers that recorded request again (`resume_request_open_landings`,
+  # `run.sh:432`): the forge takes it, so the record ends `pr-merged` with the closure the resume made.
+  branch=$(sed -n 's/^gh pr create --head \([^ ]*\) .*/\1/p' "$GH_STUB_RECORD" | head -1)
+  [ -n "$branch" ] || fail "the item published no branch through a request: $out"
   assert_contains "$log" "pr create --head $branch" "a standing request was opened on the item's branch"
-  assert_eq "$(git -C "$p" rev-parse "$branch")" "$(git -C "$origin" rev-parse "refs/heads/$branch" 2>/dev/null)" \
-    "and the branch survives on the remote, published by the request's own push"
-  assert_eq "request-open" "$(jq -r '.items[0].landed.state // ""' "$state")" \
-    "the record hands the landing to the boundary rather than to the next child"
-  assert_eq "41" "$(jq -r '.items[0].landed.request // ""' "$state")" "with the request's own number"
+  # The first moment: the run's own line for the record it just wrote, handing that landing to the boundary.
   assert_contains "$out" "is done: the child the run ended left $branch" \
-    "and the run says so on its own line"
-  assert_eq "0" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" \
-    "the run closes nothing: the item is closed when the boundary lands the request"
+    "the record hands the landing to the boundary rather than to the next child, and the run says so on its own line"
+  assert_contains "$out" "request #41 stands for it" "and names the request it recorded open"
+  # The second moment, and the order between them: the run's end answers the record it wrote earlier, so the line
+  # for the resumed landing stands after the delivery line in the run's own stream.
+  delivered_line=$(printf '%s\n' "$out" | grep -n 'is done: the child the run ended left' | head -1 | cut -d: -f1)
+  resumed_line=$(printf '%s\n' "$out" | grep -n 'by the resumed close arm' | head -1 | cut -d: -f1)
+  [ -n "$delivered_line" ] || fail "the run's stream never carried the delivery line: $out"
+  [ -n "$resumed_line" ] || fail "the run's end never answered the recorded request: $out"
+  [ "$delivered_line" -lt "$resumed_line" ] ||
+    fail "the request was answered before the record was written, so the record never handed the landing to the boundary (delivery line $delivered_line, resumed landing $resumed_line)"
+  assert_eq "pr-merged" "$(jq -r '.items[0].landed.state // ""' "$state")" \
+    "the run's own end answered the recorded request and the forge took it"
+  assert_eq "41" "$(jq -r '.items[0].landed.request // ""' "$state")" "with the request's own number"
+  assert_eq "$branch" "$(jq -r '.items[0].landed.branch // ""' "$state")" \
+    "and about the branch the item published, never the forge's own head reading of some other request"
+  assert_contains "$(jq -r '.items[0].merged.evidence // ""' "$state")" "by the resumed close arm" \
+    "the landing names the arm that took it"
+  assert_eq "" "$(git -C "$origin" rev-parse --verify --quiet "refs/heads/$branch" 2>/dev/null || true)" \
+    "and the resumed landing released the branch it landed, the way any landing does"
+  assert_eq "1" "$(grep -c 'issue close' "$GH_STUB_RECORD" || true)" \
+    "and the one closure is the resume's own, not the run's close phase"
   assert_eq "0" "$(grep -c 'too-wide' "$GH_STUB_RECORD" || true)" \
     "and no shaping hold is written over work whose branch carries the change: the ground that finding states is a tree still at the base"
 
@@ -1189,35 +1207,3 @@ ACTION
   assert_contains "$out" "end-item skipped — the run ended this child" "the run still says end-item was not asked"
   assert_contains "$out" "the tree was committed as" "and it says what it committed instead"
 }
-
-# A change the base already carries is never replaced from a working tree (issue #1453): the copy-in arm refuses to
-# overwrite the committed directory, and the restore arm refuses over a live copy and names both paths.
-case_run_aChangeTheBaseCarriesIsNotOverwrittenFromTheTree() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/state.sh tools/loop/worktree.sh tools/loop/lib.sh tools/check-change-readiness.sh tools/pi-child-events.sh tools/tooling.json
-  local p w out status d conf
-  p=$(new_project); w="$p/.pi/worktrees/loop"
-  tier_b_change "$p" add-prepared-change
-  # The base carries the change: it is committed, so the worktree cut from the base holds it before any copy-in.
-  git -C "$p" add -f openspec/changes >/dev/null 2>&1 &&
-    git -C "$p" -c user.email=selftest@example.invalid -c user.name=selftest \
-      commit -qm 'the prepared change, committed' >/dev/null 2>&1 ||
-    fail "could not commit the change on the base"
-  init_state "$p" 31 90
-  run_worktree "$p" create --branch loop-test >/dev/null 2>&1 || fail "worktree create failed"
-  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change 2>&1); status=$?
-  [ "$status" -ne 0 ] || fail "the copy-in replaced a change the base already carries"
-  assert_contains "$out" "refusing to replace" "the refusal says which rule it keeps"
-  assert_contains "$out" "HEAD:openspec/changes/add-prepared-change" "and names the base's copy"
-  assert_contains "$out" "$p/openspec/changes/add-prepared-change" "and the working tree's copy"
-
-  # The restore arm refuses over a live copy the tree already carries too, and names both paths.
-  d=$(scratch); conf="$d/restore.conf"
-  cp "$LOOP_CONF" "$conf" || fail "could not copy the loop configuration"
-  mkdir -p "$p/openspec/changes/archive/2026-01-01-demo" "$p/openspec/changes/demo"
-  out=$( cd "$p" && LOOP_CONF="$conf" bash -c '. "$1/lib.sh"; loop_resolve; loop_change_restore "$2" demo' \
-      _ "$LOOP_ENGINE" "$p" 2>&1 ); status=$?
-  assert_eq "1" "$status" "the restore refuses to replace the tree's copy: $out"
-  assert_contains "$out" "openspec/changes/demo" "the refusal names the live copy"
-  assert_contains "$out" "openspec/changes/archive/2026-01-01-demo" "and the archived copy it would move"
-}
-

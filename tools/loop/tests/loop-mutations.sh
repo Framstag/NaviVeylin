@@ -2023,6 +2023,10 @@ MUTATIONS=(
   # 1759.4 — the item record's vocabulary accepts the fifth cut class (issue #1759). The mutation takes it out of
   # the pairing, so the write that carries the class is refused and the item records no class at all.
   '1759.4@-@tools/loop/state-item.sh@run#aBoundEndedItemsBranchIsContinuedByTheNextStart@the fifth cut class the item record accepts, so the run cannot write the class its branch decided (issue #1759)@s#cut:bound|cut:resumable|cut:child-failed#cut:bound|cut:child-failed#'
+  # 1759.5 — the same read against the case that pinned the *patch* before this change: the branch head is the run's
+  # marked commit and the work is inside it, which is what the restated assertions of that case read. The record
+  # names the arm's ask, so a mutation of it reddens the assertions that case now carries and not only the new case.
+  '1759.5@-@tools/loop/worktree-arm.sh@run#aBoundEndedItemsKeptWorkIsResumedByTheNextStart@the attempt the arm hands the start, so the resumption case reads a branch re-cut from the base with the work only in a patch (issue #1759)@s|attempt_args=(--attempt "fix/issue-\$issue-\$slug")|attempt_args=()|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

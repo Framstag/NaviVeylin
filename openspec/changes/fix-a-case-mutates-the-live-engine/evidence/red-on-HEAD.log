@@ -1,0 +1,5 @@
+mutation#theLiveEngineIsNeverTheTarget|   a case aims the mutation harness at the live engine without --check, so it can tear a file a sibling reads: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/mutation.sh:50:  TMPDIR="$d" bash "$harness" --files "tools/loop/evidence.sh tools/loop/run.sh" --budget 60 --engine "$LOOP_ENGINE" \
+--- mutation#theLiveEngineIsNeverTheTarget[0] (exit 1)
+  a case aims the mutation harness at the live engine without --check, so it can tear a file a sibling reads: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/cases/mutation.sh:50:  TMPDIR="$d" bash "$harness" --files "tools/loop/evidence.sh tools/loop/run.sh" --budget 60 --engine "$LOOP_ENGINE" \
+FAIL mutation#theLiveEngineIsNeverTheTarget
+loop-selftest: 1 of 1 cases failed

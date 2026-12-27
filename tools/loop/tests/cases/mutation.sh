@@ -11,6 +11,7 @@ loop_shell_cases() {
   printf '%s\n' 'mutation#aStaleRecordIsNamed'
   printf '%s\n' 'mutation#aSetOverItsBudgetIsRefused'
   printf '%s\n' 'mutation#theFileSetLegScopesByTheCheapestFile'
+  printf '%s\n' 'mutation#theLiveEngineIsNeverTheTarget'
 }
 
 case_mutation_everyDeclaredRecordApplies() {
@@ -107,5 +108,20 @@ case_mutation_theFileSetLegScopesByTheCheapestFile() {
   cheapest_count=$(printf '%s\n' "$counts" | head -1 | cut -d' ' -f1)
   assert_eq "$cheapest_count" "$scoped_count" \
     "the file-set leg scopes by a file the declaration gives the fewest records to (at least two of them) — $scoped owns $scoped_count"
+  return 0
+}
+case_mutation_theLiveEngineIsNeverTheTarget() {
+  # files: tools/loop/tests/cases/
+  # No case aims the mutation harness at the live engine (issue #1504). `mutation#aSetOverItsBudgetIsRefused` ran the
+  # harness in apply mode against `$LOOP_ENGINE`, and `apply_mutation` is `sed -i` on the file the record names — so a
+  # sibling case that read or executed that file in the window saw it torn and failed, while every name passed alone.
+  # `--check` reads the records and writes nothing, so it is the only invocation that may name the live engine; the
+  # bracket in the pattern keeps this line from matching itself.
+  local dir f hits=""
+  dir="$LOOP_ENGINE/tests/cases"
+  for f in "$dir"/*.sh; do
+    hits="$hits$(grep -HnE -- '--engine "\$LOOP_EN[G]INE"' "$f" 2>/dev/null | grep -v -- '--check')"
+  done
+  [ -z "$hits" ] || fail "a case aims the mutation harness at the live engine without --check, so it can tear a file a sibling reads: $hits"
   return 0
 }

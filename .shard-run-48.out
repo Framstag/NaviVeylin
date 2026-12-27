@@ -1,0 +1,68 @@
+loop-selftest: shard 4/8 — 30 of 240 selected case(s)
+loop-selftest: set unpriced: 30 of 30 case(s) carry no figure — running 0.00 s of measured cases, ceiling 3000 s
+PASS run#theStopWaitIsDecidedByTheStateTheRunWrites
+PASS run#aShapingVerdictWritesTheLabel
+run#oneItemOrderIsFixed| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-192852')
+run#oneItemOrderIsFixed| HEAD ist jetzt bei a91eed3 init
+run#oneItemOrderIsFixed| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+run#oneItemOrderIsFixed| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (fdf04d8)
+run#oneItemOrderIsFixed| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (de25227)
+run#oneItemOrderIsFixed| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VWhpfB/cases/003/tree/case.89TwIF/origin.git
+run#oneItemOrderIsFixed|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#oneItemOrderIsFixed| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#oneItemOrderIsFixed| HEAD ist jetzt bei de25227 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#oneItemOrderIsFixed| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war de25227).
+run#oneItemOrderIsFixed| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+PASS run#mayCloseNoKeepsAFalsificationOpen
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+run#oneItemOrderIsFixed| closed #21 (completed)
+PASS run#aBlockedItemCarriesTheWorkersDecision
+PASS run#detachedProcessInTheWorktreeIsEndedByTheCap
+run#oneItemOrderIsFixed|   landing #21 229c7897138ef7b2868d7ab1542d7cbacbf4f55b: unscored — the pipeline runs of this commit could not be read
+PASS run#oneItemOrderIsFixed
+run#theProgressLineKeepsItsInterval| 2 running line(s) for a 4 s child at a 2 s interval
+PASS run#theProgressLineKeepsItsInterval
+PASS run#theRetryCapIsSpentAndTheRunStops
+PASS run#aPreGateReviewEndedAtItsBoundNamesIt
+PASS run#anAdoptionLandsOverADifferenceItCannotPlace
+PASS run#theRoundAfterAWriteStarts
+PASS run#theHeartbeatNamesHowLongTheStreamHasBeenSilent
+run#mayCloseNoLeavesTheIssueOpen| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-193013')
+run#mayCloseNoLeavesTheIssueOpen| HEAD ist jetzt bei c672cea init
+run#mayCloseNoLeavesTheIssueOpen| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS run#aRecordedItemsLeftoversAreKeptAndTheStartGoesOn
+run#mayCloseNoLeavesTheIssueOpen| stub gh: recorded `gh issue edit`
+run#mayCloseNoLeavesTheIssueOpen| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (3f32edc)
+PASS run#staleTestResultsAreNotThisChildsGate
+run#mayCloseNoLeavesTheIssueOpen| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (3db2f2c)
+run#mayCloseNoLeavesTheIssueOpen| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.VWhpfB/cases/000/tree/case.VSgM7B/origin.git
+run#mayCloseNoLeavesTheIssueOpen|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#mayCloseNoLeavesTheIssueOpen| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+PASS run#needsDecisionIsEscalatedWithTheWork
+run#mayCloseNoLeavesTheIssueOpen| HEAD ist jetzt bei 3db2f2c review: 2026-01-01-fix-demo round 1 passed (#21)
+run#mayCloseNoLeavesTheIssueOpen| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 3db2f2c).
+run#mayCloseNoLeavesTheIssueOpen| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#mayCloseNoLeavesTheIssueOpen| stub gh: recorded `gh issue edit`
+run#mayCloseNoLeavesTheIssueOpen| commented on #21 (left open)
+run#mayCloseNoLeavesTheIssueOpen|   landing #21 0cd928a6589b199c9214dc6f8dcf660341244efd: unscored — the pipeline runs of this commit could not be read
+PASS run#mayCloseNoLeavesTheIssueOpen
+PASS run#aCorrectiveRoundIsHandedTheCorrections
+PASS run#anUndeclaredKindStopsTheRun
+PASS run#aSkipPrintsTheReasonTheChildGave
+PASS run#aFreeTextReasonSurvivesTheRoundTrip
+PASS run#reviewReadOnlyOffOnlyForDiagnosis
+run#aCreatedChangeIsCommittedWithTheItem| change add-prepared-change copied into the worktree for #31 (5 file(s), 36864 B) — source openspec/changes/add-prepared-change
+run#aCreatedChangeIsCommittedWithTheItem| Zu neuem Branch 'fix/issue-31-a-prepared-change' gewechselt
+PASS run#childPastItsCheckBoundIsCut
+PASS run#aCreatedChangeIsCommittedWithTheItem
+PASS run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree
+PASS run#aNewFindingAtRoundTwoBuysRoundThree
+PASS run#childPastItsContextBoundIsCut
+PASS run#aChainOfZeroContinuationsEndsAtTheCheckpoint
+PASS run#aFlakedCaseIsOffTheBlockedPath
+PASS run#theContinuationArmIsTheChildsOwnBody
+PASS run#theEmptyAnswerArmIsTheChildsOwnBody
+loop-selftest: run 30 cases 1265.84 s
+loop-selftest: all 30 cases passed (JDK 21, offline, no token, no sandbox) — 179.45 s, selection: --group run --shard 4/8

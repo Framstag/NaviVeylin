@@ -1,0 +1,148 @@
+loop-selftest: shard 3/4 — 60 of 240 selected case(s)
+loop-selftest: set unpriced: 60 of 60 case(s) carry no figure — running 0.00 s of measured cases, ceiling 3000 s
+PASS run#refusesARepositoryThatIsNotAWorkTree
+PASS run#aNeedsDiagnosisSkipCarriesTheLabelsTheProfileNames
+PASS run#blockedItemAsksItsOwnQuestion
+PASS run#aReportNamingNoOutcomeWritesNoMarker
+PASS run#falsificationWithoutAMeasurementIsEscalated
+PASS run#aFailedEscalationWriteIsNamed
+PASS run#aChangeWhosePremiseMovedIsNotRePlanned
+run#theWaitEndsWhenTheChildDoes| the wait for a 150 ms child cost 395 ms
+PASS run#theWaitEndsWhenTheChildDoes
+PASS run#aHupTheRunNeverTookIsAnsweredAtTheCasesOwnClock
+PASS run#decisionCapCountsOnlyCandidates
+PASS run#aChildThatExitsZeroWithAnEmptyAnswerIsTheRunsFault
+PASS run#aBoundEndedItemRecordsItsBound
+PASS run#everyPhaseBoundaryIsPrinted
+PASS run#aReviewRoundBoundIsTheItemsStopClass
+PASS run#aSlowChildIsNotMistakenForAVanishedWriter
+PASS run#hostBelowTheFloorBlocksTheItemAndStops
+PASS run#aBoundEndedItemsKeptWorkIsResumedByTheNextStart
+PASS run#aStopWhoseChildWroteNothingGetsNoClause
+PASS run#strictOutsideWriteDiscardsTheReviewRound
+PASS run#childWriteOutsideTheWorktreeIsNoted
+PASS run#aChildThatNeverStartedIsRetriedBeforeTheRunStops
+PASS run#doesNotMergeAnAttemptWithoutAGreenVerification
+PASS run#aMergedBranchIsRemoved
+run#resetWorktreeNamesTheDirtItCannotDiscard| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-184735')
+run#resetWorktreeNamesTheDirtItCannotDiscard| HEAD ist jetzt bei a54ede5 the submodule the loop configuration names
+run#resetWorktreeNamesTheDirtItCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.JkuN9A/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.lLyLTb/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.JkuN9A/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Fehler beim Klonen von 'app/src/main/cpp/libosmscout'. Weiterer Versuch geplant
+run#resetWorktreeNamesTheDirtItCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.JkuN9A/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.lLyLTb/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.JkuN9A/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Zweiter Versuch 'app/src/main/cpp/libosmscout' zu klonen fehlgeschlagen, breche ab.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.JkuN9A/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.lLyLTb/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.JkuN9A/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Fehler beim Klonen von 'app/src/main/cpp/libosmscout'. Weiterer Versuch geplant
+run#resetWorktreeNamesTheDirtItCannotDiscard| Klone nach '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.JkuN9A/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout'...
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Übertragungsart 'file' nicht erlaubt.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Schwerwiegend: Klonen von '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.lLyLTb/sub' in Submodul-Pfad '/home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.JkuN9A/repo/.pi/worktrees/loop/app/src/main/cpp/libosmscout' fehlgeschlagen.
+run#resetWorktreeNamesTheDirtItCannotDiscard| Zweiter Versuch 'app/src/main/cpp/libosmscout' zu klonen fehlgeschlagen, breche ab.
+run#resetWorktreeNamesTheDirtItCannotDiscard| worktree: the submodule could not be checked out — the build may not be able to run
+run#resetWorktreeNamesTheDirtItCannotDiscard| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS run#aPeerWriteWhileAChildStandsDoesNotDecideTheItem
+run#resetWorktreeNamesTheDirtItCannotDiscard| stub gh: recorded `gh issue edit`
+run#resetWorktreeNamesTheDirtItCannotDiscard| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (983d1e3)
+run#resetWorktreeNamesTheDirtItCannotDiscard| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (9c3a967)
+run#resetWorktreeNamesTheDirtItCannotDiscard| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/000/tree/case.JkuN9A/origin.git
+run#resetWorktreeNamesTheDirtItCannotDiscard|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#resetWorktreeNamesTheDirtItCannotDiscard| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#resetWorktreeNamesTheDirtItCannotDiscard| HEAD ist jetzt bei 9c3a967 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#resetWorktreeNamesTheDirtItCannotDiscard| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 9c3a967).
+run#resetWorktreeNamesTheDirtItCannotDiscard| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#resetWorktreeNamesTheDirtItCannotDiscard| stub gh: recorded `gh issue edit`
+PASS run#announcesAndRecordsTheReviewRound
+PASS run#aRetriedRestartQuotesTheReadingItRetried
+run#resetWorktreeNamesTheDirtItCannotDiscard| stub gh: recorded `gh issue edit`
+run#resetWorktreeNamesTheDirtItCannotDiscard| closed #21 (completed)
+run#resetWorktreeNamesTheDirtItCannotDiscard|   landing #21 ef354f2fc9689565c4df495cec48a4781d7d36e2: unscored — the pipeline runs of this commit could not be read
+PASS run#aPreGateReviewCutTwiceIsUnansweredAndTheGateDecides
+PASS run#staleSkipKeepsTheWorkersQuestion
+PASS run#resetWorktreeNamesTheDirtItCannotDiscard
+PASS run#theStartAfterTheRunsOwnEndedChildIsNotRefused
+run#childUsageIsRecordedPerItem| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-184837')
+run#childUsageIsRecordedPerItem| HEAD ist jetzt bei 5db8f82 init
+PASS run#theBaseAdvancesWithEveryMerge
+run#childUsageIsRecordedPerItem| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+PASS run#citedEvidenceMustTravelWithTheChange
+PASS run#workPackageCarriesTheRecordedDecision
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#childUsageIsRecordedPerItem| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/002/tree/case.1IXFRE/origin.git
+run#childUsageIsRecordedPerItem|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#childUsageIsRecordedPerItem| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+PASS run#reviewRoundsCapAtTwo
+run#childUsageIsRecordedPerItem| HEAD ist jetzt bei df05345 fix: an-eligible-bug-whose-cited-path-still-e (#21) — archive with its evidence
+run#childUsageIsRecordedPerItem| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war df05345).
+run#childUsageIsRecordedPerItem| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#childUsageIsRecordedPerItem| closed #21 (completed)
+run#childUsageIsRecordedPerItem|   landing #21 998b628c0bd799eb9ca1000afa2b9fa79ccd7941: unscored — the pipeline runs of this commit could not be read
+PASS run#aCorrectiveRefusalEarnsOneMoreRound
+PASS run#escalationCarriesTheDecision
+run#engineNamesNoProjectFact| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-184911')
+run#engineNamesNoProjectFact| HEAD ist jetzt bei 372f894 init
+run#engineNamesNoProjectFact| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#engineNamesNoProjectFact| stub gh: recorded `gh issue edit`
+run#childUsageIsRecordedPerItem| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261227-184926')
+run#childUsageIsRecordedPerItem| HEAD ist jetzt bei a3bce00 init
+run#engineNamesNoProjectFact| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (6b866e4)
+PASS run#reviewerWriteInvalidatesTheRound
+run#childUsageIsRecordedPerItem| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#engineNamesNoProjectFact| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (07da98e)
+run#engineNamesNoProjectFact| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/006/tree/case.mqDId0/origin.git
+run#engineNamesNoProjectFact|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#engineNamesNoProjectFact| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+PASS run#stopReasonIsPrintedAndReported
+run#engineNamesNoProjectFact| HEAD ist jetzt bei 07da98e review: 2026-01-01-fix-demo round 1 passed (#21)
+run#engineNamesNoProjectFact| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 07da98e).
+run#engineNamesNoProjectFact| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#engineNamesNoProjectFact| stub gh: recorded `gh issue edit`
+run#engineNamesNoProjectFact| stub gh: recorded `gh issue edit`
+run#engineNamesNoProjectFact| closed #21 (completed)
+run#engineNamesNoProjectFact|   landing #21 d8daaf9292f480151f59aea406fc9ba4d8d73f66: unscored — the pipeline runs of this commit could not be read
+run#childUsageIsRecordedPerItem| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (b802164)
+PASS run#engineNamesNoProjectFact
+run#aSecondChildIsNotEndedByAnEarlierSession| mv: Fehlender Dateioperand
+run#aSecondChildIsNotEndedByAnEarlierSession| „mv --help“ liefert weitere Informationen.
+run#childUsageIsRecordedPerItem| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (3d77a99)
+run#childUsageIsRecordedPerItem| To /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/002/tree/case.iaankE/origin.git
+run#childUsageIsRecordedPerItem|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#childUsageIsRecordedPerItem| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#childUsageIsRecordedPerItem| HEAD ist jetzt bei 3d77a99 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#childUsageIsRecordedPerItem| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 3d77a99).
+run#childUsageIsRecordedPerItem| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+PASS run#childPastItsTurnBoundIsCut
+PASS run#aRotatedStreamStillCountsTheTurnsItDropped
+run#childUsageIsRecordedPerItem| stub gh: recorded `gh issue edit`
+run#childUsageIsRecordedPerItem| closed #21 (completed)
+run#childUsageIsRecordedPerItem|   landing #21 a41f19da8eac5f4834d41f247818f3d45d1a846b: unscored — the pipeline runs of this commit could not be read
+PASS run#childUsageIsRecordedPerItem
+run#theRotationKeepsTheOlderFile| run: the record passed 50 bytes and is rotated — the file it replaced is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/resumable/.pi/tmp/loop-selftest.MZDe41/cases/002/tree/case.h4vYUE/run-events.jsonl.1
+PASS run#theRotationKeepsTheOlderFile
+PASS run#aConvertedSiteRendersFromItsRecord
+PASS run#aRoleWithNoRecordedTurnBoundRunsUnbounded
+PASS run#aWorkerAtItsCheckpointIsContinuedBeforeTheBound
+PASS run#aPersonMovedItemIsWorkedBeforeTheQueueHead
+PASS run#aCutWhosePatchDoesNotApplyIsLeftCut
+PASS run#aSecondChildIsNotEndedByAnEarlierSession
+PASS run#aRedGateIsAttributedToTheTreeThatFailsIt
+run#theItemsOwnChangeCopyIsNotDirt| change add-prepared-change copied into the worktree for #31 (4 file(s), 32768 B) — source openspec/changes/add-prepared-change
+run#theItemsOwnChangeCopyIsNotDirt| Zu neuem Branch 'fix/issue-31-a-prepared-change' gewechselt
+PASS run#theItemsOwnChangeCopyIsNotDirt
+PASS run#theWorkerArmIsTheChildsOwnBody
+PASS run#aMergeableRequestBehindTheBaseIsBroughtUpToDate
+PASS run#aRefusedEndItemCommitIsNamedByTheRun
+PASS run#aSettledRequestIsNotRebased
+PASS run#theForgeMergesTheVerifiedPullRequest
+PASS run#aReviewThatNamedNothingTakesNoSecondRound
+PASS run#aVanishedWriterEndsTheWait
+PASS run#theQuotaSwitchIsExplicit
+ended 1124649 — its working directory is inside loop-selftest.MZDe41
+ended 1154023 — its working directory is inside loop-selftest.MZDe41

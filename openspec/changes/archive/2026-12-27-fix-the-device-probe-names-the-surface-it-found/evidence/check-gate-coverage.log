@@ -1,0 +1,5 @@
+LOOP-GATE-COVERAGE-UNNAMED: tools/check-device-attached.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/check-gate-coverage.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/gate-coverage-allow.txt
+LOOP-GATE-COVERAGE-UNNAMED: tools/gen-layout-table.sh
+LOOP-GATE-COVERAGE: tracked=18805 named=18621 allowlisted=180 unnamed=4

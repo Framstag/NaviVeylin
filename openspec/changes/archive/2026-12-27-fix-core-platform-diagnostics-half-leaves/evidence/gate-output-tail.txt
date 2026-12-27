@@ -1,0 +1,216 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+ 110| printf 'LOOP-GATE-
+[LOOP-TRIMMED: ctx_read returned 2201 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+=== f9c2921 parent ===
+667a57ae0f1f0677acc4e2c200e328d7a51eb60b
+=== files at base ===
+tools/check-device-attached.sh tools/check-device-attached.sh
+
+tools/check-gate-coverage.sh tools/check-gate-coverage.sh
+
+tools/gate-coverage-allow.txt tools/gate-coverage-allow.txt
+
+tools/gen-layout-table.sh tools/gen-layout-table.sh
+
+=== allow at base grep ===
+Schwerwiegend: mehrdeutiges Argument '667a57ae0f1f0677acc4e2c200e328d7a51eb60bools/gate-coverage-allow.txt': unbekannter Commit oder Pfad existiert nicht
+im Arbeitsverzeichnis
+Benutzen Sie '--', um Pfade und Commits zu trennen, ähnlich wie:
+'git <Befehl> [<Commit>...] -- [<Datei>...]'
+NONE at base
+=== #1660 ancestor of base? ===
+yes ancestor
+=== gate.log lines ===
+  1716 gate.log
+   249 cut-gate.log
+  1965 insgesamt
+=== gate.log tail ===
+gate: bash tools/gen-feature-list.sh --check-classification — 9s
+gate: tools/check-doc-routes.sh
+check-doc-routes: all 366 section references resolve, all 8 skill references resolve
+gate: tools/check-doc-routes.sh — 2s
+gate: tools/check-openspec-hygiene.sh
+Every open change names its issue: openspec/changes/a-clean-start-takes-its-own-dirt-back=#1511, openspec/changes/a-device-probe-lets-the-run-work-device-items=#1660, openspec/changes/a-known-vulnerability-is-a-row=#1356, openspec/changes/a-landing-the-remote-lacks-is-named=#1464, openspec/changes/a-live-change-cannot-be-emptied-silently=#1466, openspec/changes/al-prefixed-loop-skills=#1012, openspec/changes/an-owed-action-is-checked-at-the-close=#1397, openspec/changes/a-red-gate-earns-one-repair-round=#1457, openspec/changes/a-scored-reshape-is-answered-like-a-decision=#1665, openspec/changes/fix-a-conflicting-request-is-not-counted=#1494, openspec/changes/fix-a-landed-item-carries-the-change-it-names=#1452, openspec/changes/fix-a-ranged-read-of-undelivered-lines-is-served=#1478, openspec/changes/fix-a-refused-pool-is-recorded=#946, openspec/changes/fix-the-checks-bound-is-read-by-its-reader=#711, openspec/changes/fix-the-finished-cases-viewmodel-is-joined-before-main=#1443, openspec/changes/fix-the-gate-child-classifies-the-delta-it-archives=#914, openspec/changes/fix-the-gate-measures-the-merged-base=#1434, openspec/changes/fix-the-restore-spares-pre-existing-change-files=#1479, openspec/changes/idea-shape=#1031, openspec/changes/loop-protocol-core-in-java=#882, openspec/changes/package-structure-rules-and-suite=none, openspec/changes/play-product-requirements=#1640, openspec/changes/the-boundary-lands-what-the-forge-will-take=#1462, openspec/changes/the-compiled-step-is-the-command-its-path-asks=#945, openspec/changes/the-factory-measures-itself=#1358, openspec/changes/the-gate-owes-the-fast-tier-and-ci-the-slow-was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+gate: tools/check-openspec-hygiene.sh — 2s
+gate: tools/tests/check-openspec-hygiene-selftest.sh
+check-openspec-hygiene-selftest: all 14 cases passed (throwaway OpenSpec trees, no Gradle)
+gate: tools/tests/check-openspec-hygiene-selftest.sh — 2s
+LOOP-GATE: tests=14 failures=0 errors=0 (bash tools/check-gate-coverage.sh 16s, ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 755s, ./gradlew :app:assembleMobileDebug --no-build-cache 176s, bash tools/gen-feature-list.sh --check-classification 9s, tools/check-doc-routes.sh 2s, tools/check-openspec-hygiene.sh 2s, tools/tests/check-openspec-hygiene-selftest.sh 2s) — base-red: bash tools/check-gate-coverage.sh:1
+=== cut-gate.log tail ===
+> Task :app:transformMobileDebugUnitTestClassesWithAsm UP-TO-DATE
+> Task :osmscout-client-java:test
+> Task :architecture:test
+> Task :auto:compileDebugUnitTestKotlin
+> Task :auto:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :auto:processDebugUnitTestJavaRes
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+> Task :core:testDebugUnitTest
+> Task :app:testAutomotiveDebugUnitTest
+> Task :core:test
+> Task :auto:testDebugUnitTest
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :auto:test
+=== gate-runs ===
+01a2b6c0-f1b7-779d-a88c-28fdcac5b7b9	gate.sh	head=fb2e6d2a7883b0d896ce33941ed29cb8eb4e6b8d diff=47753b6504237b60
+01a2b6de-b8b2-73e0-82dc-fe6181c5092f	gate.sh	head=86d9361ddc50625fa96142771d62a8530cf8d336 diff=98306dcd890defee
+01a2b6e6-e7e3-7263-85b1-a7da2c600b86	gate.sh	head=982fc1788ad236de9ce0dd9ff88fa2151ea3193a diff=feb3384152ecf839
+01a2b6f5-1967-76b9-998a-4475e53ad4ab	gate.sh	head=b83c8fb9a58de3ba829ff76f48749b2abd8a2fb1 diff=71c5c4c7f2a8ae67
+[LOOP-TRIMMED: ctx_shell returned 5390 characters; the first 2000 and last 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+[pi-permission-system] This 'bash' call (invoked as 'ctx_shell') (rule '<indirection-bash-wrapper>') requires approval, but no interactive UI is available.
+started
+--- pid/gate procs ---
+tim      1981939    2765  2 10:12 ?        00:02:20 /home/tim/.local/share/mise/installs/java/temurin-21.0.13.1+2.0.LTS/bin/java -cp /home/tim/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-build-tools-compat/2.3.21/d96ec659bcf373765197eddfcf19995bfeed9896/kotlin-build-tools-compat-2.3.21.jar:/home/tim/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-build-tools-impl/2.3.21/c6c11fd63ff15677c11f14dbdbad624f8d8dbf04/kotlin-build-tools-impl-2.3.21.jar:/home/tim/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-tooling-core/2.3.21/7a050c09910ee587944bc2a7413e2d97d751f647/kotlin-tooling-core-2.3.21.jar:/home/tim/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-build-tools-cri-impl/2.3.21/15fb91d42e1985323b900ed0e0c24e70e601387a/kotlin-build-tools-cri-impl-2.3.21.jar:/home/tim/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-build-tools-api/2.3.21/9b0a49a4d4c570c63a3a2553816bf0539536ab69/kotlin-build-tools-api-2.3.21.jar:/home/tim/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-runner/2.3.21/3245f77bb78bff349c35e0f4dfaede07e9d1249c/kotlin-compiler-runner-2.3.21.jar:/home/tim/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-compiler-embeddable/2.3.21/c4b47f8e33cdbeedd8c1415ab9f9ade870388162/kotlin-compiler-embeddable-2.3.21.jar:/home/tim/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-daemon-client/2.3.21/8bd63e265ea5e6472f96f7e9e2431d02b4e69f3e/kotlin-daemon-client-2.3.21.jar:/home/tim/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-stdlib/2.3.21/a2ee2c4e220fee522f0451b723bab2a43f3481a7/kotlin-stdlib-2.3.21.jar:/home/tim/.gradle/caches/modules-2/files-2.1/org.jetbrains/annotations/13.0/919f0dfe192fb4e063e7dacadee7f8bb9a2672a9/annotations-13.0.jar:/home/tim/.gradle/caches/modules-2/files-2.1/org.jetbrains.kotlin/kotlin-script-runtime/2.3.21/8dafd7f0eb5efef35a446683a2774fef61c68aeb/kotlin-script-runtime-2.3pens=java.prefs/java.util.prefs=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.xml/javax.xml.namespace=ALL-UNNAMED --add-opens=java.base/java.time=ALL-UNNAMED -Xmx4g -Dfile.encoding=UTF-8 -Duser.country=DE -Duser.language=de -Duser.variant -cp /home/tim/.gradle/wrapper/dists/gradle-9.6.1-bin/4ticwg1pgcbps2hj28r8so764/gradle-9.6.1/lib/gradle-daemon-main-9.6.1.jar -javaagent:/home/tim/.gradle/wrapper/dists/gradle-9.6.1-bin/4ticwg1pgcbps2hj28r8so764/gradle-9.6.1/lib/agents/gradle-instrumentation-agent-9.6.1.jar org.gradle.launcher.daemon.bootstrap.GradleDaemon 9.6.1
+tim      3869991 3869990 13 11:38 ?        00:00:01 bash ./tools/loop/gate.sh
+tim      3871117    2765 12 11:38 ?        00:00:00 bash ./tools/loop/gate.sh
+tim      3871321 3869991  0 11:38 ?        00:00:00 bash ./tools/loop/gate.sh
+tim      3871322 3869991  0 11:38 ?        00:00:00 bash ./tools/loop/gate.sh
+tim      3872628 3871117  0 11:38 ?        00:00:00 bash ./tools/loop/gate.sh
+tim      3872629 3871117  0 11:38 ?        00:00:00 bash ./tools/loop/gate.sh
+--- head gate.log ---
+LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/tools/loop/loop.conf
+LOOP-GATE-STEP-BOUND: 3000s per step — a step that reaches it is ended, named and counted as an error
+LOOP-GATE-POOL: at most 4 suite step(s) in flight at once — the first steps and the build run alone
+LOOP-GATE-BASE: 667a57ae0f1f0677acc4e2c200e328d7a51eb60b (from the base branch main)
+LOOP-GATE-TREE: head=32b685315cfe30d14b5ecaae3666d5a4bb9e66c6 diff=4441bcb6bf28a3c2
+LOOP-GATE-TALLY: app/build/test-results/loop-gate run=3869991
+LOOP-GATE-LOG: app/build/test-results/loop-gate/gate.log
+gate: bash tools/check-gate-coverage.sh
+[LOOP-TRIMMED: ctx_shell returned 11126 characters; the first 2000 and last 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+every-stated-rule-is-in-the-map	routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState	a rule a guideline states is reached only when some route's rules[] names it, so the map's own data is what this case asserts — with one rule's name reworded the guideline states a rule no glob reaches, the check over this tree's own corpus goes red, and no fixture can show it because a fixture writes its map and its corpus together
+gate: tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list — 1s
+gate: tools/check-todo-references.sh
+check-todo-references: excluded, and why:
+  openspec/changes/archive/*                               history: the artifacts of a change record what was known when they landed
+  .pi/tmp/*                                                machine-local state, never a project document
+  openspec/specs/compass-button/spec.md                    provenance: names where an item came from
+  openspec/specs/osmscout-jni/spec.md                      provenance: names where an item came from
+  openspec/specs/route-analysis/spec.md                    provenance: names where an item came from
+  openspec/specs/route-planning-session/spec.md            provenance: names where an item came from
+  tools/check-todo-references.sh                           the check itself: it names the file in order to look for it
+  tools/tests/check-todo-references-selftest.sh            the fixtures of that check: the citations it must resolve and refuse live in it
+  tools/issues/import/todo-md.sh                           the source adapter: the old record is its subject, not an instruction
+  tools/issues/core/TodoAdapter.java                       the adapter half of that grammar
+  tools/issues/core/TodoSections.java                      that grammar
+  Agentisches-Coding-NaviVeylin.md                         the untracked strategy document that proposed this migration
+check-todo-references: 203 line(s) scanned, 67 distinct citation(s), 162 in the record-guards-are-retired=none.
+Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/a-case-name-resolves-to-one-harness=2026-11-14, openspec/changes/run-event-stream-is-typed=2026-11-14, openspec/changes/settings-taxonomy-and-surface=2026-11-14, openspec/changes/the-bounds-spend-and-budget-are-typed=2026-11-14, openspec/changes/the-print-sites-are-converted=2026-11-14.
+Every capability spec states its Purpose.
+Shipped spec requirements over the 500-character bound: 287 (baseline 289).
+OpenSpec artifacts are consistent: 41 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+gate: tools/check-openspec-hygiene.sh — 3s
+gate: tools/tests/check-openspec-hygiene-selftest.sh
+check-openspec-hygiene-selftest: all 14 cases passed (throwaway OpenSpec trees, no Gradle)
+gate: tools/tests/check-openspec-hygiene-selftest.sh — 2s
+LOOP-GATE: tests=67 failures=5 errors=1 (bash tools/check-gate-coverage.sh 17s, ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 523s, ./gradlew :app:assembleMobileDebug --no-build-cache 9s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 1s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 20s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 11s, tools/tests/check-rule-routes-selftest.sh 13s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 4s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 2s) — failing: bash tools/check-gate-coverage.sh tools/tests/check-rule-routes-selftest.sh
+[LOOP-TRIMMED: ctx_shell returned 6525 characters; the first 2000 and last 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+=== gate.log around rule-routes-selftest ===
+512:gate: tools/check-rule-routes.sh
+513:check-rule-routes: every glob matches the tree and all 699 named rule(s) are reached
+514:gate: tools/check-rule-routes.sh — 11s
+515:gate: tools/tests/check-rule-routes-selftest.sh
+517:        check-rule-routes: the tree holds no path — nothing to match a glob against
+519:        check-rule-routes: the tree holds no path — nothing to match a glob against
+521:        check-rule-routes: the tree holds no path — nothing to match a glob against
+523:        check-rule-routes: the tree holds no path — nothing to match a glob against
+525:        check-rule-routes: the tree holds no path — nothing to match a glob against
+535:check-rule-routes-selftest: 5 of 14 cases failed
+536:gate: tools/tests/check-rule-routes-selftest.sh — 13s
+537:LOOP-GATE-BASERED-UNMEASURED:tools/tests/check-rule-routes-selftest.sh — no clean tree at 667a57ae0f1f to measure it in, so its red stays with the item
+539:gate: tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list
+540:# tools/tests/check-rule-routes-mutations.json — 7 mutation(s), case command: bash tools/tests/check-rule-routes-selftest.sh --case {case}
+548:gate: tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list — 1s
+576:LOOP-GATE: tests=67 failures=5 errors=1 (bash tools/check-gate-coverage.sh 17s, ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 523s, ./gradlew :app:assembleMobileDebug --no-build-cache 9s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 1s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 20s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 11s, tools/tests/check-rule-routes-selftest.sh 13s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 4s, to
+[LOOP-TRIMMED: ctx_shell returned 3230 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+=== gate.log 505-540 ===
+route-range-is-the-span	routed-read#range	a range a row states is the cheapest and the costliest of the lettered sections it names, so a range the measurement does not give is reported instead of passing as a span
+companion-anchor	layers#aCompanionAnchorThatNoSectionCarriesIsReported	a companion's `## §N` anchor is resolved against its base document, so an anchor no section carries is reported instead of the companion becoming a document of its own
+rule-name-one-document	rules#aNameTwiceInOneDocumentIsReported	one rule name stated twice in one document is the duplicate the one-normative-home rule forbids, so the name is counted per section and the second statement is reported
+rule-name-two-documents	rules#aNameTwoDocumentsStateIsReported	two documents stating one rule name is the duplicate the one-normative-home rule forbids, found by the token the two statements share instead of by a reader's memory
+rule-reference-resolves	rules#aStaleRuleReferenceIsReported	a `see rule <File>.md §N "<name>"` reference is resolved against the rule names the section carries, so a renamed rule leaves its references reported with the names the section does carry
+rule-with-no-name	rules#aRuleWithNoNameIsReported	a rule with no name is reported with its file and line instead of being skipped by the extraction, so the empty case cannot pass as a rule the tree does not count
+gate: tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list — 0s
+gate: tools/check-rule-routes.sh
+check-rule-routes: every glob matches the tree and all 699 named rule(s) are reached
+gate: tools/check-rule-routes.sh — 11s
+gate: tools/tests/check-rule-routes-selftest.sh
+FAIL  routes#theMapResolvesAndEveryRuleIsReached — a map whose glob matches the tree and whose rule is reached passes: expected exit 0 containing 'all 1 named rule(s) are reached', got exit 2:
+        check-rule-routes: the tree holds no path — nothing to match a glob against
+FAIL  routes#aDocumentNoGlobsIsReported — a named rule no glob reaches is reported with its name and document: expected exit 1 containing 'the rule "a lonely rule."', got exit 2:
+        check-rule-routes: the tree holds no path — nothing to match a glob against
+PASS  routes#theReadingSetFollowsTheDiff — a change naming fewer sections than the map derives for its paths is reported (exit 1)
+PASS  routes#aChangeNamingItsDerivedSectionsPasses — a change that names every derived section passes (exit 0)
+PASS  routes#aChangeMayAddASection — a change may add a section it names beyond the derived set (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — one edit to one guideline document derives that document's entries alone (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …for a companion layer too — a procedure edit derives its document (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and a concern family derives its four siblings, not the corpus (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and a document a route split had left with no glob derives its own entries, not nothing (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and so does the document that shares the backlog concern with a sibling of its own (exit 0)
+PASS  routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState — this tree's own map reaches every rule its guidelines state — a rule the map never gained is a case, not only a red pipeline (exit 0)
+check-rule-routes-selftest: 5 of 14 cases failed
+gate: tools/tests/check-rule-routes-selftest.sh — 13s
+LOOP-GATE-BASERED-UNMEASURED:tools/tests/check-rule-routes-selftest.sh — no clean tree at 667a57ae0f1f to measure it in, so its red stays with the item
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list
+# tools/tests/check-rule-routes-mutations.json — 7 mutation(s), case command: bash tools/tests/check-rule-routes-selftest.sh --case {case}
+[LOOP-TRIMMED: ctx_shell returned 4900 characters; the first 2000 and last 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+=== standalone selftest ===
+FAIL  routes#theMapResolvesAndEveryRuleIsReached — a map whose glob matches the tree and whose rule is reached passes: expected exit 0 containing 'all 1 named rule(s) are reached', got exit 2:
+        check-rule-routes: the tree holds no path — nothing to match a glob against
+FAIL  routes#aDocumentNoGlobNamesIsReported — a normative document no glob matches is reported, even though its rule is reached by another path's route: expected exit 1 containing 'no glob matches guidelines/Doc.md', got exit 2:
+        check-rule-routes: the tree holds no path — nothing to match a glob against
+FAIL  routes#aGuidelineRouteCarryingAnotherDocumentIsReported — a route whose glob sits under `guidelines/` and names a document it never reaches is reported: expected exit 1 containing 'carries a Other.md entry it does not match', got exit 2:
+        check-rule-routes: the tree holds no path — nothing to match a glob against
+FAIL  routes#aGlobMatchingNoTrackedPathIsReported — a glob under which the tree holds no file is reported: expected exit 1 containing 'matches no tracked path', got exit 2:
+        check-rule-routes: the tree holds no path — nothing to match a glob against
+FAIL  routes#aRuleNoGlobReachesIsReported — a named rule no glob reaches is reported with its name and document: expected exit 1 containing 'the rule "a lonely rule."', got exit 2:
+        check-rule-routes: the tree holds no path — nothing to match a glob against
+PASS  routes#theReadingSetFollowsTheDiff — a change naming fewer sections than the map derives for its paths is reported (exit 1)
+PASS  routes#aChangeNamingItsDerivedSectionsPasses — a change that names every derived section passes (exit 0)
+PASS  routes#aChangeMayAddASection — a change may add a section it names beyond the derived set (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — one edit to one guideline document derives that document's entries alone (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …f
+[LOOP-TRIMMED: ctx_shell returned 2753 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+=== main tree selftest tail ===
+FAIL  routes#theMapResolvesAndEveryRuleIsReached — a map whose glob matches the tree and whose rule is reached passes: expected exit 0 containing 'all 1 named rule(s) are reached', got exit 2:
+FAIL  routes#aDocumentNoGlobNamesIsReported — a normative document no glob matches is reported, even though its rule is reached by another path's route: expected exit 1 containing 'no glob matches guidelines/Doc.md', got exit 2:
+FAIL  routes#aGuidelineRouteCarryingAnotherDocumentIsReported — a route whose glob sits under `guidelines/` and names a document it never reaches is reported: expected exit 1 containing 'carries a Other.md entry it does not match', got exit 2:
+FAIL  routes#aGlobMatchingNoTrackedPathIsReported — a glob under which the tree holds no file is reported: expected exit 1 containing 'matches no tracked path', got exit 2:
+FAIL  routes#aRuleNoGlobReachesIsReported — a named rule no glob reaches is reported with its name and document: expected exit 1 containing 'the rule "a lonely rule."', got exit 2:
+check-rule-routes-selftest: 5 of 14 cases failed
+main-exit=
+=== main git status ===
+ M tools/loop/layout.tsv
+=== gate line ===
+576:LOOP-GATE: tests=67 failures=5 errors=1 (bash tools/check-gate-coverage.sh 17s, ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 523s, ./gradlew :app:assembleMobileDebug --no-build-cache 9s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 1s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 20s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 11s, tools/tests/check-rule-routes-selftest.sh 13s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 4s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 2s) — failing: bash tools/check-gate-coverage.sh tools/tests/check-rule-routes-selftest.sh
+=== basered lines ===
+15:LOOP-GATE-BASERED-UNMEASURED:bash tools/check-gate-coverage.sh — no clean tree at 667a57ae0f1f to measure it in, so its red stays with the item
+537:LOOP-GATE-BASERED-UNMEASURED:tools/tests/check-rule-routes-selftest.sh — no clean tree at 667a57ae0f1f to measure it in, so its red stays with the item
+=== tree/diff lines ===
+1:LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/tools/loop/loop.conf
+4:LOOP-GATE-BASE: 667a57ae0f1f0677acc4e2c200e328d7a51eb60b (from the base branch main)
+5:LOOP-GATE-TREE: head=32b685315cfe30d14b5ecaae3666d5a4bb9e66c6 diff=4441bcb6bf28a3c2
+6:LOOP-GATE-TALLY: app/build/test-results/loop-gate run=3869991
+
+# the gate child's own closing answer
+Gate ran once, red. Both reds are `LOOP-GATE-BASERED-UNMEASURED` — gate could not find a clean tree at `667a57ae` to measure them (project tree carries uncommitted `tools/loop/layout.tsv`), and both reproduce unchanged on the untouched project tree.
+
+What the killed process left: change was already in tree; it had un-archived it (untracked, tasks reset) while the committed archive held the finished work. I finalised the change — ticked tasks, evidence XMLs, removed the stale marker via `openspec archive --yes` (archive recreated at `openspec/changes/archive/2026-12-27-fix-core-platform-diagnostics-half-leaves/`), `evidence-check.sh` PASS, all deterministic checks green.
+
+NOTE: gate's two failing steps are pre-existing: `bash tools/tests/check-rule-routes-selftest.sh` fails the same 5 of 14 fixture cases (`the tree holds no path — nothing to match a glob against`) on the untouched main tree, and `bash tools/check-gate-coverage.sh` names the same 4 unlisted `tools/` paths there. Gate gradle suite passed (`./gradlew test … 523s`, `:app:assembleMobileDebug` 9s). `LOOP-GATE-BASERED-UNMEASURED:` on both — no clean tree at `667a57ae0f1f` to measure the base red in.
+
+NOTE: the archived change's red/green XMLs are in the item dir and in the archive's `evidence/`; `gate.log` holds the gate's own run.
+
+LOOP-CHANGE: fix-core-platform-diagnostics-half-leaves
+LOOP-ROOT-CAUSE: `com.naviveylin.core.platform` held the Android-bound half of the diagnostics concept (AndroidDiagnosticsPlatform/DiagnosticsLogInit/DiagnosticsShare) with no sibling edges, so its largest same-package component was 3 of 15 (share 0.200)
+LOOP-ROUTE: guidelines/Structure.md §5
+LOOP-RED-TEST: CorePlatformDiagnosticsSplitTest#diagnosticsHalfLeavesCorePlatformForItsOwnDeclaredPackage fails on HEAD — XML tests=1 failures=1 (2026-12-27T09:13:41.435Z)
+LOOP-GATE: tests=67 failures=5 errors=1 (bash tools/check-gate-coverage.sh 17s, ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 523s, ./gradlew :app:assembleMobileDebug --no-build-cache 9s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 1s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 20s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 11s, tools/tests/check-rule-routes-selftest.sh 13s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 4s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 2s) — failing: bash tools/check-gate-coverage.sh tools/tests/check-rule-routes-selftest.sh

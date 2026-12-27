@@ -51,8 +51,9 @@ recorded in `TODO.md` §64):
   process (and that death takes the car host down).
 - The template rebuild rate is counted before a policy is read off it: with navigation and lane hints active,
   count the host-visible template activity over a minute (`Diag/HOST` lines, plus the lane-image allocation
-  when logging is verbose). The distance values are bucketed to the host's own rounding and the lane image is
-  reused; the residual rate follows the arrival estimate's update rate.
+  when logging is verbose). The distance values are bucketed to the host's own rounding, the arrival estimate
+  through the minute the ETA card displays, and the lane image is reused; the residual rate therefore follows
+  the displayed change, not the estimate's ~1 Hz update rate.
 
 (The `TODO.md` §64 provenance is `guidelines/BuildNative.why.md` §10f.)
 

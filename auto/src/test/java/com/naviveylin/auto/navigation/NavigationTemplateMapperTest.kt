@@ -822,16 +822,19 @@ class NavigationTemplateMapperTest {
     }
 
     @Test
-    fun hasStateChanged_ignoresSameEtaWithinSecond() {
-        val old = NavigationState(etaMillis = 1000)
-        val new = NavigationState(etaMillis = 1500)
+    fun hasStateChanged_ignoresASubMinuteArrivalEstimateChange() {
+        // The ETA card renders the arrival as a clock time at the displayed minute, so two
+        // estimates inside one displayed minute cannot change the template — the engine re-emits
+        // the estimate on every position update.
+        val old = NavigationState(etaMillis = 1_700_000_000_000)
+        val new = NavigationState(etaMillis = 1_700_000_030_000)
         assertFalse(NavigationTemplateMapper.hasStateChanged(old, new))
     }
 
     @Test
-    fun hasStateChanged_detectsEtaChangeAcrossSecond() {
-        val old = NavigationState(etaMillis = 1000)
-        val new = NavigationState(etaMillis = 2500)
+    fun hasStateChanged_detectsAnArrivalEstimateChangeAcrossTheDisplayedMinute() {
+        val old = NavigationState(etaMillis = 1_700_000_000_000)
+        val new = NavigationState(etaMillis = 1_700_000_060_000)
         assertTrue(NavigationTemplateMapper.hasStateChanged(old, new))
     }
 

@@ -312,25 +312,9 @@ written whenever `LOOP-DECISION` is. The run writes it beside the question as `<
 answer transcribes into the shadow line (issue #1240); anything else writes no marker.
 
 **A sheet the run's own arithmetic settles.** When `LOOP-RECOMMENDS` is `park` or `retire`, your `LOOP-DECISION`
-carries the score block as well, because the run answers such a sheet without a person whenever its arithmetic clears
-the profile's bracket (`tools/tooling.json`, `decisionScores.autoAnswer`; issue #1749):
-
-```
-**Recommendation: <the option you recommend>**
-<!-- recommend: <park|retire> -->
-<!-- decision-scores -->
-| option | points | outcome | anchor |
-|---|---|---|---|
-| <option> | 9 | full | <the file, number or case the score rests on> |
-| <the option you do not recommend> | 2 | no | <why it scores there> |
-```
-
-One row per option and at least two of them, because a winner with no runner-up holds no margin. `outcome` is `full`
-(8-10), `recounts` (6-7), `partial` (4-5) or `no` (0-3), and `points` must fall inside the bracket its own outcome
-names. Every `anchor` names something a reader can check — "the fix is archived", "the section is 6815 bytes", a case
-id — and a number with nothing behind it is refused rather than read. The option the `**Recommendation:**` line names
-is the row the rule reads as the winner, so they must be the same option. `continue` and `device` carry no block: the
-profile does not enable those outcomes, so such a sheet is a person's either way.
+carries the score block as well, or the run will not answer it (issue #1749). The block, the brackets its `outcome`
+column implies and what an `anchor` owes are one file away, named above: write it there rather than here, because
+this prompt is re-sent at every turn and that file is not.
 
 **The one skip that is not a question.** When your verification shows the item's *premise* does not hold — the
 mechanism it blames is not what the measurement shows, or the cause it names is not in the tree — answer

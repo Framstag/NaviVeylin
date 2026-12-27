@@ -7,6 +7,30 @@ form of the three blocks the prompt carries in short: where the project's rules 
 refuse with the exemptions, and how a measurement is taken and how independent calls are batched. Nothing here is
 optional, and nothing here is a second rule: each paragraph is the text the prompt used to carry whole (issue #1082).
 
+## The score block a settled decision carries
+
+A `LOOP-DECISION` whose `LOOP-RECOMMENDS` is `park` or `retire` carries the block the run's arithmetic is read from
+(`tools/tooling.json`, `decisionScores.autoAnswer`; issue #1749). Without it the sheet is presented to a person and
+never answered, so the block is what makes a settled question settle — and the worker prompt states the obligation
+while this file states the shape:
+
+```
+**Recommendation: <the option you recommend>**
+<!-- recommend: <park|retire> -->
+<!-- decision-scores -->
+| option | points | outcome | anchor |
+|---|---|---|---|
+| <option> | 9 | full | <the file, number or case the score rests on> |
+| <the option you do not recommend> | 2 | no | <why it scores there> |
+```
+
+One row per option, at least two of them, because a winner with no runner-up holds no margin. `outcome` is `full`
+(8-10), `recounts` (6-7), `partial` (4-5) or `no` (0-3), and `points` must fall inside the bracket its own outcome
+names. Every `anchor` names something a reader can check — "the fix is archived", "the section is 6815 bytes", a case
+id — and a number with nothing behind it is refused rather than read. The option the `**Recommendation:**` line names
+is the row the rule reads as the winner, so the two must be the same option. `continue` and `device` carry no block:
+the profile does not enable those outcomes, so such a sheet is a person's either way.
+
 ## Where the project's rules are
 
 Your system prompt carries **no project context**: this child is started without the project's context files, so

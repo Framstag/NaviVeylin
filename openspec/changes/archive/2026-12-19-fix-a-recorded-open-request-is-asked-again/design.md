@@ -39,3 +39,9 @@ build gate.
 ## Open decisions
 
 none
+
+## Rebase reconciliation (2026-12-27)
+
+#1507's requirement — the run asks again "at a boundary or its end" — supersedes the 2026-12-26 observation `run#aBoundEndedChildWithCommitsEndsDone` asserted (the delivered item's record staying `request-open` after the run), which no shipped requirement owns; the case now asserts both moments in order (issue #1597's record written first, this change's end-run ask second).
+
+This change's own delivery path also owed the branch it published: `run.sh`'s bound-ended delivery recorded `--landing-state request-open --landing-request <n>` without `--landing-branch`, so the resume fell back to the forge's `headRefName` and answered about another request's head — fixed, and its own assertion and mutation (`1507.3`) now hold it.

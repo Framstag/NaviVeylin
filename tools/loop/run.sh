@@ -2503,7 +2503,7 @@ $worker_recommends"
           cut_delivery=1
           cut_result="done"
           cut_verdict="closed"
-          cut_write_args=(--landing-state request-open --landing-request "$pr_number" --landing-check "")
+          cut_write_args=(--landing-state request-open --landing-request "$pr_number" --landing-check "" --landing-branch "$delivery_branch")
           progress note "#${issue} is done: the child the run ended left $delivery_branch, the gate passed on the work it kept, and request #$pr_number stands for it"
         fi
       fi

@@ -2002,6 +2002,12 @@ MUTATIONS=(
   # 1507.1 — a request recorded open is answered again (issue #1507): without the selection the arm asks no
   # recorded-open request of the forge and the resume case reads no ask.
   '1507.1@-@tools/loop/close-arm.sh@land#aRequestRecordedOpenIsAskedAgain@the arm that answers a recorded-open request again (issue #1507)@s|== "request-open")|== "pr-merged")|'
+  # 1507.2 — the pass cap the resume answers under, at zero (issue #1507): nothing is asked of the forge, so the run's
+  # end leaves the record it wrote a moment earlier for a person. The case names both moments, so the second never happens.
+  '1507.2@-@tools/loop/close-arm.sh@run#aBoundEndedChildWithCommitsEndsDone@the pass cap that lets the resume answer a recorded-open request, so the run ends leaving the request it just wrote unasked (issue #1507)@s|^  max_passes=\$(loop_conf_value LOOP_REQUEST_OPEN_MAX_PASSES)$|  max_passes=0|'
+  # 1507.3 — the branch the item's own record carries (issue #1597's delivery path, `run.sh:2506`): without it the resume
+  # answers about whatever request its number happens to name and the branch it lands is not the one the item published.
+  '1507.3@-@tools/loop/run.sh@run#aBoundEndedChildWithCommitsEndsDone@the branch a delivered item record names, so the resumed landing answers about the head the forge reads for another request (issues #1597, #1507)@s| --landing-check "" --landing-branch "\$delivery_branch"| --landing-check ""|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

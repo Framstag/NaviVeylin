@@ -762,6 +762,14 @@ to their own bound, so one item cannot be split twice and the checkpoint cannot 
 The split it names for the **cut** case is the same continuation (a patch the run that cut the child applies itself,
 and one child from it), which the section on the cut below states and whose step is `worker-continuation`.
 
+The continuation is handed what its predecessor **concluded**, not only what it read (issue #1751): the two worker
+prompts owe a three-part block — what it established (with the pointer that proves each part), what it rejected and
+why, and what it left — kept at the item's own directory as `conclusions.md` while the child works, so a bound that
+ends it between turns still leaves it. `continuation_prep` (`tools/loop/child.sh`) resolves that path into the
+continuation's prompt, or records `LOOP-CONCLUSIONS: absent` when the block is not there. The ledger names the paths a
+child read; the block is the reasoning no re-read recovers, so a successor that inherits neither pays the baseline
+again to re-derive it.
+
 **The lever above that stop is refused, and the measurement is recorded here so a reader meets it before
 re-proposing it** (issue #833). The run of 2026-11-07T19:53Z recorded three of its items past the bound — 200 427,
 200 733 and 201 981 tokens against the recorded 200 000 — of which only 719's own record names `bound` as its stop

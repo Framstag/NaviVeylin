@@ -169,6 +169,7 @@ loop_run_shell_case() {
     'prescreen#deviceItemIsAVerdictNotWork') fn=case_prescreen_deviceItemIsAVerdictNotWork ;;
     'prescreen#aDeviceTheProjectAnswersIsWork') fn=case_prescreen_aDeviceTheProjectAnswersIsWork ;;
     'prescreen#aDeviceTheProbeRefusesStaysAVerdict') fn=case_prescreen_aDeviceTheProbeRefusesStaysAVerdict ;;
+    'prescreen#aDeviceWithoutTheItemsSurfaceIsNoWork') fn=case_prescreen_aDeviceWithoutTheItemsSurfaceIsNoWork ;;
     'prescreen#aHeldDeviceTheProbeAnswersIsWork') fn=case_prescreen_aHeldDeviceTheProbeAnswersIsWork ;;
     'prescreen#readsTheVerdictsFromTheProfile') fn=case_prescreen_readsTheVerdictsFromTheProfile ;;
     'prescreen#aFinishedAttemptBranchIsADecision') fn=case_prescreen_aFinishedAttemptBranchIsADecision ;;

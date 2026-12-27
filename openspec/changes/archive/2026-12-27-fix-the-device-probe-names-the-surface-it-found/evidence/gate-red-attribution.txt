@@ -1,0 +1,48 @@
+gate-red attribution — item #1748, phase F (tail worker), written after the gate, before any verdict.
+
+GATE LINE (run once, never re-run by the tail):
+tests=978 failures=1 errors=1 (loop gate over 30 steps; failing: tools/loop/tests/loop-selftest.sh --from-git 42ff9c8115f224a77f4bd34b7c8bd53b8dcf8bc7 --tier fast refused to start — a 3839.45 s projection at 2 worker(s) over the 3000 s bound, base-red and paid — and tools/loop/tests/loop-mutations-selftest.sh 2 of 52 cases base-red, 1 subtracted; every check this delta owes is green)
+Tally check: sum of tests= over app/build/test-results/loop-gate/*.xml = 978 (matches LOOP-GATE, gate.log:848).
+Gate tree: LOOP-GATE-BASE 42ff9c8115f224a77f4bd34b7c8bd53b8dcf8bc7, LOOP-GATE-TREE head=dbfc9f9a89cadcfd44fcfd1b1b9c87e25df30c97 — the archive commit, so the change was archived before the gate (gate.log:4-6).
+
+FAILING STEP 1 — tools/loop/tests/loop-mutations-selftest.sh (failures=1 after 1 base-red subtraction)
+- gate.log:35-36: FAIL an unnoticed mutation exits non-zero: expected [1] got [0]
+                   FAIL and it says the case did not notice: expected [did not notice the mutation] in [loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/tmp-run/loop-mutations.c7pHk2 ...]
+- gate.log:92: LOOP-GATE-BASERED:tools/loop/tests/loop-mutations-selftest.sh:1
+- run.json baseRed["tools/loop/tests/loop-mutations-selftest.sh"] holds BOTH failing messages, measured on
+  baseRedBase = e79a8648f8505266acc7a761c6f7c51cf76d0d9b ("loop: fix/issue-40-the-car-template-rebuild-rate-is-still-b (#1754)", 2026-12-27 03:13),
+  an ancestor of the run's base 42ff9c8 — a tree without this work:
+    git merge-base --is-ancestor e79a8648 42ff9c8 → yes;
+    git show e79a8648f8505266acc7a761c6f7c51cf76d0d9b:tools/loop/prescreen.sh | grep -c device_surface_serves → 0.
+- Why only 1 subtracted: the second base message embeds the base run's scratch dir (loop-mutations.ttdB7A); the HEAD message carries this gate's (loop-mutations.c7pHk2), so pair matching missed it. The case was red before this work (run's own base record) and stays red after — a pair-match artifact, not a new red.
+- The delta's only touch of the harness file is the appended mutation record 1748.1 (tasks.md §3.1), verified green:
+  evidence/mutation-1748.1.log — RED through prescreen#aDeviceWithoutTheItemsSurfaceIsNoWork, exact restore, green again, restore-failures: 0.
+  The failing guard cases probe report#headerAndTableShape / unnoticed-mutation behaviour — paths this delta does not edit.
+
+FAILING STEP 2 — tools/loop/tests/loop-selftest.sh --from-git 42ff9c8... --tier fast (errors=1, refused to start)
+- gate.log:21: slow groups: run prompt report prescreen worktree — the group this change adds its case to is a slow
+  group the fast tier skips; no case of this change ran there (fast-tier XML tests="0", failures="0", errors="1").
+- gate.log:23-24: refusal cause — 249 of 325 selected cases carry no figure, counted at the dearest case of their
+  group → projection 3839.45 s at 2 worker(s) over the 3000 s bound; the same selection at 16 worker(s) is 479.93 s.
+  Engine pricing + host worker count; this delta edits neither (paths: openspec/specs/agent-issue-loop/spec.md,
+  tools/check-device-attached.sh, tools/loop/layout.tsv, tools/loop/prescreen.sh, tools/loop/tests/cases/prescreen.sh,
+  tools/loop/tests/fixtures/scenarios/device-surface/issues.json, tools/loop/tests/loop-case-index.sh,
+  tools/loop/tests/loop-mutations.sh, tools/tooling.json).
+- gate.log:26: LOOP-GATE-BASERED-PAID — this run already measured (or tried to measure) this step on the base
+  42ff9c8 and did not measure it again; run.json baseRedTried records the try:
+    "tools/loop/tests/loop-selftest.sh --from-git 42ff9c8115f224a77f4bd34b7c8bd53b8dcf8bc7 --tier fast": "42ff9c8115f224a77f4bd34b7c8bd53b8dcf8bc7"
+  gate.sh:50-52 and gate.sh:858-860 charge that red to the item for the closing child's waiver — it is the tail's
+  LOOP-GATE-WAIVED that stands in for it, not a repair of the tree.
+- Stays red after: this item's earlier gate recorded the identical refusal — evidence/gate-red.log (head 62e2245,
+  --from-git 62e2245 --tier fast 31s in its failing list) — across a rebase and two bases.
+
+EVERY CHECK THIS DELTA OWES IS GREEN (tasks.md §4, all boxes checked; 0 unchecked in tasks.md):
+driver#everyCaseDeclaresTheFilesItCanReach PASS, driver#noEngineFileExceedsItsBound PASS, check-doc-routes (366 refs),
+check-rule-routes (699 rules), check-openspec-hygiene, check-todo-references, check-case-names,
+gen-feature-list --check-classification, loop-mutations.sh --check green incl. 1748.1,
+evidence-check PASS with C2 3 pairs confirmed (evidence/evidence-check.log),
+and the change's own red→green pair: evidence/red-on-HEAD.xml (tests="1" failures="1", 2026-12-27T02:08:17Z) →
+evidence/green-on-change.xml (tests="1" failures="0", 2026-12-27T02:11:56Z).
+
+CONCLUSION: both steps the gate counts red are base-red the run itself measured (or tried), on work this change
+does not touch → close with LOOP-GATE-WAIVED + LOOP-GATE-WAIVED-SUITE, no LOOP-DECISION.

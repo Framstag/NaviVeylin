@@ -26,6 +26,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#aHeldDeviceTheProbeAnswersIsWork'
   printf '%s\n' 'prescreen#aDeviceTheProjectAnswersIsWork'
   printf '%s\n' 'prescreen#aDeviceTheProbeRefusesStaysAVerdict'
+  printf '%s\n' 'prescreen#aDeviceWithoutTheItemsSurfaceIsNoWork'
   printf '%s\n' 'prescreen#readsTheVerdictsFromTheProfile'
   printf '%s\n' 'prescreen#aFinishedAttemptBranchIsADecision'
   printf '%s\n' 'prescreen#aBlockedAttemptBranchIsWork'
@@ -533,6 +534,28 @@ case_prescreen_aDeviceTheProbeRefusesStaysAVerdict() {
   assert_eq "needs-device" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 81) | .verdict')" \
     "the verdict is unchanged"
   assert_eq "0" "$(jq -r '.queue | length' "$(state_file "$p")")" "and nothing is queued"
+}
+case_prescreen_aDeviceWithoutTheItemsSurfaceIsNoWork() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out status
+  p=$(new_project)
+  init_state "$p" 3 90
+  # The probe answers for the slot but names the surface it found, and the profile ties `car` to `automotive`
+  # (issue #1748): the car item keeps the device verdict the child would have spent a cycle on, and the
+  # verification item — a category the profile names no surface for — is offered by the very same answer.
+  printf '%s\n' '#!/usr/bin/env bash' \
+    "printf 'LOOP-DEVICE-ATTACHED: attached serial=selftest-phone kind=emulator surface=phone\\n'" \
+    'exit 0' > "$p/tools/probe-phone.sh"
+  chmod 755 "$p/tools/probe-phone.sh"
+  jq '.checks.deviceAttached = "tools/probe-phone.sh"' "$p/tools/tooling.json" > "$p/tools/tooling.json.new" &&
+    mv "$p/tools/tooling.json.new" "$p/tools/tooling.json" || fail "could not declare the answering probe"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario device-surface)
+  out=$(run_prescreen "$p" --json 2>"$p/prescreen.err"); status=$?
+  assert_eq "0" "$status" "a serving answer beside a refused one is still host work"
+  assert_eq "needs-device" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 83) | .verdict')" \
+    "a car item the phone's surface does not serve keeps the device verdict"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 84) | .verdict')" \
+    "a category the profile names no surface for is served by the same answer"
 }
 case_prescreen_readsTheVerdictsFromTheProfile() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json

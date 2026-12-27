@@ -11,6 +11,12 @@
     "glossary": "tools/check-glossary.sh",
     "caseNames": "tools/check-case-names.sh"
   },
+  "deviceSurfaces": {
+    "comment": "THE DEVICE SURFACES — for each category value whose items need a device of a *particular* surface, the token the project's `checks.deviceAttached` probe must have reported on its own line as `surface=<token>`. A category absent here needs no particular surface, which is every project's behaviour before this key existed (issue #1748); the pre-screen reads this section and never a surface of its own. Keys are this profile's own `category` values.",
+    "byCategory": {
+      "car": "automotive"
+    }
+  },
   "allowedAuthors": ["Framstag"],
   "requiredLabels": ["agent/eligible"],
   "reservedLabels": ["agent/eligible"],

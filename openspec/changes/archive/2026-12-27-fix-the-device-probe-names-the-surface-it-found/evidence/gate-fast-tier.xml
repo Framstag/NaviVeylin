@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 42ff9c8115f224a77f4bd34b7c8bd53b8dcf8bc7 --tier fast" tests="0" failures="0" errors="1" time="31" run="2026003">
+  <system-out>loop-selftest: selected 325 of 764 cases (files: openspec/changes/archive/2026-12-27-fix-the-device-probe-names-the-surface-it-found/.openspec.yaml openspec/changes/archive/2026-12-27-fix-the-device-probe-names-the-surface-it-found/design.md openspec/changes/archive/2026-12-27-fix-the-device-probe-names-the-surface-it-found/evidence/check-case-names.log openspec/changes/archive/2026-12-27-fix-the-</system-out>
+</testsuite>

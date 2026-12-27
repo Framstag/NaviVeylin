@@ -81,6 +81,12 @@
 # three device edges left for the package — DiagnosticsPlatform/AndroidDiagnosticsPlatform (the Logcat mirror),
 # Context.configureDiagnosticsLog() (the Context-derived path) and diagnosticsShareIntent() (the share Intent), so
 # the concept's readers never see a platform import.
+# The diagnostics platform split (item #1747) then moved those three device edges out of
+# com.naviveylin.core.platform into their own non-mirror-named platform row,
+# com.naviveylin.core.diagnostics.platform, so the row set went 65 -> 66 — one row split into two, not a row added.
+# The package names the domain it serves, not the platform (the second-to-last segment is `diagnostics`, not
+# `platform`), so it is not mirror-named and is no sibling of com.naviveylin.core.platform under
+# PLATFORM_IMPORTS_SIBLING_PLATFORM; its files import only the concept and the Android framework.
 # Added 2026-11-11 by change domain-vocabulary-is-declared: com.naviveylin.concept holds the skeleton types the glossary emits for a concept row no file declared, so the row set stays 1:1 with the tree.
 # Added 2026-11-13 by change package-structure-as-five-kinds (task 7.1): com.naviveylin.core.port holds the pilot's port interfaces; the port files are new, no file moved, and every earlier row stands unchanged.
 app	com.naviveylin	shell	-	any
@@ -159,6 +165,7 @@ auto	com.naviveylin.auto.settings	shell	-	any
 core	com.naviveylin.core.addressbook	port	-	concept
 core	com.naviveylin.core.details	feature	details	concept,port
 core	com.naviveylin.core.diagnostics	concept	-	-
+core	com.naviveylin.core.diagnostics.platform	platform	-	concept,port
 core	com.naviveylin.core.follow	concept	-	-
 core	com.naviveylin.core.geometry	concept	-	-
 core	com.naviveylin.core.guidance	concept	-	-

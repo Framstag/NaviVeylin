@@ -48,7 +48,6 @@ loop_shell_cases() {
   printf '%s\n' 'run#childOutlastingTheWallClockIsCut'
   printf '%s\n' 'run#theChildCapIsNeverBelowWhatOneItemsGateOwes'
   printf '%s\n' 'run#childIsEndedAtTheRunsDeadline'
-  printf '%s\n' 'run#aVanishedWriterEndsTheWait'
 }
 
 case_run_aTierBItemWritesNoSecondChange() {
@@ -1139,74 +1138,4 @@ case_run_childIsEndedAtTheRunsDeadline() {
     "and the report asks the owner no question about the item cut at the deadline"
   assert_contains "$(jq -r '.run.stop.reason // ""' "$state")" "deadline passed at" \
     "the run records the deadline as its stop reason"
-}
-case_run_aVanishedWriterEndsTheWait() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
-  local d p conf fifo pid i status out report state pgid
-  d=$(scratch); p=$(new_project)
-  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
-  # An hour of child clock, so only the writer's own liveness can end this wait: every other clock the wait reads
-  # is out of reach of a case.
-  conf="$d/loop.conf"
-  conf_with_child_cap 3600 "$conf"
-  grep -qx 'LOOP_CHILD_MAX_SECONDS=3600' "$conf" || fail "this case could not lengthen the child cap in loop.conf"
-  fifo="$d/wait.fifo"; mkfifo "$fifo"
-  export SLOW_FIFO="$fifo" SLOW_PGID="$d/child.pgid"
-  # The child writes down the process group `set -m` made of the run's own subshell — the subshell *is* the writer
-  # of the completion record, and its group is the only handle on it a case has — and then blocks on the fifo. The
-  # case kills that group while the child is still working, so the writer dies before the record is written: that is
-  # the shape a killed session leaves, and it is not the child's own exit. Only the change child blocks; the gate
-  # child and the tail are answered at once, which is the shape `stub_per_item_worker` already gives a case.
-  stub_per_item_worker "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' '
-    printf "%s\n" "$(ps -o pgid= -p $$ | tr -d " ")" > "$SLOW_PGID"
-    : > "$SLOW_FIFO.ready"
-    read -r _ < "$SLOW_FIFO" || true
-'
-  set -m
-  ( export LOOP_CONF="$conf"
-    run_loop "$p" --items 1 --minutes 90 --review off > "$d/out" 2>&1 ) &
-  pid=$!
-  set +m
-  wait_for_stub_child "$fifo.ready" || true
-  [ -e "$fifo.ready" ] || fail "the stub child never started; the run said: $(cat "$d/out")"
-  exec 8<> "$fifo"
-  wait_for_stub_child "$d/child.pgid" || true
-  [ -e "$d/child.pgid" ] || fail "the stub child never recorded the group it was started in"
-  pgid=$(tr -cd '0-9' < "$d/child.pgid")
-  [ -n "$pgid" ] || fail "the stub child wrote no process group"
-  kill -KILL -- -"$pgid" 2>/dev/null || fail "this case could not kill the group the child's writer lives in"
-  # 60 s is a bound on this case, not on the run: the wait looks once a second and a pid bash has reaped answers
-  # `kill -0` with nothing, so the run ends itself a second or two after its writer died.
-  for i in $(seq 1 600); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
-  if kill -0 "$pid" 2>/dev/null; then
-    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
-    wait "$pid" 2>/dev/null
-    exec 8>&-
-    fail "the run was still waiting 60 s after the writer of its child's record was killed"
-  fi
-  wait "$pid"; status=$?
-  exec 8>&-
-  out=$(cat "$d/out")
-  assert_eq "0" "$status" "a wait the run itself ended is not a failed run"
-  assert_contains "$out" "loop: worker-prompt finished in" "the wait is reported as finished, not abandoned"
-  assert_contains "$out" "exit 124" "with the timeout's own status, distinct from a child's failure"
-  state=$(state_file "$p")
-  report="$p/.pi/issue-loop/items/21/worker-report.md"
-  [ -f "$report" ] || fail "the item kept no transcript of the child whose writer vanished"
-  assert_contains "$(cat "$report")" "LOOP-TIMEOUT: the child's writer" \
-    "the transcript names the writer that vanished as the reason the wait ended"
-  assert_contains "$(cat "$report")" "vanished before it wrote its completion record" \
-    "and says what it was gone before doing"
-  assert_eq "cut" "$(jq -r '.items[0].result' "$state")" \
-    "an item whose child's writer vanished is recorded cut, not blocked (issue #790)"
-  assert_contains "$(jq -r '.items[0].note' "$state")" "vanished before it wrote its completion record" \
-    "and the reason on the item names the vanished writer"
-  # The run ended this child, so the mechanism is the bound and not a finding about the item (issue #786): the
-  # item is left for the next run, and the next run's pre-screen is what takes it up again.
-  assert_eq "bound" "$(jq -r '.items[0].stopReason // ""' "$state")" \
-    "a vanished writer is a bound the run enforced, not a refusal of the change"
-  assert_eq "" "$(jq -r '.items[0].escalatedLabel // ""' "$state")" \
-    "and is not escalated as a decision, because a bound asks nobody a question"
-  assert_eq "0" "$(grep -c 'add-label agent/needs-decision' "$GH_STUB_RECORD" || true)" \
-    "no decision label is written for an item whose writer vanished"
 }

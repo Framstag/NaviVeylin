@@ -1,0 +1,74 @@
+# Gate red attribution — item #40, tail phase F. Copy of this file: items/40/gate-red-attribution.txt.
+# The gate ran once and was not re-run. Everything below was read from the run's record or from
+# read-only git in the change root; the change root's tree was not written by the tail.
+
+## The gate line, verbatim (run once, quoted from the first process)
+
+LOOP-GATE: tests=67 failures=1 errors=0 (bash tools/check-gate-coverage.sh 16s, ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 21s, ./gradlew :app:assembleMobileDebug --no-build-cache 7s, bash tools/gen-feature-list.sh --check-classification 11s, tools/check-doc-values.sh 1s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 4s, tools/tests/check-doc-routes-selftest.sh 21s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 11s, tools/tests/check-rule-routes-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 0s, tools/check-todo-references.sh 4s, tools/check-openspec-hygiene.sh 2s, tools/tests/check-openspec-hygiene-selftest.sh 2s) — failing: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache — base-red: bash tools/check-gate-coverage.sh:1, ./gradlew :app:assembleMobileDebug --no-build-cache:1, tools/tests/check-rule-routes-selftest.sh:5
+
+## The failing step's output (from the run's gate.log, items/40/gate.log, lines 187-269)
+
+gate: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+> Task :architecture:test
+StructureReportTest > greenRunPrintsFigures FAILED
+    java.lang.AssertionError: every declaration row must be read: rows=65 files=943 exemptions=6 rules=12 extent=15 expected:<64> but was:<65>
+        at com.naviveylin.architecture.StructureReportTest.greenRunPrintsFigures(StructureReportTest.kt:27)
+> Task :app:compileAutomotiveDebugKotlin
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/item-2/app/src/main/java/com/naviveylin/mapcanvas/MapCanvasScreenModalBands.kt:3:32 Unresolved reference 'map'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/item-2/app/src/main/java/com/naviveylin/mapcanvas/MapCanvasScreenModalBands.kt:4:32 Unresolved reference 'map'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/item-2/app/src/main/java/com/naviveylin/searchsurface/SearchDialogPoiResults.kt:3:32 Unresolved reference 'map'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/item-2/app/src/main/java/com/naviveylin/searchsurface/SearchDialogPoiResults.kt:4:32 Unresolved reference 'map'.
+> Task :app:compileMobileDebugKotlin FAILED
+> Task :architecture:test FAILED
+BUILD FAILED in 21s
+
+No `:auto:test` task appears anywhere in gate.log: the shared `test` step aborted on these
+base-red failures before the change's own suite ran. The change's proof stays the apply-phase
+result carried in this directory: red-on-HEAD.xml (tests="1" failures="1",
+2026-12-27T01:22:16.471Z) and after-change.xml (tests="2" failures="0",
+2026-12-27T01:22:33.529Z).
+
+## Why the red is the base's, not the change's (read-only git, change root)
+
+The worktree HEAD IS the run's base: `git log --oneline -1` -> 5643bf9ce (the run's base
+5643bf9ceaa79d3a865771cdb1d69548dc3afb54), branch fix/issue-40-....
+
+`git status --porcelain` — the whole delta the gate measured besides the archive:
+ M auto/src/main/java/com/naviveylin/auto/navigation/NavigationTemplateMapper.kt
+ M auto/src/test/java/com/naviveylin/auto/navigation/NavigationTemplateMapperTest.kt
+ M guidelines/BuildNative.md
+ M openspec/specs/car-host-fault-isolation/spec.md
+?? openspec/changes/archive/2026-12-27-fix-the-car-template-rebuild-buckets-the-arrival-estimate/
+
+Neither red case sits in those paths:
+
+1. StructureReportTest pins 64 in an unchanged file (not in the delta), and the declaration it
+   reads is the base's own: `git show 5643bf9ce:architecture/structure.tsv | grep -c '<TAB>'`
+   -> 65. `structure.tsv` is absent from `git status`, so base and gated tree carry identical
+   bytes: rows=65 against pin 64 was red before this work and stays red after it.
+
+2. The two importing files are unchanged: `git diff --name-only 5643bf9ce -- architecture/
+   app/src/main/java/com/naviveylin/mapcanvas/MapCanvasScreenModalBands.kt
+   app/src/main/java/com/naviveylin/searchsurface/SearchDialogPoiResults.kt` -> empty output.
+   The imported package's main sources are absent at base:
+   `git ls-tree 5643bf9ce -- app/src/main/java/com/naviveylin/platform/map/` -> empty.
+   The half-migration that left it is an ancestor of base:
+   `git log --oneline -1 fe36d1ff0` ->
+   fe36d1ff0 wip: app-platform-map-s-search-half-leaves-th (#1663) — the run ended the child before it answered.
+
+## The base-red trio the gate itself attributed (base cache vs current gate.log agree)
+
+- bash tools/check-gate-coverage.sh:1 — base cache line `LOOP-GATE-COVERAGE-UNNAMED:
+  tools/check-device-attached.sh`; the same line prints in the current run's gate.log.
+- ./gradlew :app:assembleMobileDebug --no-build-cache:1 — base cache cases []; current failure
+  is the same two-file compile error quoted above (base state, see 2.).
+- tools/tests/check-rule-routes-selftest.sh:5 — base cache cases are exactly the five cases
+  gate.log prints at lines 524-532, all "got exit 2":
+  routes#theMapResolvesAndEveryRuleIsReached, routes#aDocumentNoGlobNamesIsReported,
+  routes#aGuidelineRouteCarryingAnotherDocumentIsReported, routes#aGlobMatchingNoTrackedPathIsReported,
+  routes#aRuleNoGlobReachesIsReported.
+
+The run's base-red record for the gradle-test step (measured 2026-12-26 23:26) names a
+different set (ConceptRuleTest, DataMapsourceSplitTest, DataSearchAddressSplitTest), so the
+gate charged this step's red to the item; the byte-level proof above stands regardless: every
+file the two red cases depend on is identical between base and the gated tree.

@@ -1,0 +1,1438 @@
+--------- beginning of main
+12-27 02:05:29.511   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:29.512  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:29.515   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:29.515  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:29.515  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:29.518 11240 11240 D NavigationScreen: nav autoZoom commit speed=0.0 mag=18.0
+--------- beginning of system
+12-27 02:05:29.589   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:29.590   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:29.601 11240 11342 I NaviVeylin: [JNI] guidance dispatch: list steps=629 us=27591
+12-27 02:05:29.602 11240 11342 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=686
+12-27 02:05:29.604 11240 11240 D Diag/HOST: trip update remaining=8384m eta=0
+12-27 02:05:29.611   201   201 D EmulatedVehicleHardware: Set value for property ID: 292556600
+12-27 02:05:29.612   201   201 E VehicleObjectPool: Discarding value for prop 0x21700f38 because it contains data that is not consistent with this pool. Expected type: 7340032, vector size: 1
+12-27 02:05:29.619 11240 11342 I NaviVeylin: [JNI] guidance dispatch: list steps=628 us=16743
+12-27 02:05:29.619 11240 11342 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=141
+12-27 02:05:29.620  4208 11214 I CarApp.H.Tem: Host received new template (type: androidx.car.app.navigation.model.NavigationTemplate)
+12-27 02:05:29.620  4208 11214 I CarApp.H: Note: In Debug mode, ignoring HostMaxApiLevel, using App sent Latest Car API level directly, App: [com.framstag.naviveylin/com.naviveylin.NaviVeylinCarAppService], API level set as 9 [CONTEXT ratelimit_period="10 SECONDS" skipped=52 ]
+12-27 02:05:29.620  4208 11214 I CarApp.H: App: [com.framstag.naviveylin/com.naviveylin.NaviVeylinCarAppService] app info: [Library version: [1.7.0] Min Car Api Level: [1] Latest Car App Api Level: [8]] Host min api: [1]  Host max api: [9] [CONTEXT ratelimit_period="5 SECONDS" skipped=3 ]
+12-27 02:05:29.629 11240 11240 D Diag/HOST: NOTIF post title='Navigation aktiv' text='Start' big='Start | in -- · arrive --:-- · -- · 8,4 km' hint='Start' hintText='--'
+12-27 02:05:29.632 11240 11240 D Diag/HOST: trip update remaining=8384m eta=0
+12-27 02:05:29.646  4208  5215 D EGL_emulation: app_time_stats: avg=25458.46ms min=748.87ms max=50168.05ms count=2
+12-27 02:05:29.646  4208  4208 W CarApp.H.Per: Timer was started while already running! setTemplate
+12-27 02:05:29.650   901   988 D EGL_emulation: app_time_stats: avg=53844.39ms min=53844.39ms max=53844.39ms count=1
+12-27 02:05:29.655   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:29.655   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:29.657 11240 11240 D Diag/HOST: NOTIF post title='Navigation aktiv' text='Scharf links abbiegen in Avinguda del Princep Benlloch' big='Scharf links abbiegen in Avinguda del Princep Benlloch | in 150 m · arrive --:-- · -- · 8,4 km' hint='Avinguda del Princep Benlloch' hintText='150 m'
+12-27 02:05:29.662   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:29.663   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:29.671  4208 11214 I CarApp.H.Tem: Host received new template (type: androidx.car.app.navigation.model.NavigationTemplate)
+12-27 02:05:29.702   915  1154 D EGL_emulation: app_time_stats: avg=29690.74ms min=29690.74ms max=29690.74ms count=1
+12-27 02:05:29.707   915   915 I CarNotificationAdapter: Big text style is not supported as a car notification
+12-27 02:05:29.719  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:29.720  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:29.731   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:29.734   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:29.761   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:29.761   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:29.772   915  1154 D EGL_emulation: app_time_stats: avg=18223.83ms min=75.53ms max=53899.83ms count=3
+12-27 02:05:29.827   201   201 D EmulatedVehicleHardware: Set value for property ID: 292556600
+12-27 02:05:29.827   201   201 E VehicleObjectPool: Discarding value for prop 0x21700f38 because it contains data that is not consistent with this pool. Expected type: 7340032, vector size: 1
+12-27 02:05:29.852   915   915 I CarNotificationAdapter: Big text style is not supported as a car notification
+12-27 02:05:29.927  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:29.927   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:29.927  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:29.954  4208  5215 D EGL_emulation: app_time_stats: avg=44472.56ms min=44472.56ms max=44472.56ms count=1
+12-27 02:05:29.994   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:29.994   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:29.998   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:29.999   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:30.012   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:30.012   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:30.105   915   915 I CarNotificationAdapter: Big text style is not supported as a car notification
+12-27 02:05:30.126 11240 11264 D Diag/MAP: render mag=17.25 dpi=160 -> bitmap 1228x921
+12-27 02:05:30.142 11240 11264 D AutoMapRenderer: renderer#1 lock OK surface=212162210
+12-27 02:05:30.189   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:30.189   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:30.436 11240 11335 D AutoMapRenderer: renderer#1 lock OK surface=212162210
+12-27 02:05:30.586   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:30.586   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:30.625 11240 11342 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=180
+12-27 02:05:30.650  4208  4208 W CarApp.H.Per: Timer was started while already running! setTemplate
+12-27 02:05:30.658  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:30.659  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:30.787   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:30.789   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:30.834 11240 11273 D AutoMapRenderer: renderer#1 lock OK surface=212162210
+12-27 02:05:30.928   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:30.929  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:30.932  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:30.992   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:30.994   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:31.096 11240 11335 E NaviVeylin: ERROR while loading image 'charging_station'
+12-27 02:05:31.155 11240 11335 D Diag/MAP: render mag=18.00 dpi=160 -> bitmap 1228x921
+12-27 02:05:31.157 11240 11335 D AutoMapRenderer: renderer#1 lock OK surface=212162210
+12-27 02:05:31.385   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:31.386   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:31.520   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:31.520  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:31.522   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:31.522  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:31.523  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:31.526 11240 11342 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=184
+12-27 02:05:31.585   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:31.586   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:31.790   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:31.792   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:31.928   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:31.929  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:31.930  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:32.185   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:32.186   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:32.530 11240 11342 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=172
+12-27 02:05:32.585   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:32.585   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:32.669   201   201 D EmulatedVehicleHardware: Set value for property ID: 290459441
+12-27 02:05:32.786   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:32.786   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:32.928   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:32.928  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:32.929  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:32.986   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:32.987   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:33.385   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:33.386   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:33.531   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:33.532  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:33.533   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:33.533 11240 11342 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=210
+12-27 02:05:33.534   576  1745 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:05:33.534  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:33.535  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:33.585   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:33.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:33.932   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:33.932  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:33.934  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:33.986   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:33.986   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:34.386   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:34.387   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:34.538 11240 11342 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=182
+12-27 02:05:34.543 11240 11240 D Diag/REROUTE: reroute confirmed offroute_ms=unknown confirm_ms=0 deviation_m=83.5
+12-27 02:05:34.543 11240 11240 D NavigationEngine: onRerouteRequest: rerouting vehicle=CAR
+12-27 02:05:34.545 11240 11240 D Diag/HOST: trip update remaining=8384m eta=0
+12-27 02:05:34.546 11240 11392 W NaviVeylin:   created car routing profile (max speed 120.00000 km/h)
+12-27 02:05:34.547 11240 11240 D Diag/HOST: strip pct=null shown=1
+12-27 02:05:34.548   201   201 D EmulatedVehicleHardware: Set value for property ID: 292556600
+12-27 02:05:34.548   201   201 E VehicleObjectPool: Discarding value for prop 0x21700f38 because it contains data that is not consistent with this pool. Expected type: 7340032, vector size: 1
+12-27 02:05:34.563  4208 11214 I CarApp.H.Tem: Host received new template (type: androidx.car.app.navigation.model.NavigationTemplate)
+12-27 02:05:34.565  4208  4208 W CarApp.H.Per: Timer was started while already running! setTemplate
+12-27 02:05:34.579  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:34.580  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:34.596  4208  5215 D EGL_emulation: app_time_stats: avg=1529.38ms min=23.25ms max=3912.76ms count=3
+12-27 02:05:34.611 11240 11240 I TextToSpeech: Sucessfully bound to com.google.android.tts
+12-27 02:05:34.611 11240 11240 D Diag/VOICE: voice: kind=off-route surface=phone outcome=spoken
+12-27 02:05:34.614 11240 11240 D Diag/HOST: strip pct=0 shown=1
+12-27 02:05:34.620   576  2148 D TextToSpeechManagerPerUserService: Trying to start connection to TTS engine: com.google.android.tts
+12-27 02:05:34.623   576   576 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 1010180; state: DISABLED
+12-27 02:05:34.624   576   608 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 1010180; state: ENABLED
+12-27 02:05:34.625   334   334 W Zygote  : forkRepeatedly terminated due to non-simple command
+12-27 02:05:34.625   334   334 D Zygote  : mbuffer starts with 18, nice name is , mEnd = 1151, mNext = 35, mLinesLeft = 16, mFd = 5
+12-27 02:05:34.665 11240 11392 W NaviVeylin:   created car routing profile (max speed 120.00000 km/h)
+12-27 02:05:34.695   334   334 I Zygote  : Entering forkRepeatedly native zygote loop
+12-27 02:05:34.719   334   334 D Zygote  : Forked child process 11399
+12-27 02:05:34.720  4208 11214 I CarApp.H.Tem: Host received new template (type: androidx.car.app.navigation.model.NavigationTemplate)
+12-27 02:05:34.721  4208 11214 I CarApp.H: App: [com.framstag.naviveylin/com.naviveylin.NaviVeylinCarAppService] app info: [Library version: [1.7.0] Min Car Api Level: [1] Latest Car App Api Level: [8]] Host min api: [1]  Host max api: [9] [CONTEXT ratelimit_period="5 SECONDS" skipped=14 ]
+12-27 02:05:34.724   576   608 W ActivityManager: Slow operation: 102ms so far, now at startProcess: returned from zygote!
+12-27 02:05:34.725   576   608 W ActivityManager: Slow operation: 103ms so far, now at startProcess: done updating battery stats
+12-27 02:05:34.725   576   608 W ActivityManager: Slow operation: 103ms so far, now at startProcess: building log message
+12-27 02:05:34.725   576   608 I ActivityManager: Start proc 11399:com.google.android.tts/u10a180 for service {com.google.android.tts/com.google.android.apps.speech.tts.googletts.service.GoogleTtsService}
+12-27 02:05:34.725   576   608 W ActivityManager: Slow operation: 103ms so far, now at startProcess: starting to update pids map
+12-27 02:05:34.725   576   608 W ActivityManager: Slow operation: 103ms so far, now at startProcess: done updating pids map
+12-27 02:05:34.750 11240 11392 I NaviVeylin: Route start: the requested start lies 8 m from the snapped node (tolerance 1 m), so the approach is published as the first segment
+12-27 02:05:34.750 11240 11392 I NaviVeylin: Route target: the requested target lies 37 m from the snapped node (tolerance 1 m), so the approach is published as the last segment
+12-27 02:05:34.769 11399 11399 W gle.android.tts: Unexpected CPU variant for x86: x86_64.
+12-27 02:05:34.769 11399 11399 W gle.android.tts: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-27 02:05:34.791   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:34.796   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:34.799   423   441 I adbd    : jdwp connection from 11399
+12-27 02:05:34.812 11240 11392 W NaviVeylin:   created car routing profile (max speed 120.00000 km/h)
+12-27 02:05:34.832 11240 11240 D Diag/ROUTE: calc done: source=reroute duration=289ms percents=1 outcome=ok reachedPct=0 reason=- nearestRoadM=-1
+12-27 02:05:34.834 11240 11240 D NavigationEngine: acquire: route calculated, starting navigation
+12-27 02:05:34.842 11399 11399 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 1010180; state: ENABLED
+12-27 02:05:34.843 11240 11240 D Diag/HOST: trip update remaining=8403m eta=0
+12-27 02:05:34.846 11240 11240 D Diag/HOST: strip hidden
+12-27 02:05:34.862 11240 11240 D NavigationEngine: start: started vehicle=CAR
+12-27 02:05:34.879  4208  4223 I CarApp.H.Tem: Host received new template (type: androidx.car.app.navigation.model.NavigationTemplate)
+12-27 02:05:34.890 11240 11240 D Diag/HOST: NOTIF post title='Navigation aktiv' text='in -- · arrive --:-- · -- · 8,4 km' big='in -- · arrive --:-- · -- · 8,4 km' hint='Start' hintText='--'
+12-27 02:05:34.896   201   201 D EmulatedVehicleHardware: Set value for property ID: 292556600
+12-27 02:05:34.896   201   201 E VehicleObjectPool: Discarding value for prop 0x21700f38 because it contains data that is not consistent with this pool. Expected type: 7340032, vector size: 1
+12-27 02:05:34.906   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:34.906   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:34.917   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:34.917   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:34.931   915  1154 D EGL_emulation: app_time_stats: avg=1736.77ms min=93.17ms max=4835.74ms count=3
+12-27 02:05:34.931   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:34.931  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:34.932  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:34.937   915  1154 D EGL_emulation: app_time_stats: avg=1710.87ms min=130.18ms max=4823.06ms count=3
+12-27 02:05:34.944   915   915 I CarNotificationAdapter: Big text style is not supported as a car notification
+12-27 02:05:35.019 11399 11399 W ziparchive: Unable to open '/data/app/~~CB60_OSN98S-Ut6hZyzBTw==/com.google.android.tts-NHQ6ZaQiBYykxvrrPbBcCg==/split_config.de.dm': No such file or directory
+12-27 02:05:35.020 11399 11399 W ziparchive: Unable to open '/data/app/~~CB60_OSN98S-Ut6hZyzBTw==/com.google.android.tts-NHQ6ZaQiBYykxvrrPbBcCg==/split_config.de.dm': No such file or directory
+12-27 02:05:35.031 11399 11399 W gle.android.tts: Entry not found
+12-27 02:05:35.032 11399 11399 W ziparchive: Unable to open '/data/app/~~CB60_OSN98S-Ut6hZyzBTw==/com.google.android.tts-NHQ6ZaQiBYykxvrrPbBcCg==/split_config.en.dm': No such file or directory
+12-27 02:05:35.032 11399 11399 W ziparchive: Unable to open '/data/app/~~CB60_OSN98S-Ut6hZyzBTw==/com.google.android.tts-NHQ6ZaQiBYykxvrrPbBcCg==/split_config.en.dm': No such file or directory
+12-27 02:05:35.032 11399 11399 W gle.android.tts: Entry not found
+12-27 02:05:35.032 11399 11399 W ziparchive: Unable to open '/data/app/~~CB60_OSN98S-Ut6hZyzBTw==/com.google.android.tts-NHQ6ZaQiBYykxvrrPbBcCg==/split_config.ldpi.dm': No such file or directory
+12-27 02:05:35.032 11399 11399 W ziparchive: Unable to open '/data/app/~~CB60_OSN98S-Ut6hZyzBTw==/com.google.android.tts-NHQ6ZaQiBYykxvrrPbBcCg==/split_config.ldpi.dm': No such file or directory
+12-27 02:05:35.033 11399 11399 W gle.android.tts: Entry not found
+12-27 02:05:35.036 11399 11399 W ziparchive: Unable to open '/data/app/~~CB60_OSN98S-Ut6hZyzBTw==/com.google.android.tts-NHQ6ZaQiBYykxvrrPbBcCg==/split_config.x86_64.dm': No such file or directory
+12-27 02:05:35.036 11399 11399 W ziparchive: Unable to open '/data/app/~~CB60_OSN98S-Ut6hZyzBTw==/com.google.android.tts-NHQ6ZaQiBYykxvrrPbBcCg==/split_config.x86_64.dm': No such file or directory
+12-27 02:05:35.036 11399 11399 W gle.android.tts: Entry not found
+12-27 02:05:35.061 11399 11399 W gle.android.tts: JIT profile information will not be recorded: profile file does not exist.
+12-27 02:05:35.061 11399 11399 W gle.android.tts: JIT profile information will not be recorded: profile file does not exist.
+12-27 02:05:35.061 11399 11399 W gle.android.tts: JIT profile information will not be recorded: profile file does not exist.
+12-27 02:05:35.061 11399 11399 W gle.android.tts: JIT profile information will not be recorded: profile file does not exist.
+12-27 02:05:35.079 11399 11399 V GraphicsEnvironment: ANGLE Developer option for 'com.google.android.tts' set to: 'default'
+12-27 02:05:35.079 11399 11399 V GraphicsEnvironment: ANGLE GameManagerService for com.google.android.tts: false
+12-27 02:05:35.079 11399 11399 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-27 02:05:35.081 11399 11399 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-27 02:05:35.082 11399 11399 D NetworkSecurityConfig: No Network Security Config specified, using platform default
+12-27 02:05:35.187   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:35.188   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:35.197 11399 11399 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 1010180; state: ENABLED
+12-27 02:05:35.201 11399 11418 W gle.android.tts: Accessing hidden method Landroid/content/Context;->getUser()Landroid/os/UserHandle; (blocked,test-api, reflection, denied)
+12-27 02:05:35.201 11399 11418 W gle.android.tts: If this is a platform test consider enabling VMRuntime.ALLOW_TEST_API_ACCESS change id for this package.
+12-27 02:05:35.211 11399 11418 I carui   : CarUi plugin is disabled
+12-27 02:05:35.271 11399 11399 I Analytics: Running on TYPE_CAR
+12-27 02:05:35.274 11399 11399 I jze     : SslGuard completed installation.
+12-27 02:05:35.300 11399 11399 I NativeLibraryLoader: Beginning load of google_speech_sbg_tts_jni...
+12-27 02:05:35.305   576  1745 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 1010180; state: DISABLED
+12-27 02:05:35.339 11399 11430 I VoiceDataDownloader: Not already initialized. Initializing Superpacks.
+12-27 02:05:35.350 11399 11430 I VoiceDataDownloader: Superpack object built.
+12-27 02:05:35.351 11399 11430 I VoiceDataDownloader: Superpack slicing strategy registered
+12-27 02:05:35.353 11399 11430 I VoiceDataDownloader: Superpack quota set for all voices.
+12-27 02:05:35.357 11399 11399 I GoogleTtsServicePeer: Creating Google TTS service, version googletts.google-speech-apk_20260720.02_p3-auto.956725196
+12-27 02:05:35.357 11399 11399 I VoiceDataManager: checkData: Refreshing list of all available voices...
+12-27 02:05:35.358 11399 11430 I VoiceDataDownloader: Got bundled voice en-us-x-multi-r83
+12-27 02:05:35.370 11399 11433 I SP      : Registering ttsvoices.3274, url: null, constraints: *:*:*:*, flags: *, requested: 3274, current: 3274
+12-27 02:05:35.376 11399 11430 I VoiceDataDownloader: Superpacks created and default voices checked.
+12-27 02:05:35.376 11399 11430 I VoiceDataDownloader: Successfully initialized Superpacks.
+12-27 02:05:35.398 11399 11430 I VoiceDataDownloader: getAvailableVoicesInfo en-us
+12-27 02:05:35.399 11399 11430 I VoiceDataDownloader: getAvailableVoicesInfo de-de
+12-27 02:05:35.400 11399 11430 I VoiceGenerator: Cache cleared
+12-27 02:05:35.400 11399 11430 I VoiceDataManager: Calling onVoicesDataChange: updated voices
+12-27 02:05:35.543   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:35.543  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:35.546   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:35.547  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:35.547  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:35.565  4208  4208 W CarApp.H.Per: Timer was started while already running! setTemplate
+12-27 02:05:35.578  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:35.580  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:35.587   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:35.588   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:35.608  4208  5215 D EGL_emulation: app_time_stats: avg=1011.69ms min=1011.69ms max=1011.69ms count=1
+12-27 02:05:35.638  1114  1114 W ThreadPoolForeg: type=1400 audit(0.0:903): avc: denied { write } for name="traced_producer" dev="tmpfs" ino=631 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:traced_producer_socket:s0 tclass=sock_file permissive=0 app=com.google.android.gms
+12-27 02:05:35.709  4208  4223 I CarApp.H.Tem: Host received new template (type: androidx.car.app.navigation.model.NavigationTemplate)
+12-27 02:05:35.712 11240 11240 D Diag/HOST: trip update remaining=8403m eta=1798334114783
+12-27 02:05:35.716 11240 11240 D Diag/VOICE: voice: kind=turn surface=phone outcome=spoken
+12-27 02:05:35.721   201   201 D EmulatedVehicleHardware: Set value for property ID: 292556600
+12-27 02:05:35.721   201   201 E VehicleObjectPool: Discarding value for prop 0x21700f38 because it contains data that is not consistent with this pool. Expected type: 7340032, vector size: 1
+12-27 02:05:35.722 11240 11415 I NaviVeylin: [JNI] guidance dispatch: list steps=628 us=37642
+12-27 02:05:35.722 11240 11415 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=401
+12-27 02:05:35.749 11240 11415 I NaviVeylin: [JNI] guidance dispatch: list steps=627 us=26368
+12-27 02:05:35.749 11240 11415 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=367
+12-27 02:05:35.754 11240 11240 D Diag/HOST: NOTIF post title='Navigation aktiv' text='in -- · arrive 02:15 · 9 min · 8,4 km' big='in -- · arrive 02:15 · 9 min · 8,4 km' hint='Start' hintText='-- · 02:15'
+12-27 02:05:35.761   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:35.761   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:35.766   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:35.767   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:35.779  4208  4223 I CarApp.H.Tem: Host received new template (type: androidx.car.app.navigation.model.NavigationTemplate)
+12-27 02:05:35.790   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:35.796   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:35.814 11240 11240 D Diag/HOST: trip update remaining=8403m eta=1798334114783
+12-27 02:05:35.857   915   915 I CarNotificationAdapter: Big text style is not supported as a car notification
+12-27 02:05:35.861  4208  4300 E ActivityThread: Failed to find provider info for com.google.android.apps.automotive.templates.host.ClusterIconContentProvider
+12-27 02:05:35.866 11240 11240 D Diag/HOST: NOTIF post title='Navigation aktiv' text='Weiter auf Avinguda del Princep Benlloch' big='Weiter auf Avinguda del Princep Benlloch | in 200 m · arrive 02:15 · 9 min · 8,4 km' hint='Avinguda del Princep Benlloch' hintText='200 m · 02:15'
+12-27 02:05:35.889   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:35.890   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:35.890  4208  4300 E ActivityThread: Failed to find provider info for com.google.android.apps.automotive.templates.host.ClusterIconContentProvider
+12-27 02:05:35.893   915   915 D PreprocessingManager: 10|com.android.systemui|1397773634|public:253,80|10188 is not a foreground notification.
+12-27 02:05:35.893   915   915 D PreprocessingManager: 10|com.google.android.apps.maps|2147483647|ranker_group|1010173|ranker_group is not a foreground notification.
+12-27 02:05:35.937  4208  4223 I CarApp.H.Tem: Host received new template (type: androidx.car.app.navigation.model.NavigationTemplate)
+12-27 02:05:35.968   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:35.970  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:35.971  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:35.990   915  1154 D EGL_emulation: app_time_stats: avg=529.60ms min=209.97ms max=849.23ms count=2
+12-27 02:05:35.994   915   915 I CarNotificationAdapter: Big text style is not supported as a car notification
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: Failed to cache icon in provider. Disabling cluster icons for com.framstag.naviveylin
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: java.lang.IllegalArgumentException: Unknown URL content://com.google.android.apps.automotive.templates.host.ClusterIconContentProvider
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at android.content.ContentResolver.insert(ContentResolver.java:2189)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at android.content.ContentResolver.insert(ContentResolver.java:2155)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.ClusterIconContentProvider$Companion.addToCache(ClusterIconContentProvider.kt:171)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateConverterImpl.toImageReference(NavigationStateConverterImpl.kt:194)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateConverterImpl.toNavStateManeuver(NavigationStateConverterImpl.kt:238)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateConverterImpl.getNavigationStateSteps(NavigationStateConverterImpl.kt:98)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateConverterImpl.access$getNavigationStateSteps(NavigationStateConverterImpl.kt:65)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateConverterImpl$tripToNavigationState$2.invokeSuspend(NavigationStateConverterImpl.kt:76)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateConverterImpl$tripToNavigationState$2.invoke(Unknown Source:8)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateConverterImpl$tripToNavigationState$2.invoke(Unknown Source:4)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatched(Undispatched.kt:66)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturn(Undispatched.kt:43)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.CoroutineScopeKt.coroutineScope(CoroutineScope.kt:848)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateConverterImpl.tripToNavigationState(NavigationStateConverterImpl.kt:72)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateCallbackImpl$onUpdateTrip$1$navigationState$1.invokeSuspend(NavigationStateCallbackImpl.kt:69)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateCallbackImpl$onUpdateTrip$1$navigationState$1.invoke(Unknown Source:8)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateCallbackImpl$onUpdateTrip$1$navigationState$1.invoke(Unknown Source:4)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatched(Undispatched.kt:66)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.intrinsics.UndispatchedKt.startUndispatchedOrReturnIgnoreTimeout(Undispatched.kt:50)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.TimeoutKt.setupTimeout(Timeout.kt:233)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.TimeoutKt.withTimeout(Timeout.kt:29)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at com.android.car.libraries.templates.host.navigation.NavigationStateCallbackImpl$onUpdateTrip$1.invokeSuspend(NavigationStateCallbackImpl.kt:69)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlin.coroutines.jvm.internal.BaseContinuationImpl.resumeWith(ContinuationImpl.kt:34)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.DispatchedTask.run(DispatchedTask.kt:100)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.scheduling.CoroutineScheduler.runSafely(CoroutineScheduler.kt:586)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.executeTask(CoroutineScheduler.kt:807)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.runWorker(CoroutineScheduler.kt:717)
+12-27 02:05:36.002  4208  4300 W CarApp.H.Nav: 	at kotlinx.coroutines.scheduling.CoroutineScheduler$Worker.run(CoroutineScheduler.kt:704)
+12-27 02:05:36.030   915  1154 D EGL_emulation: app_time_stats: avg=546.76ms min=175.35ms max=918.16ms count=2
+12-27 02:05:36.060  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:36.060   201   201 D EmulatedVehicleHardware: Set value for property ID: 292556600
+12-27 02:05:36.060   201   201 E VehicleObjectPool: Discarding value for prop 0x21700f38 because it contains data that is not consistent with this pool. Expected type: 7340032, vector size: 1
+12-27 02:05:36.124 11399 11427 I NativeLibraryLoader: google_speech_sbg_tts_jni (null) was loaded normally!
+12-27 02:05:36.155  4208  4219 I enderer_service: Background concurrent copying GC freed 85222(3953KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 14MB/28MB, paused 71us,24us total 465.740ms
+12-27 02:05:36.158  4208  5215 D EGL_emulation: app_time_stats: avg=2170.68ms min=145.82ms max=6064.92ms count=3
+12-27 02:05:36.172  4208  4221 E SurfaceControlViewHost: SurfaceControlViewHost finalized without being released: android.view.SurfaceControlViewHost@c2669d1
+12-27 02:05:36.183  4208  4221 W System  : A resource failed to call Surface.release. 
+12-27 02:05:36.188   576  1745 W WindowManager: Cannot find window which accessibility connection is added to
+12-27 02:05:36.194   576  1745 W WindowManager: Failed looking up window session=Session{f5017 4208:u10a10168} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6050 com.android.server.wm.WindowManagerService.removeWindow:2076 com.android.server.wm.Session.remove:230 
+12-27 02:05:36.201  4208  4221 E SurfaceControlViewHost: SurfaceControlViewHost finalized without being released: android.view.SurfaceControlViewHost@3873737
+12-27 02:05:36.207   576  1745 W WindowManager: Cannot find window which accessibility connection is added to
+12-27 02:05:36.209   576  1745 W WindowManager: Failed looking up window session=Session{f5017 4208:u10a10168} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6050 com.android.server.wm.WindowManagerService.removeWindow:2076 com.android.server.wm.Session.remove:230 
+12-27 02:05:36.209   576  1745 W InputManager-JNI: Input channel object 'Embedded{-com.framstag.naviveylin/androidx.car.app.activity.CarAppActivity} (client)' was disposed without first being removed with the input manager!
+12-27 02:05:36.283   901   988 D EGL_emulation: app_time_stats: avg=6632.18ms min=6632.18ms max=6632.18ms count=1
+12-27 02:05:36.285   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:36.286   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:36.387   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:36.388   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:36.567  4208  4208 W CarApp.H.Per: Timer was started while already running! setTemplate
+12-27 02:05:36.580  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:36.581  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:36.588   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:36.589   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:36.758 11240 11415 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=550
+12-27 02:05:36.772   201   201 D EmulatedVehicleHardware: Set value for property ID: 292556600
+12-27 02:05:36.772   201   201 E VehicleObjectPool: Discarding value for prop 0x21700f38 because it contains data that is not consistent with this pool. Expected type: 7340032, vector size: 1
+12-27 02:05:36.772 11240 11240 D Diag/HOST: trip update remaining=8403m eta=1798334115783
+12-27 02:05:36.786  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:36.791  4208 11349 I CarApp.H.Tem: Host received new template (type: androidx.car.app.navigation.model.NavigationTemplate)
+12-27 02:05:36.873   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:36.885   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:36.895 11399 11399 I LocalSynthesizer: Attempting to load synthesizer for voice: de-de-x-dee-seanet-embedded
+12-27 02:05:36.912 11399 11399 I ExoPlayerImpl: Init 3a46520 [AndroidXMedia3/1.11.0-rc01] [emulator_car64_x86_64, automotive distant display on x86_64 emulator, Google, 33]
+12-27 02:05:36.926 11399 11399 I ExoPlayerImpl: Init 167af95 [AndroidXMedia3/1.11.0-rc01] [emulator_car64_x86_64, automotive distant display on x86_64 emulator, Google, 33]
+12-27 02:05:36.930 11399 11399 I LocalSynthesizer: Voice de-de-x-dee-seanet-embedded is not supported by any existing synthesizers.
+12-27 02:05:36.931 11399 11399 I ComposerWrapperImpl: Initializing new monolithic pipeline. New voice: de-de-x-dee-seanet-embedded
+12-27 02:05:36.932 11399 11399 I PipelineReaderImpl: Initializing monolithic pipeline from disk: /data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/pipeline.pb
+12-27 02:05:36.934 11399 11399 I native  : I0000 00:00:1798333536.934294   11399 android_resource_loader.cc:38] Using Android specific resource loader
+12-27 02:05:36.945 11399 11399 I native  : I0000 00:00:1798333536.945327   11399 android_resource_loader.cc:109] Loading resources for de_de_x_embedded_havoc/13851773880372609825
+12-27 02:05:36.954 11399 11399 I native  : I0000 00:00:1798333536.954583   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/burdock_frame_config.pb" (as: FILE) ...
+12-27 02:05:36.960 11399 11399 I native  : I0000 00:00:1798333536.960821   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/burdock_frame_config.pb" of size 68
+12-27 02:05:36.969  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:36.969   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:36.969  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:36.983 11399 11399 I native  : I0000 00:00:1798333536.983492   11399 android_resource_loader.cc:100] Built resource acoustic_frame_config
+12-27 02:05:36.983 11399 11399 I native  : I0000 00:00:1798333536.983619   11399 android_resource_loader.cc:116] Loaded resource:acoustic_frame_config
+12-27 02:05:36.983 11399 11399 I native  : I0000 00:00:1798333536.983696   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/roman_numeral_android.far" (as: FILE) ...
+12-27 02:05:36.984 11399 11399 I native  : I0000 00:00:1798333536.983939   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/roman_numeral_android.far" of size 2103
+12-27 02:05:36.989 11399 11399 I native  : I0000 00:00:1798333536.989211   11399 android_resource_loader.cc:100] Built resource classify_roman_numerals_grm_fst
+12-27 02:05:36.989 11399 11399 I native  : I0000 00:00:1798333536.989324   11399 android_resource_loader.cc:116] Loaded resource:classify_roman_numerals_grm_fst
+12-27 02:05:36.989 11399 11399 I native  : I0000 00:00:1798333536.989373   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_de_pronounce.far" (as: FILE) ...
+12-27 02:05:36.989 11399 11399 I native  : I0000 00:00:1798333536.989596   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_de_pronounce.far" of size 11055
+12-27 02:05:37.013 11399 11399 I native  : I0000 00:00:1798333537.013703   11399 android_resource_loader.cc:100] Built resource compound_pronounce_grm_fst
+12-27 02:05:37.014 11399 11399 I native  : I0000 00:00:1798333537.014198   11399 android_resource_loader.cc:116] Loaded resource:compound_pronounce_grm_fst
+12-27 02:05:37.014 11399 11399 I native  : I0000 00:00:1798333537.014318   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/disambiguation_rules_de_de.pb" (as: FILE) ...
+12-27 02:05:37.014 11399 11399 I native  : I0000 00:00:1798333537.014558   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/disambiguation_rules_de_de.pb" of size 34788
+12-27 02:05:37.122 11399 11399 I native  : I0000 00:00:1798333537.122294   11399 android_resource_loader.cc:100] Built resource disambiguation_rules
+12-27 02:05:37.122 11399 11399 I native  : I0000 00:00:1798333537.122410   11399 android_resource_loader.cc:116] Loaded resource:disambiguation_rules
+12-27 02:05:37.122 11399 11399 I native  : I0000 00:00:1798333537.122466   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/engine_config_de_de_x_embedded_havoc.pb" (as: FILE) ...
+12-27 02:05:37.122 11399 11399 I native  : I0000 00:00:1798333537.122671   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/engine_config_de_de_x_embedded_havoc.pb" of size 54
+12-27 02:05:37.123 11399 11399 I native  : I0000 00:00:1798333537.123579   11399 android_resource_loader.cc:100] Built resource engine_config
+12-27 02:05:37.123 11399 11399 I native  : I0000 00:00:1798333537.123673   11399 android_resource_loader.cc:116] Loaded resource:engine_config
+12-27 02:05:37.123 11399 11399 I native  : I0000 00:00:1798333537.123750   11399 android_resource_loader.cc:100] Built resource guided_synthesis
+12-27 02:05:37.123 11399 11399 I native  : I0000 00:00:1798333537.123788   11399 android_resource_loader.cc:116] Loaded resource:guided_synthesis
+12-27 02:05:37.123 11399 11399 I native  : I0000 00:00:1798333537.123841   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/lettuce_model.fb" (as: MEMORY) ...
+12-27 02:05:37.124 11399 11399 I native  : I0000 00:00:1798333537.124179   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/lettuce_model.fb" of size 499408
+12-27 02:05:37.127 11399 11399 I native  : I0000 00:00:1798333537.127788   11399 android_resource_loader.cc:100] Built resource lettuce_model_resource
+12-27 02:05:37.127 11399 11399 I native  : I0000 00:00:1798333537.127857   11399 android_resource_loader.cc:116] Loaded resource:lettuce_model_resource
+12-27 02:05:37.127 11399 11399 I native  : I0000 00:00:1798333537.127921   11399 android_resource_loader.cc:100] Built resource lettuce_model_scorer
+12-27 02:05:37.127 11399 11399 I native  : I0000 00:00:1798333537.127939   11399 android_resource_loader.cc:116] Loaded resource:lettuce_model_scorer
+12-27 02:05:37.127 11399 11399 I native  : I0000 00:00:1798333537.127967   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/lettuce_classify_embedded_de_generated_android.far" (as: FILE) ...
+12-27 02:05:37.128 11399 11399 I native  : I0000 00:00:1798333537.128102   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/lettuce_classify_embedded_de_generated_android.far" of size 6204505
+12-27 02:05:37.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:37.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:37.199 11399 11399 I native  : I0000 00:00:1798333537.199813   11399 android_resource_loader.cc:100] Built resource lettuce_node_generator_grm
+12-27 02:05:37.199 11399 11399 I native  : I0000 00:00:1798333537.199972   11399 android_resource_loader.cc:116] Loaded resource:lettuce_node_generator_grm
+12-27 02:05:37.200 11399 11399 I native  : I0000 00:00:1798333537.200028   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/feats_android.far" (as: FILE) ...
+12-27 02:05:37.200 11399 11399 I native  : I0000 00:00:1798333537.200196   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/feats_android.far" of size 1638
+12-27 02:05:37.201 11399 11399 I native  : I0000 00:00:1798333537.201204   11399 android_resource_loader.cc:100] Built resource lseq_classifier_grammar
+12-27 02:05:37.201 11399 11399 I native  : I0000 00:00:1798333537.201261   11399 android_resource_loader.cc:116] Loaded resource:lseq_classifier_grammar
+12-27 02:05:37.201 11399 11399 I native  : I0000 00:00:1798333537.201307   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/lucid_collection_android.far" (as: FILE) ...
+12-27 02:05:37.201 11399 11399 I native  : I0000 00:00:1798333537.201454   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/lucid_collection_android.far" of size 8927
+12-27 02:05:37.202 11399 11399 I native  : I0000 00:00:1798333537.202581   11399 android_resource_loader.cc:100] Built resource lucid_parser_grm_fst
+12-27 02:05:37.202 11399 11399 I native  : I0000 00:00:1798333537.202637   11399 android_resource_loader.cc:116] Loaded resource:lucid_parser_grm_fst
+12-27 02:05:37.202 11399 11399 I native  : I0000 00:00:1798333537.202688   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/markup_triggers.pb" (as: FILE) ...
+12-27 02:05:37.202 11399 11399 I native  : I0000 00:00:1798333537.202805   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/markup_triggers.pb" of size 930
+12-27 02:05:37.203 11399 11399 I native  : I0000 00:00:1798333537.203331   11399 android_resource_loader.cc:100] Built resource markup_triggers
+12-27 02:05:37.203 11399 11399 I native  : I0000 00:00:1798333537.203380   11399 android_resource_loader.cc:116] Loaded resource:markup_triggers
+12-27 02:05:37.203 11399 11399 I native  : I0000 00:00:1798333537.203418   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/morphosyntactic_mapping.pb" (as: FILE) ...
+12-27 02:05:37.203 11399 11399 I native  : I0000 00:00:1798333537.203516   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/morphosyntactic_mapping.pb" of size 417
+12-27 02:05:37.204 11399 11399 I native  : I0000 00:00:1798333537.203989   11399 android_resource_loader.cc:100] Built resource morph_analyzer_attribute_map
+12-27 02:05:37.204 11399 11399 I native  : I0000 00:00:1798333537.204019   11399 android_resource_loader.cc:116] Loaded resource:morph_analyzer_attribute_map
+12-27 02:05:37.204 11399 11399 I native  : I0000 00:00:1798333537.204064   11399 android_resource_loader.cc:100] Built resource multilingual_capabilities
+12-27 02:05:37.204 11399 11399 I native  : I0000 00:00:1798333537.204081   11399 android_resource_loader.cc:116] Loaded resource:multilingual_capabilities
+12-27 02:05:37.204 11399 11399 I native  : I0000 00:00:1798333537.204108   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_de_phonology.pb" (as: FILE) ...
+12-27 02:05:37.204 11399 11399 I native  : I0000 00:00:1798333537.204177   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_de_phonology.pb" of size 3221
+12-27 02:05:37.205 11399 11399 I native  : I0000 00:00:1798333537.205698   11399 android_resource_loader.cc:100] Built resource phonology
+12-27 02:05:37.205 11399 11399 I native  : I0000 00:00:1798333537.205771   11399 android_resource_loader.cc:116] Loaded resource:phonology
+12-27 02:05:37.205 11399 11399 I native  : I0000 00:00:1798333537.205829   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_morphology" (as: FILE) ...
+12-27 02:05:37.206 11399 11399 I native  : I0000 00:00:1798333537.205979   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_morphology" of size 3471694
+12-27 02:05:37.295 11399 11399 I native  : I0000 00:00:1798333537.295622   11399 model-api.cc:46] Registered model under key morphology
+12-27 02:05:37.331 11399 11399 I native  : I0000 00:00:1798333537.331531   11399 android_resource_loader.cc:100] Built resource analyze_morphology_saft_portable_algo
+12-27 02:05:37.331 11399 11399 I native  : I0000 00:00:1798333537.331653   11399 android_resource_loader.cc:116] Loaded resource:analyze_morphology_saft_portable_algo
+12-27 02:05:37.331 11399 11399 I native  : I0000 00:00:1798333537.331744   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/ipa_to_tts_to-de_de.far" (as: FILE) ...
+12-27 02:05:37.332 11399 11399 I native  : I0000 00:00:1798333537.331955   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/ipa_to_tts_to-de_de.far" of size 117025
+12-27 02:05:37.334 11399 11399 I native  : I0000 00:00:1798333537.334743   11399 android_resource_loader.cc:100] Built resource ipa_to_tts_phoneme_mapper
+12-27 02:05:37.334 11399 11399 I native  : I0000 00:00:1798333537.334807   11399 android_resource_loader.cc:116] Loaded resource:ipa_to_tts_phoneme_mapper
+12-27 02:05:37.334 11399 11399 I native  : I0000 00:00:1798333537.334841   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_de.hlex.bin" (as: MEMORY) ...
+12-27 02:05:37.335 11399 11399 I native  : I0000 00:00:1798333537.334995   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_de.hlex.bin" of size 7428728
+12-27 02:05:37.350 11399 11399 I native  : I0000 00:00:1798333537.350243   11399 android_resource_loader.cc:100] Built resource lexicon
+12-27 02:05:37.350 11399 11399 I native  : I0000 00:00:1798333537.350317   11399 android_resource_loader.cc:116] Loaded resource:lexicon
+12-27 02:05:37.350 11399 11399 I native  : I0000 00:00:1798333537.350378   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/homographs_model_de_de_embedded.bin" (as: MEMORY) ...
+12-27 02:05:37.350 11399 11399 I native  : I0000 00:00:1798333537.350573   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/homographs_model_de_de_embedded.bin" of size 29616
+12-27 02:05:37.357 11399 11399 I native  : I0000 00:00:1798333537.357752   11399 android_resource_loader.cc:100] Built resource homograph_classifier_model_resource
+12-27 02:05:37.357 11399 11399 I native  : I0000 00:00:1798333537.357808   11399 android_resource_loader.cc:116] Loaded resource:homograph_classifier_model_resource
+12-27 02:05:37.357 11399 11399 I native  : I0000 00:00:1798333537.357857   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/lettuce_node_generator_params_embedded_de_runtime.pb" (as: FILE) ...
+12-27 02:05:37.358 11399 11399 I native  : I0000 00:00:1798333537.357977   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/lettuce_node_generator_params_embedded_de_runtime.pb" of size 1285
+12-27 02:05:37.386   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:37.386   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:37.553   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:37.554  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:37.555   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:37.556  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:37.556   576  1109 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:05:37.557  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:37.561 11240 11415 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=211
+12-27 02:05:37.568  4208  4208 W CarApp.H.Per: Timer was started while already running! setTemplate
+12-27 02:05:37.574  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:37.575  4208  4208 W CarApp.H.Tem: Failed to load image from a null icon
+12-27 02:05:37.585  4208  5215 D EGL_emulation: app_time_stats: avg=639.08ms min=7.34ms max=990.00ms count=3
+12-27 02:05:37.786   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:37.786   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:37.981  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:37.984   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:37.987  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:37.990   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:37.996   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:38.387   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:38.388   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:38.568 11240 11415 I NaviVeylin: [JNI] guidance dispatch: next steps=1 us=269
+12-27 02:05:38.730 11399 11399 I native  : I0000 00:00:1798333538.730297   11399 exl_node_generator.cc:58] Setting legal word grammar as macro_only: true
+12-27 02:05:38.730 11399 11399 I native  : I0000 00:00:1798333538.730852   11399 android_resource_loader.cc:100] Built resource lettuce_node_generator
+12-27 02:05:38.730 11399 11399 I native  : I0000 00:00:1798333538.730910   11399 android_resource_loader.cc:116] Loaded resource:lettuce_node_generator
+12-27 02:05:38.730 11399 11399 I native  : I0000 00:00:1798333538.730964   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/burdock_model.params.pb" (as: FILE) ...
+12-27 02:05:38.731 11399 11399 I native  : I0000 00:00:1798333538.731144   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/burdock_model.params.pb" of size 6783
+12-27 02:05:38.736 11399 11399 I native  : I0000 00:00:1798333538.736358   11399 android_resource_loader.cc:100] Built resource lstm_add_specification_resource
+12-27 02:05:38.736 11399 11399 I native  : I0000 00:00:1798333538.736473   11399 android_resource_loader.cc:116] Loaded resource:lstm_add_specification_resource
+12-27 02:05:38.736 11399 11399 I native  : I0000 00:00:1798333538.736546   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/chive_model_fused.pb" (as: FILE) ...
+12-27 02:05:38.736 11399 11399 I native  : I0000 00:00:1798333538.736798   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/chive_model_fused.pb" of size 1280
+12-27 02:05:38.747 11399 11399 I native  : I0000 00:00:1798333538.747715   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/burdock_valerian_model.tflite" (as: MEMORY) ...
+12-27 02:05:38.748 11399 11399 I native  : I0000 00:00:1798333538.748070   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/burdock_valerian_model.tflite" of size 1734096
+12-27 02:05:38.787   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:38.787   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:38.836 11399 11399 I tflite  : Initialized TensorFlow Lite runtime.
+12-27 02:05:38.873 11399 11399 E tflite  : third_party/tensorflow/lite/core/subgraph.cc:1089 tensor.data.raw != nullptr was not true.
+12-27 02:05:38.874 11399 11399 I native  : I0000 00:00:1798333538.874032   11399 chive_inference_resource.cc:233] Creating new CHiVE model [model graph]: 
+12-27 02:05:38.874 11399 11399 I native  : I0000 00:00:1798333538.874090   11399 chive_model.cc:179] Creating a single pass CHiVE model
+12-27 02:05:38.877 11399 11399 I native  : I0000 00:00:1798333538.877814   11399 android_resource_loader.cc:100] Built resource chive_inference_config
+12-27 02:05:38.877 11399 11399 I native  : I0000 00:00:1798333538.877926   11399 android_resource_loader.cc:116] Loaded resource:chive_inference_config
+12-27 02:05:38.877 11399 11399 I native  : I0000 00:00:1798333538.877974   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/converter_de_de_android.far" (as: FILE) ...
+12-27 02:05:38.878 11399 11399 I native  : I0000 00:00:1798333538.878143   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/converter_de_de_android.far" of size 1248
+12-27 02:05:38.879 11399 11399 I native  : I0000 00:00:1798333538.879836   11399 android_resource_loader.cc:100] Built resource pron_buffet_to_tts_converter
+12-27 02:05:38.879 11399 11399 I native  : I0000 00:00:1798333538.879965   11399 android_resource_loader.cc:116] Loaded resource:pron_buffet_to_tts_converter
+12-27 02:05:38.880 11399 11399 I native  : I0000 00:00:1798333538.880028   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/regexp_rewrite.pb" (as: FILE) ...
+12-27 02:05:38.880 11399 11399 I native  : I0000 00:00:1798333538.880248   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/regexp_rewrite.pb" of size 47985
+12-27 02:05:38.883 11399 11399 I native  : I0000 00:00:1798333538.883535   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/punctuation.pb" (as: FILE) ...
+12-27 02:05:38.883 11399 11399 I native  : I0000 00:00:1798333538.883837   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/punctuation.pb" of size 452
+12-27 02:05:38.912 11399 11399 I native  : I0000 00:00:1798333538.912409   11399 android_resource_loader.cc:100] Built resource rewrite_algo
+12-27 02:05:38.912 11399 11399 I native  : I0000 00:00:1798333538.912504   11399 android_resource_loader.cc:116] Loaded resource:rewrite_algo
+12-27 02:05:38.912 11399 11399 I native  : I0000 00:00:1798333538.912549   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/roman_numeral_contexts.pb" (as: FILE) ...
+12-27 02:05:38.912 11399 11399 I native  : I0000 00:00:1798333538.912775   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/roman_numeral_contexts.pb" of size 9475
+12-27 02:05:38.913 11399 11399 I native  : I0000 00:00:1798333538.913478   11399 android_resource_loader.cc:100] Built resource roman_numeral_context_words
+12-27 02:05:38.913 11399 11399 I native  : I0000 00:00:1798333538.913524   11399 android_resource_loader.cc:116] Loaded resource:roman_numeral_context_words
+12-27 02:05:38.913 11399 11399 I native  : I0000 00:00:1798333538.913873   11399 android_resource_loader.cc:100] Built resource classify_roman_numerals_grm_algo
+12-27 02:05:38.913 11399 11399 I native  : I0000 00:00:1798333538.913904   11399 android_resource_loader.cc:116] Loaded resource:classify_roman_numerals_grm_algo
+12-27 02:05:38.913 11399 11399 I native  : I0000 00:00:1798333538.913931   11399 android_resource_loader.cc:100] Built resource runtime_override
+12-27 02:05:38.913 11399 11399 I native  : I0000 00:00:1798333538.913947   11399 android_resource_loader.cc:116] Loaded resource:runtime_override
+12-27 02:05:38.913 11399 11399 I native  : I0000 00:00:1798333538.913969   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/seanet_model_options.pb" (as: FILE) ...
+12-27 02:05:38.914 11399 11399 I native  : I0000 00:00:1798333538.914217   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/seanet_model_options.pb" of size 32
+12-27 02:05:38.914 11399 11399 I native  : I0000 00:00:1798333538.914784   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/seanet_model.tflite" (as: FILE) ...
+12-27 02:05:38.915 11399 11399 I native  : I0000 00:00:1798333538.915249   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/seanet_model.tflite" of size 2786320
+12-27 02:05:38.936  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:38.937  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:38.939   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:38.942 11399 11399 I native  : I0000 00:00:1798333538.942615   11399 android_resource_loader.cc:100] Built resource seanet_enhancer
+12-27 02:05:38.942 11399 11399 I native  : I0000 00:00:1798333538.942712   11399 android_resource_loader.cc:116] Loaded resource:seanet_enhancer
+12-27 02:05:38.942 11399 11399 I native  : I0000 00:00:1798333538.942758   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/sb_model.bin" (as: MEMORY) ...
+12-27 02:05:38.943 11399 11399 I native  : I0000 00:00:1798333538.943089   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/sb_model.bin" of size 42320
+12-27 02:05:38.943 11399 11399 I native  : I0000 00:00:1798333538.943871   11399 android_resource_loader.cc:100] Built resource sentence_boundary_model_resource
+12-27 02:05:38.943 11399 11399 I native  : I0000 00:00:1798333538.943958   11399 android_resource_loader.cc:116] Loaded resource:sentence_boundary_model_resource
+12-27 02:05:38.944 11399 11399 I native  : I0000 00:00:1798333538.944030   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_verbalize_spec.pb" (as: FILE) ...
+12-27 02:05:38.944 11399 11399 I native  : I0000 00:00:1798333538.944215   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_verbalize_spec.pb" of size 3660
+12-27 02:05:38.945 11399 11399 I native  : I0000 00:00:1798333538.945714   11399 android_resource_loader.cc:100] Built resource serialization_spec
+12-27 02:05:38.945 11399 11399 I native  : I0000 00:00:1798333538.945788   11399 android_resource_loader.cc:116] Loaded resource:serialization_spec
+12-27 02:05:38.945 11399 11399 I native  : I0000 00:00:1798333538.945842   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/textnorm_params_embedded_de_de.pb" (as: FILE) ...
+12-27 02:05:38.946 11399 11399 I native  : I0000 00:00:1798333538.946001   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/textnorm_params_embedded_de_de.pb" of size 494
+12-27 02:05:38.946 11399 11399 I native  : I0000 00:00:1798333538.946685   11399 android_resource_loader.cc:100] Built resource textnorm_params
+12-27 02:05:38.946 11399 11399 I native  : I0000 00:00:1798333538.946747   11399 android_resource_loader.cc:116] Loaded resource:textnorm_params
+12-27 02:05:38.989   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:38.991   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:39.386   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:39.387   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:39.563   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:39.563  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:39.565   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:39.567  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:39.567   576  2148 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:05:39.569  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:39.790   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:39.790   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:39.823 11399 11399 I native  : I0000 00:00:1798333539.823121   11399 android_resource_loader.cc:100] Built resource icu_transliterator_to_latin
+12-27 02:05:39.823 11399 11399 I native  : I0000 00:00:1798333539.823202   11399 android_resource_loader.cc:116] Loaded resource:icu_transliterator_to_latin
+12-27 02:05:39.823 11399 11399 I native  : I0000 00:00:1798333539.823244   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/g2p_m3_syls0_stress0_de-DE.fst" (as: FILE) ...
+12-27 02:05:39.823 11399 11399 I native  : I0000 00:00:1798333539.823409   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/g2p_m3_syls0_stress0_de-DE.fst" of size 534968
+12-27 02:05:39.823 11399 11399 I native  : I0000 00:00:1798333539.823469   11399 compact_fst.cc:20] Loading FST from "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/g2p_m3_syls0_stress0_de-DE.fst" ...
+12-27 02:05:39.938   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:39.940  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:39.940  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:39.988   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:39.988   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:40.019 11399 11399 I native  : I0000 00:00:1798333540.019872   11399 decoder.cc:51] G2P FST loaded (42 graphemes and 48 phonemes).
+12-27 02:05:40.025 11399 11399 I native  : I0000 00:00:1798333540.025042   11399 android_resource_loader.cc:100] Built resource learned_fst_g2p_mapper
+12-27 02:05:40.025 11399 11399 I native  : I0000 00:00:1798333540.025102   11399 android_resource_loader.cc:116] Loaded resource:learned_fst_g2p_mapper
+12-27 02:05:40.025 11399 11399 I native  : I0000 00:00:1798333540.025159   11399 android_resource_loader.cc:100] Built resource spelling_normalizer
+12-27 02:05:40.025 11399 11399 I native  : I0000 00:00:1798333540.025175   11399 android_resource_loader.cc:116] Loaded resource:spelling_normalizer
+12-27 02:05:40.025 11399 11399 I native  : I0000 00:00:1798333540.025198   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/model_farm32.pb" (as: FILE) ...
+12-27 02:05:40.025 11399 11399 I native  : I0000 00:00:1798333540.025339   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/model_farm32.pb" of size 400016
+12-27 02:05:40.034 11399 11399 I native  : I0000 00:00:1798333540.034569   11399 android_resource_loader.cc:100] Built resource universal_lseq_classifier_model
+12-27 02:05:40.034 11399 11399 I native  : I0000 00:00:1798333540.034637   11399 android_resource_loader.cc:116] Loaded resource:universal_lseq_classifier_model
+12-27 02:05:40.034 11399 11399 I native  : I0000 00:00:1798333540.034727   11399 android_resource_loader.cc:100] Built resource utf8_utils
+12-27 02:05:40.034 11399 11399 I native  : I0000 00:00:1798333540.034792   11399 android_resource_loader.cc:116] Loaded resource:utf8_utils
+12-27 02:05:40.034 11399 11399 I native  : I0000 00:00:1798333540.034850   11399 android_resource_loader.cc:100] Built resource lexical_classifier
+12-27 02:05:40.034 11399 11399 I native  : I0000 00:00:1798333540.034882   11399 android_resource_loader.cc:116] Loaded resource:lexical_classifier
+12-27 02:05:40.035 11399 11399 I native  : I0000 00:00:1798333540.034990   11399 android_resource_loader.cc:100] Built resource icu_transliterator
+12-27 02:05:40.035 11399 11399 I native  : I0000 00:00:1798333540.035017   11399 android_resource_loader.cc:116] Loaded resource:icu_transliterator
+12-27 02:05:40.040 11399 11399 I native  : I0000 00:00:1798333540.040699   11399 ranker.cc:119] LinearLseqRanker: using FarmHash32
+12-27 02:05:40.040 11399 11399 I native  : I0000 00:00:1798333540.040827   11399 android_resource_loader.cc:100] Built resource universal_lseq_classifier_algo
+12-27 02:05:40.040 11399 11399 I native  : I0000 00:00:1798333540.040852   11399 android_resource_loader.cc:116] Loaded resource:universal_lseq_classifier_algo
+12-27 02:05:40.040 11399 11399 I native  : I0000 00:00:1798333540.040891   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/variant_overrides_de_de.pb" (as: FILE) ...
+12-27 02:05:40.041 11399 11399 I native  : I0000 00:00:1798333540.041030   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/variant_overrides_de_de.pb" of size 51
+12-27 02:05:40.043 11399 11399 I native  : I0000 00:00:1798333540.042987   11399 android_resource_loader.cc:100] Built resource variant_overrides
+12-27 02:05:40.043 11399 11399 I native  : I0000 00:00:1798333540.043060   11399 android_resource_loader.cc:116] Loaded resource:variant_overrides
+12-27 02:05:40.043 11399 11399 I native  : I0000 00:00:1798333540.043113   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/variant_selection_model_de_de_embedded.bin" (as: MEMORY) ...
+12-27 02:05:40.043 11399 11399 I native  : I0000 00:00:1798333540.043351   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/variant_selection_model_de_de_embedded.bin" of size 40632
+12-27 02:05:40.044 11399 11399 I native  : I0000 00:00:1798333540.044662   11399 android_resource_loader.cc:100] Built resource variant_selection_model_data_resource
+12-27 02:05:40.044 11399 11399 I native  : I0000 00:00:1798333540.044777   11399 android_resource_loader.cc:116] Loaded resource:variant_selection_model_data_resource
+12-27 02:05:40.061 11399 11399 I native  : I0000 00:00:1798333540.061774   11399 select_variants.cc:141] Word in model has only one variant: elemente
+12-27 02:05:40.084 11399 11399 I native  : I0000 00:00:1798333540.084600   11399 android_resource_loader.cc:100] Built resource select_variants_algo
+12-27 02:05:40.084 11399 11399 I native  : I0000 00:00:1798333540.084706   11399 android_resource_loader.cc:116] Loaded resource:select_variants_algo
+12-27 02:05:40.084 11399 11399 I native  : I0000 00:00:1798333540.084745   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_verbalization_capabilities.pb" (as: FILE) ...
+12-27 02:05:40.084 11399 11399 I native  : I0000 00:00:1798333540.084864   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/de_verbalization_capabilities.pb" of size 222
+12-27 02:05:40.085 11399 11399 I native  : I0000 00:00:1798333540.085042   11399 android_resource_loader.cc:100] Built resource verbalization_capabilities
+12-27 02:05:40.085 11399 11399 I native  : I0000 00:00:1798333540.085061   11399 android_resource_loader.cc:116] Loaded resource:verbalization_capabilities
+12-27 02:05:40.085 11399 11399 I native  : I0000 00:00:1798333540.085084   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/verbalize_android.far" (as: FILE) ...
+12-27 02:05:40.085 11399 11399 I native  : I0000 00:00:1798333540.085136   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/verbalize_android.far" of size 2189159
+12-27 02:05:40.128 11399 11399 I native  : I0000 00:00:1798333540.128208   11399 android_resource_loader.cc:100] Built resource verbalize_grm_fst
+12-27 02:05:40.128 11399 11399 I native  : I0000 00:00:1798333540.128347   11399 android_resource_loader.cc:116] Loaded resource:verbalize_grm_fst
+12-27 02:05:40.167 11399 11399 I native  : I0000 00:00:1798333540.167317   11399 android_resource_loader.cc:100] Built resource verbalize_grm_algo
+12-27 02:05:40.167 11399 11399 I native  : I0000 00:00:1798333540.167419   11399 android_resource_loader.cc:116] Loaded resource:verbalize_grm_algo
+12-27 02:05:40.167 11399 11399 I native  : I0000 00:00:1798333540.167466   11399 voice_params_resource.cc:31] Voice information: MessageLite at 0x7457e9d07ff0
+12-27 02:05:40.167 11399 11399 I native  : I0000 00:00:1798333540.167495   11399 android_resource_loader.cc:100] Built resource voice_params
+12-27 02:05:40.167 11399 11399 I native  : I0000 00:00:1798333540.167515   11399 android_resource_loader.cc:116] Loaded resource:voice_params
+12-27 02:05:40.173 11399 11399 I native  : I0000 00:00:1798333540.173533   11399 android_resource_loader.cc:100] Built resource word_resolver_algo
+12-27 02:05:40.173 11399 11399 I native  : I0000 00:00:1798333540.173667   11399 android_resource_loader.cc:116] Loaded resource:word_resolver_algo
+12-27 02:05:40.173 11399 11399 I native  : I0000 00:00:1798333540.173748   11399 data_source.cc:95] Opening data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/xsampa_to_tts_to-de_de.far" (as: FILE) ...
+12-27 02:05:40.174 11399 11399 I native  : I0000 00:00:1798333540.173989   11399 data_source.cc:99] ... Opened data source "/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62/../de-de-x-multi-r62/xsampa_to_tts_to-de_de.far" of size 8005
+12-27 02:05:40.175 11399 11399 I native  : I0000 00:00:1798333540.175401   11399 android_resource_loader.cc:100] Built resource xsampa_to_tts_phoneme_mapper
+12-27 02:05:40.175 11399 11399 I native  : I0000 00:00:1798333540.175470   11399 android_resource_loader.cc:116] Loaded resource:xsampa_to_tts_phoneme_mapper
+12-27 02:05:40.175 11399 11399 I native  : I0000 00:00:1798333540.175489   11399 local_pipeline_runner.cc:49] Done loading all resources from: {/data/user_de/10/com.google.android.tts/files/superpacks/de-de/de-de-x-multi-seanet-r62}
+12-27 02:05:40.180 11399 11399 I ComposerWrapperImpl: Done initializing de-de-x-dee-seanet-embedded
+12-27 02:05:40.192   576   576 D TextToSpeechManagerPerUserService: Connected successfully to TTS engine: com.google.android.tts
+12-27 02:05:40.193 11240 11437 I TextToSpeech: Connected to TTS engine
+12-27 02:05:40.194 11399 11399 I Endpoint: Created gRPC endpoint for service class com.google.android.libraries.speech.transcription.recognition.grpc.GoogleAsrService
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: Error reading dmabuf proc dmabuf_rss [CONTEXT ratelimit_period="1 MINUTES" ]
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: java.io.FileNotFoundException: /proc/11399/dmabuf_rss: open failed: ENOENT (No such file or directory)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at java.io.FileInputStream.<init>(FileInputStream.java:160)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at lzh.bJ(PG:5)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at lzh.x(PG:6)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at gxj.d(PG:42)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at gxd.a(PG:238)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at mey.d(PG:3)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at mfa.run(PG:38)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at mhl.run(PG:197)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at fty.run(PG:7)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at lzu.run(PG:44)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at exj.run(PG:1108)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at java.lang.Thread.run(Thread.java:1012)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at fvm.run(PG:61)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: Caused by: android.system.ErrnoException: open failed: ENOENT (No such file or directory)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at libcore.io.Linux.open(Native Method)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at android.app.ActivityThread$AndroidOs.open(ActivityThread.java:7810)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+12-27 02:05:40.220 11399 11425 W MemoryUsageCapture: 	... 13 more
+12-27 02:05:40.240 11399 11452 I DefaultProcessValidator: Validating WorkManager process
+12-27 02:05:40.241 11399 11425 I DefaultProcessValidator: Processes: NONE, true, com.google.android.tts, com.google.android.tts
+12-27 02:05:40.249 11399 11426 I VoiceLanguageHelper: #initializeLanguages
+12-27 02:05:40.266 11399 11452 W DynamiteModule: Local module descriptor class for com.google.android.gms.googlecertificates not found.
+12-27 02:05:40.284 11399 11425 D CompatibilityChangeReporter: Compat change id reported: 160794467; UID 1010180; state: ENABLED
+12-27 02:05:40.305 11399 11452 W ziparchive: Unable to open '/data/user_de/10/com.google.android.gms/app_chimera/m/00000006/DynamiteLoader.uncompressed.dm': No such file or directory
+12-27 02:05:40.305 11399 11452 W ziparchive: Unable to open '/data/user_de/10/com.google.android.gms/app_chimera/m/00000006/DynamiteLoader.uncompressed.dm': No such file or directory
+12-27 02:05:40.318 11399 11452 I DynamiteModule: Considering local module com.google.android.gms.googlecertificates:0 and remote module com.google.android.gms.googlecertificates:7
+12-27 02:05:40.318 11399 11452 I DynamiteModule: Selected remote version of com.google.android.gms.googlecertificates, version >= 7
+12-27 02:05:40.337 11399 11452 W System  : ClassLoader referenced unknown path: 
+12-27 02:05:40.387   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:40.388   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:40.410 11399 11452 W ziparchive: Unable to open '/data/user_de/10/com.google.android.gms/app_chimera/m/00000009/GoogleCertificates.uncompressed.dm': No such file or directory
+12-27 02:05:40.410 11399 11452 W ziparchive: Unable to open '/data/user_de/10/com.google.android.gms/app_chimera/m/00000009/GoogleCertificates.uncompressed.dm': No such file or directory
+12-27 02:05:40.538   576  1173 E AppOps  : Bad call made by uid 1010180. Package "com.google.android.gms" does not belong to uid 1010180.
+12-27 02:05:40.554   576  1173 E AppOps  : Bad call made by uid 1010180. Package "com.google.android.gms" does not belong to uid 1010180.
+12-27 02:05:40.564 11399 11414 I GoogleTTSServiceImpl: currentLocale = de-DE
+12-27 02:05:40.565   576  1173 E AppOps  : Bad call made by uid 1010180. Package "com.google.android.gms" does not belong to uid 1010180.
+12-27 02:05:40.568 11399 11452 I NGSA.GoogleAsrService: #checkModelAvailability
+12-27 02:05:40.569 11399 11456 I NGSA.MM.TTS: Hades populator is absent or preview refresh is disabled; skipping metadata fetch.
+12-27 02:05:40.570 11399 11430 I VoiceDataManager: VoiceLM model paths resolved, triggering checkData
+12-27 02:05:40.570 11399 11430 I VoiceDataManager: checkData: Refreshing list of all available voices...
+12-27 02:05:40.590 11399 11430 I VoiceDataDownloader: getAvailableVoicesInfo en-us
+12-27 02:05:40.590 11399 11430 I VoiceDataDownloader: getAvailableVoicesInfo de-de
+12-27 02:05:40.591 11399 11430 I VoiceGenerator: Cache cleared
+12-27 02:05:40.591 11399 11430 I VoiceDataManager: Calling onVoicesDataChange: updated voices
+12-27 02:05:40.788   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:40.791   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:40.865 11399 11414 I GoogleTTSServiceImpl: For default lang de-de is name de-DE-language (de-de-x-dea-server)
+12-27 02:05:40.866 11240 11450 I TextToSpeech: Setting up the connection to TTS engine...
+12-27 02:05:40.935   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:40.937  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:40.938  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:41.154 11399 11414 I GoogleTTSServiceImpl: currentLocale = de-DE
+12-27 02:05:41.155 11399 11414 I GoogleTTSServiceImpl: currentLocale = de-DE
+12-27 02:05:41.185   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:41.186   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:41.395 11399 11414 I GoogleTTSServiceImpl: For default lang de-de is name de-DE-language (de-de-x-dea-server)
+12-27 02:05:41.397 11399 11414 I GoogleTTSServiceImpl: currentLocale = de-DE
+12-27 02:05:41.575   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:41.575  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:41.577   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:41.578  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:41.578  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:41.586   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:41.586   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:41.684 11399 11432 I LocalSynthesizer: Attempting to load synthesizer for voice: de-de-x-dee-seanet-embedded
+12-27 02:05:41.684 11399 11432 I LocalSynthesizer: Voice de-de-x-dee-seanet-embedded is already supported by loaded synthesizer de-de-x-multi.
+12-27 02:05:41.684 11399 11432 I ComposerWrapperImpl: Skipping initialization, can already run voice de-de-x-dee-seanet-embedded.
+12-27 02:05:41.708 11399 11432 I GoogleTTSServiceImpl: Synthesis request for locale deu-DEU and name de-DE-language
+12-27 02:05:41.787   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:41.797   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:41.934   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:41.934  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:41.935  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:42.052 11399 11432 I GoogleTTSServiceImpl: TTS dispatch: de-de-x-dea-seanet-embedded
+12-27 02:05:42.053 11399 11432 I LocalSynthesizer: Attempting to load synthesizer for voice: de-de-x-dea-seanet-embedded
+12-27 02:05:42.053 11399 11432 I LocalSynthesizer: Voice de-de-x-dea-seanet-embedded is already supported by loaded synthesizer de-de-x-multi.
+12-27 02:05:42.053 11399 11432 I ComposerWrapperImpl: Skipping initialization, can already run voice de-de-x-dea-seanet-embedded.
+12-27 02:05:42.100 11399 11432 I tflite  : Created TensorFlow Lite XNNPACK delegate for CPU.
+12-27 02:05:42.101 11399 11432 W tflite  : Attempting to use a delegate that only supports static-sized tensors with a graph that has dynamic-sized tensors (tensor#26 is a dynamic-sized tensor).
+12-27 02:05:42.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:42.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:42.375 11399 11459 I tflite  : Replacing 301 out of 301 node(s) with delegate (TfLiteXNNPackDelegate) node, yielding 1 partitions for subgraph 0 (main).
+12-27 02:05:42.386   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:42.387   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:42.569   380   720 D AudioFlinger: Client defaulted notificationFrames to 2048 for frameCount 4096
+12-27 02:05:42.575   380   720 D AF::TrackHandle: OpPlayAudio: track:56 usage:1 not muted
+12-27 02:05:42.690   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:42.724   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:42.763   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:42.792   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:42.797   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:42.811   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:42.857   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:42.893   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:42.935   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:42.935   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:42.935  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:42.936  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:42.974   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.023   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.063   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.103   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.143   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:43.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:43.192   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.233   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.273   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.312   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.362   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.402   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.443   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.493   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.532   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.572   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.585   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:43.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:43.603   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:43.604  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:43.609   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:43.609  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:43.610  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:43.631   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.666   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.703   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.743   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.783   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.787   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:43.794   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:43.834   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.875   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.913   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:43.937   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:43.939  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:43.939  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:43.960   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.002   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.043   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.083   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.132   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.172   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.185   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:44.186   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:44.214   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.253   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.303   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.343   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.384   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.423   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.472   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.512   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.553   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.585   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:44.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:44.593   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.642   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.682   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.723   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.772   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.812   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.854   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.895   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.942  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:44.942   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:44.942  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:44.947   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.952 11399 11408 I gle.android.tts: Background concurrent copying GC freed 303898(13MB) AllocSpace objects, 23(908KB) LOS objects, 49% free, 4652KB/9304KB, paused 81us,27us total 117.220ms
+12-27 02:05:44.985   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:44.985   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:44.986   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:45.023   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.063   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.113   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.155   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.193   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.233   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.283   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.324   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.365   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.386   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:45.386   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:45.413   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.453   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.493   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.532   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.582   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.585   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:45.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:45.618   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:45.619  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:45.620   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:45.620   576  2663 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:05:45.620  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:45.620  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:45.623   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.663   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.703   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.753   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.794   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.835   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.876   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.923   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.940   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:45.941  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:45.942  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:45.963   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:45.986   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:45.987   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:46.005   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.052   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.092   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.133   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.173   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.223   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.263   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.303   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.343   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.385   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:46.386   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:46.393   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.436   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.472   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.512   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.564   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:46.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:46.603   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.643   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.692   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.733   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.772   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.786   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:46.787   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:46.815   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.864   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.907   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.937   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:46.938  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:46.939  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:46.945   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:46.983   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.033   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.075   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.112   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.152   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:47.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:47.205   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.242   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.283   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.332   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.373   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.412   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.453   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.503   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.542   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.549 11399 11434 D AudioTrack: stop(44): called with 117521 frames delivered
+12-27 02:05:47.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:47.587   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:47.587   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.623   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.633   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:47.634  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:47.634   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:47.635  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:47.635  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:47.635   576  2148 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:05:47.676   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.714   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.753   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.793   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.844   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.885   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.927   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.936  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:47.937  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:47.937   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:47.973   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:47.987   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:47.988   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:48.013   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.052   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.092   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.142   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.182   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.223   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.264   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.313   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.356   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.385   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:48.386   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:48.393   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.433   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.483   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.522   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.563   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.612   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.653   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.692   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.732   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.783   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.786   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:48.787   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:48.827   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.871   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.903   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.942   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:48.942  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:48.943  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:48.956   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:48.993   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.034   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.081   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.122   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.162   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.182   786   952 I CAR.WatchdogStorage: Database marked dirty.
+12-27 02:05:49.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:49.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:49.203   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.252   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.292   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.333   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.373   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.386   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:49.387   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:49.422   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.463   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.505   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.543   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.587   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:49.587   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:49.594   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.634   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.646   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:49.646  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:49.648  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:49.649   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:49.649   576  2663 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:05:49.649  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:49.674   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.712   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.763   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.804   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.853   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.899   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.938   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.939  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:49.940  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:49.940   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:49.979   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:49.985   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:49.986   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:50.013   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.063   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.103   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.143   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.185   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.187   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:50.189   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:50.233   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.273   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.313   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.352   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.403   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.442   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.482   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.532   339 11466 D audio_hw_generic_caremu: audio_vbuffer_write audio_vbuffer is full
+12-27 02:05:50.585   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:50.585   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:50.627   339 11444 W audio_hw_generic_caremu: Not supplying enough data to HAL, expected position 760851 , only wrote 382080
+12-27 02:05:50.787   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:50.788   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:50.940   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:50.942  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:50.943  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:51.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:51.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:51.198  1574  1574 W ThreadPoolForeg: type=1400 audit(0.0:904): avc: denied { write } for name="traced_producer" dev="tmpfs" ino=631 scontext=u:r:gmscore_app:s0:c522,c768 tcontext=u:object_r:traced_producer_socket:s0 tclass=sock_file permissive=0
+12-27 02:05:51.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:51.587   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:51.655   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:51.655  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:51.657   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:51.658  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:51.658  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:51.939   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:51.940  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:51.941  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:51.985   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:51.986   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:52.186   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:52.187   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:52.585   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:52.586   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:52.671   201   201 D EmulatedVehicleHardware: Set value for property ID: 290459441
+12-27 02:05:52.787   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:52.787   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:52.942   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:52.942  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:52.943  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:53.185   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:53.186   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:53.585   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:53.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:53.669   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:53.671  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:53.672   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:53.673  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:53.673  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:53.674   576  2148 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:05:53.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:53.787   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:53.941   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:53.941  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:53.943  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:54.185   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:54.186   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:54.585   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:54.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:54.786   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:54.787   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:54.940  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:54.941   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:54.941  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:55.185   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:55.185   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:55.386   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:55.386   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:55.681   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:55.682   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:55.682  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:55.683  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:55.684  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:55.684   576  2148 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:05:55.785   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:55.786   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:55.940   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:55.943  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:55.946  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:55.985   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:55.986   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:56.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:56.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:56.385   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:56.386   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:56.785   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:56.786   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:56.940   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:56.943  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:56.944  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:57.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:57.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:57.585   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:57.586   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:57.691   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:57.691  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:57.692   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:57.693  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:57.693   576  2663 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:05:57.693  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:57.786   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:57.787   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:57.940   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:57.940  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:57.943  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:58.185   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:58.186   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:58.587   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:58.588   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:58.792   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:58.797   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:58.946  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:58.946  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:05:58.946   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:58.953  1574 11446 W ctxmgr  : [AclManager] null policy map (1) 67, clientInfo=(accnt=account#-517948760#, com.google.android.apps.maps(1010173):olh, vrsn=262980000, 1, 3pPkg = null ,  3pMdlId = null ,  pid = 2428 ,  featureId = null) [CONTEXT service_id=47 ]
+12-27 02:05:59.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:59.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:59.427   576  2663 D WifiNl80211Manager: Scan result ready event
+12-27 02:05:59.427   576  2663 D WifiNative: Scan result ready event
+12-27 02:05:59.585   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:59.585   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:59.699   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:59.699  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:59.700   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:59.701  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:59.701   576  2663 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:05:59.701  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:05:59.786   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:05:59.787   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:05:59.940   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:05:59.941  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:05:59.942  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:00.014   915  1154 D EGL_emulation: app_time_stats: avg=24023.52ms min=24023.52ms max=24023.52ms count=1
+12-27 02:06:00.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:00.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:00.385   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:00.386   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:00.586   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:00.587   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:00.788   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:00.789   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:00.941  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:00.941   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:00.942  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:01.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:01.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:01.585   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:01.586   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:01.710   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:01.711  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:01.712   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:01.713  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:01.713  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:01.713   576  2663 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:06:01.941  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:01.942   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:01.942  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:01.985   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:01.986   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:02.385   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:02.386   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:02.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:02.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:02.790   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:02.794   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:02.942   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:02.942  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:02.943  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:03.186   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:03.186   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:03.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:03.586   786  2636 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:03.726   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:03.726  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:03.727   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:03.729  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:03.729  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:03.730   576  2148 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:06:03.945  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:03.945   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:03.946  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:03.986   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:03.987   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:04.385   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:04.386   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:04.785   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:04.787   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:04.942  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:04.942  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:04.942   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:05.187   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:05.187   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:05.386   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:05.387   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:05.642  1114  1114 W ThreadPoolForeg: type=1400 audit(0.0:905): avc: denied { write } for name="traced_producer" dev="tmpfs" ino=631 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:traced_producer_socket:s0 tclass=sock_file permissive=0 app=com.google.android.gms
+12-27 02:06:05.730   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:05.731  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:05.733   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:05.734  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:05.734  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:05.786   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:05.787   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:05.943   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:05.953  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:05.954  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:06.188   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:06.189   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:06.386   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:06.386   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:06.785   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:06.786   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:06.942   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:06.943  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:06.943  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:07.185   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:07.185   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:07.586   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:07.587   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:07.741   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:07.741   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:07.742  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:07.743  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:07.743   576  1745 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:06:07.744  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:07.944   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:07.945  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:07.945  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:07.987   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:07.987   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:08.185   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:08.186   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:08.585   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:08.586   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:08.785   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:08.786   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:08.942  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:08.942   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:08.944  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:09.185   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:09.186   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:09.585   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:09.586   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:09.754  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:09.754   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:09.758  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:09.758   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:09.759  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:09.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:09.787   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:09.945   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:09.946  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:09.946  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:10.185   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:10.186   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:10.385   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:10.386   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:10.585   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:10.586   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:10.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:10.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:10.943  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:10.943   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:10.945  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:11.188   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:11.188   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:11.585   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:11.586   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:11.759  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:11.759   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:11.763  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:11.763   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:11.764  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:11.790   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:11.791   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:11.945   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:11.945  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:11.946  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:12.185   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:12.186   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:12.386   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:12.387   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:12.674   201   201 D EmulatedVehicleHardware: Set value for property ID: 290459441
+12-27 02:06:12.789   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:12.790   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:12.945   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:12.945  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:12.946  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:13.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:13.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:13.385   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:13.386   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:13.771  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:13.771   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:13.772   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:13.776   576  1745 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:06:13.776  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:13.777  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:13.785   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:13.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:13.943   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:13.943  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:13.943  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:13.986   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:13.987   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:14.385   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:14.386   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:14.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:14.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:14.943   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:14.946  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:14.947  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:14.985   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:14.986   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:15.386   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:15.387   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:15.781   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:15.781  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:15.785  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:15.786  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:15.786   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:15.786   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:15.787   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:15.944   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:15.946  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:15.946  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:15.985   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:15.986   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:16.189   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:16.190   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:16.586   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:16.586   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:16.950  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:16.950  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:16.950   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:16.986   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:16.987   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:17.186   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:17.186   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:17.586   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:17.587   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:17.794   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:17.798   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:17.799  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:17.799   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:17.804   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:17.805  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:17.805  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:17.947   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:17.947  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:17.948  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:18.079   915  1154 D EGL_emulation: app_time_stats: avg=18065.17ms min=18065.17ms max=18065.17ms count=1
+12-27 02:06:18.185   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:18.185   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:18.385   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:18.386   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:18.586   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:18.587   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:18.787   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:18.790   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:18.949   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:18.950  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:18.951  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:19.185   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:19.186   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:19.385   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:19.386   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:19.585   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:19.585   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:19.818   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:19.819  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:19.823   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:19.827  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:19.828  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:19.829   576  1745 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:06:19.950   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:19.950  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:19.950  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:19.985   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:19.986   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:20.386   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:20.386   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:20.586   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:20.586   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:20.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:20.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:20.951   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:20.953  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:20.954  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:21.078   915  1154 D EGL_emulation: app_time_stats: avg=2998.71ms min=2998.71ms max=2998.71ms count=1
+12-27 02:06:21.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:21.187   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:21.226  1574  1574 W ThreadPoolForeg: type=1400 audit(0.0:906): avc: denied { write } for name="traced_producer" dev="tmpfs" ino=631 scontext=u:r:gmscore_app:s0:c522,c768 tcontext=u:object_r:traced_producer_socket:s0 tclass=sock_file permissive=0
+12-27 02:06:21.585   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:21.586   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:21.787   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:21.788   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:21.830   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:21.835  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:21.844   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:21.847   576  2148 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:06:21.851  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:21.851  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:21.949   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:21.950  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:21.951  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:22.185   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:22.186   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:22.585   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:22.586   786   806 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:22.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:22.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:22.949  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:22.949   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:22.949  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:23.186   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:23.186   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:23.585   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:23.586   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:23.857   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:23.858  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:23.860   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:23.863   576  2148 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:06:23.863  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:23.864  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:23.949   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:23.949  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:23.950  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:23.986   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:23.987   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:24.095   915  1154 D EGL_emulation: app_time_stats: avg=3017.11ms min=3017.11ms max=3017.11ms count=1
+12-27 02:06:24.185   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:24.186   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:24.586   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:24.586   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:24.623  1389  1609 I HotwordHeartbeatLoggerI: Hotword heartbeat:
+12-27 02:06:24.623  1389  1609 I HotwordHeartbeatLoggerI: HOTWORD_MODE:
+12-27 02:06:24.623  1389  1609 I HotwordHeartbeatLoggerI: HotwordMode=DISABLED
+12-27 02:06:24.950  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:24.950   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:24.950  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:24.985   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:24.986   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:25.185   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:25.186   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:25.585   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:25.586   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:25.785   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:25.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:25.865  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:25.866   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:25.872   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:25.873  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:25.873  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:25.952   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:25.952  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:25.952  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:25.985   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:25.987   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:26.385   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:26.386   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:26.585   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:26.586   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:26.789   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:26.790   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:26.953  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:26.953  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:26.954   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:27.095   915  1154 D EGL_emulation: app_time_stats: avg=2999.57ms min=2999.57ms max=2999.57ms count=1
+12-27 02:06:27.185   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:27.186   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:27.586   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:27.586   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:27.786   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:27.787   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:27.888   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:27.892   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:27.893  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:27.896  1574  1651 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:27.896  1574  1651 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:27.898   576  1745 E LocationManagerService: non-monotonic location received from passive provider
+12-27 02:06:27.952  1574  1689 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:27.953   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:27.953  1574  1689 I FusedLocation: (REDACTED) location delivery to %s blocked - too fast
+12-27 02:06:28.185   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:28.186   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:28.585   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:28.586   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:28.785   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:28.786   786  1075 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:28.950  1574  4672 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-27 02:06:28.951  1574  4672 I FusedLocation: (REDACTED) location delivery to %s blocked - too close
+12-27 02:06:28.951   576   596 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@aa6717a
+12-27 02:06:29.185   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:29.186   786  3240 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-27 02:06:29.587   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-27 02:06:29.587   786  5751 D CarPropertyService: mSyncGetSetPropertyOpCount: 0

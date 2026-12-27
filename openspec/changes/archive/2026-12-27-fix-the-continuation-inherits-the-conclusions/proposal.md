@@ -30,7 +30,9 @@ names no conclusions block, and the run records no absence for one. The requirem
 - `tools/loop/child.sh`: `continuation_prep` resolves the block at the item's own directory, records
   `LOOP-CONCLUSIONS: absent` when it is not there, and renders the path into the continuation's prompt.
 - Two cases in `tools/loop/tests/cases/run-7.sh` and their arms, listed in `tools/loop/tests/loop-case-index.sh`.
-- `guidelines/Backlog.recipes.md` §7a: the rule, beside the ledger's.
+- `guidelines/Backlog.recipes.md`, the section the route names: the rule, beside the ledger's.
+
+surface: 2 cases added, 0 rewritten, 0 fixtures realigned, 2 prompt files, 1 engine file, 1 guideline paragraph, 1 layout row raised — `tools/look.sh 'conclusions'` (38 matches in 18 files) and `tools/look.sh 'theContinuationIsHandedWhatItsFirstWorkerConcluded'`
 
 ## Impact
 

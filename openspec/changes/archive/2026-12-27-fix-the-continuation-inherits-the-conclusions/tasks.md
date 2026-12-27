@@ -26,7 +26,7 @@
 
 ## 4. Rules and evidence
 
-- [x] 4.1 `guidelines/Backlog.recipes.md` §7a: the rule beside the ledger's.
+- [x] 4.1 `guidelines/Backlog.recipes.md`, the section the route names: the rule beside the ledger's.
   **Verify**: `tools/look.sh 'conclusions.md' --path guidelines/Backlog.recipes.md` — one match.
 - [x] 4.2 Evidence copied into the change's `evidence/`: the red-on-HEAD runs and the green runs of the two cases.
   **Verify**: `ls openspec/changes/fix-the-continuation-inherits-the-conclusions/evidence` names them.

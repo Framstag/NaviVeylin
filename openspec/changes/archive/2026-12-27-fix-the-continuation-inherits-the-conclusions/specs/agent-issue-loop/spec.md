@@ -2,12 +2,11 @@
 
 ### Requirement: A continuation inherits what its predecessor concluded
 
-The run SHALL hand a continuation child what the process before it concluded, not only what it read: the two worker
-prompts SHALL require a child to keep a three-part block — what it **established** with the pointer that proves each
-part, what it **rejected and why**, and what it **left** — as it works, at the item's own directory, so that a bound
-which ends the child between turns still leaves it. `continuation_prep` SHALL name that path to the continuation and
-SHALL record `LOOP-CONCLUSIONS: absent` when the block is not there, rather than let the successor re-derive what
-nobody wrote.
+The run SHALL hand a continuation what the process before it concluded, not only what it read. The two worker
+prompts SHALL require a three-part block — **established** with the pointer that proves each part, **rejected and
+why**, and **left** — kept as the child works at the item's own directory, so a bound that ends it between turns
+still leaves it. `continuation_prep` SHALL name that path to the continuation, and record `LOOP-CONCLUSIONS: absent`
+when the block is not there.
 
 #### Scenario: A continuation is handed what its predecessor concluded
 

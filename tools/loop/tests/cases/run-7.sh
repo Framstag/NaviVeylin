@@ -18,6 +18,8 @@ loop_shell_cases() {
   printf '%s\n' 'run#theCheckpointIsTheSplitsOwnReading'
   printf '%s\n' 'run#aContinuationRunsToTheStop'
   printf '%s\n' 'run#theContinuationIsToldWhatItsFirstWorkerRead'
+  printf '%s\n' 'run#theContinuationIsHandedWhatItsFirstWorkerConcluded'
+  printf '%s\n' 'run#aWorkerThatLeftNoConclusionsIsReported'
   printf '%s\n' 'run#aSecondChildIsNotEndedByAnEarlierSession'
 }
 
@@ -1050,6 +1052,146 @@ EOF
     "and is told where that process's own report stands, which is the half the ledger cannot carry"
   assert_not_contains "$(cat "$prompt")" "{{" \
     "every placeholder in the continuation's skeleton is filled before that child is started"
+  return 0
+}
+case_run_theContinuationIsHandedWhatItsFirstWorkerConcluded() {
+  # files: tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/loop/prompts/ tools/pi-child-events.sh tools/tooling.json
+  local d p conf fifo fixture action pid i status out prompt conclusions
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  conf="$d/loop.conf"
+  sed -e '/^LOOP_ITEM_CONTEXT_MAX=/d' -e '/^LOOP_ITEM_CONTEXT_WARN=/d' "$LOOP_CONF" > "$conf" ||
+    fail "could not copy loop.conf"
+  printf 'LOOP_ITEM_CONTEXT_MAX=200000\nLOOP_ITEM_CONTEXT_WARN=90000\n' >> "$conf"
+  grep -qx 'LOOP_ITEM_CONTEXT_WARN=90000' "$conf" || fail "this case could not record the checkpoint in loop.conf"
+  fixture="$d/events.jsonl"
+  cat > "$fixture" <<'JSON'
+{"type":"turn_end","message":{"role":"assistant"},"usage":{"input":150000,"output":10,"cacheRead":0,"cacheWrite":0}}
+JSON
+  printf '%s\n' \
+    'LOOP-VERDICT: skipped' \
+    'LOOP-SKIP-VERDICT: needs-diagnosis' \
+    'LOOP-ROOT-CAUSE: the work the checkpoint ended stands in the tree, and what it still owes is a diagnosis' \
+    'LOOP-RED-TEST: none — the continuation changed nothing' > "$d/continuation-report.txt"
+  export PI_STUB_REPORT_CONTINUATION="$d/continuation-report.txt"
+  # The three-part block the two prompts owe (issue #1751), at the item's own directory, as a worker the bound ends
+  # between turns leaves it: the continuation's prompt is read for the path this case wrote, not for a spelling of its own.
+  conclusions="$p/.pi/issue-loop/items/21/conclusions.md"
+  action="$d/child.sh"
+  cat > "$action" <<EOF
+#!/usr/bin/env bash
+# The first child keeps the block at the item's own directory before the run ends it at the checkpoint; that path is
+# the fact the continuation's prompt has to name, and this case reads it from the file and not from prose.
+case "\$1" in
+  worker-prompt.md)
+    cat "$fixture" >> "\${LOOP_CHILD_EVENTS:-}"
+    printf '## established\n- the checkpoint split fires on the first worker\n## rejected\n- none\n## left\n- run the gate\n' > "$conclusions"
+    ;;
+esac
+exit 0
+EOF
+  export PI_STUB_ACTION="$action"
+  fifo="$d/wait.fifo"; mkfifo "$fifo"
+  set -m
+  ( export LOOP_CONF="$conf" PI_STUB_WAIT="$fifo"
+    run_loop "$p" --items 1 --minutes 90 --review off > "$d/out" 2>&1 ) &
+  pid=$!
+  set +m
+  wait_for_stub_child "$fifo.ready" || true
+  [ -e "$fifo.ready" ] || fail "the stub child never started"
+  exec 8<> "$fifo"
+  for i in $(seq 1 600); do
+    grep -q '^prompt: worker-prompt-continuation.md$' "$PI_STUB_LOG" 2>/dev/null && break
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.1
+  done
+  grep -q '^prompt: worker-prompt-continuation.md$' "$PI_STUB_LOG" 2>/dev/null || {
+    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    printf 'go\n' >&8 2>/dev/null || true
+    wait "$pid" 2>/dev/null
+    exec 8>&-
+    fail "the run started no continuation at the checkpoint, so no prompt named anything: $(cat "$d/out")"
+  }
+  printf 'go\n' >&8 2>/dev/null || true
+  wait "$pid"; status=$?
+  exec 8>&-
+  out=$(cat "$d/out")
+  assert_eq "0" "$status" "the run that split the worker at its checkpoint is not a failed run: $out"
+  prompt="$p/.pi/issue-loop/items/21/worker-prompt-continuation.md"
+  [ -f "$prompt" ] || fail "the run started a continuation without rendering its prompt"
+  assert_contains "$(cat "$prompt")" "$conclusions" \
+    "the continuation is told the block its first worker concluded, so it starts from the reasoning instead of re-deriving it"
+  assert_not_contains "$(cat "$prompt")" "{{" \
+    "every placeholder in the continuation's skeleton is filled before that child is started"
+  return 0
+}
+case_run_aWorkerThatLeftNoConclusionsIsReported() {
+  # files: tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/loop/prompts/ tools/pi-child-events.sh tools/tooling.json
+  local d p conf fifo fixture action pid i status out prompt
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  conf="$d/loop.conf"
+  sed -e '/^LOOP_ITEM_CONTEXT_MAX=/d' -e '/^LOOP_ITEM_CONTEXT_WARN=/d' "$LOOP_CONF" > "$conf" ||
+    fail "could not copy loop.conf"
+  printf 'LOOP_ITEM_CONTEXT_MAX=200000\nLOOP_ITEM_CONTEXT_WARN=90000\n' >> "$conf"
+  grep -qx 'LOOP_ITEM_CONTEXT_WARN=90000' "$conf" || fail "this case could not record the checkpoint in loop.conf"
+  fixture="$d/events.jsonl"
+  cat > "$fixture" <<'JSON'
+{"type":"turn_end","message":{"role":"assistant"},"usage":{"input":150000,"output":10,"cacheRead":0,"cacheWrite":0}}
+JSON
+  printf '%s\n' \
+    'LOOP-VERDICT: skipped' \
+    'LOOP-SKIP-VERDICT: needs-diagnosis' \
+    'LOOP-ROOT-CAUSE: the work the checkpoint ended stands in the tree, and what it still owes is a diagnosis' \
+    'LOOP-RED-TEST: none — the continuation changed nothing' > "$d/continuation-report.txt"
+  export PI_STUB_REPORT_CONTINUATION="$d/continuation-report.txt"
+  # This first child keeps no block (issue #1751): the run has to say so rather than let the continuation believe it
+  # inherited conclusions nobody wrote.
+  action="$d/child.sh"
+  cat > "$action" <<EOF
+#!/usr/bin/env bash
+case "\$1" in
+  worker-prompt.md)
+    cat "$fixture" >> "\${LOOP_CHILD_EVENTS:-}"
+    ;;
+esac
+exit 0
+EOF
+  export PI_STUB_ACTION="$action"
+  fifo="$d/wait.fifo"; mkfifo "$fifo"
+  set -m
+  ( export LOOP_CONF="$conf" PI_STUB_WAIT="$fifo"
+    run_loop "$p" --items 1 --minutes 90 --review off > "$d/out" 2>&1 ) &
+  pid=$!
+  set +m
+  wait_for_stub_child "$fifo.ready" || true
+  [ -e "$fifo.ready" ] || fail "the stub child never started"
+  exec 8<> "$fifo"
+  for i in $(seq 1 600); do
+    grep -q '^prompt: worker-prompt-continuation.md$' "$PI_STUB_LOG" 2>/dev/null && break
+    kill -0 "$pid" 2>/dev/null || break
+    sleep 0.1
+  done
+  grep -q '^prompt: worker-prompt-continuation.md$' "$PI_STUB_LOG" 2>/dev/null || {
+    kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
+    printf 'go\n' >&8 2>/dev/null || true
+    wait "$pid" 2>/dev/null
+    exec 8>&-
+    fail "the run started no continuation at the checkpoint, so no prompt named anything: $(cat "$d/out")"
+  }
+  printf 'go\n' >&8 2>/dev/null || true
+  wait "$pid"; status=$?
+  exec 8>&-
+  out=$(cat "$d/out")
+  assert_eq "0" "$status" "the run that split the worker at its checkpoint is not a failed run: $out"
+  prompt="$p/.pi/issue-loop/items/21/worker-prompt-continuation.md"
+  [ -f "$prompt" ] || fail "the run started a continuation without rendering its prompt"
+  assert_contains "$(cat "$prompt")" "absent" \
+    "the continuation's prompt says the block is absent, so it knows it inherited nothing"
+  assert_contains "$out" "LOOP-CONCLUSIONS: absent" \
+    "the run records the missing conclusions rather than let the successor re-derive them"
   return 0
 }
 case_run_aSecondChildIsNotEndedByAnEarlierSession() {

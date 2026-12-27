@@ -1,0 +1,11 @@
+2026-12-20T06:34:51Z
+gate#aCompiledPackageMoveAsksOnlyItsModule|   a compiled package move asks its module's task: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+gate#aCompiledPackageMoveAsksOnlyItsModule| ./gradlew :app:assembleMobileDebug --no-build-cache: './gradlew :app:testMobileDebugUnitTest -PforceTests -PjvmTestsOnly --no-build-cache' not found in: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+gate#aCompiledPackageMoveAsksOnlyItsModule| ./gradlew :app:assembleMobileDebug --no-build-cache
+--- gate#aCompiledPackageMoveAsksOnlyItsModule[0] (exit 1)
+  a compiled package move asks its module's task: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+./gradlew :app:assembleMobileDebug --no-build-cache: './gradlew :app:testMobileDebugUnitTest -PforceTests -PjvmTestsOnly --no-build-cache' not found in: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+./gradlew :app:assembleMobileDebug --no-build-cache
+FAIL gate#aCompiledPackageMoveAsksOnlyItsModule
+loop-selftest: 1 of 1 cases failed
+rc=

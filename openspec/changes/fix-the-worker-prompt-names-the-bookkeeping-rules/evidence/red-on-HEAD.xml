@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own output — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case prompt#theBookkeepingRulesAreInThePrompt" tests="1" failures="1" errors="0" timestamp="2026-12-20T12:57:20Z">
+  <testcase classname="prompt" name="theBookkeepingRulesAreInThePrompt">
+    <failure message="the prompt names the layout bound a grown engine file raises: 'layout.tsv' not found in: # Worker — one item, phases A–D"/>
+  </testcase>
+</testsuite>

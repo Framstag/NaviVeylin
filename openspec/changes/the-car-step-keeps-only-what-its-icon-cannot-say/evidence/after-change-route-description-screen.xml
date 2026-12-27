@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-20T02:30:46.529Z" hostname="dingens" time="0.79">
+  <properties/>
+  <testcase name="a route description row words the car-compact cue" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.063"/>
+  <testcase name="a roundabout exit row without an ordinal keeps the plain image" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.079"/>
+  <testcase name="a roundabout exit row shows its exit number" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.067"/>
+  <testcase name="an informational step earns no car row" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.062"/>
+  <testcase name="a row's distance is its own leg" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.079"/>
+  <testcase name="the marked row is the next decision" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.075"/>
+  <testcase name="the car list has one row per derived decision" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.175"/>
+  <testcase name="the car list is the same row set as the phone's" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.103"/>
+  <testcase name="route description diagnostic carries counts only" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.081"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

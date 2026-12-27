@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.guidance.CarCompactLabelsTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-20T02:30:08.025Z" hostname="dingens" time="0.37">
+  <properties/>
+  <testcase name="a roundabout exit with a target drops the ordinal and without one keeps it" classname="com.naviveylin.core.guidance.CarCompactLabelsTest" time="0.348"/>
+  <testcase name="a passing clause is pass in English and an vorbei in German" classname="com.naviveylin.core.guidance.CarCompactLabelsTest" time="0.001"/>
+  <testcase name="the cue keeps only the target street the icon cannot draw" classname="com.naviveylin.core.guidance.CarCompactLabelsTest" time="0.001"/>
+  <testcase name="a manoeuvre that names nothing falls back to its short wording" classname="com.naviveylin.core.guidance.CarCompactLabelsTest" time="0.001"/>
+  <testcase name="a signposted destination with no target keeps only the arrow" classname="com.naviveylin.core.guidance.CarCompactLabelsTest" time="0.001"/>
+  <testcase name="a motorway target and signposted destination use a plain arrow" classname="com.naviveylin.core.guidance.CarCompactLabelsTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

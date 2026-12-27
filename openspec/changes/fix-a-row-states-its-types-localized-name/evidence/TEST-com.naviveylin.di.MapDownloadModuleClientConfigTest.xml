@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.di.MapDownloadModuleClientConfigTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-20T02:00:09.834Z" hostname="dingens" time="8.225">
+  <properties/>
+  <testcase name="configuresTheIconDirectoryBesideTheStylesheetDirectory" classname="com.naviveylin.di.MapDownloadModuleClientConfigTest" time="7.453"/>
+  <testcase name="carriesTheDescriptionLanguageToTheBuilder" classname="com.naviveylin.di.MapDownloadModuleClientConfigTest" time="0.06"/>
+  <testcase name="theConfiguredIconDirectoryIsTheOneTheLoaderCanResolveThrough" classname="com.naviveylin.di.MapDownloadModuleClientConfigTest" time="0.108"/>
+  <testcase name="theBasemapLookupDirectoryIsConfiguredOnlyWhenOneIsInstalled" classname="com.naviveylin.di.MapDownloadModuleClientConfigTest" time="0.06"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

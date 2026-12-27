@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="driver#theBoundaryCaseDeclaresTheFilesItGuards" tests="1" failures="1" errors="0" time="1">
+  <properties>
+    <property name="run" value="2026-12-20T08:20:16Z"/>
+    <property name="base" value="ac3e1348bf349bf2f771263468813a4927f022b1"/>
+  </properties>
+  <testcase classname="driver" name="theBoundaryCaseDeclaresTheFilesItGuards">
+    <failure message="the boundary case must declare tools/loop/state-item.sh, which its change grew: got tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json"/>
+  </testcase>
+</testsuite>

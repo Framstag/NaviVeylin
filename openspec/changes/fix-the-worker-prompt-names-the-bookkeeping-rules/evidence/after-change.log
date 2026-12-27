@@ -1,0 +1,17 @@
+prompt#theBookkeepingRulesAreInThePrompt| the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
+prompt#theBookkeepingRulesAreInThePrompt| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261220-125835')
+prompt#theBookkeepingRulesAreInThePrompt| HEAD ist jetzt bei e24ff6e init
+prompt#theBookkeepingRulesAreInThePrompt| stub gh: recorded `gh issue edit`
+prompt#theBookkeepingRulesAreInThePrompt| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (e29aafb)
+prompt#theBookkeepingRulesAreInThePrompt| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (93fec84)
+prompt#theBookkeepingRulesAreInThePrompt| To /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.lsfAKs/cases/0/tree/case.MVfQWd/origin.git
+prompt#theBookkeepingRulesAreInThePrompt|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+prompt#theBookkeepingRulesAreInThePrompt| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+prompt#theBookkeepingRulesAreInThePrompt| HEAD ist jetzt bei 93fec84 review: 2026-01-01-fix-demo round 1 passed (#21)
+prompt#theBookkeepingRulesAreInThePrompt| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 93fec84).
+prompt#theBookkeepingRulesAreInThePrompt| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+prompt#theBookkeepingRulesAreInThePrompt| stub gh: recorded `gh issue edit`
+prompt#theBookkeepingRulesAreInThePrompt| stub gh: recorded `gh issue edit`
+prompt#theBookkeepingRulesAreInThePrompt| closed #21 (completed)
+prompt#theBookkeepingRulesAreInThePrompt|   landing #21 c1a4892a6a2acdbb222cbd652623c9297f440972: unscored — the pipeline runs of this commit could not be read
+PASS prompt#theBookkeepingRulesAreInThePrompt

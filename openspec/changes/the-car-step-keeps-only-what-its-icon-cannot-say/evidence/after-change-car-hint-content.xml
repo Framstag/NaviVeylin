@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.service.CarHintContentTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-20T02:30:57.342Z" hostname="dingens" time="0.957">
+  <properties/>
+  <testcase name="thePhoneWordingIsUnchangedWhileTheCarTitleIsCompact" classname="com.naviveylin.service.CarHintContentTest" time="0.889"/>
+  <testcase name="aMotorwayChangeWithoutADestinationNamesTheMotorwayReference" classname="com.naviveylin.service.CarHintContentTest" time="0.008"/>
+  <testcase name="instructionIsThePrimaryCarText" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <testcase name="theSecondaryTextOmitsAnUnknownArrivalTime" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <testcase name="noCarHintWhileFreeDriving" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <testcase name="maneuverWithoutStreetNameKeepsInstructionWording" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <testcase name="neutralHintWhenInstructionsListHasNoCurrentEntry" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <testcase name="neutralHintWhileNoManeuverIsKnown" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <testcase name="theCarHintTitleIsTheCompactTargetAndNotTheDirection" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <testcase name="aMotorwayChangesTitleCarriesTheSignpostedDestination" classname="com.naviveylin.service.CarHintContentTest" time="0.003"/>
+  <testcase name="aMotorwayLeavesTitleCarriesTheSignpostedDestination" classname="com.naviveylin.service.CarHintContentTest" time="0.005"/>
+  <testcase name="aMotorwayDestinationIsWordedInThePrimaryTitleWithAnArrow" classname="com.naviveylin.service.CarHintContentTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

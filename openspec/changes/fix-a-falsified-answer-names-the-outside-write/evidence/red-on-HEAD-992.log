@@ -1,0 +1,8 @@
+# red on the base — 2026-12-20T04:11:57Z
+
+    $ bash tools/loop/tests/loop-selftest.sh --case run#aFalsifiedAnswerNamesTheOutsideWrite
+run#aFalsifiedAnswerNamesTheOutsideWrite|   and the item's record names the path the child left in the caller's tree: the premise does not hold: 'notes/dropped.txt' not found in: the premise does not hold
+--- run#aFalsifiedAnswerNamesTheOutsideWrite[0] (exit 1)
+  and the item's record names the path the child left in the caller's tree: the premise does not hold: 'notes/dropped.txt' not found in: the premise does not hold
+FAIL run#aFalsifiedAnswerNamesTheOutsideWrite
+loop-selftest: 1 of 1 cases failed

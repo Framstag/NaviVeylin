@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 577 records (labels: 1313.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.Gp9CfV
+RED    1313.1  gate#aCompiledDeltaSpanningModulesAsksTheWholeCommand   (the span fallback treating a multi-pair delta as one tree, so a delta spanning two modules asks one module task instead of the whole command (issue #1313)) [813 ms]
+       2026-12-20T06:36:32Z — case log line 1: a delta spanning two modules asks the whole command: ./gradlew :auto:testDebugUnitTest -PforceTests -PjvmTestsOnly --no-build-cache
+restore 1313.1 gate#aCompiledDeltaSpanningModulesAsksTheWholeCommand green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 0.8 s, green 0.8 s, total 1.7 s

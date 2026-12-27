@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 577 records (labels: 990.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.qeLWOH
+RED    990.1  run#aPreGateRoundIsNotEndedByItsChecks   (the role-specific check bound, so the pre-gate round falls back to the shared LOOP_CHILD_CHECKS_MAX and is cut at 41 checks instead of read (issue #990)) [19616 ms]
+       2026-12-20T03:54:43Z — case log line 92: 1. land fix/issue-21-an-eligible-bug-whose-cited-path-still-e — 2 commit(s) the base does not have — item #21
+restore 990.1 run#aPreGateRoundIsNotEndedByItsChecks green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 19.6 s, green 18.4 s, total 38.2 s

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache" tests="0" failures="988" errors="0" time="81" run="401194">
+  <system-out> BUILD FAILED in 1m 21s 155 actionable tasks: 19 executed, 136 up-to-date</system-out>
+</testsuite>

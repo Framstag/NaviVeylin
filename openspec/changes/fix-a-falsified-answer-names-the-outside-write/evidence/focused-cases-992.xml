@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#*alsif*" tests="5" failures="0" errors="0" time="27.37">
+  <properties>
+    <property name="run" value="2026-12-20T04:15:39Z"/>
+    <property name="base" value="220f852b7f8ea8d55a06ba5c840f15f0edeb7872"/>
+  </properties>
+  <testcase classname="run" name="aFalsifiedAnswerNamesTheOutsideWrite"/>
+  <testcase classname="run" name="falsificationWithoutAMeasurementIsEscalated"/>
+  <testcase classname="run" name="mayCloseNoKeepsAFalsificationOpen"/>
+  <testcase classname="run" name="falsifiedSkipClosesWithItsMeasurement"/>
+  <testcase classname="run" name="falsificationWithAChangedTreeIsBlocked"/>
+</testsuite>

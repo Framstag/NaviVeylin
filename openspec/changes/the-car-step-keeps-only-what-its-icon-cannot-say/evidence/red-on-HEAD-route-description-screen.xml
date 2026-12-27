@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" tests="9" skipped="0" failures="1" errors="0" timestamp="2026-12-20T02:20:09.410Z" hostname="dingens" time="0.442">
+  <properties/>
+  <testcase name="a route description row words the car-compact cue" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.036">
+    <failure message="org.junit.ComparisonFailure: expected:&lt;[]Bahnhofstraße&gt; but was:&lt;[Turn left into ]Bahnhofstraße&gt;" type="org.junit.ComparisonFailure">org.junit.ComparisonFailure: expected:&lt;[]Bahnhofstraße&gt; but was:&lt;[Turn left into ]Bahnhofstraße&gt;
+	at org.junit.Assert.assertEquals(Assert.java:117)
+	at org.junit.Assert.assertEquals(Assert.java:146)
+	at com.naviveylin.auto.navigation.RouteDescriptionScreenTest.a route description row words the car-compact cue(RouteDescriptionScreenTest.kt:215)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+	at org.robolectric.RobolectricTestRunner$HelperTestRunner$1.evaluate(RobolectricTestRunner.java:502)
+	at org.robolectric.internal.SandboxTestRunner$2.lambda$evaluate$2(SandboxTestRunner.java:285)
+	at org.robolectric.internal.bytecode.Sandbox.lambda$runOnMainThread$0(Sandbox.java:104)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+</failure>
+  </testcase>
+  <testcase name="a roundabout exit row without an ordinal keeps the plain image" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.104"/>
+  <testcase name="a roundabout exit row shows its exit number" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.045"/>
+  <testcase name="an informational step earns no car row" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.034"/>
+  <testcase name="a row's distance is its own leg" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.034"/>
+  <testcase name="the marked row is the next decision" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.03"/>
+  <testcase name="the car list has one row per derived decision" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.07"/>
+  <testcase name="the car list is the same row set as the phone's" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.064"/>
+  <testcase name="route description diagnostic carries counts only" classname="com.naviveylin.auto.navigation.RouteDescriptionScreenTest" time="0.024"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

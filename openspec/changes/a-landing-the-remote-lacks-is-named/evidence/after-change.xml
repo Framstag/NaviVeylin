@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="land#anUnpublishedLandingIsNamed,land#aPublishedLandingIsCounted" tests="2" failures="0" errors="0" time="2">
+  <properties>
+    <property name="run" value="2026-12-20T01:24:55Z"/>
+    <property name="base" value="220f852b7f8ea8d55a06ba5c840f15f0edeb7872"/>
+  </properties>
+  <testcase classname="land" name="anUnpublishedLandingIsNamed"/>
+  <testcase classname="land" name="aPublishedLandingIsCounted"/>
+</testsuite>

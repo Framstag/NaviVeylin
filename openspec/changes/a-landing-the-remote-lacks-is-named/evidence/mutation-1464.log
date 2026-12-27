@@ -1,0 +1,11 @@
+loop-mutations: selected 2 of 578 records (labels: 1464.1 1464.2)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.YydVRH
+RED    1464.1  land#anUnpublishedLandingIsNamed   (the comparison of a landing commit with the base remote-tracking branch, so a landing origin/main never received is counted as landed (issue #1464)) [2113 ms]
+       2026-12-20T01:25:24Z — case log line 1: a landing the remote never received is named as unpublished: '1 unpublished' not found in:   landings: 0 of 1 reddened main · 1 records no commit
+RED    1464.2  land#aPublishedLandingIsCounted   (the ancestry test direction, so a landing origin/main carries is named unpublished instead of counted (issue #1464)) [1837 ms]
+       2026-12-20T01:25:26Z — case log line 1: a landing commit the remote's base branch carries stays counted as a landing: '0 of 1 reddened main' not found in:   landings: - · no landing is published · 1 unpublished (#21 fix/issue-21-published 21ba19c67)
+restore 1464.1 land#anUnpublishedLandingIsNamed green again
+restore 1464.2 land#aPublishedLandingIsCounted green again
+
+red-when-mutated: 2 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 2 record(s), 2 green run(s) of 2 queued — red 3.9 s, green 2.2 s, total 6.3 s

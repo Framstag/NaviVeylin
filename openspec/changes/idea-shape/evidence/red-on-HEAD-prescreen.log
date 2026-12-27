@@ -1,0 +1,6 @@
+prescreen#anIdeaIsNotWorkAndWritesNoRefusal|   an idea is neither work nor a refusal: expected 'unshaped', got 'eligible'
+--- prescreen#anIdeaIsNotWorkAndWritesNoRefusal[0] (exit 1)
+  an idea is neither work nor a refusal: expected 'unshaped', got 'eligible'
+FAIL prescreen#anIdeaIsNotWorkAndWritesNoRefusal
+loop-selftest: 1 of 1 cases failed
+prescreen-exit=1

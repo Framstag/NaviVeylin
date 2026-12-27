@@ -52,3 +52,25 @@ Its affected cases, green on the applied change (XMLs in this directory and copi
 - `evidence/green-after-fix.xml` — `tests="4" failures="0" timestamp="2026-12-26T21:35:23.161Z"`.
 - `evidence/revert-red.xml` — `tests="4" failures="2" timestamp="2026-12-26T21:35:34.819Z"` (revert-check) and
   `evidence/revert-restored.xml` — `tests="4" failures="0" timestamp="2026-12-26T21:35:45.158Z"`.
+
+## The gate the tail was handed — head `80afe1df5b4021bbfe6b4d05b83fb719da194a16`
+
+The run's one gate measurement of record, quoted verbatim from the last line of the item's `gate.log` — read, never
+re-run:
+
+```
+LOOP-GATE: tests=67 failures=1 errors=0 (bash tools/check-gate-coverage.sh 22s, ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache 38s, ./gradlew :app:assembleMobileDebug --no-build-cache 25s, bash tools/gen-feature-list.sh --check-classification 14s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 32s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 0s, tools/check-rule-routes.sh 14s, tools/tests/check-rule-routes-selftest.sh 19s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 0s, tools/check-todo-references.sh 5s, tools/check-openspec-hygiene.sh 3s, tools/tests/check-openspec-hygiene-selftest.sh 3s) — failing: ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache — base-red: bash tools/check-gate-coverage.sh:1, ./gradlew :app:assembleMobileDebug --no-build-cache:1, tools/tests/check-rule-routes-selftest.sh:5
+```
+
+Waived as `LOOP-GATE-WAIVED` (suite `LOOP-GATE-WAIVED-SUITE` = `com.naviveylin.architecture.StructureReportTest`):
+
+> The failing step `./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache` is red outside this change's
+> paths: `StructureReportTest > greenRunPrintsFigures` reads `architecture/structure.tsv` (65 data rows since
+> commit `fe36d1ff`, an ancestor of the run's base) against the test's hard-coded 64, and
+> `git diff 5643bf9ceaa7..80afe1df5b -- architecture/ app/` prints nothing, so the assertion was red before this
+> work and stays red after it; the same step's `:app:compileMobileDebugKotlin` unresolved references are the
+> failure the gate itself records as `base-red` on `./gradlew :app:assembleMobileDebug --no-build-cache`.
+
+This gate's result XMLs are copied beside this file and into the item's evidence:
+`gate-TEST-com.naviveylin.architecture.StructureReportTest.xml` (`tests="3" failures="1"`) and
+`gate-test-step.xml` (the failing step, `tests="0" failures="1"`).

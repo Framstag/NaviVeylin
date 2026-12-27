@@ -1087,6 +1087,7 @@ case "\$1" in
   worker-prompt.md)
     cat "$fixture" >> "\${LOOP_CHILD_EVENTS:-}"
     printf '## established\n- the checkpoint split fires on the first worker\n## rejected\n- none\n## left\n- run the gate\n' > "$conclusions"
+    printf 'the work the checkpoint ended\n' > demo-fix.txt
     ;;
 esac
 exit 0
@@ -1155,6 +1156,7 @@ JSON
 case "\$1" in
   worker-prompt.md)
     cat "$fixture" >> "\${LOOP_CHILD_EVENTS:-}"
+    printf 'the work the checkpoint ended\n' > demo-fix.txt
     ;;
 esac
 exit 0

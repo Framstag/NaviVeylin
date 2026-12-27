@@ -10,6 +10,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aConflictedRequestAtTheBoundaryIsRecorded'
   printf '%s\n' 'run#aVanishedWriterEndsTheWait'
   printf '%s\n' 'run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree'
+  printf '%s\n' 'run#aChangeTheBaseCarriesIsSkippedNotStopped'
   printf '%s\n' 'run#aBoundEndedItemsBranchIsContinuedByTheNextStart'
 }
 case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart() {
@@ -129,6 +130,7 @@ case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart() {
   [ -n "$aside" ] || fail "the bare start set nothing aside, so the attempt was continued without being asked for"
   return 0
 }
+
 
 case_run_aConflictedRequestAtTheBoundaryIsRecorded() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/prescreen.sh tools/loop/prescreen-arm.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/loop/state-item.sh tools/loop/state-common.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/loop/gate-arm.sh tools/loop/report-arm.sh tools/loop/close-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/events.tsv tools/loop/phases.tsv tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh
@@ -272,5 +274,43 @@ case_run_aChangeTheBaseCarriesIsNotOverwrittenFromTheTree() {
   assert_eq "1" "$status" "the restore refuses to replace the tree's copy: $out"
   assert_contains "$out" "openspec/changes/demo" "the refusal names the live copy"
   assert_contains "$out" "openspec/changes/archive/2026-01-01-demo" "and the archived copy it would move"
+}
+
+# A run does not end when an item names a change the base already carries (issue #1772): `start-item`'s copy-in
+# arm refuses to replace the committed directory (issue #1453), and that refusal is the item's own, not the run's
+# — the item is recorded skipped and the next candidate is taken, instead of the whole run stopping after the
+# start as it did for #1358's `the-factory-measures-itself`.
+case_run_aChangeTheBaseCarriesIsSkippedNotStopped() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/prescreen.sh tools/loop/prescreen-arm.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/loop/state-item.sh tools/loop/state-common.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/loop/gate-arm.sh tools/loop/report-arm.sh tools/loop/close-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/events.tsv tools/loop/phases.tsv tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh tools/check-change-readiness.sh
+  local d p out status f
+  d=$(scratch); p=$(new_project)
+  mkdir -p "$d/fixture"
+  cp -R "$(scenario two)/." "$d/fixture/"
+  # The first item is filed as a tier-B item whose change a person prepared — and that change is committed on the
+  # base, so the worktree the run cuts from the base already holds it and `start-item` refuses to replace it.
+  jq -c 'map(if .number == 21
+             then .body = "<!-- tier: b -->\n<!-- change: add-prepared-change -->\n\n- **Anchor** ℹ: `tools/tooling.json`."
+             else . end)' "$d/fixture/issues.json" > "$d/fixture/issues.new" &&
+    mv "$d/fixture/issues.new" "$d/fixture/issues.json" || fail "could not shape the tier-B item"
+  export GH_STUB_DIR="$d/fixture" GH_STUB_REPO="$p" GH_STUB_RECORD="$d/gh.log"
+  : > "$GH_STUB_RECORD"
+  stub_write "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
+  tier_b_change "$p" add-prepared-change
+  git -C "$p" add -f openspec/changes >/dev/null 2>&1 &&
+    git -C "$p" -c user.email=selftest@example.invalid -c user.name=selftest \
+      commit -qm 'the prepared change, committed' >/dev/null 2>&1 ||
+    fail "could not commit the prepared change on the base"
+  out=$(run_loop "$p" --items 2 --minutes 90 --review off 2>&1); status=$?
+  f=$(state_file "$p")
+  assert_eq "0" "$status" "the run is not refused for one item's landed change: $out"
+  assert_not_contains "$out" "the item could not be started" \
+    "the refusal no longer ends the run (issue #1772): $out"
+  assert_eq "1" "$(jq -r '[.items[] | select(.issue == 21 and .result == "skipped")] | length' "$f")" \
+    "the item whose change the base carries is recorded skipped"
+  assert_contains "$(jq -r '.items[] | select(.issue == 21) | .note' "$f")" "already on the base" \
+    "and its note says why it was skipped"
+  assert_eq "1" "$(jq -r '[.items[] | select(.issue == 22)] | length' "$f")" \
+    "the run takes the next candidate and works it"
+  return 0
 }
 

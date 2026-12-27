@@ -43,6 +43,21 @@ worktree_phase() { # → the run's tree and branch, or the create's own exit; le
   loop_emit worktree-started worktree="$worktree" branch="$branch" base="${base:0:12}"
 }
 
+# The item names a change the base already carries: `start-item`'s copy-in arm refuses to replace the committed
+# directory (issue #1453), and the refusal is the item's, not the run's — the change has landed, so nothing is
+# copied over it, the item is recorded settled and the next candidate is taken instead of the run stopping (issue
+# #1772, measured 2026-12-27 on #1358's `the-factory-measures-itself`, committed on the base, which ended two runs
+# in a row at this refusal). Called by the start's own refusal and by the retry inside the dirty-tree arm, which
+# can meet the same landed change once the dirt it was retried over is discarded.
+skip_item_whose_change_landed() { # <refusal text> → the item recorded skipped; the caller returns 1 for the next candidate
+  local landed_change
+  landed_change=$(printf '%s' "$1" | sed -n 's/.* the base already carries \([^ ]*\) (HEAD:.*/\1/p' | head -1)
+  loop_state done "$issue" --result skipped --verdict settled --change "${item_change:-}" \
+    --note "the change ${landed_change:-${item_change:-the item names}} is already on the base, so the item's work has landed and nothing is copied over it — skipped at the start rather than reworked (issue #1772)" >/dev/null
+  loop_emit item-result issue="$issue" result=skipped detail=settled wall="0" rounds=0
+  in_progress=""
+}
+
 item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 the run stops
   issue=$1
   # A landing refusal is the record of the item it refused (issue #883), so an item starts holding none: the arm that
@@ -242,6 +257,12 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
           # had just cleaned itself).
           case "$start_out" in
             *"not clean"*) ;;
+            *"the base already carries"*)
+              # The retry met the item's own landed change and not the dirt it was retried over (#664, round 2):
+              # the item is skipped and the run goes on, exactly as at the start (issue #1772).
+              skip_item_whose_change_landed "$start_out"
+              return 1
+              ;;
             *) stop_run "the item could not be started: ${retry_refusal:-$(printf '%s' "$start_out" | head -1)}"; return 2 ;;
           esac
           # Read again now and not before the retry: a discarded tree's files are gone, and a stop reason that named
@@ -274,6 +295,12 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
           stop_run "the item could not be started: the worktree is not clean — $leftover_owner, so #$issue and no item after it can start until they are dealt with: $leftover_files${leftover_patch:+ (the work is kept in $leftover_patch)} (repair: --reset-worktree discards them, and names them before it does)"
           return 2
         fi
+        ;;
+      *"the base already carries"*)
+        # The item's change has landed: the refusal is the item's, so it is recorded skipped and the next candidate
+        # is taken rather than the run stopping (issue #1772).
+        skip_item_whose_change_landed "$start_out"
+        return 1
         ;;
       *) stop_run "the item could not be started: $(printf '%s' "$start_out" | head -1)"; return 2 ;;
     esac

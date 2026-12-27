@@ -766,6 +766,7 @@ loop_run_shell_case() {
     'run#aLandedItemIsTheForgesMerge') fn=case_run_aLandedItemIsTheForgesMerge ;;
     'run#theForgeMergesTheVerifiedPullRequest') fn=case_run_theForgeMergesTheVerifiedPullRequest ;;
     'run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree') fn=case_run_aChangeTheBaseCarriesIsNotOverwrittenFromTheTree ;;
+    'run#aChangeTheBaseCarriesIsSkippedNotStopped') fn=case_run_aChangeTheBaseCarriesIsSkippedNotStopped ;;
     'run#theRecordedZeroKeepsTheContextBoundOff') fn=case_run_theRecordedZeroKeepsTheContextBoundOff ;;
     'state#aQuotaWindowIsAHoldNotAStop') fn=case_state_aQuotaWindowIsAHoldNotAStop ;;
     'run#theQuotaSwitchIsExplicit') fn=case_run_theQuotaSwitchIsExplicit ;;

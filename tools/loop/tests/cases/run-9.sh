@@ -1200,8 +1200,8 @@ case_run_aConflictedRequestAtTheBoundaryIsRecorded() {
   cp -R "$(scenario one)/." "$d/fixture/"
   cat > "$d/fixture/prs.json" <<'PRS'
 [
-  {"number":41,"state":"OPEN","headRefName":"fix/issue-21-demo","baseRefName":"main","mergeable":"MERGEABLE","statusCheckRollup":[{"name":"gate","conclusion":"SUCCESS"}]},
-  {"number":42,"state":"OPEN","headRefName":"fix/issue-99-standing","baseRefName":"main","mergeable":"CONFLICTING","statusCheckRollup":[{"name":"gate","conclusion":"SUCCESS"}]}
+  {"number":41,"state":"OPEN","headRefName":"fix/issue-21-demo","baseRefName":"main","mergeable":"MERGEABLE","author":{"login":"Framstag"},"statusCheckRollup":[{"name":"gate","conclusion":"SUCCESS"}]},
+  {"number":42,"state":"OPEN","headRefName":"fix/issue-99-standing","baseRefName":"main","mergeable":"CONFLICTING","author":{"login":"Framstag"},"statusCheckRollup":[{"name":"gate","conclusion":"SUCCESS"}]}
 ]
 PRS
   jq -c '. as $all | ($all[0] | .number = 22 | .title = "§22 A second eligible bug") as $two | $all + [$two]' \

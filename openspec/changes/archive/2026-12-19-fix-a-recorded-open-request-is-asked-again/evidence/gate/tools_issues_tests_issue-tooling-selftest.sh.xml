@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/issues/tests/issue-tooling-selftest.sh" tests="222" failures="1" errors="0" time="293" run="875446">
+  <system-out>PASS create#writesTheDependencyItWasGiven PASS update#writesTheTypeItWasGiven issue-tooling-selftest: 1 of 222 cases failed (HEAD ad9411466, tools e3b0c44298fc, 2026-12-27T08:29:01Z)</system-out>
+</testsuite>

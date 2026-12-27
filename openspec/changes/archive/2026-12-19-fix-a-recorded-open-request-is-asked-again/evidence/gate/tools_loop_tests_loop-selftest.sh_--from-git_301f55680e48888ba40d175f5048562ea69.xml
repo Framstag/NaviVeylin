@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 301f55680e48888ba40d175f5048562ea69083ac --tier fast" tests="0" failures="0" errors="1" time="29" run="875446">
+  <system-out>loop-selftest: selected 326 of 764 cases (files: guidelines/Backlog.recipes.md openspec/changes/archive/2026-12-19-fix-a-recorded-open-request-is-asked-again/design.md openspec/changes/archive/2026-12-19-fix-a-recorded-open-request-is-asked-again/evidence/after-change.log openspec/changes/archive/2026-12-19-fix-a-recorded-open-request-is-asked-again/evidence/after-change.xml openspec/changes/archi</system-out>
+</testsuite>

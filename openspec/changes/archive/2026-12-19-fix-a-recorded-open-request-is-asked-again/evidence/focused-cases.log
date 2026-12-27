@@ -1,0 +1,6 @@
+loop-selftest: set estimated: 1 of 3 case(s) carry no figure, counted at the dearest case of their group — projection 4.33 s at 7 worker(s), ceiling 3000 s (land#aRequestRecordedOpenIsAskedAgain)
+PASS land#aPendingCheckIsNotTheItemsBlock
+PASS land#aRequestOpenItemIsNotWorkedAgain
+PASS land#aRequestRecordedOpenIsAskedAgain
+loop-selftest: land 3 cases 6.15 s
+loop-selftest: all 3 cases passed (JDK 21, offline, no token, no sandbox) — 3.88 s, selection: --group land

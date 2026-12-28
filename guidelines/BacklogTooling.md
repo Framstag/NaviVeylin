@@ -78,7 +78,7 @@ Three rules make a check trustworthy rather than noisy:
   that count line: a run a person started records a measurement only when it asked to write, and a hand run — whose
   mode defaults to `--dry-run` — writes nothing and so leaves the row's first exercise unspent. A dispatch that asked
   to write selects the rows with no measurement on record by `--unmeasured`, whatever their cadence says, so one
-  dispatch spends every row's first exercise rather than needing one dispatch per due minute (issue #1467); the
+  dispatch spends every row's first exercise rather than needing one dispatch per due minute; the
   pipeline runs that selector in a step of its own, gated on the record having been read like the row steps. The
   report is gated on the record too: a tick whose commit has no build artifact skips every row, and an ungated
   report would count rows it could not measure as stale and go red by construction.
@@ -148,8 +148,7 @@ read-only constant for the authorisation label is asserted as the single excepti
 The rows' file inputs are the one thing a second project adapts beside its configuration: the *producer*
 (`tools/build-inputs.sh`) knows which paths this project's rows declare and how to derive them from its
 own build outputs, and the *fetcher* (`tools/fetch-build-inputs.sh`) knows the name of its build workflow —
-and, since the scan is a pipeline of its own, the name of that workflow and of the artifact it publishes too
-(issue #751).
+and, since the scan is a pipeline of its own, the name of that workflow and of the artifact it publishes too.
 The checks' runner, the guards and the registry's `input` fields are unchanged — a row declares the path,
 the producer's manifest is what proves that path exists, and the artifact carries the declared tree as it is
 declared.
@@ -226,7 +225,7 @@ java -cp <classes> LoopCore agent-command --profile <file> --role <role> [--clas
 
 The four candidates are the role refined by the item's class, the role, the role's head refined by the class and the
 head; the key is `LOOP_AGENT_CMD` when none of them records a value, and `fired` says which of the two happened
-(`tools/loop/core/AgentCommand.java`, issue #1133). A reader keeps the name and the call site it already had and asks
+(`tools/loop/core/AgentCommand.java`). A reader keeps the name and the call site it already had and asks
 for the key, so the order that decides which model a child runs on is a value a case reads rather than one shell
 loop's construction.
 

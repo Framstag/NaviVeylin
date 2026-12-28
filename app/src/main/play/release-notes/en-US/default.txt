@@ -1,0 +1,4 @@
+• Route instructions now name the place a manoeuvre passes, on phone and car.
+• The car hint shows the compact instruction, distance, arrival and a large turn icon with the roundabout exit number.
+• Ending a car session mid-navigation no longer throws or leaves hint updates running.
+• General improvements and optimisations.

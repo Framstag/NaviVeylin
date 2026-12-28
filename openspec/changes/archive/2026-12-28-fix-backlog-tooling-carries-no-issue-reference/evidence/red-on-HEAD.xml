@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docpurity" tests="3" failures="2" timestamp="2026-12-28T19:34:00Z">
+  <testcase classname="docpurity" name="theBacklogToolingDocumentCarriesNoIssueReference"><failure message="BacklogTooling.md carries 3 issue reference(s)"></failure></testcase>
+  <testcase classname="docpurity" name="theMovedProvenanceIsInTheWhyCompanion"><failure message="BacklogTooling.why.md lacks #1467, #751, #1133"></failure></testcase>
+  <testcase classname="docpurity" name="theWhyCompanionMayCarryProvenance"></testcase>
+</testsuite>

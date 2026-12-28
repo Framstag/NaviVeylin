@@ -2442,6 +2442,12 @@ one closure — `2 Mtok`, the run's own items over its landings. It is a ratio o
 quality measure of what they shipped: a run of cheap items and a run of expensive ones are not comparable from this
 line alone.
 
+The land queue names only a branch a caller may land (issue #1765): the report reads branches from the local
+repository, so a branch the forge does not hold is wip nobody may land — `git ls-remote --exit-code --heads
+origin refs/heads/<branch>` must find it — and a branch whose item already landed on the base is superseded, a
+commit on the base naming that item (`(#N)`) being the landing a competing branch may not replace. A published
+branch whose item has not landed on the base is still named as a landing, exactly as before.
+
 ## §8 The human lane
 
 

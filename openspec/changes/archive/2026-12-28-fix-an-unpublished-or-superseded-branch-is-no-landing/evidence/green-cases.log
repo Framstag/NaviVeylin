@@ -1,0 +1,11 @@
+PASS report#aBranchTheForgeDoesNotHoldIsNoAction
+PASS report#aLandedItemsBranchIsNoAction
+PASS report#landedBranchesAreNamedAsRemovable
+PASS report#actionsNameDecisionAndBranch
+PASS report#theActionListLeadsWithItsCounts
+PASS report#theFullActionListIsPrintedOnRequest
+report#landedBranchIsNoAction| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.VqvRXT/cases/000/tree/case.yYmZ2V/repo/.pi/issue-loop/runs/2026-12-28T12:23:00Z.json
+PASS report#landedBranchIsNoAction
+PASS report#anUnmergeableItemNamesItsLanding
+PASS report#theRefusedLandingIsReadFromTheRecord
+PASS driver#noEngineFileExceedsItsBound

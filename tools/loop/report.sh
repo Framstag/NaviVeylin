@@ -1300,6 +1300,14 @@ while IFS=$'\t' read -r branch ahead; do
   if [ -z "$owner" ]; then
     owner=$(jq -r --arg b "$branch" '[.items[] | select((.merged.branch // "") == $b) | .issue] | (.[0] // "")' "$state_file")
   fi
+  # A branch the forge does not hold is wip nobody may land (issue #1765): the local repository keeps the
+  # branches a loop attempt left, but only a published branch is one a caller can land.
+  git -C "$LOOP_ROOT" ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null 2>&1 || continue
+  # A branch whose item already landed on the base is superseded (issue #1765): a base commit naming the
+  # item is the landing a competing branch may not replace.
+  if [ -n "$owner" ] && git -C "$LOOP_ROOT" log --format=%s "${base:-HEAD}" 2>/dev/null | grep -Fq "(#$owner)"; then
+    continue
+  fi
   if [ -n "$owner" ]; then
     action_add land "$branch" "land $branch — $ahead commit(s) the base does not have — item #$owner"
   else

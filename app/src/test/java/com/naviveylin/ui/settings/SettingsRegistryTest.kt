@@ -240,6 +240,8 @@ class SettingsRegistryTest {
 
     /** The rows that already live on another topic's page, with the same field-to-key relation. */
     private val otherRows: Map<String, String> = mapOf(
+        "routeColourDay" to "route-colour-day",
+        "routeColourNight" to "route-colour-night",
         "carMaxSpeedKmh" to "car-max-speed",
         "bicycleMaxSpeedKmh" to "bicycle-max-speed",
         "footMaxSpeedKmh" to "foot-max-speed",

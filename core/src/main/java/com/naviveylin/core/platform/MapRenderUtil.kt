@@ -44,6 +44,8 @@ object MapRenderUtil {
      * @param searchSelLon search selection longitude (Double.NaN if none)
      * @param trackLats    track polyline latitudes (nullable)
      * @param trackLons    track polyline longitudes (nullable)
+     * @param routeColour  ARGB colour overriding the active route's fill (the way's ColorFeature;
+     *                     0 keeps the stylesheet's own colour)
      * @return rendered [Bitmap] with ARGB_8888 config, or null on error
      */
     fun renderToBitmap(
@@ -62,7 +64,8 @@ object MapRenderUtil {
         searchSelLat: Double = Double.NaN,
         searchSelLon: Double = Double.NaN,
         trackLats: DoubleArray? = null,
-        trackLons: DoubleArray? = null
+        trackLons: DoubleArray? = null,
+        routeColour: Int = 0
     ): Bitmap? {
         val pixels = renderPixels(
             client = client,
@@ -80,7 +83,8 @@ object MapRenderUtil {
             searchSelLat = searchSelLat,
             searchSelLon = searchSelLon,
             trackLats = trackLats,
-            trackLons = trackLons
+            trackLons = trackLons,
+            routeColour = routeColour
         ) ?: return null
 
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -122,7 +126,8 @@ object MapRenderUtil {
         searchSelLat: Double = Double.NaN,
         searchSelLon: Double = Double.NaN,
         trackLats: DoubleArray? = null,
-        trackLons: DoubleArray? = null
+        trackLons: DoubleArray? = null,
+        routeColour: Int = 0
     ): Bitmap? {
         val width = target.width
         val height = target.height
@@ -134,6 +139,7 @@ object MapRenderUtil {
                 favoriteLats, favoriteLons,
                 searchSelLat, searchSelLon,
                 trackLats, trackLons,
+                routeColour,
                 buffer
             )
             if (!rendered) {
@@ -168,7 +174,8 @@ object MapRenderUtil {
         searchSelLat: Double,
         searchSelLon: Double,
         trackLats: DoubleArray?,
-        trackLons: DoubleArray?
+        trackLons: DoubleArray?,
+        routeColour: Int
     ): IntArray? {
         val hasOverlays = (favoriteLats != null && favoriteLats.isNotEmpty()) ||
                 !searchSelLat.isNaN() ||
@@ -181,7 +188,8 @@ object MapRenderUtil {
                 routeLats, routeLons,
                 favoriteLats, favoriteLons,
                 searchSelLat, searchSelLon,
-                trackLats, trackLons
+                trackLats, trackLons,
+                routeColour
             )
         } else {
             client.render(width, height, lat, lon, angle, magnification, dpi)

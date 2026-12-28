@@ -134,7 +134,7 @@ class FakeOSMScoutClient extends OSMScoutClient {
         double[] routeLats, double[] routeLons,
         double[] favoriteLats, double[] favoriteLons,
         double searchSelLat, double searchSelLon,
-        double[] trackLats, double[] trackLons) {
+        double[] trackLats, double[] trackLons, int routeColor) {
         calls.add("renderWithRouteAndPois");
         return lastRender;
     }

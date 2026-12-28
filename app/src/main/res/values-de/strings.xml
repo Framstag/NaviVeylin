@@ -489,4 +489,23 @@
     <string name="settings_help_anchor">Wo die Karte das Fahrzeugsymbol statt der Mitte hält.</string>
     <string name="settings_help_car_anchor">Die eigene Position des Autos. Solange hier keine gewählt ist, nutzt Android Auto die Position des Telefons.</string>
     <string name="settings_anchor_inherit">Nutzt den Wert des Telefons</string>
+    <!-- Die Zeilen für die Farbe der aktiven Route und ihre Auswahl (Spezifikation: `route-appearance`). -->
+    <string name="route_colour_day">Routenfarbe (Tag)</string>
+    <string name="route_colour_night">Routenfarbe (Nacht)</string>
+    <string name="settings_help_route_colour">Die Farbe, in der die aktive Route gezeichnet wird. Eine Farbe, die auf der Karte nicht lesbar ist, wird abgelehnt.</string>
+    <string name="route_colour_default">Stilvorgabe</string>
+    <string name="route_colour_violet">Violett</string>
+    <string name="route_colour_blue">Blau</string>
+    <string name="route_colour_teal">Petrol</string>
+    <string name="route_colour_green">Grün</string>
+    <string name="route_colour_deep_violet">Dunkelviolett</string>
+    <string name="route_colour_magenta">Magenta</string>
+    <string name="route_colour_dark_teal">Dunkelpetrol</string>
+    <string name="route_colour_dark_green">Dunkelgrün</string>
+    <string name="route_colour_slate">Schiefer</string>
+    <string name="route_colour_orange">Orange</string>
+    <string name="route_colour_measurement">Text %1$s:1 · Rand %2$s:1 · Farbton %3$s°</string>
+    <string name="route_colour_refused_text">Abgelehnt: Textkontrast %1$s:1, nötig sind %2$s:1</string>
+    <string name="route_colour_refused_edge">Abgelehnt: Randkontrast %1$s:1, nötig sind %2$s:1</string>
+    <string name="route_colour_refused_hue">Abgelehnt: Farbton %1$s° von einer Straßenfarbe, nötig sind %2$s°</string>
 </resources>

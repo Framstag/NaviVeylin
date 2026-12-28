@@ -205,6 +205,10 @@ class FreeDrivingScreen(
                     val wasAutoZoomEnabled = autoZoomEnabled
                     autoZoomEnabled = settings.autoZoomEnabled
                     overspeedWarningDeltaKmh = settings.overspeedWarningDeltaKmh
+                    rendererGate.setRouteColours(
+                        com.naviveylin.core.palette.RouteColour.argbOrNone(settings.routeColourDay),
+                        com.naviveylin.core.palette.RouteColour.argbOrNone(settings.routeColourNight)
+                    )
                     val newAnchor = anchorDiff(freeDrivingAnchor, settings.freeDrivingAnchorId)
                     if (newAnchor != null) {
                         freeDrivingAnchor = newAnchor

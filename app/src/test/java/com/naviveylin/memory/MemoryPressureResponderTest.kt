@@ -306,14 +306,14 @@ class MemoryPressureResponderTest {
         val responder = responderFor(client)
         val before = client.renderWithRouteAndPois(
             64, 64, 51.5, 7.4, 0.0, 65536.0, 160.0, null, null, null, null,
-            Double.NaN, Double.NaN, null, null
+            Double.NaN, Double.NaN, null, null, 0
         )
 
         responder.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN)
 
         val after = client.renderWithRouteAndPois(
             64, 64, 51.5, 7.4, 0.0, 65536.0, 160.0, null, null, null, null,
-            Double.NaN, Double.NaN, null, null
+            Double.NaN, Double.NaN, null, null, 0
         )
         assertTrue("the release must not change rendered content", before.contentEquals(after))
     }

@@ -185,7 +185,8 @@ internal fun MapRenderer.renderTilePixels(x: Int, y: Int, level: Int, job: Rende
         job.routeLats, job.routeLons,
         job.favoriteLats, job.favoriteLons,
         job.searchSelectedLat, job.searchSelectedLon,
-        null, null
+        null, null,
+        job.routeColour
     )
 }
 
@@ -276,7 +277,8 @@ private suspend fun MapRenderer.renderNativeFrame(job: RenderJob): Bitmap? {
                 favoriteLats = job.favoriteLats,
                 favoriteLons = job.favoriteLons,
                 searchSelLat = job.searchSelectedLat,
-                searchSelLon = job.searchSelectedLon
+                searchSelLon = job.searchSelectedLon,
+                routeColour = job.routeColour
             )
         } catch (e: Exception) {
             RenderBitmapPool.release(target)

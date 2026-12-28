@@ -541,6 +541,10 @@ class NavigationScreen(
                     navNorthUp = settings.navNorthUp
                     autoZoomEnabled = settings.autoZoomEnabled
                     overspeedWarningDeltaKmh = settings.overspeedWarningDeltaKmh
+                    rendererGate.setRouteColours(
+                        com.naviveylin.core.palette.RouteColour.argbOrNone(settings.routeColourDay),
+                        com.naviveylin.core.palette.RouteColour.argbOrNone(settings.routeColourNight)
+                    )
                     // Apply the shared map style (loadStyleSheet blocks on the
                     // native DB thread — run off the main thread; deduped). No
                     // day/night flag follows: the load installs the enabled flags

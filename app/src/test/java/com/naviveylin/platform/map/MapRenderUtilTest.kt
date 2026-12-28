@@ -303,6 +303,44 @@ class MapRenderUtilTest {
         RenderBitmapPool.release(target)
     }
 
+    @Test
+    fun renderIntoPassesTheChosenRouteColourToTheOverlayEntryPoint() {
+        val target = RenderBitmapPool.acquire(100, 100)
+        val colour = 0xff1e88e5.toInt()
+
+        MapRenderUtil.renderInto(
+            client, target, 48.8566, 2.3522, 0.0, 5.0, dpi,
+            routeLats = doubleArrayOf(48.85, 48.86),
+            routeLons = doubleArrayOf(2.35, 2.36),
+            routeColour = colour
+        )
+
+        assertEquals(
+            "the render request carries the chosen route colour",
+            colour,
+            client.lastRouteColour
+        )
+        RenderBitmapPool.release(target)
+    }
+
+    @Test
+    fun renderIntoPassesTheSentinelWhenNoRouteColourIsChosen() {
+        val target = RenderBitmapPool.acquire(100, 100)
+
+        MapRenderUtil.renderInto(
+            client, target, 48.8566, 2.3522, 0.0, 5.0, dpi,
+            routeLats = doubleArrayOf(48.85, 48.86),
+            routeLons = doubleArrayOf(2.35, 2.36)
+        )
+
+        assertEquals(
+            "an unset route colour passes 0, so the stylesheet's own colour stays",
+            0,
+            client.lastRouteColour
+        )
+        RenderBitmapPool.release(target)
+    }
+
     /**
      * The reported defect, at the seam: two surfaces render through the same client in one
      * process (a phone canvas and a car surface). Each request carries the DPI of the surface

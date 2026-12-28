@@ -116,6 +116,7 @@ internal class RendererGate {
 
     private var surface: SurfacePending? = null
     private var dark: Boolean? = null
+    private var routeColours: Pair<Int, Int>? = null
     private var followAnchor: VehicleAnchorPosition? = null
     private var hostPaneRtl: Boolean? = null
     private var hostBottomInsetPx: Int? = null
@@ -167,6 +168,9 @@ internal class RendererGate {
         }
         dark?.let {
             renderer.setDarkPresentation(it)
+        }
+        routeColours?.let {
+            renderer.setRouteColours(it.first, it.second)
         }
         if (reCenter) {
             renderer.reCenter()
@@ -323,6 +327,12 @@ internal class RendererGate {
 
     fun setDarkPresentation(dark: Boolean) {
         rendererOrNull()?.setDarkPresentation(dark) ?: run { this.dark = dark }
+    }
+
+    /** Buffer or apply the route fill colours per presentation (ARGB; 0 = stylesheet default). */
+    fun setRouteColours(day: Int, night: Int) {
+        val ready = rendererOrNull()
+        if (ready != null) ready.setRouteColours(day, night) else routeColours = day to night
     }
 
     /**

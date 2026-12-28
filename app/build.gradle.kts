@@ -42,6 +42,7 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("org.jetbrains.kotlinx.kover")
     id("org.cyclonedx.bom") version "3.4.1"
+    id("com.github.triplet.play")
 }
 
 // Release signing credentials: app/keystore.properties (gitignored) or env vars.
@@ -351,6 +352,32 @@ android {
         checkReleaseBuilds = true
         abortOnError = true
     }
+}
+
+// ── Google Play upload (Gradle Play Publisher) ──────────────────────────
+// The listing (title, descriptions, graphics, release notes) lives in the committed GPP tree
+// `app/src/main/play/` — it is the single source of truth and `tools/check-store-metadata.sh`
+// refuses a field Play would reject. The screenshots and brand images are symlinks into the
+// committed `store/` set (`tools/store/slots.tsv`), never a second copy of the bytes.
+//
+// Tasks (one variant at a time; both flavors are one Play app, one listing):
+//   ./gradlew :app:publishMobileReleaseListing       text + graphics of the listing
+//   ./gradlew :app:publishMobileReleaseBundle        mobile AAB to the configured track
+//   ./gradlew :app:publishAutomotiveReleaseBundle    automotive AAB to its own track
+//
+// Credentials are never committed: either the service-account JSON at the gitignored
+// `app/play-service-account.json`, or the ANDROID_PUBLISHER_CREDENTIALS environment variable.
+// The release notes are derived (`STORE-LISTING.md`, `guidelines/FeatureList.md` §1): copy the
+// version's section into `app/src/main/play/release-notes/<lang>/default.txt` before publishing.
+play {
+    val localKey = file("play-service-account.json")
+    if (localKey.exists()) {
+        serviceAccountCredentials.set(localKey)
+    }
+    defaultToAppBundles.set(true)
+    // Internal track and a draft release until the listing is reviewed in the Console.
+    track.set("internal")
+    releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.DRAFT)
 }
 
 // ── Test coverage (Kover) ───────────────────────────────────────────────

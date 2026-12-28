@@ -1,17 +1,26 @@
-<!-- cachekey: 6c63e54101a937568fa1914a55edb8d545530c061f50ba74fb29147596e42242 area: map-appearance -->
-- **Day, night and any map style** — Every stylesheet in the app, on the phone or the car, shown by file name, applied at once, set to stay. Day and night: On, Off or Automatic — night mode, or a light sensor — so the map and controls go dark, while the car's chrome keeps the host theme. Tiles or a full render; a failed style keeps the one in effect.
+<!-- cachekey: 8a69bd3a0e32961aee19f8d28482f69ba691e0092f5c7312a6343683fbb9e336 area: map-appearance -->
+- **Day, night, or a style choice** — Set the map style — standard, cycle, or winter-sports — and it follows you from phone to Android Auto. Use symbols or icons and tile or direct rendering. Day, night, or automatic with the ambient light sensor, the map and controls dim together; a failed style switch keeps the style you had.
+  <!-- cap: dark-mode#A user change outranks an in-flight settings read -->
   <!-- cap: dark-mode#Ambient light sensor option -->
   <!-- cap: dark-mode#Android Auto template chrome is host-owned and host-themed -->
   <!-- cap: dark-mode#Automatic mode follows environment dimming -->
   <!-- cap: dark-mode#Dark presentation applies to UI controls -->
   <!-- cap: dark-mode#Dark presentation applies to map rendering -->
   <!-- cap: dark-mode#Manual dark mode control -->
+  <!-- cap: dark-mode#The window before the first frame carries the presentation -->
   <!-- cap: dark-mode#Three-state dark mode preference -->
-  <!-- cap: map-styles#All bundled styles are selectable -->
+  <!-- cap: dark-mode#Which app-drawn elements stay visible in dark presentation -->
+  <!-- cap: map-styles#A style switch loads the stylesheet set once -->
   <!-- cap: map-styles#Android Auto settings entry -->
+  <!-- cap: map-styles#Car surface follows the shared preference without a control -->
   <!-- cap: map-styles#Failed style switch keeps previous style -->
+  <!-- cap: map-styles#Icon-versus-symbol preference is a persisted phone setting -->
+  <!-- cap: map-styles#Only route-capable styles are selectable -->
   <!-- cap: map-styles#Persisted style applied on start -->
+  <!-- cap: map-styles#Phone control for the preference -->
   <!-- cap: map-styles#Phone settings entry -->
+  <!-- cap: map-styles#Preference decides which rendering is drawn when both exist -->
+  <!-- cap: map-styles#Preference is applied at start and on change -->
   <!-- cap: map-styles#Style display name is file name without postfix -->
   <!-- cap: map-styles#Style load failure is visible on both surfaces -->
   <!-- cap: map-styles#Style selection is persisted -->

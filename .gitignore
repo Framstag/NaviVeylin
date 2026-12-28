@@ -84,3 +84,7 @@ NuGet.config
 
 # Misc runtime log accidentally committed
 ki_processing_failures.log
+
+# Google Play service-account credentials (never commit)
+app/play-service-account.json
+app/play-credentials.dotenv

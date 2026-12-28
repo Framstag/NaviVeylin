@@ -6,6 +6,9 @@ plugins {
     // `package-structure-as-five-kinds`, design D3); the version is the Kotlin the rest of the build runs.
     id("org.jetbrains.kotlin.jvm") version "2.2.10" apply false
     id("com.google.dagger.hilt.android") version "2.59" apply false
+    // Play Store listing and bundle upload from the committed metadata under app/src/main/play
+    // (see tools/check-store-metadata.sh and app/build.gradle.kts `play {}`).
+    id("com.github.triplet.play") version "4.1.2" apply false
     id("com.google.devtools.ksp") version "2.3.6" apply false
     id("org.jetbrains.kotlin.plugin.serialization") version "2.2.10" apply false
     id("org.jetbrains.kotlinx.kover") version "0.9.9"

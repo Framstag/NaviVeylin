@@ -546,6 +546,7 @@ jobs:
           sudo apt-get install -y -qq --no-install-recommends imagemagick tesseract-ocr tesseract-ocr-eng
           bash tools/check-store-assets.sh
           bash tools/store/tests/store-selftest.sh
+          bash tools/check-store-metadata.sh
 
       # ── the merge, not only the gate ───────────────────────────
       # `:architecture:test` reddens the gate and nothing requires the gate: epic #838's task 5.2 found that a

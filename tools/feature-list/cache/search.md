@@ -1,5 +1,5 @@
-<!-- cachekey: 8a17e8226a800b12845c2e56f9ae1f48d0876e0c829e33b94965ff6c7f1b9686 area: search -->
-- **Find a place by name** — Type a name, a street, or a full address with a postal code: the app searches your offline map as you type and lists streets, addresses, places and points of interest, each with its distance. Recent searches, your favorite locations and your contacts are a tap away, and the map centers on what you pick.
+<!-- cachekey: 00bf42b7dafc1e11735d1a1bb5505cee02b4d7fb78af3666e50af9cf0af2f578 area: search -->
+- **Find places by name** — Find places by name as you type, over structured addresses and free-text names from the map, with perfect matches first and each result showing its distance. The same search sets a route start or destination, a recent search replays its results, and a selection puts a marker on the map.
   <!-- cap: location-search#A repeated query text still runs the search -->
   <!-- cap: location-search#Admin region follows user movement -->
   <!-- cap: location-search#Auto-focused search input -->
@@ -14,9 +14,11 @@
   <!-- cap: location-search#Result item display -->
   <!-- cap: location-search#Search button on map screen -->
   <!-- cap: location-search#Search resilient to inconsistent map data -->
+  <!-- cap: location-search#Search result row type artwork keeps its own colours -->
   <!-- cap: location-search#Search results reusable for route location picking -->
   <!-- cap: location-search#Search scope region name shown in search panel -->
   <!-- cap: location-search#Search scoped by current admin region -->
+  <!-- cap: location-search#Search suggestions follow the newest query text -->
   <!-- cap: location-search#Structured matches above free-text for address queries -->
   <!-- cap: location-search#Suggestions-while-type -->
   <!-- cap: location-search#Transliteration-consistent name matching -->
@@ -26,10 +28,13 @@
   <!-- cap: precise-location-results#Single-result items unchanged -->
   <!-- cap: search-dialog#Contacts mode -->
   <!-- cap: search-dialog#Full-screen dialog behavior -->
+  <!-- cap: search-dialog#Leaving Places mode abandons its search -->
+  <!-- cap: search-dialog#POIs mode offers a name filter beside category and radius -->
   <!-- cap: search-dialog#POIs mode search flow -->
   <!-- cap: search-dialog#Places mode suggestions -->
   <!-- cap: search-dialog#Search mode switch -->
   <!-- cap: search-dialog#Unified search dialog entry points -->
+  <!-- cap: search-free-text#Free-text candidate budget counts kept candidates -->
   <!-- cap: search-free-text#Free-text results merged with structured results -->
   <!-- cap: search-free-text#Free-text results without garbage entries -->
   <!-- cap: search-free-text#Free-text search excludes basemap -->
@@ -52,7 +57,10 @@
   <!-- cap: search-result-ranking#Query attributes classified as criteria or context -->
   <!-- cap: search-result-ranking#Result ordering by tier then distance -->
 
-- **What is around you** — Pick a category, set a radius, and see hotels, restaurants or grocery stores around you, with the distance and a map of the results; tap one for details, and the map fits the place and your position.
+- **What is around you** — Pick a category and a radius up to 100 km, and see the results in a list with distance and an embedded map. Narrow the list by name, open details with a selection, and the map fits every result; closing returns the map to where it was.
+  <!-- cap: poi-search#A POI search keeps its own slot and is abandoned when its view is left -->
+  <!-- cap: poi-search#A filtered search asks for a candidate set, not a page -->
+  <!-- cap: poi-search#A name filter narrows a POI result list -->
   <!-- cap: poi-search#Category and radius selection -->
   <!-- cap: poi-search#Details via single click -->
   <!-- cap: poi-search#Embedded result map fit never clips a result -->
@@ -66,7 +74,7 @@
   <!-- cap: poi-search#Selective action closes both dialogs -->
   <!-- cap: poi-search#Viewport restored when POI search closes -->
 
-- **Your contacts, on the map** — Search your contacts by name: the app asks once whether it may read the address book, and only while you allow it. Choose a person, pick one of their addresses, and the app resolves it to a place on the map, with the standard actions to show it, add it to favorites, or start navigation.
+- **Your contacts on the map** — Search the people in your address book who have a postal address, choose one, and see the address resolved and opened in details, ready to navigate. Access is optional and explained once, and the feature appears only while you grant it.
   <!-- cap: address-book-permission#Decision is remembered -->
   <!-- cap: address-book-permission#First-use rationale dialog before permission request -->
   <!-- cap: address-book-permission#Permission state drives feature visibility -->

@@ -1,0 +1,25 @@
+NaviVeylin turns your phone, tablet or Android car into a fully offline navigation device. Maps come from OpenStreetMap, routing runs on the device, and no account is needed.
+
+OFFLINE MAPS
+Download the world basemap and the regions you need and keep them on the device. Downloads show progress, survive a failed or cancelled update, and the map keeps working where there is no network.
+
+TURN-BY-TURN NAVIGATION
+Plan a trip, pick car, bicycle or pedestrian, and see the whole route with distance, estimated travel time and a scrollable turn list. While driving, the next turn is shown in large type with its icon and street, the one after it, the lane arrows for complex junctions, your speed and the speed limit, the remaining time and distance, and the estimated arrival time. Off route, the drawn route stays on the map while the reroute is calculated.
+
+SEARCH AND PLACES
+Search your offline map by name, street or full address as you type — streets, addresses, places and points of interest with their distance. Recent searches, favorites and contacts are a tap away. Long-press the map to see what is under your finger, with address, area, coordinates, a mini map and buttons to save or navigate. See what is around you by category and radius.
+
+FAVORITES
+Group favorites, give each group a color and your own order, star the ones you use most, and see every saved place as a marker on the map.
+
+MAP STYLES AND APPEARANCE
+Choose any bundled map style and apply it at once. Day and night modes: on, off or automatic, so the map and controls go dark with the light.
+
+SHARING
+Share a place from another app, a map link, a geo link or plain text and it opens on the map centered on the location; in the car the same link starts the route.
+
+IN YOUR CAR
+Android Automotive OS head units and Android Auto projection are supported from one app: the car shows the host's own instruction panel, route list, pan, zoom and compass controls, and search and details screens. The phone stays usable while the car session is live.
+
+TRANSPARENT AND PRIVATE
+Navigation runs on-device, so your location is not transmitted. The diagnostics log stays on the device, free of coordinates, for at most 7 days. The app credits OpenStreetMap, links to the copyright page and opens the full license list of the bundled components offline. English and German, phone and car.

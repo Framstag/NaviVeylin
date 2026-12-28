@@ -1,0 +1,25 @@
+NaviVeylin macht dein Handy, Tablet oder dein Android-Autoradio zu einem vollständig offline arbeitenden Navigationsgerät. Die Karten stammen von OpenStreetMap, die Routenberechnung läuft auf dem Gerät, und ein Konto ist nicht nötig.
+
+OFFLINE-KARTEN
+Lade die Weltbasiskarte und die Regionen, die du brauchst, herunter und behalte sie auf dem Gerät. Downloads zeigen ihren Fortschritt, überstehen eine fehlgeschlagene oder abgebrochene Aktualisierung, und die Karte funktioniert weiter, wo es kein Netz gibt.
+
+TURN-BY-TURN-NAVIGATION
+Plane eine Fahrt, wähle Auto, Fahrrad oder Fußweg und sieh die ganze Route mit Entfernung, geschätzter Fahrtzeit und scrollbarer Abbiegeliste. Während der Fahrt siehst du die nächste Abbiegung groß mit Symbol und Straßennamen, die übernächste, die Spurpfeile für komplexe Kreuzungen, deine Geschwindigkeit und das Tempolimit, die Restzeit und Reststrecke sowie die geschätzte Ankunftszeit. Weicht die Route ab, bleibt die gezeichnete Route auf der Karte, während die neue berechnet wird.
+
+SUCHE UND ORTE
+Durchsuche deine Offline-Karte beim Tippen nach Namen, Straße oder vollständiger Adresse – Straßen, Adressen, Orte und Orte von Interesse mit ihrer Entfernung. Letzte Suchen, Favoriten und Kontakte sind einen Tipp entfernt. Halte die Karte gedrückt, um zu sehen, was unter dem Finger liegt: mit Adresse, Fläche, Koordinaten, Mini-Karte und Schaltflächen zum Speichern oder Navigieren. Sieh dir nach Kategorie und Umkreis an, was in deiner Nähe liegt.
+
+FAVORITEN
+Gruppiere deine Favoriten, gib jeder Gruppe eine Farbe und deine eigene Reihenfolge, markiere die wichtigsten mit einem Stern und sieh jeden gespeicherten Ort als Markierung auf der Karte.
+
+KARTENSTILE UND DARSTELLUNG
+Wähle einen der mitgelieferten Kartenstile und wende ihn sofort an. Tag- und Nachtmodus: ein, aus oder automatisch, sodass Karte und Bedienelemente mit dem Licht dunkel werden.
+
+TEILEN
+Teile einen Ort aus einer anderen App, einem Kartenlink, einem Geo-Link oder reinem Text, und er öffnet sich auf der Karte um die Position zentriert; im Auto startet derselbe Link die Route.
+
+IM AUTO
+Android Automotive OS und Android Auto per Telefonprojektion werden aus einer App unterstützt: Das Auto zeigt das eigene Hinweisfeld des Hosts, die Routenliste, Schwenk-, Zoom- und Kompass-Bedienelemente sowie Such- und Detailansichten. Das Handy bleibt nutzbar, während die Auto-Sitzung läuft.
+
+TRANSPARENT UND PRIVAT
+Die Navigation läuft auf dem Gerät, dein Standort wird nicht übertragen. Das Diagnoseprotokoll bleibt ohne Koordinaten höchstens 7 Tage auf dem Gerät. Die App nennt OpenStreetMap, verlinkt die Copyright-Seite und öffnet die vollständige Lizenzliste der mitgelieferten Komponenten offline. Deutsch und Englisch, Handy und Auto.

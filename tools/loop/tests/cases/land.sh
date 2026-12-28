@@ -20,13 +20,14 @@ loop_shell_cases() {
 
 case_leftovers_aCleanRequestIsLanded() {
   # files: tools/loop/close-arm.sh tools/loop/leftovers.sh tools/loop/evidence.sh tools/loop/lib.sh tools/loop/loop.conf tools/loop/events.tsv tools/loop/layout.tsv tools/loop/run.sh tools/loop/shared.tsv tools/tooling.json
-  # The boundary hands every owner request the forge does not call conflicting to the close arm's landing (issues #1491,
-  # #1553). Request #1550 read CLEAN at 14:14 and was still unmerged at 15:06, across three boundary passes, because
-  # `rebase_conflicting_requests` acted on `CONFLICTING` alone and both landing paths are local. #1553 landed the CLEAN
-  # ones, but a request the forge had not judged yet read `UNKNOWN` and the CLEAN-only filter dropped it, so it never
-  # reached the arm's own mergeability wait (`forge_merge_ready`). The arm hands each request it is given to the close
-  # arm's own landing and closes the item with the merge commit as its evidence; a request another author opened, one
-  # the forge calls `CONFLICTING`, and one already merged are left exactly as they stand.
+  # The boundary hands the owner's own requests the forge can take now and the ones it has not judged yet to the close
+  # arm's landing (issues #1491, #1553). Request #1550 read CLEAN at 14:14 and was still unmerged at 15:06, across
+  # three boundary passes, because `rebase_conflicting_requests` acted on `CONFLICTING` alone and both landing paths
+  # are local. #1553 landed the CLEAN ones, but a request the forge had not judged yet read `UNKNOWN` and the CLEAN-only
+  # filter dropped it, so it never reached the arm's own mergeability wait (`forge_merge_ready`). The arm hands each
+  # request it is given to the close arm's own landing and closes the item with the merge commit as its evidence; a
+  # request another author opened, one the forge calls `CONFLICTING`, one already merged and one the forge reads
+  # `MERGEABLE` — a request whose head the run has not published — are left exactly as they stand.
   local d p log out
   d=$(scratch); p=$(new_project); log="$d/boundary.log"; : > "$log"
   cat > "$d/probe.sh" <<'EOS'
@@ -69,10 +70,12 @@ EOS
   out=$(bash "$d/probe.sh" "$LOOP_PROJECT_ROOT/tools/loop" "$p" "$log" 2>&1) || fail "the boundary pass could not run: $out"
   assert_eq "landing 42 9077 fix/issue-42-the-clean-one" "$(grep '^landing ' "$log" | head -1)" \
     "the request the forge calls clean is handed to the landing, with the item its branch names"
-  assert_eq "4" "$(grep -c '^landing ' "$log" || true)" \
-    "and every owner request the forge does not call conflicting is handed too: the held check, the branch behind the base and the request the forge has not judged yet"
+  assert_eq "2" "$(grep -c '^landing ' "$log" || true)" \
+    "and the request the forge has not judged yet is handed too: a request the forge reads MERGEABLE is left, its head not published"
   assert_contains "$(cat "$log")" "landing 47 9082 fix/issue-47-not-yet-judged" \
     "the request the forge has not judged yet reaches the landing, so the arm's mergeability wait can read it again"
+  assert_not_contains "$(cat "$log")" "9078" "a request the forge reads MERGEABLE is left as it stands"
+  assert_not_contains "$(cat "$log")" "9080" "and so is the one whose branch is behind the base"
   assert_not_contains "$(cat "$log")" "9079" "another author's request is left as it stands"
   assert_not_contains "$(cat "$log")" "9083" "a request the forge calls conflicting is left to the rebase pass"
   assert_not_contains "$(cat "$log")" "9081" "a request this arm has already landed is not landed a second time"

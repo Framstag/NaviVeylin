@@ -8829,11 +8829,12 @@ redden the suite.
   with `sed -i` to a file a sibling case may be reading in the pool
 - **Case**: `mutation#theLiveEngineIsNeverTheTarget`
 ### Requirement: The boundary hands a mergeable standing request to the landing
+### Requirement: The boundary hands a standing request the forge can take to the landing
 
-The item boundary SHALL hand each standing pull request of the owner's own that the forge does not answer
-`CONFLICTING` to the close arm's landing, reading the forge's own `mergeable` field rather than a `CLEAN` merge state. A
-request the forge answers `CONFLICTING` SHALL be left to the rebase pass, and a request whose mergeability the forge
-has not computed yet (`UNKNOWN`) SHALL be handed so the arm's own mergeability wait reads it again.
+The item boundary SHALL hand each standing pull request of the owner's own that the forge calls `CLEAN`, and each one
+whose mergeability the forge has not computed yet (`UNKNOWN`), to the close arm's landing. A request the forge answers
+`CONFLICTING` SHALL be left to the rebase pass, and a request it answers `MERGEABLE` SHALL be left as it stands: its
+head is one the run has not published, and the run asks the forge about a branch it can see.
 
 #### Scenario: A request the forge has not judged is handed to the landing
 
@@ -8845,4 +8846,10 @@ has not computed yet (`UNKNOWN`) SHALL be handed so the arm's own mergeability w
 
 - **WHEN** the boundary lists an owner request the forge reads `CONFLICTING`
 - **THEN** it is not handed to the landing
+- **Case**: `leftovers#aCleanRequestIsLanded`
+
+#### Scenario: A request the forge reads mergeable is left as it stands
+
+- **WHEN** the boundary lists an owner request the forge reads `MERGEABLE`
+- **THEN** it is not handed to the landing, because its head is a branch the run has not published
 - **Case**: `leftovers#aCleanRequestIsLanded`

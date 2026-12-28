@@ -1316,6 +1316,14 @@
       "userVisible": false,
       "surfaces": []
     },
+    "vehicle-profile": {
+      "area": "settings-legal",
+      "userVisible": true,
+      "surfaces": [
+        "phone",
+        "car"
+      ]
+    },
     "viewport-persist": {
       "area": "map-interaction",
       "userVisible": true,

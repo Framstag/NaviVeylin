@@ -1,0 +1,8 @@
+docsize probe over /home/tim/projects/NaviVeylin/.pi/worktrees/item-2
+  Build.md bytes=18718 headings5-9=3
+  BuildRelease.md bytes=15480 headings5-9=3
+  BuildTests.md bytes=19724
+  PASS theBuildDocumentFitsItsBound
+  PASS theReleaseSectionsMovedToTheirDocument
+  PASS theTestDocumentFitsItsBound
+tests=3 failures=0

@@ -1,0 +1,8 @@
+docsize probe over /home/tim/projects/NaviVeylin/.pi/worktrees/item-2
+  Build.md bytes=33772 headings5-9=3
+  BuildRelease.md bytes=absent headings5-9=0
+  BuildTests.md bytes=19724
+  FAIL theBuildDocumentFitsItsBound — Build.md is 33772 bytes, past the bound 32000
+  FAIL theReleaseSectionsMovedToTheirDocument — BuildRelease.md does not exist
+  PASS theTestDocumentFitsItsBound
+tests=3 failures=2

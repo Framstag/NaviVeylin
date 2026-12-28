@@ -400,8 +400,12 @@ jobs:
       # registry measures one percentage per module and the merged report
       # cannot be split back into its modules (`tools/build-inputs.sh`).
       # One invocation, so the test tasks behind all of them run once.
+      # `-PjvmTestsOnly` matches the test step above (guidelines/Build.md §3): without it the licence
+      # inventory joins the variant's assets again, the unit-test asset merge changes its inputs and both
+      # `:app` suites re-execute here (run 52378107004: 6m 01s, 2 suites re-run; the report tasks only
+      # read what the test step measured).
       - name: Generate coverage reports
-        run: ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" :koverHtmlReport :koverXmlReport :app:koverXmlReport :auto:koverXmlReport :core:koverXmlReport :osmscout-client-java:jacocoTestReport :osmscout-client-java:jacocoVendoredTestReport
+        run: ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" :koverHtmlReport :koverXmlReport :app:koverXmlReport :auto:koverXmlReport :core:koverXmlReport :osmscout-client-java:jacocoTestReport :osmscout-client-java:jacocoVendoredTestReport -PjvmTestsOnly
 
       - name: Upload coverage reports
         uses: actions/upload-artifact@v7

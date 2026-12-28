@@ -50,6 +50,10 @@ abstract class FakeRenderBase : OSMScoutClient() {
     /** Route polyline longitudes from the last [renderWithRouteAndPois] (null when unset). */
     var lastRouteLons: DoubleArray? = null
 
+    /** Route colour passed to the last render entry point (0 when the stylesheet's own was kept). */
+    @Volatile
+    var lastRouteColour: Int = 0
+
     /** Magnification of the last render (either entry point; -1 until first render). */
     @Volatile
     var lastRenderMag: Double = -1.0
@@ -91,7 +95,8 @@ abstract class FakeRenderBase : OSMScoutClient() {
         routeLats: DoubleArray?, routeLons: DoubleArray?,
         favoriteLats: DoubleArray?, favoriteLons: DoubleArray?,
         searchSelLat: Double, searchSelLon: Double,
-        trackLats: DoubleArray?, trackLons: DoubleArray?
+        trackLats: DoubleArray?, trackLons: DoubleArray?,
+        routeColor: Int
     ): IntArray? {
         renderWithRouteAndPoisCount.incrementAndGet()
         variantCalls.add("render")
@@ -100,6 +105,7 @@ abstract class FakeRenderBase : OSMScoutClient() {
         lastSearchSelLon = searchSelLon
         lastRouteLats = routeLats
         lastRouteLons = routeLons
+        lastRouteColour = routeColor
         lastRenderLat = lat
         lastRenderLon = lon
         lastRenderMag = magnification
@@ -138,9 +144,11 @@ abstract class FakeRenderBase : OSMScoutClient() {
         favoriteLats: DoubleArray?, favoriteLons: DoubleArray?,
         searchSelLat: Double, searchSelLon: Double,
         trackLats: DoubleArray?, trackLons: DoubleArray?,
+        routeColor: Int,
         pixels: java.nio.ByteBuffer
     ): Boolean {
         renderIntoCount.incrementAndGet()
+        lastRouteColour = routeColor
         val hasOverlays = (favoriteLats != null && favoriteLats.isNotEmpty()) ||
             !searchSelLat.isNaN() ||
             (routeLats != null && routeLats.isNotEmpty()) ||
@@ -149,7 +157,7 @@ abstract class FakeRenderBase : OSMScoutClient() {
             renderWithRouteAndPois(
                 width, height, lat, lon, angle, magnification, dpi,
                 routeLats, routeLons, favoriteLats, favoriteLons, searchSelLat, searchSelLon,
-                trackLats, trackLons
+                trackLats, trackLons, routeColor
             )
         } else {
             render(width, height, lat, lon, angle, magnification, dpi)

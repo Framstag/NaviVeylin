@@ -38,6 +38,11 @@ import kotlin.math.pow
  * daylight motorway is `#bbbbbb`, a desaturated cycling palette that does not
  * use this scheme (see the change design, Non-Goals).
  *
+ * Both presentations are covered: the daylight cases read the first declaration
+ * of a name (the `IF daylight` branch) and the dark cases read the last (the
+ * `ELSE` branch). The dark route pair was once `#ff000088` over white, which
+ * left the night way label `#cccccc` at 1.60:1 (issue #1353).
+ *
  * JNI-free by design: no `FakeOSMScoutClient` / `OSMScoutClient` touch, no
  * `@Config` — the default Robolectric sandbox only, so it cannot fall foul of
  * the "stub .so already loaded in another classloader" rule.
@@ -140,6 +145,58 @@ class DaylightPaletteContrastTest {
                 val gap = hueDistance(core, road)
                 assertTrue(
                     "$style: the route hue (${hueOf(core)} deg) is only $gap deg from " +
+                        "${name}Color (${hueOf(road)} deg), needs >= $HUE_MIN deg",
+                    gap >= HUE_MIN
+                )
+            }
+        }
+    }
+
+    // ----------------------------------------------------------- dark route
+
+    @Test
+    fun nightRouteFillKeepsNightWayLabelsLegible() {
+        val route = nightPaletteOf("include/route.oss")
+        val label = nightPaletteOf("standard.oss").color("wayLabelColor")
+        val core = routeCore(route)
+        val contrast = contrast(label, core)
+
+        assertTrue(
+            "the night way label $label on the composited night route core $core is " +
+                "${fmt(contrast)}:1, needs >= ${fmt(TEXT_MIN)}:1 — the label is drawn on top of the route",
+            contrast >= TEXT_MIN
+        )
+    }
+
+    @Test
+    fun nightRouteCentreReadsAgainstItsCasing() {
+        val route = nightPaletteOf("include/route.oss")
+        val core = routeCore(route)
+        val casing = route.color("routeCasingColor")
+        val edge = contrast(core, casing)
+
+        assertTrue(
+            "the night route centre $core against its casing $casing is ${fmt(edge)}:1, " +
+                "needs >= ${fmt(EDGE_MIN)}:1",
+            edge >= EDGE_MIN
+        )
+        assertTrue(
+            "the night route centre must differ from its casing so the rim reads as a border",
+            core != casing
+        )
+    }
+
+    @Test
+    fun nightRouteFillHueStaysClearOfEveryRoadClass() {
+        val route = nightPaletteOf("include/route.oss")
+        val core = routeCore(route)
+
+        for ((style, palette) in nightSchemeStyles()) {
+            for (name in ROAD_CLASSES) {
+                val road = palette.color("${name}Color")
+                val gap = hueDistance(core, road)
+                assertTrue(
+                    "$style: the night route hue (${hueOf(core)} deg) is only $gap deg from " +
                         "${name}Color (${hueOf(road)} deg), needs >= $HUE_MIN deg",
                     gap >= HUE_MIN
                 )
@@ -263,6 +320,11 @@ class DaylightPaletteContrastTest {
         "winter-sports.oss" to paletteOf("winter-sports.oss")
     )
 
+    private fun nightSchemeStyles(): List<Pair<String, Palette>> = listOf(
+        "standard.oss" to nightPaletteOf("standard.oss", LAND_SEA),
+        "winter-sports.oss" to nightPaletteOf("winter-sports.oss")
+    )
+
     private fun raw(assetPath: String): String =
         context.assets.open(assetPath).use { it.readBytes().decodeToString() }
 
@@ -280,6 +342,21 @@ class DaylightPaletteContrastTest {
             }
         }
         return Palette(assets.joinToString(), declarations)
+    }
+
+    /**
+     * A stylesheet's resolved dark colours: the **last** declaration of a name wins, which is the
+     * `ELSE` branch — every colour that branches on the presentation is declared inside
+     * `IF daylight { ... }` before the `ELSE { ... }` block.
+     */
+    private fun nightPaletteOf(vararg assets: String): Palette {
+        val declarations = linkedMapOf<String, String>()
+        for (asset in assets) {
+            for ((name, expression) in colorLines("stylesheets/$asset")) {
+                declarations[name] = expression
+            }
+        }
+        return Palette("night: " + assets.joinToString(), declarations)
     }
 
     private fun colorLines(assetPath: String): List<Pair<String, String>> {

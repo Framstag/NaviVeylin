@@ -155,6 +155,24 @@ class AutoMapRenderer internal constructor(
     @Volatile internal var routeLats: DoubleArray? = null
     @Volatile internal var routeLons: DoubleArray? = null
 
+    /**
+     * The active route's fill colours, ARGB, one per presentation; 0 keeps the stylesheet's own.
+     * The render picks by [darkPresentation], so a presentation flip re-renders with the right one
+     * on the same frame (spec: `route-appearance` — Both surfaces draw the route with the same
+     * colours).
+     */
+    @Volatile internal var routeColourDay: Int = 0
+    @Volatile internal var routeColourNight: Int = 0
+
+    /** Set the active route's fill colours per presentation (ARGB; 0 = stylesheet default). */
+    fun setRouteColours(day: Int, night: Int) {
+        if (routeColourDay == day && routeColourNight == night) return
+        routeColourDay = day
+        routeColourNight = night
+        blitEligible = false
+        requestRender()
+    }
+
     // Destination marker (spec: auto-destination-details)
     @Volatile internal var destMarkerLat = Double.NaN
     @Volatile internal var destMarkerLon = Double.NaN

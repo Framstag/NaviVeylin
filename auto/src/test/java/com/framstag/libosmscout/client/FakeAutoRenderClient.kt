@@ -60,13 +60,19 @@ class FakeAutoRenderClient : OSMScoutClient() {
         routeLats: DoubleArray?, routeLons: DoubleArray?,
         favoriteLats: DoubleArray?, favoriteLons: DoubleArray?,
         searchSelLat: Double, searchSelLon: Double,
-        trackLats: DoubleArray?, trackLons: DoubleArray?
+        trackLats: DoubleArray?, trackLons: DoubleArray?,
+        routeColor: Int
     ): IntArray? {
         renderCalls.add(listOf(lat, lon, angle, magnification))
+        lastRouteColour = routeColor
         renderDpis.add(dpi)
         onRender?.invoke()
         return IntArray(width * height) { 0xFFCCCCCC.toInt() }
     }
+
+    /** The route colour of the last render call (0 = stylesheet default). */
+    @Volatile
+    var lastRouteColour: Int = 0
 
     /** The buffer-taking render path: the same request and pixels, written into the caller's storage. */
     override fun renderInto(
@@ -77,9 +83,11 @@ class FakeAutoRenderClient : OSMScoutClient() {
         favoriteLats: DoubleArray?, favoriteLons: DoubleArray?,
         searchSelLat: Double, searchSelLon: Double,
         trackLats: DoubleArray?, trackLons: DoubleArray?,
+        routeColor: Int,
         pixels: java.nio.ByteBuffer
     ): Boolean {
         renderCalls.add(listOf(lat, lon, angle, magnification))
+        lastRouteColour = routeColor
         renderDpis.add(dpi)
         onRender?.invoke()
         val target = pixels.asIntBuffer()

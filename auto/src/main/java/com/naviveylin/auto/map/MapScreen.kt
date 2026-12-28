@@ -522,6 +522,10 @@ class MapScreen(
      */
     private fun applySettings(settings: com.naviveylin.core.port.AutoSettings) {
         browseAnchor = VehicleAnchorPosition.fromId(settings.freeDrivingAnchorId)
+        rendererGate.setRouteColours(
+            com.naviveylin.core.palette.RouteColour.argbOrNone(settings.routeColourDay),
+            com.naviveylin.core.palette.RouteColour.argbOrNone(settings.routeColourNight)
+        )
         // When opened via the details "Show" action (initialCenter set), the
         // map must stay centered on the requested destination — follow mode
         // would snap it back to the current GPS position.

@@ -633,6 +633,8 @@ public class OSMScoutClient {
      * @param searchSelLon   search selection longitude (-1 if none)
      * @param trackLats      track polyline latitudes (can be null)
      * @param trackLons      track polyline longitudes (can be null)
+     * @param routeColor     ARGB colour overriding the active route's fill (the way's ColorFeature;
+     *                       0 keeps the stylesheet's own colour)
      * @return ARGB pixel array, or null on error
      */
     public native int[] renderWithRouteAndPois(
@@ -642,7 +644,8 @@ public class OSMScoutClient {
         double[] routeLats, double[] routeLons,
         double[] favoriteLats, double[] favoriteLons,
         double searchSelLat, double searchSelLon,
-        double[] trackLats, double[] trackLons);
+        double[] trackLats, double[] trackLons,
+        int routeColor);
 
     /**
      * Render the map into pixel storage the caller supplies, allocating no frame-sized
@@ -672,7 +675,7 @@ public class OSMScoutClient {
      * <p>
      * The pixels are the same ones {@link #renderWithRouteAndPois(int, int, double, double,
      * double, double, double, double[], double[], double[], double[], double, double,
-     * double[], double[])} returns for the same request: both run the same native render body,
+     * double[], double[], int)} returns for the same request: both run the same native render body,
      * each writing its own destination's layout.
      *
      * @param width         output frame width in pixels
@@ -690,6 +693,8 @@ public class OSMScoutClient {
      * @param searchSelLon  search selection longitude (NaN if none)
      * @param trackLats     track polyline latitudes (can be null)
      * @param trackLons     track polyline longitudes (can be null)
+     * @param routeColor    ARGB colour overriding the active route's fill (the way's ColorFeature;
+     *                       0 keeps the stylesheet's own colour)
      * @param pixels        the caller's direct pixel buffer, at least width*height*4 bytes
      * @return true when the frame was written into {@code pixels}; false when the request is
      *         unusable (no open database, a rejected viewport or magnification, a missing,
@@ -704,6 +709,7 @@ public class OSMScoutClient {
         double[] favoriteLats, double[] favoriteLons,
         double searchSelLat, double searchSelLon,
         double[] trackLats, double[] trackLons,
+        int routeColor,
         java.nio.ByteBuffer pixels);
 
     /** See {@link OSMScoutClientConveniences#renderWithRoute}. */

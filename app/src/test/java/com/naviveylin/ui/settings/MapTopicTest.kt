@@ -38,6 +38,8 @@ class MapTopicTest {
                 "poi-symbols",
                 "dark-mode",
                 "ambient-sensitivity",
+                "route-colour-day",
+                "route-colour-night",
                 "orientation-browse",
                 "orientation-navigation",
                 "auto-zoom",
@@ -173,6 +175,8 @@ class MapTopicTest {
             listOf(
                 "map-style",
                 "dark-mode",
+                "route-colour-day",
+                "route-colour-night",
                 "orientation-browse",
                 "orientation-navigation",
                 "auto-zoom"

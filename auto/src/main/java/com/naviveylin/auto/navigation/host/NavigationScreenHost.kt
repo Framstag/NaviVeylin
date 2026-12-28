@@ -252,6 +252,10 @@ internal fun NavigationScreen.resolveStreetName(pos: AutoPosition) {
  * setting changes during navigation").
  */
 internal fun NavigationScreen.applyLiveSettings(settings: AutoSettings) {
+    rendererGate.setRouteColours(
+        com.naviveylin.core.palette.RouteColour.argbOrNone(settings.routeColourDay),
+        com.naviveylin.core.palette.RouteColour.argbOrNone(settings.routeColourNight)
+    )
     if (NavigationScreen.settingsDiffer(
             settings,
             laneHintsEnabled,

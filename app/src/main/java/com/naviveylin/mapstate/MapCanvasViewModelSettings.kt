@@ -6,6 +6,7 @@ import com.naviveylin.core.runtime.BundledMapStyles
 import com.naviveylin.core.runtime.BundledMapStyles.DEFAULT_STYLE_NAME
 import com.naviveylin.core.runtime.MapStyleLoadReporter
 import com.naviveylin.core.platform.stringResolver
+import com.naviveylin.core.palette.RouteColour
 import com.naviveylin.core.geometry.VehicleAnchorPosition
 import com.naviveylin.data.AmbientLightSensitivity
 import com.naviveylin.settings.AppSettings
@@ -220,6 +221,20 @@ internal enum class MapStyleApplyReason(
 internal fun MapCanvasViewModel.resolvedDaylight(): Boolean = darkModeController.isDarkPresentation.value
 
 /**
+ * Hand the active route's fill colour for the resolved presentation to the renderer (spec:
+ * `route-appearance` — The active route's colour is the user's choice). `null`/an unparseable
+ * stored value passes the sentinel 0, so the stylesheet's own colour stays; a real colour is the
+ * route way's ColorFeature and costs one frame, no stylesheet reload.
+ */
+internal fun MapCanvasViewModel.pushRouteColour(
+    dark: Boolean,
+    settings: AppSettings = settingsController.settings.value
+) {
+    val stored = if (dark) settings.routeColourNight else settings.routeColourDay
+    mapRenderer?.setRouteColour(RouteColour.argbOrNone(stored))
+}
+
+/**
  * The one entry point that applies the style/flag pair to the native client (spec: map-styles -
  * One stylesheet load per active style and flag set): a request whose pair equals the recorded
  * one performs no native call, unless [reason] says the native side may have dropped earlier
@@ -274,6 +289,7 @@ internal fun MapCanvasViewModel.pushDaylight(daylight: Boolean, force: Boolean =
     }
     if (outcome == MapDaylightPush.FAILED) return
     appliedMapStyle = AppliedMapStyle(appliedMapStyle?.styleName, daylight)
+    pushRouteColour(daylight)
     // Both halves re-render this surface: a value it had not drawn, and a *forced* re-push — the
     // `STARTUP_DB_READY` / `FIRST_RENDERED_FRAME` reasons exist because the native side may have dropped
     // the earlier push, so the map has to render again under it.
@@ -562,6 +578,7 @@ private suspend fun MapCanvasViewModel.reapplyPersistedStyle(settings: AppSettin
     if (!preferSymbolSetByUser) {
         applyPreferSymbolIcons(preferSymbolPoiIcons, invalidate = mapRenderer != null)
     }
+    pushRouteColour(resolvedDaylight(), settings)
 }
 
 /**
@@ -617,6 +634,7 @@ private suspend fun MapCanvasViewModel.applyDocumentStyleFields(settings: AppSet
         _uiState.value =
             _uiState.value.copy(ambientLightSensitivity = settings.ambientLightSensitivity)
     }
+    pushRouteColour(resolvedDaylight(), settings)
 }
 
 /**
@@ -651,6 +669,7 @@ internal fun MapCanvasViewModel.applySurfaceWrite(settings: AppSettings) {
         mapRenderer?.renderMode = settings.renderMode
         mapRenderer?.invalidateStyle()
     }
+    pushRouteColour(resolvedDaylight(), settings)
 }
 
 /**

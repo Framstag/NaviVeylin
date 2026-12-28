@@ -384,6 +384,25 @@ class RendererGateTest {
     }
 
     @Test
+    fun theCarFrameCarriesTheChosenRouteColourForTheAppliedPresentation() {
+        val client = FakeAutoRenderClient()
+        val renderer = renderers.track(AutoMapRenderer(client, initialProjectionDpi = 240.0))
+        renderer.asyncLoopsEnabled = false
+        renderer.onSurfaceCreated(surfaceMock(), 100, 100)
+        val day = 0xff1e88e5.toInt()
+        val night = 0xff880e4f.toInt()
+
+        renderer.setRouteColours(day, night)
+        renderer.setDarkPresentation(false)
+        renderer.renderFrame()
+        assertEquals("the daylight frame carries the chosen daylight colour", day, client.lastRouteColour)
+
+        renderer.setDarkPresentation(true)
+        renderer.renderFrame()
+        assertEquals("the dark frame carries the chosen dark colour", night, client.lastRouteColour)
+    }
+
+    @Test
     fun aProjectionDpiChangeReRendersAtTheNewDpi() {
         // Spec: render-projection-dpi — "Car surface replacement": a DPI change applies to the
         // car's own subsequent frames and produces a full native render at the new value (the

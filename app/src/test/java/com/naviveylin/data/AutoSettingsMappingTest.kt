@@ -46,6 +46,24 @@ class AutoSettingsMappingTest {
     }
 
     @Test
+    fun routeColoursRoundTripForBothSurfaces() {
+        val app = AppSettings(routeColourDay = "#1e88e5", routeColourNight = "#880e4f")
+        val auto = app.toAutoSettings()
+        assertEquals("#1e88e5", auto.routeColourDay)
+        assertEquals("#880e4f", auto.routeColourNight)
+        val back = auto.toAppSettings(AppSettings())
+        assertEquals("#1e88e5", back.routeColourDay)
+        assertEquals("#880e4f", back.routeColourNight)
+
+        // An unset colour stays null (the stylesheet's own default) in both directions.
+        val unset = AppSettings()
+        assertEquals(null, unset.toAutoSettings().routeColourDay)
+        assertEquals(null, unset.toAutoSettings().routeColourNight)
+        assertEquals(null, AutoSettings().toAppSettings(unset).routeColourDay)
+        assertEquals(null, AutoSettings().toAppSettings(unset).routeColourNight)
+    }
+
+    @Test
     fun appToAutoPreservesDeltaWithOtherFields() {
         val app = AppSettings(followMode = true, autoZoomEnabled = false, overspeedWarningDeltaKmh = 30)
         val auto = app.toAutoSettings()

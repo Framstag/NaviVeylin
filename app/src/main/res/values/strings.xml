@@ -535,4 +535,23 @@
     <string name="settings_help_anchor">Where the map keeps the vehicle marker instead of the centre.</string>
     <string name="settings_help_car_anchor">The car\'s own position. Until one is chosen here, Android Auto uses the phone\'s position.</string>
     <string name="settings_anchor_inherit">Uses the phone value</string>
+    <!-- The active route's colour rows and their picker (spec: `route-appearance`). -->
+    <string name="route_colour_day">Route colour (day)</string>
+    <string name="route_colour_night">Route colour (night)</string>
+    <string name="settings_help_route_colour">The colour the active route is drawn in. A colour that is not readable on the map is refused.</string>
+    <string name="route_colour_default">Style default</string>
+    <string name="route_colour_violet">Violet</string>
+    <string name="route_colour_blue">Blue</string>
+    <string name="route_colour_teal">Teal</string>
+    <string name="route_colour_green">Green</string>
+    <string name="route_colour_deep_violet">Deep violet</string>
+    <string name="route_colour_magenta">Magenta</string>
+    <string name="route_colour_dark_teal">Dark teal</string>
+    <string name="route_colour_dark_green">Dark green</string>
+    <string name="route_colour_slate">Slate</string>
+    <string name="route_colour_orange">Orange</string>
+    <string name="route_colour_measurement">Text %1$s:1 · edge %2$s:1 · hue %3$s°</string>
+    <string name="route_colour_refused_text">Refused: text contrast %1$s:1, needs %2$s:1</string>
+    <string name="route_colour_refused_edge">Refused: edge contrast %1$s:1, needs %2$s:1</string>
+    <string name="route_colour_refused_hue">Refused: hue %1$s° from a road colour, needs %2$s°</string>
 </resources>

@@ -81,6 +81,8 @@ class MapRenderer(
     // ---- Route overlay data ----
     @Volatile private var routeLats: DoubleArray? = null
     @Volatile private var routeLons: DoubleArray? = null
+    /** ARGB colour overriding the active route's fill; 0 keeps the stylesheet's own colour. */
+    @Volatile private var routeColour: Int = 0
     @Volatile private var routeStartLat = Double.NaN
     @Volatile private var routeStartLon = Double.NaN
     @Volatile private var routeDestLat = Double.NaN
@@ -195,6 +197,7 @@ class MapRenderer(
         val searchSelectedLon: Double,
         val routeLats: DoubleArray?,
         val routeLons: DoubleArray?,
+        val routeColour: Int,
         val routeStartLat: Double,
         val routeStartLon: Double,
         val routeDestLat: Double,
@@ -350,6 +353,19 @@ class MapRenderer(
         routeStartLon = Double.NaN
         routeDestLat = Double.NaN
         routeDestLon = Double.NaN
+        epoch.incrementAndGet()
+        tileCache.clear()
+        submitDebounced(currentLat, currentLon, currentMag, currentAngle,
+            currentLat, currentLon, currentMag, currentAngle, forceFullRender = true)
+    }
+
+    /**
+     * Set the colour the active route's fill is drawn in (ARGB; 0 keeps the stylesheet's colour).
+     * A change re-renders the current view in one full frame — no stylesheet reload.
+     */
+    fun setRouteColour(colour: Int) {
+        if (routeColour == colour) return
+        routeColour = colour
         epoch.incrementAndGet()
         tileCache.clear()
         submitDebounced(currentLat, currentLon, currentMag, currentAngle,
@@ -692,6 +708,7 @@ class MapRenderer(
             favoriteLats, favoriteLons,
             searchSelectedLat, searchSelectedLon,
             routeLats, routeLons,
+            routeColour,
             routeStartLat, routeStartLon,
             routeDestLat, routeDestLon,
             markerLat, markerLon, markerBearing, markerAccuracy,

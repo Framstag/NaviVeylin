@@ -22,7 +22,8 @@ enum class SettingControl {
     SWITCH,
     SLIDER,
     CHOICE,
-    SELECT
+    SELECT,
+    COLOR
 }
 
 /** One value a [SettingControl.CHOICE] or [SettingControl.SELECT] row offers. */
@@ -58,6 +59,14 @@ sealed interface SettingControlPayload {
      * `settings-surface` — "A finite value set is presented as options, never only by cycling").
      */
     data class Select(val choices: List<SettingChoice>, val columns: Int = 1) : SettingControlPayload
+
+    /**
+     * The options of a [SettingControl.COLOR] row: colours the user may pick for a route
+     * presentation, plus the empty key for "the stylesheet's own default". The surface opens its own
+     * sheet, shows each option's measured text/edge/hue values and refuses an unreadable pick with
+     * the measurement that failed (spec: `route-appearance`).
+     */
+    data class ColorPicker(val choices: List<SettingChoice>, val dark: Boolean) : SettingControlPayload
 }
 
 /**

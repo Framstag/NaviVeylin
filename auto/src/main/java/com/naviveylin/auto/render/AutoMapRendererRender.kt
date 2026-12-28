@@ -169,6 +169,7 @@ internal fun AutoMapRenderer.fullRender(surf: Surface, w: Int, h: Int) {
     val frameLon = viewportLon
     val frameAngle = viewportAngle
     val frameMag = viewportZoomFraction
+    val frameRouteColour = if (darkPresentation) routeColourNight else routeColourDay
 
     // The GPS marker is NOT passed to the native renderer (the JNI
     // setGpsMarker export was removed upstream in favor of Kotlin-side
@@ -191,7 +192,8 @@ internal fun AutoMapRenderer.fullRender(surf: Surface, w: Int, h: Int) {
             routeLats = routeLats,
             routeLons = routeLons,
             favoriteLats = favoriteLats,
-            favoriteLons = favoriteLons
+            favoriteLons = favoriteLons,
+            routeColour = frameRouteColour
         )
     } catch (t: Throwable) {
         // Never strand a pooled target when the render throws.

@@ -59,7 +59,27 @@ private val ambientSensitivityChoices = listOf(
 
 
 /**
- * The two orientations of the browse map, labelled as the quick sheet labels them
+ * The colours a user can choose for the active route's fill, per presentation. The empty key is the
+ * stylesheet's own default; every other key is a stylesheet hex, so the stored value is the colour
+ * itself and the renderer's ColorFeature reads it directly. Both presentations share the list; the
+ * guard refuses a colour that is unreadable in the presentation it is offered for (spec:
+ * `route-appearance`).
+ */
+private val routeColourChoices = listOf(
+    SettingChoice(key = "", labelRes = R.string.route_colour_default),
+    SettingChoice(key = "#ba68c8d9", labelRes = R.string.route_colour_violet),
+    SettingChoice(key = "#1e88e5", labelRes = R.string.route_colour_blue),
+    SettingChoice(key = "#00897b", labelRes = R.string.route_colour_teal),
+    SettingChoice(key = "#43a047", labelRes = R.string.route_colour_green),
+    SettingChoice(key = "#4a148c", labelRes = R.string.route_colour_deep_violet),
+    SettingChoice(key = "#880e4f", labelRes = R.string.route_colour_magenta),
+    SettingChoice(key = "#004d40", labelRes = R.string.route_colour_dark_teal),
+    SettingChoice(key = "#1b5e20", labelRes = R.string.route_colour_dark_green),
+    SettingChoice(key = "#37474f", labelRes = R.string.route_colour_slate),
+    SettingChoice(key = "#fb8c00", labelRes = R.string.route_colour_orange)
+)
+
+/** The two orientations of the browse map, labelled as the quick sheet labels them
  * (spec: `compass-settings` — Per-mode orientation setting).
  */
 private val browseOrientationChoices = listOf(
@@ -150,6 +170,30 @@ internal val mapTopicRows: List<SettingSpec> = listOf(
         write = { settings, value ->
             settings.copy(ambientLightSensitivity = sensitivityOf(value))
         }
+    ),
+    SettingSpec(
+        key = "route-colour-day",
+        topic = SettingsTopic.MAP,
+        section = mapPresentationSection,
+        scope = SettingScope.SHARED,
+        labelRes = R.string.route_colour_day,
+        helpShortRes = R.string.settings_help_route_colour,
+        control = SettingControl.COLOR,
+        payload = SettingControlPayload.ColorPicker(choices = routeColourChoices, dark = false),
+        read = { settings -> settings.routeColourDay ?: "" },
+        write = { settings, value -> settings.copy(routeColourDay = value.ifEmpty { null }) }
+    ),
+    SettingSpec(
+        key = "route-colour-night",
+        topic = SettingsTopic.MAP,
+        section = mapPresentationSection,
+        scope = SettingScope.SHARED,
+        labelRes = R.string.route_colour_night,
+        helpShortRes = R.string.settings_help_route_colour,
+        control = SettingControl.COLOR,
+        payload = SettingControlPayload.ColorPicker(choices = routeColourChoices, dark = true),
+        read = { settings -> settings.routeColourNight ?: "" },
+        write = { settings, value -> settings.copy(routeColourNight = value.ifEmpty { null }) }
     ),
     SettingSpec(
         key = "orientation-browse",

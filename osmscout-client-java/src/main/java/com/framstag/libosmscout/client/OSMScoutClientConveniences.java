@@ -124,6 +124,6 @@ final class OSMScoutClientConveniences {
                                              routeLats, routeLons,
                                              null, null,
                                              Double.NaN, Double.NaN,
-                                             null, null);
+                                             null, null, 0);
     }
 }

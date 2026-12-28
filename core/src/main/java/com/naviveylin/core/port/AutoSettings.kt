@@ -48,5 +48,12 @@ data class AutoSettings(
      * auto/free-driving — Follow mode activated), resolved the same way as
      * [routingAnchorId].
      */
-    val freeDrivingAnchorId: String = com.naviveylin.core.geometry.VehicleAnchorPosition.DEFAULT.id
+    val freeDrivingAnchorId: String = com.naviveylin.core.geometry.VehicleAnchorPosition.DEFAULT.id,
+    /**
+     * The active route's daylight fill colour as a stylesheet hex, or `null` for the stylesheet's
+     * own default (spec: `route-appearance` — Both surfaces draw the route with the same colours).
+     */
+    val routeColourDay: String? = null,
+    /** The active route's dark fill colour as a stylesheet hex, or `null` for the stylesheet default. */
+    val routeColourNight: String? = null
 )

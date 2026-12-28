@@ -30,7 +30,9 @@ internal fun AppSettings.toAutoSettings(): AutoSettings = AutoSettings(
     // until an anchor is chosen on the car (spec: auto-map-layout — "Car falls back
     // to the phone value until configured on the car").
     routingAnchorId = autoRoutingAnchorId ?: routingAnchorId,
-    freeDrivingAnchorId = autoFreeDrivingAnchorId ?: freeDrivingAnchorId
+    freeDrivingAnchorId = autoFreeDrivingAnchorId ?: freeDrivingAnchorId,
+    routeColourDay = routeColourDay,
+    routeColourNight = routeColourNight
 )
 
 /**
@@ -53,6 +55,8 @@ internal fun AutoSettings.toAppSettings(current: AppSettings): AppSettings = cur
     // is the value the phone reads.
     autoVoiceGuidanceEnabled = voiceGuidanceEnabled,
     announceGpsState = announceGpsState,
+    routeColourDay = routeColourDay,
+    routeColourNight = routeColourNight,
     // The car's own anchor fields are deliberately NOT written here: they are set
     // only by an explicit anchor selection on the car
     // (AutoSettingsProvider.saveCarAnchor). A generic settings write (dark mode,

@@ -1,7 +1,9 @@
 package com.naviveylin.ui.settings
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -42,14 +45,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color as ComposeColor
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.naviveylin.R
+import com.naviveylin.core.palette.RouteColour
+import com.naviveylin.core.palette.RouteColourGuard
+import com.naviveylin.core.palette.RouteColourPredicate
+import com.naviveylin.core.palette.RouteColourVerdict
 import com.naviveylin.settings.AppSettings
 import kotlinx.coroutines.launch
+import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Test handle on the surface's root: the band a host composes it into. */
@@ -81,6 +91,15 @@ internal const val SETTINGS_SELECT_OPTION_TAG_PREFIX = "settings-select-option-"
 
 /** Test handle prefix on one option of a `CHOICE` row, so a case points at an option, not its text. */
 internal const val SETTINGS_CHOICE_OPTION_TAG_PREFIX = "settings-choice-option-"
+
+/** Test handle on the sheet that carries a `COLOR` row's options. */
+internal const val SETTINGS_COLOR_SHEET_TAG = "settings-color"
+
+/** Test handle prefix on one option of a `COLOR` row. */
+internal const val SETTINGS_COLOR_OPTION_TAG_PREFIX = "settings-color-option-"
+
+/** Test handle on the refusal line a `COLOR` sheet shows for an unreadable pick. */
+internal const val SETTINGS_COLOR_REFUSAL_TAG = "settings-color-refusal"
 
 /**
  * The settings surface, hosted on whatever page is showing (design D2, D3; spec: `settings-surface`).
@@ -152,6 +171,9 @@ fun SettingsSurface(
     // A `SELECT` row's options are a surface of their own too, because a set of more than four values
     // is not an inline list (design D5).
     var openSelect by remember { mutableStateOf<SettingSpec?>(null) }
+    // A `COLOR` row opens its own sheet, which shows each option's measured readability and refuses
+    // an unreadable pick in place (spec: `route-appearance`).
+    var openColor by remember { mutableStateOf<SettingSpec?>(null) }
     Surface(
         modifier = modifier
             .fillMaxSize()
@@ -169,7 +191,8 @@ fun SettingsSurface(
                     settings = settings,
                     onWrite = onWrite,
                     onOpenHelp = { openHelp = it },
-                    onOpenSelect = { openSelect = it }
+                    onOpenSelect = { openSelect = it },
+                    onOpenColor = { openColor = it }
                 )
             }
         }
@@ -189,6 +212,21 @@ fun SettingsSurface(
                 ) {
                     Text(stringResource(R.string.settings_help_close))
                 }
+            }
+        }
+        openColor?.let { row ->
+            val picker = row.payload as? SettingControlPayload.ColorPicker
+            if (picker != null) {
+                ColorPickerSheet(
+                    choices = picker.choices,
+                    dark = picker.dark,
+                    selectedKey = row.read(settings),
+                    onDismiss = { openColor = null },
+                    onPick = { key ->
+                        openColor = null
+                        onWrite(row, key)
+                    }
+                )
             }
         }
         openSelect?.let { row ->
@@ -305,7 +343,8 @@ private fun SettingsTopicPage(
     settings: AppSettings,
     onWrite: (SettingSpec, String) -> Unit,
     onOpenHelp: (Int) -> Unit,
-    onOpenSelect: (SettingSpec) -> Unit
+    onOpenSelect: (SettingSpec) -> Unit,
+    onOpenColor: (SettingSpec) -> Unit
 ) {
     val visible = rows.filter { it.enabled(settings) }
     Column(
@@ -329,7 +368,8 @@ private fun SettingsTopicPage(
                     settings = settings,
                     onWrite = onWrite,
                     onOpenHelp = onOpenHelp,
-                    onOpenSelect = onOpenSelect
+                    onOpenSelect = onOpenSelect,
+                    onOpenColor = onOpenColor
                 )
             }
         }
@@ -356,12 +396,14 @@ private fun SettingRow(
     settings: AppSettings,
     onWrite: (SettingSpec, String) -> Unit,
     onOpenHelp: (Int) -> Unit,
-    onOpenSelect: (SettingSpec) -> Unit
+    onOpenSelect: (SettingSpec) -> Unit,
+    onOpenColor: (SettingSpec) -> Unit
 ) {
     val value = row.read(settings)
     val rowClick: (() -> Unit)? = when {
         row.control == SettingControl.SWITCH -> ({ onWrite(row, if (value == "on") "off" else "on") })
         row.control == SettingControl.SELECT -> ({ onOpenSelect(row) })
+        row.control == SettingControl.COLOR -> ({ onOpenColor(row) })
         else -> null
     }
     val rowModifier = Modifier
@@ -417,6 +459,18 @@ private fun SettingRow(
                 )
 
                 SettingControl.SELECT -> {
+                    Text(
+                        text = valueText(row, value),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null
+                    )
+                }
+
+                SettingControl.COLOR -> {
                     Text(
                         text = valueText(row, value),
                         style = MaterialTheme.typography.bodyMedium,
@@ -584,7 +638,121 @@ private fun valueText(row: SettingSpec, value: String): String {
             ?.firstOrNull { choice -> choice.key == value }
         if (chosen != null) return choiceLabel(chosen)
     }
+    if (row.control == SettingControl.COLOR) {
+        val choices = (row.payload as? SettingControlPayload.ColorPicker)?.choices.orEmpty()
+        val chosen = choices.firstOrNull { choice -> choice.key == value }
+        if (chosen != null) return choiceLabel(chosen)
+        return value.ifEmpty { stringResource(R.string.route_colour_default) }
+    }
     val format = row.valueFormatRes ?: return value
     val number = value.toIntOrNull() ?: return value
     return stringResource(format, number)
 }
+
+/**
+ * A `COLOR` row's options (spec: `route-appearance`): each option is drawn with its measured text
+ * contrast, edge contrast and hue distance so the user sees why it is offered, and tapping an
+ * unreadable colour shows the predicate it missed with its measured value and threshold — the
+ * stored colour is left unchanged.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ColorPickerSheet(
+    choices: List<SettingChoice>,
+    dark: Boolean,
+    selectedKey: String,
+    onDismiss: () -> Unit,
+    onPick: (String) -> Unit
+) {
+    val context = LocalContext.current
+    var refusal by remember { mutableStateOf<String?>(null) }
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .testTag(SETTINGS_COLOR_SHEET_TAG)
+        ) {
+            choices.forEach { choice ->
+                val argb = if (choice.key.isEmpty()) {
+                    if (dark) RouteColourGuard.DEFAULT_DARK_ARGB else RouteColourGuard.DEFAULT_DAYLIGHT_ARGB
+                } else {
+                    RouteColour.parseHex(choice.key)?.argb
+                }
+                val colour = argb?.let { RouteColour(it) }
+                val verdict = colour?.let { RouteColourGuard.check(it, dark) }
+                val measurement = colour?.let { RouteColourGuard.measure(it, dark) }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            when (verdict) {
+                                is RouteColourVerdict.Refused -> refusal = refusalMessage(context, verdict)
+                                RouteColourVerdict.Allowed -> {
+                                    refusal = null
+                                    onPick(choice.key)
+                                }
+                                null -> Unit
+                            }
+                        }
+                        .testTag(SETTINGS_COLOR_OPTION_TAG_PREFIX + choice.key.ifEmpty { "default" })
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        Modifier
+                            .size(24.dp)
+                            .background(ComposeColor(argb ?: 0x00000000))
+                    )
+                    Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                        Text(
+                            text = choiceLabel(choice),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        if (measurement != null) {
+                            Text(
+                                text = stringResource(
+                                    R.string.route_colour_measurement,
+                                    fmt(measurement.textContrast),
+                                    fmt(measurement.edgeContrast),
+                                    fmtHue(measurement.minHueDistance)
+                                ),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                    RadioButton(selected = selectedKey == choice.key, onClick = null)
+                }
+            }
+            refusal?.let { message ->
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                        .testTag(SETTINGS_COLOR_REFUSAL_TAG)
+                )
+            }
+        }
+    }
+}
+
+private fun refusalMessage(context: android.content.Context, refused: RouteColourVerdict.Refused): String =
+    when (refused.predicate) {
+        RouteColourPredicate.TEXT_CONTRAST -> context.getString(
+            R.string.route_colour_refused_text, fmt(refused.measured), fmt(refused.required)
+        )
+        RouteColourPredicate.EDGE_CONTRAST -> context.getString(
+            R.string.route_colour_refused_edge, fmt(refused.measured), fmt(refused.required)
+        )
+        RouteColourPredicate.HUE_DISTANCE -> context.getString(
+            R.string.route_colour_refused_hue, fmtHue(refused.measured), fmtHue(refused.required)
+        )
+    }
+
+private fun fmt(value: Double): String = String.format(Locale.ROOT, "%.2f", value)
+
+private fun fmtHue(value: Double): String = String.format(Locale.ROOT, "%.0f", value)

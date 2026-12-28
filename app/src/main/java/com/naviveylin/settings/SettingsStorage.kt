@@ -163,6 +163,20 @@ data class AppSettings(
     /** Android Auto's own free-driving anchor; `null` = inherit [freeDrivingAnchorId]. */
     val autoFreeDrivingAnchorId: String? = null,
     /**
+     * The colour the active route's fill is drawn in during daylight presentation, as a stylesheet
+     * hex (`#rrggbb` / `#rrggbbaa`), or `null` for the stylesheet's own default (spec:
+     * `route-appearance` — The active route's colour is the user's choice). Chosen on the phone and
+     * read by the car from the same value; the renderer takes it as the route way's ColorFeature, so
+     * a change costs one frame. Additive with a default, so an older settings file decodes to the
+     * stylesheet default.
+     */
+    val routeColourDay: String? = null,
+    /**
+     * The colour the active route's fill is drawn in during dark presentation, or `null` for the
+     * stylesheet's own default (spec: `route-appearance`). Same value both surfaces read.
+     */
+    val routeColourNight: String? = null,
+    /**
      * The map database the phone opened last (spec: `start-map-selection` — the last opened map is
      * reopened at the next start). Phone-only: the car renders every installed database and never
      * reads this value. `null` until a map has been opened on this install, and also for a settings

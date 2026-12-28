@@ -92,7 +92,8 @@ class FakeMapScreenClient(
         searchSelLat: Double,
         searchSelLon: Double,
         trackLats: DoubleArray?,
-        trackLons: DoubleArray?
+        trackLons: DoubleArray?,
+        routeColor: Int
     ): IntArray = IntArray(width * height) { 0xFFCCCCCC.toInt() }
 
     /** The buffer-taking render path: the same dummy pixels, written into the caller's storage. */
@@ -112,6 +113,7 @@ class FakeMapScreenClient(
         searchSelLon: Double,
         trackLats: DoubleArray?,
         trackLons: DoubleArray?,
+        routeColor: Int,
         pixels: java.nio.ByteBuffer
     ): Boolean {
         val target = pixels.asIntBuffer()

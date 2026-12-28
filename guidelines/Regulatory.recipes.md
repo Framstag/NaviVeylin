@@ -21,7 +21,7 @@ and Play Console Help.
 
 Keep the licence gate green; extend the curated inputs when a dependency changes. The machinery is
 `licenses/native-license-map.json`, `licenses/license-policy.json`, the task group `license` and
-`checkLicensePolicy` (`Build.md` §9).
+`checkLicensePolicy` (`BuildRelease.md` §9).
 
 - NaviVeylin code — GPL-3.0-or-later: complete corresponding source offer, licence + copyright
   notices, no additional restrictions.

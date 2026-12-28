@@ -2,7 +2,7 @@
 # The build graph a JVM-only test run asks Gradle for (change `fix-jvm-test-run-needs-no-native-tree`,
 # spec `build-sbom` — "A JVM-only test run does not require the native tree").
 #
-# The licence inventory is a variant asset source (`guidelines/Build.md` §9), so the unit-test graph used to
+# The licence inventory is a variant asset source (`guidelines/BuildRelease.md` §9), so the unit-test graph used to
 # carry `generateLicenseAssets` → `generateSbom` → `mergeNativeSbom`, and `mergeNativeSbom` read vcpkg's
 # installed-status file while the task was being *created*. A tree without a vcpkg checkout therefore could
 # not configure `./gradlew test` at all (issue #270: 26 s, `Could not create task ':app:mergeNativeSbom'`,

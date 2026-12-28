@@ -1,0 +1,257 @@
+run#aWorkerThatLeftNoConclusionsIsReported|   the continuation's prompt says the block is absent, so it knows it inherited nothing: 'absent' not found in: # Worker, continued — one item, the work a bound ended
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| You are the **second** process of one item, and the same role as the first: the item's worker. The run started the
+run#aWorkerThatLeftNoConclusionsIsReported| first one, it did the diagnosis, it applied part of the change — and the run **ended it** when its context reached
+run#aWorkerThatLeftNoConclusionsIsReported| the split this profile records — `LOOP_ITEM_CONTEXT_WARN` before the stop, or `LOOP_ITEM_CONTEXT_MAX` at it: a session
+run#aWorkerThatLeftNoConclusionsIsReported| that has grown past that reading re-reads everything it carries on every further turn, so a fresh session on the same
+run#aWorkerThatLeftNoConclusionsIsReported| tree is the cheaper half of that bound, not a second item's budget.
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| What the run did before starting you: it wrote the work that process left to the patch named below, put the tree back
+run#aWorkerThatLeftNoConclusionsIsReported| on the branch's HEAD, applied that patch onto it, and removed the child. So the tree you are handed **already holds
+run#aWorkerThatLeftNoConclusionsIsReported| that work**, committed nowhere, and nothing about the item has been measured yet: no gate ran, no reviewer read it.
+run#aWorkerThatLeftNoConclusionsIsReported| There is nobody to ask either — a question you cannot answer from the tree is a verdict (`skipped`) with the reason,
+run#aWorkerThatLeftNoConclusionsIsReported| never a guess and never a request.
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| **Your instructions are your role's own.** Read `tools/loop/prompts/worker.md` under the project's root: it is the
+run#aWorkerThatLeftNoConclusionsIsReported| worker's skeleton, and everything in it applies to you — the phases, the project's routing for the kind of change it
+run#aWorkerThatLeftNoConclusionsIsReported| is, the block headed **What your own shell and tools refuse**, and the report block that ends your output. Read it
+run#aWorkerThatLeftNoConclusionsIsReported| before your first edit; it is one call, and it is the whole of the rules this run would otherwise hand you twice.
+run#aWorkerThatLeftNoConclusionsIsReported| That file is the skeleton and not a rendered prompt, so its placeholders stand there unsubstituted: the values are in
+run#aWorkerThatLeftNoConclusionsIsReported| the block below, and the one section the run inserts in place of its gate placeholder — where your session ends and
+run#aWorkerThatLeftNoConclusionsIsReported| who archives the change — is at the **end of this file**, rendered for this run.
+run#aWorkerThatLeftNoConclusionsIsReported| Only this block is different, because it is the state you were handed instead of a clean base:
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| - item: **#21**
+run#aWorkerThatLeftNoConclusionsIsReported| - class: **bug** — when it is `feature`, the item takes the **propose-first** path, exactly as that
+run#aWorkerThatLeftNoConclusionsIsReported|   skeleton says. The patch below may already carry a plan; if it does, it is the plan you continue, not a second one.
+run#aWorkerThatLeftNoConclusionsIsReported| - how the first process ended, in the run's own words: `the child reached the recorded context checkpoint of 90000 tokens (LOOP_ITEM_CONTEXT_WARN) at 150000 tokens — the run ended it and everything it started`
+run#aWorkerThatLeftNoConclusionsIsReported| - the work it left, as a patch: `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/leftover-from-killed-run.patch` — 1 file(s), 1 hunk(s):
+run#aWorkerThatLeftNoConclusionsIsReported|   - demo-fix.txt
+run#aWorkerThatLeftNoConclusionsIsReported| - what the process before you **read**, path by path: `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/tool-result-ledger.tsv` — the item's own tool-result ledger, one line per path
+run#aWorkerThatLeftNoConclusionsIsReported|   this item's children were handed (`sha`, turn, size, session, path); the session is the name of the prompt the run gave
+run#aWorkerThatLeftNoConclusionsIsReported|   the child that read it — `worker-prompt` for the worker phase, `worker-gate-prompt` for the gate phase. Every line is a
+run#aWorkerThatLeftNoConclusionsIsReported|   path some child of this item already opened, and not one of them is in your context, so ask for a passage
+run#aWorkerThatLeftNoConclusionsIsReported|   (`ctx_read mode="lines:N-M"`) rather than for a file whole: the rule over this ledger answers a read of a path whose
+run#aWorkerThatLeftNoConclusionsIsReported|   content is unchanged since with one line naming the turn, the size and that call, and a path that changed since with
+run#aWorkerThatLeftNoConclusionsIsReported|   only a bounded head of it and a `[LOOP-REPEAT-EDIT: …]` line. What that process **made** of what it read is not in the
+run#aWorkerThatLeftNoConclusionsIsReported|   ledger: that is its own report, `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/worker-report.md`, the answer it was ended with.
+run#aWorkerThatLeftNoConclusionsIsReported| - what the process before you **concluded**: `` — the three-part block it kept for you (what it
+run#aWorkerThatLeftNoConclusionsIsReported|   **established**, what it **rejected and why**, and what it **left**). No ledger and no patch carries it, so read it
+run#aWorkerThatLeftNoConclusionsIsReported|   before the tree; when the run found none it says so in this line rather than hand you an empty inheritance.
+run#aWorkerThatLeftNoConclusionsIsReported| - change root: `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/worktrees/loop` — the tree that stands on the branch's HEAD plus that patch, uncommitted. Your working
+run#aWorkerThatLeftNoConclusionsIsReported|   directory is the project, so `cd` into it and run every command there; the project's own tree is not yours to write.
+run#aWorkerThatLeftNoConclusionsIsReported| - prepared work package: `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/work-package.md` — the item's own text, and the prepared change when the item was filed with
+run#aWorkerThatLeftNoConclusionsIsReported|   one. Read it: it is the whole of what the first process was given, and the same diagnosis starts you.
+run#aWorkerThatLeftNoConclusionsIsReported| - evidence directory (write your evidence here): `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21`
+run#aWorkerThatLeftNoConclusionsIsReported| - scratch directory (the one place beside your change your writes may land): `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/scratch` — it exists before you
+run#aWorkerThatLeftNoConclusionsIsReported|   start, and the first process's own notes are still in it: what it wrote down while it worked stands there and not in
+run#aWorkerThatLeftNoConclusionsIsReported|   the report above. A write with a **relative path** lands in the project's own tree, not in the change root.
+run#aWorkerThatLeftNoConclusionsIsReported| - the run's base commit: `f4fa644326d24ccd7fab469a6f64cd946efa7e30`
+run#aWorkerThatLeftNoConclusionsIsReported| - the project's gate command: `./tools/loop/gate.sh`
+run#aWorkerThatLeftNoConclusionsIsReported| - the project's measuring command: `./tools/loop/measure.sh`
+run#aWorkerThatLeftNoConclusionsIsReported| - the skills this project wants you to use: `openspec-propose openspec-apply-change build-app run-tests revert-check`
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| ## What is yours to do, and what is not
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| 1. **Read what stands in the tree before you write anything**: `git status` and the diff against `f4fa644326d24ccd7fab469a6f64cd946efa7e30` in the
+run#aWorkerThatLeftNoConclusionsIsReported|    change root are the first process's work, and reading it is cheaper than redoing it. The patch above is a record
+run#aWorkerThatLeftNoConclusionsIsReported|    of that work, not a contract: where it is wrong, incomplete or half-applied, fix it in the tree — an unfinished
+run#aWorkerThatLeftNoConclusionsIsReported|    file a killed process left is yours to finish, not a fact you owe.
+run#aWorkerThatLeftNoConclusionsIsReported| 2. **Do not re-derive the diagnosis.** The work package already holds the item, and the tree already holds what the
+run#aWorkerThatLeftNoConclusionsIsReported|    first process made of it. Where the work in the tree does not answer the item, that is a verdict with the reason
+run#aWorkerThatLeftNoConclusionsIsReported|    (the skeleton's own), not a second Phase A from zero.
+run#aWorkerThatLeftNoConclusionsIsReported| 3. **Everything after the diagnosis is yours, unchanged**: the plan, the change, the evidence, the red case, the gate
+run#aWorkerThatLeftNoConclusionsIsReported|    section the run inserted below, and the report block the skeleton states — the last lines of your output are that
+run#aWorkerThatLeftNoConclusionsIsReported|    block, and the run verifies every line of it against the tree.
+run#aWorkerThatLeftNoConclusionsIsReported| 4. **Commit nothing and push nothing.** The run owns git, the branch and the tracker, exactly as the skeleton says: the
+run#aWorkerThatLeftNoConclusionsIsReported|    tree you leave *is* your claim, and a commit is the run's statement about a child that finished.
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| **Complete the change before you run the gate** (issue #837). The gate names the tree it measures and a round's diff
+run#aWorkerThatLeftNoConclusionsIsReported| names the tree it was written from, and those two names have to be one — so every write the completion owes, to the
+run#aWorkerThatLeftNoConclusionsIsReported| change directory and to the classification file its delta owes a row in, is done *before* the gate: copy the XMLs you
+run#aWorkerThatLeftNoConclusionsIsReported| cite into the change's own `evidence/` directory and into
+run#aWorkerThatLeftNoConclusionsIsReported| `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21`, run `bash tools/loop/evidence-check.sh <the change directory> --root .` from the change root and
+run#aWorkerThatLeftNoConclusionsIsReported| fix what it reports, classify this change's own delta before archiving it — one `tools/feature-list/specs.json` line
+run#aWorkerThatLeftNoConclusionsIsReported| per unnamed id under `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/worktrees/loop/openspec/changes/<name>/specs/`: `area` from `tools/feature-list/areas.json`,
+run#aWorkerThatLeftNoConclusionsIsReported| `userVisible`/`surfaces` from the requirement; an id this change does not introduce is **not this step** and stays the
+run#aWorkerThatLeftNoConclusionsIsReported| gate's red — and archive the change with the delta it merges (`openspec archive --yes`) — the change child is
+run#aWorkerThatLeftNoConclusionsIsReported| this child in this shape, so the archive is yours; a rework round starts with the change already archived, and there
+run#aWorkerThatLeftNoConclusionsIsReported| you complete nothing and leave the directory where it is. The date prefix the
+run#aWorkerThatLeftNoConclusionsIsReported| archive adds is what the profile's `LOOP_CHANGE_ARCHIVE_PREFIX` strips from a path before it is hashed, so the tree
+run#aWorkerThatLeftNoConclusionsIsReported| reads the same before and after the move. Nothing outside the change's `evidence/` directory is written after the gate:
+run#aWorkerThatLeftNoConclusionsIsReported| a repair made there is a tree the gate never measured.
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| Run the project's gate **once**, exactly as the run's configuration states it:
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| ```
+run#aWorkerThatLeftNoConclusionsIsReported| cd /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/worktrees/loop && nohup ./tools/loop/gate.sh > /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/gate.log 2>&1 &
+run#aWorkerThatLeftNoConclusionsIsReported| ```
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| A shell whose policy refuses to let one program start another drops the `nohup` and keeps the trailing `&` with both
+run#aWorkerThatLeftNoConclusionsIsReported| streams in that log; the gate outlives the call either way. Keep the path absolute as it stands — `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21`
+run#aWorkerThatLeftNoConclusionsIsReported| is, and a bare `gate.log` would land in the project's own tree.
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| **The wall this call runs into, and the way through it (issue #957).** The harness you run under ends one tool call
+run#aWorkerThatLeftNoConclusionsIsReported| at a **ceiling** of its own — 900 s measured on this host, 1 500 s in the run that filed this issue — and the gate is
+run#aWorkerThatLeftNoConclusionsIsReported| bounded by the profile's own clocks, which are longer than that (`LOOP_GATE_STEP_MAX_SECONDS` for one step,
+run#aWorkerThatLeftNoConclusionsIsReported| `LOOP_ITEM_GATE_SECONDS` for an item's whole gate). So a gate that passes can outlast the call that started it, and a
+run#aWorkerThatLeftNoConclusionsIsReported| gate run inline ends as a call that was cut: no `LOOP-GATE:` line, no tally, and a diff the round after the gate
+run#aWorkerThatLeftNoConclusionsIsReported| refuses for carrying no gate of its own. So the gate is **started detached and polled** — the call that starts it is
+run#aWorkerThatLeftNoConclusionsIsReported| not the call that reads it — and each poll is one `sleep` and one `tail -n`: a wait and a range read, over a file under
+run#aWorkerThatLeftNoConclusionsIsReported| the item's own directory rather than a path of the project's tree, so reading its end is no search of a tree at all:
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| ```
+run#aWorkerThatLeftNoConclusionsIsReported| sleep 600 && tail -n 40 /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/gate.log
+run#aWorkerThatLeftNoConclusionsIsReported| ```
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| The gate is over when the log's last line begins `LOOP-GATE:` — its verdict, the numbers your report quotes — or
+run#aWorkerThatLeftNoConclusionsIsReported| `LOOP-GATE-REFUSED:`, which measured nothing. **A call that ends at its ceiling is the call ending, not the gate**: the
+run#aWorkerThatLeftNoConclusionsIsReported| process it started keeps running (this loop's own record, `tools/loop/loop.conf`), so resume by polling again, and
+run#aWorkerThatLeftNoConclusionsIsReported| never start a second gate — a gate started while one is running refuses with `LOOP-GATE-REFUSED: another gate of this
+run#aWorkerThatLeftNoConclusionsIsReported| tree holds …` and exit `4`, which is the engine saying one gate per tree and not a red gate to repair. Do not end your
+run#aWorkerThatLeftNoConclusionsIsReported| session before that log carries the tally: the gate line you print below is the gate's own, copied.
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| The gate is evidence, not a thing to retry: it is run once per item and its result is quoted, not improved. A
+run#aWorkerThatLeftNoConclusionsIsReported| gate that does not complete inside the run's budget — the run ends a child that outlasts its configured
+run#aWorkerThatLeftNoConclusionsIsReported| wall-clock, and that includes every command you started — is not yours to report: the run records the item
+run#aWorkerThatLeftNoConclusionsIsReported| `blocked` with your log itself, and a second attempt is not yours to make. Two attempts at one gate is how a run
+run#aWorkerThatLeftNoConclusionsIsReported| spends its whole budget inside one child.
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| **The gate is where your session ends.** When it has run, print the gate block below and stop: copy the XMLs you
+run#aWorkerThatLeftNoConclusionsIsReported| cite into `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21` as they are produced, and write nothing else into the tree. The run starts the tail process
+run#aWorkerThatLeftNoConclusionsIsReported| from those lines, and that process reads the archived change's `tasks.md`, the gate line and the last 200 lines of your
+run#aWorkerThatLeftNoConclusionsIsReported| own tool output — which is why you stop here rather than carrying this session's whole context through the record.
+run#aWorkerThatLeftNoConclusionsIsReported| 
+run#aWorkerThatLeftNoConclusionsIsReported| A gate that did not pass is not yours to repair either: the run restores the change to its unarchived name and the tail
+run#aWorkerThatLeftNoConclusionsIsReported| records the item `blocked` with the failing output you printed. What you must leave behind is the evidence of what you
+run#aWorkerThatLeftNoConclusionsIsReported| did — the XMLs in `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21`, the archived change in the change root, and the block below.
+--- run#aWorkerThatLeftNoConclusionsIsReported[0] (exit 1)
+  the continuation's prompt says the block is absent, so it knows it inherited nothing: 'absent' not found in: # Worker, continued — one item, the work a bound ended
+
+You are the **second** process of one item, and the same role as the first: the item's worker. The run started the
+first one, it did the diagnosis, it applied part of the change — and the run **ended it** when its context reached
+the split this profile records — `LOOP_ITEM_CONTEXT_WARN` before the stop, or `LOOP_ITEM_CONTEXT_MAX` at it: a session
+that has grown past that reading re-reads everything it carries on every further turn, so a fresh session on the same
+tree is the cheaper half of that bound, not a second item's budget.
+
+What the run did before starting you: it wrote the work that process left to the patch named below, put the tree back
+on the branch's HEAD, applied that patch onto it, and removed the child. So the tree you are handed **already holds
+that work**, committed nowhere, and nothing about the item has been measured yet: no gate ran, no reviewer read it.
+There is nobody to ask either — a question you cannot answer from the tree is a verdict (`skipped`) with the reason,
+never a guess and never a request.
+
+**Your instructions are your role's own.** Read `tools/loop/prompts/worker.md` under the project's root: it is the
+worker's skeleton, and everything in it applies to you — the phases, the project's routing for the kind of change it
+is, the block headed **What your own shell and tools refuse**, and the report block that ends your output. Read it
+before your first edit; it is one call, and it is the whole of the rules this run would otherwise hand you twice.
+That file is the skeleton and not a rendered prompt, so its placeholders stand there unsubstituted: the values are in
+the block below, and the one section the run inserts in place of its gate placeholder — where your session ends and
+who archives the change — is at the **end of this file**, rendered for this run.
+Only this block is different, because it is the state you were handed instead of a clean base:
+
+- item: **#21**
+- class: **bug** — when it is `feature`, the item takes the **propose-first** path, exactly as that
+  skeleton says. The patch below may already carry a plan; if it does, it is the plan you continue, not a second one.
+- how the first process ended, in the run's own words: `the child reached the recorded context checkpoint of 90000 tokens (LOOP_ITEM_CONTEXT_WARN) at 150000 tokens — the run ended it and everything it started`
+- the work it left, as a patch: `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/leftover-from-killed-run.patch` — 1 file(s), 1 hunk(s):
+  - demo-fix.txt
+- what the process before you **read**, path by path: `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/tool-result-ledger.tsv` — the item's own tool-result ledger, one line per path
+  this item's children were handed (`sha`, turn, size, session, path); the session is the name of the prompt the run gave
+  the child that read it — `worker-prompt` for the worker phase, `worker-gate-prompt` for the gate phase. Every line is a
+  path some child of this item already opened, and not one of them is in your context, so ask for a passage
+  (`ctx_read mode="lines:N-M"`) rather than for a file whole: the rule over this ledger answers a read of a path whose
+  content is unchanged since with one line naming the turn, the size and that call, and a path that changed since with
+  only a bounded head of it and a `[LOOP-REPEAT-EDIT: …]` line. What that process **made** of what it read is not in the
+  ledger: that is its own report, `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/worker-report.md`, the answer it was ended with.
+- what the process before you **concluded**: `` — the three-part block it kept for you (what it
+  **established**, what it **rejected and why**, and what it **left**). No ledger and no patch carries it, so read it
+  before the tree; when the run found none it says so in this line rather than hand you an empty inheritance.
+- change root: `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/worktrees/loop` — the tree that stands on the branch's HEAD plus that patch, uncommitted. Your working
+  directory is the project, so `cd` into it and run every command there; the project's own tree is not yours to write.
+- prepared work package: `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/work-package.md` — the item's own text, and the prepared change when the item was filed with
+  one. Read it: it is the whole of what the first process was given, and the same diagnosis starts you.
+- evidence directory (write your evidence here): `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21`
+- scratch directory (the one place beside your change your writes may land): `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/scratch` — it exists before you
+  start, and the first process's own notes are still in it: what it wrote down while it worked stands there and not in
+  the report above. A write with a **relative path** lands in the project's own tree, not in the change root.
+- the run's base commit: `f4fa644326d24ccd7fab469a6f64cd946efa7e30`
+- the project's gate command: `./tools/loop/gate.sh`
+- the project's measuring command: `./tools/loop/measure.sh`
+- the skills this project wants you to use: `openspec-propose openspec-apply-change build-app run-tests revert-check`
+
+## What is yours to do, and what is not
+
+1. **Read what stands in the tree before you write anything**: `git status` and the diff against `f4fa644326d24ccd7fab469a6f64cd946efa7e30` in the
+   change root are the first process's work, and reading it is cheaper than redoing it. The patch above is a record
+   of that work, not a contract: where it is wrong, incomplete or half-applied, fix it in the tree — an unfinished
+   file a killed process left is yours to finish, not a fact you owe.
+2. **Do not re-derive the diagnosis.** The work package already holds the item, and the tree already holds what the
+   first process made of it. Where the work in the tree does not answer the item, that is a verdict with the reason
+   (the skeleton's own), not a second Phase A from zero.
+3. **Everything after the diagnosis is yours, unchanged**: the plan, the change, the evidence, the red case, the gate
+   section the run inserted below, and the report block the skeleton states — the last lines of your output are that
+   block, and the run verifies every line of it against the tree.
+4. **Commit nothing and push nothing.** The run owns git, the branch and the tracker, exactly as the skeleton says: the
+   tree you leave *is* your claim, and a commit is the run's statement about a child that finished.
+
+**Complete the change before you run the gate** (issue #837). The gate names the tree it measures and a round's diff
+names the tree it was written from, and those two names have to be one — so every write the completion owes, to the
+change directory and to the classification file its delta owes a row in, is done *before* the gate: copy the XMLs you
+cite into the change's own `evidence/` directory and into
+`/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21`, run `bash tools/loop/evidence-check.sh <the change directory> --root .` from the change root and
+fix what it reports, classify this change's own delta before archiving it — one `tools/feature-list/specs.json` line
+per unnamed id under `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/worktrees/loop/openspec/changes/<name>/specs/`: `area` from `tools/feature-list/areas.json`,
+`userVisible`/`surfaces` from the requirement; an id this change does not introduce is **not this step** and stays the
+gate's red — and archive the change with the delta it merges (`openspec archive --yes`) — the change child is
+this child in this shape, so the archive is yours; a rework round starts with the change already archived, and there
+you complete nothing and leave the directory where it is. The date prefix the
+archive adds is what the profile's `LOOP_CHANGE_ARCHIVE_PREFIX` strips from a path before it is hashed, so the tree
+reads the same before and after the move. Nothing outside the change's `evidence/` directory is written after the gate:
+a repair made there is a tree the gate never measured.
+
+Run the project's gate **once**, exactly as the run's configuration states it:
+
+```
+cd /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/worktrees/loop && nohup ./tools/loop/gate.sh > /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/gate.log 2>&1 &
+```
+
+A shell whose policy refuses to let one program start another drops the `nohup` and keeps the trailing `&` with both
+streams in that log; the gate outlives the call either way. Keep the path absolute as it stands — `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21`
+is, and a bare `gate.log` would land in the project's own tree.
+
+**The wall this call runs into, and the way through it (issue #957).** The harness you run under ends one tool call
+at a **ceiling** of its own — 900 s measured on this host, 1 500 s in the run that filed this issue — and the gate is
+bounded by the profile's own clocks, which are longer than that (`LOOP_GATE_STEP_MAX_SECONDS` for one step,
+`LOOP_ITEM_GATE_SECONDS` for an item's whole gate). So a gate that passes can outlast the call that started it, and a
+gate run inline ends as a call that was cut: no `LOOP-GATE:` line, no tally, and a diff the round after the gate
+refuses for carrying no gate of its own. So the gate is **started detached and polled** — the call that starts it is
+not the call that reads it — and each poll is one `sleep` and one `tail -n`: a wait and a range read, over a file under
+the item's own directory rather than a path of the project's tree, so reading its end is no search of a tree at all:
+
+```
+sleep 600 && tail -n 40 /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21/gate.log
+```
+
+The gate is over when the log's last line begins `LOOP-GATE:` — its verdict, the numbers your report quotes — or
+`LOOP-GATE-REFUSED:`, which measured nothing. **A call that ends at its ceiling is the call ending, not the gate**: the
+process it started keeps running (this loop's own record, `tools/loop/loop.conf`), so resume by polling again, and
+never start a second gate — a gate started while one is running refuses with `LOOP-GATE-REFUSED: another gate of this
+tree holds …` and exit `4`, which is the engine saying one gate per tree and not a red gate to repair. Do not end your
+session before that log carries the tally: the gate line you print below is the gate's own, copied.
+
+The gate is evidence, not a thing to retry: it is run once per item and its result is quoted, not improved. A
+gate that does not complete inside the run's budget — the run ends a child that outlasts its configured
+wall-clock, and that includes every command you started — is not yours to report: the run records the item
+`blocked` with your log itself, and a second attempt is not yours to make. Two attempts at one gate is how a run
+spends its whole budget inside one child.
+
+**The gate is where your session ends.** When it has run, print the gate block below and stop: copy the XMLs you
+cite into `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21` as they are produced, and write nothing else into the tree. The run starts the tail process
+from those lines, and that process reads the archived change's `tasks.md`, the gate line and the last 200 lines of your
+own tool output — which is why you stop here rather than carrying this session's whole context through the record.
+
+A gate that did not pass is not yours to repair either: the run restores the change to its unarchived name and the tail
+records the item `blocked` with the failing output you printed. What you must leave behind is the evidence of what you
+did — the XMLs in `/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.F40bUC/cases/000/tree/case.Uo7xsG/repo/.pi/issue-loop/items/21`, the archived change in the change root, and the block below.
+FAIL run#aWorkerThatLeftNoConclusionsIsReported
+loop-selftest: 1 of 1 cases failed

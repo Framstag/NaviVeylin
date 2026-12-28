@@ -35,6 +35,9 @@ Only this block is different, because it is the state you were handed instead of
   content is unchanged since with one line naming the turn, the size and that call, and a path that changed since with
   only a bounded head of it and a `[LOOP-REPEAT-EDIT: …]` line. What that process **made** of what it read is not in the
   ledger: that is its own report, `{{EVIDENCE_DIR}}/worker-report.md`, the answer it was ended with.
+- what the process before you **concluded**: `{{CONCLUSIONS}}` — the three-part block it kept for you (what it
+  **established**, what it **rejected and why**, and what it **left**). No ledger and no patch carries it, so read it
+  before the tree; when the run found none it says so in this line rather than hand you an empty inheritance.
 - change root: `{{CHANGE_ROOT}}` — the tree that stands on the branch's HEAD plus that patch, uncommitted. Your working
   directory is the project, so `cd` into it and run every command there; the project's own tree is not yours to write.
 - prepared work package: `{{WORK_PACKAGE}}` — the item's own text, and the prepared change when the item was filed with

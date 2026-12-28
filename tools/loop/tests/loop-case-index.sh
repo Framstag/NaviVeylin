@@ -754,6 +754,8 @@ loop_run_shell_case() {
     'run#theCheckpointIsTheSplitsOwnReading') fn=case_run_theCheckpointIsTheSplitsOwnReading ;;
     'run#aContinuationRunsToTheStop') fn=case_run_aContinuationRunsToTheStop ;;
     'run#theContinuationIsToldWhatItsFirstWorkerRead') fn=case_run_theContinuationIsToldWhatItsFirstWorkerRead ;;
+    'run#theContinuationIsHandedWhatItsFirstWorkerConcluded') fn=case_run_theContinuationIsHandedWhatItsFirstWorkerConcluded ;;
+    'run#aWorkerThatLeftNoConclusionsIsReported') fn=case_run_aWorkerThatLeftNoConclusionsIsReported ;;
     'run#aSecondChildIsNotEndedByAnEarlierSession') fn=case_run_aSecondChildIsNotEndedByAnEarlierSession ;;
     'run#aChainOfZeroContinuationsEndsAtTheCheckpoint') fn=case_run_aChainOfZeroContinuationsEndsAtTheCheckpoint ;;
     'run#aWorkerBelowItsCheckpointIsNotSplit') fn=case_run_aWorkerBelowItsCheckpointIsNotSplit ;;

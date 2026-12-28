@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 08a26117a3a70e92d9c57bee72f216e49685fec3 --tier fast" tests="0" failures="0" errors="1" time="31" run="3575274">
+  <system-out>loop-selftest: selected 326 of 771 cases (files: guidelines/Backlog.recipes.md openspec/changes/archive/2026-12-27-fix-the-continuation-inherits-the-conclusions/.openspec.yaml openspec/changes/archive/2026-12-27-fix-the-continuation-inherits-the-conclusions/design.md openspec/changes/archive/2026-12-27-fix-the-continuation-inherits-the-conclusions/evidence/gate-evidence-stale.md openspec/changes/a</system-out>
+</testsuite>

@@ -949,7 +949,9 @@ continuation_prep() { # continuation_prep → the attempt this step makes: its p
       continuation_files=$(grep -c '^+++ ' "$continuation_patch" 2>/dev/null || printf 0)
       continuation_hunks=$(grep -c '^@@' "$continuation_patch" 2>/dev/null || printf 0)
       continuation_paths=$(sed -n 's#^+++ b/#  - #p' "$continuation_patch" 2>/dev/null | head -20)
+      conclusions_value_of
       render_prompt "$LOOP_DIR/prompts/worker-continuation.md" "$item_dir/worker-prompt-continuation.md" \
+        "CONCLUSIONS=$conclusions_value" \
         "GATE_STEP=$(gate_step_text "$pre_gate")" \
         "ISSUE=$issue" "CLASS=$class" "PROPOSE_CLASS=$propose_class" \
         "REWORK_BRIEF=$(rework_brief)" \
@@ -1069,7 +1071,9 @@ empty_answer_prep() { # empty_answer_prep → empty_answer_ask 1 when the silenc
     # The prompt names the tree and nothing it does not have: there is no patch, because the child was not ended and
     # nothing was kept — its work is the change root as it stands, uncommitted, which is exactly what `worktree.sh
     # end-item` would commit later.
+    conclusions_value_of
     render_prompt "$LOOP_DIR/prompts/worker-continuation.md" "$item_dir/worker-prompt-retry.md" \
+      "CONCLUSIONS=$conclusions_value" \
       "GATE_STEP=$(gate_step_text "$pre_gate")" \
       "ISSUE=$issue" "CLASS=$class" "PROPOSE_CLASS=$propose_class" \
         "REWORK_BRIEF=$(rework_brief)" \
@@ -1102,6 +1106,17 @@ empty_answer_phase() { # empty_answer_phase → the child the silence is asked o
     --note "exit 0 and no line the run reads (${answer_bytes} B) — the phase was asked once more, and the second asking (exit $worker_exit) wrote $(wc -c < "$worker_report" 2>/dev/null || printf 0) B" >/dev/null 2>&1 || true
 }
 
+
+# The three-part block the two worker prompts owe (issue #1751): the path the process before this child kept, or the
+# word `absent` with the run's own record when it kept none — a continuation is told what it inherited, never handed an
+# empty inheritance to re-derive. It stands at the item's own directory, which the run knows without the ended child's
+# report, and the child a bound ends between turns printed none.
+conclusions_value_of() { # → conclusions_value: the block's path, or `absent` and the run's record when there is none
+  conclusions_value="$item_dir/conclusions.md"
+  [ -f "$conclusions_value" ] && return 0
+  conclusions_value="absent"
+  loop_emit conclusions-absent
+}
 
 render_prompt() { # render_prompt <template> <out> [KEY=VALUE]…
   local template="$1" out="$2"; shift 2

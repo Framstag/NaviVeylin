@@ -271,6 +271,13 @@ in your report, so the reviewer meets it already named rather than paying a roun
 
 {{GATE_STEP}}
 
+## Keep what you concluded, not only what you read
+
+The ledger names the paths you **read**; it cannot name what you made of them, and a fresh session cannot re-read your
+reasoning. Keep a three-part block — **established** with the pointer that proves each part, **rejected and why**,
+**left** — at `{{EVIDENCE_DIR}}/conclusions.md`, and keep it as you work: a block written after the last turn never
+lands. The shape of the three parts is in `{{WORKER_REFERENCE}}`.
+
 ## What the run reads back from your report
 
 End your output with exactly these lines, and keep them the last lines. The run verifies each of them

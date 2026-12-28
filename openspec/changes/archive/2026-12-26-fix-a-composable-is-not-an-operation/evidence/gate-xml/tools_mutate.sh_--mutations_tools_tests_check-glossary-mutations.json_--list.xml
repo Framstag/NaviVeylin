@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/mutate.sh --mutations tools/tests/check-glossary-mutations.json --list" tests="0" failures="0" errors="0" time="0" run="2030936">
+  <system-out>misplaced-term	glossary#aTermInANonCoiningKindIsRefused	only a coining kind declares a term, so a declared word whose type sits in a port, platform or shell package is reported bad-name	glossary#aVacuousSuffixIsRefusedInACoiningKind	a vacuous suffix from the declared lexicon is refused in a coining kind, naming the type, the suffix and the lexicon's reason undeclared-context	glossary#anUndeclaredS</system-out>
+</testsuite>

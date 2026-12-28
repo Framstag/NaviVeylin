@@ -1,0 +1,21 @@
+REVERT-CHECK glossary#aComposableIsNotAnOperation (issue #1619)
+
+mutation: tools/glossary/census.awk — remove the `@Composable` classification, so `fun` names are read as
+`operation` again (the base content of the file, `git show 7b302adc4:tools/glossary/census.awk`).
+
+== red: the case on the mutated census ==
+$ bash tools/tests/check-glossary-selftest.sh --case glossary#aComposableIsNotAnOperation
+FAIL glossary#aComposableIsNotAnOperation
+check-glossary: drift favorite#operation /tmp/glossary-selftest.y1cgzi/composable/app/src/main/java/com/example/map/FavoritePickerDialog.kt:4 — declared=favorite(1) observed=Favorite(1) in the operation role; reported, not refused
+check-glossary: green rows=1 anchored=1 kinds=operation files=2
+
+0 passed, 1 failed
+
+== restore, then green ==
+$ cp <scratch>/census.awk.fixed tools/glossary/census.awk
+$ bash tools/tests/check-glossary-selftest.sh --case glossary#aComposableIsNotAnOperation
+ok   glossary#aComposableIsNotAnOperation — a PascalCase function is a component, not an operation, so it raises no drift
+
+1 passed, 0 failed
+
+The file is restored byte for byte (its sha is the fixed census the gate measures).

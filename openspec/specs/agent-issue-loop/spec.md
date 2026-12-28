@@ -7877,7 +7877,7 @@ refused rather than left to a run whose stop becomes a silent carry-on.
   `tools/loop/worktree-arm.sh`
 - **THEN** the arm holds `worktree_phase` and `item_start_phase`, the entry sources the arm and enters it at both
   sites, and `phases.tsv`'s `worktree` row names that file
-- **AND** the arm takes no `continue` of its own: it hands back `1` from its three next-candidate arms and `2` from its
+- **AND** the arm takes no `continue` of its own: it hands back `1` from its five next-candidate arms and `2` from its
   four stops, and the entry's site maps `1` back onto `continue` and `2` back onto `break`
 - **Case**: `worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody`
 

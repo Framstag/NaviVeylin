@@ -75,8 +75,8 @@ case_worktree_theWorktreeAndTheItemStartAreTheArmsOwnBody() {
   # arm takes neither and the entry's site maps the status back onto the loop. 100.1 mutates one of these returns.
   assert_eq "0" "$(grep -c -E '^[[:space:]]*continue[[:space:]]*$' "$arm")" \
     "the arm takes no loop edge of its own"
-  assert_eq "3" "$(grep -c -E '^[[:space:]]*return 1[[:space:]]*$' "$arm")" \
-    "the three next-candidate arms hand back 1"
+  assert_eq "5" "$(grep -c -E '^[[:space:]]*return 1[[:space:]]*$' "$arm")" \
+    "the five next-candidate arms hand back 1"
   assert_eq "4" "$(grep -c -E '^[[:space:]]*return 2[[:space:]]*$' "$arm")" \
     "the four stops hand back 2"
   assert_eq "1" "$(grep -c -x '    1) continue ;;' "$run")" "the site maps 1 back onto continue"

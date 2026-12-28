@@ -273,17 +273,10 @@ in your report, so the reviewer meets it already named rather than paying a roun
 
 ## Keep what you concluded, not only what you read
 
-The ledger the run keeps names the paths you **read**; it cannot name what you made of them, and a fresh session
-cannot re-read your reasoning at all. So keep a three-part block at `{{EVIDENCE_DIR}}/conclusions.md` — the item's own
-directory — and keep it as you work, not at the end: the bound this exists for is the one that ends a child between
-turns, and a block written after the last turn never lands.
-
-- **established** — what now holds, with the pointer that proves each part (a `file:line`, a command, a measurement);
-- **rejected, and why** — the routes you tried and dropped, which no diff and no ledger can carry;
-- **left** — what the successor must do first.
-
-A continuation reads that block instead of re-deriving it, and when you left none the run records
-`LOOP-CONCLUSIONS: absent` rather than hand your successor an empty inheritance.
+The ledger names the paths you **read**; it cannot name what you made of them, and a fresh session cannot re-read your
+reasoning. Keep a three-part block — **established** with the pointer that proves each part, **rejected and why**,
+**left** — at `{{EVIDENCE_DIR}}/conclusions.md`, and keep it as you work: a block written after the last turn never
+lands. The shape of the three parts is in `{{WORKER_REFERENCE}}`.
 
 ## What the run reads back from your report
 

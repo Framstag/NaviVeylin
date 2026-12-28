@@ -131,3 +131,15 @@ below it. A chain of single-call turns is what turns an item into a decision: it
 long conversation, and the run's turn bound for this role (`LOOP_CHILD_TURNS_MAX_WORKER`) ends the child that runs
 into it. Batch
 the lookups, and split a phase at its first gate (`tools/loop/phase.sh`) rather than carrying one session past it.
+
+## What a conclusion block holds
+
+The three-part block the worker keeps at `{{EVIDENCE_DIR}}/conclusions.md` is read by the continuation that inherits
+the item, so each part names what that reader needs and nothing more:
+
+- **established** — what now holds, with the pointer that proves each part (a `file:line`, a command, a measurement);
+- **rejected, and why** — the routes you tried and dropped, which no diff and no ledger can carry;
+- **left** — what the successor must do first.
+
+A continuation reads that block instead of re-deriving it, and when you left none the run records
+`LOOP-CONCLUSIONS: absent` rather than hand your successor an empty inheritance.

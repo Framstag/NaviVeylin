@@ -1115,7 +1115,7 @@ conclusions_value_of() { # → conclusions_value: the block's path, or `absent` 
   conclusions_value="$item_dir/conclusions.md"
   [ -f "$conclusions_value" ] && return 0
   conclusions_value="absent"
-  printf 'LOOP-CONCLUSIONS: absent\n'
+  loop_emit conclusions-absent
 }
 
 render_prompt() { # render_prompt <template> <out> [KEY=VALUE]…

@@ -2034,11 +2034,13 @@ case_shaping_theOneMechanismCaseIsStated() {
   local body spec guideline
   body=$(consumer_skill_body)
   [ -f "$ISSUES_REPO_ROOT/openspec/specs/shaping-inbox/spec.md" ] || fail "the shaping capability has no spec"
-  [ -f "$ISSUES_REPO_ROOT/guidelines/Backlog.md" ] || fail "the backlog guideline is missing"
+  # The paragraph that states the case for the reader moved to the workflow document (issue #1611): the backlog's
+  # concept document keeps the pointers, and the workflow document carries the shaping inbox's own rules.
+  [ -f "$ISSUES_REPO_ROOT/guidelines/BacklogWorkflow.md" ] || fail "the backlog workflow guideline is missing"
   # The documents are read as one line each: a clause that is stated in a sentence is not stated when the sentence
   # is cut in two by a line break.
   spec=$(tr '\n' ' ' < "$ISSUES_REPO_ROOT/openspec/specs/shaping-inbox/spec.md")
-  guideline=$(tr '\n' ' ' < "$ISSUES_REPO_ROOT/guidelines/Backlog.md")
+  guideline=$(tr '\n' ' ' < "$ISSUES_REPO_ROOT/guidelines/BacklogWorkflow.md")
   assert_contains "$body" "where only one mechanism explains the symptom" \
     "the reader states the case where only one mechanism explains the symptom"
   assert_contains "$spec" \

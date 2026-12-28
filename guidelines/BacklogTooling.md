@@ -2,8 +2,9 @@
 
 The tooling over the backlog: the declared checks that file, reopen and close an item, the boundary that lets
 another project use the same mechanism, and where the agent process runs when the loop hands it work. The
-backlog itself — what an item is, what the tracker holds, who may write what, how it becomes work — is
-`guidelines/Backlog.md`; the rule that keeps both documents honest is `Backlog.md` §14.
+backlog itself — what an item is, what the tracker holds and the invariants — is `guidelines/Backlog.md`; who
+may write what, the decision queue, the shaping inbox and how an item becomes work are
+`guidelines/BacklogWorkflow.md`; the rule that keeps these documents honest is `Backlog.md` §14.
 
 **Read the section that owns your topic, not this whole document.** The section list is
 `tools/look.sh '^## ' --path guidelines/BacklogTooling.md`; AGENTS.md's Documentation Map routes a kind of change here.

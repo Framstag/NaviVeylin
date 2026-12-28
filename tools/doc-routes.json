@@ -540,8 +540,8 @@
         "BacklogTooling.md §9"
       ],
       "rules": [
-        "Backlog.md §5a \"a retirement is derived from the archive and the last tally it carries, and from nothing else.\"",
-        "Backlog.md §5a \"a continue is derived from the record's blocker and its absence in the tree, and from nothing else.\""
+        "BacklogWorkflow.md §5a \"a retirement is derived from the archive and the last tally it carries, and from nothing else.\"",
+        "BacklogWorkflow.md §5a \"a continue is derived from the record's blocker and its absence in the tree, and from nothing else.\""
       ]
     },
     {
@@ -786,11 +786,6 @@
       "sections": [
         "Backlog.md §3",
         "Backlog.md §4",
-        "Backlog.md §5",
-        "Backlog.md §5a",
-        "Backlog.md §5b",
-        "Backlog.md §5c",
-        "Backlog.md §5d",
         "Backlog.md §7",
         "Backlog.md §14"
       ],
@@ -803,16 +798,29 @@
         "Backlog.md §3 \"priority is a stored fact with a recorded basis, not a number recomputed on every reading.\"",
         "Backlog.md §3 \"the same screen judges the container, not only the child — and a container nothing can close is refused as\"",
         "Backlog.md §3 \"the tracker's own classification is an axis of its own, and a container is never work.\"",
-        "Backlog.md §4 \"an invariant is stated with the observation that would falsify it.\"",
-        "Backlog.md §5b \"a block asks its own question.\"",
-        "Backlog.md §5a \"a closure leaves no decision label behind.\"",
-        "Backlog.md §5a \"a filing's questions are objects, and a count of them is not the guard.\"",
-        "Backlog.md §5a \"a park is recognised by its own mark, and the answer's shape is no evidence.\"",
-        "Backlog.md §5a \"a park writes its answer and moves no label.\"",
-        "Backlog.md §5b \"a reviewed falsification closes the item as mis-diagnosed, and only on an unchanged tree.\"",
-        "Backlog.md §5b \"a stale skip asks its own question, and is never parked on a bare hold.\"",
-        "Backlog.md §5a \"an answer reaches the next worker's package.\"",
-        "Backlog.md §5b \"the queue reads the whole labelled set, and refuses one it could not cover.\""
+        "Backlog.md §4 \"an invariant is stated with the observation that would falsify it.\""
+      ]
+    },
+    {
+      "glob": "guidelines/Backlog[.W]*",
+      "sections": [
+        "BacklogWorkflow.md §5",
+        "BacklogWorkflow.md §5a",
+        "BacklogWorkflow.md §5b",
+        "BacklogWorkflow.md §5c",
+        "BacklogWorkflow.md §5d",
+        "BacklogWorkflow.md §6"
+      ],
+      "rules": [
+        "BacklogWorkflow.md §5b \"a block asks its own question.\"",
+        "BacklogWorkflow.md §5a \"a closure leaves no decision label behind.\"",
+        "BacklogWorkflow.md §5a \"a filing's questions are objects, and a count of them is not the guard.\"",
+        "BacklogWorkflow.md §5a \"a park is recognised by its own mark, and the answer's shape is no evidence.\"",
+        "BacklogWorkflow.md §5a \"a park writes its answer and moves no label.\"",
+        "BacklogWorkflow.md §5b \"a reviewed falsification closes the item as mis-diagnosed, and only on an unchanged tree.\"",
+        "BacklogWorkflow.md §5b \"a stale skip asks its own question, and is never parked on a bare hold.\"",
+        "BacklogWorkflow.md §5a \"an answer reaches the next worker's package.\"",
+        "BacklogWorkflow.md §5b \"the queue reads the whole labelled set, and refuses one it could not cover.\""
       ]
     },
     {

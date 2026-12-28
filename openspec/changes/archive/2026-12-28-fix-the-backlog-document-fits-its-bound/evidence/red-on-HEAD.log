@@ -1,0 +1,8 @@
+docsize probe over /home/tim/projects/NaviVeylin/.pi/worktrees/item-2
+  Backlog.md bytes=60952 stubs=0
+  BacklogWorkflow.md bytes=absent headings=0
+  BacklogTooling.md bytes=21144
+  FAIL theBacklogDocumentFitsItsBound — Backlog.md is 60952 bytes, past the bound 32000
+  FAIL theWritingAndWorkSectionsMovedToTheirDocument — BacklogWorkflow.md does not exist
+  PASS theToolingDocumentFitsItsBound
+tests=3 failures=2

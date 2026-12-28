@@ -22,10 +22,10 @@ the command that regenerates the declaration:
 ## Blast radius
 
 - `tools/loop/prompts/worker.md` — the checklist. The prompt is re-sent on every turn of every item, so
-  `tools/loop/loop.conf`'s `LOOP_WORKER_PROMPT_MAX_BYTES` moves with it, from 32 000 to 33 000, and the reason is
-  recorded beside the key.
+  `tools/loop/loop.conf`'s `LOOP_WORKER_PROMPT_MAX_BYTES` moves with it, from 33 600 to 34 200 after the composed
+  prompt was re-measured at 34 029 B, and the reason is recorded beside the key.
 - `tools/loop/layout.tsv` — the rows of the two case files this change grows: `tests/cases/prompt.sh` to 752 lines
-  and `tests/loop-case-index.sh` to 890 lines, each with the reason beside the number.
+  and `tests/loop-case-index.sh` to 896 lines, each with the reason beside the number.
 - `tools/loop/tests/cases/prompt.sh` and `tools/loop/tests/loop-case-index.sh` — the case and its arm.
 - `openspec/specs/agent-issue-loop/spec.md` — the requirement, merged from this change's delta.
 

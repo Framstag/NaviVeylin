@@ -16,7 +16,7 @@ eliminated, and the routed section (`guidelines/Backlog.recipes.md`) for the par
 ## 2. The engine fix and its proof
 
 - [x] 2.1 `tools/loop/prescreen.sh` — read `refs/heads/fix/issue-*` once into `fix_refs` before the item
-      block (`:270`); `previous_attempt_branch_of` and `begun_branch_of` filter it by the item prefix instead
+      block (`:306`); `previous_attempt_branch_of` and `begun_branch_of` filter it by the item prefix instead
       of spawning `git for-each-ref`.
       Verify: `prescreen#theBegunRankCostsOneReadPerCandidate` passes — `evidence/after-change.log`.
 - [x] 2.2 Behaviour is unchanged: `prescreen#begunWorkLeadsTheQueue` and `prescreen#anAnsweredBranchIsWorkNotADecision`

@@ -1,0 +1,44 @@
+# base-red proof — tools/check-glossary.sh was already red before this change's work, with the same
+# refusal the gate quoted; item #1619 (fix-a-composable-is-not-an-operation), Phase F attribution.
+# Sources: /home/tim/projects/NaviVeylin/.pi/issue-loop/base-red.log (the run's own base measurements),
+# evidence/gate-xml/gate.log (this item's gate), prescreen.log (the tracker's prescreen).
+# Every quoted line below arrived whole and is reproduced verbatim with its source file:line.
+
+# --- measured on the run's base commit 1b4e33de2a0e, before this work: exit 1, the same refusal ---
+base-red.log:1003977  # 2026-12-28T18:48:50Z — tools/check-glossary.sh on 1b4e33de2a0e, gate exit 1
+base-red.log:1003984  gate: tools/check-glossary.sh
+base-red.log:1003987  check-glossary: misplaced-term destination#entity /home/tim/projects/NaviVeylin/core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt:40 — the declared term is declared in a 'platform' package (com.naviveylin.core.platform); only concept and feature/<name> coin a term
+base-red.log:1003988  check-glossary: red 1 refusal(s) — drift,misplaced-term
+base-red.log:1003989  gate: tools/check-glossary.sh — 62s
+base-red.log:1003990  LOOP-BASERED-STEP:tools/check-glossary.sh|1
+base-red.log:1003992  LOOP-BASERED: tests=0 failures=0 errors=1 (tools/check-glossary.sh 62s) — failing: tools/check-glossary.sh
+
+# --- measured earlier still, on 7b302adc4f3b at 2026-12-26T01:22:14Z, before the change was authored ---
+base-red.log:996814   # 2026-12-26T01:22:14Z — tools/check-glossary.sh on 7b302adc4f3b, gate exit 1
+base-red.log:996824   check-glossary: misplaced-term destination#entity /home/tim/projects/NaviVeylin/core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt:40 — the declared term is declared in a 'platform' package (com.naviveylin.core.platform); only concept and feature/<name> coin a term
+base-red.log:996825   check-glossary: red 1 refusal(s) — drift,misplaced-term
+base-red.log:996827   LOOP-BASERED-STEP:tools/check-glossary.sh|1
+
+# --- stays red after the change: this item's own gate (evidence/gate-xml/gate.log) ---
+gate-xml/gate.log:173  check-glossary: misplaced-term destination#entity /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt:40 — the declared term is declared in a 'platform' package (com.naviveylin.core.platform); only concept and feature/<name> coin a term
+gate-xml/gate.log:174  check-glossary: red 1 refusal(s) — misplaced-term
+gate-xml/gate.log:178  LOOP-GATE-BASERED-UNNAMED:tools/check-glossary.sh — this step fails without naming a case and the base's unnamed red at it quotes another line, so its red stays with the item
+gate-xml/gate.log:205  ok   glossary#aComposableIsNotAnOperation — a PascalCase function is a component, not an operation, so it raises no drift
+
+# --- the run refused the automatic base-red pairing (gate-xml/gate.log:178): the base's recorded
+# first line was the drift row, the gate's red line is the misplaced-term row, so the pairing is the
+# item's to make. It is made here and waived as LOOP-GATE-WAIVED / LOOP-GATE-WAIVED-SUITE.
+
+# --- the change edits only these four files (gate status, worker-tail-report-gate-output.txt:49-52) ---
+ M guidelines/Glossary.md
+ M openspec/specs/domain-vocabulary/spec.md
+ M tools/glossary/census.awk
+ M tools/tests/check-glossary-selftest.sh
+# core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt is not among them: the refusal's
+# subject (the "declared by destination#entity" comment at :38, the platform package's structure) is
+# untouched, so the red case sits outside the paths this change edits. The change's own answer, the
+# two drift rows, cleared (base carried "drift,misplaced-term", the gate carries only "misplaced-term"),
+# and its case glossary#aComposableIsNotAnOperation is green in the gate (gate-xml/gate.log:205).
+
+# --- the refusal is tracked on its own item, outside this change ---
+prescreen.log:29  #1620 [improvement/specs-and-process] rank 23 — vocabulary drift: misplaced-term (1 term(s))

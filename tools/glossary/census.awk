@@ -8,7 +8,8 @@
 #            and `KmH`/`Kmh` are one token whose spellings decide the split
 #   spelling the spelling exactly as written
 #   role     `type`, `constant`, `property`, `operation` for the name a declaration introduces on that line,
-#            `component` for the head or tail word of a compound identifier, `use` for every other occurrence
+#            `component` for the name a `@Composable` function declares or the head or tail word of a compound
+#            identifier, `use` for every other occurrence
 #   flags    `bareboolean` on a property declared `: Boolean` whose name carries no is/has/can prefix
 #
 # Two records are written for a compound identifier: the whole identifier (`basemapviewmodel`), which is what a
@@ -67,9 +68,9 @@ function camel(text, parts,    n, i, c, prev, cur) {
   return n
 }
 
-BEGIN { inblock = 0 }
+BEGIN { inblock = 0; composable = 0 }
 
-FNR == 1 { inblock = 0 }
+FNR == 1 { inblock = 0; composable = 0 }
 
 {
   line = strip_comments($0)
@@ -79,6 +80,14 @@ FNR == 1 { inblock = 0 }
   cname = declared_name("(^|[^A-Za-z0-9_])const[[:space:]]+val[[:space:]]+[A-Za-z_][A-Za-z0-9_]*", line)
   pname = declared_name("(^|[^A-Za-z0-9_])(val|var)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*[[:space:]]*:", line)
   oname = declared_name("(^|[^A-Za-z0-9_])fun[[:space:]]+[A-Za-z_][A-Za-z0-9_]*", line)
+
+  # A `@Composable` function is the component it builds, not an operation on the word its name begins with:
+  # its name is read as a component, so a PascalCase composable is not drift beside a lowerCamelCase operation.
+  cmpname = ""
+  if (oname != "" && (composable || line ~ /^[[:space:]]*@Composable([^A-Za-z0-9_]|$)/)) {
+    cmpname = oname
+    oname = ""
+  }
 
   bare = 0
   if (pname != "" && line ~ /Boolean/ && pname !~ /^(is|has|can)[A-Z]/) bare = 1
@@ -91,6 +100,7 @@ FNR == 1 { inblock = 0 }
     else if (id == cname) role = "constant"
     else if (id == pname) role = "property"
     else if (id == oname) role = "operation"
+    else if (id == cmpname) role = "component"
     flags = ""
     if (role == "property" && bare) flags = "bareboolean"
     if (flags == "") flags = "-"
@@ -106,5 +116,12 @@ FNR == 1 { inblock = 0 }
       split("", part)
     }
     rest = substr(rest, RSTART + RLENGTH)
+  }
+
+  # carry a `@Composable` annotation forward to the declaration it annotates; a declaration consumes it.
+  if (line ~ /^[[:space:]]*@/ && line !~ /(^|[^A-Za-z0-9_])fun[[:space:]]/) {
+    if (line ~ /(^|[^A-Za-z0-9_])@Composable([^A-Za-z0-9_]|$)/) composable = 1
+  } else {
+    composable = 0
   }
 }

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/check-glossary.sh" tests="0" failures="0" errors="1" time="64" run="2030936">
+  <system-out>check-glossary: misplaced-term destination#entity /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt:40 — the declared term is declared in a 'platform' package (com.naviveylin.core.platform); only concept and feature/<name> coin a term check-glossary: red 1 refusal(s) — misplaced-term</system-out>
+</testsuite>

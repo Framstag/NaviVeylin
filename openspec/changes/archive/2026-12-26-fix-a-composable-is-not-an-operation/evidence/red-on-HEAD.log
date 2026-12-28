@@ -1,0 +1,5 @@
+FAIL glossary#aComposableIsNotAnOperation
+check-glossary: drift favorite#operation /tmp/glossary-selftest.y1cgzi/composable/app/src/main/java/com/example/map/FavoritePickerDialog.kt:4 — declared=favorite(1) observed=Favorite(1) in the operation role; reported, not refused
+check-glossary: green rows=1 anchored=1 kinds=operation files=2
+
+0 passed, 1 failed

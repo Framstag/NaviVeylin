@@ -1228,7 +1228,7 @@ case_run_thePatchCarriesOnlyWhatTheItemWrote() {
     printf "the work the item did\n" > half-applied.txt
     sleep 30'
   export LOOP_CONF="$conf"
-  out=$(run_loop "$p" --items 1 --minutes 90 --review off 2>&1)
+  out=$(LOOP_SLOT_CATEGORIES= run_loop "$p" --items 1 --minutes 90 --review off 2>&1)
   patch="$p/.pi/issue-loop/items/31/leftover-from-killed-run.patch"
   report="$p/.pi/issue-loop/items/31/worker-report.md"
   [ -f "$patch" ] || fail "the work a cap-ended child left was not kept as a patch (transcript: $(cat "$report" 2>/dev/null)): $out"

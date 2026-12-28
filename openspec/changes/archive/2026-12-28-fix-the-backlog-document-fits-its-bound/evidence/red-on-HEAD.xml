@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docsize" tests="3" failures="2">
+  <testcase classname="docsize" name="theBacklogDocumentFitsItsBound"><failure message="Backlog.md is 60952 bytes, past the bound 32000"></failure></testcase>
+  <testcase classname="docsize" name="theWritingAndWorkSectionsMovedToTheirDocument"><failure message="BacklogWorkflow.md does not exist"></failure></testcase>
+  <testcase classname="docsize" name="theToolingDocumentFitsItsBound"></testcase>
+</testsuite>

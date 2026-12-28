@@ -1,0 +1,8 @@
+docsize probe over /home/tim/projects/NaviVeylin/.pi/worktrees/item-2
+  Backlog.md bytes=30664 stubs=6
+  BacklogWorkflow.md bytes=31427 headings=6
+  BacklogTooling.md bytes=21247
+  PASS theBacklogDocumentFitsItsBound
+  PASS theWritingAndWorkSectionsMovedToTheirDocument
+  PASS theToolingDocumentFitsItsBound
+tests=3 failures=0

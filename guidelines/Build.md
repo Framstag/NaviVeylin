@@ -145,7 +145,7 @@ entry and not a new command: the loop's suite runs as one leg per group selectio
 cases the map's own driver entry runs. The two sides are therefore compared on what they have in common — the
 `--group <selection>` a leg narrows with, the `${{ steps.delta.outputs.args }}` a step is handed the delta it owes
 as, and the gate's own `--from-git {base}` on the map's side are stripped from both before the comparison, because a
-substitution is not part of the command the map names (issue #781, issue #779). The *path* side: which paths a step's tools read is named by no workflow, so the
+substitution is not part of the command the map names. The *path* side: which paths a step's tools read is named by no workflow, so the
 reader edges were measured once and are hand-kept, and every measured edge owes the *whole* step whose tool
 reads the path — the pipeline runs the step as a unit and any of its commands can be the one that reddens.
 Measured 2026-10-25, for `Check portability`: `tools/check-portability.sh` opens
@@ -159,7 +159,7 @@ Measured 2026-10-25, for `Check portability`: `tools/check-portability.sh` opens
 is a red loop suite rather than a green run. The map's other compiled row is the pipeline's *build* step, which is a
 Gradle task and not a `bash`/`sh` command of a `Check …` step, so the pin above saw none of it and the compiled row
 was a test invocation alone: `-PjvmTestsOnly` prunes the artefact path on purpose, and a delta that broke Android
-compilation was green in the run and red on `main` (issue #1181). That step now carries a row of its own —
+compilation was green in the run and red on `main`. That step now carries a row of its own —
 `LOOP_GATE_PACKAGE_CMD`, owed by every path `LOOP_GATE_COMPILED_PATTERNS` makes compiled and run alone after the
 compiled step, so the suites that read the build directory still start after the build they owe — and
 `gate#theCompiledStepPackagesWhatThePipelinePackages` reads the pipeline's build step and refuses a profile whose row

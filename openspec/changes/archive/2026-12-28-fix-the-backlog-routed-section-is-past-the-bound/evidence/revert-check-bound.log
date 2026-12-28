@@ -1,0 +1,10 @@
+FAIL routed-read#bound — §5 is 22982 bytes, above the 12000-byte bound
+ok routed-read#route — every row routing §5 also names §5a, §5b, §5c and §5d, and each cost is stated
+FAIL routed-read#numbers — tools/check-doc-routes.sh reported an unresolved reference
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+FAIL routed-read#verbatim — sub-section(s) do not carry their base block verbatim: §5a(lines 230-306) §5b(lines 307-332) §5c(lines 334-380) §5d(lines 382-407)
+=== mutation "bound": probe output ===
+REVERT-CHECK bound: the named case failed as required

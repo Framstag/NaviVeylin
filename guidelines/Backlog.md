@@ -184,6 +184,9 @@ carry preferences.
 
 ## 5. Who may write what
 
+The rules under this number are split into lettered sub-sections: §5a is the decision queue's rules, §5b the
+questions a block and a skip ask, §5c the queue's reader and the answer's shape, and §5d the shaping inbox.
+
 A label is a projection of the record, not the record itself. The loop writes an item's state to its own
 record before it writes the tracker's label and derives the label from the record, so a crash between the
 two writes leaves a record naming a state the tracker does not show — a disagreement the next run repairs —
@@ -226,6 +229,8 @@ Two consequences worth stating plainly, because both were load-bearing decisions
   any input (exit 3, `label-reserved`), the tooling ships no authorise command, and the self-test drives all
   three write paths plus the other label flags to prove no route sets it. The import is also asserted to
   arrive with 0 eligible items.
+
+## 5a. The decision queue's rules
 
 Nine rules keep the decision queue answerable, because it is a query over one label and the run's ceiling counts
 the *candidates* in it — the items that carry both the decision label and the loop's opt-in, so a decision parked
@@ -304,6 +309,9 @@ answer (#745) (`tools/issues/decisions.sh`, `LOOP_MAX_DECISIONS_DEFAULT`):
   comment, 18 had no stale citation left at all). No marker, a malformed marker, a token the classifier answers
   nothing for and a failed tracker read all leave the item alone and write nothing (issue #1211; cases
   `answer#deriveContinuesWhenTheBlockerIsGone` and `answer#deriveRefusesAnAbsentPathTheProseMentions`).
+
+## 5b. The questions a block and a skip ask
+
 - **Rule: a block asks its own question.** A block carries the question the run actually holds: the reviewer's
   `LOOP-DECISION` when its report carries one, and the worker's otherwise — the worker is required to write one for a
   blocked verdict (`prompts/worker.md`), and a run that held it and asked the owner something else was the defect
@@ -330,6 +338,8 @@ answer (#745) (`tools/issues/decisions.sh`, `LOOP_MAX_DECISIONS_DEFAULT`):
   (#805). `tools/issues/decisions.sh` counts the labelled population first (`gh api graphql` `totalCount`), asks the
   list for a window one item larger than the count, and refuses with exit 3 when the read comes back full — a read
   the tracker overran — printing the set its count was taken over instead of a count over a set it could not cover.
+
+## 5c. The queue's reader and the answer's shape
 
 **The queue's reader is a skill, and it answers the owner's questions rather than the item's.** An item carrying the
 decision label is read by `.pi/skills/answer-decision`, which takes its URL, its number or a pre-migration `§N` — or,
@@ -378,6 +388,8 @@ brackets (*full* 8–10, *recounts* 6–7, *partial* 4–5, *no* 0–3), and `to
 each row's number with the bracket its outcome names: a row outside it is a sheet contradicting itself, so the item is
 escalated rather than answered, and the number changes or the columns do. A sheet carrying no block answers as it
 stands — the block is how a sheet becomes parseable, never a condition on answering an item.
+
+## 5d. The shaping inbox
 
 **The shaping inbox is a third state, and it is neither a hold nor a decision.** Three of the run's verdicts say
 that the item's *shape* is wrong rather than that a question is open — `unspecifiable`, `too-wide` and

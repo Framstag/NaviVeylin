@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="routed-read" tests="4" failures="1">
+    <testcase name="routed-read#bound" classname="routed-read">
+    </testcase>
+    <testcase name="routed-read#route" classname="routed-read">
+      <failure message="row(s) routing §5 miss sub-section(s): §5d; 3 of 4 costs are stated"/>
+    </testcase>
+    <testcase name="routed-read#numbers" classname="routed-read">
+    </testcase>
+    <testcase name="routed-read#verbatim" classname="routed-read">
+    </testcase>
+</testsuite>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="routed-read" tests="4" failures="3">
+    <testcase name="routed-read#bound" classname="routed-read">
+      <failure message="§5 is 22982 bytes, above the 12000-byte bound"/>
+    </testcase>
+    <testcase name="routed-read#route" classname="routed-read">
+    </testcase>
+    <testcase name="routed-read#numbers" classname="routed-read">
+      <failure message="tools/check-doc-routes.sh reported an unresolved reference"/>
+    </testcase>
+    <testcase name="routed-read#verbatim" classname="routed-read">
+      <failure message="sub-section(s) do not carry their base block verbatim: §5a(lines 230-306) §5b(lines 307-332) §5c(lines 334-380) §5d(lines 382-407)"/>
+    </testcase>
+</testsuite>

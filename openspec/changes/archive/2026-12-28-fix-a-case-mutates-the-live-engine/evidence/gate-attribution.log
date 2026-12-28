@@ -1,0 +1,42 @@
+# Gate attribution — fix-a-case-mutates-the-live-engine (item #1504, tail phase F)
+# Every quote below comes from the single gate run recorded in
+# /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1504/gate.log — the gate was never re-run.
+# "…" marks a prefix of a line that arrived whole up to that point.
+
+## The gate line (gate.log:754)
+LOOP-GATE: tests=937 failures=0 errors=2 (tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach 51s, bash tools/check-gate-coverage.sh 15s, tools/loop/tests/loop-selftest.sh --from-git c85048568fe649e8b4cfa47cfcfee21304ad9974 --tier fast 30s, bash tools/loop/tests/loop-mutations.sh --check 13s, …, tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list 0s) — failing: tools/loop/tests/loop-selftest.sh --from-git c85048568fe649e8b4cfa47cfcfee21304ad9974 --tier fast tools/check-openspec-hygiene.sh — base-red: bash tools/check-gate-coverage.sh:1, tools/tests/check-portability-selftest.sh:2
+errors=2 are the two steps below; failures=0 — no test case failed anywhere.
+
+## Failing step 1 — tools/check-openspec-hygiene.sh (gate.log:180-188)
+gate.log:180  gate: tools/check-openspec-hygiene.sh
+gate.log:181  ::error file=openspec/changes/fix-a-row-states-its-types-localized-name/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+gate.log:182  ::error file=openspec/changes/the-car-step-keeps-only-what-its-icon-cannot-say/.openspec.yaml::no 'x-issue:' field and no 'fix-issue-<N>-' name — nothing in the tree says which item this change answers, so a second change for that item is caught only by the archive that makes this one unarchivable; write 'x-issue: <number>', or 'x-issue: none' when no item is owed
+gate.log:183  ::error::openspec/changes/fix-a-landed-item-carries-the-change-it-names, openspec/changes/fix-end-item-lands-an-item-whose-branch-does name one issue (#1452) — two open changes describe one item, and the archive of the second replaces the requirement the first modified, so the first then fails 'openspec validate --strict' with no sign of why; work one item in one change, and declare 'x-issue: none' for a change that answers no item
+gate.log:187  gate: tools/check-openspec-hygiene.sh — 3s
+gate.log:188  LOOP-GATE-BASERED-UNMEASURED:tools/check-openspec-hygiene.sh — no clean tree at c85048568fe6 to measure it in, so its red stays with the item
+
+Attribution:
+- The checker exits 1 only on findings, each printed as a GitHub ::error annotation (tools/check-openspec-hygiene.sh:51 "Exit:  0 every artifact is consistent; 1 findings (each printed as a GitHub `::error` annotation)").
+- gate.log carries exactly three ::error findings (lines 181-183). They name four files, all belonging to three other open changes: fix-a-row-states-its-types-localized-name, the-car-step-keeps-only-what-its-icon-cannot-say, and the #1452 pair fix-a-landed-item-carries-the-change-it-names / fix-end-item-lands-an-item-whose-branch-does. No finding names this change. Lines 184-186 are report lines (184 "reported rather than refused"; 186 count 287 under ratchet baseline 289), not findings.
+- This change edits only tools/loop/tests/cases/mutation.sh, tools/loop/tests/loop-case-index.sh, tools/loop/layout.tsv, its own change directory and the shipped openspec/specs/agent-issue-loop/spec.md (tasks.md §1-§3). It edits neither the checker nor any file of the three changes.
+- Stays red after this work: read after the gate, `x-issue` is absent from all four directories (ctx_grep, no matches, 2026-12-28) — the finding condition is invariant under this change's diff, so the red stood before this work and stands after it. The gate child recorded why no base measurement exists: LOOP-GATE-BASERED-UNMEASURED (no clean tree at c85048568fe6).
+
+## Failing step 2 — tools/loop/tests/loop-selftest.sh --from-git c85048568fe649e8b4cfa47cfcfee21304ad9974 --tier fast (gate.log:40-46)
+gate.log:40  gate: tools/loop/tests/loop-selftest.sh --from-git c85048568fe649e8b4cfa47cfcfee21304ad9974 --tier fast
+gate.log:41  loop-selftest: tier fast — 327 case(s) selected, slow groups: run prompt report prescreen worktree
+gate.log:42  loop-selftest: selected 327 of 770 cases (files: openspec/changes/a-landing-the-remote-lacks-is-named/evidence/after-change.log openspec/changes/a-landing-the-remote-lacks-is-named/evidence/after-change.xml openspec/changes/a-landing-the-remote-lacks-is-named/evidence/evidence-check.log openspec/changes/a-landing-the-remote-lacks-is-named/evidence/focused-cases.log openspec/changes/a-landing-the-r …
+gate.log:43  loop-selftest: set estimated: 259 of 327 case(s) carry no figure, counted at the dearest case of their group — projection 5078.07 s at 2 worker(s), ceiling 3000 s (driver#…
+gate.log:44  LOOP-SELFTEST-SET: a projection of 5078.07 s at 2 worker(s) over the 3000 s bound — 327 case(s), dearest: driver#everyCaseDeclaresTheFilesItCanReach=44.32 s, adapter#theKeptStreamIsBoundedAndItsRotationIsRecorded=21.98 s, adapter#aStreamStillOverItsBoundAfterTheDeltaPassIsCutAndRecorded=5.88 s; the same selection at 16 worker(s) is 634.76 s — raise LOOP_SELFTEST_SET_MAX_SECONDS to run it
+gate.log:45  gate: tools/loop/tests/loop-selftest.sh --from-git c85048568fe649e8b4cfa47cfcfee21304ad9974 --tier fast — 30s
+gate.log:46  LOOP-GATE-BASERED-UNMEASURED:tools/loop/tests/loop-selftest.sh --from-git c85048568fe649e8b4cfa47cfcfee21304ad9974 --tier fast — no clean tree at c85048568fe6 to measure it in, so its red stays with the item
+
+Attribution:
+- The step refused BEFORE running any case (failures=0): LOOP-SELFTEST-SET refused the projected set. No case on any path — this change's included — ran or failed in this step.
+- The selection is the git diff since the run's base and is dominated by sibling changes' files: a-landing-the-remote-lacks-is-named (evidence/*.log, *.xml), fix-a-compiled-delta-asks-only-its-module, fix-compile-what-its-icon-cannot-say, the-car-step-keeps-only-what-its-icon-cannot-say … before this change's files appear at the end of line 42. First process, worker-report.md: "inherited branch diff selects all its changed files".
+- This change's entire reachable set: evidence/focused-cases.log — "selected 5 of 764 cases (files: tools/loop/tests/cases/mutation.sh tools/loop/tests/loop-case-index.sh tools/loop/layout.tsv tools/loop/tests/loop-mutations.sh)", "projection 486.47 s at 2 worker(s), ceiling 3000 s", all 5 PASS. Zeroing this change's whole contribution at the same 2 workers leaves ≥ 5078.07 − 486.47 = 4591.60 s > 3000 s — the refusal stands without any of this work.
+- No case declares this change's change-directory paths (ctx_grep tools/loop/tests/cases for 'fix-a-case-mutates-the-live-engine|2026-12-28-fix-a-case' — no matches; the only openspec/changes/… strings in case files are synthetic fixtures such as fix-demo/fix-one in tmp scaffolds), so its proposal/design/tasks/evidence select no additional cases.
+- The refusal is a worker-count/budget artifact of the inherited selection — the gate's own line 44: the same selection at 16 worker(s) is 634.76 s.
+
+## The waiver this attribution carries
+LOOP-GATE-WAIVED: both failing steps fail only on work this change does not touch — tools/check-openspec-hygiene.sh exits 1 solely on three ::error findings that name three other open changes' missing x-issue fields (gate.log:181-183; still absent after this change; files this change never edits), and loop-selftest --from-git --tier fast refused before running any case (failures=0) on a 5078.07 s projection at 2 workers over the 3000 s ceiling whose selection is the inherited branch diff (gate.log:40-46), while this change's whole reachable set is 5 cases at 486.47 s (evidence/focused-cases.log) and removing it leaves ≥4591.60 s, still over the ceiling; both steps were marked LOOP-GATE-BASERED-UNMEASURED because no clean tree at c85048568fe6 existed to measure them in.
+LOOP-GATE-WAIVED-SUITE: tools/loop/tests/loop-selftest.sh --from-git c85048568fe649e8b4cfa47cfcfee21304ad9974 --tier fast, tools/check-openspec-hygiene.sh

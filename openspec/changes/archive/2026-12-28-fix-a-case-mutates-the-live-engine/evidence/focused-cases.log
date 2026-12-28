@@ -1,0 +1,9 @@
+loop-selftest: selected 5 of 764 cases (files: tools/loop/tests/cases/mutation.sh tools/loop/tests/loop-case-index.sh tools/loop/layout.tsv tools/loop/tests/loop-mutations.sh)
+loop-selftest: set estimated: 1 of 5 case(s) carry no figure, counted at the dearest case of their group — projection 486.47 s at 2 worker(s), ceiling 3000 s (mutation#theLiveEngineIsNeverTheTarget)
+PASS mutation#aStaleRecordIsNamed
+PASS mutation#everyDeclaredRecordApplies
+PASS mutation#theFileSetLegScopesByTheCheapestFile
+PASS mutation#theLiveEngineIsNeverTheTarget
+PASS mutation#aSetOverItsBudgetIsRefused
+loop-selftest: mutation 5 cases 493.98 s
+loop-selftest: all 5 cases passed (JDK 21, offline, no token, no sandbox) — 482.02 s, selection: --group mutation --files tools/loop/tests/cases/mutation.sh tools/loop/tests/loop-case-index.sh tools/loop/layout.tsv tools/loop/tests/loop-mutations.sh 

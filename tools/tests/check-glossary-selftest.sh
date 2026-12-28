@@ -315,6 +315,29 @@ fi
 d="$tmp/green"; mk_fixture "$d"
 expect 'glossary#aGreenRunPrintsFigures' 0 "$d" 'green rows=1 anchored=1 kinds=entity files=1' 'a green run prints the rows, anchored rows, kinds and files it verified'
 
+# --- an operation is a lowerCamelCase function -------------------------------------------------------------
+# A `@Composable` is the component it builds, not an operation on the word its name begins with: the census reads
+# its name as a component, so a declared lowerCamelCase operation surface is not reported as drift beside it.
+d="$tmp/composable"; mk_fixture "$d"
+write_rows "$d" map '[{"key":"favorite#operation","definition":"To keep a place so it can be opened again.","not":"not to navigate to it","surfaces":{"operation":"favorite"},"canonical":"favorite","anchor":["case: map#aBasemapIsDrawn"]}]'
+case_source "$d" app/src/main/java/com/example/map/FavoritePickerDialog.kt 'package com.example.map
+
+@Composable
+fun FavoritePickerDialog()
+
+fun favoriteLocations()
+'
+if [ -z "$case_filter" ] || [ "$case_filter" = 'glossary#aComposableIsNotAnOperation' ]; then
+  case_ids+=('glossary#aComposableIsNotAnOperation')
+  out=$("$check" --root "$d" 2>&1)
+  n=$(printf '%s\n' "$out" | grep -c 'drift ' || true)
+  if [ "$n" = 0 ] && printf '%s\n' "$out" | grep -q 'green rows=1 '; then
+    pass=$((pass + 1)); printf 'ok   %s — %s\n' 'glossary#aComposableIsNotAnOperation' 'a PascalCase function is a component, not an operation, so it raises no drift'
+  else
+    failures=$((failures + 1)); printf 'FAIL %s\n%s\n' 'glossary#aComposableIsNotAnOperation' "$out"
+  fi
+fi
+
 if [ "$list_only" -eq 1 ]; then
   printf '%s\n' "${case_ids[@]}"
   exit 0

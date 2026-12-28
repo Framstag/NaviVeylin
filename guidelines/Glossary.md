@@ -28,8 +28,10 @@ read fails the check closed rather than passing with no scopes.
 
 A row is keyed `(<scope>/)<term>#<kind>`. `kind` is one of `entity`, `value`, `operation`, `attribute`,
 `boolean`, `event`, `constant`, and it decides the grammatical role the row must declare a surface in — a
-`value` is a type, an `attribute` is a property, an `operation` is a function. `scope` is written only when one
-word carries two meanings in two features; two rows of one word then name each other in their `not` fields.
+`value` is a type, an `attribute` is a property, an `operation` is a function — except that a `@Composable`
+function declares a `component`, so a PascalCase composable is never `drift` beside a lowerCamelCase operation
+surface. `scope` is written only when one word carries two meanings in two features; two rows of one word then
+name each other in their `not` fields.
 
 - **Rule: one key is one term in one role, and no two rows share a key.** A noun and a verb are two rows, so a
   refusal can say which role failed.

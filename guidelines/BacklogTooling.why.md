@@ -27,3 +27,15 @@ The rules of §9 and the rows it names were each a failure the repository had al
 - The read-cost rows exist because nothing measured the start-of-session cost (issue #197), and the routing-table
   figure is a comparison rather than a presence: a figure after a lettered reference must equal that section's cost
   (issue #712).
+- The `--unmeasured` selector exists because one dispatch spends every row's first exercise rather than needing one
+  dispatch per due minute (issue #1467).
+
+## §10 Portability — why
+
+The producer and fetcher name the pipeline's own workflow and the artifact it publishes because the scan is a
+pipeline of its own (issue #751).
+
+## §11 Where an agent runs — why
+
+The agent-command chain is answered by the core in one call so the order that decides which model a child runs on is
+a value a case reads rather than one shell loop's construction (issue #1133).

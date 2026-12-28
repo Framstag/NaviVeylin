@@ -352,6 +352,14 @@ android {
         checkReleaseBuilds = true
         abortOnError = true
     }
+
+    // The automotive flavor is the same Play app's Android Automotive OS distribution, which lives on its own
+    // form-factor track (`automotive:<track>`), not on the phone/tablet "internal" track.
+    playConfigs {
+        register("automotive") {
+            track.set("automotive:internal")
+        }
+    }
 }
 
 // ── Google Play upload (Gradle Play Publisher) ──────────────────────────
@@ -375,9 +383,9 @@ play {
         serviceAccountCredentials.set(localKey)
     }
     defaultToAppBundles.set(true)
-    // Internal track and a draft release until the listing is reviewed in the Console.
+    // Internal track with a completed release: internal releases go live without review.
     track.set("internal")
-    releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.DRAFT)
+    releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED)
 }
 
 // ── Test coverage (Kover) ───────────────────────────────────────────────

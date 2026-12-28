@@ -2,9 +2,9 @@
 
 ## Root cause
 
-`keep_leftovers` (`tools/loop/leftovers.sh:229-270`) walks `git -C "$LOOP_WORKTREE" ls-files --others --exclude-standard`
+`keep_leftovers` (`tools/loop/leftovers.sh:244-319`) walks `git -C "$LOOP_WORKTREE" ls-files --others --exclude-standard`
 and writes every untracked file into `<item dir>/leftover-from-killed-run.patch`. `copy_named_change`
-(`tools/loop/worktree.sh:257-291`) copies the item's prepared change directory into the worktree before the worker
+(`tools/loop/worktree.sh:257-292`) copies the item's prepared change directory into the worktree before the worker
 starts, leaving it untracked because the worktree is cut from the base. Nothing in `keep_leftovers` knows which path
 the run itself copied in, so the copied change directory's files are recorded as the item's work.
 

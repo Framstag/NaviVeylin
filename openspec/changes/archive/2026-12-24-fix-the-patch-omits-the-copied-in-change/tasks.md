@@ -13,10 +13,13 @@
 - [x] 2.2 The case passes after the change — `evidence/after-change.log`, `evidence/after-change.xml`
   (tests="1" failures="0").
 - [x] 3.1 Structural checks the gate's plan names run before the gate — `evidence/structural-checks.log`.
-- [x] 3.2 `bash tools/loop/evidence-check.sh openspec/changes/fix-the-patch-omits-the-copied-in-change --root .` passes.
-- [x] 3.3 `openspec validate fix-the-patch-omits-the-copied-in-change --strict` passes.
+- [x] 3.2 `bash tools/loop/evidence-check.sh openspec/changes/archive/2026-12-24-fix-the-patch-omits-the-copied-in-change --root .` passes.
+- [x] 3.3 The change validated with `openspec validate fix-the-patch-omits-the-copied-in-change --strict` before archive —
+  `Change 'fix-the-patch-omits-the-copied-in-change' is valid` in `evidence/structural-checks.log`.
 - [x] 4.1 Rework after the rebase: the new case moves to `tools/loop/tests/cases/run-9.sh` (the last `run#` chunk,
   where a new `run#` case goes) so `run-8.sh` is back under the 1 200-line chunk bound, and the three rows whose
-  files grew (`leftovers.sh`, `tests/loop-case-index.sh`, `tests/cases/run-9.sh`) are raised to their measured lengths
-  by `tools/gen-layout-table.sh`; `keep_leftovers` drops its local `record_dir` shadow so it reads the shared one
-  assigned by `run.sh`, matching `tools/loop/shared.tsv`'s declared row.
+  files grew (`leftovers.sh`, `tests/loop-case-index.sh`, `tests/cases/run-9.sh`) are at their measured lengths
+  (`tools/gen-layout-table.sh --check` green); `keep_leftovers` drops its local `record_dir` shadow so it reads the
+  shared one assigned by `run.sh`, matching `tools/loop/shared.tsv`'s declared row.
+- [x] 4.2 The new case clears `LOOP_SLOT_CATEGORIES` for its own run so a live slot's category filter does not hide
+  the fixture item from the pre-screen; the case passes with the slot variable set — `run#thePatchCarriesOnlyWhatTheItemWrote`.

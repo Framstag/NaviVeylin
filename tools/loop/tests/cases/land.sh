@@ -20,11 +20,13 @@ loop_shell_cases() {
 
 case_leftovers_aCleanRequestIsLanded() {
   # files: tools/loop/close-arm.sh tools/loop/leftovers.sh tools/loop/evidence.sh tools/loop/lib.sh tools/loop/loop.conf tools/loop/events.tsv tools/loop/layout.tsv tools/loop/run.sh tools/loop/shared.tsv tools/tooling.json
-  # The boundary lands what the forge has already judged (issue #1553). Request #1550 read CLEAN at 14:14 and was still
-  # unmerged at 15:06, across three boundary passes: `rebase_conflicting_requests` acted on `CONFLICTING` alone and both
-  # landing paths are local, so the one state that needs no work was the one state no arm handled. The arm hands the
-  # clean request to the close arm's own landing and closes the item with the merge commit as its evidence; a request
-  # the forge has not finished judging, and one somebody else authored, are left exactly as they stand.
+  # The boundary hands every owner request the forge does not call conflicting to the close arm's landing (issues #1491,
+  # #1553). Request #1550 read CLEAN at 14:14 and was still unmerged at 15:06, across three boundary passes, because
+  # `rebase_conflicting_requests` acted on `CONFLICTING` alone and both landing paths are local. #1553 landed the CLEAN
+  # ones, but a request the forge had not judged yet read `UNKNOWN` and the CLEAN-only filter dropped it, so it never
+  # reached the arm's own mergeability wait (`forge_merge_ready`). The arm hands each request it is given to the close
+  # arm's own landing and closes the item with the merge commit as its evidence; a request another author opened, one
+  # the forge calls `CONFLICTING`, and one already merged are left exactly as they stand.
   local d p log out
   d=$(scratch); p=$(new_project); log="$d/boundary.log"; : > "$log"
   cat > "$d/probe.sh" <<'EOS'
@@ -39,16 +41,19 @@ loop_state() { printf 'state %s\n' "$*" >> "$log"; return 0; }
 loop_note() { printf 'note %s\n' "$*" >> "$log"; }
 loop_emit() { :; }
 # The forge, as the pass reads it: one request the forge calls clean, one it still holds on a required check, one the
-# base has moved under, one somebody else opened, and one this arm has already landed.
+# base has moved under, one somebody else opened, one this arm has already landed, one the forge has not judged yet,
+# and one it calls conflicting.
 gh() {
   case "$*" in
     "api user --jq .login") printf 'Framstag\n' ;;
     "pr list "*)
-      printf '%s\n' '[{"number":9077,"state":"OPEN","mergeStateStatus":"CLEAN","headRefName":"fix/issue-42-the-clean-one","author":{"login":"Framstag"}},' \
-        '{"number":9078,"state":"OPEN","mergeStateStatus":"BLOCKED","headRefName":"fix/issue-43-a-check-still-running","author":{"login":"Framstag"}},' \
-        '{"number":9079,"state":"OPEN","mergeStateStatus":"CLEAN","headRefName":"fix/issue-44-somebody-elses","author":{"login":"someone"}},' \
-        '{"number":9080,"state":"OPEN","mergeStateStatus":"BEHIND","headRefName":"fix/issue-45-behind-the-base","author":{"login":"Framstag"}},' \
-        '{"number":9081,"state":"MERGED","mergeStateStatus":"CLEAN","headRefName":"fix/issue-46-already-landed","author":{"login":"Framstag"}}]' ;;
+      printf '%s\n' '[{"number":9077,"state":"OPEN","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","headRefName":"fix/issue-42-the-clean-one","author":{"login":"Framstag"}},' \
+        '{"number":9078,"state":"OPEN","mergeStateStatus":"BLOCKED","mergeable":"MERGEABLE","headRefName":"fix/issue-43-a-check-still-running","author":{"login":"Framstag"}},' \
+        '{"number":9079,"state":"OPEN","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","headRefName":"fix/issue-44-somebody-elses","author":{"login":"someone"}},' \
+        '{"number":9080,"state":"OPEN","mergeStateStatus":"BEHIND","mergeable":"MERGEABLE","headRefName":"fix/issue-45-behind-the-base","author":{"login":"Framstag"}},' \
+        '{"number":9081,"state":"MERGED","mergeStateStatus":"CLEAN","mergeable":"MERGEABLE","headRefName":"fix/issue-46-already-landed","author":{"login":"Framstag"}},' \
+        '{"number":9082,"state":"OPEN","mergeStateStatus":"UNKNOWN","mergeable":"UNKNOWN","headRefName":"fix/issue-47-not-yet-judged","author":{"login":"Framstag"}},' \
+        '{"number":9083,"state":"OPEN","mergeStateStatus":"DIRTY","mergeable":"CONFLICTING","headRefName":"fix/issue-48-conflicting","author":{"login":"Framstag"}}]' ;;
     *) return 1 ;;
   esac
 }
@@ -64,8 +69,13 @@ EOS
   out=$(bash "$d/probe.sh" "$LOOP_PROJECT_ROOT/tools/loop" "$p" "$log" 2>&1) || fail "the boundary pass could not run: $out"
   assert_eq "landing 42 9077 fix/issue-42-the-clean-one" "$(grep '^landing ' "$log" | head -1)" \
     "the request the forge calls clean is handed to the landing, with the item its branch names"
-  assert_eq "1" "$(grep -c '^landing ' "$log" || true)" \
-    "and it is the only one: a held check, a base the branch lacks, another author's request and an already-merged one are left as they stand"
+  assert_eq "4" "$(grep -c '^landing ' "$log" || true)" \
+    "and every owner request the forge does not call conflicting is handed too: the held check, the branch behind the base and the request the forge has not judged yet"
+  assert_contains "$(cat "$log")" "landing 47 9082 fix/issue-47-not-yet-judged" \
+    "the request the forge has not judged yet reaches the landing, so the arm's mergeability wait can read it again"
+  assert_not_contains "$(cat "$log")" "9079" "another author's request is left as it stands"
+  assert_not_contains "$(cat "$log")" "9083" "a request the forge calls conflicting is left to the rebase pass"
+  assert_not_contains "$(cat "$log")" "9081" "a request this arm has already landed is not landed a second time"
   assert_contains "$(cat "$log")" "--landed 1111222233334444555566667777888899990000" \
     "the item is closed on the commit the forge's merge made"
   assert_contains "$(cat "$log")" "--evidence request #9077 merged as 1111222233334444555566667777888899990000 on fix/issue-42-the-clean-one" \

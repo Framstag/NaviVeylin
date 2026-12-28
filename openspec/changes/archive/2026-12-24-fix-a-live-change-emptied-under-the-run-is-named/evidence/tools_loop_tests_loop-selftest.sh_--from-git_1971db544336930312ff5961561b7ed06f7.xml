@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 1971db544336930312ff5961561b7ed06f79e9f0 --tier fast" tests="0" failures="0" errors="1" time="34" run="329391">
+  <system-out>loop-selftest: selected 318 of 747 cases (files: guidelines/Backlog.recipes.md openspec/changes/archive/2026-12-24-fix-a-live-change-emptied-under-the-run-is-named/.openspec.yaml openspec/changes/archive/2026-12-24-fix-a-live-change-emptied-under-the-run-is-named/design.md openspec/changes/archive/2026-12-24-fix-a-live-change-emptied-under-the-run-is-named/evidence/gate-evidence-stale.md openspec/</system-out>
+</testsuite>

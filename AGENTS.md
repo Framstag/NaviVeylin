@@ -48,7 +48,7 @@ give.
 | test constraints — the JNI stub, teardown, the Compose sandbox, geometry, fork budgets, concurrency, wall-clock waits, red-run diagnosis, the submodule suite | `BuildTests.md` §6 "Test constraints", §6a "The JNI stub and the classloader sandbox", §6b "Teardown, the Compose sandbox and geometry claims", §6c "Queue post-conditions and declared fork budgets", §6d "Declared test-JVM concurrency", §6e "Wall-clock waits and the conversion measured", §6f "Diagnosing a red run", §6g "Instrumented runs and the submodule's suite", §6h "The JNI stub for unit tests" — 0.9–4.1 kB per section (bytes/1000, one decimal) |
 | the native build — CMake sources, the ABI→triplet selection, vcpkg dependencies, stylesheet packaging | `BuildNative.md` §12 "Native build and vcpkg" — its sub-sections §12a "Architecture", §12b "Configured feature headers", §12c "vcpkg Dependencies", §12d "Rebuilding vcpkg packages", §12e "vcpkg usage pattern (CI)", §12f "Stylesheet and icon packaging" — 0.1–2.5 kB each (bytes/1000, one decimal) |
 | writing or fixing a test — constraints, fork budget, coverage, the JNI stub | `BuildTests.md` §6a "The JNI stub and the classloader sandbox" (the rule a stub-loading test follows), §6b "Teardown, the Compose sandbox and geometry claims", §6c "Queue post-conditions and declared fork budgets", §6d "Declared test-JVM concurrency", §6e "Wall-clock waits and the conversion measured", §6f "Diagnosing a red run", §6g "Instrumented runs and the submodule's suite", §6h "The JNI stub for unit tests" (what the committed stub is and where it ships), §6i "A frame from the render pipeline" (how a ViewModel case gets a landed frame — `initMap` → `setScreenSize` → `rendererDispatcher` → the frame collector, the zero-size skip and the debounce window) — 0.9–4.1 kB each (bytes/1000, one decimal), against 22.1 kB for §6 before the split —; in `BuildEvidence.md`: §7 "Code coverage"; `DesignCrossVariant.md` §11 "Testing" |
-| release, versioning, SBOM, licence inventory | `Build.md` §5, §8, §9 |
+| release, versioning, SBOM, licence inventory | `BuildRelease.md` §5, §8, §9 |
 | on-device evidence — car crash triage, phone UI measurement | `BuildNative.md` §10a "Booting the AAOS AVD and driving the car UI", §10b "Judging the car surface and the render loop", §10c "Footprint, the app's host sends and route numbers", §10d "Rejected mutations, the error notice and database registration", §10e "Expectation baselines and the car search scope", §10f "Two checks that need evidence before a behaviour is specified", §10g "Start-map selection on the phone", §10h "Stylesheet load count per start", §10i "Device recipes that cost a round every time", §10j "A calculated route's length" — 0.1–2.6 kB each (bytes/1000, one decimal), against 31.6 kB for §10 before the split —, §10k "The route-row census" (the `ROUTE` tag's one line per calculated route, and the recipe that reads it for a city and a motorway route), §11 "Measuring a phone UI finding (do this before changing code)" |
 | what one project metrics report run measures, its metric definitions, its excluded classes, its surface rule | `Metrics.md` §1 "Invocation and exit status", §2 "What one run measures, and what it does not", §3, §4, §5, §6 "Surface convention" |
 | legal, regulatory, Play policy, privacy, diagnostics disclosure | `Regulatory.md` §2, §3, §4, §6, §9 |
@@ -108,7 +108,7 @@ licenses/             → Curated license data: native license map, license poli
 ### License compliance
 
 The application's own code is licensed under **GPL-3.0-or-later**, and the app shows exactly the inventory the
-gate validated; `guidelines/Build.md` §9 owns the curated license data, the `license` task group, the SBOM
+gate validated; `guidelines/BuildRelease.md` §9 owns the curated license data, the `license` task group, the SBOM
 properties, the packaged `licenses/dependencies.json` and the policy gate that CI and `release` run for both
 flavors.
 
@@ -269,10 +269,10 @@ the changed cases through the module's `--tests` filter; a code delta runs the g
 
 ### Release versioning
 
-Two things are worth knowing before `./gradlew release` (`guidelines/Build.md` §5 owns the rest):
+Two things are worth knowing before `./gradlew release` (`guidelines/BuildRelease.md` §5 owns the rest):
 
 - the version state lives in `app/release-version.properties`, which is **gitignored and machine-local** —
-  never release from a fresh clone, and never from a state whose `lastDate` is in the future (`Build.md` §5
+  never release from a fresh clone, and never from a state whose `lastDate` is in the future (`BuildRelease.md` §5
   states what `release` refuses and why Play rejects a repeated `versionCode`);
 - it produces one AAB per Play track: `:app:bundleMobileRelease` (phone + Android Auto) and
   `:app:bundleAutomotiveRelease` (AAOS).
@@ -284,4 +284,4 @@ Two things are worth knowing before `./gradlew release` (`guidelines/Build.md` �
   Google Maps SDK (rendering is libosmscout), no Google account required — are stated as the architecture
   rule in `guidelines/Design.md` §2. Nothing is added here.
 - Distribution: the app is sideloadable (automotive AAB on head units, mobile AAB on phones), and
-  `./gradlew release` also produces the two AABs for Google Play, one per track — `guidelines/Build.md` §5.
+  `./gradlew release` also produces the two AABs for Google Play, one per track — `guidelines/BuildRelease.md` §5.

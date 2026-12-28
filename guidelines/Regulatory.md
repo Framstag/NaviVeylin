@@ -55,7 +55,7 @@ The review status and cadence are in `Regulatory.why.md` §10 and `Regulatory.re
 | Cairo/Pango/harfbuzz/fribidi/protobuf/vcpkg deps | see `licenses/` | attribution + notices |
 
 Kept green by the build's license machinery: `licenses/native-license-map.json`,
-`license-policy.json`, task group `license`, `checkLicensePolicy` (see `Build.md` §9).
+`license-policy.json`, task group `license`, `checkLicensePolicy` (see `BuildRelease.md` §9).
 No new obligation is introduced by the other sections below; keep that gate passing and
 extend the curated inputs when a dependency changes.
 

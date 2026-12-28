@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docsize" tests="3" failures="2">
+  <testcase classname="docsize" name="theBuildDocumentFitsItsBound"><failure message="Build.md is 33772 bytes, past the bound 32000"></failure></testcase>
+  <testcase classname="docsize" name="theReleaseSectionsMovedToTheirDocument"><failure message="BuildRelease.md does not exist"></failure></testcase>
+  <testcase classname="docsize" name="theTestDocumentFitsItsBound"></testcase>
+</testsuite>

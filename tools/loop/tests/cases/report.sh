@@ -183,6 +183,7 @@ case_report_landedBranchesAreNamedAsRemovable() {
   printf 'the work\n' > "$p/work.txt"
   git -C "$p" add -A >/dev/null 2>&1
   git -C "$p" commit -qm "fix: the work (#2)" >/dev/null 2>&1 || fail "could not commit"
+  git -C "$p" push -q origin fix/issue-2-work >/dev/null 2>&1 || fail "could not publish the work branch"
   git -C "$p" switch main >/dev/null 2>&1 || fail "could not switch back"
   init_state "$p" 1 90
 
@@ -687,6 +688,7 @@ case_report_actionsNameDecisionAndBranch() {
   git -C "$p" add -A >/dev/null 2>&1
   git -C "$p" commit -qm "demo work" >/dev/null 2>&1 || fail "could not commit in the throwaway repository"
   git -C "$p" branch fix/issue-21-two-mechanisms >/dev/null 2>&1 || fail "could not create the attempt branch"
+  git -C "$p" push -q origin fix/issue-21-two-mechanisms >/dev/null 2>&1 || fail "could not publish the attempt branch"
   printf '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2}]' |
     run_state "$p" queue >/dev/null
   run_state "$p" done 21 --result blocked --verdict blocked \
@@ -2506,4 +2508,62 @@ case_report_theReadVolumeOfAnItemIsPrinted() {
   out=$(run_report "$p" 2>/dev/null) || fail "the report failed on a state with no read"
   assert_contains "$out" "volume: no item recorded a file read" \
     "and a state that was read and holds none says that, which is a different sentence"
+}
+
+# A branch the forge does not hold is wip nobody may land (issue #1765): the report reads its branches from
+# the local repository, so a branch that was never published was named as a landing every pass. A branch the
+# remote carries is still a landing, so the rule is about what the forge holds and not about silencing the arm.
+case_report_aBranchTheForgeDoesNotHoldIsNoAction() {
+  # files: tools/loop/report.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out block
+  p=$(new_project)
+  init_state "$p" 2 90
+  git -C "$p" switch -c fix/issue-21-local-wip >/dev/null 2>&1 || fail "could not create the unpublished branch"
+  printf 'never published\n' > "$p/local-wip.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" commit -qm "wip: the local branch" >/dev/null 2>&1 || fail "could not commit on the unpublished branch"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not switch back to main"
+  git -C "$p" switch -c fix/issue-22-published >/dev/null 2>&1 || fail "could not create the published branch"
+  printf 'published work\n' > "$p/published.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" commit -qm "the published work" >/dev/null 2>&1 || fail "could not commit on the published branch"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not switch back to main"
+  git -C "$p" push -q origin fix/issue-22-published >/dev/null 2>&1 || fail "could not push the published branch"
+  out=$(run_report "$p") || fail "the report failed"
+  block=$(actions_block "$out")
+  assert_not_contains "$block" "land fix/issue-21-local-wip" \
+    "a branch the forge does not hold is not named as a landing"
+  assert_contains "$block" "land fix/issue-22-published" \
+    "and a branch the forge holds with unlanded work is still named"
+}
+
+# An item already landed on the base is not a landing to make again (issue #1765): a stale branch carrying a
+# competing implementation whose issue landed later was named every pass because only patch identity asked.
+case_report_aLandedItemsBranchIsNoAction() {
+  # files: tools/loop/report.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  local p out block
+  p=$(new_project)
+  local base
+  base=$(git -C "$p" rev-parse HEAD)
+  git -C "$p" switch -c fix/issue-23-stale "$base" >/dev/null 2>&1 || fail "could not create the stale branch"
+  printf 'the competing implementation\n' > "$p/stale.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" commit -qm "the stale fix" >/dev/null 2>&1 || fail "could not commit on the stale branch"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not switch back to main"
+  printf 'the landed fix\n' > "$p/landed.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" commit -qm "feat: the landed fix (#23)" >/dev/null 2>&1 || fail "could not commit the landing"
+  git -C "$p" switch -c fix/issue-24-open >/dev/null 2>&1 || fail "could not create the open branch"
+  printf 'open work\n' > "$p/open.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" commit -qm "the open work" >/dev/null 2>&1 || fail "could not commit on the open branch"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not switch back to main"
+  git -C "$p" push -q origin fix/issue-23-stale fix/issue-24-open >/dev/null 2>&1 || fail "could not push the branches"
+  init_state "$p" 2 90
+  out=$(run_report "$p") || fail "the report failed"
+  block=$(actions_block "$out")
+  assert_not_contains "$block" "land fix/issue-23-stale" \
+    "a branch whose item is already landed on the base is not named as a landing"
+  assert_contains "$block" "land fix/issue-24-open" \
+    "and a branch whose item has not landed is still named"
 }

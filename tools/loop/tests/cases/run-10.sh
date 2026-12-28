@@ -13,6 +13,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aChangeTheBaseCarriesIsSkippedNotStopped'
   printf '%s\n' 'run#aBoundEndedItemsBranchIsContinuedByTheNextStart'
   printf '%s\n' 'run#aChangeEmptiedUnderTheRunIsNamed'
+  printf '%s\n' 'run#aConflictedRequestIsNotCounted'
   printf '%s\n' 'run#theContinuationIsHandedWhatItsFirstWorkerConcluded'
   printf '%s\n' 'run#aWorkerThatLeftNoConclusionsIsReported'
 }
@@ -501,4 +502,30 @@ EOF
   assert_contains "$out" "LOOP-CONCLUSIONS: absent" \
     "the run records the missing conclusions rather than let the successor re-derive them"
   return 0
+}
+
+case_run_aConflictedRequestIsNotCounted() {
+  # files: tools/loop/loop.conf tools/loop/state.sh tools/loop/state-queue.sh tools/loop/state-common.sh tools/loop/core/ tools/issues/tests/fixtures/gh
+  local st d out status
+  st=$(new_project)
+  init_state "$st" 3 90
+  printf '%s' '[{"issue":21},{"issue":22}]' | run_state "$st" queue >/dev/null
+  d=$(scratch)
+  export GH_STUB_DIR="$d"
+  # One CONFLICTING, one UNKNOWN and one MERGEABLE request: the conflicting one is excluded, so two remain below the
+  # ceiling of three and item 21 starts.
+  printf '%s' '[{"number":201,"mergeable":"CONFLICTING"},{"number":202,"mergeable":"UNKNOWN"},{"number":203,"mergeable":"MERGEABLE"}]' \
+    > "$d/prs.json"
+  status=0
+  out=$(run_state "$st" tick --in-flight-max 3 2>/dev/null) || status=$?
+  assert_eq "0" "$status" "the tick refused a count below the ceiling: $out"
+  assert_eq "21" "$out" "the conflicting request does not count, so two open requests stay below the ceiling of three"
+  # UNKNOWN is not a conflict: one CONFLICTING and one UNKNOWN count one, and a ceiling of one stops the run.
+  printf '%s' '[{"number":201,"mergeable":"CONFLICTING"},{"number":202,"mergeable":"UNKNOWN"}]' > "$d/prs.json"
+  status=0
+  out=$(run_state "$st" tick --in-flight-max 1 2>&1) || status=$?
+  assert_eq "3" "$status" "the tick stops at a ceiling the UNKNOWN request reaches"
+  assert_contains "$out" "1 pull request awaiting a merge, the ceiling is 1" \
+    "the UNKNOWN request is counted, not treated as a conflict"
+  assert_contains "$out" "LOOP_MAX_IN_FLIGHT" "and names the figure it compared"
 }

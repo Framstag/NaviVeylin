@@ -8658,6 +8658,7 @@ run starts the item again. The classes that name a finding about the item — `o
 - **WHEN** a report claims a gate result the tally does not hold
 - **THEN** the item ends `cut` with `unverified`, not a block, and no decision label is written
 - **Case**: `run#claimedGateWithoutEvidenceIsACut`
+
 ### Requirement: A request still reading CONFLICTING at the item boundary is recorded
 At every item boundary the run SHALL read the open requests and SHALL record each request that still reads
 `CONFLICTING` with its number, head branch, base and the `mergeable` reading, leaving a mergeable request
@@ -8745,3 +8746,44 @@ when the block is not there.
 - **THEN** the run records `LOOP-CONCLUSIONS: absent` and the continuation's prompt says the block is absent, so the
   successor knows it starts from what the tree holds
 - **Case**: `run#aWorkerThatLeftNoConclusionsIsReported`
+
+### Requirement: The land queue names only a published branch whose item has not landed
+
+The report SHALL name a branch as a landing only when the forge holds the branch and the base history does not
+already carry a commit naming the item that owns it, so an unpublished wip branch and a branch an item's landed
+fix superseded are not handed to a caller as work to land.
+
+#### Scenario: A branch the forge does not hold is not a landing
+
+- **WHEN** a run ends and its local repository holds a branch carrying a patch the base does not have that
+  `origin` does not hold, beside a published branch that also carries an unlanded patch
+- **THEN** the action list names the published branch as a landing and does not name the unpublished branch
+- **Case**: `report#aBranchTheForgeDoesNotHoldIsNoAction`
+
+#### Scenario: A branch whose item already landed on the base is not a landing
+
+- **WHEN** a run ends and its local repository holds a published branch carrying unlanded work for an item whose
+  base history already contains a commit naming that item (`(#N)`), beside a published branch for an item the
+  base does not name
+- **THEN** the action list names the second branch as a landing and does not name the superseded branch
+- **Case**: `report#aLandedItemsBranchIsNoAction`
+
+### Requirement: A conflicting request does not hold the in-flight ceiling
+
+The run SHALL count against `LOOP_MAX_IN_FLIGHT` only the open pull requests the profile's `LOOP_OPEN_PRS_CMD`
+reports that the forge has not recorded as conflicting. A request the forge records as `CONFLICTING` SHALL be
+excluded from that count, and a request whose conflict state the forge has not computed yet (`UNKNOWN`) SHALL be
+counted because an unknown state is not a conflict.
+
+#### Scenario: A conflicting request does not count against the ceiling
+
+- **WHEN** the forge lists one `CONFLICTING`, one `UNKNOWN` and one `MERGEABLE` open pull request and
+  `LOOP_MAX_IN_FLIGHT` is 3
+- **THEN** the tick counts 2 open pull requests, below the ceiling, and starts the first queued item
+- **Case**: `run#aConflictedRequestIsNotCounted`
+
+#### Scenario: A request the forge has not computed yet still counts
+
+- **WHEN** the forge lists one `CONFLICTING` and one `UNKNOWN` open pull request and `LOOP_MAX_IN_FLIGHT` is 1
+- **THEN** the tick counts the `UNKNOWN` request, stops at the ceiling of 1, and names the count it compared
+- **Case**: `run#aConflictedRequestIsNotCounted`

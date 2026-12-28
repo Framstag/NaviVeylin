@@ -1677,6 +1677,7 @@ project_with_every_action_class() {
   git -C "$p" add -A >/dev/null 2>&1
   git -C "$p" commit -qm "demo work" >/dev/null 2>&1 || fail "could not commit in the throwaway repository"
   git -C "$p" branch fix/issue-21-two-mechanisms >/dev/null 2>&1 || fail "could not create the attempt branch"
+  git -C "$p" push -q origin fix/issue-21-two-mechanisms >/dev/null 2>&1 || fail "could not publish the attempt branch"
   printf '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2},{"issue":23,"class":"bug","verdict":"eligible","rank":3}]' |
     run_state "$p" queue >/dev/null
   run_state "$p" done 21 --result blocked --verdict blocked \

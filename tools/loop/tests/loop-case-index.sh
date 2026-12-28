@@ -32,6 +32,8 @@ LOOP_SHELL_CASES=(
   'report#landedBranchIsNoAction'
   'report#anUnmergeableItemNamesItsLanding'
   'report#landedBranchesAreNamedAsRemovable'
+  'report#aBranchTheForgeDoesNotHoldIsNoAction'
+  'report#aLandedItemsBranchIsNoAction'
   'report#emptyRunSaysNone'
   'report#anItemOverTheTokenBoundIsFlagged'
   'report#theBoundRateIsNamed'
@@ -622,6 +624,8 @@ loop_run_shell_case() {
     'report#landedBranchIsNoAction') fn=case_report_landedBranchIsNoAction ;;
     'report#anUnmergeableItemNamesItsLanding') fn=case_report_anUnmergeableItemNamesItsLanding ;;
     'report#landedBranchesAreNamedAsRemovable') fn=case_report_landedBranchesAreNamedAsRemovable ;;
+    'report#aBranchTheForgeDoesNotHoldIsNoAction') fn=case_report_aBranchTheForgeDoesNotHoldIsNoAction ;;
+    'report#aLandedItemsBranchIsNoAction') fn=case_report_aLandedItemsBranchIsNoAction ;;
     'report#emptyRunSaysNone') fn=case_report_emptyRunSaysNone ;;
     'report#anItemOverTheTokenBoundIsFlagged') fn=case_report_anItemOverTheTokenBoundIsFlagged ;;
     'report#anItemBelowTheCallsPerTurnFloorIsNamed') fn=case_report_anItemBelowTheCallsPerTurnFloorIsNamed ;;
@@ -853,6 +857,7 @@ loop_run_shell_case() {
     'run#aBoundaryWithoutAReadingKeepsItsQueue') fn=case_run_aBoundaryWithoutAReadingKeepsItsQueue ;;
     'run#aConflictedRequestAtTheBoundaryIsRecorded') fn=case_run_aConflictedRequestAtTheBoundaryIsRecorded ;;
     'run#aBoundEndedItemsBranchIsContinuedByTheNextStart') fn=case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart ;;
+    'run#aConflictedRequestIsNotCounted') fn=case_run_aConflictedRequestIsNotCounted ;;
     'run#theStartNamesTheBoundaryThatOfferedIt') fn=case_run_theStartNamesTheBoundaryThatOfferedIt ;;
 
 

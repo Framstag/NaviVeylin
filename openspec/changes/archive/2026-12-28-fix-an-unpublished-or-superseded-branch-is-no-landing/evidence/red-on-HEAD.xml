@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own output — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case report#aBranchTheForgeDoesNotHoldIsNoAction report#aLandedItemsBranchIsNoAction" tests="2" failures="2" errors="0" timestamp="2026-12-28T12:16:24Z">
+  <testcase classname="report" name="aBranchTheForgeDoesNotHoldIsNoAction"><failure message="loop-selftest: 1 of 1 cases failed">a branch the forge does not hold is not named as a landing: 'land fix/issue-21-local-wip' should not appear</failure></testcase>
+  <testcase classname="report" name="aLandedItemsBranchIsNoAction"><failure message="loop-selftest: 1 of 1 cases failed">a branch whose item is already landed on the base is not named as a landing: 'land fix/issue-23-stale' should not appear</failure></testcase>
+</testsuite>

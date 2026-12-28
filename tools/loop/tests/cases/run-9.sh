@@ -921,7 +921,6 @@ case_run_theItemsOwnChangeCopyIsNotDirt() {
   assert_contains "$out" "wip.txt" "the refusal names the path that is dirt"
   assert_not_contains "$out" "openspec/changes/add-prepared-change" "the refusal names none of the copied change"
 }
-<<<<<<< HEAD
 case_run_aBoundEndedChildWithCommitsEndsDone() {
   # files: tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
   # A child the run ended at its own bound whose branch carries commits, on work the gate passes with no `BLOCKING:`

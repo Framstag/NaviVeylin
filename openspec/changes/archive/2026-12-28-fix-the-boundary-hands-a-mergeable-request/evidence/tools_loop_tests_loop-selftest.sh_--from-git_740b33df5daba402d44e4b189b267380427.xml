@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 740b33df5daba402d44e4b189b267380427fd78e --tier fast" tests="0" failures="0" errors="1" time="33" run="1684372">
+  <system-out>loop-selftest: selected 326 of 770 cases (files: guidelines/Backlog.recipes.md openspec/specs/agent-issue-loop/spec.md tools/loop/close-arm.sh tools/loop/layout.tsv tools/loop/tests/cases/land.sh tools/loop/tests/loop-mutations.sh openspec/changes/archive/2026-12-28-fix-the-boundary-hands-a-mergeable-request/) loop-selftest: set estimated: 258 of 326 case(s) carry no figure, counted at the dearest</system-out>
+</testsuite>

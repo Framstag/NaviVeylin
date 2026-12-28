@@ -1,0 +1,3 @@
+FAIL theBuildDocumentCarriesNoIssueReference — Build.md names 3 issue citation(s); the normative layer holds none
+PASS theComparisonRuleSurvivesInTheBuildDocument
+FAIL theRationaleCompanionCarriesTheProvenance — Build.why.md lacks #781, #779, #1181 (no Build.why.md)

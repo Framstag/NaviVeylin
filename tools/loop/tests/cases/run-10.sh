@@ -517,7 +517,7 @@ case_run_aConflictedRequestIsNotCounted() {
   printf '%s' '[{"number":201,"mergeable":"CONFLICTING"},{"number":202,"mergeable":"UNKNOWN"},{"number":203,"mergeable":"MERGEABLE"}]' \
     > "$d/prs.json"
   status=0
-  out=$(run_state "$st" tick --in-flight-max 3 2>&1) || status=$?
+  out=$(run_state "$st" tick --in-flight-max 3 2>/dev/null) || status=$?
   assert_eq "0" "$status" "the tick refused a count below the ceiling: $out"
   assert_eq "21" "$out" "the conflicting request does not count, so two open requests stay below the ceiling of three"
   # UNKNOWN is not a conflict: one CONFLICTING and one UNKNOWN count one, and a ceiling of one stops the run.

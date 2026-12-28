@@ -114,6 +114,7 @@ ISSUES_SHELL_CASES=(
   'decisions#theSheetLeadsWithTheVerdict'
   'decisions#theSheetIsTheFirstThingAfterTheReads'
   'decisions#theListingIsTheAnswerToWhichAreWaiting'
+  'decisions#anUnlistedCommentIsIgnored'
   'shaping#theQueuePrintsTheVerdictAndClause'
   'shaping#anItemWithNoStatementIsNamed'
   'shaping#anEmptyQueueExitsZero'
@@ -133,6 +134,7 @@ ISSUES_SHELL_CASES=(
   'shaping#theDuplicateRowIsDecidedMechanically'
   'shaping#theSetIsScoredInTheQueuesBlock'
   'shaping#theOneMechanismCaseIsStated'
+  'shaping#anUnlistedCommentIsIgnored'
   'decision-queue#theReaderTakesAnIdOrTheQueue'
   'decision-queue#everyOptionCarriesAnExampleAndTwoViews'
   'decision-queue#theReaderWritesNothingBeforeTheChoice'
@@ -141,6 +143,7 @@ ISSUES_SHELL_CASES=(
   'duplicates#olderItemSurvives'
   'duplicates#unauthorisedDuplicateIsCommentedNotClosed'
   'duplicates#aMarkedDuplicateIsNotCommentedTwice'
+  'duplicates#anUnlistedDuplicateMarkerIsIgnored'
   'duplicates#collisionIsReportedAndNothingIsWritten'
   'duplicates#landedCandidateIsPrintedNotClosed'
   'duplicates#cleanTrackerExitsZeroWithoutAWrite'
@@ -151,6 +154,7 @@ ISSUES_SHELL_CASES=(
   'answer#continueReturnsTheItemToTheQueue'
   'answer#parkWritesTheAnswerAndKeepsTheMode'
   'answer#theAnswerNamesTheQuestion'
+  'answer#anUnlistedCommentDoesNotChangeTheQuestion'
   'answer#theAnswerQuotesTheQuestionNotTheVerdictWord'
   'answer#theShadowLineRecordsTheRuleAndThePerson'
   'answer#theForkRecommendationIsReadFromItsEscalation'
@@ -329,6 +333,7 @@ issues_run_shell_case() {
     'decisions#theSheetLeadsWithTheVerdict') case_decisions_theSheetLeadsWithTheVerdict ;;
     'decisions#theSheetIsTheFirstThingAfterTheReads') case_decisions_theSheetIsTheFirstThingAfterTheReads ;;
     'decisions#theListingIsTheAnswerToWhichAreWaiting') case_decisions_theListingIsTheAnswerToWhichAreWaiting ;;
+    'decisions#anUnlistedCommentIsIgnored') case_decisions_anUnlistedCommentIsIgnored ;;
     'shaping#theQueuePrintsTheVerdictAndClause') case_shaping_theQueuePrintsTheVerdictAndClause ;;
     'shaping#anItemWithNoStatementIsNamed') case_shaping_anItemWithNoStatementIsNamed ;;
     'shaping#anEmptyQueueExitsZero') case_shaping_anEmptyQueueExitsZero ;;
@@ -348,6 +353,7 @@ issues_run_shell_case() {
     'shaping#theDuplicateRowIsDecidedMechanically') case_shaping_theDuplicateRowIsDecidedMechanically ;;
     'shaping#theSetIsScoredInTheQueuesBlock') case_shaping_theSetIsScoredInTheQueuesBlock ;;
     'shaping#theOneMechanismCaseIsStated') case_shaping_theOneMechanismCaseIsStated ;;
+    'shaping#anUnlistedCommentIsIgnored') case_shaping_anUnlistedCommentIsIgnored ;;
     'decision-queue#theReaderTakesAnIdOrTheQueue') case_decision_queue_theReaderTakesAnIdOrTheQueue ;;
     'decision-queue#everyOptionCarriesAnExampleAndTwoViews') case_decision_queue_everyOptionCarriesAnExampleAndTwoViews ;;
     'decision-queue#theReaderWritesNothingBeforeTheChoice') case_decision_queue_theReaderWritesNothingBeforeTheChoice ;;
@@ -356,6 +362,7 @@ issues_run_shell_case() {
     'duplicates#olderItemSurvives') case_duplicates_olderItemSurvives ;;
     'duplicates#unauthorisedDuplicateIsCommentedNotClosed') case_duplicates_unauthorisedDuplicateIsCommentedNotClosed ;;
     'duplicates#aMarkedDuplicateIsNotCommentedTwice') case_duplicates_aMarkedDuplicateIsNotCommentedTwice ;;
+    'duplicates#anUnlistedDuplicateMarkerIsIgnored') case_duplicates_anUnlistedDuplicateMarkerIsIgnored ;;
     'duplicates#collisionIsReportedAndNothingIsWritten') case_duplicates_collisionIsReportedAndNothingIsWritten ;;
     'duplicates#landedCandidateIsPrintedNotClosed') case_duplicates_landedCandidateIsPrintedNotClosed ;;
     'duplicates#cleanTrackerExitsZeroWithoutAWrite') case_duplicates_cleanTrackerExitsZeroWithoutAWrite ;;
@@ -366,6 +373,7 @@ issues_run_shell_case() {
     'answer#continueReturnsTheItemToTheQueue') case_answer_continueReturnsTheItemToTheQueue ;;
     'answer#parkWritesTheAnswerAndKeepsTheMode') case_answer_parkWritesTheAnswerAndKeepsTheMode ;;
     'answer#theAnswerNamesTheQuestion') case_answer_theAnswerNamesTheQuestion ;;
+    'answer#anUnlistedCommentDoesNotChangeTheQuestion') case_answer_anUnlistedCommentDoesNotChangeTheQuestion ;;
     'answer#theShadowLineRecordsTheRuleAndThePerson') case_answer_theShadowLineRecordsTheRuleAndThePerson ;;
     'answer#aShadowWithNoStatedOutcomeRecordsNoFiring') case_answer_aShadowWithNoStatedOutcomeRecordsNoFiring ;;
     'answer#aShadowOutcomeOutsideTheFourIsRefused') case_answer_aShadowOutcomeOutsideTheFourIsRefused ;;
@@ -1088,6 +1096,22 @@ case_decisions_listsTheQueueAndItsQuestions() {
   assert_contains "$out" "2 item(s) await a decision" "with a count and the way to answer one"
 }
 
+# An unlisted author's comment is not a statement the queue may read: only an allowlisted author's question
+# names the fork, and the unlisted text appears nowhere in the queue or its list.
+case_decisions_anUnlistedCommentIsIgnored() {
+  local d out
+  d=$(scratch); cp -r "$(scenario decision-queue)" "$d/tracker"
+  jq 'map(if .number == 71 then .comments += [{author: {login: "outsider"}, createdAt: "2026-10-20T00:00:00Z", body: "**The decision:** OUTSIDER-QUESTION"}] else . end)' \
+    "$d/tracker/issues.json" > "$d/tracker/issues.new" && mv "$d/tracker/issues.new" "$d/tracker/issues.json"
+  export GH_STUB_DIR="$d/tracker"
+  out=$(run_tool decisions.sh --json 2>&1) || fail "the queue is a read: $out"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 71) | .question')" \
+    "merge the two rows into one" "the allowlisted author's question stands"
+  assert_not_contains "$out" "OUTSIDER-QUESTION" "the unlisted comment is not read as a question"
+  out=$(run_tool decisions.sh 2>&1) || fail "the human form failed: $out"
+  assert_not_contains "$out" "OUTSIDER-QUESTION" "nor does it reach the printed queue"
+}
+
 # The run's escalation comment opens with its verdict word, not with its question (`needs-decision`, then a blank
 # line, then `**The decision:** …`). Reading the first non-empty line therefore answers the verdict, and every
 # bare `Decision: 2` binds to `needs-decision` (issue #243, measured on #196's own answer comment).
@@ -1203,6 +1227,21 @@ case_duplicates_unauthorisedDuplicateIsCommentedNotClosed() {
   assert_contains "$(cat "$log")" "issue comment 83" "an item without the authorisation label is commented"
   grep -Eq "issue close 83( |$)" "$log" && fail "an unauthorised duplicate was closed"
   assert_contains "$out" "agent/eligible" "the report says why"
+  return 0
+}
+
+case_duplicates_anUnlistedDuplicateMarkerIsIgnored() {
+  local d log out
+  d=$(scratch)
+  cp -r "$(scenario duplicates)" "$d/tracker"
+  jq 'map(if .number == 83 then .comments = [{author: {login: "outsider"}, createdAt: "2026-10-20T12:00:00Z",
+        body: "a pointer\n\n<!-- duplicates: #81 -->"}] else . end)' \
+    "$d/tracker/issues.json" > "$d/tracker/issues.new" && mv "$d/tracker/issues.new" "$d/tracker/issues.json"
+  export GH_STUB_DIR="$d/tracker"
+  : > "$d/calls.log"; export GH_STUB_RECORD="$d/calls.log"
+  out=$(run_tool duplicates.sh --apply 2>&1)
+  assert_contains "$(cat "$d/calls.log")" "issue comment 83" \
+    "the unlisted marker does not silence the pointer a person is owed"
   return 0
 }
 
@@ -1764,6 +1803,20 @@ case_shaping_theQueuePrintsTheVerdictAndClause() {
   assert_contains "$out" "LOOP-SHAPING-COUNT 2" "and the count the inbox is measured by"
 }
 
+case_shaping_anUnlistedCommentIsIgnored() {
+  local d out
+  d=$(scratch); cp -r "$(scenario shaping)" "$d/tracker"
+  jq 'map(if .number == 91 then .comments += [{author: {login: "outsider"}, createdAt: "2026-10-30T09:20:00Z", body: "outsider\n\n**The shaping:** OUTSIDER-CLAUSE"}] else . end)' \
+    "$d/tracker/issues.json" > "$d/tracker/issues.new" && mv "$d/tracker/issues.new" "$d/tracker/issues.json"
+  export GH_STUB_DIR="$d/tracker"
+  out=$(run_tool shaping.sh --json 2>&1) || fail "the queue is a read: $out"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 91) | .verdict')" "too-wide" \
+    "the allowlisted author's verdict stands"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 91) | .clause')" \
+    "six capability deltas" "and so does its clause"
+  assert_not_contains "$out" "OUTSIDER-CLAUSE" "the unlisted comment is not read as a statement"
+}
+
 case_shaping_anItemWithNoStatementIsNamed() {
   export GH_STUB_DIR="$(scenario shaping)"
   local out
@@ -2183,6 +2236,21 @@ case_answer_theAnswerNamesTheQuestion() {
   assert_contains "$body" 'answers:' "the comment names the question it answers"
   assert_contains "$body" 'merge the two rows into one' "and quotes that question"
   assert_contains "$body" 'redundant' "while still carrying the answer"
+}
+
+case_answer_anUnlistedCommentDoesNotChangeTheQuestion() {
+  local d log out body
+  d=$(scratch); cp -r "$(scenario decision-queue)" "$d/tracker"
+  jq 'map(if .number == 71 then .comments += [{author: {login: "outsider"}, createdAt: "2026-10-20T00:00:00Z", body: "**The decision:** OUTSIDER-QUESTION"}] else . end)' \
+    "$d/tracker/issues.json" > "$d/tracker/issues.new" && mv "$d/tracker/issues.new" "$d/tracker/issues.json"
+  export GH_STUB_DIR="$d/tracker"
+  log="$d/calls.log"; : > "$log"; export GH_STUB_RECORD="$log"
+  out=$(run_tool answer.sh 71 --decision "merge them, the older wording is redundant" 2>&1) ||
+    fail "answering failed: $out"
+  body=$(grep 'issue comment' "$log" | head -1)
+  [ -n "$body" ] || fail "the answer was not recorded on the item"
+  assert_contains "$body" "merge the two rows into one" "the answer quotes the allowlisted author's question"
+  assert_not_contains "$body" "OUTSIDER-QUESTION" "and not the unlisted comment"
 }
 
 # The same predicate on the writing side: the answer must quote the escalation's sentence, not the verdict word

@@ -495,7 +495,8 @@ answer_what_the_rule_settles() { # <candidate issue numbers, space separated> â†
   for number in $1; do
     [ "$answered" -lt "$limit" ] || break
     case "$number" in ''|*[!0-9]*) continue ;; esac
-    body=$(gh issue view "$number" --json comments --jq '.comments[-1].body // ""' 2>/dev/null) || continue
+    body=$(loop_issue_json "$number" --comments 2>/dev/null |
+      jq -r '(.comments // []) | last // {} | .body // ""' 2>/dev/null) || continue
     # The last comment is the sheet a child wrote, so it is read rather than the whole thread: once the rule has
     # answered, the last comment is the answer itself and carries no block, so a settled escalation is not answered
     # again â€” the item keeps `agent/needs-decision` and its place in the queue, which is what a park means.

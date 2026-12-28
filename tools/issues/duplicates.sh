@@ -82,6 +82,8 @@ open_state=$(jq -r '.roles.openStatus // empty' "$profile")
 window="${limit:-$(issues_set_window all)}"
 issues=$(gh issue list --state all --limit "$window" --json number,title,state,labels,body,comments) ||
   issues_die "duplicates: gh could not list the tracker"
+issues=$(issues_filter_comments "$issues") ||
+  issues_die "duplicates: the items' comments could not be filtered through the profile's allowlist"
 issues_set_covered "$((window - 1))" "$window" "$(printf '%s' "$issues" | jq 'length')"
 
 report=$(printf '%s' "$issues" | jq -c --arg eligibility "$eligibility_label" --arg open_state "$open_state" '

@@ -537,8 +537,9 @@ sensors_issues_of_row() { # <row-id> → a JSON array
   issues_set_covered "$((window - 1))" "$window" "$(printf '%s' "$issues" | jq 'length' 2>/dev/null)"
   # The label is what the read is scoped by, so this filter is the second guard rather than the selection: a `gh`
   # that answered past the label it was given would still not hand a row another row's issue.
-  printf '%s' "$issues" |
-    jq -c --arg label "$label" '[.[]? | select([(.labels // [])[]?.name] | index($label) != null)]'
+  issues=$(printf '%s' "$issues" |
+    jq -c --arg label "$label" '[.[]? | select([(.labels // [])[]?.name] | index($label) != null)]') || return 1
+  issues_filter_comments "$issues" "${SENSORS_PROFILE:-$ISSUES_PROFILE}"
 }
 
 # The one issue a fingerprint identifies, or nothing. The marker is matched with its delimiters, never as

@@ -43,6 +43,7 @@ RESOLVE_CASES=(
   'resolver#parkedItemWithoutTheFlagIsUntouched'
   'resolver#cleanParkedItemIsReopened'
   'resolver#personsHoldIsNotReopened'
+  'resolver#anUnlistedParkingMarkerIsIgnored'
   'resolver#parkedItemStaysWhenACitationIsStillAbsent'
   'resolver#parkedTombstoneKeepsItsSettledState'
   'resolver#tombstoneRestoreNeedsASettledState'
@@ -86,6 +87,7 @@ resolve_run_case() {
     'resolver#parkedItemWithoutTheFlagIsUntouched') case_resolver_parkedItemWithoutTheFlagIsUntouched ;;
     'resolver#cleanParkedItemIsReopened') case_resolver_cleanParkedItemIsReopened ;;
     'resolver#personsHoldIsNotReopened') case_resolver_personsHoldIsNotReopened ;;
+    'resolver#anUnlistedParkingMarkerIsIgnored') case_resolver_anUnlistedParkingMarkerIsIgnored ;;
     'resolver#parkedItemStaysWhenACitationIsStillAbsent') case_resolver_parkedItemStaysWhenACitationIsStillAbsent ;;
     'resolver#parkedTombstoneKeepsItsSettledState') case_resolver_parkedTombstoneKeepsItsSettledState ;;
     'resolver#tombstoneRestoreNeedsASettledState') case_resolver_tombstoneRestoreNeedsASettledState ;;
@@ -216,7 +218,7 @@ parked_tracker() { # <dir> <number> <title> <body>
   local d
   d=$(tracker "$1" "$2" "$3" "$4" '[{"name":"status/on-hold"},{"name":"agent/excluded-stale"}]')
   jq '.[0].labels |= map(select(.name != "status/open"))
-      | .[0].comments = [{body: "unresolved citation — parked so the pre-screen stops re-deciding this item:\n\n- `Ghost.kt` — no tracked file"}]' \
+      | .[0].comments = [{author: {login: "Framstag"}, body: "unresolved citation — parked so the pre-screen stops re-deciding this item:\n\n- `Ghost.kt` — no tracked file"}]' \
     "$d/issues.json" > "$d/issues.tmp" && mv "$d/issues.tmp" "$d/issues.json"
   printf '%s\n' "$d"
 }
@@ -722,12 +724,29 @@ case_resolver_personsHoldIsNotReopened() {
   d=$(tracker "$tree/fixture-gh" 7 "an item" 'cites `app/src/main/java/com/example/Foo.kt:12`' \
     '[{"name":"status/on-hold"},{"name":"agent/needs-decision"}]')
   jq '.[0].labels |= map(select(.name != "status/open"))
-      | .[0].comments = [{body: "held: the owner decides whether this is worth the round"}]' \
+      | .[0].comments = [{author: {login: "Framstag"}, body: "held: the owner decides whether this is worth the round"}]' \
     "$d/issues.json" > "$d/issues.tmp" && mv "$d/issues.tmp" "$d/issues.json"
   log="$d/writes.log"
   out=$(GH_STUB_DIR="$d" GH_STUB_RECORD="$log" resolver "$tree" --apply --json --revisit-parked 2>&1) ||
     fail "the resolver failed: $out"
   assert_eq "0" "$(jq -r '.reopened' <<< "$out")" "a person's hold is not this tool's to reverse"
+  assert_eq "0" "$(jq -r '.writes' <<< "$out")" "and nothing is written for it"
+}
+
+# A comment on the tracker is anyone's to write, so a park marker by an unlisted author does not make a hold
+# this tool's own: the item stays held and is not reopened.
+case_resolver_anUnlistedParkingMarkerIsIgnored() {
+  local tree d out log
+  tree=$(tree_with_file)
+  d=$(tracker "$tree/fixture-gh" 7 "an item" 'cites `app/src/main/java/com/example/Foo.kt:12`' \
+    '[{"name":"status/on-hold"},{"name":"agent/needs-decision"}]')
+  jq '.[0].labels |= map(select(.name != "status/open"))
+      | .[0].comments = [{author: {login: "outsider"}, body: "parked so the pre-screen stops re-deciding this item"}]' \
+    "$d/issues.json" > "$d/issues.tmp" && mv "$d/issues.tmp" "$d/issues.json"
+  log="$d/writes.log"
+  out=$(GH_STUB_DIR="$d" GH_STUB_RECORD="$log" resolver "$tree" --apply --json --revisit-parked 2>&1) ||
+    fail "the resolver failed: $out"
+  assert_eq "0" "$(jq -r '.reopened' <<< "$out")" "an unlisted parking marker does not reopen a held item"
   assert_eq "0" "$(jq -r '.writes' <<< "$out")" "and nothing is written for it"
 }
 

@@ -123,6 +123,8 @@ else
 fi
 printf '%s' "$issues" | jq -e 'type == "array"' >/dev/null 2>&1 ||
   issues_die "resolve-stale: the tracker answer is not an issue array"
+issues=$(issues_filter_comments "$issues") ||
+  issues_die "resolve-stale: the items' comments could not be filtered through the profile's allowlist"
 
 # The gate: this script writes through the tooling, so it runs as an allowlisted identity or not at all.
 issues_preflight "$profile"

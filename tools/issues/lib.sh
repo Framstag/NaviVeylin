@@ -502,6 +502,31 @@ issues_status_prefix() {
   printf '%s%s\n' "$ISSUES_STATUS_NAMESPACE" "$(issues_profile_value namespaceSeparator)"
 }
 
+# The profile's author allowlist as a compact JSON array. Every reader of an issue's comments filters through it:
+# only a comment an allowlisted author wrote may influence the tooling or the loop, and no other comment reaches a
+# script, a queue or a work package. One reader, so the rule cannot drift between the queue, the package and the
+# sensors.
+issues_allowed_authors_json() { # [<profile>] → ["…"]
+  local profile="${1:-${ISSUES_PROFILE:-}}"
+  [ -n "$profile" ] && [ -f "$profile" ] || return 1
+  jq -c '.allowedAuthors // []' "$profile" 2>/dev/null
+}
+
+# An issue (or an array of issues) with every comment from an author outside the profile's allowlist removed. The
+# author is the comment's own `author.login`: an object that names no author is dropped too, like an unlisted one,
+# because attribution is the condition of trust and an unattributed comment has none.
+issues_filter_comments() { # <issue-or-issues-json> [<profile>] → the same JSON, comments filtered
+  local json="${1:-}" authors
+  authors=$(issues_allowed_authors_json "${2:-${ISSUES_PROFILE:-}}") || return 1
+  printf '%s' "$json" | jq -c --argjson allowed "$authors" '
+    def allowed_comments:
+      if type == "object" then
+        .comments = [ (.comments // [])[]?
+                      | select((.author.login // "") as $a | $allowed | index($a) != null) ]
+      else . end;
+    if type == "array" then map(allowed_comments) else allowed_comments end'
+}
+
 # issues_labels_of <issue-json> → the issue's labels, one per line. Both spellings are accepted: the API
 # returns objects with a `name`, and a fixture may carry the bare string.
 issues_labels_of() {
@@ -1525,6 +1550,7 @@ issues_held_verdict() {
 # could not be asked about is not one.
 issues_derive_park() { # <issue-json> → held<TAB>decision<TAB>proof, or anything else and it does not hold
   local issue="${1:-}" waited state word
+  issue=$(issues_filter_comments "$issue") || issue=""
   waited=$(issues_wait_of "$(printf '%s' "$issue" | jq -c '(.comments // []) | last // {}')")
   case "$waited" in ''|*[!0-9]*) return 0 ;; esac
   state=$(gh issue view "$waited" --json state --jq .state 2>/dev/null) || return 0

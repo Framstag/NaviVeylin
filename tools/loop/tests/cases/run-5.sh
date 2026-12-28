@@ -1050,7 +1050,7 @@ case_run_aSheetTheArithmeticSettlesIsAnswered() {
   jq --argjson n 21 '
     [ .[] | if .number == $n then
         .labels = ((.labels // []) | if any(.[]; .name == "agent/needs-decision") then . else . + [{name: "agent/needs-decision"}] end)
-        | .comments = [ { body: ("**The decision:** the item is done, so park it or retire it.\n"
+        | .comments = [ { author: {login: "Framstag"}, body: ("**The decision:** the item is done, so park it or retire it.\n"
             + "**Recommendation: park**\n<!-- recommend: park -->\n<!-- decision-scores -->\n"
             + "| option | points | outcome | anchor |\n|---|---|---|---|\n"
             + "| park | 9 | full | tools/issues/answer.sh keeps the item and its label, so the queue still holds it |\n"
@@ -1071,7 +1071,7 @@ case_run_aSheetTheArithmeticSettlesIsAnswered() {
   # The answer is staged in the fixture because the tracker the stub records is not read back into it.
   jq --argjson n 21 '
     [ .[] | if .number == $n then
-        .comments = [ { body: ("**The decision:** the item is done, so park it or retire it.\n"
+        .comments = [ { author: {login: "Framstag"}, body: ("**The decision:** the item is done, so park it or retire it.\n"
             + "**The answer:** park — the arithmetic settled it.\n"
             + "<!-- answers: the item is done, so park it or retire it -->\n<!-- park -->") } ]
       else . end ]' "$d/fixture/issues.json" > "$d/fixture/issues.new" &&

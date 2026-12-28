@@ -135,7 +135,8 @@ loop_roll_state() { # loop_roll_state <phase> <what>
   answer=$(bash "$LOOP_DIR/../issues/update.sh" "$item_no" --comment-file "$file" 2>/dev/null) || { rm -f "$file"; return 0; }
   rm -f "$file"
   id=$(printf '%s' "$answer" | sed -n 's/.*#issuecomment-\([0-9][0-9]*\).*/\1/p' | tail -1)
-  [ -n "$id" ] || id=$(gh issue view "$item_no" --json comments --jq '.comments[-1].id' 2>/dev/null || true)
+  [ -n "$id" ] || id=$(loop_issue_json "$item_no" --comments 2>/dev/null |
+    jq -r '(.comments // []) | last // {} | .id // empty' 2>/dev/null || true)
   case "$id" in ''|*[!0-9]*) return 0 ;; esac
   bash "$LOOP_DIR/state.sh" roll-comment "$item_no" --id "$id" >/dev/null 2>&1 || printf 'DEBUG-ROLL state write failed\n' >&2
   return 0
@@ -1277,7 +1278,7 @@ loop_issue_json() {
   # `blockedBy` is the tracker's dependency edge (#919): the item this one must wait for. It sits before
   # `author,state` on purpose, like `issueType` and `parent`, so the `--comments` tail a case discriminates stays
   # where it was. It is asked for cheaply here: `gh` answers an empty connection for an item nothing blocks.
-  local fields="number,title,body,labels,issueType,parent,blockedBy,author,state" errfile status
+  local fields="number,title,body,labels,issueType,parent,blockedBy,author,state" errfile status out
   [ "${2:-}" = "--comments" ] && fields="$fields,comments"
   # …and a read that asks for no comments is answered from the run's one snapshot when it holds this issue (issue
   # #1281): the same fields, the same JSON, no tracker call. Anything else — a comment read, an issue the snapshot does
@@ -1291,7 +1292,25 @@ loop_issue_json() {
   # the tracker's refusals all went to the same /dev/null, so an operator holding a dead run could not tell an
   # outage from a refusal (measured 2026-10-27: a run died at the pre-screen on one unreadable candidate and the
   # reason was gone). The caller decides whether to record or to print them; this seam only stops losing them.
-  errfile=$(mktemp) || { gh issue view "$1" --json "$fields"; return $?; }
+  errfile=$(mktemp) || {
+    if [ "${2:-}" = "--comments" ]; then
+      out=$(gh issue view "$1" --json "$fields") || return $?
+      issues_filter_comments "$out" "$(loop_profile)"
+      return $?
+    fi
+    gh issue view "$1" --json "$fields"; return $?
+  }
+  if [ "${2:-}" = "--comments" ]; then
+    out=$(gh issue view "$1" --json "$fields" 2>"$errfile")
+    status=$?
+    [ "$status" -eq 0 ] || cat "$errfile" >&2
+    rm -f "$errfile"
+    [ "$status" -eq 0 ] || return "$status"
+    # A comment thread on a public tracker is written by anyone, and only the profile's allowlisted authors may
+    # influence the loop or reach a child's work package (`tools/issues/lib.sh`: `issues_filter_comments`).
+    issues_filter_comments "$out" "$(loop_profile)"
+    return $?
+  fi
   gh issue view "$1" --json "$fields" 2>"$errfile"
   status=$?
   [ "$status" -eq 0 ] || cat "$errfile" >&2

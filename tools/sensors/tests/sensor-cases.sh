@@ -41,6 +41,7 @@ SENSOR_CASES=(
   'lib#theRowReadCoversTheWholeSet'
   'lib#theRowsItemsAreNotOnlyTheNewestPage'
   'report#printsACountingLinePerRow'
+  'report#anUnlistedCommentIsIgnored'
   'report#aGreenRowIsNotNever'
   'sensors#reportReddensOnANeverMeasuredRow'
   'sensors#reportStatesARowsAge'
@@ -167,6 +168,7 @@ sensor_run_case() {
     'lib#theRecordIsNotACondition') case_lib_theRecordIsNotACondition ;;
     'lib#aRowBoundIsACount') case_lib_aRowBoundIsACount ;;
     'report#printsACountingLinePerRow') case_report_printsACountingLinePerRow ;;
+    'report#anUnlistedCommentIsIgnored') case_report_anUnlistedCommentIsIgnored ;;
     'report#aGreenRowIsNotNever') case_report_aGreenRowIsNotNever ;;
     'sensors#reportReddensOnANeverMeasuredRow') case_sensors_reportReddensOnANeverMeasuredRow ;;
     'sensors#reportStatesARowsAge') case_sensors_reportStatesARowsAge ;;
@@ -460,7 +462,8 @@ issue_record() { # <number> <state> <stateReason> <sensor-id> <body> [comments-j
 }
 
 comment_record() { # <createdAt> <body>
-  jq -nc --arg createdAt "$1" --arg body "$2" '{createdAt: $createdAt, body: $body}'
+  jq -nc --arg createdAt "$1" --arg body "$2" \
+    '{createdAt: $createdAt, body: $body, author: {login: "Framstag"}}'
 }
 
 # The measurement marker the engine posts, as a fixture comment.
@@ -1390,6 +1393,30 @@ case_report_printsACountingLinePerRow() {
     "the seven fields, with the trend against the issue's own previous number"
   assert_contains "$out" "row=fixture-error last=never" "a row with no measurement says so"
   assert_contains "$out" "stale row=fixture-error" "a row that has not fired is flagged"
+}
+
+# A measurement marker in a comment is only the row's record when an allowlisted author wrote it: an outsider's
+# marker beside it is dropped before the report reads the row's own history.
+case_report_anUnlistedCommentIsIgnored() {
+  local dir out alpha_fp comments
+  dir=$(scratch)
+  alpha_fp=$(fingerprint_of case alpha)
+  comments=$(jq -nc \
+    --argjson allowed "$(marker_comment 2026-10-16T03:00:00Z fixture-emit "$alpha_fp" violation 9)" \
+    --argjson outsider "$(jq -nc --arg b "<!-- sensor: fixture-emit fingerprint=$alpha_fp verdict=violation measurement=99 baseline= -->" \
+      '{createdAt: "2026-10-17T03:00:00Z", body: $b, author: {login: "outsider"}}')" \
+    '[$allowed, $outsider]')
+  issues_fixture "$dir" "$(jq -nc \
+    --argjson issue "$(issue_record 31 OPEN "" fixture-emit \
+      "$(printf 'a fixture issue\n<!-- fingerprint: %s -->' "$alpha_fp")" \
+      "$comments")" \
+    '[$issue]')"
+
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" \
+    sensor_engine report.sh --registry "$(fixture registry.json)" --now 2026-10-17T04:00:00Z 2>&1)
+  assert_contains "$out" "row=fixture-emit last=2026-10-16T03:00:00Z verdict=violation measurement=9" \
+    "an unlisted marker is not read as the row's measurement"
+  assert_not_contains "$out" "measurement=99" "and its number never enters the report"
 }
 
 # The report's own distinction (#257): a row whose measurements are on its record issue ran and was green,

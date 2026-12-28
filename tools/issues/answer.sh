@@ -101,7 +101,9 @@ issues_preflight "$profile"
 
 # Only an item that carries the decision label awaits one. Answering anything else is a different write — closing
 # a fixed item, re-opening a refuted one — and this verb must not become a way around those gates.
-current=$(gh issue view "$issue" --json number,labels,state,comments,body)
+current=$(gh issue view "$issue" --json number,labels,state,comments,body) || exit $?
+current=$(issues_filter_comments "$current") ||
+  issues_die "answer: the item's comments could not be filtered through the profile's allowlist"
 labels=$(printf '%s' "$current" | jq -c '[.labels[]? | if type == "string" then {name: .} else . end]')
 if ! printf '%s' "$labels" | jq -e --arg l "$decision_label" 'any(.[]; .name == $l)' >/dev/null; then
   # An item the run put in the shaping inbox awaits no decision either, but its refusal says where it *is*

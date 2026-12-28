@@ -31,11 +31,17 @@
     "comments": [
       {
         "body": "the two rows disagree about the same number",
-        "createdAt": "2026-10-18T09:00:00Z"
+        "createdAt": "2026-10-18T09:00:00Z",
+        "author": {
+          "login": "Framstag"
+        }
       },
       {
         "body": "**The decision:** merge the two rows into one, or keep both and mark the newer authoritative?\nMerging loses the older wording; keeping both costs one table row and one reading rule.",
-        "createdAt": "2026-10-19T17:24:25Z"
+        "createdAt": "2026-10-19T17:24:25Z",
+        "author": {
+          "login": "Framstag"
+        }
       }
     ]
   },
@@ -68,7 +74,10 @@
     "comments": [
       {
         "body": "skipped: the cited read already runs off the main thread",
-        "createdAt": "2026-10-19T10:00:00Z"
+        "createdAt": "2026-10-19T10:00:00Z",
+        "author": {
+          "login": "Framstag"
+        }
       }
     ]
   },

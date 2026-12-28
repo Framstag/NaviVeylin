@@ -90,6 +90,8 @@ window=$((decision_set + 1))
 # own size (plus the one that makes a full read visible) rather than the tracker's.
 issues=$(gh issue list --state all --label "$decision_label" --limit "$window" \
                       --json number,title,labels,comments,updatedAt,state) || exit $?
+issues=$(issues_filter_comments "$issues") ||
+  issues_die "decisions: the items' comments could not be filtered through the profile's allowlist"
 read_count=$(printf '%s' "$issues" | jq 'length')
 [ "$read_count" -lt "$window" ] ||
   issues_refuse "decision-set-uncovered" \

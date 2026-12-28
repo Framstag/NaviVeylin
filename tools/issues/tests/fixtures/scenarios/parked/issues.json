@@ -31,11 +31,17 @@
     "comments": [
       {
         "body": "**The decision:** merge the two rows into one, or keep both and mark the newer authoritative?",
-        "createdAt": "2026-11-09T17:24:25Z"
+        "createdAt": "2026-11-09T17:24:25Z",
+        "author": {
+          "login": "Framstag"
+        }
       },
       {
         "body": "Decision: wait for #844, the prerequisite, before either row moves\n<!-- answers: **The decision:** merge the two rows into one, or keep both and mark the newer authoritative? -->\n<!-- park -->",
-        "createdAt": "2026-11-10T09:00:00Z"
+        "createdAt": "2026-11-10T09:00:00Z",
+        "author": {
+          "login": "Framstag"
+        }
       }
     ]
   }

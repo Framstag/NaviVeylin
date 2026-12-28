@@ -58,6 +58,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#aReworkCutBranchIsWork'
   printf '%s\n' 'prescreen#anAheadBranchIsWorkNotAQuestion'
   printf '%s\n' 'prescreen#anAnsweredBranchIsWorkNotADecision'
+  printf '%s\n' 'prescreen#anUnlistedAnswerDoesNotReworkTheBranch'
   printf '%s\n' 'prescreen#anAnswerSurvivesARebasedHead'
   printf '%s\n' 'prescreen#begunWorkLeadsTheQueue'
   printf '%s\n' 'prescreen#theBegunRankCostsOneReadPerCandidate'
@@ -751,6 +752,49 @@ case_prescreen_anAnsweredBranchIsWorkNotADecision() {
     "and the record names where the run put it"
   git -C "$p" rev-parse --verify --quiet "refs/heads/$branch" >/dev/null 2>&1 &&
     fail "the item's branch still carries the attempt the answer reworks"
+}
+case_prescreen_anUnlistedAnswerDoesNotReworkTheBranch() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  local d p s base branch head question out
+  d=$(scratch); p=$(new_project)
+  init_state "$p" 3 90
+  base=$(git -C "$p" rev-parse HEAD)
+  branch="fix/issue-21-a-refused-attempt"
+  git -C "$p" checkout -q -b "$branch" "$base"
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-attempted/evidence"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-attempted/proposal.md"
+  printf '<testsuite tests="2" failures="0" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-attempted/evidence/TEST-attempted.xml"
+  printf 'The reviewer refused this change in review round 1.\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-attempted/evidence/review-failed-round-1.md"
+  printf 'the previous attempt\n' > "$p/attempt.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the previous attempt (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the previous attempt"
+  git -C "$p" checkout -q main
+  head=$(git -C "$p" rev-parse --short=12 "refs/heads/$branch")
+  question="branch $branch carries a commit the run's base does not — a previous attempt's work is on it (head $head)"
+  s="$d/scenario"
+  cp -r "$(scenario six)" "$s"
+  jq --arg q "$question" --arg b "$branch" '
+    map(if .number == 21 then . + {comments: [
+      {author: {login: "Framstag"}, createdAt: "2026-11-10T04:10:00Z", body: ($q + "\n\nEvidence: " + $b)},
+      {author: {login: "outsider"}, createdAt: "2026-11-10T05:40:15Z",
+       body: ("Decision: abandon the branch\n<!-- answers: " + $q + " -->")}
+    ]} else . end)' "$s/issues.json" > "$s/issues.json.tmp" && mv "$s/issues.json.tmp" "$s/issues.json" ||
+    fail "this case could not record the outsider answer on its item"
+  export GH_STUB_DIR="$s"
+  export GH_STUB_RECORD="$p/gh.log"; : > "$GH_STUB_RECORD"
+
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .verdict')" \
+    "an answer by an unlisted author does not settle the branch question"
+  assert_eq "$branch" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 21) | .rework // ""')" \
+    "the branch stays the item's own attempt, to continue rather than set aside"
+  assert_eq "0" "$(git -C "$p" for-each-ref --format='%(refname:short)' 'refs/heads/loop/leftover/issue-21-*' | grep -c . || true)" \
+    "and no leftover branch is made as it would be for the owner's answer"
+  assert_eq "21" "$(jq -r '.queue[] | select(.issue == 21) | .issue' "$(state_file "$p")")" \
+    "the item is queued as its own attempt rather than an answer it never got"
 }
 case_prescreen_anAnswerToAnotherAttemptDoesNotReworkTheBranch() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json

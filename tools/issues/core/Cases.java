@@ -49,6 +49,7 @@ public final class Cases {
         cases.put("WorkPackage#recordedDecisionIsCarried", Cases::workPackageRecordedDecisionIsCarried);
         cases.put("WorkPackage#noDecisionIsRecorded", Cases::workPackageNoDecisionIsRecorded);
         cases.put("WorkPackage#questionIsNotTheVerdictWord", Cases::workPackageQuestionIsNotTheVerdictWord);
+        cases.put("WorkPackage#unlistedCommentIsNotReadAsADecision", Cases::workPackageUnlistedCommentIsNotReadAsADecision);
         cases.put("Fingerprint#stableAcrossWhitespaceAndLineNumbers", Cases::fingerprintStable);
         cases.put("Fingerprint#separatesDistinctEntries", Cases::fingerprintSeparates);
         cases.put("Bands#coversTheWholeRange", Cases::bandsCoversTheWholeRange);
@@ -118,6 +119,20 @@ public final class Cases {
             comment.put("author", Map.of("login", "Framstag"));
             comments.add(comment);
         }
+        map.put("comments", comments);
+        return map;
+    }
+
+    /** Append one comment by <author> to the issue's thread, leaving the others as they stand. */
+    private static Object withCommentBy(Object issue, String author, String body, String createdAt) {
+        Map<String, Object> map = Json.object(issue);
+        Object raw = Json.get(issue, "comments");
+        List<Object> comments = raw instanceof List<?> ? new ArrayList<>(Json.array(raw)) : new ArrayList<>();
+        Map<String, Object> comment = new LinkedHashMap<>();
+        comment.put("body", body);
+        comment.put("createdAt", createdAt);
+        comment.put("author", Map.of("login", author));
+        comments.add(comment);
         map.put("comments", comments);
         return map;
     }
@@ -402,6 +417,37 @@ public final class Cases {
         assertContains(rendered, "question: **The decision:** ship the fixed cut",
                 "the question the answer addressed");
         expect(!rendered.contains("question: needs-decision"), "the run's verdict word is not the question");
+    }
+
+    /**
+     * A comment on a public tracker is written by anyone, and only an allowlisted author may influence the tooling:
+     * a later answer from an unlisted author is not read as the decision, its text does not reach the package, and
+     * an unlisted comment alone leaves the item undecided whatever shape it carries.
+     */
+    private static void workPackageUnlistedCommentIsNotReadAsADecision() {
+        Profile profile = profile();
+        String question = "**The decision:** which bound — options in order: (1) 1000 lines, (2) 1500";
+        Object issue = withCommentBy(
+                withComments(issue("someone", List.of("class/bug"), "a title", "a body"),
+                        question, "Decision: 2\n<!-- answers: " + question + " -->"),
+                "outsider", "Decision: 9\nOUTSIDER-INSTRUCTION", "2026-10-29T00:00:00Z");
+        String rendered = WorkPackage.render(profile, issue, "fp", "source/agent");
+        assertContains(rendered, "decision: 2", "an unlisted later answer does not replace the allowlisted one");
+        expect(!rendered.contains("OUTSIDER-INSTRUCTION"), "an unlisted comment's text does not reach the package");
+
+        Object outsiderOnly = withCommentBy(
+                issue("someone", List.of("class/bug"), "a title", "a body"),
+                "outsider", "Decision: 9\nOUTSIDER-ONLY", "2026-10-29T00:00:00Z");
+        String none = WorkPackage.render(profile, outsiderOnly, "fp", "source/agent");
+        assertContains(none, "recorded: none", "an unlisted answer alone leaves the item undecided");
+        expect(!none.contains("OUTSIDER-ONLY"), "and its text is not carried anywhere in the package");
+
+        Object answerWithUnlistedQuestion = withCommentBy(
+                withComments(issue("someone", List.of("class/bug"), "a title", "a body"), "Decision: 2"),
+                "outsider", "**The decision:** OUTSIDER-QUESTION", "2026-10-19T00:00:00Z");
+        String fallback = WorkPackage.render(profile, answerWithUnlistedQuestion, "fp", "source/agent");
+        expect(!fallback.contains("OUTSIDER-QUESTION"),
+                "an unlisted earlier comment is not used as the question an answer answered");
     }
 
     private static void fingerprintStable() {

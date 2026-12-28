@@ -90,9 +90,24 @@ public final class WorkPackage {
         return out.toString();
     }
 
-    static List<Object> commentsOf(Object issue) {
+    /**
+     * The item's comments that an allowlisted author wrote. A public thread is written by anyone, so a comment by
+     * an author outside the profile's allowlist (or one naming no author) is dropped here and never reaches a
+     * decision block or a worker's package.
+     */
+    static List<Object> commentsOf(Profile profile, Object issue) {
         Object raw = Json.get(issue, "comments");
-        return raw instanceof List<?> ? Json.array(raw) : List.of();
+        if (!(raw instanceof List<?>)) {
+            return List.of();
+        }
+        List<Object> allowed = new ArrayList<>();
+        for (Object comment : Json.array(raw)) {
+            Object author = Json.path(comment, "author", "login");
+            if (author != null && profile.allowedAuthors().contains(String.valueOf(author))) {
+                allowed.add(comment);
+            }
+        }
+        return allowed;
     }
 
     /** The index of the item's last recorded answer, or -1 when nobody answered it. */
@@ -107,8 +122,8 @@ public final class WorkPackage {
     }
 
     /** What the item's owner decided, as the answer's own first line records it, or an empty string. */
-    static String lastDecision(Object issue) {
-        List<Object> comments = commentsOf(issue);
+    static String lastDecision(Profile profile, Object issue) {
+        List<Object> comments = commentsOf(profile, issue);
         int at = answerIndex(comments);
         if (at < 0) {
             return "";
@@ -174,8 +189,8 @@ public final class WorkPackage {
      * comment that is not itself an answer, whose first line is the question by the same convention the
      * decision queue prints (`tools/issues/decisions.sh`).
      */
-    static String decisionBlock(Object issue) {
-        List<Object> comments = commentsOf(issue);
+    static String decisionBlock(Profile profile, Object issue) {
+        List<Object> comments = commentsOf(profile, issue);
         int at = answerIndex(comments);
         if (at < 0) {
             return DECISION_OPEN + "\n" + DECISION_NONE + "\n" + DECISION_CLOSE;
@@ -206,7 +221,7 @@ public final class WorkPackage {
      * block still sees what settled it. `change: none` is emitted rather than nothing, because an absent block is a
      * half-prepared package.
      */
-    static String changeBlock(Object issue, String change, String path, String readiness) {
+    static String changeBlock(Profile profile, Object issue, String change, String path, String readiness) {
         List<String> lines = new ArrayList<>();
         lines.add(CHANGE_OPEN);
         if (change == null || change.isEmpty()) {
@@ -215,7 +230,7 @@ public final class WorkPackage {
             lines.add("change: " + clip(escape(change)));
             lines.add("path: " + clip(escape(path)));
             lines.add("readiness: " + clip(escape(readiness.isEmpty() ? "(no verdict recorded)" : readiness)));
-            String decision = lastDecision(issue);
+            String decision = lastDecision(profile, issue);
             lines.add("decisions: " + (decision.isEmpty() ? "(none recorded)" : clip(escape(decision))));
         }
         lines.add(CHANGE_CLOSE);
@@ -259,8 +274,8 @@ public final class WorkPackage {
         lines.add(OPEN);
         lines.add(escape(body));
         lines.add(CLOSE);
-        lines.add(decisionBlock(issue));
-        lines.add(changeBlock(issue, change, changePath, changeReadiness));
+        lines.add(decisionBlock(profile, issue));
+        lines.add(changeBlock(profile, issue, change, changePath, changeReadiness));
         lines.add("---- end issue work package ----");
         return String.join("\n", lines) + "\n";
     }

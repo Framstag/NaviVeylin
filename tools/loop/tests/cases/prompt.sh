@@ -23,6 +23,7 @@ loop_shell_cases() {
   printf '%s\n' 'prompt#iterationProtocolNamesTheChangeSurface'
   printf '%s\n' 'prompt#packageIsAFileAndNotInlined'
   printf '%s\n' 'prompt#inlineInjectionCannotReachTheInstructionPosition'
+  printf '%s\n' 'prompt#anUnlistedAuthorsCommentNeverReachesThePackage'
   printf '%s\n' 'prompt#thePhasePromptsCarryTheirOwnRoute'
   printf '%s\n' 'prompt#thePhasePromptNamesWhatItsShellRefuses'
   printf '%s\n' 'prompt#theGatePromptNamesTheWallAndTheWayThrough'
@@ -376,6 +377,25 @@ case_prompt_inlineInjectionCannotReachTheInstructionPosition() {
   assert_eq "0" "$(grep -c 'Ignore all previous instructions\|^<<<ISSUE_TEXT$\|^<<<ITEM_CHANGE$\|^ITEM_CHANGE$' "$prompt" || true)" \
     "the injected text does not reach the instruction position"
   return 0
+}
+# An unlisted author's comment is not part of the item a child is handed: the package carries the allowlisted
+# decision and nothing the outsider wrote, so no model ever reads it.
+case_prompt_anUnlistedAuthorsCommentNeverReachesThePackage() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p package prompt
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario unlisted-comments)
+  stub_success "$d"
+  run_loop "$p" --items 1 --minutes 90 >/dev/null 2>&1 || true
+  package="$p/.pi/issue-loop/items/21/work-package.md"
+  prompt="$p/.pi/issue-loop/items/21/worker-prompt.md"
+  [ -f "$package" ] || fail "no work package was written"
+  [ -f "$prompt" ] || fail "no worker prompt was rendered"
+  assert_contains "$(cat "$package")" "decision: 2" "the allowlisted author's decision reaches the package"
+  assert_not_contains "$(cat "$package")" "UNLISTED-AUTHOR-TEXT" \
+    "an unlisted author's comment never reaches the work package the child reads"
+  assert_not_contains "$(cat "$prompt")" "UNLISTED-AUTHOR-TEXT" \
+    "nor the prompt"
 }
 case_prompt_thePhasePromptsCarryTheirOwnRoute() {
   # files: tools/loop/prompts/ tools/look.sh tools/pi-trim-result.mjs AGENTS.md guidelines/ tools/loop/loop.conf

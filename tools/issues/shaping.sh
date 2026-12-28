@@ -83,6 +83,8 @@ fi
 
 issues=$(gh issue list --state all --label "$shaping_label" --limit "$window" \
                       --json number,title,labels,comments,updatedAt,state) || exit $?
+issues=$(issues_filter_comments "$issues") ||
+  issues_die "shaping: the items' comments could not be filtered through the profile's allowlist"
 read_count=$(printf '%s' "$issues" | jq 'length')
 [ "$read_count" -lt "$window" ] ||
   issues_refuse "shaping-set-uncovered" \

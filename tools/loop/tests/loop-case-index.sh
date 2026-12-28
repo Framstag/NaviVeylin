@@ -179,6 +179,7 @@ loop_run_shell_case() {
     'prescreen#aReworkCutBranchIsWork') fn=case_prescreen_aReworkCutBranchIsWork ;;
     'prescreen#anAheadBranchIsWorkNotAQuestion') fn=case_prescreen_anAheadBranchIsWorkNotAQuestion ;;
     'prescreen#anAnsweredBranchIsWorkNotADecision') fn=case_prescreen_anAnsweredBranchIsWorkNotADecision ;;
+    'prescreen#anUnlistedAnswerDoesNotReworkTheBranch') fn=case_prescreen_anUnlistedAnswerDoesNotReworkTheBranch ;;
     'prescreen#anAnswerSurvivesARebasedHead') fn=case_prescreen_anAnswerSurvivesARebasedHead ;;
     'prescreen#anAnswerToAnotherAttemptDoesNotReworkTheBranch') fn=case_prescreen_anAnswerToAnotherAttemptDoesNotReworkTheBranch ;;
     'prescreen#landedBranchIsNotADecision') fn=case_prescreen_landedBranchIsNotADecision ;;
@@ -306,6 +307,7 @@ loop_run_shell_case() {
     'prompt#iterationProtocolNamesTheChangeSurface') fn=case_prompt_iterationProtocolNamesTheChangeSurface ;;
     'prompt#packageIsAFileAndNotInlined') fn=case_prompt_packageIsAFileAndNotInlined ;;
     'prompt#inlineInjectionCannotReachTheInstructionPosition') fn=case_prompt_inlineInjectionCannotReachTheInstructionPosition ;;
+    'prompt#anUnlistedAuthorsCommentNeverReachesThePackage') fn=case_prompt_anUnlistedAuthorsCommentNeverReachesThePackage ;;
     'prompt#thePhasePromptsCarryTheirOwnRoute') fn=case_prompt_thePhasePromptsCarryTheirOwnRoute ;;
     'prompt#thePhasePromptNamesWhatItsShellRefuses') fn=case_prompt_thePhasePromptNamesWhatItsShellRefuses ;;
     'prompt#theGatePromptNamesTheWallAndTheWayThrough') fn=case_prompt_theGatePromptNamesTheWallAndTheWayThrough ;;

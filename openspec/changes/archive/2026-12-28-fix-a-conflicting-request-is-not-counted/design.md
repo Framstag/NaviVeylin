@@ -2,7 +2,7 @@
 
 ## Root cause
 
-`LOOP_OPEN_PRS_CMD` in `tools/loop/loop.conf:45` counts all open pull requests with `--json number --jq length`
+`LOOP_OPEN_PRS_CMD` in `tools/loop/loop.conf:49` counts all open pull requests with `--json number --jq length`
 and never reads the forge's `mergeable` field. `loop_open_prs` (`tools/loop/state-queue.sh:45`) passes that
 integer unchanged to `Tick` (`tools/loop/core/Tick.java:189`), which stops the run at `LOOP_MAX_IN_FLIGHT`.
 Because a request recorded as `CONFLICTING` is included, it holds a slot that no route this run has can free.
@@ -26,11 +26,13 @@ file learns the forge's vocabulary.
 ## Blast radius
 
 - `tools/loop/loop.conf` — the count command and the comment above `LOOP_MAX_IN_FLIGHT`.
-- `tools/loop/tests/cases/run-9.sh` and `tools/loop/tests/loop-case-index.sh` — the guard case and its
+- `tools/loop/tests/cases/run-10.sh` and `tools/loop/tests/loop-case-index.sh` — the guard case and its
   declaration/dispatch row.
-- `tools/loop/tests/loop-mutations.sh` — mutation `1494.1`.
+- `tools/loop/layout.tsv` — the `tests/loop-case-index.sh` bound raised from 900 to 901 for the one added arm.
+- `tools/loop/tests/loop-mutations.sh` — none: record `1494.1` already stands in the tree (restored with #1453),
+  and this change supplies the case it names.
 - `guidelines/Backlog.recipes.md` section 7b — the rule stated beside the loop's bounds.
-- `openspec/changes/fix-a-conflicting-request-is-not-counted/**` and the archived `agent-issue-loop` requirement.
+- this change directory and the `agent-issue-loop` requirement it merges on archive.
 
 No other reader of `LOOP_OPEN_PRS_CMD` exists: `tools/sensors/conditions/pr-conflicts.sh` reads `gh pr list`
 directly and already excludes only `CONFLICTING` (`tools/sensors/conditions/pr-conflicts.sh:35`).
@@ -48,4 +50,5 @@ directly and already excludes only `CONFLICTING` (`tools/sensors/conditions/pr-c
 ## Rollback
 
 Restore the previous `LOOP_OPEN_PRS_CMD` line and the comment above `LOOP_MAX_IN_FLIGHT`, and remove the case,
-its two declaration rows, mutation `1494.1` and the section 7b paragraph. No persisted state changes shape.
+its declaration and dispatch rows, the section 7b paragraph, and the raised `layout.tsv` bound. No persisted
+state changes shape.

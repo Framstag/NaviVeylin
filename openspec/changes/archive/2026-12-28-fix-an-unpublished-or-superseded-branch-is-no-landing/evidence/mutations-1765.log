@@ -1,0 +1,11 @@
+loop-mutations: selected 2 of 619 records (labels: 1765.1 1765.2)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-mutations.08UYsi
+RED    1765.1  report#aBranchTheForgeDoesNotHoldIsNoAction   (the forge check that keeps an unpublished branch out of the land action (issue #1765)) [3503 ms]
+       2026-12-28T12:23:42Z — case log line 1: a branch the forge does not hold is not named as a landing: 'land fix/issue-21-local-wip' should not appear in: actions the caller owes: decide 0 · land 2 (fix/issue-21-local-wip) · resume 0 · worktree 0
+RED    1765.2  report#aLandedItemsBranchIsNoAction   (the base-landed check that keeps a superseded branch out of the land action (issue #1765)) [3381 ms]
+       2026-12-28T12:23:46Z — case log line 1: a branch whose item is already landed on the base is not named as a landing: 'land fix/issue-23-stale' should not appear in: actions the caller owes: decide 0 · land 2 (fix/issue-23-stale) · resume 0 · worktree 0
+restore 1765.1 report#aBranchTheForgeDoesNotHoldIsNoAction green again
+restore 1765.2 report#aLandedItemsBranchIsNoAction green again
+
+red-when-mutated: 2 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 2 record(s), 2 green run(s) of 2 queued — red 6.8 s, green 3.6 s, total 10.7 s

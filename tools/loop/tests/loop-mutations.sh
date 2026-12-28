@@ -2038,6 +2038,12 @@ MUTATIONS=(
   # excludes nothing. The mutation drops the live-claim test, so the bare marker excludes again and the item that
   # should be screened is held.
   '1773.1@-@tools/loop/prescreen.sh@prescreen#aBareInFlightMarkerIsNotAHold@the in-flight exclusion holding an item only on a live claim, never on the bare marker a person wrote (issue #1773)@s|^  elif \[ "\$status" = "\$inflight_status" \] \&\& \[ -n "\$inflight_status" \] \&\& \[ "\$claimed_live" -eq 1 \]; then$|  elif [ "$status" = "$inflight_status" ] \&\& [ -n "$inflight_status" ]; then|'
+  # 1765.1 — the land queue names only a branch the forge holds (issue #1765): without the remote question a
+  # local branch nobody published is named as a landing every pass.
+  '1765.1@-@tools/loop/report.sh@report#aBranchTheForgeDoesNotHoldIsNoAction@the forge check that keeps an unpublished branch out of the land action (issue #1765)@s|^  git -C "\$LOOP_ROOT" ls-remote --exit-code --heads origin "refs/heads/\$branch" >/dev/null 2>&1 \|\| continue$|  : # the mutation skips the forge check|'
+  # 1765.2 — a branch whose item already landed on the base is superseded (issue #1765): without the base-landed
+  # question a competing branch is named as a landing beside the fix that landed.
+  '1765.2@-@tools/loop/report.sh@report#aLandedItemsBranchIsNoAction@the base-landed check that keeps a superseded branch out of the land action (issue #1765)@s|^  if \[ -n "\$owner" \] && git -C "\$LOOP_ROOT" log --format=%s "\${base:-HEAD}" 2>/dev/null \| grep -Fq "(#\$owner)"; then$|  if false; then|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

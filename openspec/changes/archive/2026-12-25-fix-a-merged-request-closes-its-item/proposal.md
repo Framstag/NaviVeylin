@@ -4,21 +4,21 @@
 
 ## Why
 
-**Root cause.** `land_clean_requests` (`tools/loop/close-arm.sh:280-313` on base
-`55cc9b694eceb1fb6399a52f5ed6e0e78bc8ae8b`) reads only the owner's *open* requests — `gh pr list` without a state
-filter answers `OPEN` requests and the pass filters `.state == "OPEN"` (`tools/loop/close-arm.sh:298`,
-`tools/loop/close-arm.sh:309`) — and `adopt_finished_attempt` (`tools/loop/leftovers.sh:23`) closes an item only when
+**Root cause.** `land_clean_requests` (`tools/loop/close-arm.sh:344-378` on base
+`1b4e33de2a0e61da40a4c8497b05639a36433d20`) reads only the owner's *open* requests — `gh pr list` without a state
+filter answers `OPEN` requests and the pass filters `.state == "OPEN"` (`tools/loop/close-arm.sh:362`,
+`tools/loop/close-arm.sh:373`) — and `adopt_finished_attempt` (`tools/loop/leftovers.sh:23`) closes an item only when
 it can adopt a kept **local branch** onto the base. A request the forge merged outside the run is `MERGED`, its branch
 is gone from the local set, and the run's own close runs only after its own landing, so no reader closes the item the
 merged request names and the finished item stays eligible as work.
 
-**Evidence, verified against the tree (issue #1551).** The tree today has `land_clean_requests`
-(`tools/loop/close-arm.sh:280-313`) selecting only `state == "OPEN"` and `mergeStateStatus == "CLEAN"` for the
+**Evidence, verified against the tree (issue #1551).** The base has `land_clean_requests`
+(`tools/loop/close-arm.sh:344-378`) selecting only `state == "OPEN"` and `mergeStateStatus == "CLEAN"` for the
 landing, while the shipped clean-request case `leftovers#aCleanRequestIsLanded`
-(`tools/loop/tests/cases/land.sh:47`) carries an already-merged request explicitly "left as it stands".
-`tools/look.sh 'land_clean_requests'` prints `LOOK: 7 matches in 6 files`: the function is called at the boundary
-(`tools/loop/run.sh:1247`) and reads one list of open requests; nothing reads a `MERGED` request back against the
-item its branch names. The claim holds on the base commit.
+(`tools/loop/tests/cases/land.sh:51`, `tools/loop/tests/cases/land.sh:68`) carries an already-merged request
+left as it stands. `tools/look.sh 'land_clean_requests'` prints `LOOK: 19 matches in 10 files` over this change:
+the function is called at the boundary (`tools/loop/run.sh:1269`) and read one list of open requests before this
+change; nothing read a `MERGED` request back against the item its branch names. The claim holds on the base commit.
 
 **The red test.** `land#aMergedRequestClosesItsItem` (`tools/loop/tests/cases/land.sh`) on the base commit,
 production files unchanged:
@@ -41,4 +41,4 @@ landing"; its paragraph states the boundary rule this change adds.
 `tools/loop/tests/loop-case-index.sh`), 1 engine file changed (`tools/loop/close-arm.sh`), 1 layout bound raised for
 `tools/loop/close-arm.sh` beside the bounds for the two test files, 1 mutation row, 1 guideline paragraph, 1 shipped
 spec requirement and the existing `agent-issue-loop` classification (no new `specs.json` entry) — no compiled file;
-`tools/look.sh 'land_clean_requests'` printed `LOOK: 7 matches in 6 files` before the plan was fixed.
+`tools/look.sh 'land_clean_requests'` prints `LOOK: 19 matches in 10 files`.

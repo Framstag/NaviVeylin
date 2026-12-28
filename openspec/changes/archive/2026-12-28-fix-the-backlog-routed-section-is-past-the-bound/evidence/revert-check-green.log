@@ -1,0 +1,8 @@
+ok routed-read#bound — worst section §5a is 8425 bytes, at or below 12000
+ok routed-read#route — every row routing §5 also names §5a, §5b, §5c and §5d, and each cost is stated
+ok routed-read#numbers — every section reference resolves
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+ok routed-read#verbatim — §5a, §5b, §5c and §5d carry their base blocks verbatim

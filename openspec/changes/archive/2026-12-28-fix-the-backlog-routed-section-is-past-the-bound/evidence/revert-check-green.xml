@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="routed-read" tests="4" failures="0">
+    <testcase name="routed-read#bound" classname="routed-read">
+    </testcase>
+    <testcase name="routed-read#route" classname="routed-read">
+    </testcase>
+    <testcase name="routed-read#numbers" classname="routed-read">
+    </testcase>
+    <testcase name="routed-read#verbatim" classname="routed-read">
+    </testcase>
+</testsuite>

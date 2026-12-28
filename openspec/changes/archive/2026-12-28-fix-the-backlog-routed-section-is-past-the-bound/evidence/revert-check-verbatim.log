@@ -1,0 +1,10 @@
+ok routed-read#bound — worst section §5a is 8426 bytes, at or below 12000
+ok routed-read#route — every row routing §5 also names §5a, §5b, §5c and §5d, and each cost is stated
+ok routed-read#numbers — every section reference resolves
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+FAIL routed-read#verbatim — sub-section(s) do not carry their base block verbatim: §5a(lines 230-306)
+=== mutation "verbatim": probe output ===
+REVERT-CHECK verbatim: the named case failed as required

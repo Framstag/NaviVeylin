@@ -1,0 +1,10 @@
+ok routed-read#bound — worst section §5a is 8425 bytes, at or below 12000
+FAIL routed-read#route — row(s) routing §5 miss sub-section(s): §5d; 3 of 4 costs are stated
+ok routed-read#numbers — every section reference resolves
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+awk: Warnung: Escapesequenz »\.« wird wie ein normales ».« behandelt
+ok routed-read#verbatim — §5a, §5b, §5c and §5d carry their base blocks verbatim
+=== mutation "route": probe output ===
+REVERT-CHECK route: the named case failed as required

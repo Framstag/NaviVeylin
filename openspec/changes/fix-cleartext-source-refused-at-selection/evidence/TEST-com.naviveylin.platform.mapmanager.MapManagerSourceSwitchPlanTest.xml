@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-29T14:46:47.395Z" hostname="dingens" time="1.419">
+  <properties/>
+  <testcase name="noDialogWhenNothingWouldBeDeleted" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.349"/>
+  <testcase name="aSwitchThatDeletesTheBasemapUnloadsItFromTheRunningClient" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.137"/>
+  <testcase name="dialogNamesCountAndSize" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.082"/>
+  <testcase name="cancelDropsThePlanAndKeepsTheActiveSource" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.117"/>
+  <testcase name="aCleartextRepositorySourceTheBuildRefusesIsNotActivated" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.097"/>
+  <testcase name="selectingTheRepositoryWithoutAUrlRevealsTheFieldInsteadOfSwitching" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.122"/>
+  <testcase name="selectSourceUsesTheUrlThatWasTypedAfterTheSelectorWasBuilt" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.104"/>
+  <testcase name="theBasemapIsCountedWhenItBelongsToTheOtherSource" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.089"/>
+  <testcase name="aCleartextRepositorySourceTheBuildPermitsIsActivated" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.076"/>
+  <testcase name="aBasemapOfTheTargetSourceIsNotDeleted" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.076"/>
+  <testcase name="aSwitchThatKeepsTheTargetsBasemapKeepsItRegistered" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.107"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

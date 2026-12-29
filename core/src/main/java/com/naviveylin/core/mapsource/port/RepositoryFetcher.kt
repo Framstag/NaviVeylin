@@ -30,6 +30,14 @@ interface RepositoryFetcher {
      * @return null on success — the caller verifies the content — or the reason the fetch failed
      */
     suspend fun download(url: String, onBytes: (ByteArray, Int) -> Unit): RepositoryFailure?
+
+    /**
+     * Whether the platform's transport policy permits a plain-HTTP request to [host].
+     *
+     * The map manager asks this before accepting a cleartext repository URL as the active source; a
+     * fetcher that serves no real transport does not claim the permission.
+     */
+    fun isCleartextPermitted(host: String): Boolean = false
 }
 
 /**

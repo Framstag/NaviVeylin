@@ -124,6 +124,56 @@ class MapManagerSourceSwitchPlanTest {
     }
 
     @Test
+    fun aCleartextRepositorySourceTheBuildRefusesIsNotActivated() = runTest(mainDispatcherRule.dispatcher) {
+        markMap("berlin", MapSourceKind.BUILT_IN_PROVIDER, bytes = 1024)
+        val probedHosts = mutableListOf<String>()
+        val viewModel = viewModel(activeSource = MapSource.BuiltInProvider) { host ->
+            probedHosts += host
+            false
+        }
+        val plain = MapSource(MapSourceKind.REPOSITORY, "http://10.0.2.2:30123")
+
+        viewModel.selectSource(plain)
+        advanceUntilIdle()
+
+        assertEquals("the policy is asked for the URL's host", listOf("10.0.2.2"), probedHosts)
+        assertEquals(
+            "a cleartext source the build refuses must not become active",
+            MapSource.BuiltInProvider,
+            viewModel.uiState.value.activeSource
+        )
+        assertNull("nothing is deleted and no dialog opens", viewModel.uiState.value.pendingSourceSwitch)
+        assertTrue("the refusal is explained to the user", !viewModel.uiState.value.error.isNullOrBlank())
+        assertTrue("the installed map survives", Files.exists(storageManager.mapsRootDir.resolve("berlin")))
+        assertEquals(
+            "the selection is not persisted",
+            MapSourceKind.BUILT_IN_PROVIDER.name,
+            settings.load().mapSourceKind
+        )
+    }
+
+    @Test
+    fun aCleartextRepositorySourceTheBuildPermitsIsActivated() = runTest(mainDispatcherRule.dispatcher) {
+        val probedHosts = mutableListOf<String>()
+        val viewModel = viewModel(activeSource = MapSource.BuiltInProvider) { host ->
+            probedHosts += host
+            true
+        }
+        val plain = MapSource(MapSourceKind.REPOSITORY, "http://10.0.2.2:30123")
+
+        viewModel.selectSource(plain)
+        advanceUntilIdle()
+
+        assertEquals("the policy is asked for the URL's host", listOf("10.0.2.2"), probedHosts)
+        assertEquals("the permitted source becomes active", plain, viewModel.uiState.value.activeSource)
+        assertEquals(
+            "the selection is persisted",
+            MapSourceKind.REPOSITORY.name,
+            settings.load().mapSourceKind
+        )
+    }
+
+    @Test
     fun selectSourceUsesTheUrlThatWasTypedAfterTheSelectorWasBuilt() = runTest(mainDispatcherRule.dispatcher) {
         markMap("berlin", MapSourceKind.BUILT_IN_PROVIDER, bytes = 1024)
         val viewModel = viewModel(activeSource = MapSource.BuiltInProvider)
@@ -222,13 +272,14 @@ class MapManagerSourceSwitchPlanTest {
 
     private fun viewModel(
         activeSource: MapSource,
-        client: FakeOSMScoutClient = FakeOSMScoutClient()
+        client: FakeOSMScoutClient = FakeOSMScoutClient(),
+        cleartextPermitted: (String) -> Boolean = { false }
     ): MapManagerViewModel {
         // An offline fetcher: the registry's refresh of the repository's region index must not reach the
         // network. A real `HttpUrlFetcher` here issued a live HTTPS request to the repository's host, and a
         // unit test may not depend on one — when the run's TLS stack failed to initialise, the resulting
         // `NoClassDefFoundError` escaped the refresh coroutine and failed the case (CI run 45380057626).
-        val registry = MapSourceRegistry(settings, provider, OfflineRepositoryFetcher())
+        val registry = MapSourceRegistry(settings, provider, OfflineRepositoryFetcher(cleartextPermitted))
         downloadManager = FakeMapDownloadManager(installedDirs = { emptyList() })
         val viewModel = mapManagerViewModelForTest(
             ApplicationProvider.getApplicationContext<Application>(),

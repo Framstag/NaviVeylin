@@ -678,6 +678,13 @@ class MapManagerViewModel @Inject constructor(
                     return@launch
                 }
             }
+            if (resolved.isRepository && sourceRegistry.cleartextRefused(resolved.baseUrl)) {
+                val url = RepositoryUrlPlanner.normaliseBaseUrl(resolved.baseUrl)
+                _uiState.update {
+                    it.copy(error = application.getString(R.string.source_switch_cleartext_blocked, url))
+                }
+                return@launch
+            }
             val plan = switcher.plan(resolved)
             if (plan.isEmpty) {
                 applySourceSwitch(resolved, plan)

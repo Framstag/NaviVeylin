@@ -102,4 +102,21 @@ class MapSourceRegistry @Inject constructor(
      */
     fun databaseInstaller(): RepositoryDatabaseInstaller =
         RepositoryDatabaseInstaller(fetcher, databaseFormatVersion)
+
+    /**
+     * Whether the active build's transport policy refuses a plain-HTTP repository URL.
+     *
+     * Asks the fetcher's own policy seam — the one `HttpUrlFetcher` consults before a request — so the
+     * shipped build refuses cleartext while a debug overlay that permits it keeps working.
+     */
+    fun cleartextRefused(baseUrl: String): Boolean {
+        val normalised = com.naviveylin.core.mapsource.port.RepositoryUrlPlanner.normaliseBaseUrl(baseUrl)
+        if (!com.naviveylin.core.mapsource.port.RepositoryUrlPlanner.isUnencrypted(normalised)) return false
+        val host = try {
+            java.net.URI.create(normalised).host
+        } catch (error: Exception) {
+            null
+        } ?: return false
+        return !fetcher.isCleartextPermitted(host)
+    }
 }

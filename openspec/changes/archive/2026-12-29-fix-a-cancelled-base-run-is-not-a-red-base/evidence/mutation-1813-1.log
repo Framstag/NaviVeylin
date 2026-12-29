@@ -1,8 +1,8 @@
 loop-mutations: selected 1 of 625 records (labels: 1813.1)
-loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.DVsUjU
-RED    1813.1  run#aCancelledBaseRunIsNotARedBase   (cancelled admitted beside skipped as no opinion on the base (issue #1813)) [16004 ms]
-       2026-12-29T11:18:05Z — case log line 1: a cancelled base run is not a red base: the run starts: expected '0', got '3'
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.rXmIOm
+RED    1813.1  run#aCancelledBaseRunIsNotARedBase   (cancelled admitted beside skipped as no opinion on the base (issue #1813)) [11343 ms]
+       2026-12-29T20:47:24Z — case log line 1: a cancelled base run is not a red base: the run starts: expected '0', got '3'
 restore 1813.1 run#aCancelledBaseRunIsNotARedBase green again
 
 red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
-loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 16.0 s, green 23.3 s, total 39.6 s
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 11.3 s, green 18.7 s, total 30.2 s

@@ -491,7 +491,6 @@ The map manager screen SHALL join the installed map tree rows with the update li
 - **THEN** the updates-section row states its percent
 - **Case**: `MapManagerInstalledUpdateRowTest#updatesSectionShowsTransferPercent`
 
-<<<<<<< HEAD
 ### Requirement: The updates section stays compact on a phone
 
 The updates section header SHALL place its title and update count above its action controls, SHALL
@@ -510,7 +509,7 @@ listed update leaves no large blank band before the basemap section.
 - **WHEN** the map manager screen shows one updatable item on a phone
 - **THEN** the gap between the update row and the `World Basemap` title is at most 16 dp
 - **Case**: `MapManagerScreenOrderingTest#aSingleUpdateLeavesNoBlankBandBeforeTheBasemapSection`
-=======
+
 ### Requirement: The basemap overlay is not listed as an installed map
 
 The map manager SHALL exclude the basemap directory from its regional installed-map list, its
@@ -538,4 +537,3 @@ the basemap section. A regional download or delete request naming the basemap SH
 - **THEN** no download is started for it
 - **AND** no regional download state is published
 - **Case**: `MapManagerBasemapExclusionTest#theRegionalDownloadActionDoesNotDownloadTheBasemap`
->>>>>>> 83f036686 (wip: the-basemap-directory-is-listed-as-an-in (#1790) — the run ended the child before it answered)

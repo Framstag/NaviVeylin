@@ -1,0 +1,58 @@
+5.1	portability#valueSetIsReadNotHardCoded	the value set is read from the profile, not hard-coded
+  RED(exit 1)  1 occurrence(s) replaced in tools/check-portability.sh
+  GREEN(exit 0)  restored, and the case passes again
+5.2	portability#excludesTheAdapterAndFixtures	the source adapter is excluded from the engine set
+  MUTATION-DID-NOT-APPLY  the search matches no line of tools/check-portability.sh — the pattern no longer matches the code
+5.3	discovery#fromASubdirectory	the profile is resolved from the working tree, not from $HOME
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/lib.sh
+  GREEN(exit 0)  restored, and the case passes again
+5.3b	discovery#fromAWorktree	…and a linked worktree resolves its own profile, not one read from $HOME (the same mutation, the task's second case)
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/lib.sh
+  GREEN(exit 0)  restored, and the case passes again
+5.4	discovery#ignoresGithubRepositoryEnv	GITHUB_REPOSITORY does not override the working tree
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/lib.sh
+  GREEN(exit 0)  restored, and the case passes again
+5.5	foreign#profileDiffersFromOurs	the synthetic project's repository differs from this one
+  RED(exit 1)  1 occurrence(s) replaced in tools/tests/fixtures/foreign-project/tools/tooling.json
+  GREEN(exit 0)  restored, and the case passes again
+5.6	foreign#emptyGateCommandStillRunsThePhases	the prompt substitutes the project's gate command instead of owning one
+  RED(exit 1)  4 occurrence(s) replaced in tools/loop/prompts/worker.md
+  RESTORE-STAYS-RED  foreign#emptyGateCommandStillRunsThePhases exits 1 on the restored tree — the tree was not in a green state before the mutation
+5.7	porting#everyCommandInTheRecipeRuns	every command in the porting recipe runs
+  RED(exit 1)  1 occurrence(s) replaced in PORTING.md
+  GREEN(exit 0)  restored, and the case passes again
+6.1	portability#plantedValueInEveryNamespaceFails	every namespace's value set is read and forbidden, not the category's alone
+  RED(exit 1)  1 occurrence(s) replaced in tools/check-portability.sh
+  GREEN(exit 0)  restored, and the case passes again
+6.2	portability#plantedSubmodulePathFails	the submodule path is read from loop.conf, not named in the engine
+  RED(exit 1)  1 occurrence(s) replaced in tools/check-portability.sh
+  GREEN(exit 0)  restored, and the case passes again
+6.3	portability#authorisationLabelIsTheOneException	the reserved label is asserted as the one read-only exception, not tolerated
+  RED(exit 1)  1 occurrence(s) replaced in tools/check-portability.sh
+  GREEN(exit 0)  restored, and the case passes again
+6.4	preconditions#refusesOutsideAGitTree	the suite refuses when its root is not a git working tree
+  RED(exit 1)  1 occurrence(s) replaced in tools/tests/check-portability-selftest.sh
+  GREEN(exit 0)  restored, and the case passes again
+6.5	preconditions#refusesUnderMachineLocalState	the suite refuses when its root is machine-local state
+  RED(exit 1)  1 occurrence(s) replaced in tools/tests/check-portability-selftest.sh
+  GREEN(exit 0)  restored, and the case passes again
+6.6	preconditions#runsInALinkedWorkingTree	a linked working tree under `.pi/` is a checkout and runs the suite, so the loop's gate may run it in the change root (issue #289)
+  RED(exit 2)  1 occurrence(s) replaced in tools/tests/check-portability-selftest.sh
+  GREEN(exit 0)  restored, and the case passes again
+6.7	preconditions#refusesUnderMachineLocalState	a `.pi/` checkout is accepted only when it is this project's own, i.e. it carries the fixture the suite reads (issue #289)
+  RED(exit 1)  1 occurrence(s) replaced in tools/tests/check-portability-selftest.sh
+  GREEN(exit 0)  restored, and the case passes again
+7.1	foreign#fixtureDeclaresEveryBudgetDefault	a budget default the engine reads is declared by the fixture's configuration, not left to the host's (issue #290)
+  RED(exit 1)  1 occurrence(s) replaced in tools/tests/fixtures/foreign-project/tools/loop/loop.conf
+  GREEN(exit 0)  restored, and the case passes again
+7.2	foreign#baseBranchIsTheFixturesConfiguration	the foreign project's base branch is its own configuration value, not the engine's default (issue #303)
+  RED(exit 1)  1 occurrence(s) replaced in tools/tests/fixtures/foreign-project/tools/loop/loop.conf
+  GREEN(exit 0)  restored, and the case passes again
+4.1	portability#testsDirectoryIsNotScanned	the engine set skips the tooling's test code by directory, not by a file-name suffix, so a test file with no suffix is never scanned (#740)
+  RED(exit 1)  1 occurrence(s) replaced in tools/check-portability.sh
+  GREEN(exit 0)  restored, and the case passes again
+8.1	portability#theSkillSurfaceIsCovered	the declared portable skills are added to the engine set, so a project value inside one is a leak (issue #1535)
+  RED(exit 1)  1 occurrence(s) replaced in tools/check-portability.sh
+  GREEN(exit 0)  restored, and the case passes again
+
+mutate: 19 mutation(s) run, 18 went red and restored green, 2 problem(s)

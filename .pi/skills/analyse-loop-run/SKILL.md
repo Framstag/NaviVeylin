@@ -193,7 +193,7 @@ Rules that keep the table worth reading:
   + its mutation + the spec delta. Price them differently and say which one you are proposing.
 - **Recommendation** is `do` or `not do`, never "consider". `do` rows are ordered by gain per unit of cost and
   each becomes one issue through `create-issue` (class `improvement`, the category that owns the artifact,
-  `source/agent`, and **never** `agent/eligible`). `not do` rows stay in the table with the contra as the
+  `source/<value>`, and **never** the reserved authorisation label — the loop's opt-in, read from the profile). `not do` rows stay in the table with the contra as the
   reason — a rejected lever that is written down is not re-proposed next run.
 - Cap the table at about ten rows. A run produces two or three levers worth paying for; a longer table means the
   contra column was not read.

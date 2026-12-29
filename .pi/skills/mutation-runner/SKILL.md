@@ -49,7 +49,7 @@ of a session's scratch directory.
   "mutations": [
     { "label": "5.7", "case": "porting#everyCommandInTheRecipeRuns",
       "file": "PORTING.md",
-      "search": "bash tools/check-portability.sh --quiet",
+      "<value>": "bash tools/check-portability.sh --quiet",
       "replace": "bash tools/check-portability.sh --nope",
       "why": "every command in the porting recipe runs" }
   ]

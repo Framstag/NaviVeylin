@@ -46,6 +46,26 @@
     "prio": ["p0", "p1", "p2", "p3"],
     "sensor": []
   },
+  "portableSkills": [
+    "analyse-loop-run",
+    "answer-decision",
+    "cleanup-todo",
+    "close-issue",
+    "create-issue",
+    "file-finding",
+    "fix-loop",
+    "issue-metadata",
+    "list-issues",
+    "loop-spend",
+    "mutation-runner",
+    "portability-check",
+    "process-failure-log",
+    "reshape-issue",
+    "revert-check",
+    "reviewer-model-benchmark",
+    "triage-todo",
+    "update-issue"
+  ],
   "namespaceNotes": {
     "sensor": "Declared here, populated by the check registry (`sensor-registry-and-metric-issues`): one value per declared check, so the vocabulary keeps one owner. Empty until that registry lands.",
     "prio": "The four bands. The band EDGES, the scoring table and the TTL are the `bands` section below — one home, so a re-tuned model is one committed file."

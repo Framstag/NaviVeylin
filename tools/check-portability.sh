@@ -37,7 +37,9 @@
 #     declaration of the label that authorises work is asserted and printed, and any other occurrence is a
 #     leak;
 #   * the engines: the issue tooling's wrappers and the Java core, the sensors' runner, guards, report,
-#     measurements and conditions, and the loop's scripts and its typed core;
+#     measurements and conditions, and the loop's scripts and its typed core — and the documents of the
+#     skills the profile declares portable, because a skill is copied into the second project too (issue
+#     #1535);
 #   * the templates: the loop's prompt skeletons, where the value's placeholders are substituted at
 #     render time and a hard-coded value would arrive in a child's prompt;
 #   * excluded: the source adapter (it reads this project's own record format and is *allowed* to know
@@ -243,13 +245,25 @@ tools/issues/core/Cases.java	the case runner
 tools/loop/core/CaseList.java	the loop's core's case list — the tooling's own vocabulary, and nothing else: a project's category names may include a word a case group is called
 tools/loop/core/Classify.java	the loop's core's block classes — ten class names and the sentences their sites write, and nothing else: the vocabulary is the engine's own (`block-classes.tsv` declares the same ten), and one of the ten, `unverified`, is also a scoring status cap's key, so a foreign project whose profile carries that key would read this file as a leaked value. Excluded by name for the same reason `CaseList.java` is, and printed beside it so what is not scanned stays visible
 tools/**/tests/**	the tooling's test code — the self-tests, cases, mutation sets and fixtures, excluded by location
-.pi/**	machine-local state: worktrees, captures, session logs
+.pi/**	machine-local state: worktrees, captures, session logs — but not the documents of the skills the profile declares portable: those are engines and are read (issue #1535)
 openspec/**	the project's documents
 guidelines/**	the project's documents
 EOF
 }
 
-engines=$(list_engines)
+list_portable_skills() { # the documents of the skills the profile declares portable, relative to the root
+  (
+    cd "$root" || exit 1
+    while IFS= read -r skill; do
+      [ -n "$skill" ] || continue
+      for doc in SKILL.md REFERENCE.md; do
+        [ -f ".pi/skills/$skill/$doc" ] && printf '.pi/skills/%s/%s\n' "$skill" "$doc"
+      done
+    done < <(jq -r '.portableSkills[]?' "$profile")
+  ) | sort -u
+}
+
+engines=$(printf '%s\n%s\n' "$(list_engines)" "$(list_portable_skills)" | grep -v '^$')
 templates=$(list_templates)
 [ -n "$engines" ] || { printf 'check-portability: no engine found under %s — the engine set would be empty\n' "$root" >&2; exit 2; }
 

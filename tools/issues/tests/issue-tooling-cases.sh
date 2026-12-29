@@ -2007,7 +2007,7 @@ case_shaping_theConsumerWritesNothingBeforeTheOwnerChooses() {
   body=$(consumer_skill_body)
   assert_contains "$body" "It writes nothing before the owner chooses: no label, no comment, no body edit and no child item" \
     "the sentence that ends the reader's authority before a write, and what it forbids"
-  assert_contains "$body" "agent/needs-shaping" "and names the label the item keeps until then"
+  assert_contains "$body" "keeps its shaping label" "and names the label the item keeps until then"
 }
 
 case_shaping_theApprovedReshapeLeavesThroughTheExistingWriters() {

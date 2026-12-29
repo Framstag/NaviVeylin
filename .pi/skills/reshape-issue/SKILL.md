@@ -1,6 +1,6 @@
 ---
 name: reshape-issue
-description: Reads the shaping inbox — the open items carrying `agent/needs-shaping`, whose one comment states the run's verdict and the clause behind it — and proposes a reshape for each — a ranked, priced set of shapes — at least two distinct mechanisms the item could be reshaped into, or, where only one mechanism explains the symptom, that one mechanism, plus the row that leaves it as it stands, each naming a `file:line` read in the tree and priced by the reader's own rubric, with the set scored in the block the decision queue already parses. Stops for the owner, writes nothing before the owner chooses, and leaves through `tools/issues/create.sh` and `tools/issues/update.sh`. Use when asked "what is waiting to be shaped", "work the shaping inbox", or when a run has handed an item back with `agent/needs-shaping` and nobody has touched it since.
+description: Reads the shaping inbox — the open items carrying `agent/<value>`, whose one comment states the run's verdict and the clause behind it — and proposes a reshape for each — a ranked, priced set of shapes — at least two distinct mechanisms the item could be reshaped into, or, where only one mechanism explains the symptom, that one mechanism, plus the row that leaves it as it stands, each naming a `file:line` read in the tree and priced by the reader's own rubric, with the set scored in the block the decision queue already parses. Stops for the owner, writes nothing before the owner chooses, and leaves through `tools/issues/create.sh` and `tools/issues/update.sh`. Use when asked "what is waiting to be shaped", "work the shaping inbox", or when a run has handed an item back with `agent/<value>` and nobody has touched it since.
 ---
 
 # Reshape an item the inbox holds
@@ -24,7 +24,7 @@ Use it when:
 
 Do not use it to:
 
-- **answer a decision.** An item carrying `agent/needs-decision` is the decision queue's —
+- **answer a decision.** An item carrying `agent/<value>` is the decision queue's —
   `tools/issues/decisions.sh` lists it, and `update-issue` records the answer.
 - **rank or pick what to work on next.** The shaping inbox is a listing, not a ranking
   (`guidelines/Backlog.md` §5); that is `triage-todo`, and its items are exactly the ones no run may start.
@@ -146,7 +146,7 @@ mechanism and the row that leaves it as it stands — every row with its `file:l
 score block last, and per child which filing shape it has. Then stop.
 
 It writes nothing before the owner chooses: no label, no comment, no body edit and no child item — so the item
-keeps `agent/needs-shaping` and its statement, and the queue still lists it. The proposal is the session's output;
+keeps its shaping label (`agent/<value>`) and its statement, and the queue still lists it. The proposal is the session's output;
 the reshape is the owner's.
 
 ## 7. On approval, leave through the writers that already exist
@@ -155,7 +155,7 @@ The owner picks one proposal, or amends it. Then, and only then:
 
 ```bash
 tools/issues/create.sh --type Task --parent <the container's number> ...   # once per child, with its cause and its case
-tools/issues/update.sh <issue> --body ... --status open   # once for the item's own new shape
+tools/issues/update.sh <issue> --body ... --status <value>   # once for the item's own new shape
 ```
 
 `create.sh` refuses an untyped child of a container (`child-untyped`) and reads the parent link back, repairing it

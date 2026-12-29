@@ -1,6 +1,6 @@
 ---
 name: answer-decision
-description: Put one decision the tracker holds in front of a person who does not read code — what the item states, every option with what you get, whether it closes the stated problem, how you would know, and what its risk is, then a recommendation and one question. one sheet, presented once, verdict first, with no interim report and one question in one call. Takes a GitHub issue URL, an issue number, a pre-migration `§N`, or no argument (then it lists the queue from `tools/issues/decisions.sh` and lets the owner pick from that list). Stops for the owner's choice, writes nothing before it, and then leaves through `tools/issues/answer.sh`. Use when asked "decide #N", "what are the options on <issue>", "which decisions are waiting", or when `agent/needs-decision` items have accumulated.
+description: Put one decision the tracker holds in front of a person who does not read code — what the item states, every option with what you get, whether it closes the stated problem, how you would know, and what its risk is, then a recommendation and one question. one sheet, presented once, verdict first, with no interim report and one question in one call. Takes a GitHub issue URL, an issue number, a pre-migration `§N`, or no argument (then it lists the queue from `tools/issues/decisions.sh` and lets the owner pick from that list). Stops for the owner's choice, writes nothing before it, and then leaves through `tools/issues/answer.sh`. Use when asked "decide #N", "what are the options on <issue>", "which decisions are waiting", or when `agent/<value>` items have accumulated.
 ---
 
 # Answer a decision
@@ -29,7 +29,7 @@ Use it when:
 
 Do not use it to:
 
-- **reshape an item.** An item carrying `agent/needs-shaping` states no question — it is the shaping inbox's,
+- **reshape an item.** An item carrying `agent/<value>` states no question — it is the shaping inbox's,
   listed by `tools/issues/shaping.sh` and read by `.pi/skills/reshape-issue`.
 - **rank the queue or pick what to work on next.** That is `triage-todo`, and it never answers a decision.
 - **work the item.** An answered item is work; the loop's run takes it. No code changes belong here.
@@ -90,7 +90,7 @@ Every claim the item makes is re-read in this tree, and the ones you cannot reso
 - a branch, commit or change — `git branch -a --contains <sha>`, `git log --oneline <base>..<branch>`: is the
   work already there, already merged, or only claimed
 - a run-state or report path — does it exist, and does the number quoted match
-- the item's own labels — a decision label with a hold is this queue's; `agent/needs-shaping` is another skill's;
+- the item's own labels — a decision label with a hold is this queue's; `agent/<value>` is another skill's;
   no decision label at all means there is nothing to answer and `answer.sh` will refuse (exit 3)
 - when the item is about the cap: the same population `tools/loop/run.sh` counts — `tools/issues/list.sh --json
   --limit 400 --eligible-only`, filtered by the decision label. Quote that number; do not re-derive one.
@@ -337,7 +337,7 @@ cases still owed). `answer.sh` writes the comment first — quoting the question
 still leaves its reason on the item.
 
 A park is the one answer that performs no transition, so its text carries the condition instead of a direction: the
-item keeps `agent/needs-decision` and its status, it stays in the queue, and a later answer may still continue or
+item keeps `agent/<value>` and its status, it stays in the queue, and a later answer may still continue or
 retire it — which is why the clause the decision opens with is the one the queue prints.
 
 Verify, then report the number and the new label set — and in the owner's words what just changed for them:
@@ -369,7 +369,7 @@ gh issue view <n> --repo <owner>/<repo> --json labels,state
 full. Solved means: the 08:51 run's 8 self-made decisions are absent from the next count. If you choose nothing:
 the cap stays at 10 and the loop keeps refusing to start.
 
-**Contents.** Observed: the start-time cap counts every eligible `agent/needs-decision` item, and the loop writes
+**Contents.** Observed: the start-time cap counts every eligible `agent/<value>` item, and the loop writes
 most of that population itself. Evidence: `.pi/issue-loop/runs/2026-11-05T08:51:02Z.json` — 14 items, 8 blocked,
 6 by the turn bound; 8 of 18 listed decisions read "retry the item, or abandon it"; cap 10; the 12:45:35Z run
 exited before picking an item. Why it matters: a pile the loop makes itself is invisible to the cap, so a bound
@@ -437,5 +437,5 @@ The deltas are what the numbers are for: A − B is 4, so B was carried by the e
 8, and nothing in the sheet argues D at all.
 
 **Answer written.** `answer.sh 788 --continue --decision "A — …"`, naming the branch, its commits, the four
-blocking findings the reviewer left, and "do not re-derive". Verified: `agent/needs-decision` and
-`status/on-hold` gone, item work again.
+blocking findings the reviewer left, and "do not re-derive". Verified: `agent/<value>` and
+`status/<value>` gone, item work again.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own output — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case (five focused cases on the change)" tests="5" failures="0" errors="0" timestamp="2026-12-29T07:03:42Z">
+  <testcase classname="land" name="aReplayRefusalLeavesNoConflictMarkerBehind"/>
+  <testcase classname="land" name="aReplayThatWouldAdvanceTheBaseIsRefused"/>
+  <testcase classname="land" name="aWipCommitIsNeverAdopted"/>
+  <testcase classname="land" name="aReplayRefusalSetsTheBranchAside"/>
+  <testcase classname="run" name="theBaseAheadOfItsRemoteIsRefused"/>
+</testsuite>

@@ -16,6 +16,8 @@ loop_shell_cases() {
   printf '%s\n' 'leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure'
   printf '%s\n' 'land#aSettledItemIsClosedInsteadOfWorkedAgain'
   printf '%s\n' 'land#aReplayRefusalLeavesNoConflictMarkerBehind'
+  printf '%s\n' 'land#aReplayThatWouldAdvanceTheBaseIsRefused'
+  printf '%s\n' 'land#aWipCommitIsNeverAdopted'
 }
 
 case_leftovers_aCleanRequestIsLanded() {
@@ -359,19 +361,15 @@ case_leftovers_anAdoptionTheBaseDidNotTakeRefusesTheClosure() {
 }
 case_land_aReplayRefusalLeavesNoConflictMarkerBehind() {
   # files: tools/loop/worktree.sh tools/loop/lib.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/state.sh
-  # A replay into the project tree that fails must not leave the tree marked (issue #1672). Measured 2026-12-25
-  # 00:46:52: `tools/loop/layout.tsv` carried `<<<<<<< HEAD` and three `>>>>>>> <sha> (Loop-Interrupted: …)` lines
-  # while `.git/MERGE_HEAD` was absent and `git ls-files -u` was empty — the abort had taken the state and left the
-  # working file marked, and five items were then cut at their landing over that dirt. The tree is measured after a
-  # refusal that met a marked file, and the difference the run is allowed to merge over is measured beside it.
-  local p branch out status after
+  # A divergent attempt is refused before anything is written (issue #1788), so a tree that meets the refusal
+  # carries no marker a replay could have left and the difference the run is allowed to merge over is left alone.
+  # The conflict this case used to provoke (issue #1672) cannot arise once no replay is taken.
+  local p branch out status base_before
   p=$(new_project)
   branch="fix/issue-21-a-marked-attempt"
   git -C "$p" switch -c "$branch" >/dev/null 2>&1 || fail "could not create the attempt's branch"
   mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-marked/evidence"
   printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-marked/proposal.md"
-  printf '<testsuite tests="2" failures="1" errors="0"></testsuite>\n' \
-    > "$p/openspec/changes/archive/2026-01-01-fix-marked/evidence/TEST-marked-red-on-HEAD.xml"
   printf '<testsuite tests="2" failures="0" errors="0"></testsuite>\n' \
     > "$p/openspec/changes/archive/2026-01-01-fix-marked/evidence/TEST-marked.xml"
   printf 'the previous attempt\n' > "$p/contested.txt"
@@ -383,26 +381,92 @@ case_land_aReplayRefusalLeavesNoConflictMarkerBehind() {
   git -C "$p" add -A >/dev/null 2>&1
   git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the base moved on" >/dev/null 2>&1 ||
     fail "could not commit on the base"
+  base_before=$(git -C "$p" rev-parse main)
   init_state "$p" 1 90
-  # The state a failed replay leaves, written here because a working `git` cleans it up and the case is about the tree
-  # that reaches the refusal in the field: a marked tracked file, an index with no stage, no sequencer state.
-  printf '<<<<<<< HEAD\nthe base\n=======\nthe attempt\n>>>>>>> a1d8a85bb (Loop-Interrupted: the work the kept worktree carried)\n' \
-    > "$p/contested.txt"
-  # A difference the run is allowed to merge over, unmarked: the restoration must not touch it.
+  # A difference the run is allowed to merge over: the refusal writes nothing, so it must not touch it.
   printf 'a difference of the run\n' > "$p/allowed.txt"
   out=$(cd "$p" && bash "$LOOP_ENGINE/worktree.sh" adopt-item 21 "$branch" \
     --outside-write-decides no \
     --outside-write-note "read before the pre-screen: this run's pre-flight found the project tree clean" 2>&1); status=$?
-  assert_eq "2" "$status" "a replay over a marked tree ends the run rather than landing: $out"
-  after=$(cat "$p/contested.txt")
-  assert_eq "the base moved under it" "$after" \
-    "the file the failed replay left marked is put back to the commit the tree was on"
+  assert_eq "5" "$status" "a divergent attempt is refused before writing: $out"
+  assert_eq "$base_before" "$(git -C "$p" rev-parse main)" "the refusal does not advance the base"
+  assert_eq "the base moved under it" "$(cat "$p/contested.txt")" \
+    "the working file stays at the base content"
   assert_eq "" "$(grep -rlE '^(<<<<<<<|>>>>>>>) ' "$p" --include='*.txt' 2>/dev/null)" \
     "no marked file is left in the tree"
   assert_eq "a difference of the run" "$(cat "$p/allowed.txt")" \
     "and the difference the run is allowed to merge over is left alone"
-  assert_contains "$out" "contested.txt was put back from HEAD" "and the refusal names the path it put back"
-  assert_contains "$out" "replaying $branch onto the base failed" "naming the replay that failed"
+  assert_contains "$out" "replaying $branch onto the base" "naming the replay it refuses"
+}
+case_land_aReplayThatWouldAdvanceTheBaseIsRefused() {
+  # files: tools/loop/worktree.sh tools/loop/lib.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/state.sh
+  # An adoption that would replay a divergent branch onto the base advances the base past origin/<base>, and the
+  # run's own base-ahead pre-flight then refuses every later run (issue #1788). The replay is refused before
+  # writing, so the base stays where the remote's tracking ref stands and the refusal names the replay.
+  local p branch out status base_before ahead
+  p=$(new_project)
+  branch="fix/issue-21-a-replay"
+  git -C "$p" switch -c "$branch" >/dev/null 2>&1 || fail "could not create the replay attempt's branch"
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-replay/evidence"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-replay/proposal.md"
+  printf '<testsuite tests="2" failures="0" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-replay/evidence/TEST-replay.xml"
+  printf 'the previous attempt\n' > "$p/attempt.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the previous attempt (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the attempt"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not return to the base"
+  printf 'the base moved on\n' > "$p/base-moved.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the base moved on" >/dev/null 2>&1 ||
+    fail "could not commit on the base"
+  git -C "$p" push -q origin main >/dev/null 2>&1 || fail "could not publish the base"
+  base_before=$(git -C "$p" rev-parse main)
+  init_state "$p" 1 90
+  out=$(cd "$p" && bash "$LOOP_ENGINE/worktree.sh" adopt-item 21 "$branch" \
+    --outside-write-decides no \
+    --outside-write-note "read before the pre-screen: this run's pre-flight found the project tree clean" 2>&1); status=$?
+  ahead=$(git -C "$p" rev-list --count origin/main..main)
+  assert_eq 0 "$ahead" "after adopt-item, the base is not ahead of origin/main: $out"
+  assert_eq "5" "$status" "a replay that would advance the base is refused: $out"
+  assert_eq "$base_before" "$(git -C "$p" rev-parse main)" "the base stays where it was before the adoption"
+  assert_contains "$out" "replaying $branch onto the base" "and the refusal names the replay"
+  [ -f "$p/attempt.txt" ] && fail "the replay wrote the attempt's file onto the base"
+  return 0
+}
+case_land_aWipCommitIsNeverAdopted() {
+  # files: tools/loop/worktree.sh tools/loop/lib.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/state.sh
+  # A commit the run made when its clock ended a child carries `Loop-Interrupted:` and is not an answer (issue
+  # #1788): an adoption must refuse it rather than fast-forwarding it onto the base, leaving the base where it was.
+  local p branch out status base_before ahead
+  p=$(new_project)
+  branch="fix/issue-21-a-wip"
+  git -C "$p" switch -c "$branch" >/dev/null 2>&1 || fail "could not create the wip attempt's branch"
+  mkdir -p "$p/openspec/changes/archive/2026-01-01-fix-wip/evidence"
+  printf 'archived\n' > "$p/openspec/changes/archive/2026-01-01-fix-wip/proposal.md"
+  printf '<testsuite tests="2" failures="0" errors="0"></testsuite>\n' \
+    > "$p/openspec/changes/archive/2026-01-01-fix-wip/evidence/TEST-wip.xml"
+  printf 'the answered part\n' > "$p/answered.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the previous attempt (#21)" >/dev/null 2>&1 ||
+    fail "could not commit the attempt"
+  printf 'the unanswered part\n' > "$p/wip.txt"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "wip: a demo (#21) — the run ended the child before it answered" \
+    -m "Loop-Interrupted: the item clock ended the child" >/dev/null 2>&1 || fail "could not commit the wip"
+  git -C "$p" switch main >/dev/null 2>&1 || fail "could not return to the base"
+  base_before=$(git -C "$p" rev-parse main)
+  init_state "$p" 1 90
+  out=$(cd "$p" && bash "$LOOP_ENGINE/worktree.sh" adopt-item 21 "$branch" \
+    --outside-write-decides no \
+    --outside-write-note "read before the pre-screen: this run's pre-flight found the project tree clean" 2>&1); status=$?
+  ahead=$(git -C "$p" rev-list --count origin/main..main)
+  assert_eq "5" "$status" "a branch whose commit the run ended a child under is refused: $out"
+  assert_eq 0 "$ahead" "the base is not ahead of origin/main after the refused adoption"
+  assert_eq "$base_before" "$(git -C "$p" rev-parse main)" "the base stays where it was"
+  assert_contains "$out" "Loop-Interrupted:" "the refusal names the commit's trailer"
+  [ -f "$p/wip.txt" ] && fail "the wip commit was adopted onto the base"
+  return 0
 }
 case_land_aSettledItemIsClosedInsteadOfWorkedAgain() {
   # files: tools/loop/close-arm.sh tools/loop/run.sh tools/loop/lib.sh tools/loop/state.sh tools/loop/evidence.sh

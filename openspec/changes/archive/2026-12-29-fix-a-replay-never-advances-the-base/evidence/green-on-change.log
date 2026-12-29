@@ -1,0 +1,10 @@
+=== land#aReplayRefusalLeavesNoConflictMarkerBehind
+PASS land#aReplayRefusalLeavesNoConflictMarkerBehind
+=== land#aReplayThatWouldAdvanceTheBaseIsRefused
+PASS land#aReplayThatWouldAdvanceTheBaseIsRefused
+=== land#aWipCommitIsNeverAdopted
+PASS land#aWipCommitIsNeverAdopted
+=== land#aReplayRefusalSetsTheBranchAside
+PASS land#aReplayRefusalSetsTheBranchAside
+=== run#theBaseAheadOfItsRemoteIsRefused
+PASS run#theBaseAheadOfItsRemoteIsRefused

@@ -1,0 +1,18 @@
+# The four rewritten/added cases run against the base commit 3286dcf90225ad6470d525ed6cfcdf1da035a04f
+# (tools archived from the base commit, the change's test files copied over it), 2026-12-29T07:02:53Z.
+=== land#aReplayRefusalLeavesNoConflictMarkerBehind
+loop: adopt-item: replaying fix/issue-21-a-marked-attempt onto the base failed: expected '5', got '2'
+FAIL land#aReplayRefusalLeavesNoConflictMarkerBehind
+loop-selftest: 1 of 1 cases failed
+=== land#aReplayThatWouldAdvanceTheBaseIsRefused
+adopted: branch fix/issue-21-a-replay -> c767e66 · commits 04870e0a3270f4475085e8ab3bbb5b6c8526eb61 · change 2026-01-01-fix-replay · evidence TEST-replay.xml: expected '0', got '1'
+FAIL land#aReplayThatWouldAdvanceTheBaseIsRefused
+loop-selftest: 1 of 1 cases failed
+=== land#aWipCommitIsNeverAdopted
+adopted: branch fix/issue-21-a-wip -> c02aedb · commits 76395cbc6ff4c242abb9e35456137c44a79f9dbc,02aedba759e536c01a134252d26a42eff4fa97d · change 2026-01-01-fix-wip · evidence TEST-wip.xml: expected '5', got '0'
+FAIL land#aWipCommitIsNeverAdopted
+loop-selftest: 1 of 1 cases failed
+=== run#theBaseAheadOfItsRemoteIsRefused
+  none — no decision, no branch carrying commits, no kept worktree, no gate left incomplete, no item ended at a bound, no leftover patch, no label write the tracker refused, no landing a merge refused
+FAIL run#theBaseAheadOfItsRemoteIsRefused
+loop-selftest: 1 of 1 cases failed

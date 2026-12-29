@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own output against base 3286dcf90225ad6470d525ed6cfcdf1da035a04f — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case (four cases, base 3286dcf)" tests="4" failures="4" errors="0" timestamp="2026-12-29T07:02:53Z">
+  <testcase classname="land" name="aReplayRefusalLeavesNoConflictMarkerBehind">
+    <failure message="loop: adopt-item: replaying fix/issue-21-a-marked-attempt onto the base failed: expected '5', got '2'">The base replay fails with loop_die's exit 2 after cherry-pick, not the refusal exit 5 the change requires.</failure>
+  </testcase>
+  <testcase classname="land" name="aReplayThatWouldAdvanceTheBaseIsRefused">
+    <failure message="after adopt-item, the base is not ahead of origin/main: expected '0', got '1'">adopt-item cherry-picks the divergent branch onto main, leaving main one commit ahead of origin/main.</failure>
+  </testcase>
+  <testcase classname="land" name="aWipCommitIsNeverAdopted">
+    <failure message="a branch whose commit the run ended a child under is refused: expected '5', got '0'">adopt-item fast-forwards the branch carrying the Loop-Interrupted: wip commit onto the base.</failure>
+  </testcase>
+  <testcase classname="run" name="theBaseAheadOfItsRemoteIsRefused">
+    <failure message="the report names the base publish as a land action: the report prints land 0 and none">The report has no land row for the base branch ahead of its remote.</failure>
+  </testcase>
+</testsuite>

@@ -985,28 +985,6 @@ landing_reads_the_difference() { # <the live dirt> → prints the record, or exi
 $paths"
 }
 
-# A replay into the project tree that fails may leave a marked file behind (issue #1672). `cherry-pick --abort`
-# restores the index and does not always restore the working file: measured 2026-12-25 00:46:52, `tools/loop/layout.tsv`
-# carried `<<<<<<< HEAD` and three `>>>>>>> <sha> (Loop-Interrupted: …)` lines while `.git/MERGE_HEAD` was absent and
-# `git ls-files -u` was empty, so nothing was left to detect the failure by. Every path the status lists is read, and
-# one that carries a marker is put back to HEAD — the tree held no marker before this replay, so the marker is the
-# replay's, never the difference the run is allowed to merge over. Prints each path it put back, for the refusal's log.
-restore_marked_paths() { # → 0, printing the paths put back
-  local entry p
-  while IFS= read -r -d '' entry; do
-    p=${entry:3}
-    [ -n "$p" ] || continue
-    [ -f "$LOOP_ROOT/$p" ] || continue
-    grep -qE '^(<<<<<<<|>>>>>>>) ' "$LOOP_ROOT/$p" 2>/dev/null || continue
-    if gitr checkout -q HEAD -- "$p" >/dev/null 2>&1; then
-      printf 'adopt-item: %s was put back from HEAD — the failed replay had left a conflict marker in it\n' "$p"
-    else
-      printf 'adopt-item: %s still carries a conflict marker the failed replay left\n' "$p" >&2
-    fi
-  done < <(gitr status --porcelain -uall -z 2>/dev/null)
-  return 0
-}
-
 # The branch of a finished attempt is merged onto the run's base and the item is closed by the run's own
 # closure path (run.sh calls this, then `labels.sh close`) — no loop path merged one before, so an item whose
 # earlier attempt finished but was never merged was permanently ineligible (issue #176). The merge is one
@@ -1022,10 +1000,15 @@ cmd_adopt_item() {
   # adoption happens before the run's worktree exists, so the worktree is not required here.
   check_base
   check_checkout
-  local base change evidence dirty commits who_name who_email review_state gate_red
+  local base change evidence dirty commits review_state gate_red
   base=$(state_base)
   gitr rev-parse --verify --quiet "refs/heads/$branch" >/dev/null ||
     loop_refuse "there is no branch $branch to adopt"
+  # A commit the run made when its clock ended a child carries a `Loop-Interrupted:` trailer: it is a record of the
+  # tree that stood, never an answer, so the adoption refuses it before anything on the base moves (issue #1788).
+  if gitr log --format='%B' "$base..$branch" 2>/dev/null | grep -q '^Loop-Interrupted:'; then
+    loop_refuse "branch $branch is not adopted — its commits carry Loop-Interrupted: (a child the run ended at a bound before it answered), which is not an answer: the work is resumed rather than merged onto the base"
+  fi
   change=$(carried_change "$issue" "$branch" "$base")
   [ -n "$change" ] ||
     loop_refuse "branch $branch is not adopted — it adds no single archived change of its own"
@@ -1057,18 +1040,10 @@ cmd_adopt_item() {
   if gitr merge-base --is-ancestor "$base" "$branch"; then
     gitr merge --ff-only "$branch" >&2 || loop_die "adopt-item: the fast-forward failed"
   else
-    IFS=$'\t' read -r who_name who_email <<< "$(loop_commit_identity)"
-    # shellcheck disable=SC2086
-    gitr -c user.name="$who_name" -c user.email="$who_email" cherry-pick $commits >&2 || {
-      gitr cherry-pick --abort >&2 2>/dev/null || true
-      # The abort is **verified**, not attempted (issue #1672): measured 2026-12-25, `tools/loop/layout.tsv` in this very
-      # tree came back carrying `<<<<<<< HEAD` and three `>>>>>>> <sha> (Loop-Interrupted: …)` lines twice in one night,
-      # with no `.git/MERGE_HEAD`, no `.git/CHERRY_PICK_HEAD` and `git ls-files -u` empty — the abort had taken the state
-      # and left the working file marked. Five items were then cut at their landing over that dirt. So a path this
-      # replay left marked is put back to HEAD before the refusal, and the refusal names it.
-      restore_marked_paths
-      loop_die "adopt-item: replaying $branch onto the base failed"
-    }
+    # A replay writes onto the base branch itself, so it would leave the base ahead of origin/<base> — the state the
+    # run's own pre-flight refuses at exit 5, leaving every later run deadlocked until a person pushes (issue #1788).
+    # The branch is refused before anything is written and set aside by the caller, so the item is worked again.
+    loop_refuse "adopt-item: replaying $branch onto the base is refused — the branch has diverged from the base, so a replay would advance the base past origin/$(loop_base_ref) and the next run would refuse itself; the branch is set aside and the item is worked again"
   fi
   printf 'adopted: branch %s -> %s · commits %s · change %s · evidence %s\n' \
     "$branch" "$(gitr rev-parse --short HEAD)" "$(printf '%s' "$commits" | sed 's/ /,/g')" "$change" "$evidence"

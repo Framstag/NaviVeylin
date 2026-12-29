@@ -892,6 +892,8 @@ loop_run_shell_case() {
     'leftovers#aCleanStartTakesItsOwnLeftoverDirtBack') fn=case_leftovers_aCleanStartTakesItsOwnLeftoverDirtBack ;;
     'land#aSettledItemIsClosedInsteadOfWorkedAgain') fn=case_land_aSettledItemIsClosedInsteadOfWorkedAgain ;;
     'land#aReplayRefusalLeavesNoConflictMarkerBehind') fn=case_land_aReplayRefusalLeavesNoConflictMarkerBehind ;;
+    'land#aReplayThatWouldAdvanceTheBaseIsRefused') fn=case_land_aReplayThatWouldAdvanceTheBaseIsRefused ;;
+    'land#aWipCommitIsNeverAdopted') fn=case_land_aWipCommitIsNeverAdopted ;;
     'prescreen#aConflictingRequestIsOfferedAsRework') fn=case_prescreen_aConflictingRequestIsOfferedAsRework ;;
     'prescreen#aReworkStopsAtItsBound') fn=case_prescreen_aReworkStopsAtItsBound ;;
     'prescreen#anItemOverALiveBranchesPathIsDeferred') fn=case_prescreen_anItemOverALiveBranchesPathIsDeferred ;;

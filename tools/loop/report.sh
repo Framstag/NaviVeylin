@@ -1197,6 +1197,18 @@ action_add() { # action_add <class> <first path or issue> <line>
   esac
 }
 
+# A base branch ahead of its remote's base branch is a land the caller owes (issue #1788): the run refused before any
+# item was worked and the publish command is what repairs it, so the report names it beside the other land rows rather
+# than leaving it to the chain log. The branch and count come from the stop reason the run recorded.
+base_ahead=$(printf '%s\n' "$stop_reason" |
+  sed -n 's/^the base branch \([^ ]*\) is \([0-9][0-9]*\) commit(s) ahead of origin\/.*/\1 \2/p')
+if [ -n "$base_ahead" ]; then
+  base_ahead_branch=${base_ahead% *}
+  base_ahead_count=${base_ahead##* }
+  action_add land "$base_ahead_branch" \
+    "land $base_ahead_branch onto origin/$base_ahead_branch — $base_ahead_count commit(s) the remote does not have — git -C $LOOP_ROOT push origin $base_ahead_branch"
+fi
+
 while IFS=$'\t' read -r kind issue verdict reason extra; do
   [ -n "${issue:-}" ] || continue
   # The question the run asked is the escalation's reason, and the state records it only where the

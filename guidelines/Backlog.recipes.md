@@ -1807,7 +1807,11 @@ item and before any adoption, with the unpublished commits and `git push origin 
 recorded in the stop reason `report.sh` prints. Without the reading a base carrying a landing the remote never
 received is worked on as though it were current, and any later `git reset`, `git checkout -B` or tidy-up drops
 the landing while the tracker still says the work landed (issue #1463). The check reads the remote-tracking ref
-only when it exists, so a project with no such ref is not refused for a comparison it cannot take.
+only when it exists, so a project with no such ref is not refused for a comparison it cannot take. The run never
+creates the state it refuses (#1788): an adoption of a branch the base cannot fast-forward is refused before anything
+is written rather than replayed onto the base, and a base already ahead of its remote is named in the report as a land
+action — `land <base> onto origin/<base>` with the publish command — so a caller can repair it
+(`land#aReplayThatWouldAdvanceTheBaseIsRefused`, `run#theBaseAheadOfItsRemoteIsRefused`).
 The same pre-flight reads that tree's **uncommitted work**, because every merge the landing step makes lands there
 and refuses dirt: a run whose project tree carries a modified, staged or untracked path git does not ignore is
 refused at exit 5 before the pre-screen, before any item and before any adoption, with the paths printed and
@@ -1850,11 +1854,14 @@ next run reads it before it reads the verification the blocked attempt's focused
 `worktree#theGatesTallyTravelsWithTheChangeItMeasured` and
 `worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable`. A branch that **is** admissible and still cannot be
 merged is the tree's or the base's refusal: the project tree is not clean, it is on another branch, the base
-moved — each of them a state a later run finds whole, so the item is work. A branch whose replay conflicts is the
-same work retried and unresolved by the run: nothing here rebases or reworks it, so the run sets the branch aside
-under a `loop/leftover/` name — the next pre-screen no longer finds it under the item's `fix/issue-` name — and
-records the replay and the leftover beside the exclusion, so the conflict costs one attempt instead of one per
-start. The run records that refusal as the item's mechanism `unmergeable` beside the pre-screen's exclusion
+moved — each of them a state a later run finds whole, so the item is work. A branch the base cannot fast-forward is
+never replayed onto the base, because a replay would advance the base past `origin/<base>` — the state the pre-flight
+refuses — so the adoption refuses it before anything is written, the run sets the branch aside under a
+`loop/leftover/` name the next pre-screen no longer finds under the item's `fix/issue-` name, and records the refusal
+and the leftover beside the exclusion, so the divergence costs one attempt instead of one per start (#1788). A commit
+the run made when a bound ended a child carries a `Loop-Interrupted:` trailer and is refused by the adoption too: it
+is a record of the tree, not an answer (`land#aWipCommitIsNeverAdopted`). The run records that refusal as the item's
+mechanism `unmergeable` beside the pre-screen's exclusion
 (`state.sh adoption-refused`, which keeps the verdict, the reason and the branch as the evidence and refuses to
 write a second mechanism onto an item the run has already recorded), escalates nothing and spends no decision
 slot, and the report prints it: `excluded: #21 needs-decision (unmergeable)`. The guard is

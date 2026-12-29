@@ -869,7 +869,7 @@ EOS
 }
 
 case_run_theBaseAheadOfItsRemoteIsRefused() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/report.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
   local d p out status f reason sha
   d=$(scratch); p=$(new_project)
   stub_success "$d"
@@ -891,6 +891,10 @@ case_run_theBaseAheadOfItsRemoteIsRefused() {
   reason=$(jq -r '.run.stop.reason // ""' "$f")
   assert_contains "$reason" "ahead of origin/main" "the reason records the remote branch the base is ahead of"
   assert_contains "$reason" "git push origin main" "and records the command that repairs it"
+  assert_contains "$out" "actions the caller owes: decide 0 · land 1 (main)" \
+    "the report names the base publish as a land action (issue #1788)"
+  assert_contains "$out" "land main onto origin/main" "and names the branch it publishes"
+  assert_contains "$out" "git -C $p push origin main" "with the command that publishes it"
   assert_eq "0" "$(jq -r '.queue | length' "$f")" "the pre-screen was not paid for"
   assert_eq "0" "$(jq -r '.items | length' "$f")" "and no item was started"
   assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"

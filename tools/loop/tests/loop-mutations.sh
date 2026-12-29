@@ -1982,10 +1982,15 @@ MUTATIONS=(
   # "was merged" (issue #1670): without the question the closure rests on the adoption report alone, and
   # the item and its request leave every queue on a claim the tree contradicts.
   '1670.1@-@tools/loop/leftovers.sh@leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure@an adoption the base did not take refuses the closure (issue #1670)@s|^  if \[ -n "\$unlanded" \]; then$|  if false; then|'
-  # 1672.1 — a failed replay into the project tree puts a marked file back before it refuses (issue #1672):
-  # without the restoration the marker stays and every later landing refuses over the run's own half-applied
-  # patch, which is how five items were cut on 2026-12-25.
-  '1672.1@-@tools/loop/worktree.sh@land#aReplayRefusalLeavesNoConflictMarkerBehind@a failed replay leaves no conflict marker in the project tree (issue #1672)@s|^      restore_marked_paths$|      : # the mutation restores nothing|'
+  # 1788.1 — a divergent branch is refused before its commits are replayed onto the base (issue #1788): without the
+  # refusal the replay advances the base past origin/<base> and the next run refuses itself.
+  '1788.1@-@tools/loop/worktree.sh@land#aReplayThatWouldAdvanceTheBaseIsRefused@a replay onto the base that would leave the base ahead of its remote is refused before writing (issue #1788)@s|^    loop_refuse "adopt-item: replaying |    : "adopt-item: replaying |'
+  # 1788.2 — the adoption refuses a commit the run made when its clock ended a child (issue #1788): its
+  # `Loop-Interrupted:` trailer marks it as not an answer, and it never reaches the base.
+  '1788.2@-@tools/loop/worktree.sh@land#aWipCommitIsNeverAdopted@a commit carrying Loop-Interrupted: is refused by the adoption (issue #1788)@s|^    loop_refuse "branch \$branch is not adopted — its commits carry Loop-Interrupted:|    : "branch \$branch is not adopted — its commits carry Loop-Interrupted:|'
+  # 1788.3 — the report names the base publish as a land action a caller owes (issue #1788): without the row a base
+  # ahead of its remote is a stop reason in the chain log and nothing a caller can act on.
+  '1788.3@-@tools/loop/report.sh@run#theBaseAheadOfItsRemoteIsRefused@the report names the base publish as a land action a caller owes (issue #1788)@s|^if \[ -n "\$base_ahead" \]; then$|if false; then|'
   # 1496.1 — the sweep closes only an item whose *every* naming ref is in the base (issue #1496): without the
   # containment test per ref, a branch a rebase reset closes an item whose remote still carries the attempt.
   '1496.1@-@tools/loop/close-arm.sh@land#aSettledItemIsClosedInsteadOfWorkedAgain@the settled sweep counts every ref that names the item (issue #1496)@s|^        if git -C "\$LOOP_ROOT" merge-base --is-ancestor "\$br" "\$base" 2>/dev/null; then$|        if true; then|'

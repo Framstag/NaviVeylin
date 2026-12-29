@@ -4,7 +4,7 @@ LOOP-ROUTE: guidelines/Backlog.recipes.md §7d
 
 ## Why
 
-**Observed ✗.** The start's base-CI check (`tools/loop/run.sh:1038-1047`) reads `LOOP_BASE_CI_CMD` and treats every
+**Observed ✗.** The start's base-CI check (`tools/loop/run.sh:1036-1049`) reads `LOOP_BASE_CI_CMD` and treats every
 answer except `success`, `passing`, `''` and `skipped` as a red base. GitHub answers `cancelled` for a run a newer
 merge superseded, so a cancelled run stopped the loop at exit 3 with `base-ci-red` and the message
 "the base's own CI is red (cancelled)" while the base was merely superseded (measured 2026-12-29 draining four PRs by
@@ -31,7 +31,7 @@ refuse the start" (the shipped spec carried no requirement for the base-CI check
 
 ## What changes
 
-- `tools/loop/run.sh:1040` notes `cancelled` beside `''|skipped` instead of refusing it; `failure`, `timed_out` and
+- `tools/loop/run.sh:1041` notes `cancelled` beside `''|skipped` instead of refusing it; `failure`, `timed_out` and
   `startup_failure` stay refusals.
 - `tools/loop/loop.conf:60-71` states the cancelled reading beside the empty/skipped one.
 - `guidelines/Backlog.recipes.md` section 7d states the base-CI reading rule beside the start pre-flight.
@@ -42,5 +42,5 @@ refuse the start" (the shipped spec carried no requirement for the base-CI check
 Additive to the engine's behaviour: `tools/loop/run.sh`, `tools/loop/loop.conf`,
 `tools/loop/tests/cases/run-10.sh`, `tools/loop/tests/loop-case-index.sh`,
 `tools/loop/tests/loop-mutations.sh`, `guidelines/Backlog.recipes.md` and the `agent-issue-loop` delta. No compiled
-file and no Android module changes. Rollback is restoring the `''|skipped)` arm at `tools/loop/run.sh:1040`; the new
+file and no Android module changes. Rollback is restoring the `''|skipped)` arm at `tools/loop/run.sh:1041`; the new
 case then fails again with `expected '0', got '3'`.

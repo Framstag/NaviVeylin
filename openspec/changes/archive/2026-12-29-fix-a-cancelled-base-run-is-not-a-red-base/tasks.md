@@ -4,7 +4,7 @@
       `loop_shell_cases` and index its arm in `tools/loop/tests/loop-case-index.sh`; run it on base
       `1b59c260313b1201c4e77a286da398ab35e1a94f` and copy the output into `evidence/red-on-HEAD.log` and
       `evidence/red-on-HEAD.xml` (requirement: A base whose own CI answers no opinion does not refuse the start)
-- [x] 1.2 In `tools/loop/run.sh:1040` admit `cancelled` beside `''|skipped`; state the cancelled reading in the
+- [x] 1.2 In `tools/loop/run.sh:1041` admit `cancelled` beside `''|skipped`; state the cancelled reading in the
       comment above the check and in `tools/loop/loop.conf:60-71`
 - [x] 1.3 Add mutation `1813.1` in `tools/loop/tests/loop-mutations.sh`, run
       `bash tools/loop/tests/loop-mutations.sh --check` and the focused mutation for `1813.1`

@@ -1,5 +1,7 @@
 package com.framstag.libosmscout.client
 
+import java.nio.file.Path
+
 /**
  * A [MapDownloadManager] whose installed-map list comes from a test, so a view model that reads it can
  * be exercised without a native map manager.
@@ -23,6 +25,9 @@ class FakeMapDownloadManager(
     /** Directories this fake was asked to delete, in call order. */
     val deleted = mutableListOf<String>()
 
+    /** Map names this fake was asked to download through the native download path, in call order. */
+    val downloadRequests = mutableListOf<String>()
+
     /** Directories this fake was asked to register, in call order. */
     val registered = mutableListOf<String>()
 
@@ -30,6 +35,15 @@ class FakeMapDownloadManager(
 
     /** No provider is contacted from a unit test. */
     override fun fetchAvailableMaps(provider: MapProvider): List<AvailableMapEntry> = availableMaps
+
+    override fun downloadMap(
+        entry: AvailableMapEntry,
+        targetDir: Path,
+        listener: MapDownloadListener
+    ): String {
+        downloadRequests += entry.name
+        return "fake-download-${downloadRequests.size}"
+    }
 
     override fun deleteMap(path: String): Boolean {
         deleted += path

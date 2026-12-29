@@ -212,7 +212,13 @@ class MapManagerViewModel @Inject constructor(
                 // failed leaves the previous installation in `.<name>.backup` beside its target — staging
                 // data, not a map to list or to offer a delete for (spec `map-updates` — "Data left by an
                 // interrupted update is recognised, not mistaken for a map").
+                // The basemap directory is an overlay registered by BasemapSection, not a regional
+                // installation: the native scan reports every directory holding a `types.dat`, so it
+                // would otherwise be listed, judged against the regional stylesheet and offered the
+                // regional download/delete actions (spec `map-updates` — "The basemap overlay is not
+                // listed as an installed map").
                 val dirs = MapTreeDiscovery.installedOnly(downloadManager.installedMaps)
+                    .filterNot { isBasemapDirectory(Paths.get(it)) }
                 val pathSet = dirs.toSet()
 
                 // The declared type set the app ships, compared with what each installation carries:
@@ -253,8 +259,8 @@ class MapManagerViewModel @Inject constructor(
 
                 // Merge: synthetic entries replace provider entries with same name (case-insensitive)
                 val nonInstalled = currentEntries.filter { entry ->
-                    val targetPath = storageManager.targetDirForMap(entry.name).toString()
-                    targetPath !in pathSet
+                    val targetDir = storageManager.targetDirForMap(entry.name)
+                    targetDir.toString() !in pathSet && !isBasemapDirectory(targetDir)
                 }
                 val merged = (synthetic + nonInstalled).distinctBy { it.name.lowercase() }
 
@@ -279,6 +285,16 @@ class MapManagerViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /** Whether [directory] is the basemap directory (or below it), which only the basemap section manages. */
+    private fun isBasemapDirectory(directory: Path): Boolean {
+        val basemap = storageManager.mapsRootDir
+            .resolve(RepositoryUrlPlanner.BASEMAP_DIRECTORY_NAME)
+            .toAbsolutePath()
+            .normalize()
+        val candidate = directory.toAbsolutePath().normalize()
+        return candidate == basemap || candidate.startsWith(basemap)
     }
 
     /** The basemap directory to register after a switch: the installed one, or blank to unload it. */
@@ -307,6 +323,7 @@ class MapManagerViewModel @Inject constructor(
         val targetDir = storageManager.mapsRootDir.resolve(
             RepositoryUrlPlanner.databaseDirectoryName(idPath)
         )
+        if (isBasemapDirectory(targetDir)) return
 
         cancelledRepositoryDownloads.remove(mapName)
         downloadStates[mapName] = MapEntryState(
@@ -371,6 +388,7 @@ class MapManagerViewModel @Inject constructor(
 
     fun downloadMap(entry: AvailableMapEntry) {
         val mapName = entry.name
+        if (isBasemapDirectory(storageManager.targetDirForMap(mapName))) return
         if (_uiState.value.activeSource.isRepository && entry.serverDirectory != null) {
             downloadRepositoryMap(entry)
             return
@@ -496,6 +514,7 @@ class MapManagerViewModel @Inject constructor(
 
     fun deleteMap(mapName: String) {
         val path = storageManager.targetDirPath(mapName)
+        if (isBasemapDirectory(Paths.get(path))) return
         viewModelScope.launch(ioDispatcher) {
             try {
                 val deleted = deleteMapDirectory(path)

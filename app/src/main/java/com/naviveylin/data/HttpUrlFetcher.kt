@@ -52,6 +52,9 @@ class HttpUrlFetcher @Inject constructor() : RepositoryFetcher {
         NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted(host)
     }
 
+    /** Exposes the platform policy to the map manager's source-selection check. */
+    override fun isCleartextPermitted(host: String): Boolean = cleartextPermitted(host)
+
     override suspend fun text(url: String): TextFetch = withContext(ioDispatcher) {
         policyRefusal(url)?.let { return@withContext TextFetch.Failed(it) }
         val connection = try {

@@ -73,11 +73,15 @@ internal fun mapUpdatesForTest(
 )
 
 /** A repository that answers nothing: every request fails as a transport failure. */
-internal class OfflineRepositoryFetcher : RepositoryFetcher {
+internal class OfflineRepositoryFetcher(
+    private val cleartextAllowed: (String) -> Boolean = { false }
+) : RepositoryFetcher {
 
     override suspend fun text(url: String): TextFetch =
         TextFetch.Failed(RepositoryFailure.TransportFailed("offline"))
 
     override suspend fun download(url: String, onBytes: (ByteArray, Int) -> Unit): RepositoryFailure =
         RepositoryFailure.TransportFailed("offline")
+
+    override fun isCleartextPermitted(host: String): Boolean = cleartextAllowed(host)
 }

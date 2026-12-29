@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docpurity" tests="3" failures="2">
+  <testcase classname="docpurity" name="theDesignDocumentCarriesNoIssueReference"><failure message="Design.md names 1 issue citation(s); the normative layer holds none"></failure></testcase>
+  <testcase classname="docpurity" name="theRationaleCompanionCarriesTheProvenance"><failure message="Design.why.md carries no issue #1195 under a §12 anchor"></failure></testcase>
+  <testcase classname="docpurity" name="theHandleRuleSurvivesInTheDesignDocument"></testcase>
+</testsuite>

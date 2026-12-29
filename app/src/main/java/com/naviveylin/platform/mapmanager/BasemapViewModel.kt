@@ -368,9 +368,18 @@ class BasemapViewModel @Inject constructor(
         basemapRegistrar.apply(dir)
     }
 
-    /** Download the newest available archive from the shipped provider. */
+    /**
+     * Update the installed basemap from the active source: a repository source installs its published
+     * version slot; the shipped provider downloads its newest archive.
+     */
     fun update() {
-        val latest = _uiState.value.variants.firstOrNull() ?: return
+        val state = _uiState.value
+        if (state.sourceIsRepository) {
+            val version = state.repositoryVersion ?: return
+            downloadRepositoryBasemap(version)
+            return
+        }
+        val latest = state.variants.firstOrNull() ?: return
         download(latest)
     }
 

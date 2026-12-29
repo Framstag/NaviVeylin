@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own output against base 1b59c260313b1201c4e77a286da398ab35e1a94f — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case run#aCancelledBaseRunIsNotARedBase (base 1b59c260)" tests="1" failures="1" errors="0" timestamp="2026-12-29T08:01:45Z">
+  <testcase classname="run" name="aCancelledBaseRunIsNotARedBase">
+    <failure message="a cancelled base run is not a red base: the run starts: expected '0', got '3'">tools/loop/run.sh:1040 admits only ''|skipped, so a cancelled base CI conclusion reaches the red-base refusal and stops the run at exit 3.</failure>
+  </testcase>
+</testsuite>

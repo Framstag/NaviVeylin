@@ -2063,6 +2063,7 @@ MUTATIONS=(
   # 1531.1 — the leftover patch leaves out the change directory the run copied in (issue #1531): without the
   # exclusion the patch carries every untracked path of the item's prepared change again.
   '1531.1@-@tools/loop/leftovers.sh@run#thePatchCarriesOnlyWhatTheItemWrote@the copied-in change directory left out of the leftover patch (issue #1531)@s|^      if \[ -n "\$change" \]; then$|      if false; then|'
+<<<<<<< HEAD
 
   # 1551.1 — the boundary closes the item of a merged request on its merge commit (issue #1551): a pass that reads
   # no merged requests leaves the finished item open and eligible as work.
@@ -2070,6 +2071,11 @@ MUTATIONS=(
   # 1551.2 — a merged request whose branch names no item closes nothing (issue #1551): without the guard the
   # request number is used as an item number, so an unrelated item can be closed.
   '1551.2@-@tools/loop/close-arm.sh@land#aMergedRequestClosesItsItem@a merged request whose branch names no item must close nothing, so the request number must not stand in for an item number (issue #1551)@s|^    \[ -n "\$issue" \] \|\| continue$|    [ -n "$issue" ] \|\| issue="$number"|'
+=======
+  # 1813.1 — a cancelled base run answers no opinion (issue #1813). The mutation drops `cancelled` from the note arm,
+  # so a superseded pipeline is refused as a red base at exit 3 and the case's first assertion fails.
+  '1813.1@-@tools/loop/run.sh@run#aCancelledBaseRunIsNotARedBase@cancelled admitted beside skipped as no opinion on the base (issue #1813)@s#|skipped|cancelled) loop_note#|skipped) loop_note#'
+>>>>>>> ba2318fc8 (wip: a-cancelled-base-run-stops-the-loop-as-i (#1813) — the run ended the child before it answered)
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

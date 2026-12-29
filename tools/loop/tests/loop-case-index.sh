@@ -912,6 +912,7 @@ loop_run_shell_case() {
     'prescreen#aFinishedAttemptOfItsOwnIsWorked') fn=case_prescreen_aFinishedAttemptOfItsOwnIsWorked ;;
     'prescreen#theSnapshotAnswersWhatTheTrackerWould') fn=case_prescreen_theSnapshotAnswersWhatTheTrackerWould ;;
     'prescreen#aBareInFlightMarkerIsNotAHold') fn=case_prescreen_aBareInFlightMarkerIsNotAHold ;;
+    'run#aCancelledBaseRunIsNotARedBase') fn=case_run_aCancelledBaseRunIsNotARedBase ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

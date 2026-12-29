@@ -1,0 +1,5 @@
+run#aCancelledBaseRunIsNotARedBase|   a cancelled base run is not a red base: the run starts: expected '0', got '3'
+--- run#aCancelledBaseRunIsNotARedBase[0] (exit 1)
+  a cancelled base run is not a red base: the run starts: expected '0', got '3'
+FAIL run#aCancelledBaseRunIsNotARedBase
+loop-selftest: 1 of 1 cases failed

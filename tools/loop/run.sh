@@ -1044,14 +1044,14 @@ fi
 #     on work that cannot close. Measured on the night of 2026-12-14 — the base carried a red `check-portability`
 #     selftest case before the run started, every item's gate reported it as `base-red` and waived it, and the run
 #     spent ~26 Mtok to leave four requests nothing could merge. The reading is the project's own command, so the
-#     key is empty for a project that records none: an empty value or a command that cannot answer is no refusal,
-#     because a check that cannot be made is not a red base.
+#     key is empty for a project that records none: an empty value, a cancelled run (a superseded pipeline holds no
+#     opinion on the base) or a command that cannot answer is no refusal, because a check that cannot be made is not a red base.
 base_ci_cmd=$(loop_conf_value LOOP_BASE_CI_CMD)
 if [ -n "$base_ci_cmd" ]; then
   base_ci=$( $base_ci_cmd < /dev/null 2>/dev/null | head -1 )
   case "$base_ci" in
     success|passing) ;;
-    ''|skipped) loop_note "the base's CI '$base_ci_cmd' answered '${base_ci:-nothing}' — the base's own reading is not applied" ;;
+    ''|skipped|cancelled) loop_note "the base's CI '$base_ci_cmd' answered '${base_ci:-nothing}' — the base's own reading is not applied" ;;
     *)
       loop_emit base-ci-red reading="$base_ci" command="$base_ci_cmd"
       stop_run "the base's own CI is red ($base_ci): every request would be refused for a reason that is not the item's, so nothing starts until the base is green"

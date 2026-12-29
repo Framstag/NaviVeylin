@@ -258,6 +258,7 @@
     <string name="updates_check_failed_unknown">The update check did not complete</string>
     <string name="update_install_failed">The update could not be installed — the map you had is unchanged</string>
     <string name="updating_item">Updating…</string>
+    <string name="installed_update_available">Update available · %1$s</string>
     <string name="update_cancelled">The update was cancelled</string>
     <string name="delete_basemap">Delete basemap</string>
     <string name="basemap_variant_prompt">Available on server — choose a variant:</string>

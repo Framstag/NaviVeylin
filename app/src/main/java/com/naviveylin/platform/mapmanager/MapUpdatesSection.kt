@@ -37,9 +37,9 @@ import android.text.format.DateUtils
  * section's presence is a rule of its own rather than "omit when empty" (spec `map-updates` — "The updates
  * section belongs to the repository source").
  *
- * The transfer itself is shown in the active-downloads section with its progress, as the basemap's is: a row
- * here states its own state and offers the actions, so one transfer is not presented twice (spec
- * `map-updates` — "Updating every listed item is a queue"; `basemap-ui` states the same for the basemap).
+ * The transfer itself is shown in the active-downloads section with its progress, as the basemap's is; the
+ * updates row states its own state, its percent and its actions, and the installed row mirrors them (spec
+ * `map-updates` — "An installed map row reflects its available update and transfer").
  */
 @Composable
 internal fun MapUpdatesSection(
@@ -156,6 +156,11 @@ private fun UpdateRow(
         }
         when (transfer) {
             is UpdateTransferState.Transferring -> {
+                Text(
+                    text = "${transfer.progress}%",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 Text(
                     text = stringResource(R.string.updating_item),
                     style = MaterialTheme.typography.bodySmall

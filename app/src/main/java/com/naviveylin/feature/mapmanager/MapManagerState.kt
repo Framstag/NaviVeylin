@@ -21,8 +21,9 @@ enum class DownloadState {
 /**
  * The state of one update transfer this screen runs.
  *
- * The progress itself is shown in the active-downloads section, not in the updates row: one transfer is
- * presented once (spec `map-updates` — "The queue is visible as a download").
+ * The progress and cancel action are shown on the installed row, in the updates row and in the
+ * active-downloads section (spec `map-updates` — "An installed map row reflects its available update and
+ * transfer").
  */
 sealed interface UpdateTransferState {
 

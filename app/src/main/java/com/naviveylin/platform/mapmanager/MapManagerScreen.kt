@@ -3,6 +3,7 @@ package com.naviveylin.platform.mapmanager
 import com.naviveylin.feature.mapmanager.DownloadState
 import com.naviveylin.feature.mapmanager.MapEntryState
 import com.naviveylin.feature.mapmanager.TreeItemData
+import com.naviveylin.feature.mapmanager.UpdateTransferState
 import com.naviveylin.feature.mapmanager.buildTreeItems
 import com.naviveylin.feature.mapmanager.toggleExpandedDirs
 import androidx.compose.foundation.clickable
@@ -64,6 +65,9 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.framstag.libosmscout.client.AvailableMapEntry
 import com.naviveylin.core.mapsource.port.MapSource
+import com.naviveylin.core.mapsource.port.MapUpdateItem
+import com.naviveylin.core.mapsource.port.MapUpdateKind
+import com.naviveylin.core.mapsource.port.UpdateState
 import com.naviveylin.mapsource.MapSourceSwitchPlan
 import com.naviveylin.R
 
@@ -83,6 +87,15 @@ fun MapManagerScreen(
     val uiState by viewModel.uiState.collectAsState()
     val updatesState by viewModel.updates.collectAsState()
     val basemapState by basemapViewModel.uiState.collectAsState()
+    val basemapLabel = stringResource(R.string.world_basemap)
+    val updateByDirectory = remember(updatesState) {
+        updatesState.updates.associateBy { it.directoryName }
+    }
+    val updateLabels = remember(updateByDirectory, basemapLabel) {
+        updateByDirectory.mapValues { (directoryName, item) ->
+            item.displayName ?: if (item.kind == MapUpdateKind.BASEMAP) basemapLabel else directoryName
+        }
+    }
     var expandedDirs by remember { mutableStateOf(setOf<String>()) }
     var searchQuery by remember { mutableStateOf("") }
 
@@ -100,11 +113,11 @@ fun MapManagerScreen(
         }
     }
 
-    val installedTree = remember(installedEntries, expandedDirs) {
+    val installedTree = remember(installedEntries, expandedDirs, updateLabels) {
         installedEntries.map { entry ->
             TreeItemData(
                 id = entry.name,
-                label = entry.name,
+                label = updateLabels[entry.name] ?: entry.name,
                 depth = 0,
                 entry = entry,
                 isDirectory = false
@@ -225,6 +238,7 @@ fun MapManagerScreen(
                         basemapProgress = basemapState.progress,
                         onCancelBasemap = { basemapViewModel.cancel() },
                         updateTransfers = uiState.updateTransfers,
+                        updateLabels = updateLabels,
                         onCancelUpdate = { directoryName -> viewModel.cancelUpdate(directoryName) }
                     )
                 }
@@ -272,6 +286,9 @@ fun MapManagerScreen(
                         downloadState = { null },
                         progress = { 0 },
                         installedSourceName = { entry -> viewModel.installedMapSourceName(entry.name) },
+                        update = item.entry?.let { updateByDirectory[it.name] },
+                        updateTransfer = item.entry?.let { uiState.updateTransfers[it.name] },
+                        onCancelUpdate = { directoryName -> viewModel.cancelUpdate(directoryName) },
                         typeShortfall = { entry -> uiState.installedTypeShortfalls[viewModel.getMapPath(entry.name)] },
                         onToggleDir = { dirKey ->
                             expandedDirs = if (dirKey in expandedDirs) {
@@ -609,6 +626,9 @@ private fun TreeItemRow(
     onToggleDir: (String) -> Unit,
     onDownload: (AvailableMapEntry) -> Unit,
     installedSourceName: (AvailableMapEntry) -> String = { "" },
+    update: MapUpdateItem? = null,
+    updateTransfer: UpdateTransferState? = null,
+    onCancelUpdate: (String) -> Unit = {},
     /**
      * How many declared map types an installed map's data lacks, or null when it carries every one
      * (or could not be judged). Non-null means the data predates the app's stylesheet, so the row
@@ -655,6 +675,7 @@ private fun TreeItemRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .then(if (installed) Modifier.testTag("installed-row-${entry.name}") else Modifier)
                 .then(
                     when {
                         installed -> Modifier.clickable { onMapSelected(entry) }
@@ -715,6 +736,20 @@ private fun TreeItemRow(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
+                    val availableUpdate = update?.state as? UpdateState.UpdateAvailable
+                    if (availableUpdate != null) {
+                        val sizeLabel = stringResource(
+                            R.string.size_unit_mb,
+                            "%.1f".format(availableUpdate.downloadBytes / (1024.0 * 1024.0))
+                        )
+                        Text(
+                            text = stringResource(R.string.installed_update_available, sizeLabel),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                     if (shortfall != null) {
                         // The data predates the app's stylesheet: the download that replaces it is
                         // the remedy, and the count is the shortfall itself (spec `map-updates` —
@@ -755,17 +790,33 @@ private fun TreeItemRow(
                     }
                 }
                 installed -> {
-                    if (shortfall != null) {
-                        Button(
-                            onClick = { runWithNotificationPermission { onDownload(entry) } },
+                    val running = updateTransfer as? UpdateTransferState.Transferring
+                    if (running != null) {
+                        Text(
+                            text = "${running.progress}%",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(end = 8.dp)
+                        )
+                        TextButton(
+                            onClick = { onCancelUpdate(entry.name) },
+                            modifier = Modifier.testTag("installed-row-${entry.name}-cancel")
                         ) {
-                            Text(stringResource(R.string.download))
+                            Text(stringResource(R.string.cancel))
                         }
-                    }
-                    OutlinedButton(onClick = { onDelete(entry) }) {
-                        Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
-                        Text(stringResource(R.string.delete))
+                    } else {
+                        if (shortfall != null) {
+                            Button(
+                                onClick = { runWithNotificationPermission { onDownload(entry) } },
+                                modifier = Modifier.padding(end = 8.dp)
+                            ) {
+                                Text(stringResource(R.string.download))
+                            }
+                        }
+                        OutlinedButton(onClick = { onDelete(entry) }) {
+                            Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.padding(end = 4.dp))
+                            Text(stringResource(R.string.delete))
+                        }
                     }
                 }
                 else -> {

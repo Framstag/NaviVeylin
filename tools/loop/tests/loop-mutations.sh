@@ -612,6 +612,8 @@ MUTATIONS=(
   # merges into that tree (issue #301's review). Without the guard the measured state reaches the merge: the item
   # is blocked after its budget, or — on a fast-forwardable checkout — closed with its work never on the base.
   '56.2@-@tools/loop/run.sh@run#aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen@the refusal of a run whose project tree is not on the base branch@s|^if \[ "\$checkout_ref" != "\$(loop_base_ref)" \]; then$|if false; then|'
+  # 1815.1 — the run refuses a project tree whose index disagrees with HEAD before the pre-screen (issue #1815).
+  '1815.1@-@tools/loop/run.sh@run#aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart@the refusal of a run whose project tree index disagrees with HEAD@s|^if \[ "\$staged_count" -gt 0 \]; then$|if false; then|'
   # 56.3 — the base branch is a key of the project's own configuration, and the environment may override it (issue
   # #303: the branch was reachable through the environment alone, so a ported project could name it nowhere it
   # commits). The mutation records the branch with an outright assignment, which the sourced configuration applies

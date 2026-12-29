@@ -728,6 +728,22 @@ if [ "$checkout_ref" != "$(loop_base_ref)" ]; then
   exit "$LOOP_REFUSE"
 fi
 
+# 4a. the index against HEAD (issue #1815). The run stages only inside its worktrees, so a staged difference at the
+#     start is never the run's own: a tree whose index disagrees with HEAD (measured 2026-12-29: 335 staged entries,
+#     one a deleted tools/loop/run.sh that made every launch exit 127) is refused by name before any work, with the
+#     count and the three paths a person repairs. The generic dirt block below cannot save or restore a staged-only
+#     change: its patch is unstaged `git diff`, and `git checkout -- <path>` reads the index, not HEAD.
+staged_paths=$(git -C "$LOOP_ROOT" diff --cached --name-only 2>/dev/null)
+staged_count=$(printf '%s\n' "$staged_paths" | grep -c . || true)
+if [ "$staged_count" -gt 0 ]; then
+  staged_named=$(printf '%s\n' "$staged_paths" | head -n 3 | tr '\n' ' ')
+  staged_named=${staged_named% }
+  loop_emit refuse-tree-with-staged-changes count="$staged_count" paths="$staged_named"
+  stop_run "the project tree's index disagrees with HEAD — $staged_count staged path(s): $staged_named — the run stages only inside its worktrees, so this is not its own work; restore them and re-run"
+  bash "$LOOP_DIR/report.sh"
+  exit "$LOOP_REFUSE"
+fi
+
 # 4b. the base-red measurement is the gate's, not the run's (issue #944). The run used to take one pre-flight here, over
 #     the profile's whole step set, before it worked anything (issue #921): measured 2026-11-16 on `gate.sh --base-red`
 #     that cost 1 772 s of step time, of which 1 540 s were five steps and 1 251 s were steps no item of the night would

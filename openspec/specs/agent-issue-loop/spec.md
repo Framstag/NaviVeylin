@@ -2645,8 +2645,10 @@ commit. `LOOP_BASE_REF` SHALL be a key of the project's own configuration, `main
 an inherited value wins over it. A run whose project tree is on any other branch, or on a detached HEAD, SHALL be
 refused before the pre-screen, and so SHALL a run whose project tree carries uncommitted work — a modified, staged or
 untracked path git does not ignore — because the landing step merges into that tree and both of its merges refuse
-dirt there. A stop on a base that no longer matches SHALL name the two commits and SHALL make no claim about when the
-base moved.
+dirt there. A run whose project tree's index disagrees with HEAD SHALL be refused before the pre-screen under the
+event `refuse-tree-with-staged-changes`, printing the count of staged paths and at most the first three of them,
+because the run stages only inside its worktrees, so a staged difference at the start is never its own. A stop on a
+base that no longer matches SHALL name the two commits and SHALL make no claim about when the base moved.
 
 #### Scenario: A checkout off the base branch is refused before the pre-screen
 
@@ -2667,6 +2669,14 @@ base moved.
   it, the paths recorded — and the paths are then restored, so the run goes on to start an item instead of ending on
   work it did not write (#1581)
 - **Case**: `run#aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn`
+
+#### Scenario: A staged index that disagrees with HEAD is named at the start
+
+- **WHEN** a run starts and the project tree's index disagrees with HEAD, as with one staged deletion
+- **THEN** it is refused before the pre-screen is run under `refuse-tree-with-staged-changes`, printing the count of
+  staged paths and at most the first three of them, the stop reason records the refusal, no item is started, and a
+  clean tree still starts
+- **Case**: `run#aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart`
 
 #### Scenario: A checkout on another branch is not a moved base
 

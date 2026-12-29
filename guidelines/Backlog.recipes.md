@@ -1824,6 +1824,10 @@ dirt has `--reset-worktree` because the run wrote it, while this tree's dirt may
 run was live, and nothing the run can read tells the two apart, so the refusal discards nothing. Measured over this
 loop's archive (#798): four items were recorded `unmergeable` for a tree the landing step refused only after their
 budget and their gate (#668, #675, #769, #782), the last of them for two files that cost one run and two items.
+The same pre-flight refuses a project tree whose **index disagrees with HEAD** before the pre-screen under
+`refuse-tree-with-staged-changes`, printing the count of staged paths and at most the first three of them: the run
+stages only inside its worktrees, so a staged difference at the start is never its own, and a staged deletion left
+the tree without its `tools/loop/run.sh` once (issue #1815).
 No item is replayed onto a tree nobody reviewed: a branch that is not the run's own work is `adopt-item`'s
 decision, taken on what a stranger to the run can check. A review round is part of that record, in both
 directions: the run commits the round onto the branch before its reviewer starts and commits the answer when

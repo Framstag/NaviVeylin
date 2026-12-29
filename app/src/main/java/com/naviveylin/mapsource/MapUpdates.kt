@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
@@ -126,19 +127,47 @@ class MapUpdates @Inject constructor(
         }
     }
 
-    private suspend fun runCheck() {
-        val source = sourceRegistry.activeSource()
-        if (!source.isRepository) {
-            Log.d(TAG, "runCheck: the built-in provider reports no update state")
-            return
+    /**
+     * Discard the state persisted for the previous source and check the newly active source.
+     *
+     * Called after a confirmed source switch persisted the new selection: the report, any failed
+     * attempt and the stored update list all described the previous source and must not be shown for
+     * the new one (spec `map-source-selection` — "A source switch replaces the previous source's
+     * listing and update state"). The check waits for a running one to finish, so a stale result
+     * cannot land after the reset.
+     */
+    fun onSourceSwitched() {
+        scope.launch(ioDispatcher) {
+            checkMutex.withLock {
+                _state.value = MapUpdatesState()
+                settingsStorage.update {
+                    it.copy(mapUpdateCheckAt = 0L, mapUpdates = emptyList())
+                }
+                runCheckLocked()
+            }
         }
+    }
+
+    private suspend fun runCheck() {
         if (!checkMutex.tryLock()) {
             Log.d(TAG, "runCheck: a check is already running")
             return
         }
         try {
-            _state.update { it.copy(isChecking = true, lastAttemptFailure = null) }
+            runCheckLocked()
+        } finally {
+            checkMutex.unlock()
+        }
+    }
 
+    private suspend fun runCheckLocked() {
+        val source = sourceRegistry.activeSource()
+        if (!source.isRepository) {
+            Log.d(TAG, "runCheck: the built-in provider reports no update state")
+            return
+        }
+        _state.update { it.copy(isChecking = true, lastAttemptFailure = null) }
+        try {
             val installed = installedDatabaseDirectories()
             val result = MapUpdateChecker(fetcher, sourceRegistry.databaseFormatVersion).check(
                 source = source,
@@ -153,7 +182,6 @@ class MapUpdates @Inject constructor(
             }
         } finally {
             _state.update { it.copy(isChecking = false) }
-            checkMutex.unlock()
         }
     }
 

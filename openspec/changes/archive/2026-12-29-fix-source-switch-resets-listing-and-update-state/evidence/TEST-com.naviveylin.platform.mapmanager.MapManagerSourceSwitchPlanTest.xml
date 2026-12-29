@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-29T11:53:21.886Z" hostname="dingens" time="0.714">
+  <properties/>
+  <testcase name="noDialogWhenNothingWouldBeDeleted" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.079"/>
+  <testcase name="aSwitchThatDeletesTheBasemapUnloadsItFromTheRunningClient" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.084"/>
+  <testcase name="dialogNamesCountAndSize" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.097"/>
+  <testcase name="cancelDropsThePlanAndKeepsTheActiveSource" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.076"/>
+  <testcase name="selectingTheRepositoryWithoutAUrlRevealsTheFieldInsteadOfSwitching" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.083"/>
+  <testcase name="selectSourceUsesTheUrlThatWasTypedAfterTheSelectorWasBuilt" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.088"/>
+  <testcase name="theBasemapIsCountedWhenItBelongsToTheOtherSource" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.063"/>
+  <testcase name="aBasemapOfTheTargetSourceIsNotDeleted" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.068"/>
+  <testcase name="aSwitchThatKeepsTheTargetsBasemapKeepsItRegistered" classname="com.naviveylin.platform.mapmanager.MapManagerSourceSwitchPlanTest" time="0.066"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

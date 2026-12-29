@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.data.MapUpdatesTest" tests="18" skipped="0" failures="0" errors="0" timestamp="2026-12-29T11:52:44.898Z" hostname="dingens" time="18.965">
+  <properties/>
+  <testcase name="aCheckNeverRunsTwiceAtOnce" classname="com.naviveylin.data.MapUpdatesTest" time="16.274"/>
+  <testcase name="theCheckReportsOneLinePerComparedItem" classname="com.naviveylin.data.MapUpdatesTest" time="0.121"/>
+  <testcase name="anUnfinishedCheckIsRetriedAtTheNextStart" classname="com.naviveylin.data.MapUpdatesTest" time="0.141"/>
+  <testcase name="aNewCheckReplacesTheStoredResult" classname="com.naviveylin.data.MapUpdatesTest" time="0.122"/>
+  <testcase name="theAppStartSweepsLeftoverStagingData" classname="com.naviveylin.data.MapUpdatesTest" time="0.108"/>
+  <testcase name="aCheckThatDidNotCompleteReportsWhy" classname="com.naviveylin.data.MapUpdatesTest" time="0.088"/>
+  <testcase name="aStoredUpdateOfADeletedMapIsDropped" classname="com.naviveylin.data.MapUpdatesTest" time="0.091"/>
+  <testcase name="aManualCheckLeavesStagingDataAlone" classname="com.naviveylin.data.MapUpdatesTest" time="0.115"/>
+  <testcase name="aSecondStartInTheSameDayRunsNoCheck" classname="com.naviveylin.data.MapUpdatesTest" time="0.106"/>
+  <testcase name="aFailingManualCheckIsReportedAsSuchAndKeepsThePreviousState" classname="com.naviveylin.data.MapUpdatesTest" time="0.17"/>
+  <testcase name="theReportStaysUntilTheNextCheck" classname="com.naviveylin.data.MapUpdatesTest" time="0.103"/>
+  <testcase name="theFirstAppStartOfTheDayRunsTheCheck" classname="com.naviveylin.data.MapUpdatesTest" time="0.075"/>
+  <testcase name="theListIsTheSameAfterAColdStart" classname="com.naviveylin.data.MapUpdatesTest" time="0.068"/>
+  <testcase name="checkIfDueLaunchesOnABackgroundDispatcher" classname="com.naviveylin.data.MapUpdatesTest" time="0.072"/>
+  <testcase name="aManualCheckCountsAsTheDaysCheck" classname="com.naviveylin.data.MapUpdatesTest" time="0.082"/>
+  <testcase name="aProviderSourceIsNeverProbed" classname="com.naviveylin.data.MapUpdatesTest" time="0.067"/>
+  <testcase name="checkIfDueIsANoOpWhenNotDue" classname="com.naviveylin.data.MapUpdatesTest" time="0.065"/>
+  <testcase name="theProcessStartCheckDoesNotShareThisClassesMapsRoot" classname="com.naviveylin.data.MapUpdatesTest" time="0.055"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

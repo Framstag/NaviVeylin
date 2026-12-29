@@ -401,10 +401,10 @@ run_loop() { core_ensure; local p="$1"; shift; publish_base "$p"; ( cd "$p" && b
 # is started, which is here; `env`'s `--default-signal` is the one caller-side lever a shell has for it.
 run_loop_resetting_hup() { core_ensure; local p="$1"; shift; ( cd "$p" && env --default-signal=HUP bash "$LOOP_ENGINE/run.sh" "$@" ); }
 
-# A profile whose child may run `<seconds>` and no longer (issue #663). The bound the run gives a child is the
-# larger of the floor and what one item's gate owes, so a case that shortens the floor alone would still be given
-# the gate's seconds: this writes both — the floor as asked, and the gate's number blank, which is what a project
-# with no build system records. The case keeps its own `grep -qx` on the floor it asked for.
+# A profile whose child may run `<seconds>` and no longer (issue #663, #1826). The child cap is the floor alone;
+# this writes the floor as asked and blanks the item gate's number, the shape a project with no build system
+# records, so the profile the cases read carries no gate number beside it. The case keeps its own `grep -qx` on the
+# floor it asked for.
 conf_with_child_cap() { # <seconds> <out file>
   sed -e "s/^LOOP_CHILD_MAX_SECONDS=.*/LOOP_CHILD_MAX_SECONDS=$1/" \
       -e 's/^LOOP_ITEM_GATE_SECONDS=.*/LOOP_ITEM_GATE_SECONDS=/' "$LOOP_CONF" > "$2"

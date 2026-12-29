@@ -1,0 +1,5 @@
+child#TheItemGateDoesNotRaiseTheChildCap|   the item gate's 7200 s does not raise the child cap above LOOP_CHILD_MAX_SECONDS: expected '2700', got '7200'
+--- child#TheItemGateDoesNotRaiseTheChildCap[0] (exit 1)
+  the item gate's 7200 s does not raise the child cap above LOOP_CHILD_MAX_SECONDS: expected '2700', got '7200'
+FAIL child#TheItemGateDoesNotRaiseTheChildCap
+loop-selftest: 1 of 1 cases failed

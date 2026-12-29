@@ -439,7 +439,7 @@ loop_run_shell_case() {
     'run#prescreenAnnouncesItselfBeforeItReturns') fn=case_run_prescreenAnnouncesItselfBeforeItReturns ;;
     'run#everyPhaseBoundaryIsPrinted') fn=case_run_everyPhaseBoundaryIsPrinted ;;
     'run#childOutlastingTheWallClockIsCut') fn=case_run_childOutlastingTheWallClockIsCut ;;
-    'run#theChildCapIsNeverBelowWhatOneItemsGateOwes') fn=case_run_theChildCapIsNeverBelowWhatOneItemsGateOwes ;;
+    'child#TheItemGateDoesNotRaiseTheChildCap') fn=case_child_TheItemGateDoesNotRaiseTheChildCap ;;
     'state#theItemFloorMaySitBelowWhatOneItemsGateOwes') fn=case_state_theItemFloorMaySitBelowWhatOneItemsGateOwes ;;
     'run#childIsEndedAtTheRunsDeadline') fn=case_run_childIsEndedAtTheRunsDeadline ;;
     'run#aVanishedWriterEndsTheWait') fn=case_run_aVanishedWriterEndsTheWait ;;

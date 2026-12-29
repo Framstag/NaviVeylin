@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest.sh --case child#TheItemGateDoesNotRaiseTheChildCap" tests="1" failures="0" errors="0" time="4" timestamp="2026-12-29T18:42:58Z" run="2026-12-29T18:42:58Z">
+  <testcase name="child#TheItemGateDoesNotRaiseTheChildCap"/>
+  <system-out>PASS child#TheItemGateDoesNotRaiseTheChildCap</system-out>
+</testsuite>

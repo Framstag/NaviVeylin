@@ -204,7 +204,7 @@ LOOP_ITEM_CONTEXT_WARN   the context a child's turn costs    90000; one `LOOP-CO
 LOOP_ITEM_CONTEXT_MAX    the context that ends a child    200000; the largest `input + cacheRead` a turn reported,
                                                        read while the child runs, `0` = none (issue #760)
 LOOP_ITEM_GATE_SECONDS   what one item's gate owes    3900 s (65 min): two gate rounds and the phases beside them
-                                                       (issue #663); a child is given the larger of the two
+                                                       (issue #663); it never raises a child's cap (issue #1826)
 LOOP_QUOTA_CMD   the command that answers whether another item may start    empty = no such check, and the run's
                                                        own conditions are its whole authority (`tools/loop-quota.sh`
                                                        here). It answers for **one provider's** quota, so it is

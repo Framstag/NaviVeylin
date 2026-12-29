@@ -15,13 +15,13 @@ source "$here/evidence.sh"
 # shellcheck source=tools/loop/leftovers.sh
 source "$here/leftovers.sh"
 
-# What one child may run (issue #663). Two recorded numbers decide it: the floor a child may run even when the
-# profile records no gate cost (`LOOP_CHILD_MAX_SECONDS`, 45 min), and what one item's gate owes
-# (`LOOP_ITEM_GATE_SECONDS`) — an item owes a red gate round and a green one, and the phases the gate is not. The
-# child is given the larger of the two, because a child ended inside its own item's cost is a green change the run
-# pays for and then discards: measured 2026-10-26, one gate round of a `tools/loop/**` item cost 971 s over 23
-# suites, an item owed 957 s + 233 s + 972 s of gate and 542 s of phases — 2 704 s against the 2 700 s constant —
-# and the child was ended 8 s after its green `gate-summary.xml` was written (#310, and #664, #666 the same way).
+# What one child may run (issue #663, #1826). The wall-clock bounds one phase, not an item: its floor is the
+# recorded `LOOP_CHILD_MAX_SECONDS` (45 min), and a role that genuinely needs longer records its own key
+# `LOOP_CHILD_MAX_SECONDS_<ROLE>` (issue #784's per-role shape, read through the same core as the turn and context
+# bounds). What one item's gate owes (`LOOP_ITEM_GATE_SECONDS`) is a fact about the gate the run runs outside the
+# child and SHALL NOT raise the child cap: measured 2026-12-29, three items (#1551, #1790, #1795) were cut after
+# their workers polled the gate in ten-minute sleeps because the 7 200 s gate raised every child above the 2 700 s
+# floor, so the child ceiling never fired and six hours ended with nothing landed.
 # The child is a wrapper (`pi-child-events.sh`) with the agent under it, and the agent is what holds the turn. A kill
 # that reaches only the wrapper leaves `pi` alive: measured 2026-12-23, a worker ran 50 minutes past its 45-minute cap
 # and kept writing into the kept worktree because `kill -TERM -"$child"` matched no process group — the wrapper is not
@@ -32,13 +32,15 @@ kill_child_tree() { # <pid> — the process and everything it started, deepest f
   for kid in $kids; do kill_child_tree "$kid"; done
   kill -TERM "$pid" 2>/dev/null || true
 }
-child_cap() { # → the seconds a child may run
-  local floor owes
+child_cap() { # child_cap [role] → the seconds that child may run
+  local floor role="${1:-}" value
   floor="${LOOP_CHILD_MAX_SECONDS:-2700}"
   case "$floor" in ''|*[!0-9]*|0) floor=2700 ;; esac
-  owes="${LOOP_ITEM_GATE_SECONDS:-0}"
-  case "$owes" in ''|*[!0-9]*) owes=0 ;; esac
-  if [ "$owes" -gt "$floor" ]; then printf '%s\n' "$owes"; else printf '%s\n' "$floor"; fi
+  [ -n "$role" ] || { printf '%s\n' "$floor"; return 0; }
+  value=$(loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "$role" \
+    --prefix LOOP_CHILD_MAX_SECONDS --fallback "$floor" --value) || value="$floor"
+  case "$value" in ''|*[!0-9]*|0) value="$floor" ;; esac
+  printf '%s\n' "$value"
 }
 
 # How many turns a child may take before the run ends it, **per role** (issues #686, #784). The wall clock bounds
@@ -275,7 +277,8 @@ child_role() { # child_role <prompt-file> → worker | worker-rework | worker-ga
 }
 
 run_child() { # run_child <prompt-file> <report-file> — every child goes through LOOP_AGENT_CMD (D3)
-  # The child is bounded by the recorded wall-clock (`LOOP_CHILD_MAX_SECONDS`, default 2700 = 45 min) and not
+  # The child is bounded by the recorded wall-clock (`LOOP_CHILD_MAX_SECONDS`, default 2700 = 45 min), or a
+  # role's own `LOOP_CHILD_MAX_SECONDS_<ROLE>` key that raises it, and not
   # only by the run's `--minutes`: the deadline is consulted between items, so a child that never returns
   # spends the whole budget inside one wait and nothing notices (measured 2026-10-19: an item's worker phase
   # ran 83 min that way — issue #203). A child that outlasts the cap is ended together with everything it
@@ -359,10 +362,9 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
   poll="${LOOP_POLL_SECONDS:-0.05}"
   case "$poll" in ''|.|*.|*[!0-9.]*|*.*.*) poll=0.05 ;; esac
   case "$poll" in *[1-9]*) ;; *) poll=0.05 ;; esac
-  # The bound this child is given, derived once by `child_cap` from the profile's two recorded numbers (issue
-  # #663): the header names the same value, so a reader of the run's own line and of the transcript that ends the
-  # child reads one number.
-  cap="$child_max"
+  # The bound this child is given, derived once by `child_cap` for this role from the profile's recorded numbers
+  # (issue #663, #1826): the header names the floor and the `LOOP-TIMEOUT` line names the value that ended it.
+  cap=$(child_cap "$role")
   stop="$2.progress-stop"
   rm -f "$stop"
   : > "$2"

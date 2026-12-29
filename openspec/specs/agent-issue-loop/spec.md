@@ -55,13 +55,15 @@ cheapest item the run has measured.
 
 The budget is consulted between items, so a child process is the one place a spent budget could not be
 noticed: the run waited for it with no limit, and a gate that never returns could spend the whole run inside
-one wait. The bound is not one constant for every item: what a child is given follows what its own
-item's gate costs, which a profile records as a number, and an item was ended 8 s after its green
-gate had been written for want of that number (issue #663).
+one wait. A child's wall-clock is one phase's bound, not the item's gate: the floor `LOOP_CHILD_MAX_SECONDS`
+(default 2700 s = 45 min), raised only for a role that records its own `LOOP_CHILD_MAX_SECONDS_<ROLE>` key,
+and never by what one item's gate owes (issue #1826). Measured 2026-12-29: three items (#1551, #1790, #1795)
+were cut after their workers polled a slow gate in ten-minute sleeps because the gate's clock had raised every
+child above the floor.
 
-- **WHEN** an agent process runs longer than the child wall-clock the run gives it — the larger of the recorded
-  floor (`LOOP_CHILD_MAX_SECONDS`, default 2700 s = 45 min) and what one item's gate owes
-  (`LOOP_ITEM_GATE_SECONDS`, which a project without a gate leaves out)
+- **WHEN** an agent process runs longer than the child wall-clock the run gives it — its role's own
+  `LOOP_CHILD_MAX_SECONDS_<ROLE>` when recorded, else `LOOP_CHILD_MAX_SECONDS` (default 2700 s = 45 min), and
+  never the item's gate clock (`LOOP_ITEM_GATE_SECONDS`)
 - **THEN** the run ends that process and every process it started, appends one machine-readable line to the
   report it was writing (`LOOP-TIMEOUT: the child exceeded <n> s …`), and returns a status that is not the
   child's own, so the item is recorded `cut` with `bound` as its stop reason and that transcript, and the run
@@ -74,11 +76,10 @@ A status alone cannot tell a child whose argv the environment refused from a chi
 item and failed: on 2026-10-20 both children of that run died in under 4 s with the same 35-byte complaint,
 and the run recorded two items `blocked`, escalated both with `agent/needs-decision` and `status/on-hold`, and
 stopped on "two consecutive items ended blocked" 3 minutes into an 8 h budget — two questions nobody had asked, and two
-of the run's three decision slots (issue #212). The status is not the test, because a provider refuses a call
-without touching the child's argv: that shape ends with a zero status and an answer of nothing (issue #742).
+of the run's three decision slots gone (issue #203).
 
-- **WHEN** an agent process ends with a non-zero status, wrote no verdict line, was not ended by the run's own
-  wall-clock, and left the item's tree at the run's base commit
+- **WHEN** a child exits before producing any output, with a status no child of this run can produce itself,
+  and left the item's tree at the run's base commit
 - **THEN** the run records that once as its own stop reason, naming the child's own last line and the size of the
   answer it left, and stops without escalating an item: no item record is written for it, no decision label and
   no hold reach it, and it is left as its owner set it — `status/open` and no `agent/needs-decision` — because no
@@ -202,16 +203,16 @@ host that keeps the number somewhere else.
 
 #### Scenario: The bound a child is given is what one item's own gate costs
 
-Measured 2026-10-26 (issue #663) on a `tools/loop/**` item: gate round 1 (red) 957 s, one focused falsification
-suite 233 s, gate round 2 (green) 972 s and 542 s of reading, edit, evidence, archive and report — 2 704 s
-against the 2 700 s the constant allowed, so the run ended the child 8 s after its green `gate-summary.xml` was
-written; two more items ended the same way the same day with their work on disk.
+Measured 2026-12-29 (issue #1826): with `LOOP_CHILD_MAX_SECONDS=2700` and `LOOP_ITEM_GATE_SECONDS=7200`,
+`child_cap` answered 7200, so every child was given two hours; three items (#1551, #1790, #1795) ended at the
+item ceiling with their workers polling a gate in ten-minute sleeps and nothing landed. The earlier rule stated
+by this scenario's name is overturned: the bound is the floor or the role's own key, never the item's gate.
 
-- **WHEN** a child is started and the profile records what one item's gate owes (`LOOP_ITEM_GATE_SECONDS`)
-- **THEN** the run gives the child the larger of that number and `LOOP_CHILD_MAX_SECONDS`, the header names the
-  bound it gave, and a `LOOP-TIMEOUT` line names the same number — and a profile that records no gate cost keeps
-  the floor
-- **Case**: `run#theChildCapIsNeverBelowWhatOneItemsGateOwes`
+- **WHEN** a child is started with `LOOP_CHILD_MAX_SECONDS=2700` and `LOOP_ITEM_GATE_SECONDS=7200`, and a role
+  records its own `LOOP_CHILD_MAX_SECONDS_<ROLE>` key (e.g. `3600` for `worker-gate`)
+- **THEN** the cap without a role answers the floor `2700`, that role answers its own recorded value `3600`, and
+  the gate's number never raises either; the header and the `LOOP-TIMEOUT` line name the same bound
+- **Case**: `child#TheItemGateDoesNotRaiseTheChildCap`
 
 ### Requirement: The run acts only on authorised, eligible items
 
@@ -3050,31 +3051,6 @@ A start refused because the worktree is not clean SHALL be retried, not ended, w
 - **THEN** the retry continues that attempt on the item's own branch, the dirt the run removed is not named, and the
   patch the discard relied on still holds the work it held
 - **Case**: `run#aRetriedStartContinuesTheAttemptItFound`
-
-### Requirement: Both clocks a run refuses by hold what one item's gate owes
-
-The profile SHALL record what one item's gate owes, and the child's wall-clock bound SHALL NOT be recorded below
-it: a bound smaller than an item's own gate ends work the run has already decided it can pay for. The configured
-`LOOP_ITEM_FLOOR_MINUTES` SHALL NOT be recorded below it either, because that value is the whole floor of a run
-with no measurement. Once a run has measured an item, the floor follows the cheapest measured outcome regardless
-of what one item's gate owes — the accepted exposure being an item started in that tail, which the run's own
-deadline ends and leaves for the next run with its work kept (issue #674).
-
-#### Scenario: The child's bound follows what one item's gate owes
-
-- **WHEN** the profile records `LOOP_ITEM_GATE_SECONDS` and a child wall-clock floor below it
-- **THEN** the run gives each child the larger of the two, so an item owing a red round and a green one is not ended
-  inside its own cost
-- **Case**: `run#theChildCapIsNeverBelowWhatOneItemsGateOwes`
-
-#### Scenario: The item floor is not below what one item's gate owes
-
-- **WHEN** the profile records `LOOP_ITEM_GATE_SECONDS` and an `LOOP_ITEM_FLOOR_MINUTES` whose minutes are fewer than
-  it, or records a floor that is not a number
-- **THEN** the suite fails naming both numbers, because a run with no measurement would start an item that pays for
-  its gate and loses the phases after a green round — while a derived floor below the gate's cost is the accepted
-  exposure of a cheap tail and is asserted by `state#floorIsDerivedFromTheFinishedItemsWallTimes`
-- **Case**: `state#theItemFloorMaySitBelowWhatOneItemsGateOwes`
 
 ### Requirement: The reading that places a write has its own cadence
 
@@ -8895,3 +8871,19 @@ land action, with the branch and the command that publishes it.
 - **THEN** the report counts one land action named for the base branch and prints `land <base> onto origin/<base>`
   with `git -C <root> push origin <base>`
 - **Case**: `run#theBaseAheadOfItsRemoteIsRefused`
+
+### Requirement: The item floor holds what one item's gate owes
+
+The profile SHALL record what one item's gate owes. `LOOP_ITEM_FLOOR_MINUTES` SHALL NOT be recorded below it,
+because that value is the whole floor of a run with no measurement; once a run has measured an item the floor
+follows its cheapest measured outcome regardless of the gate's cost (issue #674). The child's wall-clock SHALL
+NOT follow it: a child is bounded by `LOOP_CHILD_MAX_SECONDS` and its own role's key (issue #1826).
+
+#### Scenario: The item floor is not below what one item's gate owes
+
+- **WHEN** the profile records `LOOP_ITEM_GATE_SECONDS` and an `LOOP_ITEM_FLOOR_MINUTES` whose minutes are fewer than
+  it, or records a floor that is not a number
+- **THEN** the suite fails naming both numbers, because a run with no measurement would start an item that pays for
+  its gate and loses the phases after a green round — while a derived floor below the gate's cost is the accepted
+  exposure of a cheap tail and is asserted by `state#floorIsDerivedFromTheFinishedItemsWallTimes`
+- **Case**: `state#theItemFloorMaySitBelowWhatOneItemsGateOwes`

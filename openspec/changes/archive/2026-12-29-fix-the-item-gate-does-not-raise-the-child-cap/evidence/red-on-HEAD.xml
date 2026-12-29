@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest.sh --case child#TheItemGateDoesNotRaiseTheChildCap" tests="1" failures="1" errors="0" time="4" timestamp="2026-12-29T18:28:28Z" run="2026-12-29T18:28:28Z">
+  <testcase name="child#TheItemGateDoesNotRaiseTheChildCap">
+    <failure>the item gate's 7200 s does not raise the child cap above LOOP_CHILD_MAX_SECONDS: expected '2700', got '7200'</failure>
+  </testcase>
+  <system-out>child#TheItemGateDoesNotRaiseTheChildCap|   the item gate's 7200 s does not raise the child cap above LOOP_CHILD_MAX_SECONDS: expected '2700', got '7200'
+FAIL child#TheItemGateDoesNotRaiseTheChildCap
+loop-selftest: 1 of 1 cases failed</system-out>
+</testsuite>

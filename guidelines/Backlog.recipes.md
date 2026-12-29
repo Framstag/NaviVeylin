@@ -539,13 +539,14 @@ of which one module's build output 1.9 GB, and `loop-selftest.*` scratch trees o
 trees. `tools/loop/loop-clean.sh` reports what is left, `--apply` removes it, and the command is safe to repeat.
 
 What bounds it: the budget is consulted between items, so the run also bounds **one child** by its own
-recorded wall-clock — the larger of a floor (`LOOP_CHILD_MAX_SECONDS`, default 45 min) and what one item's gate
-owes (`LOOP_ITEM_GATE_SECONDS`, 65 min here, and left out by a project with no gate). The bound follows the gate
-because one constant for every item is smaller than an item that owes two gate rounds: measured 2026-10-26, a
-`tools/loop/**` item spent 957 s on a red round, 233 s on one focused falsification suite, 972 s on a green round
-and 542 s on reading, edit, evidence, archive and report — 2 704 s against the 2 700 s the constant allowed — and
-its child was ended 8 s after the green `gate-summary.xml` was written; #664 and #666 ended the same way (issue
-#663). The floor `next` refuses an item below is the same measurement: `LOOP_ITEM_FLOOR_MINUTES` is 65 min, so a run
+recorded wall-clock — the floor `LOOP_CHILD_MAX_SECONDS` (default 45 min), raised for one role only by that role's
+own `LOOP_CHILD_MAX_SECONDS_<ROLE>` key, and never by what one item's gate owes (`LOOP_ITEM_GATE_SECONDS`, 65 min
+here, and left out by a project with no gate): the gate runs outside the child, and raising every phase to the
+gate's clock is what let workers poll a slow gate in ten-minute sleeps until the item ceiling took them
+(measured 2026-12-29, three cuts with nothing landed, issue #1826). A role that needs longer says so through its own
+key, not by raising a global floor. The same 2 704 s measurement (2026-10-26 on #310: 957 s on a red round,
+233 s on one focused falsification suite, 972 s on a green round and 542 s on reading, edit, evidence, archive and
+report, issue #663) still sets the item floor `next` refuses by — not the child's wall-clock — so a run
 with no history that starts an item with the floor's minutes left can also finish its gate and the phases beside it.
 Once a run has measured an item, the floor follows the cheapest measured one (issue #674), and a gated item started
 in that tail is ended at the run's deadline with its tree uncommitted and its work kept as a patch — recorded

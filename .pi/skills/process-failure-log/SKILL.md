@@ -1,6 +1,6 @@
 ---
 name: process-failure-log
-description: Processes NaviVeylin's `ki_processing_failures.log` — extracts every failed approach into an actionable guardrail (guideline / skill / AGENTS.md / CI / build-file item), filed as one issue through `tools/issues/create.sh` (fingerprint-deduped), then clears the processed entries from the log. Use when asked to "process the failure log", "turn the failure log into actions/guardrails", "clean up ki_processing_failures.log", or as a periodic hygiene pass after several changes shipped.
+description: Processes <app>'s `ki_processing_failures.log` — extracts every failed approach into an actionable guardrail (guideline / skill / AGENTS.md / CI / build-file item), filed as one issue through `tools/issues/create.sh` (fingerprint-deduped), then clears the processed entries from the log. Use when asked to "process the failure log", "turn the failure log into actions/guardrails", "clean up ki_processing_failures.log", or as a periodic hygiene pass after several changes shipped.
 ---
 
 # Process the KI failure log
@@ -62,7 +62,7 @@ Rules:
 - **Deduplicate against what already exists.** The dedup is the tool's, not a habit: `create.sh` compares
   the finding's fingerprint against the live tracker and refuses with `exit 4`, naming the issue that
   already carries it. An action the tracker already holds gets a *cross-reference in the report*, never a
-  second issue; `tools/issues/list.sh --class bug --category build-and-harness` (and the neighbouring
+  second issue; `tools/issues/list.sh --class <value> --category <value>` (and the neighbouring
   filters) is how you look before you file.
 - **Verify every claim about the current tree** before writing it down (see step 3), so the guardrail
   states the tree as it is, not as the log remembered it.
@@ -92,20 +92,20 @@ Two verifications, both required:
   the tool's job and not yours:
 
   ```bash
-  jq -n '{sourceId: "", title: "…", class: "improvement", category: "build-and-harness",
+  jq -n '{sourceId: "", title: "…", class: "<value>", category: "<value>",
           claim: "…", anchor: "guidelines/Build.md:§…",
-          labels: ["class/improvement", "category/build-and-harness", "status/open", "source/agent"],
+          labels: ["class/<value>", "category/<value>", "status/<value>", "source/<value>"],
           body: "…"}' | bash tools/issues/create.sh --json
   ```
 
 - `class` and `category` come from step 2's classification, which is the same mapping the migration
-  used: the action's kind is `class/improvement` (or `class/bug` when the log records a defect the tree
+  used: the action's kind is `class/<value>` (or `class/<value>` when the log records a defect the tree
   still has), and its home is the category that owns the artifact it names — `build-and-harness`,
   `specs-and-process`, `ui`, `map-rendering`, `native-jni`.
-- `source/agent` is the provenance: the action came from the log, not from a person.
+- `source/<value>` is the provenance: the action came from the log, not from a person.
 - One action per issue, imperative, with the concrete command/API/value where one exists; the body names
   the artifact that must carry the rule and the log entry it came from.
-- **Never file `agent/eligible`.** It is the reserved authorisation label: filing an issue records a
+- **Never file `agent/<value>`.** It is the reserved authorisation label: filing an issue records a
   finding, and only a human authorises the loop to act on it.
 - An action that is only a cross-reference to something the tracker already holds is reported, not filed.
 
@@ -120,7 +120,7 @@ must not survive in both places:
 Failed solution approaches and problems, with timestamps, to avoid repeating them.
 
 <date>: every entry up to this date was processed — the actions derived from them now live as
-issues in the tracker (`bash tools/issues/list.sh --status open`) and the entries were removed from this
+issues in the tracker (`bash tools/issues/list.sh --status <value>`) and the entries were removed from this
 file. Add new entries below; keep the format
 `<timestamp> — <change>: <problem> → <cause> → <fix> → Lesson:` so the next processing pass can
 extract an action from each one.

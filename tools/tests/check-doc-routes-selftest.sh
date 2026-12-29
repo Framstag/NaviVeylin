@@ -735,7 +735,7 @@ case_routed_read_skill_pointers() {
   # holds the two sentences that make the analysis pass what the spec says it is: it writes nothing, and a finding
   # it makes becomes an item rather than an edit. A pointer to a skill that had lost either would resolve and lie.
   local contract="" phrase
-  for phrase in 'Read-only' 'agent/eligible'; do
+  for phrase in 'Read-only' 'reserved authorisation label'; do
     grep -qF -- "$phrase" "$root/.pi/skills/analyse-loop-run/SKILL.md" || contract="$contract $phrase"
   done
   if [ -n "$contract" ]; then

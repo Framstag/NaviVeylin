@@ -145,6 +145,14 @@
       "search": "| grep -v '/tests/'",
       "replace": "| cat",
       "why": "the engine set skips the tooling's test code by directory, not by a file-name suffix, so a test file with no suffix is never scanned (#740)"
+    },
+    {
+      "label": "8.1",
+      "case": "portability#theSkillSurfaceIsCovered",
+      "file": "tools/check-portability.sh",
+      "search": "engines=$(printf '%s\\n%s\\n' \"$(list_engines)\" \"$(list_portable_skills)\" | grep -v '^$')",
+      "replace": "engines=$(list_engines)",
+      "why": "the declared portable skills are added to the engine set, so a project value inside one is a leak (issue #1535)"
     }
   ]
 }

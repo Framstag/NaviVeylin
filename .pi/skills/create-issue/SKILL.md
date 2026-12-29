@@ -31,11 +31,11 @@ Do not use it to:
 tools/issues/create.sh <<'FINDING'
 {
   "title": "The phone card header shows a number the step list disagrees with",
-  "class": "bug",
-  "category": "ui",
+  "class": "<value>",
+  "category": "<value>",
   "claim": "The phone card header shows a number the step list disagrees with",
-  "anchor": "app/src/main/java/com/naviveylin/…/Card.kt:HeaderStatistics",
-  "labels": ["class/bug", "category/ui", "status/open", "source/agent"],
+  "anchor": "<module>/main/java/com/<pkg>/…/Card.kt:HeaderStatistics",
+  "labels": ["class/<value>", "category/<value>", "status/<value>", "source/<value>"],
   "body": "- **Observed** ✗: the header and the sum of the steps disagree by 34 %.\n- **Evidence** ⊨: `RouteInstructionPositionDeviceTest`, run 2026-10-17."
 }
 FINDING
@@ -50,15 +50,15 @@ further fields are **not labels** and never travel through the vocabulary gate: 
 ### The tracker's own classification: type and parent
 
 A type is account-scoped and a parent is another issue, so neither is a label: `type` names one of the types the
-account declares (this repository: `Task`, `Bug`, `Feature`, `Epic`) and `parent` the number of the container the
+account declares (this repository: `Task`, `Bug`, `Feature`, `<epic-label>`) and `parent` the number of the container the
 item sits under. `create.sh` refuses a type the account does not declare **before** it files anything
 (`type-opaque`, exit 3, the declared names on stderr) — `gh` itself reports `type "Bogus" not found; available
 types: …` only *after* it has created the item (measured 2026-11-12: issue #874 is that half-write).
 
-Filing a **series** — one epic and the items it holds — is one `Epic` plus one `Task` per child, each with
-`--parent <epic>`. This repository declares `roles.containerType: "Epic"` in `tools/tooling.json`, so the loop's
+Filing a **series** — one epic and the items it holds — is one `<epic-label>` plus one `Task` per child, each with
+`--parent <epic>`. This repository declares `roles.containerType: "<epic-label>"` in `tools/tooling.json`, so the loop's
 pre-screen refuses to *work* a container at all: its children carry the work and are selected on their own
-labels. A series filed as one `class/feature` item whose body lists its children gets neither the parent link nor
+labels. A series filed as one `class/<value>` item whose body lists its children gets neither the parent link nor
 that refusal, and no check reports the omission — the label vocabulary has no epic, and a type is not a label
 (`guidelines/Backlog.md` §3).
 
@@ -100,10 +100,10 @@ Variants:
 
 ```bash
 tools/issues/create.sh --finding finding.json          # read the finding from a file
-tools/issues/create.sh --type Epic                     # the container a series is filed under
+tools/issues/create.sh --type <epic-label>                     # the container a series is filed under
 tools/issues/create.sh --type Task --parent 906        # one child, linked to its epic (also a payload `parent`)
-tools/issues/create.sh --label category/car            # add a label the payload does not carry
-tools/issues/create.sh --status open-device            # set the status value
+tools/issues/create.sh --label category/<value>            # add a label the payload does not carry
+tools/issues/create.sh --status <value>            # set the status value
 tools/issues/create.sh --allow-duplicate               # file anyway; the override is recorded in the output
 tools/issues/create.sh --json                          # one JSON document instead of human text
 ```

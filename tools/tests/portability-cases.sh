@@ -45,6 +45,7 @@ PORTABILITY_CASES=(
   'porting#recipeDoesNotAssumeOurBuild'
   'porting#namesTheAdaptationPoint'
   'porting#statesTheCopyCost'
+  'portability#theSkillSurfaceIsCovered'
 )
 
 portability_cases() {
@@ -63,6 +64,7 @@ portability_run_case() {
     'portability#productionEnginesAreStillScanned') case_portability_productionEnginesAreStillScanned ;;
     'portability#valueSetIsReadNotHardCoded') case_portability_valueSetIsReadNotHardCoded ;;
     'portability#passesOnTheRealTree') case_portability_passesOnTheRealTree ;;
+    'portability#theSkillSurfaceIsCovered') case_portability_theSkillSurfaceIsCovered ;;
     'discovery#fromASubdirectory') case_discovery_fromASubdirectory ;;
     'discovery#fromAWorktree') case_discovery_fromAWorktree ;;
     'discovery#ignoresGithubRepositoryEnv') case_discovery_ignoresGithubRepositoryEnv ;;
@@ -417,6 +419,35 @@ case_portability_passesOnTheRealTree() {
            tools/sensors/guard.sh tools/loop/run.sh tools/loop/prescreen.sh tools/loop/state.sh; do
     assert_contains "$out" "$f" "the engine set names $f"
   done
+}
+
+# A skill the profile declares portable is copied into the second project, so its document is an engine: a
+# project value inside one is a leak, named with its file and line exactly as in any other engine (issue
+# #1535). The surface is read from the profile's `portableSkills`, never from a list of the check's own.
+case_portability_theSkillSurfaceIsCovered() {
+  local p out status skill
+  p=$(local_tree)
+  # a copying project takes the declared skills with the engines
+  while IFS= read -r skill; do
+    [ -n "$skill" ] || continue
+    mkdir -p "$p/.pi/skills/$skill"
+    for doc in SKILL.md REFERENCE.md; do
+      [ -f "$PORTABILITY_ROOT/.pi/skills/$skill/$doc" ] &&
+        cp "$PORTABILITY_ROOT/.pi/skills/$skill/$doc" "$p/.pi/skills/$skill/$doc"
+    done
+  done < <(jq -r '.portableSkills[]?' "$p/tools/tooling.json")
+
+  out=$(run_check "$p" 2>&1); status=$?
+  assert_eq "0" "$status" "the declared skills name no project value: $out"
+  assert_contains "$out" ".pi/skills/cleanup-todo/SKILL.md" "a declared portable skill is in the engine set"
+
+  # a project value in an engine skill is a leak, with the file and line named
+  printf '\nREPO_LITERAL="Framstag/NaviVeylin"\n' >> "$p/.pi/skills/cleanup-todo/SKILL.md"
+  out=$(run_check "$p" --quiet 2>&1); status=$?
+  assert_eq "1" "$status" "a value in an engine skill fails the check: $out"
+  assert_contains "$out" ".pi/skills/cleanup-todo/SKILL.md:" "the file and line are named"
+  assert_contains "$out" "Framstag/NaviVeylin" "the value is named"
+  assert_contains "$out" "tools/tooling.json repo" "the source the value was read from is named"
 }
 
 # --------------------------------------------------------------------------- discovery (D3)

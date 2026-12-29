@@ -42,7 +42,7 @@ fixture's), and the engine legitimately uses `core` inside `ISSUES_CORE_DIR`, `$
 sentence "the Java core does not compile". A plain word-boundary scan reported 3 false positives on the
 fixture and 14 over this tree (measured 2026-10-18, `tooling-portability` D1); a rule like that gets switched
 off, which is the failure it was written to prevent. For the same reason a bare word before another tool's
-own option is not a name: `gh --state open` is GitHub's word, and the wide rule that fired on it also fired
+own option is not a name: `gh --state <value>` is GitHub's word, and the wide rule that fired on it also fired
 on `list.sh --eligible-only` and `awk -v open=…`.
 
 The one exception the rule has is asserted, never tolerated: the label that authorises work
@@ -109,12 +109,12 @@ Two rules for the fixture:
   accidentally similar passes for the wrong reason, and `foreign#profileDiffersFromOurs` asserts the
   difference;
 - **it must not name this project** — `foreign#noProjectNameInTheStub` greps the whole fixture directory for
-  `Framstag` and `NaviVeylin`, so a comment mentioning the upstream project fails the check.
+  `<author>` and `<app>`, so a comment mentioning the upstream project fails the check.
 
 ## When the check fails
 
 ```
-check-portability: FAIL tools/issues/create.sh:44: names the project value 'Framstag' (tools/tooling.json allowedAuthors)
+check-portability: FAIL tools/issues/create.sh:44: names the project value '<author>' (tools/tooling.json allowedAuthors)
 ```
 
 Read the source in the parentheses: it says *where the value was read from*, which is where the fix belongs
@@ -135,7 +135,7 @@ red run green: the one legitimate exception already has a file of its own.
 
 The value set covers the **category** vocabulary plus the values the per-tool configs declare — not every
 namespace. Three facts in the loop engine sit outside it: `tools/loop/worktree.sh:71` names the submodule
-path `app/src/main/cpp/libosmscout`, and `tools/loop/prescreen.sh` / `tools/loop/labels.sh` name `class`,
+path `<module>/main/cpp/libosmscout`, and `tools/loop/prescreen.sh` / `tools/loop/labels.sh` name `class`,
 `status` and `agent` values literally. Widening the check to every namespace reports them; the fix belongs in
 a change that owns those engines (issue #162, `openspec/changes/archive/2026-10-18-tooling-portability/report.md`). Until then,
 "the check is green" means "no *declared* value is named", and this paragraph is the honest scope.

@@ -146,6 +146,10 @@ vocabulary, 91 values, over 40 engines). The values the profile's `roles` sectio
 of a namespace each engine decision means — are forbidden exactly as the namespaces' are, and the one
 read-only constant for the authorisation label is asserted as the single exception and printed.
 
+The engine surface is not only `tools/`: the profile's `portableSkills` key names the skills a copy takes with
+it, and their documents (`.pi/skills/<name>/SKILL.md`, `REFERENCE.md`) are read exactly as the tool directories
+are — so a project value inside a portable skill is a leak the check names with its file and line (issue #1535).
+
 The rows' file inputs are the one thing a second project adapts beside its configuration: the *producer*
 (`tools/build-inputs.sh`) knows which paths this project's rows declare and how to derive them from its
 own build outputs, and the *fetcher* (`tools/fetch-build-inputs.sh`) knows the name of its build workflow —

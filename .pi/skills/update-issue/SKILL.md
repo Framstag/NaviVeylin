@@ -17,7 +17,7 @@ description** (the body was wrong or incomplete).
 
 Do not use it to:
 
-- **authorise work.** `agent/eligible` is reserved: every write path refuses it (exit 3, `label-reserved`).
+- **authorise work.** `agent/<value>` is reserved: every write path refuses it (exit 3, `label-reserved`).
   A person applies it in the GitHub UI.
 - **close an issue** — that is `close-issue`, and it requires evidence.
 - **rewrite someone else's finding into another finding.** If the claim changed, file a new issue and let the
@@ -25,7 +25,7 @@ Do not use it to:
 
 ## Answering a decision
 
-An item that awaits a person's decision carries `agent/needs-decision` and `status/on-hold`. It is **not**
+An item that awaits a person's decision carries `agent/<value>` and `status/<value>`. It is **not**
 answered by this skill's label calls alone — the answer has to be recorded, and the transition has to be the one
 the answer implies:
 
@@ -43,21 +43,21 @@ spec is `openspec/specs/decision-queue/spec.md`.
 ## The call
 
 ```bash
-tools/issues/update.sh 42 --label category/car                  # add one label
-tools/issues/update.sh 42 --status open-device                  # set the status value
+tools/issues/update.sh 42 --label category/<value>                  # add one label
+tools/issues/update.sh 42 --status <value>                  # set the status value
 tools/issues/update.sh 42 --body finding.md                     # replace the body from a file
-tools/issues/update.sh 42 --label class/bug --label source/ci    # several labels at once
-tools/issues/update.sh 42 --status open-device --json            # one JSON document
-tools/issues/update.sh 42 --status on-hold --displace-settled    # name a transition off a settled state
+tools/issues/update.sh 42 --label class/<value> --label source/<value>    # several labels at once
+tools/issues/update.sh 42 --status <value> --json            # one JSON document
+tools/issues/update.sh 42 --status <value> --displace-settled    # name a transition off a settled state
 tools/issues/update.sh 42 --type Task --parent 906              # the tracker's own classification
 ```
 
 `--displace-settled` is not optional politeness: without it, a `--status` write over an item that carries
-`status/fixed-by` or `status/retired` is refused (exit 3, `status-settled`) — see below.
+`status/<value>` or `status/<value>` is refused (exit 3, `status-settled`) — see below.
 
 At least one of `--label`, `--status`, `--body`, `--type`, `--parent` is required. `--type` and `--parent` are
 the tracker's fields, not labels (`guidelines/Backlog.md` §3): a type the account does not declare is refused
-before the write (`type-opaque`), and `roles.containerType` (this repository: `Epic`) is the type the loop's
+before the write (`type-opaque`), and `roles.containerType` (this repository: `<epic-label>`) is the type the loop's
 pre-screen refuses as work — a series retrofitted after filing gets its container type and its links here.
 `--status` is a **value** (`open`,
 `open-device`, `unverified`, …), not a label; the script composes the namespaced label from the profile.
@@ -93,12 +93,12 @@ owned by the capability that moves an item:
 
 | transition | owner |
 |---|---|
-| `status/open` → `status/in-flight` | whatever is working the item (the loop's script, or a person) |
-| `status/in-flight` → `status/fixed-by <change>` | the change that landed the fix |
+| `status/<value>` → `status/<value>` | whatever is working the item (the loop's script, or a person) |
+| `status/<value>` → `status/<value> <change>` | the change that landed the fix |
 | any status → closed | `close-issue` only, with a reason and evidence |
 | a declared check reopening its own item | the check registry, and only a closure recorded as a completed fix |
 
-Setting `status/fixed-by` is therefore a claim that a **specific named change** addressed the residue; put
+Setting `status/<value>` is therefore a claim that a **specific named change** addressed the residue; put
 the change name in the body, because a label cannot carry it.
 
 ## Exit codes

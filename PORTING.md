@@ -54,7 +54,8 @@ reads — describe the engine, and a copy carries both unchanged. A project that
 not its profile, and its suite will say so.
 
 1. **`tools/tooling.json`** — the project profile: `repo`, `allowedAuthors`, `requiredLabels`,
-   `reservedLabels`, every namespace's values, the `roles` section (which value of a namespace each
+   `reservedLabels`, `portableSkills` (the skill directories the portability check reads as engines — the
+   ones a copy takes with it), every namespace's values, the `roles` section (which value of a namespace each
    engine decision means: the loop's pre-screen verdicts, its label transitions, the band the metadata
    pass writes), the `bands` section (namespace, `ttlDays`, edges, scoring table), the source renames and
    the input bounds. This is the only file that names the project's repository and vocabulary.

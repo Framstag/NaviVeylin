@@ -41,12 +41,12 @@ A tier-B finding is refused unless the change directory exists and the project's
 tools/issues/create.sh --type Bug --parent 906 <<'FINDING'
 {
   "title": "The phone card header shows a number the step list disagrees with",
-  "class": "bug",
-  "category": "ui",
+  "class": "<value>",
+  "category": "<value>",
   "claim": "the header and the sum of the steps disagree",
-  "anchor": "app/src/main/java/com/naviveylin/…/Card.kt:HeaderStatistics",
-  "labels": ["class/bug", "category/ui", "status/open", "source/agent"],
-  "cause": { "file": "app/src/main/java/com/naviveylin/…/Card.kt", "line": 84,
+  "anchor": "<module>/main/java/com/<pkg>/…/Card.kt:HeaderStatistics",
+  "labels": ["class/<value>", "category/<value>", "status/<value>", "source/<value>"],
+  "cause": { "file": "<module>/main/java/com/<pkg>/…/Card.kt", "line": 84,
              "case": "…Test#theHeaderAgreesWithTheSteps", "tests": 1, "failures": 1 },
   "body": "- **Observed** ✗: the header and the sum of the steps disagree by 34 %.\n- **Evidence** ⊨: the case above, red before the fix."
 }

@@ -1,6 +1,6 @@
 ---
 name: triage-todo
-description: Ranks the tracker's open backlog from its persisted priority band (`prio/p0`–`prio/p3`), bugs first, and proposes the next change. Reads labels first and a body only for a candidate whose recorded basis no longer matches, verifies every claim against the repo, and flags items an in-flight change, an archived change or a merged PR already covers. Use when asked "what should we work on next", "triage the backlog", "propose the next change", "which bug is most important", or before starting a new OpenSpec change after the backlog grew.
+description: Ranks the tracker's open backlog from its persisted priority band (`prio/<value>`–`prio/<value>`), bugs first, and proposes the next change. Reads labels first and a body only for a candidate whose recorded basis no longer matches, verifies every claim against the repo, and flags items an in-flight change, an archived change or a merged PR already covers. Use when asked "what should we work on next", "triage the backlog", "propose the next change", "which bug is most important", or before starting a new OpenSpec change after the backlog grew.
 ---
 
 # Triage the backlog
@@ -54,9 +54,9 @@ its ranking trustworthy. It runs no build and no tests: nothing it does compiles
 ### 1. Read the labels, in one call
 
 ```bash
-tools/issues/list.sh --status open --json            # every open item: number, title, labels, author
-tools/issues/list.sh --status unverified --json      # the ones nobody has confirmed anywhere
-tools/issues/list.sh --status open-device --json     # the device-gated ones
+tools/issues/list.sh --status <value> --json            # every open item: number, title, labels, author
+tools/issues/list.sh --status <value> --json      # the ones nobody has confirmed anywhere
+tools/issues/list.sh --status <value> --json     # the device-gated ones
 ```
 
 Build the inventory from the labels — no body is read yet:
@@ -65,16 +65,16 @@ Build the inventory from the labels — no body is read yet:
 
 Facts the vocabulary fixes, and that decide the rest of the run:
 
-- **the band** is `prio/p0` … `prio/p3`. It is the primary key of the ranking, and it is *persisted*: it
+- **the band** is `prio/<value>` … `prio/<value>`. It is the primary key of the ranking, and it is *persisted*: it
   was computed by `issue-metadata-loop` from the item's severity, reach, confidence and occurrence, and
   the same pass is the only thing that recomputes it.
 - **an item with no `prio/*` band is _unranked_** — the import set none, and this skill cannot. List it in
   its own section, with the reason (`the band pass has not scored it yet`), and never invent a score for
   it. A first triage over an unranked backlog therefore reports what the metadata pass owes, rather than
   ranking noise.
-- **`agent/eligible` is authorisation, not priority.** It is present only when a human opted the item into
+- **`agent/<value>` is authorisation, not priority.** It is present only when a human opted the item into
   the automated loop; it never reorders the segments.
-- **`status/fixed-by` is not work.** With the change archived it is a closure candidate; without the
+- **`status/<value>` is not work.** With the change archived it is a closure candidate; without the
   archive it is *already covered*.
 - **the body marker** `<!-- prio: band=… score=… sev=… reach=… conf=… occ=… basis=… at=… -->` carries how
   the band was computed and what it was computed from. It is the reason a body is read at all (step 3).
@@ -91,9 +91,9 @@ ls .pi/skills/                                          # skills that already wr
 
 Then build the two sets **mechanically from the labels** instead of hunting prose:
 
-- **already covered** — every item with `status/in-flight`; quote that change and its task progress. Never
+- **already covered** — every item with `status/<value>`; quote that change and its task progress. Never
   propose a change that duplicates an in-flight one.
-- **closure candidates** — every item with `status/fixed-by` **whose change has a directory under
+- **closure candidates** — every item with `status/<value>` **whose change has a directory under
   `openspec/changes/archive/`**. An item that says work remains is *covered*, not closed: it stays out of
   the ranked segments and out of the closure candidates.
 
@@ -120,8 +120,8 @@ The bands are only as good as the labels they were computed from, so verify the 
 - if the item names a spec, read that spec's requirement and check the deviation is real
 - if the item claims on-device evidence, treat it as confirmed; if its status is `open-device` or
   `unverified`, cap the confidence and say so in the row
-- verify the **labels** as well, not just the claim: a `class/improvement` item that describes a crash, a
-  `status/open` item whose named code no longer exists, an `in-flight` item whose change is gone — each is
+- verify the **labels** as well, not just the claim: a `class/<value>` item that describes a crash, a
+  `status/<value>` item whose named code no longer exists, an `in-flight` item whose change is gone — each is
   a reclassification or a stale item to *report*, never to re-derive silently (repairing it is
   `cleanup-todo`'s job, and a band change is the metadata pass's)
 
@@ -139,18 +139,18 @@ doubt the earlier class wins (a crash is a bug, not a missing feature).
 |---|---|---|
 | **Bug** | current behaviour contradicts a spec, crashes, loses data, or silently fails a user action | "Spec deviation", "Defect", native crash / ANR / process death, wrong search results, leak, "the Save button is inert", flaky gate that masks real failures, compliance deadline risk |
 | **Improvement** | behaviour is correct but a quality attribute is poor: performance, memory, latency, noise, robustness, testability, harness/tooling, debt, docs that mislead | "Debt", "hygiene", "not caught by any test", "tooling gap", deprecation sweeps, refactor candidates, stale verification recipes, guardrail items (`§40`) that belong in `guidelines/*` |
-| **Feature** (`class/feature`) | capability absent entirely; nothing is broken because nothing exists | the `✗` feature tables (no UI yet, callback exists in JNI, unwired platform support), new platform support, `PositionSimulator`-style design notes |
+| **Feature** (`class/<value>`) | capability absent entirely; nothing is broken because nothing exists | the `✗` feature tables (no UI yet, callback exists in JNI, unwired platform support), new platform support, `PositionSimulator`-style design notes |
 
 Special shapes that are **not** change candidates on their own — each is readable from the labels:
 
-- `category/specs-and-process` guardrail items (the imported `§40` block) → home is `guidelines/*`,
+- `category/<value>` guardrail items (the imported `§40` block) → home is `guidelines/*`,
   `AGENTS.md`, CI or a skill; route them through `process-failure-log` or a docs change, and say so
   instead of ranking them
-- `status/open-device` → the device list (step 6), and for a table of pending device checks (`§10`-style)
+- `status/<value>` → the device list (step 6), and for a table of pending device checks (`§10`-style)
   each row is a verification step of the change that owns it
-- `status/on-hold` → the blocked list (step 6), with the decision named
-- `status/fixed-by …` → not a work item: a closure candidate (archived) or already covered (not yet)
-- `status/retired` → a tombstone of an item that was removed from the backlog before the migration; it
+- `status/<value>` → the blocked list (step 6), with the decision named
+- `status/<value> …` → not a work item: a closure candidate (archived) or already covered (not yet)
+- `status/<value>` → a tombstone of an item that was removed from the backlog before the migration; it
   exists so that a `§N` citation still resolves. Never rank one, and never close one.
 
 ### 5. Read the band, fall back to the score
@@ -175,7 +175,7 @@ score = severity x reach + confidence          (severity 1-5, reach 1-3, confide
 | | reproduced with a citation (device, CI, test name) | read from code with `file:line` | inference, no direct evidence yet |
 
 Bands, as the profile currently cuts them (`tools/tooling.json` `.bands.edges` — the pass reads this file,
-this table is the reading aid): `prio/p0` 15-18, `prio/p1` 11-14, `prio/p2` 7-10, `prio/p3` 2-6. The
+this table is the reading aid): `prio/<value>` 15-18, `prio/<value>` 11-14, `prio/<value>` 7-10, `prio/<value>` 2-6. The
 edges are the metadata pass's to fix, and the profile wins when the two disagree; what this skill relies on
 is the **order** the bands give.
 
@@ -196,15 +196,15 @@ Sort each segment by band first (`p0` → `p3`), then by the recorded `score=` i
 items out of the ranked lists into these gate lists — derived from the labels plus the repo state:
 
 - **Unranked** — no `prio/*` band: the metadata pass has not scored it. Name it, do not rank it
-- **Blocked / needs a decision** — `status/on-hold`; name the decision and the consequence of each option
-- **Needs a device** — `status/open-device`; cannot be validated locally right now (`adb devices` empty,
+- **Blocked / needs a decision** — `status/<value>`; name the decision and the consequence of each option
+- **Needs a device** — `status/<value>`; cannot be validated locally right now (`adb devices` empty,
   car AVD unusable, a head unit required). Recommend one only if the user can provide the device,
   otherwise they are verification steps for a later pass
-- **Already covered** — `status/in-flight`: an active change will close it; quote the change name and its
+- **Already covered** — `status/<value>`: an active change will close it; quote the change name and its
   task progress
-- **Unverifiable** — `status/unverified`: report the item and what could not be checked; never rank it as
+- **Unverifiable** — `status/<value>`: report the item and what could not be checked; never rank it as
   if it had evidence
-- **Retired** — `status/retired`: not work (a tombstone the migration filed); listed only when a citation
+- **Retired** — `status/<value>`: not work (a tombstone the migration filed); listed only when a citation
   brought it up
 
 Cap each ranked segment at 5 rows and state the totals ("3 of 17 bug items shown"). Keep the report short
@@ -239,7 +239,7 @@ step 4), and name the `category` so a reader can narrow the next query with
 ### Needs a device
 ### Already covered by an in-flight change
 ### Unverifiable
-### Closure candidates (status/fixed-by, change already archived)
+### Closure candidates (status/<value>, change already archived)
 ### Retired (tombstones, not work)
 
 ### Recommended next change
@@ -267,15 +267,15 @@ Rules for the recommendation:
 3. **Never write a band.** This skill is read-only; a band written here would be unverifiable and would
    invalidate the basis the metadata pass recorded.
 4. **Stale items look urgent.** An item found two changes ago may already be fixed or moved; always
-   re-check the tree in step 3. Conversely, `status/fixed-by` is neither work nor yet a closure: with the
+   re-check the tree in step 3. Conversely, `status/<value>` is neither work nor yet a closure: with the
    change archived it is a closure candidate, with the archive missing it is *already covered*.
-5. **`✗` is not a bug.** In the feature tables `✗` means *missing capability* — the `class/feature` label
+5. **`✗` is not a bug.** In the feature tables `✗` means *missing capability* — the `class/<value>` label
    is the same rule in machine-readable form. Ranking it as a defect inflates the bug segment and buries
    real deviations.
 6. **Do not double-count.** One root cause can produce several items (memory growth, host kill, transient
    buffers); rank the cluster by its highest-severity member and note the siblings, instead of presenting
    the same work three times.
-7. **Guardrails are not bugs.** `category/specs-and-process` items and `ki_processing_failures.log`-derived
+7. **Guardrails are not bugs.** `category/<value>` items and `ki_processing_failures.log`-derived
    rules belong in `guidelines/*`/CI/skills; report them as a docs change, not as ranked defects.
 8. **Device-gated items are not "next".** Without a device, recommending them stalls the session; put them
    in the device list unless the user offers hardware.

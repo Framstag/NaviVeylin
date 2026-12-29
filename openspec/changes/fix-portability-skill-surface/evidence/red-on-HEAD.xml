@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/tests/check-portability-selftest.sh --case portability#theSkillSurfaceIsCovered" tests="1" failures="1" errors="0" time="1" run="0">
+  <system-out>a declared portable skill is in the engine set: '.pi/skills/cleanup-todo/SKILL.md' not found in: check-portability: engines checked (91 files) FAIL portability#theSkillSurfaceIsCovered</system-out>
+</testsuite>

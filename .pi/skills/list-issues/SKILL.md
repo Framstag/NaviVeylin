@@ -5,7 +5,7 @@ description: Select a working set from the tracker by label criteria — kind, a
 
 # list-issues
 
-Selection is the cheap operation. One paged read of titles and labels answers "what is open", "what is in
+Selection is the cheap operation. One paged read of titles and labels answers "what is open work", "what is in
 this area", "what may automated work touch" — and bodies are fetched only for the items that survive the
 query.
 
@@ -16,13 +16,13 @@ query.
 
 ```bash
 tools/issues/list.sh                                  # everything
-tools/issues/list.sh --class bug                       # defects
-tools/issues/list.sh --category map-rendering          # one area
-tools/issues/list.sh --status open-device              # waiting for a device
-tools/issues/list.sh --author Framstag                 # filed by one actor
+tools/issues/list.sh --class <value>                       # defects
+tools/issues/list.sh --category <value>          # one area
+tools/issues/list.sh --status <value>              # waiting for a device
+tools/issues/list.sh --author <value>                 # filed by one actor
 tools/issues/list.sh --eligible-only                   # authorised for automated work
 tools/issues/list.sh --untyped                         # the open items carrying no issue type (the census)
-tools/issues/list.sh --class bug --status open --json  # one JSON document
+tools/issues/list.sh --class <value> --status <value> --json  # one JSON document
 tools/issues/list.sh --limit 100                       # page size into `gh`
 ```
 

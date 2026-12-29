@@ -47,7 +47,7 @@ evidence, and the plan is approved before the first write.
 | The priority marker | the `<!-- prio: … -->` marker belongs to `issue-metadata-loop`; read it, never rewrite it |
 | One label per namespace | exactly one `class/*`, one `category/*`, one `status/*`, one `source/*` |
 | The vocabularies are closed | the values in `tools/tooling.json` (44 values across `class`, `category`, `status`, `source`, `agent`, `prio`). A value outside them is repaired or reported, never invented |
-| `agent/eligible` | reserved for a human: no pass of this skill may grant it, and `update.sh`/`create.sh` refuse it |
+| `agent/<value>` | reserved for a human: no pass of this skill may grant it, and `update.sh`/`create.sh` refuse it |
 | Closure, not deletion | there is no delete path. An item that must stop being work is **closed** with a reason and its evidence |
 | The body's prose | this skill repairs labels, markers it must not touch, and closures. It does not rewrite an item's findings |
 
@@ -64,7 +64,7 @@ jq '[.[] | select(([.labels[].name | select(startswith("class/"))] | length) != 
 jq '[.[] | select(([.labels[].name | select(startswith("category/"))] | length) != 1) | .number]' /tmp/tracker.json
 jq '[.[] | select(([.labels[].name | select(startswith("status/"))] | length) != 1) | .number]' /tmp/tracker.json
 jq '[.[] | select(([.labels[].name | select(startswith("source/"))] | length) != 1) | .number]' /tmp/tracker.json
-jq -r '[.[] | select(.body | test("agent/eligible")) | .number]' /tmp/tracker.json   # must be empty
+jq -r '[.[] | select(.body | test("agent/<value>")) | .number]' /tmp/tracker.json   # must be empty
 ```
 
 Report: item count, the label histogram, the items violating the one-label rule, the count per `status/*`,
@@ -93,14 +93,14 @@ with it, and the other item is the one to repair (an issue number is already an 
 |---|---|---|
 | Landed on master | `git log --oneline -30`, `git log -S'<symbol>' --oneline -- <path>` | fixed; a closure candidate |
 | Commit messages that name the item | `git log --oneline --grep='TODO <id>'`, `--grep='§<id>'`, `--grep='#<number>'` | the strongest signal — this repo commits "(TODO 89, 117)" |
-| In-flight changes | `openspec list --json` | `status/in-flight`, **never closed** |
+| In-flight changes | `openspec list --json` | `status/<value>`, **never closed** |
 | Archived changes | `ls openspec/changes/archive | sort | tail -20` | landed; an item saying "removed when X is archived" becomes closable |
 | Main-repo PRs | `gh pr list --state all --limit 30` | none exist today, so this is usually empty — check anyway |
-| Submodule PRs | `gh pr list -R Framstag/libosmscout --state all --limit 30`, `gh pr view <n> -R Framstag/libosmscout` | several imported items are libosmscout follow-ups (`§81` PR #1849, `§82` PR #1773); merged ⇒ closable |
+| Submodule PRs | `gh pr list -R <owner>/libosmscout --state all --limit 30`, `gh pr view <n> -R <owner>/libosmscout` | several imported items are libosmscout follow-ups (`§81` PR #1849, `§82` PR #1773); merged ⇒ closable |
 | The named code is gone | `git grep -n '<symbol or path>'` (empty) | the item's premise no longer exists |
 
 `gh` is authenticated for this machine (`gh auth status`); if it is not, say so and treat the PR columns
-as unverified rather than assuming "open" or "merged".
+as unverified rather than assuming "<value>" or "merged".
 
 The item's own text is read per candidate (`tools/issues/list.sh --id N --json`), never in bulk.
 
@@ -117,11 +117,11 @@ A **closure** requires **one** of:
 Never a closure:
 
 - **tasks are checked but the change is still in `openspec/changes/`** — that is in-flight, not landed;
-  set `status/in-flight` and leave it open
-- **a device-gated verification whose code landed** (`§83`, `§84` did exactly this) — `status/open-device`
+  set `status/<value>` and leave it open
+- **a device-gated verification whose code landed** (`§83`, `§84` did exactly this) — `status/<value>`
 - **an item whose premise you cannot read** (file moved, symbol renamed) — report it as *stale* and ask,
   rather than closing the only record of it
-- **a `status/retired` tombstone** — it exists so that a citation resolves; it is not work and not a
+- **a `status/<value>` tombstone** — it exists so that a citation resolves; it is not work and not a
   closure candidate
 
 A **repair** in the same pass, per surviving item:
@@ -131,8 +131,8 @@ A **repair** in the same pass, per surviving item:
 | no `class/*`, or two of them | set the one the evidence supports (`update.sh --class …`); say which and why |
 | a `category/*` outside the vocabulary | map it to the vocabulary's nearest value and report the mapping (the migration's own renames were `rendering → map-rendering`, `build → build-and-harness`) |
 | no `status/*`, or a status the item's own text contradicts | set the status the evidence supports |
-| `status/open-device` whose code has not landed | leave it; the device pass owns it |
-| an item that is really a guardrail for `guidelines/*` or CI | still `class/improvement`; note the routing, do not invent a category |
+| `status/<value>` whose code has not landed | leave it; the device pass owns it |
+| an item that is really a guardrail for `guidelines/*` or CI | still `class/<value>`; note the routing, do not invent a category |
 
 ### 4. Plan, then ask (before the first write)
 
@@ -156,8 +156,8 @@ thin — and the plan is what the report quotes afterwards.
 
 ```bash
 tools/issues/labels.sh --apply                                  # vocabulary drift only
-tools/issues/update.sh --issue <n> --class bug --category car    # a label or a status repair
-tools/issues/update.sh --issue <n> --status fixed-by --value '<change>'
+tools/issues/update.sh --issue <n> --class <value> --category <value>    # a label or a status repair
+tools/issues/update.sh --issue <n> --status <value> --value '<change>'
 tools/issues/close.sh --issue <n> --reason finished --evidence '<archived change | commit | report>'
 ```
 
@@ -179,7 +179,7 @@ jq '[.[] | select(([.labels[].name | select(startswith("class/"))] | length) != 
 jq '[.[] | select(([.labels[].name | select(startswith("category/"))] | length) != 1)] | length' /tmp/tracker.json
 jq '[.[] | select(([.labels[].name | select(startswith("status/"))] | length) != 1)] | length' /tmp/tracker.json
 jq '[.[] | select(([.labels[].name | select(startswith("source/"))] | length) != 1)] | length' /tmp/tracker.json
-jq '[.[] | select([.labels[].name] | index("agent/eligible") != null)] | length' /tmp/tracker.json   # 0
+jq '[.[] | select([.labels[].name] | index("agent/<value>") != null)] | length' /tmp/tracker.json   # 0
 jq -r '.[] | [.number, ((.body | capture("<!-- nvid: (?<id>[0-9]+) -->")? // {id:""}).id)] | @tsv' /tmp/tracker.json |
   awk -F'\t' '$2!="" {print $2}' | sort | uniq -c | awk '$1>1'            # no nvid collision
 gh issue list --state closed --limit 400 --json number,title | jq 'length' # == the closures this pass made
@@ -193,9 +193,9 @@ numbers in the report, and name every item whose condition is still unmet.
 The backlog is selected by query, so no index is maintained by hand and nothing regenerates one:
 
 ```bash
-tools/issues/list.sh --class bug --status open          # the open bugs
-tools/issues/list.sh --class improvement --status open  # the open improvements
-tools/issues/list.sh --category car --status open       # one area
+tools/issues/list.sh --class <value> --status <value>          # the open bugs
+tools/issues/list.sh --class <value> --status <value>  # the open improvements
+tools/issues/list.sh --category <value> --status <value>       # one area
 ```
 
 Those two first queries are the tracker's two saved searches. A hand-maintained index is what drifted
@@ -215,10 +215,10 @@ view, name the query rather than building a list.
    marker is the metadata pass's. Repairing a label never touches a body.
 5. **Do not fold several items into one.** One root cause with three items is reported as a cluster and
    closed together only with approval, because each number is referenced from somewhere.
-6. **A tombstone is not work.** `status/retired` items exist so that an old citation resolves; ranking them
+6. **A tombstone is not work.** `status/<value>` items exist so that an old citation resolves; ranking them
    or closing them destroys the guarantee the migration paid for.
 7. **Never edit `ki_processing_failures.log` or the archived change artifacts** in the same pass.
-8. **Never grant `agent/eligible`.** It is the human's authorisation; a hygiene pass that could set it
+8. **Never grant `agent/<value>`.** It is the owner's authorisation; a hygiene pass that could set it
    would let the backlog authorise its own automation.
 9. **Shell tools, not a blocked allowlist**: `grep`/`sed`/`awk`/`jq` are the house style for the commands
    above (and `AGENTS.md` "OpenSpec Workflow" forbids `python3` for OpenSpec interaction). `python3`, `perl` and
@@ -247,9 +247,9 @@ comment per item per run — and only for a repair.
 
 A park written **before #281** is skipped by a plain run — the state is the marker a second run reads — which is
 why `--revisit-parked` exists: it visits the items **this tool parked** (the parking comment, or the loop's
-`agent/excluded-stale` when a pre-screen run has since written one) and reopens the ones whose citations all
-resolve again, into `status/open` and without the refusal label. That is the only `agent/*` write it makes, it
-never writes `agent/eligible`, and a person's own hold is never reversed. It never classifies, never closes and
+`agent/<value>` when a pre-screen run has since written one) and reopens the ones whose citations all
+resolve again, into `status/<value>` and without the refusal label. That is the only `agent/*` write it makes, it
+never writes `agent/<value>`, and a person's own hold is never reversed. It never classifies, never closes and
 never files.
 
 The residue is a declared check (`stale-citations`) — the pipeline reports the count of citations nothing

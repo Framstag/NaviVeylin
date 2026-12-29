@@ -529,6 +529,7 @@ case_run_aConflictedRequestIsNotCounted() {
   assert_contains "$out" "1 pull request awaiting a merge, the ceiling is 1" \
     "the UNKNOWN request is counted, not treated as a conflict"
   assert_contains "$out" "LOOP_MAX_IN_FLIGHT" "and names the figure it compared"
+}
 case_run_thePatchCarriesOnlyWhatTheItemWrote() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/worktree.sh tools/loop/lib.sh tools/pi-child-events.sh tools/tooling.json
   local d p conf out patch report

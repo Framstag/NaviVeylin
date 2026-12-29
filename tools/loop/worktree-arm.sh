@@ -58,6 +58,20 @@ skip_item_whose_change_landed() { # <refusal text> → the item recorded skipped
   in_progress=""
 }
 
+# The class a refused start records (issue #1555): the refusal `start-item` already wrote is the evidence the arm
+# holds, so map its shape onto the state's closed vocabulary and leave a shape it does not recognise as `refused`
+# rather than inventing a class for it. The caller records the refusal's first clause in the note for that fallback.
+block_stop_class_for_refusal() { # <refusal text> → the state's block class
+  local text="${1:-}"
+  case "$text" in
+    *"base moved"*) printf 'base-moved' ;;
+    *"carries commits the base does not"*|*"carries work the base does not"*) printf 'branch-carries-work' ;;
+    *"gate-red"*|*"red gate"*|*"LOOP-GATE:"*) printf 'gate-red' ;;
+    *"not clean"*) printf 'uncommitted' ;;
+    *) printf 'refused' ;;
+  esac
+}
+
 item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 the run stops
   issue=$1
   # A landing refusal is the record of the item it refused (issue #883), so an item starts holding none: the arm that
@@ -92,7 +106,7 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
   free_mib=$(host_free_mib)
   if [ -n "$free_mib" ] && [ "$free_mib" -lt "$min_free_mib" ]; then
     shortfall="the host has ${free_mib} MiB available, below the recorded floor of ${min_free_mib} MiB (LOOP_MIN_FREE_MIB) — the item was not started"
-    loop_state done "$issue" --result blocked --verdict blocked --note "$shortfall" >/dev/null
+    loop_state done "$issue" --result blocked --verdict blocked --stop-reason bound --note "$shortfall" >/dev/null
     loop_emit item-blocked issue="$issue" result=blocked reason="$shortfall"
     stop_run "$shortfall; free memory and re-run — a starved host cannot become productive by taking the next item"
     return 2
@@ -115,6 +129,7 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
     [ -z "$read_err" ] || rm -f "$read_err"
     loop_emit tracker-unreadable issue="$issue" error="${read_error:-the CLI gave no message}" --stderr
     loop_state done "$issue" --result blocked --verdict unreadable \
+      --stop-reason unanswered \
       --note "the tracker could not be read for this item, so nothing is decided about it — ${read_error:-the CLI gave no message}" >&2 || true
     return 1
   fi
@@ -203,7 +218,14 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
             --evidence "branch ${attempt_branch:-fix/issue-$issue-$slug}" >&2; then
             escalated_label="$decision_label"
           fi
-          loop_state done "$issue" --result blocked --verdict blocked --note "$start_out" \
+          stop_class=$(block_stop_class_for_refusal "$start_out")
+          blocked_note="$start_out"
+          if [ "$stop_class" = refused ]; then
+            blocked_note="${start_out%%$'\n'*}"
+            [ -n "$blocked_note" ] || blocked_note="$start_out"
+          fi
+          loop_state done "$issue" --result blocked --verdict blocked \
+            --stop-reason "$stop_class" --note "$blocked_note" \
             --decision-label "$escalated_label" >/dev/null
           in_progress=""
           return 1
@@ -289,6 +311,7 @@ item_start_phase() { # <issue> → 0 the item started, 1 the next candidate, 2 t
               escalated_label="$decision_label"
             fi
             loop_state done "$owner_item" --result blocked --verdict blocked \
+              --stop-reason uncommitted \
               --note "the worktree was not clean when #$issue was started: the leftovers are #$owner_item's, and no item can start until they are dealt with — $leftover_files" \
               --decision-label "$escalated_label" >/dev/null
           fi

@@ -134,6 +134,7 @@ loop_run_shell_case() {
     'state#setBaseRefusesACommitTheBaseBranchDoesNotCarry') fn=case_state_setBaseRefusesACommitTheBaseBranchDoesNotCarry ;;
     'state#aBlockedItemNamesTheMechanismThatStoppedIt') fn=case_state_aBlockedItemNamesTheMechanismThatStoppedIt ;;
     'state#aBlockedItemCarriesItsReason') fn=case_state_aBlockedItemCarriesItsReason ;;
+    'state#aBlockedItemRecordsItsReason') fn=case_state_aBlockedItemRecordsItsReason ;;
     'state#anAdoptionRefusalIsRecordedBesideTheExclusion') fn=case_state_anAdoptionRefusalIsRecordedBesideTheExclusion ;;
     'state#aClosureTheTrackerWasToldToTakeNamesItsCommit') fn=case_state_aClosureTheTrackerWasToldToTakeNamesItsCommit ;;
     'state#anAdoptedClosureIsRecordedAsOne') fn=case_state_anAdoptedClosureIsRecordedAsOne ;;

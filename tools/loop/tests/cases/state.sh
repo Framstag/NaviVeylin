@@ -26,6 +26,7 @@ loop_shell_cases() {
   printf '%s\n' 'state#setBaseRefusesACommitTheBaseBranchDoesNotCarry'
   printf '%s\n' 'state#aBlockedItemNamesTheMechanismThatStoppedIt'
   printf '%s\n' 'state#aBlockedItemCarriesItsReason'
+  printf '%s\n' 'state#aBlockedItemRecordsItsReason'
   printf '%s\n' 'state#anAdoptionRefusalIsRecordedBesideTheExclusion'
   printf '%s\n' 'state#aClosureTheTrackerWasToldToTakeNamesItsCommit'
   printf '%s\n' 'state#anAdoptedClosureIsRecordedAsOne'
@@ -1074,6 +1075,60 @@ case_state_aBlockedItemNamesTheMechanismThatStoppedIt() {
   assert_eq "" "$(jq -r '.items[] | select(.issue == 23) | .stopReason // ""' "$f")" \
     "a mechanism that arrives with the second account does not fill the first record's"
   assert_eq "3" "$(jq -r '.items | length' "$f")" "and the item keeps one record"
+}
+case_state_aBlockedItemRecordsItsReason() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/loop/state-item.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  # A refused start records the class of the mechanism that stopped it (issue #1555): the arm already holds the
+  # refusal, so the class is read from its shape and an unrecognised shape falls to the vocabulary's `refused` with
+  # the refusal's first clause in the note, instead of leaving `stopReason` null and every table printing `-`.
+  local d p f out branch probe status note report
+  probe=$(bash -c 'here="$1"; source "$1/worktree-arm.sh"
+    for text in \
+      "loop: branch fix/issue-1491-x already exists and carries commits the base does not" \
+      "loop: base moved: origin/main is abc but this run recorded def" \
+      "the branch ended on a red gate — gate-red.log" \
+      "loop: a refusal nobody classified"; do
+      printf "%s\t%s\n" "$(block_stop_class_for_refusal "$text")" "$text"
+    done' _ "$LOOP_ENGINE" 2>&1) || fail "the refusal class helper could not be read: $probe"
+  assert_contains "$probe" $'branch-carries-work\tloop: branch fix/issue-1491-x' \
+    "a branch the base does not carry is classed branch-carries-work"
+  assert_contains "$probe" $'base-moved\tloop: base moved' "a moved base is classed base-moved"
+  assert_contains "$probe" $'gate-red\tthe branch ended on a red gate' "a red gate is classed gate-red"
+  assert_contains "$probe" $'refused\tloop: a refusal nobody classified' \
+    "an unrecognised refusal falls to the vocabulary's refused"
+  # An item whose start is refused after the pre-screen, because a finished attempt's branch is checked out
+  # elsewhere: the retry fails with a refusal no shape names, so the record carries the fallback class and the
+  # refusal's first clause rather than a null stop reason.
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario two)
+  local conf
+  conf="$d/loop.conf"
+  conf_with_child_cap 2 "$conf"
+  export LOOP_CONF="$conf"
+  stub_per_item_worker "$d" "$STUB_WORKER_REPORT" 'VERDICT: PASS' "
+    if [ \"\$n\" -eq 1 ]; then
+      current=\$(git rev-parse --abbrev-ref HEAD)
+      git switch -q -c fix/issue-22-a-bug
+      mkdir -p openspec/changes/archive/2026-01-01-fix-a-bug
+      printf 'archived\\n' > openspec/changes/archive/2026-01-01-fix-a-bug/proposal.md
+      git add openspec/changes/archive/2026-01-01-fix-a-bug
+      git -c user.name=case -c user.email=case@example.invalid commit -q -m 'fix: a bug (#22)'
+      git switch -q \"\$current\"
+      git worktree add -q \"$d/other22\" fix/issue-22-a-bug
+      sleep 30
+    fi"
+  out=$(run_loop "$p" --items 2 --minutes 90 --review off 2>&1); status=$?
+  f=$(state_file "$p")
+  assert_eq "blocked" "$(jq -r '.items[] | select(.issue == 22) | .result' "$f")" \
+    "the refused start records the item blocked: $(jq -c '.items, .run.stop' "$f" 2>/dev/null) — $(cat "$p/.pi/issue-loop/prescreen.log" 2>/dev/null | tail -20) — GH=$GH_STUB_DIR CONF=$LOOP_CONF"
+  assert_eq "refused" "$(jq -r '.items[] | select(.issue == 22) | .stopReason // ""' "$f")" \
+    "the blocked record names the refusal class the arm observed"
+  note=$(jq -r '.items[] | select(.issue == 22) | .note // ""' "$f")
+  [ -n "$note" ] || fail "the blocked record carries no note"
+  case "$note" in *$'\n'*) fail "an unrecognised refusal records its first clause, not the whole text: $note" ;; esac
+  report=$(run_report "$p" 2>/dev/null || true)
+  assert_contains "$report" "refused" \
+    "so the state's own table names why the item ended instead of printing -"
 }
 case_state_anAdoptedClosureIsRecordedAsOne() {
   # files: tools/loop/state.sh tools/loop/leftovers.sh tools/pi-child-events.sh tools/tooling.json

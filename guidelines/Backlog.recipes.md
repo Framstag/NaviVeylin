@@ -2289,7 +2289,11 @@ keeps only the facts it records beside the verdict (`review_verdict`, the clock'
 `bound` a cut leaves). `tools/loop/block-classes.tsv` is the table of the sites that have moved — one row per class, its
 sites and the engine file that calls them — and `block#theClassifierAnswersEverySiteThatBlocks` reads it in both
 directions, the way the engine's other tables are read: a site with no row is refused, and a row with no site is refused
-(issue #1169; #1315 named the record, #1316 its first class, #1317 the classifier).
+(issue #1169; #1315 named the record, #1316 its first class, #1317 the classifier). A direct arm that holds its
+refusal — the refused start at `tools/loop/worktree-arm.sh:206` — maps the refusal's shape onto that same vocabulary
+(`branch-carries-work`, `base-moved`, `gate-red`, `uncommitted`, else `refused`) and records the refusal's first
+clause in its note when the shape is unrecognised, so a block written outside `step_classify` still carries a class
+(issue #1555).
 
 The item path a line names is the loop root's and not the state file's directory: the state in place
 sits in the loop root, and the state a finished run is reported on is the copy `state.sh init` kept one directory

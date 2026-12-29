@@ -1,0 +1,56 @@
+# Proposal — a blocked item records its reason
+
+LOOP-ROUTE: guidelines/Backlog.recipes.md §7e
+
+## Why
+
+**Observed ✗.** The 2026-12-20 run blocked five items and recorded a reason for two: #1534 and #1452 carry
+`child-blocked`, while #1434, #1491 and #1495 carry no `stopReason`, although each item's note holds the refusal
+`loop: branch fix/issue-1491-… carries work the base does not`. `report.sh` and `state.sh show` classify by
+`stopReason`, so the table prints `-` for three of the five.
+
+**Root cause, one sentence.** The refused-start blocked arm at `tools/loop/worktree-arm.sh:206` writes
+`loop_state done "$issue" --result blocked --verdict blocked --note "$start_out"` without `--stop-reason`, although
+the refusal is in hand; the same omission is on the other direct blocked writes at `tools/loop/worktree-arm.sh:95`
+(host memory floor), `:117` (tracker unreadable), `:291` and `tools/loop/run.sh:836` (dirty kept-worktree leftovers),
+and the state's closed vocabulary has no class for the refusal shapes a start raises.
+
+**The red test, on base `3a54da2c9ef5fb9136887e58016c748340efdca6`.** The new case
+`state#aBlockedItemRecordsItsReason` in `tools/loop/tests/cases/state.sh` fails on the base
+(`evidence/red-on-HEAD.log`, `evidence/red-on-HEAD.xml`, 2026-12-29T16:51:58Z; tests=1 failures=1): the arm records
+no stop class and the helper that maps the refusal's shape does not exist.
+
+```
+FAIL state#aBlockedItemRecordsItsReason
+  a branch the base does not carry is classed branch-carries-work: block_stop_class_for_refusal: command not found
+```
+
+**Owning requirement.** `agent-issue-loop` — "A block records the mechanism that stopped it", in
+`specs/agent-issue-loop/spec.md` of this change.
+
+**Owning guideline section.** `guidelines/Backlog.recipes.md` section 7e "Leftovers, the report and the queue" —
+states the class vocabulary the report totals by and the direct blocked arm's new classes.
+
+## Surface
+
+surface: 1 case added, 4 direct blocked writes classified, 3 vocabulary classes added —
+`tools/look.sh 'loop_state done .*result blocked' --path tools/loop` → `LOOK: 7 matches in 3 files` (6 engine writes
+in 3 files plus one mutation record).
+
+## What changes
+
+1. **`tools/loop/worktree-arm.sh`** — `block_stop_class_for_refusal` maps the refusal's shape onto the vocabulary
+   (`branch-carries-work`, `base-moved`, `gate-red`, `uncommitted`, else `refused`); the refused-start arm
+   (`:206`) passes `--stop-reason` and records an unrecognised refusal's first clause as its note. The other direct
+   blocked writes pass their existing classes (`bound`, `unanswered`, `uncommitted`).
+2. **`tools/loop/run.sh`** — the kept-worktree blocked write (`:836`) passes `--stop-reason uncommitted`.
+3. **`tools/loop/state-item.sh`** — the closed vocabulary and its usage error accept `branch-carries-work`,
+   `base-moved` and `gate-red`.
+4. **`tools/loop/tests/cases/state.sh`**, **`tools/loop/tests/loop-case-index.sh`** — add and index
+   `state#aBlockedItemRecordsItsReason`.
+5. **`guidelines/Backlog.recipes.md`** §7e — name the classes and the direct arm beside the classifier paragraph.
+
+## Not
+
+Widening the report to print the note. The note is prose for a person; `stopReason` is the field every other
+surface already reads.

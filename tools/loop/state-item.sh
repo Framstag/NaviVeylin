@@ -274,12 +274,13 @@ cmd_done() {
   # the end of its review. `resumable` is the fifth cut class (issue #1759): the bound ended the item and the
   # branch it left is `interrupted` — the run's own `Loop-Interrupted:` commit carries the work — so the
   # successor continues on that branch rather than re-cutting from the base. It is a cut class like `bound` and
-  # not a finding about the item, and the result is unchanged by it.
+  # not a finding about the item, and the result is unchanged by it. A refused start names its own shapes
+  # (issue #1555): `branch-carries-work`, `base-moved` and `gate-red`, with `refused` for a shape it does not know.
   # An empty value stays accepted: a state a tree wrote before the field existed, and a
   # caller that is not the run, are records this writer does not rewrite.
   case "$stop_reason" in
-    ""|refused|unmergeable|bound|resumable|child-blocked|child-failed|outside-write|uncommitted|unverified|unanswered|reviewer-wrote|contradicted) ;;
-    *) loop_die "done: --stop-reason must name a block's class — refused, unmergeable, bound, resumable, child-blocked, child-failed, outside-write, uncommitted, unverified, unanswered, reviewer-wrote or contradicted" ;;
+    ""|refused|unmergeable|bound|resumable|child-blocked|child-failed|outside-write|uncommitted|unverified|unanswered|reviewer-wrote|contradicted|branch-carries-work|base-moved|gate-red) ;;
+    *) loop_die "done: --stop-reason must name a block's class — refused, unmergeable, bound, resumable, child-blocked, child-failed, outside-write, uncommitted, unverified, unanswered, reviewer-wrote or contradicted, branch-carries-work, base-moved or gate-red" ;;
   esac
   # A mechanism on anything but a block would double-count the item as two kinds of stop, so it is refused too —
   # except the run-fault classes a `cut` carries: `bound` is the same fact one result over (issue #790), and

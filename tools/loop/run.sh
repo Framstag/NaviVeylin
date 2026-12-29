@@ -844,6 +844,7 @@ if [ -d "$worktree" ] && worktree_is_dirty; then
         escalated_label="$decision_label"
       fi
       loop_state done "$owner_item" --result blocked --verdict blocked \
+        --stop-reason uncommitted \
         --note "the kept worktree was not clean — a previous run left work behind" \
         --decision-label "$escalated_label" >/dev/null
     fi

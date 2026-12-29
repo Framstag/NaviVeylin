@@ -12,6 +12,7 @@ import com.framstag.libosmscout.client.AvailableMapEntry
 import com.framstag.libosmscout.client.BasemapManager
 import com.framstag.libosmscout.client.MapDownloadListener
 import com.naviveylin.core.mapsource.port.BasemapAvailability as RepositoryAvailability
+import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.core.runtime.BasemapReloadNotifier
@@ -100,6 +101,12 @@ class MapManagerViewModel @Inject constructor(
      * driven step by step instead of raced against real thread pools (the seam `SettingsStorage` uses).
      */
     internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+
+    /** The clock the progress throttle reads, so a test moves time instead of waiting for it. */
+    internal var timeSource: EngineTimeSource = EngineTimeSource.System
+
+    /** Shared coalescing of UI-state progress and foreground-service updates (issue #1797). */
+    internal val progressThrottle = ProgressPublishThrottle(EngineTimeSource { timeSource.nowMillis() })
 
     /** Map from map name to active download state. */
     private val downloadStates = mutableMapOf<String, MapEntryState>()
@@ -325,7 +332,6 @@ class MapManagerViewModel @Inject constructor(
                         isCancelled = { mapName in cancelledRepositoryDownloads },
                         onProgress = { done, total ->
                             publishProgress(mapName, done, total)
-                            MapDownloadService.update(application, 1)
                         }
                     )
                     when (outcome) {
@@ -428,15 +434,17 @@ class MapManagerViewModel @Inject constructor(
             val raw = (bytes * 100 / total).toInt()
             if (raw >= 100) 99 else raw
         } else 0
-        val existing = downloadStates[mapName] ?: return
-        downloadStates[mapName] = existing.copy(
-            downloadState = DownloadState.Downloading,
-            progress = pct,
-            statusText = if (total > 0) "$pct%" else "$bytes bytes"
-        )
-        // Update progress map directly in UI state for reactive updates
-        _uiState.update {
-            it.copy(progressMap = it.progressMap + (mapName to pct))
+        if (progressThrottle.shouldPublishState(mapName, pct)) {
+            val existing = downloadStates[mapName] ?: return
+            downloadStates[mapName] = existing.copy(
+                downloadState = DownloadState.Downloading,
+                progress = pct,
+                statusText = if (total > 0) "$pct%" else "$bytes bytes"
+            )
+            // Update progress map directly in UI state for reactive updates
+            _uiState.update {
+                it.copy(progressMap = it.progressMap + (mapName to pct))
+            }
         }
         updateActiveDownloads()
     }
@@ -561,8 +569,6 @@ class MapManagerViewModel @Inject constructor(
     /** Get the filesystem path for an installed map. */
     fun getMapPath(mapName: String): String = storageManager.targetDirPath(mapName)
 
-    private var lastServiceUpdateMs = 0L
-
     private fun updateActiveDownloads() {
         val active = downloadStates.values
             .filter {
@@ -580,9 +586,7 @@ class MapManagerViewModel @Inject constructor(
         // never lingers after the last download ended (spec `map-download-infrastructure` — "The
         // foreground service stops when downloads end").
         if (active.isNotEmpty()) {
-            val now = System.currentTimeMillis()
-            if (now - lastServiceUpdateMs < 1000) return
-            lastServiceUpdateMs = now
+            if (!progressThrottle.shouldUpdateService()) return
             MapDownloadService.update(application, active.size)
         } else {
             MapDownloadService.stop(application)

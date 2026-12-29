@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import com.naviveylin.R
 import com.naviveylin.core.mapsource.port.MapUpdateItem
 import com.naviveylin.core.mapsource.port.MapUpdateKind
+import com.naviveylin.core.mapsource.port.RepositoryFailure
 import com.naviveylin.core.mapsource.port.UpdateState
 import com.naviveylin.mapsource.MapCheckReport
 import com.naviveylin.mapsource.MapUpdatesState
@@ -103,12 +104,14 @@ internal fun MapUpdatesSection(
             modifier = Modifier.testTag("map-updates-status")
         )
 
-        state.lastAttemptFailure?.let {
+        state.lastAttemptFailure?.let { failure ->
+            val reason = failure.checkFailureReason()
             Text(
-                text = stringResource(
-                    R.string.updates_check_failed,
-                    it.javaClass.simpleName
-                ),
+                text = if (reason != null) {
+                    stringResource(R.string.updates_check_failed, reason)
+                } else {
+                    stringResource(R.string.updates_check_failed_unknown)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(top = 4.dp).testTag("map-updates-check-failed")
@@ -128,6 +131,22 @@ internal fun MapUpdatesSection(
 
         HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
     }
+}
+
+/** The localized reason a repository failure interrupted the check, or null for the generic message. */
+@Composable
+private fun RepositoryFailure.checkFailureReason(): String? = when (this) {
+    RepositoryFailure.CleartextBlocked ->
+        stringResource(R.string.updates_check_failed_reason_unencrypted)
+    RepositoryFailure.MalformedUrl ->
+        stringResource(R.string.updates_check_failed_reason_malformed_url)
+    is RepositoryFailure.HttpStatus ->
+        stringResource(R.string.updates_check_failed_reason_http_status, status)
+    is RepositoryFailure.TransportFailed ->
+        stringResource(R.string.updates_check_failed_reason_unreachable, cause.orEmpty())
+    is RepositoryFailure.UnsupportedSchema ->
+        stringResource(R.string.updates_check_failed_reason_unsupported_schema, found ?: -1)
+    else -> null
 }
 
 @Composable

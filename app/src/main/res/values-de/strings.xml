@@ -225,6 +225,11 @@
     <string name="updates_last_checked">Zuletzt geprüft: %1$s</string>
     <string name="updates_check_failed">Die Suche nach Aktualisierungen wurde nicht abgeschlossen: %1$s</string>
     <string name="updates_check_failed_unknown">Die Suche nach Aktualisierungen wurde nicht abgeschlossen</string>
+    <string name="updates_check_failed_reason_unencrypted">das Repository wird über unverschlüsseltes HTTP ausgeliefert, das dieser Build ablehnt — verwende stattdessen eine https-URL</string>
+    <string name="updates_check_failed_reason_malformed_url">die Repository-Adresse ist nicht nutzbar — gib sie als https://host oder https://host:port ein</string>
+    <string name="updates_check_failed_reason_http_status">der Server antwortete mit Fehler %1$d</string>
+    <string name="updates_check_failed_reason_unreachable">das Repository konnte nicht erreicht werden (%1$s)</string>
+    <string name="updates_check_failed_reason_unsupported_schema">das Repository liefert Index-Version %1$d, die nicht unterstützt wird</string>
     <string name="update_install_failed">Die Aktualisierung konnte nicht installiert werden — die vorhandene Karte bleibt unverändert</string>
     <string name="updating_item">Wird aktualisiert…</string>
     <string name="installed_update_available">Aktualisierung verfügbar · %1$s</string>

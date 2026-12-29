@@ -14,6 +14,9 @@ change quotes when it claims the declaration covers something. Measured on 2026-
 `auto/src/main` and `core/src/main`: **rows 53, anchored 53, kinds attribute/entity/operation/value, files 469**
 (the 7 skeleton types the projection emits are part of the 469; the 462 the change's proposal measured on
 2026-11-09 was the tree before them).
+The three roots are the whole census: `app/src/main/cpp` is the native layer and the test source sets are outside
+the three main source sets, so the census observes neither (`design D1` of the archived change
+`2026-11-11-domain-vocabulary-is-declared`).
 A row count that moves without a row being written is a defect in the census, not a word that appeared.
 
 The scopes are not declared here. `architecture/structure.tsv` owns where a package sits and which edges are

@@ -218,7 +218,7 @@ One fetched basemap copy on this device, with the directory it occupies.
 
 - not: not the repository it came from
 - home: feature/mapsource
-- surfaces: type=Installation
+- surfaces: type=Install
 - anchor: rule: an installed-map update is staged beside its target and swapped in when complete
 
 

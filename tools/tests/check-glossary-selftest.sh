@@ -338,6 +338,25 @@ if [ -z "$case_filter" ] || [ "$case_filter" = 'glossary#aComposableIsNotAnOpera
   fi
 fi
 
+# --- the census reads the main source sets and no native layer ---------------------------------------------
+# A file under `app/src/main/cpp` is the native layer, outside the three source sets design D1 scopes the census
+# to. A surface observed only there is not a main-source surface and must be refused as `phantom`.
+d="$tmp/native"; mk_fixture "$d"
+case_source "$d" app/src/main/cpp/Native.kt 'package com.example.map
+
+class NativeInstallation
+'
+write_rows "$d" map '[{"key":"installation#entity","definition":"One fetched basemap copy on this device.","not":"not the repository it came from","surfaces":{"type":"Installation"},"anchor":["case: map#aBasemapIsDrawn"]}]'
+if [ -z "$case_filter" ] || [ "$case_filter" = 'glossary#theNativeLayerIsOutsideTheCensus' ]; then
+  case_ids+=('glossary#theNativeLayerIsOutsideTheCensus')
+  out=$("$check" --root "$d" 2>&1)
+  if printf '%s\n' "$out" | grep -q 'phantom.*installation#entity.*Installation'; then
+    pass=$((pass + 1)); printf 'ok   %s — %s\n' 'glossary#theNativeLayerIsOutsideTheCensus' 'a surface observed only under app/src/main/cpp is refused as phantom'
+  else
+    failures=$((failures + 1)); printf 'FAIL %s\n%s\n' 'glossary#theNativeLayerIsOutsideTheCensus' "$out"
+  fi
+fi
+
 if [ "$list_only" -eq 1 ]; then
   printf '%s\n' "${case_ids[@]}"
   exit 0

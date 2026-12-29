@@ -8828,3 +8828,28 @@ redden the suite.
 - **THEN** none of them names the live engine without `--check`, because such an invocation applies a record
   with `sed -i` to a file a sibling case may be reading in the pool
 - **Case**: `mutation#theLiveEngineIsNeverTheTarget`
+### Requirement: The boundary hands a mergeable standing request to the landing
+### Requirement: The boundary hands a standing request the forge can take to the landing
+
+The item boundary SHALL hand each standing pull request of the owner's own that the forge calls `CLEAN`, and each one
+whose mergeability the forge has not computed yet (`UNKNOWN`), to the close arm's landing. A request the forge answers
+`CONFLICTING` SHALL be left to the rebase pass, and a request it answers `MERGEABLE` SHALL be left as it stands: its
+head is one the run has not published, and the run asks the forge about a branch it can see.
+
+#### Scenario: A request the forge has not judged is handed to the landing
+
+- **WHEN** the boundary lists one owner request the forge reads `UNKNOWN` and one it reads `CLEAN`
+- **THEN** both requests are handed to the landing, the `UNKNOWN` one included
+- **Case**: `leftovers#aCleanRequestIsLanded`
+
+#### Scenario: A request the forge calls conflicting is not handed to the landing
+
+- **WHEN** the boundary lists an owner request the forge reads `CONFLICTING`
+- **THEN** it is not handed to the landing
+- **Case**: `leftovers#aCleanRequestIsLanded`
+
+#### Scenario: A request the forge reads mergeable is left as it stands
+
+- **WHEN** the boundary lists an owner request the forge reads `MERGEABLE`
+- **THEN** it is not handed to the landing, because its head is a branch the run has not published
+- **Case**: `leftovers#aCleanRequestIsLanded`

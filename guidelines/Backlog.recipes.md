@@ -2020,6 +2020,14 @@ already carries the base is skipped) and a dry run skips it and writes nothing. 
 `run#aConflictingStandingRequestIsRebasedAtTheBoundary` with `prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked`;
 its mutation is `tools/loop/tests/loop-mutations.sh` 1497.1.
 
+The boundary hands every standing request of the owner's own that the forge does not answer `CONFLICTING` to the close
+arm's landing (issue #1491). `land_clean_requests` (`tools/loop/close-arm.sh`) reads each open request's `mergeable`
+and hands it to `land_clean_request` unless the forge answers `CONFLICTING` — that class belongs to
+`rebase_conflicting_requests` above — so a request the forge has not computed yet (`mergeable` `UNKNOWN`) reaches the
+arm's own mergeability wait (`forge_merge_ready`, `LOOP_PR_MERGE_WAIT_SECONDS`) instead of sitting out the run. The arm
+decides the rest: the landing, the pending-check wait and the closure stay its own. The guard is
+`leftovers#aCleanRequestIsLanded`; its mutation is `tools/loop/tests/loop-mutations.sh` 1491.1.
+
 A request that the base moved under reads `CONFLICTING` at the item boundary, and nothing wrote it down there
 before `boundary_record_conflicted_requests` (issue #1493): `close-arm.sh` reads the open requests once at the item
 boundary, after the pre-screen (and after the rebase offer the sibling child adds), and emits `pr-conflicted` with the

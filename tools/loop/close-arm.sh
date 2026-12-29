@@ -338,14 +338,21 @@ land_clean_request() { # <issue> <number> <branch> → 0 landed and the item clo
   return 0
 }
 
-# The pass itself: the owner's own open requests, one read, each one the forge calls CLEAN landed. A request authored
-# by someone else, or one the forge has not finished judging, is left exactly as it stands; `state` is read rather
-# than assumed, because a request this arm has already landed answers MERGED and is not landed a second time.
+# The pass itself: the owner's own open requests, one read, each one the forge can take now — a request whose merge
+# state is CLEAN — and each one the forge has not judged yet (`mergeable` UNKNOWN) handed to the landing (issues #1553,
+# #1491). #1553 handed the CLEAN requests alone, which dropped every request the forge had not judged yet before the
+# arm's own mergeability wait could read it (issue #1419); the pass now reads `mergeable` beside the merge state and
+# hands the unjudged ones too, so an UNKNOWN reading reaches `forge_merge_ready` instead of sitting out the run. A
+# request the forge answers `CONFLICTING` is the rebase pass's, and a request it answers `MERGEABLE` is a request whose
+# head the run has not published — the run asks the forge about a branch it can see, so a request whose head is
+# nowhere is left exactly as it stands (the standing branch the base moved under is the rebase pass's own case). A
+# request authored by someone else is left as it stands too; `state` is read rather than assumed, because a request
+# this arm has already landed answers MERGED and is not landed a second time.
 land_clean_requests() { # → 0, the owner's clean standing requests landed and their items closed
   local login prs number branch issue dropped=0
   login=$(gh api user --jq .login 2>/dev/null) || return 0
   [ -n "$login" ] || return 0
-  prs=$(gh pr list --limit 100 --json number,state,mergeStateStatus,headRefName,author 2>/dev/null) || return 0
+  prs=$(gh pr list --limit 100 --json number,state,mergeStateStatus,mergeable,headRefName,author 2>/dev/null) || return 0
   printf '%s\n' "$prs" | jq -e 'type == "array"' >/dev/null 2>&1 || return 0
   # A request whose item is CLOSED holds nothing this loop still owes (measured 2026-12-23: #1567 for #1490 and #1508 for #1493
   # stood open in a pipe of eighteen, and the boundary rebased them at every pass). The item closed because its change landed
@@ -371,7 +378,7 @@ land_clean_requests() { # → 0, the owner's clean standing requests landed and 
   done < <(printf '%s\n' "$prs" | jq -r --arg login "$login" '
     .[]
     | select((.state // "OPEN") == "OPEN")
-    | select(.mergeStateStatus == "CLEAN")
+    | select((.mergeStateStatus // "") == "CLEAN" or (.mergeable // "UNKNOWN") == "UNKNOWN")
     | select((.author.login // "") == $login)
     | [.number, .headRefName] | @tsv' 2>/dev/null)
   return 0

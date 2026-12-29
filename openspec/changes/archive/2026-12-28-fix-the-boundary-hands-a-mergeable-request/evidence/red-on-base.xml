@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own output — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case leftovers#aCleanRequestIsLanded" tests="1" failures="1" errors="0" timestamp="2026-12-28T11:52:18Z">
+  <testcase classname="leftovers" name="aCleanRequestIsLanded">
+    <failure message="and every owner request the forge does not call conflicting is handed too: the held check, the branch behind the base and the request the forge has not judged yet: expected '4', got '1'">The CLEAN-only predicate drops the UNKNOWN request before land_clean_request, so the boundary hands only the clean request to the landing.</failure>
+  </testcase>
+</testsuite>

@@ -88,6 +88,7 @@ ISSUES_SHELL_CASES=(
   'close#keepsTheItemOpenWhenTheStateCannotBeWritten'
   'close#writesNothingWhenTheItemAlreadyCarriesTheState'
   'close#refusesAProfileThatNamesNoSettledState'
+  'close#aProfileThatNamesOnlyTheBaseKeepsTheAllowlist'
   'close#namesTheSettledStateItDisplaces'
   'close#refusesAClosureTheBaseDoesNotCarry'
   'decisions#listsTheQueueAndItsQuestions'
@@ -307,6 +308,7 @@ issues_run_shell_case() {
     'close#keepsTheItemOpenWhenTheStateCannotBeWritten') case_close_keepsTheItemOpenWhenTheStateCannotBeWritten ;;
     'close#writesNothingWhenTheItemAlreadyCarriesTheState') case_close_writesNothingWhenTheItemAlreadyCarriesTheState ;;
     'close#refusesAProfileThatNamesNoSettledState') case_close_refusesAProfileThatNamesNoSettledState ;;
+    'close#aProfileThatNamesOnlyTheBaseKeepsTheAllowlist') case_close_aProfileThatNamesOnlyTheBaseKeepsTheAllowlist ;;
     'close#namesTheSettledStateItDisplaces') case_close_namesTheSettledStateItDisplaces ;;
     'close#refusesAClosureTheBaseDoesNotCarry') case_close_refusesAClosureTheBaseDoesNotCarry ;;
     'decisions#listsTheQueueAndItsQuestions') case_decisions_listsTheQueueAndItsQuestions ;;
@@ -3391,6 +3393,32 @@ case_close_refusesAProfileThatNamesNoSettledState() {
   [ "$status" -ne 0 ] || fail "a profile without the role closed the item anyway: $out"
   assert_contains "$out" "retiredStatus" "the refusal names the role the profile lacks"
   [ ! -s "$log" ] || fail "nothing may be written when the profile cannot say what state to record: $(cat "$log")"
+  return 0
+}
+
+# `--profile` names an override of the project profile, not a replacement for it (#1814): `baseBranch` lives
+# beside the allowlist and the roles, so a profile carrying `baseBranch` alone keeps the default profile's
+# allowlist and closure state and the login the default permits still closes the item. A profile that does
+# name `allowedAuthors` replaces that list, so one it omits is still refused.
+case_close_aProfileThatNamesOnlyTheBaseKeepsTheAllowlist() {
+  local dir log profile out status
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"
+  status_tracker "$dir" 21 status/open class/bug category/car source/todo-import agent/eligible
+  export GH_STUB_DIR="$dir" GH_STUB_RECORD="$log"
+
+  profile="$dir/base-only.json"
+  printf '%s\n' '{"baseBranch":"main"}' > "$profile"
+  out=$(run_tool close.sh 21 --reason "fixed" --evidence "the case is green" --profile "$profile" 2>&1); status=$?
+  assert_eq "0" "$status" "a profile naming only the base branch keeps the default allowlist and roles: $out"
+  assert_eq "1" "$(grep -c 'issue close' "$log")" "and the closure reaches the tracker"
+
+  : > "$log"
+  profile="$dir/narrowed.json"
+  printf '%s\n' '{"baseBranch":"main","allowedAuthors":["someone-else"]}' > "$profile"
+  out=$(run_tool close.sh 21 --reason "fixed" --evidence "the case is green" --profile "$profile" 2>&1); status=$?
+  assert_eq "3" "$status" "a profile that names allowedAuthors still refuses a login it omits: $out"
+  assert_contains "$out" "author-not-allowlisted" "naming the allowlist condition"
+  [ ! -s "$log" ] || fail "nothing may be written when the named allowlist refuses: $(cat "$log")"
   return 0
 }
 

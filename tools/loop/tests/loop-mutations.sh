@@ -1799,11 +1799,11 @@ MUTATIONS=(
   '985.1@-@tools/loop/loop.conf@run#eachRoleIsBoundedByItsOwnContext@the pre-gate context key deleted from the profile, so the round before the gate silently narrows back to the number the item records (issue #985)@s|^LOOP_ITEM_CONTEXT_MAX_REVIEWER_PRE_GATE=.*$||'
   '952.1@-@tools/loop/core/Report.java@core#theReportShapeIsOneAnswer@the newline test that says an answer arrived whole dropped, so a report cut mid-word reads as an answer and the run acts on it (issues #224, #952)@s#if (bytes > 0 \&\& text.endsWith("\\n")) {#if (bytes > 0) {#'
   '1135.2@-@tools/loop/worktree.sh@prescreen#anAheadBranchIsWorkNotAQuestion@the shape test that separates a divergent branch from a fast-forward, so a branch a replay could conflict with is adopted rather than asked about (issue #1135)@s#\[ "$behind" -gt 0 \]#[ "$behind" -gt 99 ]#'
-  # 1065.1 — the split that says a closure was adopted (issue #1065). The state records the fact (#1064) and this
-  # line is the only reader that counts it: dropping the split leaves every adopted closure counted as an authored
-  # one, which is the reading the item was filed against — `closed 4` over a run whose two closures were adoptions,
-  # and a row saying `done` where the run spent nothing.
-  '1065.1@-@tools/loop/report.sh@report#anAdoptedClosureSaysSo@the figure the yield line splits out of its closures, so a run that spent nothing on half of them prints the same shape as one that spent on all of them (issue #1065)@s|^adopted_closed=.*$|adopted_closed=0|'
+  # 1065.1 — the split that says a closure was adopted (issue #1065). The state records the fact (#1064) and
+  # report.sh prints the adopted count the core derived; zeroing it in the projection leaves every adopted closure
+  # counted as an authored one, which is the reading the item was filed against — `closed 4` over a run whose two
+  # closures were adoptions, and a row saying `done` where the run spent nothing.
+  '1065.1@-@tools/loop/report.sh@report#anAdoptedClosureSaysSo@the figure the yield line splits out of its closures, so a run that spent nothing on half of them prints the same shape as one that spent on all of them (issue #1065)@s|\.closed, \.adopted, \.misdiagnosed|.closed, 0, .misdiagnosed|'
   # 1065.2 and 1065.3 — the state's own two readers of the same fact (issue #1065): the count its `show` and its run
   # report print beside `cut N`, and the outcome column that says `adopted`. Each is read from the recorded field, so
   # dropping either leaves an adoption reaching the reader as an authored closure the run spent nothing on.

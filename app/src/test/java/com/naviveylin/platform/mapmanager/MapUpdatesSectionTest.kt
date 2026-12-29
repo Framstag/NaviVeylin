@@ -7,8 +7,12 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.naviveylin.core.mapsource.port.MapUpdateItem
 import com.naviveylin.core.mapsource.port.MapUpdateKind
+import com.naviveylin.core.mapsource.port.RepositoryFailure
 import com.naviveylin.core.mapsource.port.UpdateState
 import com.naviveylin.mapsource.MapCheckReport
 import com.naviveylin.mapsource.MapUpdatesState
@@ -161,12 +165,68 @@ class MapUpdatesSectionTest {
         show(
             MapUpdatesState(
                 report = MapCheckReport.Completed(checkedAtEpochMs = 0L, updates = listOf(berlin)),
-                lastAttemptFailure = com.naviveylin.core.mapsource.port.RepositoryFailure.TransportFailed("offline")
+                lastAttemptFailure = RepositoryFailure.TransportFailed("offline")
             )
         )
 
         composeRule.onNodeWithTag("map-updates-check-failed").assertIsDisplayed()
         composeRule.onNodeWithTag("update-row-europe-germany-berlin").assertIsDisplayed()
+    }
+
+    @Test
+    fun aCheckFailureStatesEachRepositoryFailuresLocalizedReason() {
+        val cases = listOf(
+            RepositoryFailure.CleartextBlocked to
+                "The update check did not complete: the repository is served over unencrypted HTTP, " +
+                "which this build refuses — use an https URL instead",
+            RepositoryFailure.MalformedUrl to
+                "The update check did not complete: the repository address is not usable — " +
+                "enter it as https://host or https://host:port",
+            RepositoryFailure.HttpStatus(503) to
+                "The update check did not complete: the server answered with error 503",
+            RepositoryFailure.TransportFailed("offline") to
+                "The update check did not complete: the repository could not be reached (offline)",
+            RepositoryFailure.UnsupportedSchema(7) to
+                "The update check did not complete: the repository serves index version 7, " +
+                "which is not supported"
+        )
+        var failure by mutableStateOf<RepositoryFailure>(cases.first().first)
+        composeRule.setContent {
+            androidx.compose.material3.MaterialTheme {
+                MapUpdatesSection(
+                    state = MapUpdatesState(
+                        report = MapCheckReport.Completed(checkedAtEpochMs = 0L, updates = listOf(berlin)),
+                        lastAttemptFailure = failure
+                    ),
+                    transfers = emptyMap(),
+                    isUpdating = false,
+                    onCheck = {},
+                    onUpdate = {},
+                    onUpdateAll = {},
+                    onCancel = {},
+                    onDismissError = {}
+                )
+            }
+        }
+
+        cases.forEach { (case, expected) ->
+            composeRule.runOnIdle { failure = case }
+            composeRule.onNodeWithText(expected).assertIsDisplayed()
+            composeRule.onNodeWithText(case.javaClass.simpleName).assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun anUnmappedCheckFailureFallsBackToTheGenericMessage() {
+        show(
+            MapUpdatesState(
+                report = MapCheckReport.Completed(checkedAtEpochMs = 0L, updates = listOf(berlin)),
+                lastAttemptFailure = RepositoryFailure.InstallFailed
+            )
+        )
+
+        composeRule.onNodeWithText("The update check did not complete").assertIsDisplayed()
+        composeRule.onNodeWithText("InstallFailed").assertDoesNotExist()
     }
 
     private fun show(

@@ -256,6 +256,11 @@
     <string name="updates_last_checked">Last checked %1$s</string>
     <string name="updates_check_failed">The update check did not complete: %1$s</string>
     <string name="updates_check_failed_unknown">The update check did not complete</string>
+    <string name="updates_check_failed_reason_unencrypted">the repository is served over unencrypted HTTP, which this build refuses — use an https URL instead</string>
+    <string name="updates_check_failed_reason_malformed_url">the repository address is not usable — enter it as https://host or https://host:port</string>
+    <string name="updates_check_failed_reason_http_status">the server answered with error %1$d</string>
+    <string name="updates_check_failed_reason_unreachable">the repository could not be reached (%1$s)</string>
+    <string name="updates_check_failed_reason_unsupported_schema">the repository serves index version %1$d, which is not supported</string>
     <string name="update_install_failed">The update could not be installed — the map you had is unchanged</string>
     <string name="updating_item">Updating…</string>
     <string name="installed_update_available">Update available · %1$s</string>

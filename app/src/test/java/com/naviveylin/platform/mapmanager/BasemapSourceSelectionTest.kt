@@ -214,6 +214,33 @@ class BasemapSourceSelectionTest {
         )
     }
 
+    @Test
+    fun repositoryInstalledBasemapUpdateInstallsThePublishedVersion() = runTest(mainDispatcherRule.dispatcher) {
+        installBasemap(installedAt = "2026-09-01T00:00:00Z")
+        val (viewModel, _) = viewModel(activeSource = repository())
+
+        viewModel.refresh()
+        advanceUntilIdle()
+        assertTrue(
+            "the manifest's newer change time is an update",
+            viewModel.uiState.value.updateAvailable
+        )
+        requestedPaths.clear()
+
+        viewModel.update()
+        assertTrue("the update action starts a download", viewModel.uiState.value.isDownloading)
+        advanceUntilIdle()
+
+        assertTrue(
+            "the update installs the repository's published version slot",
+            requestedPaths.contains("/basemap/v27/db.json")
+        )
+        assertFalse(
+            "the provider's tar.gz archive listing is not read for a repository source",
+            requestedPaths.contains("/basemap/")
+        )
+    }
+
     /** Install a basemap slot carrying its own metadata, as a completed repository install leaves it. */
     private fun installBasemap(installedAt: String, typeConfigVersion: Int = 27) {
         val basemapDir = mapsDir.resolve("basemap")

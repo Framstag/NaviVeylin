@@ -24,7 +24,7 @@ The system SHALL display the basemap as an entry in the installed maps list of t
 - **THEN** the installed maps list does not show a basemap entry
 
 ### Requirement: Provide basemap download/update control
-The system SHALL provide a control to download or update the basemap in the map manager screen when the active source offers a basemap. The update control SHALL be offered only for a source that reports an update state; a source that reports none offers the download control and no update control. While a basemap download or update is in progress, the basemap section SHALL collapse to a compact status line; the full progress indication SHALL appear in the active-downloads section of the map manager screen, not duplicated in the basemap section.
+The system SHALL provide a control to download or update the basemap in the map manager screen when the active source offers a basemap. The update control SHALL be offered only for a source that reports an update state; a source that reports none offers the download control and no update control. When the active source is a repository, tapping the update control SHALL install that source's published basemap version slot and SHALL NOT fetch a tar.gz archive listing. While a basemap download or update is in progress, the basemap section SHALL collapse to a compact status line; the full progress indication SHALL appear in the active-downloads section of the map manager screen, not duplicated in the basemap section.
 
 #### Scenario: Download basemap
 
@@ -43,6 +43,15 @@ The system SHALL provide a control to download or update the basemap in the map 
 - **THEN** the system starts the basemap update
 - **AND** the basemap section shows a compact status line indicating the update is in progress
 - **AND** the full progress indication appears in the active-downloads section
+
+#### Scenario: Update basemap on a repository source
+
+- **GIVEN** the basemap is installed and the active source is a repository publishing a newer basemap version
+- **WHEN** the update action runs
+- **THEN** the system starts the basemap download
+- **AND** the repository's published version slot (`/basemap/v27/db.json`) is requested
+- **AND** the provider's tar.gz archive listing (`/basemap/`) is not read
+- **Case**: `BasemapSourceSelectionTest#repositoryInstalledBasemapUpdateInstallsThePublishedVersion`
 
 #### Scenario: Basemap up to date
 

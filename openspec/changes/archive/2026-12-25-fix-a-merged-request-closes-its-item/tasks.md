@@ -15,8 +15,8 @@ the focused loop cases stand in for the suite.
       dispatch table.
       Verify: `bash tools/loop/tests/loop-selftest.sh --case 'land#aMergedRequestClosesItsItem'` fails on the base
       (`evidence/red-on-HEAD.log`, `evidence/red-on-HEAD.xml`, 2026-12-25T05:20:34Z).
-- [x] 1.2 `tools/loop/layout.tsv` — raise the `tests/cases/land.sh` row to 678 and the `tests/loop-case-index.sh`
-      row to 897 with their reasons, and the `close-arm.sh` row to 592 once the block lands.
+- [x] 1.2 `tools/loop/layout.tsv` — raise the `tests/cases/land.sh` row to 755 and the `tests/loop-case-index.sh`
+      row to 912 with their reasons, and the `close-arm.sh` row to 599 once the block lands.
       Verify: `bash tools/loop/tests/loop-selftest.sh --case driver#noEngineFileExceedsItsBound` passes.
 
 ## 2. The fix

@@ -63,6 +63,16 @@ Named so a reader can tell a decision from an omission:
 
 
 
+## §3 What the tracker holds — why
+
+The declared-type refusal was measured 2026-11-12: the account exposed the three defaults `Task`, `Bug`,
+`Feature`, and `gh issue create --type Bogus` named them but filed the item first — issue #874 is that
+half-write, closed as the probe it was; re-read 2026-11-14: the account also declares `Epic`, which is the name
+`roles.containerType` uses.
+
+A child's missing type leaves it out from under its container: `parent` and `subIssues.totalCount` were both
+correct while nine children of a finished epic read as an empty epic (measured 2026-11-14, issue #911).
+
 ## §5 Who may write what — why
 
 The rules of §5 were each a decision taken against a concrete failure:

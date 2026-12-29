@@ -1,0 +1,3 @@
+FAIL theBacklogDocumentHoldsNoMeasuredFigure — Backlog.md carries 2 dated measurement(s); the normative layer holds none
+FAIL theRationaleCompanionCarriesTheMeasurement — Backlog.why.md carries 0 measurement date(s) and 0 §3 anchor(s); expected both dates under an anchor
+PASS theBacklogDocumentKeepsItsRules

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="land#anUnpublishedLandingIsNamed" tests="1" failures="1" errors="0" time="2">
+  <properties>
+    <property name="run" value="2026-12-20T01:24:41Z"/>
+    <property name="base" value="220f852b7f8ea8d55a06ba5c840f15f0edeb7872"/>
+  </properties>
+  <testcase classname="land" name="anUnpublishedLandingIsNamed">
+    <failure message="a landing the remote never received is named as unpublished: '1 unpublished' not found in:   landings: 0 of 1 reddened main · 1 records no commit"/>
+  </testcase>
+</testsuite>

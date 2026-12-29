@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="create#anUnshapedFindingIsExemptFromTheShape,classify#doesNotProposeTheUnshapedClass,prescreen#anIdeaIsNotWorkAndWritesNoRefusal" tests="3" failures="0" errors="0" time="3">
+  <properties>
+    <property name="run" value="2026-12-20T04:41:38Z"/>
+    <property name="base" value="220f852b7f8ea8d55a06ba5c840f15f0edeb7872"/>
+  </properties>
+  <testcase classname="create" name="anUnshapedFindingIsExemptFromTheShape"/>
+  <testcase classname="classify" name="doesNotProposeTheUnshapedClass"/>
+  <testcase classname="prescreen" name="anIdeaIsNotWorkAndWritesNoRefusal"/>
+</testsuite>

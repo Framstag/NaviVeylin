@@ -1,0 +1,9 @@
+1031-create-exemption	create#anUnshapedFindingIsExemptFromTheShape	the shape exemption is granted to a shape-less finding whose class is roles.unshapedClass
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/create.sh
+  GREEN(exit 0)  restored, and the case passes again
+1031-classify-gate	classify#doesNotProposeTheUnshapedClass	a proposal outside roles.classifyClasses (the unshaped class) is refused before anything is written
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/classify.sh
+  GREEN(exit 0)  restored, and the case passes again
+
+mutate: 2 mutation(s) run, 2 went red and restored green, 0 problem(s)
+mutate: the whole set is falsified — every named case failed with its mutation in place and passed again after the restore

@@ -1,0 +1,3 @@
+PASS create#anUnshapedFindingIsExemptFromTheShape
+PASS classify#doesNotProposeTheUnshapedClass
+PASS prescreen#anIdeaIsNotWorkAndWritesNoRefusal

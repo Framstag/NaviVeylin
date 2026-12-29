@@ -410,6 +410,7 @@ loop_run_shell_case() {
     'mutation#aStaleRecordIsNamed') fn=case_mutation_aStaleRecordIsNamed ;;
     'mutation#aSetOverItsBudgetIsRefused') fn=case_mutation_aSetOverItsBudgetIsRefused ;;
     'mutation#theFileSetLegScopesByTheCheapestFile') fn=case_mutation_theFileSetLegScopesByTheCheapestFile ;;
+    'mutation#theLiveEngineIsNeverTheTarget') fn=case_mutation_theLiveEngineIsNeverTheTarget ;;
     'measure#namesTheOwedChecksInOneBlock') fn=case_measure_namesTheOwedChecksInOneBlock ;;
     'measure#printsTheNumbersTheReviewerAsksFor') fn=case_measure_printsTheNumbersTheReviewerAsksFor ;;
     'measure#refusesToGuessWhichChangeItMeasures') fn=case_measure_refusesToGuessWhichChangeItMeasures ;;

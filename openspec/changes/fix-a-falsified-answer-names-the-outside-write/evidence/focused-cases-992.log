@@ -1,0 +1,14 @@
+# focused cases on the change — 2026-12-20T04:15:39Z
+
+$ bash tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+
+$ bash tools/loop/tests/loop-selftest.sh --case run#*alsif*
+loop-selftest: set priced: 5 case(s) at 6 worker(s) — projection 27.10 s, ceiling 3000 s
+PASS run#mayCloseNoKeepsAFalsificationOpen
+PASS run#aFalsifiedAnswerNamesTheOutsideWrite
+PASS run#falsificationWithoutAMeasurementIsEscalated
+PASS run#falsifiedSkipClosesWithItsMeasurement
+PASS run#falsificationWithAChangedTreeIsBlocked
+loop-selftest: run 5 cases 125.43 s
+loop-selftest: all 5 cases passed (JDK 21, offline, no token, no sandbox) — 27.37 s, selection: --case run#*alsif*

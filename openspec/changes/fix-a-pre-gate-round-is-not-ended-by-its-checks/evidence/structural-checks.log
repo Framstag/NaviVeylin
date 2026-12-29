@@ -1,0 +1,16 @@
+bash -n tools/loop/child.sh tools/loop/run.sh tools/loop/tests/loop-mutations.sh
+ok
+== tools/check-doc-routes.sh
+check-doc-routes: all 363 section references resolve, all 8 skill references resolve
+== tools/check-rule-routes.sh
+check-rule-routes: every glob matches the tree and all 693 named rule(s) are reached
+== tools/check-openspec-hygiene.sh
+OpenSpec artifacts are consistent: 31 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+== tools/check-todo-references.sh
+check-todo-references: 67 citation(s) resolve through the recorded table; 15482 file(s) excluded by the allowlist above
+== tools/check-case-names.sh
+CASE-NAMES: ok harnesses=43 lines=1872 named=1672 none=105 unnamed=95 unclaimed=6299
+== driver#noEngineFileExceedsItsBound
+PASS driver#noEngineFileExceedsItsBound
+== driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#everyCaseDeclaresTheFilesItCanReach

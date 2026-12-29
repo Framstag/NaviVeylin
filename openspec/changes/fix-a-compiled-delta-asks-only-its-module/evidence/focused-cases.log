@@ -1,0 +1,5 @@
+2026-12-20T06:36:31Z
+PASS gate#aCompiledPackageMoveAsksOnlyItsModule
+PASS gate#aCompiledDeltaSpanningModulesAsksTheWholeCommand
+PASS gate#aCompiledPathAsksTheCommandItsTreeOwns
+PASS gate#theBaseRedOwesEveryCompiledCommand

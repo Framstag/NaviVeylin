@@ -1,0 +1,5 @@
+driver#theBoundaryCaseDeclaresTheFilesItGuards|   the boundary case must declare tools/loop/state-item.sh, which its change grew: got tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+--- driver#theBoundaryCaseDeclaresTheFilesItGuards[0] (exit 1)
+  the boundary case must declare tools/loop/state-item.sh, which its change grew: got tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+FAIL driver#theBoundaryCaseDeclaresTheFilesItGuards
+loop-selftest: 1 of 1 cases failed

@@ -1,0 +1,5 @@
+land#anUnpublishedLandingIsNamed|   a landing the remote never received is named as unpublished: '1 unpublished' not found in:   landings: 0 of 1 reddened main · 1 records no commit
+--- land#anUnpublishedLandingIsNamed[0] (exit 1)
+  a landing the remote never received is named as unpublished: '1 unpublished' not found in:   landings: 0 of 1 reddened main · 1 records no commit
+FAIL land#anUnpublishedLandingIsNamed
+loop-selftest: 1 of 1 cases failed

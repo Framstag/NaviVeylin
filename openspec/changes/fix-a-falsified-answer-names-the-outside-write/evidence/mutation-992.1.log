@@ -1,0 +1,11 @@
+# mutation 992.1 — 2026-12-20T04:13:08Z
+
+$ bash tools/loop/tests/loop-mutations.sh --only 992.1
+loop-mutations: selected 1 of 577 records (labels: 992.1)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.8AHIDW
+RED    992.1  run#aFalsifiedAnswerNamesTheOutsideWrite   (the reading a falsified note and closure carry, so the record of a falsified item names no path again (issue #992)) [12411 ms]
+       2026-12-20T04:13:21Z — case log line 1: and the item's record names the path the child left in the caller's tree: the premise does not hold: 'notes/dropped.txt' not found in: the premise does not hold
+restore 992.1 run#aFalsifiedAnswerNamesTheOutsideWrite green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 12.4 s, green 13.1 s, total 25.6 s

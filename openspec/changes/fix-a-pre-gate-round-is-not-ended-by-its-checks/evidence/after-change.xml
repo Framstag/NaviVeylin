@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own summary — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="run#aPreGateRoundIsNotEndedByItsChecks" tests="1" failures="0" errors="0" time="18">
+  <properties>
+    <property name="run" value="2026-12-20T03:55:25Z"/>
+    <property name="base" value="220f852b7f8ea8d55a06ba5c840f15f0edeb7872"/>
+  </properties>
+  <testcase classname="run" name="aPreGateRoundIsNotEndedByItsChecks"/>
+</testsuite>

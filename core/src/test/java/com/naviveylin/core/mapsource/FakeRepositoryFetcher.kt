@@ -1,5 +1,6 @@
 package com.naviveylin.core.mapsource
 
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.yield
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.CRC32
@@ -29,6 +30,12 @@ class FakeRepositoryFetcher(
 
     /** When set, [text] of this URL fails with this failure. */
     var failTextOf: Pair<String, RepositoryFailure>? = null
+
+    /** When set, [download] of this URL waits for the signal before serving its body. */
+    var holdDownloadOf: Pair<String, Deferred<Unit>>? = null
+
+    /** Called as each [download] starts, before its body is served. */
+    var onDownloadStart: ((String) -> Unit)? = null
 
     /** How many chunks a served body is split into (2 by default, so multi-chunk paths are covered). */
     var chunksPerBody: Int = 2
@@ -62,6 +69,8 @@ class FakeRepositoryFetcher(
         try {
             requested += url
             failDownloadOf?.takeIf { it.first == url }?.let { return it.second }
+            onDownloadStart?.invoke(url)
+            holdDownloadOf?.takeIf { it.first == url }?.second?.await()
             val body = bodies[url] ?: return RepositoryFailure.HttpStatus(404)
             val chunkSize = maxOf(1, (body.size + chunksPerBody - 1) / chunksPerBody)
             var offset = 0

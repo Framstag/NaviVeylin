@@ -1,7 +1,10 @@
 package com.naviveylin.core.mapsource
 
 import com.framstag.libosmscout.client.MapDownloadManager
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -118,6 +121,37 @@ class RepositoryDownloadTest {
         assertTrue(
             "a plan of several data files keeps more than one transfer open, not one at a time",
             fetcher.maxConcurrent >= 2
+        )
+    }
+
+    @Test
+    fun aFreedSlotStartsTheNextFile() = runTest {
+        val names = (1..5).map { "file$it.dat" }
+        val document = metadataDocument(*(names.map { it to mapLib } + ("types.dat" to typesDat)).toTypedArray())
+        val slowFile = fileUrl("file1.dat")
+        val nextFile = fileUrl("file5.dat")
+        val slowStarted = CompletableDeferred<Unit>()
+        val slowRelease = CompletableDeferred<Unit>()
+        val nextStarted = CompletableDeferred<Unit>()
+        val fetcher = FakeRepositoryFetcher().apply {
+            names.forEach { serve(fileUrl(it), mapLib) }
+            serve(fileUrl("types.dat"), typesDat)
+            holdDownloadOf = slowFile to slowRelease
+            onDownloadStart = { url ->
+                if (url == slowFile) slowStarted.complete(Unit)
+                if (url == nextFile) nextStarted.complete(Unit)
+            }
+        }
+
+        val download = async { databaseDownloader(fetcher).download(plan(document), document, targetDir()) }
+        slowStarted.await()
+        val startedBeforeSlowFinished = withTimeoutOrNull(1_000) { nextStarted.await() } != null
+        slowRelease.complete(Unit)
+        assertEquals(DownloadOutcome.Completed, download.await())
+
+        assertTrue(
+            "a freed slot starts the next data file while the slow file is still open",
+            startedBeforeSlowFinished
         )
     }
 

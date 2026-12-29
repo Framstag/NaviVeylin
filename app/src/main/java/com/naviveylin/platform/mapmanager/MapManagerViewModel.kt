@@ -735,7 +735,16 @@ class MapManagerViewModel @Inject constructor(
         // has one (spec `basemap-ui` — "Basemap status clears when its source's data is deleted").
         basemapRegistrar.apply(survivingBasemapDirectory())
 
-        _uiState.update { it.copy(activeSource = target) }
+        _uiState.update {
+            it.copy(
+                activeSource = target,
+                availableEntries = emptyList(),
+                repositoryLeaves = emptyList(),
+                repositoryRegionLabels = emptyMap(),
+                leafMetadata = emptyMap()
+            )
+        }
+        mapUpdates.onSourceSwitched()
         if (failed.isNotEmpty()) {
             _uiState.update {
                 it.copy(

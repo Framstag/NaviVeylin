@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,11 +50,12 @@ basemapDownloading: Boolean = false,
 basemapProgress: Int = 0,
 onCancelBasemap: () -> Unit = {},
 updateTransfers: Map<String, UpdateTransferState> = emptyMap(),
+updateLabels: Map<String, String> = emptyMap(),
 onCancelUpdate: (String) -> Unit = {}
 ) {
 var expanded by remember { mutableStateOf(true) }
-// One transfer is presented once: an update's progress belongs here, its state and actions in the
-// updates section (spec `map-updates` — "The queue is visible as a download").
+// Running transfers are mirrored on the installed row and in the updates row as well as here (spec
+// `map-updates` — "An installed map row reflects its available update and transfer").
 val running = updateTransfers.filterValues { it is UpdateTransferState.Transferring }
 
 Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
@@ -108,6 +110,7 @@ Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
                 key("update-$directoryName") {
                     UpdateDownloadRow(
                         directoryName = directoryName,
+                        label = updateLabels[directoryName] ?: directoryName,
                         progress = (transfer as UpdateTransferState.Transferring).progress,
                         onCancel = { onCancelUpdate(directoryName) }
                     )
@@ -133,28 +136,32 @@ DownloadProgressRow(
 /**
  * One running update transfer, shown where the other downloads are.
  *
- * Named after the installation's directory, which is what an update replaces and what its staged transfer
- * belongs to (spec `map-updates` — "The queue is visible as a download").
+ * Labels the row with the localized map name while the test tag keeps the installation's directory name,
+ * which is what an update replaces and what its staged transfer belongs to (spec `map-updates` — "An
+ * installed map row reflects its available update and transfer").
  */
 @Composable
 internal fun UpdateDownloadRow(
 directoryName: String,
+label: String = directoryName,
 progress: Int,
 onCancel: () -> Unit
 ) {
 DownloadProgressRow(
-    label = directoryName,
+    label = label,
     progress = progress,
-    onCancel = onCancel
+    onCancel = onCancel,
+    modifier = Modifier.testTag("update-download-$directoryName")
 )
 }
 @Composable
 internal fun DownloadProgressRow(
 label: String,
 progress: Int,
-onCancel: () -> Unit
+onCancel: () -> Unit,
+modifier: Modifier = Modifier
 ) {
-Column(modifier = Modifier.fillMaxWidth()) {
+Column(modifier = modifier.fillMaxWidth()) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,

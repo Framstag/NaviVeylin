@@ -227,6 +227,7 @@
     <string name="updates_check_failed_unknown">Die Suche nach Aktualisierungen wurde nicht abgeschlossen</string>
     <string name="update_install_failed">Die Aktualisierung konnte nicht installiert werden — die vorhandene Karte bleibt unverändert</string>
     <string name="updating_item">Wird aktualisiert…</string>
+    <string name="installed_update_available">Aktualisierung verfügbar · %1$s</string>
     <string name="update_cancelled">Die Aktualisierung wurde abgebrochen</string>
     <string name="delete_basemap">Basiskarte löschen</string>
     <string name="basemap_variant_prompt">Auf dem Server verfügbar — Variante wählen:</string>

@@ -305,6 +305,15 @@ states_the_fix_lands_in_the_submodule() { # <title> <body> → 0 when the author
 # `worktree.sh start-item`'s own check asks it.
 run_base=$(loop_state get run.base 2>/dev/null || true)
 
+# The whole `fix/issue-*` ref namespace, read once for the pass (issue #1578): every branch question below —
+# the previous attempt and the begun-work rank — answers from this list, so a queue of N candidates spawns one
+# `git for-each-ref` and not one per candidate. `for-each-ref` lists the refs sorted by refname, exactly as the
+# per-item read did, so filtering this list by the item's own prefix answers what the per-item read answered.
+fix_refs=""
+if [ -n "$run_base" ]; then
+  fix_refs=$(git -C "$LOOP_ROOT" for-each-ref --format='%(refname:short)' 'refs/heads/fix/issue-*' 2>/dev/null || true)
+fi
+
 # The repository sensor: does the item already have an attempt behind it? Whether an item was attempted is
 # held by git and not by the tracker — a run that died before it could label anything leaves its branch and
 # nothing else (#175) — so the pre-screen asks the same question the start asks: a commit on the item's
@@ -317,6 +326,7 @@ previous_attempt_branch_of() { # <issue> → the branch that carries work the ru
   local branch carried
   while IFS= read -r branch; do
     [ -n "$branch" ] || continue
+    case "$branch" in fix/issue-"$1"-*) ;; *) continue ;; esac
     # a branch git cannot compare is read as carrying work: the refusal is the safe side of that answer
     if ! carried=$(loop_unlanded_commits "$LOOP_ROOT" "$run_base" "$branch"); then
       printf '%s\n' "$branch"
@@ -326,7 +336,7 @@ previous_attempt_branch_of() { # <issue> → the branch that carries work the ru
       printf '%s\n' "$branch"
       return 0
     fi
-  done < <(git -C "$LOOP_ROOT" for-each-ref --format='%(refname:short)' "refs/heads/fix/issue-$1-*" 2>/dev/null)
+  done <<< "$fix_refs"
 }
 
 # The work an item has already begun (issue #1541): a kept branch that carries commits the base does not is work a
@@ -339,13 +349,14 @@ begun_branch_of() { # <issue> → the branch whose work the base does not carry,
   local branch state
   while IFS= read -r branch; do
     [ -n "$branch" ] || continue
+    case "$branch" in fix/issue-"$1"-*) ;; *) continue ;; esac
     state=$(bash "$LOOP_DIR/worktree.sh" branch-state "$1" "$branch" 2>/dev/null | cut -f1)
     case "$state" in
       ''|landed|absent) continue ;;
     esac
     printf '%s\n' "$branch"
     return 0
-  done < <(git -C "$LOOP_ROOT" for-each-ref --format='%(refname:short)' "refs/heads/fix/issue-$1-*" 2>/dev/null)
+  done <<< "$fix_refs"
 }
 
 # The question a person has already answered about this branch (#847). The answer `tools/issues/answer.sh` records

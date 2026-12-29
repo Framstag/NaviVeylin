@@ -60,6 +60,7 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#anAnsweredBranchIsWorkNotADecision'
   printf '%s\n' 'prescreen#anAnswerSurvivesARebasedHead'
   printf '%s\n' 'prescreen#begunWorkLeadsTheQueue'
+  printf '%s\n' 'prescreen#theBegunRankCostsOneReadPerCandidate'
   printf '%s\n' 'prescreen#anAnswerToAnotherAttemptDoesNotReworkTheBranch'
   printf '%s\n' 'prescreen#theScreenRecordsTheItemsEpic'
   printf '%s\n' 'prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot'
@@ -1908,4 +1909,35 @@ case_changes_aChangeWithNoIssueIsAccepted() {
   assert_eq "0" "$(jq -r '.queue | length' "$(state_file "$p")")" "no child is started for it"
   assert_eq "openspec/changes/add-prepared-change" "$(printf '%s' "$record" | jq -r '.evidence')" \
     "and the evidence names the directory the item pointed at"
+}
+case_prescreen_theBegunRankCostsOneReadPerCandidate() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  # The rank's branch question reads the `fix/issue-*` ref namespace once for the whole pass, not once per
+  # candidate (issue #1578). Measured 2026-12-21: `begun_branch_of` ran its own `git for-each-ref` for every
+  # queued item, so the pre-screen spawned a subprocess per candidate beside the `worktree.sh branch-state` it
+  # already owed. The count is git's own trace (`GIT_TRACE2_EVENT`), so git is never stubbed.
+  local p base branch trace out shared per_item
+  p=$(new_project)
+  init_state "$p" 5 90
+  base=$(git -C "$p" rev-parse --abbrev-ref HEAD)
+  # One kept branch, so at least one candidate has a branch question to ask.
+  branch="fix/issue-25-the-work"
+  git -C "$p" checkout -q -b "$branch" "$base"
+  printf 'begun\n' > "$p/begun.txt"
+  git -C "$p" add begun.txt >/dev/null 2>&1
+  git -C "$p" -c user.name=selftest -c user.email=selftest@example.invalid commit -qm "fix: the work (#25)" >/dev/null 2>&1 ||
+    fail "could not commit the kept branch"
+  git -C "$p" checkout -q "$base"
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario six)
+  export GH_STUB_RECORD="$p/gh.log"; : > "$GH_STUB_RECORD"
+  trace="$p/git.trace"; : > "$trace"
+  export GIT_TRACE2_EVENT="$trace"
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed"
+  unset GIT_TRACE2_EVENT
+  shared=$(grep -c '"event":"start".*for-each-ref.*refs/heads/fix/issue-\*' "$trace" || true)
+  per_item=$(grep -c '"event":"start".*for-each-ref.*refs/heads/fix/issue-[0-9]' "$trace" || true)
+  assert_eq "5" "$(printf '%s' "$out" | jq -r '[.[] | select(.verdict == "eligible")] | length')" \
+    "the five candidates are still offered"
+  assert_eq "1" "$shared" "the branch question reads the fix ref namespace once for the pass"
+  assert_eq "0" "$per_item" "and never once per candidate"
 }

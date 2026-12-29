@@ -518,6 +518,12 @@ key empty pins nothing. Measured 2026-11-07: a harness improvement pinned this w
 where the interval would have placed it last (`prescreen#aPinnedItemLeadsTheQueue`). The capability is
 `loop-queue-pin`.
 
+The rank's branch question costs one read per pass, not one per candidate (issue #1578): `begun_branch_of` ran a
+`git for-each-ref` for every candidate the rank orders, so a pass over 81 offers spawned on the order of 160
+subprocesses beside the `worktree.sh branch-state` each candidate owed, and `previous_attempt_branch_of` re-read the
+same namespace a second time. The namespace is now read once per pass and both branch questions answer from that one
+read. Measured 2026-12-21 (`prescreen#theBegunRankCostsOneReadPerCandidate`).
+
 The state a run replaces, and what a kept tree keeps. `.pi/issue-loop/run.json` is the run's only record, and
 `state.sh init` writes over it — so it copies the file it replaces to `runs/<run.startedAt>.json` beside it
 (`LOOP_RUNS_DIR` moves that directory) and announces on stderr, without refusing, when the state it replaces never

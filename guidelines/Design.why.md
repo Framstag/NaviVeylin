@@ -107,3 +107,8 @@ beside the section its `## §N` anchor names.
 
 - The phone's band conflict: the session card and the navigation status card sit on the same bottom edge, and
   composing both hid the review entirely (measured 2026-10-06, change `fix-route-session-stop-path`, design D8).
+- The §12 handle rule came from issue #1195: six sites in `:osmscout-client-java` (`BasemapManager.java`,
+  `MapDownloadManager.java`) drifted from it and were measured by
+  `BasemapManagerInstalledTest.theInstalledBasemapQueriesCloseTheStreamsTheyOpen` — `100 rounds of the three queries
+  leave 200 descriptor(s) open` before, zero after, while four sites in the same module (`BasemapManager.java:896`,
+  `:922`, `:927`, `OSMScoutClient.java:171`) already kept it.

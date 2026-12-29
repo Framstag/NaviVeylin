@@ -1,0 +1,3 @@
+FAIL theDesignDocumentCarriesNoIssueReference — Design.md names 1 issue citation(s); the normative layer holds none
+FAIL theRationaleCompanionCarriesTheProvenance — Design.why.md carries no issue #1195 under a §12 anchor
+PASS theHandleRuleSurvivesInTheDesignDocument

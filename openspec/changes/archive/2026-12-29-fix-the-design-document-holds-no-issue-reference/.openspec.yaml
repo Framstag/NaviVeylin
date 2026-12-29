@@ -1,0 +1,10 @@
+# This change carries no spec delta: it moves the issue-number provenance and the rationale
+# sentence it anchors out of the normative `guidelines/Design.md` into its rationale companion
+# `guidelines/Design.why.md`, so the document carries one kind of text — the rule
+# `documentation-ownership` "A guideline document carries one kind of text" — and the
+# `normative-purity` row of `tools/sensors/metrics/doc-context.sh` goes green for
+# `Design`/`issue`. It edits no requirement text.
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1650
+skip_specs: true

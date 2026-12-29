@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.mapsource.RepositoryDownloadTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:47:08.005Z" hostname="dingens" time="0.228">
+  <properties/>
+  <testcase name="theTypeConfigurationIsWrittenLast" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.009"/>
+  <testcase name="everyFileUrlSharesTheMetadataSlot" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.014"/>
+  <testcase name="aStaleDirectoryIsReplacedFromScratch" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.018"/>
+  <testcase name="aFreedSlotStartsTheNextFile" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.07"/>
+  <testcase name="requestsExactlyTheInventoriesNames" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.012"/>
+  <testcase name="aBodyThatDoesNotMatchItsChecksumFailsTheDownload" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.006"/>
+  <testcase name="installsEveryFileAndTheMetadata" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.018"/>
+  <testcase name="transportFailureFailsTheDownloadAndRemovesTheDirectory" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.01"/>
+  <testcase name="progressIsReportedPerFile" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.01"/>
+  <testcase name="failureRemovesPartialDirectory" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.011"/>
+  <testcase name="filesAreFetchedConcurrently" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.02"/>
+  <testcase name="cancelRemovesPartialDirectory" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.009"/>
+  <testcase name="theConcurrencyBoundCapsOpenTransfers" classname="com.naviveylin.core.mapsource.RepositoryDownloadTest" time="0.019"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,13 +1,15 @@
 package com.naviveylin.core.mapsource
 
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
+import java.util.concurrent.atomic.AtomicReference
 import java.util.zip.CRC32
 import com.naviveylin.core.mapsource.port.DatabaseFile
 import com.naviveylin.core.mapsource.port.DownloadOutcome
@@ -64,15 +66,32 @@ class DatabaseDownloader(
         val dataFiles = plan.files.filterNot(isTypeConfiguration)
         val typeConfiguration = plan.files.filter(isTypeConfiguration)
 
-        for (batch in dataFiles.chunked(maxConcurrentFiles.coerceAtLeast(1))) {
-            val outcome = coroutineScope {
-                batch.map { file ->
-                    async { downloadFile(file, targetDirectory, progress, report, isCancelled) }
-                }.awaitAll()
-            }.firstOrNull { it != null }
-            if (outcome != null) {
+        val failure = AtomicReference<DownloadOutcome?>()
+        if (dataFiles.isNotEmpty()) {
+            val workerCount = minOf(maxConcurrentFiles.coerceAtLeast(1), dataFiles.size)
+            val nextFile = AtomicInteger(0)
+            val stop = AtomicBoolean(false)
+            coroutineScope {
+                repeat(workerCount) {
+                    launch {
+                        while (!stop.get()) {
+                            val index = nextFile.getAndIncrement()
+                            if (index >= dataFiles.size) break
+                            val outcome = downloadFile(
+                                dataFiles[index], targetDirectory, progress, report, isCancelled
+                            )
+                            if (outcome != null) {
+                                failure.compareAndSet(null, outcome)
+                                stop.set(true)
+                                break
+                            }
+                        }
+                    }
+                }
+            }
+            failure.get()?.let {
                 deleteRecursively(targetDirectory)
-                return outcome
+                return it
             }
             if (isCancelled()) {
                 deleteRecursively(targetDirectory)

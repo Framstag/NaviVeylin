@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bash tools/check-gate-coverage.sh" tests="0" failures="0" errors="1" time="16" run="3918121">
+  <system-out>LOOP-GATE-COVERAGE-UNNAMED: tools/store/link-play-graphics.sh LOOP-GATE-COVERAGE-UNNAMED: tools/store/publish-automotive-screenshots.sh LOOP-GATE-COVERAGE: tracked=19457 named=19255 allowlisted=180 unnamed=22</system-out>
+</testsuite>

@@ -3,6 +3,7 @@ package com.naviveylin.platform.mapmanager
 import com.naviveylin.feature.mapmanager.UpdateTransferState
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -18,10 +19,12 @@ import com.naviveylin.mapsource.MapCheckReport
 import com.naviveylin.mapsource.MapUpdatesState
 import com.naviveylin.test.ComposeSandboxRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 
 /**
  * Compose UI tests for the updates section itself: what it states when there is nothing to update, what it
@@ -227,6 +230,40 @@ class MapUpdatesSectionTest {
 
         composeRule.onNodeWithText("The update check did not complete").assertIsDisplayed()
         composeRule.onNodeWithText("InstallFailed").assertDoesNotExist()
+    }
+
+    @Test
+    fun aSingleUpdateHeaderKeepsItsActionsOnOneLine() {
+        RuntimeEnvironment.setQualifiers("w411dp-h891dp")
+        show(
+            MapUpdatesState(
+                report = MapCheckReport.Completed(checkedAtEpochMs = 0L, updates = listOf(berlin))
+            )
+        )
+
+        val section = composeRule.onNodeWithTag("map-updates-section").getBoundsInRoot()
+        val title = composeRule.onNodeWithText("Updates").getBoundsInRoot()
+        val updateAll = composeRule.onNodeWithTag("update-all").getBoundsInRoot()
+        val check = composeRule.onNodeWithTag("check-for-updates").getBoundsInRoot()
+        val updateAllHeight = updateAll.bottom.value - updateAll.top.value
+        val checkHeight = check.bottom.value - check.top.value
+
+        assertTrue(
+            "title/count sits above update-all: title=$title updateAll=$updateAll",
+            title.bottom <= updateAll.top
+        )
+        assertTrue(
+            "title/count sits above the check control: title=$title check=$check",
+            title.bottom <= check.top
+        )
+        assertTrue(
+            "check control is one line like update-all: updateAllHeight=$updateAllHeight checkHeight=$checkHeight check=$check",
+            checkHeight <= updateAllHeight
+        )
+        assertTrue(
+            "actions stay inside the section: check=$check section=$section",
+            check.right <= section.right
+        )
     }
 
     private fun show(

@@ -53,7 +53,7 @@ internal fun MapUpdatesSection(
     onCancel: (String) -> Unit,
     onDismissError: (String) -> Unit
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("map-updates-section")) {
+    Column(modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("map-updates-section")) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -76,13 +76,19 @@ internal fun MapUpdatesSection(
                     modifier = Modifier.testTag("map-updates-count")
                 )
             }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             if (state.updates.isNotEmpty()) {
                 TextButton(
                     onClick = onUpdateAll,
                     enabled = !state.isChecking && !isUpdating,
                     modifier = Modifier.testTag("update-all")
                 ) {
-                    Text(stringResource(R.string.update_all))
+                    Text(stringResource(R.string.update_all), maxLines = 1)
                 }
             }
             TextButton(
@@ -93,7 +99,8 @@ internal fun MapUpdatesSection(
                 Text(
                     stringResource(
                         if (state.isChecking) R.string.checking_for_updates else R.string.check_for_updates
-                    )
+                    ),
+                    maxLines = 1
                 )
             }
         }
@@ -129,7 +136,7 @@ internal fun MapUpdatesSection(
             )
         }
 
-        HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
+        HorizontalDivider(modifier = Modifier.padding(top = 2.dp))
     }
 }
 
@@ -159,7 +166,7 @@ private fun UpdateRow(
     onDismissError: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp).testTag("update-row-${item.directoryName}"),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp).testTag("update-row-${item.directoryName}"),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {

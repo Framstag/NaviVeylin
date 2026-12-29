@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.mapmanager.MapManagerScreenOrderingTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:45:42.570Z" hostname="dingens" time="34.565">
+  <properties/>
+  <testcase name="installedSectionHiddenWhileSearching" classname="com.naviveylin.platform.mapmanager.MapManagerScreenOrderingTest" time="27.619"/>
+  <testcase name="emptySectionsOmitted" classname="com.naviveylin.platform.mapmanager.MapManagerScreenOrderingTest" time="0.659"/>
+  <testcase name="errorBannerShownBelowSearchField" classname="com.naviveylin.platform.mapmanager.MapManagerScreenOrderingTest" time="0.541"/>
+  <testcase name="sectionsRenderInFixedOrder" classname="com.naviveylin.platform.mapmanager.MapManagerScreenOrderingTest" time="1.687"/>
+  <testcase name="aSingleUpdateLeavesNoBlankBandBeforeTheBasemapSection" classname="com.naviveylin.platform.mapmanager.MapManagerScreenOrderingTest" time="0.525"/>
+  <testcase name="searchFiltersAvailableTree" classname="com.naviveylin.platform.mapmanager.MapManagerScreenOrderingTest" time="0.682"/>
+  <testcase name="basemapDownloadShowsProgressInActiveDownloads" classname="com.naviveylin.platform.mapmanager.MapManagerScreenOrderingTest" time="0.461"/>
+  <testcase name="theSectionIsAbsentForTheBuiltInProvider" classname="com.naviveylin.platform.mapmanager.MapManagerScreenOrderingTest" time="0.363"/>
+  <testcase name="loadingIndicatorShownAtTopWhenEmpty" classname="com.naviveylin.platform.mapmanager.MapManagerScreenOrderingTest" time="0.404"/>
+  <testcase name="theSectionIsShownForARepositorySource" classname="com.naviveylin.platform.mapmanager.MapManagerScreenOrderingTest" time="0.487"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Mockito is currently self-attaching to enable the inline-mock-maker. This will no longer work in future releases of the JDK. Please add Mockito as an agent to your build what is described in Mockito's documentation: https://javadoc.io/doc/org.mockito/mockito-core/latest/org/mockito/Mockito.html#0.3
+WARNING: A Java agent has been loaded dynamically (/tmp/byteBuddyAgent2372448822540354777.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+]]></system-err>
+</testsuite>

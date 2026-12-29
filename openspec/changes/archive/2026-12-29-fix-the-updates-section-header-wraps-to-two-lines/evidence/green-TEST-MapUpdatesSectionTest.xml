@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.mapmanager.MapUpdatesSectionTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-29T15:45:42.549Z" hostname="dingens" time="24.137">
+  <properties/>
+  <testcase name="aCheckThatDidNotCompleteIsStated" classname="com.naviveylin.platform.mapmanager.MapUpdatesSectionTest" time="19.497"/>
+  <testcase name="aCheckFailureStatesEachRepositoryFailuresLocalizedReason" classname="com.naviveylin.platform.mapmanager.MapUpdatesSectionTest" time="0.564"/>
+  <testcase name="everyUpdatableItemIsListed" classname="com.naviveylin.platform.mapmanager.MapUpdatesSectionTest" time="0.277"/>
+  <testcase name="nothingToUpdateIsStatedNotLeftBlank" classname="com.naviveylin.platform.mapmanager.MapUpdatesSectionTest" time="0.248"/>
+  <testcase name="aFailedTransferIsStatedAndDismissed" classname="com.naviveylin.platform.mapmanager.MapUpdatesSectionTest" time="0.708"/>
+  <testcase name="aRunningTransferIsStatedAndCancellable" classname="com.naviveylin.platform.mapmanager.MapUpdatesSectionTest" time="0.322"/>
+  <testcase name="anUnmappedCheckFailureFallsBackToTheGenericMessage" classname="com.naviveylin.platform.mapmanager.MapUpdatesSectionTest" time="0.307"/>
+  <testcase name="aSingleUpdateHeaderKeepsItsActionsOnOneLine" classname="com.naviveylin.platform.mapmanager.MapUpdatesSectionTest" time="0.584"/>
+  <testcase name="noCheckHasRunYetIsStated" classname="com.naviveylin.platform.mapmanager.MapUpdatesSectionTest" time="0.177"/>
+  <testcase name="theRowActionsDispatchTheirOwnItem" classname="com.naviveylin.platform.mapmanager.MapUpdatesSectionTest" time="0.294"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

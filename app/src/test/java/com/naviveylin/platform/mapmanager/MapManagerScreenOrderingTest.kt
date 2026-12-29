@@ -165,6 +165,25 @@ class MapManagerScreenOrderingTest {
     }
 
     @Test
+    fun aSingleUpdateLeavesNoBlankBandBeforeTheBasemapSection() {
+        setTallDisplay()
+        val vm = mapManagerViewModel(activeSource = repositorySource(), updates = updatesState())
+        composeRule.setContent {
+            MapManagerScreen(onBack = {}, viewModel = vm, basemapViewModel = basemapViewModel())
+        }
+        composeRule.waitForIdle()
+
+        val row = composeRule.onNodeWithTag("update-row-europe-germany-berlin").getBoundsInRoot()
+        val basemapTitle = composeRule.onNodeWithText("World Basemap").getBoundsInRoot()
+        val gap = basemapTitle.top.value - row.bottom.value
+
+        assertTrue(
+            "one update leaves no blank band before the basemap section: row=$row basemapTitle=$basemapTitle gap=${gap}dp",
+            gap <= 16f
+        )
+    }
+
+    @Test
     fun theSectionIsAbsentForTheBuiltInProvider() {
         setTallDisplay()
         val vm = mapManagerViewModel(updates = updatesState())

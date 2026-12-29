@@ -147,9 +147,13 @@ internal suspend fun MapManagerViewModel.installBasemapUpdate(source: MapSource)
 /** Publish one transfer's progress: the row's own state, the service notification and the shared state. */
 internal fun MapManagerViewModel.publishUpdateProgress(directoryName: String, done: Long, total: Long) {
     val percent = if (total > 0L) ((done * 100) / total).toInt().coerceIn(0, 99) else 0
-    updateTransfers[directoryName] = UpdateTransferState.Transferring(percent)
-    publishUpdateTransfers()
-    MapDownloadService.update(application, 1)
+    if (progressThrottle.shouldPublishState(directoryName, percent)) {
+        updateTransfers[directoryName] = UpdateTransferState.Transferring(percent)
+        publishUpdateTransfers()
+    }
+    if (progressThrottle.shouldUpdateService()) {
+        MapDownloadService.update(application, 1)
+    }
 }
 
 internal fun MapManagerViewModel.publishUpdateTransfers() {

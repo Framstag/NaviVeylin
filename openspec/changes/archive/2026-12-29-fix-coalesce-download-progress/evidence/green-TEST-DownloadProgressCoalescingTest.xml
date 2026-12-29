@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.mapmanager.DownloadProgressCoalescingTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-29T19:09:52.934Z" hostname="dingens" time="12.362">
+  <properties/>
+  <testcase name="aProviderDownloadThrottlesTheServiceNotificationToOnePerSecond" classname="com.naviveylin.platform.mapmanager.DownloadProgressCoalescingTest" time="10.737"/>
+  <testcase name="aRepositoryBasemapDownloadThrottlesTheServiceNotificationToOnePerSecond" classname="com.naviveylin.platform.mapmanager.DownloadProgressCoalescingTest" time="0.703"/>
+  <testcase name="aRepositoryUpdateThrottlesTheServiceNotificationToOnePerSecond" classname="com.naviveylin.platform.mapmanager.DownloadProgressCoalescingTest" time="0.144"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[[BasemapManager] Error probing basemap at http://127.0.0.1:1/basemap/: Verbindungsaufbau abgelehnt (connect failed)
+]]></system-err>
+</testsuite>

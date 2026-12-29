@@ -12,6 +12,7 @@ import com.framstag.libosmscout.client.MapDownloadListener
 import com.naviveylin.R
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.mapsource.port.BasemapAvailability as RepositoryAvailability
+import com.naviveylin.core.diagnostics.EngineTimeSource
 import com.naviveylin.core.mapsource.BasemapUpdate
 import com.naviveylin.core.mapsource.port.BasemapVersion
 import com.naviveylin.core.mapsource.port.DatabaseMetadata
@@ -86,6 +87,12 @@ class BasemapViewModel @Inject constructor(
 
     private val _uiState = MutableStateFlow(BasemapUiState())
     val uiState: StateFlow<BasemapUiState> = _uiState.asStateFlow()
+
+    /** The clock the progress throttle reads, so a test moves time instead of waiting for it. */
+    internal var timeSource: EngineTimeSource = EngineTimeSource.System
+
+    /** Shared coalescing of UI-state progress and foreground-service updates (issue #1797). */
+    private val progressThrottle = ProgressPublishThrottle(EngineTimeSource { timeSource.nowMillis() })
 
     /**
      * Dispatcher every probe, download and delete runs on. A test may replace it, so a probe can be
@@ -266,8 +273,12 @@ class BasemapViewModel @Inject constructor(
                 isCancelled = { repositoryInstallCancelled },
                 onProgress = { done, total ->
                     val pct = if (total > 0L) ((done * 100) / total).toInt().coerceIn(0, 99) else 0
-                    publishFromCallback { it.copy(progress = pct) }
-                    MapDownloadService.update(application, 1)
+                    if (progressThrottle.shouldPublishState("basemap", pct)) {
+                        publishFromCallback { it.copy(progress = pct) }
+                    }
+                    if (progressThrottle.shouldUpdateService()) {
+                        MapDownloadService.update(application, 1)
+                    }
                 }
             )
             MapDownloadService.stop(application)
@@ -319,8 +330,12 @@ class BasemapViewModel @Inject constructor(
         object : MapDownloadListener {
             override fun onProgress(m: String, bytes: Long, total: Long) {
                 val pct = if (total > 0L) ((bytes * 100) / total).toInt().coerceIn(0, 99) else 0
-                publishFromCallback { it.copy(progress = pct) }
-                MapDownloadService.update(application, 1)
+                if (progressThrottle.shouldPublishState("basemap", pct)) {
+                    publishFromCallback { it.copy(progress = pct) }
+                }
+                if (progressThrottle.shouldUpdateService()) {
+                    MapDownloadService.update(application, 1)
+                }
             }
 
             override fun onComplete(m: String, dir: String) {

@@ -1,0 +1,212 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+LOOP-GATE-COVERAGE-UNNAMED: .s4888.txt
+LOOP-GATE-COVERAGE-UNNAMED: .s88.txt
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-1.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-2.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-3.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-3c.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-48.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-88.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard3-declared.txt
+LOOP-GATE-COVERAGE-UNNAMED: .shard3-list.txt
+LOOP-GATE-COVERAGE-UNNAMED: .shard3-passed.txt
+LOOP-GATE-COVERAGE-UNNAMED: tools/check-device-attached.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/check-gate-coverage.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/check-store-metadata.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/gate-coverage-allow.txt
+LOOP-GATE-COVERAGE-UNNAMED: tools/gen-layout-table.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/store/link-play-graphics.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/store/publish-automotive-screenshots.sh
+LOOP-GATE-COVERAGE: tracked=19535 named=19333 allowlisted=180 unnamed=22
+
+Command exited with code 1
+check-doc-routes: all 379 section references resolve, all 8 skill references resolve
+PASS  routes#everyReferenceResolves — a map where every reference resolves (exit 0)
+PASS  routes#aDanglingSectionNumberIsReported — a dangling section number fails naming the reference (exit 1)
+PASS  routes#aBareDuplicatedNumberIsAmbiguous — a bare duplicated number is reported as ambiguous (exit 1)
+PASS  routes#headingTextThatMatchesNothingIsReported — heading text that matches nothing fails (exit 1)
+PASS  routes#aReferencedDocumentThatDoesNotExistIsReported — a document the table references but that does not exist is reported (exit 1)
+PASS  routes#anAgentsFileWithoutTheMapIsReported — an AGENTS.md without a Documentation Map is reported (exit 2)
+PASS  routes#anUnroutedGuidelineIsReported — an extra guideline that no route names is reported (exit 1)
+PASS  routes#anExtraGuidelineIsRoutedWithoutEditingTheCheck — an extra guideline that is routed and resolves passes without editing the check (exit 0)
+PASS  routes#anExtraGuidelineWithADanglingSectionIsReported — an extra guideline whose section does not exist is reported (exit 1)
+PASS  routes#aSkillTheTreeCarriesResolvesWithoutEditingTheCheck — a skill the tree carries resolves without editing the check (exit 0)
+PASS  routes#aSkillPathThatNoLongerResolvesIsReported — a skill path that no longer resolves is reported (exit 1)
+PASS  routes#aSkillDirectoryWithoutItsSkillFileIsReported — a skill directory without a SKILL.md is reported (exit 1)
+PASS  routes#aSkillNameThatOnlyPrefixesAnExistingOneIsReported — a skill name that only prefixes an existing one is reported (exit 1)
+PASS  routes#aBareDuplicatedNumberInAGuidelineBodyIsReported — a bare duplicated number in a guideline body is reported as ambiguous (exit 1)
+PASS  routes#aHeadingTextInAGuidelineBodyResolvesItsNumber — a heading text in a guideline body resolves its duplicated number (exit 0)
+PASS  routes#aReferenceInsideAFencedBlockIsNotAReference — a reference inside a fenced block 
+[LOOP-TRIMMED: ctx_shell returned 7777 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+check-rule-routes: every glob matches the tree and all 699 named rule(s) are reached
+PASS  routes#theMapResolvesAndEveryRuleIsReached — a map whose glob matches the tree and whose rule is reached passes (exit 0)
+PASS  routes#aDocumentNoGlobNamesIsReported — a normative document no glob matches is reported, even though its rule is reached by another path's route (exit 1)
+PASS  routes#aGuidelineRouteCarryingAnotherDocumentIsReported — a route whose glob sits under `guidelines/` and names a document it never reaches is reported (exit 1)
+PASS  routes#aGlobMatchingNoTrackedPathIsReported — a glob under which the tree holds no file is reported (exit 1)
+PASS  routes#aRuleNoGlobReachesIsReported — a named rule no glob reaches is reported with its name and document (exit 1)
+PASS  routes#theReadingSetFollowsTheDiff — a change naming fewer sections than the map derives for its paths is reported (exit 1)
+PASS  routes#aChangeNamingItsDerivedSectionsPasses — a change that names every derived section passes (exit 0)
+PASS  routes#aChangeMayAddASection — a change may add a section it names beyond the derived set (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — one edit to one guideline document derives that document's entries alone (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …for a companion layer too — a procedure edit derives its document (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and a concern family derives its four siblings, not the corpus (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and a document a route split had left with no glob derives its own entries, not nothing (exit 0)
+PASS  routes#aGuidelineEditDerivesItsOwnDocument — …and so does the document that shares the backlog concern with a sibling of its own (exit 0)
+PASS  routes#everyRuleOfThisTreesMapReachesEveryRuleItsGuidelinesState — this tree's own map reaches every rule its guidelines state — a rule the map never gained is a case, not only a red pipeline (ex
+[LOOP-TRIMMED: ctx_shell returned 4295 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+check-todo-references: excluded, and why:
+  openspec/changes/archive/*                               history: the artifacts of a change record what was known when they landed
+  .pi/tmp/*                                                machine-local state, never a project document
+  openspec/specs/compass-button/spec.md                    provenance: names where an item came from
+  openspec/specs/osmscout-jni/spec.md                      provenance: names where an item came from
+  openspec/specs/route-analysis/spec.md                    provenance: names where an item came from
+  openspec/specs/route-planning-session/spec.md            provenance: names where an item came from
+  tools/check-todo-references.sh                           the check itself: it names the file in order to look for it
+  tools/tests/check-todo-references-selftest.sh            the fixtures of that check: the citations it must resolve and refuse live in it
+  tools/issues/import/todo-md.sh                           the source adapter: the old record is its subject, not an instruction
+  tools/issues/core/TodoAdapter.java                       the adapter half of that grammar
+  tools/issues/core/TodoSections.java                      that grammar
+  Agentisches-Coding-NaviVeylin.md                         the untracked strategy document that proposed this migration
+check-todo-references: 203 line(s) scanned, 67 distinct citation(s), 162 in the recorded table
+check-todo-references: 67 citation(s) resolve through the recorded table; 16954 file(s) excluded by the allowlist above
+Every open change names its issue: openspec/changes/a-clean-start-takes-its-own-dirt-back=#1511, openspec/changes/a-device-probe-lets-the-run-work-device-items=#1660, openspec/changes/a-known-vulnerability-is-a-row=#1356, openspec/changes/a-landing-the-remote-lacks-is-named=#1464, openspec/changes/a-live-change-cannot-be-emptied-silently=#1466, openspec/changes/al-prefixed-loop-skills=#1012, openspec/changes/an-owed-action-is-
+[LOOP-TRIMMED: ctx_shell returned 5444 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+RC:0
+13 /tmp/plan2.txt
+LOOP-CHILD-TURNS-MAX: 6 roles, prose matches config
+PASS  values#proseMatchesTheProfile — LOOP-CHILD-TURNS-MAX: 6 roles, prose matches config
+PASS  values#aDriftedValueIsReported — a profile value the section does not state is reported with the figure the section states and the one the profile records
+PASS  values#aRoleWithNoProseRow — a profile role the section states no value for is reported, with the figure a run would apply
+PASS  values#aRowTheProfileDoesNotRecord — a stated bound the profile records no key for is reported, so the section cannot promise a value nothing enforces
+PASS  values#aProfileWithoutTheKeysIsRefused — a profile with no turn-bound key is refused instead of read as a tree with nothing to compare
+check-doc-values-selftest: all 5 cases passed (throwaway fixtures and this tree, no Gradle, no device, no network)
+RC:0
+gen-feature-list: classified ahead of its archive (an open change's delta — unfinished work, not a stale entry):
+  vehicle-profile
+specs read: 197
+classified: 198
+unclassified: 0
+delta spec ids: 31
+stale: 0
+pending (classified ahead of its archive): 1
+car-only areas: 1
+highlights: 19
+RC:0
+Every open change names its issue: openspec/changes/a-clean-start-takes-its-own-dirt-back=#1511, openspec/changes/a-device-probe-lets-the-run-work-device-items=#1660, openspec/changes/a-known-vulnerability-is-a-row=#1356, openspec/changes/a-landing-the-remote-lacks-is-named=#1464, openspec/changes/a-live-change-cannot-be-emptied-silently=#1466, openspec/changes/al-prefixed-loop-skills=#1012, openspec/changes/an-owed-action-is-checked-at-the-close=#1397, openspec/changes/a-red-gate-earns-one-repair-round=#1457, openspec/changes/fix-a-compiled-delta-asks-only-its-module=#1313, openspec/changes/fix-a-falsified-answer-names-the-outside-write=#992, openspec/changes/fix-a-landed-item-carries-the-change-it-names=#1452, openspec/changes/fix-a-pre-gate-round-is-not-ended-by-its-checks=#990, openspec/changes/fix-a-ranged-read-of-undelivered-lines-is-served=#1478, openspec/changes/fix-a-refused-pool-is-recorded=#946, openspec/changes/fix-a-row-states-its-types-localized-name=none, openspec/changes/fix-portability-skill-surface=#1535, openspec/changes/fix-the-boundary-case-declares-the-files-it-guards=#1488, openspec/changes/fix-the-checks-bound-is-read-by-its-reader=#711, openspec/changes/fix-the-finished-cases-viewmodel-is-joined-before-main=#1443, openspec/changes/fix-the-gate-child-classifies-the-delta-it-archives=#914, openspec/changes/fix-the-gate-measures-the-merged-base=#1434, openspec/changes/fix-the-restore-spares-pre-existing-change-files=#1479, openspec/changes/fix-the-worker-prompt-names-the-bookkeeping-rules=#1534, openspec/changes/idea-shape=#1031, openspec/changes/loop-protocol-core-in-java=#882, openspec/changes/package-structure-rules-and-suite=none, openspec/changes/play-product-requirements=#1640, openspec/changes/resumable=#1759, openspec/changes/the-boundary-lands-what-the-forge-will-take=#1462, openspec/changes/the-car-step-keeps-only-what-its-icon-cannot-say=none, openspec/changes/the-compiled-step-is-the-command-its-path-asks=#945, openspec/changes/the-
+[LOOP-TRIMMED: ctx_shell returned 3879 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+44:# subtracted from this gate's tally and named (`LOOP-GATE-BASERED:<step>:<n>`), pair by pair, against a record of what
+87:# records for the child (`runs_max` below), and it must not be read as a carrier of this run's evidence. It measures
+106:# symlink is untracked and pollutes the `git status` the run reads for evidence — and until this line existed only
+132:# run ended that child while its gate log already read `LOOP-GATE: tests=558 failures=0 errors=0` and its evidence
+140:# tally's `LOOP-GATE-STEP:` line that names the step is ever written. The clock in force is printed below, before the
+228:    say "LOOP-GATE-PROFILE: $LOOP_CONF_PATH"
+230:    say "LOOP-GATE-PROFILE: $LOOP_CONF_PATH — pinned; not the profile beside this engine ($here/loop.conf)"
+236:    say "LOOP-GATE-STEP-BOUND: ${step_max}s per step — a step that reaches it is ended, named and counted as an error; the ceiling the caller named is smaller than the recorded ${step_recorded}s"
+238:    say "LOOP-GATE-STEP-BOUND: ${step_max}s per step — a step that reaches it is ended, named and counted as an error"
+242:  say "LOOP-GATE-POOL: at most ${pool_jobs} suite step(s) in flight at once — the first steps and the build run alone"
+311:[ "$plan" -eq 1 ] || say "LOOP-GATE-BASE: $base (from $base_source)"
+322:  say "LOOP-GATE-TREE: $tree_identity"
+501:  say "LOOP-GATE: nothing owed — no path this profile gates changed since $base"
+511:# — a scoped step, not a whole gate — and writes no `LOOP-GATE:` line, because a refused run measured nothing and a
+526:      printf 'LOOP-GATE-REFUSED: %s full runs of this gate were already started in this child (LOOP_GATE_RUNS_MAX=%s) — a further full run is not a measurement:\n' \
+564:# earlier run left survived the next one, and a reader copying the directory as the gate's evidence copied a step the
+566:# `tests="1" failures="1" time="1800"` with the `LOOP-GATE-STEP:` overrun of a run that had been red for the
+600:      printf 'LOOP-GATE-REFUSED: another gate of this tree ho
+[LOOP-TRIMMED: ctx_grep returned 4899 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+  ⚠ [WARNING] requirements[6]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+✓ spec/tooling-test-layout
+✓ spec/turn-instruction-localization
+✓ spec/unit-test-suite-runtime
+  ⚠ [WARNING] requirements[7]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[16]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+✓ change/vehicle-energy-profile
+✓ spec/viewport-persist
+  ⚠ [WARNING] requirements[0]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[1]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+✓ spec/vocabulary-projection
+✓ spec/voice-guidance
+✓ spec/zoom-controls
+  ⚠ [WARNING] requirements[0]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[1]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+  ⚠ [WARNING] requirements[2]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+✓ spec/zoom-transition-scaling
+  ⚠ [WARNING] requirements[2]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+[LOOP-TRIMMED: ctx_shell returned 2125 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+[pi-permission-system] This 'bash' call (invoked as 'ctx_shell') (rule '<indirection-bash-wrapper>') requires approval, but no interactive UI is available.
+(no output)
+gate: tools/tests/check-rule-routes-selftest.sh — 14s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list
+# tools/tests/check-rule-routes-mutations.json — 7 mutation(s), case command: bash tools/tests/check-rule-routes-selftest.sh --case {case}
+glob-matches-the-tree	routes#aGlobMatchingNoTrackedPathIsReported	every glob is matched against the tree's tracked paths, so a glob that matches nothing is reported instead of silently orphaning the rules a reader is told to read
+rule-is-reached	routes#aRuleNoGlobReachesIsReported	every named rule under guidelines/ is compared with the rules the map reaches, so a rule no glob reaches is reported before it has a violation
+change-names-the-derived-set	routes#theReadingSetFollowsTheDiff	a change may add a section to its derived reading set and never shrink it, so a derived section the change's artifacts do not name is reported
+document-is-named	routes#aDocumentNoGlobNamesIsReported	every normative document under guidelines/ is matched against the map's globs, so a document no glob names is reported instead of deriving nothing for its own edits while its rules stay reached through another path's route
+guideline-route-names-its-document	routes#aGuidelineRouteCarryingAnotherDocumentIsReported	a route whose glob sits under guidelines/ is compared with the documents its own entries name, so a route carrying a document its glob never reaches is reported rather than silently orphaning that document's reading set
+route-names-its-document	routes#aGuidelineEditDerivesItsOwnDocument	a guideline glob names the document and its companion layers it owns, so one edit to one document derives that document's entries and not the corpus — with the UI family's glob reverted to the corpus-wide pattern, a Logging.md edit derives the UI, Design and Build families too, and a DesignStack.md edit derives the UI route
+every-stated-rule-is-in-the-map	routes#everyRuleOis-answered-and-performed=#1749, openspec/changes/the-start-cost-is-bounded-per-row=#1354, openspec/changes/the-unheld-guards-are-retired=none, openspec/changes/vehicle-energy-profile=#1785.
+Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/a-case-name-resolves-to-one-harness=2026-11-14, openspec/changes/run-event-stream-is-typed=2026-11-14, openspec/changes/settings-taxonomy-and-surface=2026-11-14, openspec/changes/the-bounds-spend-and-budget-are-typed=2026-11-14, openspec/changes/the-print-sites-are-converted=2026-11-14.
+Every capability spec states its Purpose.
+Shipped spec requirements over the 500-character bound: 289 (baseline 289).
+OpenSpec artifacts are consistent: 48 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+gate: tools/check-openspec-hygiene.sh — 2s
+gate: tools/tests/check-openspec-hygiene-selftest.sh
+check-openspec-hygiene-selftest: all 14 cases passed (throwaway OpenSpec trees, no Gradle)
+gate: tools/tests/check-openspec-hygiene-selftest.sh — 2s
+LOOP-GATE: tests=67 failures=0 errors=1 (bash tools/check-gate-coverage.sh 15s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 1s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 21s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-rule-routes.sh 12s, tools/tests/check-rule-routes-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 4s, tools/check-openspec-hygiene.sh 2s, tools/tests/check-openspec-hygiene-selftest.sh 2s) — failing: bash tools/check-gate-coverage.sh
+[LOOP-TRIMMED: ctx_shell returned 8806 characters; the first 2000 and last 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+2:LOOP-GATE-STEP-BOUND: 3000s per step — a step that reaches it is ended, named and counted as an error
+9:LOOP-GATE-COVERAGE-UNNAMED: .one-case.out
+10:LOOP-GATE-COVERAGE-UNNAMED: .one-case2.out
+11:LOOP-GATE-COVERAGE-UNNAMED: .s44.txt
+12:LOOP-GATE-COVERAGE-UNNAMED: .s48.txt
+13:LOOP-GATE-COVERAGE-UNNAMED: .s4888.txt
+14:LOOP-GATE-COVERAGE-UNNAMED: .s88.txt
+15:LOOP-GATE-COVERAGE-UNNAMED: .shard-run-1.out
+16:LOOP-GATE-COVERAGE-UNNAMED: .shard-run-2.out
+17:LOOP-GATE-COVERAGE-UNNAMED: .shard-run-3.out
+18:LOOP-GATE-COVERAGE-UNNAMED: .shard-run-3c.out
+19:LOOP-GATE-COVERAGE-UNNAMED: .shard-run-48.out
+20:LOOP-GATE-COVERAGE-UNNAMED: .shard-run-88.out
+21:LOOP-GATE-COVERAGE-UNNAMED: .shard3-declared.txt
+22:LOOP-GATE-COVERAGE-UNNAMED: .shard3-list.txt
+23:LOOP-GATE-COVERAGE-UNNAMED: .shard3-passed.txt
+24:LOOP-GATE-COVERAGE-UNNAMED: tools/check-device-attached.sh
+25:LOOP-GATE-COVERAGE-UNNAMED: tools/check-gate-coverage.sh
+26:LOOP-GATE-COVERAGE-UNNAMED: tools/check-store-metadata.sh
+27:LOOP-GATE-COVERAGE-UNNAMED: tools/gate-coverage-allow.txt
+28:LOOP-GATE-COVERAGE-UNNAMED: tools/gen-layout-table.sh
+29:LOOP-GATE-COVERAGE-UNNAMED: tools/store/link-play-graphics.sh
+30:LOOP-GATE-COVERAGE-UNNAMED: tools/store/publish-automotive-screenshots.sh
+31:LOOP-GATE-COVERAGE: tracked=19535 named=19333 allowlisted=180 unnamed=22
+33:LOOP-GATE-BASERED-UNMEASURED:bash tools/check-gate-coverage.sh — no clean tree at 2a309685e012 to measure it in, so its red stays with the item
+175:LOOP-GATE: tests=67 failures=0 errors=1 (bash tools/check-gate-coverage.sh 15s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 1s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 21s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-rule-routes.sh  [... omitted end of long line]
+ M guidelines/Backlog.md
+ M guidelines/Backlog.why.md
+?? openspec/changes/archive/2026-12-29-fix-the-backlog-document-holds-no-measured-rationale/
+-rw-r--r-- 1 tim tim 366 29. Dez 22:34 /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1615/green-after-fix.xml
+-rw-r--r-- 1 tim tim 600 29. Dez 22:34 /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1615/red-on-HEAD.xml
+58d8ffd9bc78e6bec13c8c38adee989b7deac6bbb5fc2fb34fc1acc8a284c303  /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1615/red-on-HEAD.xml
+fd694f2cf2cee5d7382d811ea5aec78c89ac9aa2e188c6107b7716250316fd61  /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1615/green-after-fix.xml
+58d8ffd9bc78e6bec13c8c38adee989b7deac6bbb5fc2fb34fc1acc8a284c303  /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/openspec/changes/archive/2026-12-29-fix-the-backlog-document-holds-no-measured-rationale/evidence/red-on-HEAD.xml
+fd694f2cf2cee5d7382d811ea5aec78c89ac9aa2e188c6107b7716250316fd61  /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/openspec/changes/archive/2026-12-29-fix-the-backlog-document-holds-no-measured-rationale/evidence/green-after-fix.xml
+gate.log 175L lines:175-179
+ 175| LOOP-GATE: tests=67 failures=0 errors=1 (bash tools/check-gate-coverage.sh 15s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 1s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 21s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-rule-routes.sh 12s, tools/tests/check-rule-routes-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 4s, tools/check-openspec-hygiene.sh 2s, tools/tests/check-openspec-hygiene-selftest.sh 2s) — failing: bash tools/check-gate-coverage.sh
+
+# the gate child's own closing answer
+Gate ran once and failed: `bash tools/check-gate-coverage.sh` red — 22 unnamed tracked paths; `LOOP-GATE-BASERED-UNMEASURED` says no clean tree at base to subtract them (`gate.log` line 33). Left untouched per prompt.
+
+```
+LOOP-CHANGE: fix-the-backlog-document-holds-no-measured-rationale
+LOOP-ROOT-CAUSE: guidelines/Backlog.md §3 carried two dated measurements in its normative layer instead of its rationale companion Backlog.why.md
+LOOP-ROUTE: guidelines/BacklogTooling.recipes.md §9
+LOOP-RED-TEST: purity#theBacklogDocumentHoldsNoMeasuredFigure fails on HEAD — XML tests=3 failures=2 (2026-12-29)
+LOOP-GATE: tests=67 failures=0 errors=1 (bash tools/check-gate-coverage.sh 15s, bash tools/gen-feature-list.sh --check-classification 10s, tools/check-doc-values.sh 1s, tools/tests/check-doc-values-selftest.sh 0s, tools/check-doc-routes.sh 2s, tools/tests/check-doc-routes-selftest.sh 21s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-rule-routes.sh 12s, tools/tests/check-rule-routes-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 4s, tools/check-openspec-hygiene.sh 2s, tools/tests/check-openspec-hygiene-selftest.sh 2s) — failing: bash tools/check-gate-coverage.sh
+```

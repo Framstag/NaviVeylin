@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="purity" tests="3" failures="2">
+  <testcase classname="purity" name="theBacklogDocumentHoldsNoMeasuredFigure"><failure message="Backlog.md carries 2 dated measurement(s); the normative layer holds none"></failure></testcase>
+  <testcase classname="purity" name="theRationaleCompanionCarriesTheMeasurement"><failure message="Backlog.why.md carries 0 measurement date(s) and 0 §3 anchor(s); expected both dates under an anchor"></failure></testcase>
+  <testcase classname="purity" name="theBacklogDocumentKeepsItsRules"></testcase>
+</testsuite>

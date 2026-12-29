@@ -1,0 +1,9 @@
+# This change carries no spec delta: it moves the dated measurements out of the normative
+# `guidelines/Backlog.md` into its rationale companion `guidelines/Backlog.why.md`, so the document
+# carries one kind of text — the rule `documentation-ownership` "A guideline document carries one kind of
+# text" — and the `normative-purity` row of `tools/sensors/metrics/doc-context.sh` goes green for
+# `Backlog`/`measured`. It edits no requirement text.
+schema: spec-driven
+created: 2026-12-29
+x-issue: 1615
+skip_specs: true

@@ -89,10 +89,7 @@ ordering the whole backlog costs a query and a pass over a stable backlog interp
 one of GitHub's issue types and may sit under a parent issue; neither is a label, so neither travels through the
 vocabulary gate — `tools/issues/create.sh --type/--parent` and `tools/issues/update.sh --type/--parent` write them,
 and a name the account does not declare is refused **before anything is filed**: both writers read the declared set
-from the tracker (`issues_declared_types`) and refuse an unknown name with `type-opaque` (measured 2026-11-12: the
-account exposed the three defaults `Task`, `Bug`, `Feature`, and `gh issue create --type Bogus` named them but
-filed the item first — issue #874 is that half-write, closed as the probe it was; re-read 2026-11-14: the account
-also declares `Epic`, which is the name `roles.containerType` uses). The value this project treats as a
+from the tracker (`issues_declared_types`) and refuse an unknown name with `type-opaque`. The value this project treats as a
 container is `roles.containerType` in `tools/tooling.json`, and `tools/loop/prescreen.sh` refuses such an item as
 work with the verdict `container` — its children carry that work and are selected on their own labels (case
 `prescreen#aContainerTypeIsNotWork`). An EMPTY value, or a profile that omits the key, declares that no type is a
@@ -118,7 +115,7 @@ this run.
 
 **Rule: a container's child carries a type of its own.** GitHub groups a container's sub-issues by type, so a child
 that carries none does not appear under its container at all — nine children of a finished epic read as an empty epic
-although `parent` and `subIssues.totalCount` were both correct (measured 2026-11-14, issue #911). Any type the account
+although `parent` and `subIssues.totalCount` were both correct. Any type the account
 declares satisfies the rule: what an item *is* stays the filer's judgement, so the tooling defaults none.
 `tools/issues/create.sh` and `tools/issues/update.sh` refuse an untyped child of a `roles.containerType` item before
 the write (`child-untyped`), and `tools/issues/create.sh` reads a named parent back after filing, repairing the link

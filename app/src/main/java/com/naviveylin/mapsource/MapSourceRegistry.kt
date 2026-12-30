@@ -3,6 +3,7 @@ package com.naviveylin.mapsource
 import com.framstag.libosmscout.client.MapDownloadManager
 import com.framstag.libosmscout.client.MapProvider
 import com.naviveylin.core.mapsource.DatabaseDownloader
+import com.naviveylin.core.mapsource.MetadataProbeLimiter
 import com.naviveylin.core.mapsource.port.MapSource
 import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.RepositoryBasemap
@@ -39,6 +40,9 @@ class MapSourceRegistry @Inject constructor(
      */
     private val fetcher: RepositoryFetcher
 ) {
+
+    /** One bound shared by update comparisons and repository-tree leaf probes. */
+    internal val metadataProbeLimiter = MetadataProbeLimiter()
 
     /** The provider the app ships with: its name, base URI and listing template. */
     val builtInProvider: MapProvider
@@ -77,7 +81,8 @@ class MapSourceRegistry @Inject constructor(
      * @param source a repository source; a built-in provider source is listed through the provider
      *        listing instead, which the native layer parses
      */
-    fun repositoryLister(source: MapSource): RepositorySource = RepositorySource(fetcher, source)
+    fun repositoryLister(source: MapSource): RepositorySource =
+        RepositorySource(fetcher, source, metadataProbeLimiter)
 
     /**
      * The basemap of [source], read from the repository's availability manifest and version slot.

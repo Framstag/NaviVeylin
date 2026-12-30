@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.mapmanager.MapManagerBasemapExclusionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:02:26.282Z" hostname="dingens" time="0.094">
+  <properties/>
+  <testcase name="theRegionalDownloadActionDoesNotDownloadTheBasemap" classname="com.naviveylin.platform.mapmanager.MapManagerBasemapExclusionTest" time="0.029"/>
+  <testcase name="theBasemapDirectoryIsNotListedAsAnInstalledMap" classname="com.naviveylin.platform.mapmanager.MapManagerBasemapExclusionTest" time="0.04"/>
+  <testcase name="theRegionalDeleteActionDoesNotDeleteTheBasemap" classname="com.naviveylin.platform.mapmanager.MapManagerBasemapExclusionTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

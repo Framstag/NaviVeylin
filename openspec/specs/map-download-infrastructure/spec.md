@@ -133,6 +133,7 @@ The system SHALL handle the Android debug build convention of appending `d` to n
 - **AND** the app does not crash with `UnsatisfiedLinkError`
 
 ### Requirement: HttpURLConnection for HTTP
+
 The system SHALL use `java.net.HttpURLConnection` instead of `java.net.http.HttpClient` for all map download HTTP requests, including basemap probe and download requests.
 
 #### Scenario: HTTP works on all Android versions
@@ -149,6 +150,25 @@ The system SHALL use `java.net.HttpURLConnection` instead of `java.net.http.Http
 - **WHEN** the system fetches a repository's region index, a database's metadata, a database file, or its basemap manifest or slot files
 - **THEN** every one of those requests uses `HttpURLConnection`
 - **AND** no repository code path imports `java.net.http`
+
+#### Scenario: Completed repository requests remain reusable
+
+- **WHEN** a repository text request or file download completes after fully reading its response body
+- **THEN** the response stream is closed
+- **AND** the connection is not disconnected, so the platform may reuse it from its keep-alive pool
+- **Case**: `HttpUrlFetcherTest#aCompletedTextRequestDoesNotDisconnectItsConnection`, `HttpUrlFetcherTest#aCompletedDownloadDoesNotDisconnectItsConnection`
+
+#### Scenario: Failed repository requests disconnect
+
+- **WHEN** a repository request fails with a transport or HTTP status error
+- **THEN** its connection is disconnected
+- **Case**: `HttpUrlFetcherTest#aFailedRequestDisconnectsItsConnection`
+
+#### Scenario: Repository downloads read with a 64 KiB buffer
+
+- **WHEN** the system reads a repository file response
+- **THEN** each read uses a 64 KiB buffer
+- **Case**: `HttpUrlFetcherTest#theDownloadReadsWithA64KbBuffer`
 
 ### Requirement: Wake lock managed via download lifecycle
 The system SHALL integrate wake lock acquisition and release with the map download lifecycle — acquire when the first download starts, release when the last download ends (complete, cancelled, or error).

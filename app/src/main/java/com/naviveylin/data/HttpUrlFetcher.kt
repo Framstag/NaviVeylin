@@ -9,9 +9,9 @@ import com.naviveylin.core.mapsource.port.TextFetch
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URI
+import java.net.URL
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,6 +42,14 @@ class HttpUrlFetcher @Inject constructor() : RepositoryFetcher {
     internal var ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 
     /**
+     * Opens the transport for a parsed repository URL. A test may replace it to observe the
+     * connection lifecycle without replacing the transport implementation.
+     */
+    internal var connectionOpener: (URL) -> HttpURLConnection = { url ->
+        url.openConnection() as HttpURLConnection
+    }
+
+    /**
      * Whether the platform permits a plain-HTTP request to [host]. A test may replace it; the default
      * reads `NetworkSecurityPolicy`, which exists only on Android.
      *
@@ -64,20 +72,23 @@ class HttpUrlFetcher @Inject constructor() : RepositoryFetcher {
         } catch (error: Exception) {
             return@withContext TextFetch.Failed(failureFor(url, error))
         }
+        var completed = false
         try {
             val status = connection.responseCode
             if (status / 100 != 2) {
                 report(url, "HTTP $status")
                 TextFetch.Failed(RepositoryFailure.HttpStatus(status))
             } else {
-                TextFetch.Loaded(
-                    connection.inputStream.use(InputStream::readBytes).toString(Charsets.UTF_8)
-                )
+                val input = connection.inputStream
+                val body = input.readBytes()
+                input.close()
+                completed = true
+                TextFetch.Loaded(body.toString(Charsets.UTF_8))
             }
         } catch (error: Exception) {
             TextFetch.Failed(failureFor(url, error))
         } finally {
-            connection.disconnect()
+            if (!completed) connection.disconnect()
         }
     }
 
@@ -92,9 +103,12 @@ class HttpUrlFetcher @Inject constructor() : RepositoryFetcher {
                 return@withContext failureFor(url, error)
             }
             try {
-                streamBody(connection, url, onBytes)
-            } finally {
+                val failure = streamBody(connection, url, onBytes)
+                if (failure != null) connection.disconnect()
+                failure
+            } catch (cancelled: RepositoryTransferCancelled) {
                 connection.disconnect()
+                throw cancelled
             }
         }
 
@@ -116,7 +130,9 @@ class HttpUrlFetcher @Inject constructor() : RepositoryFetcher {
                 report(url, "HTTP $status")
                 return RepositoryFailure.HttpStatus(status)
             }
-            connection.inputStream.use { input ->
+            val input = connection.inputStream
+            var completed = false
+            try {
                 val buffer = ByteArray(BUFFER_BYTES)
                 while (true) {
                     val read = input.read(buffer)
@@ -127,8 +143,11 @@ class HttpUrlFetcher @Inject constructor() : RepositoryFetcher {
                     // through as a cancellation, not as a transfer failure.
                     onBytes(buffer, read)
                 }
+                completed = true
+                return null
+            } finally {
+                if (completed) input.close()
             }
-            return null
         } catch (cancelled: RepositoryTransferCancelled) {
             throw cancelled
         } catch (error: Exception) {
@@ -152,7 +171,7 @@ class HttpUrlFetcher @Inject constructor() : RepositoryFetcher {
         if (!isHttpScheme(parsed.protocol)) {
             throw UnusableUrl(IllegalArgumentException("unsupported scheme ${parsed.protocol}"))
         }
-        val connection = parsed.openConnection() as HttpURLConnection
+        val connection = connectionOpener(parsed)
         connection.requestMethod = "GET"
         connection.connectTimeout = CONNECT_TIMEOUT_MS
         connection.readTimeout = READ_TIMEOUT_MS
@@ -205,6 +224,6 @@ class HttpUrlFetcher @Inject constructor() : RepositoryFetcher {
         private const val TAG = "HttpUrlFetcher"
         private const val CONNECT_TIMEOUT_MS = 15_000
         private const val READ_TIMEOUT_MS = 30_000
-        private const val BUFFER_BYTES = 8 * 1024
+        private const val BUFFER_BYTES = 64 * 1024
     }
 }

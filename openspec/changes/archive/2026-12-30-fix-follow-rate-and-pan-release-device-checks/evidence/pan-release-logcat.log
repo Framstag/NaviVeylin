@@ -1,0 +1,206 @@
+--------- beginning of main
+12-30 06:14:29.557   906   906 E SmsApplication: com.android.mms.service does not have system signature
+12-30 06:14:29.574   906   906 E SmsApplication: com.android.mms.service does not have system signature
+12-30 06:14:29.591 21042 21128 D EGL_emulation: app_time_stats: avg=105.65ms min=29.41ms max=173.93ms count=11
+12-30 06:14:29.627  1502 28146 I FontLog : (REDACTED) Package %s has no metadata
+12-30 06:14:29.632 26265 26265 I Finsky  : [2] syz - Deduping intent android.intent.action.PACKAGE_ADDED
+--------- beginning of system
+12-30 06:14:29.632   574   594 W Looper  : Slow dispatch took 129ms android.fg h=android.os.Handler c=<recycled PooledLambda@13da8af> m=0
+12-30 06:14:29.633 26265 26368 I Finsky  : [671] RECEIVER_PACKAGE_MONITOR#logWorkEndAndFinishGoAsync: SUCCESS
+12-30 06:14:29.634   574   594 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@36a5e46
+12-30 06:14:29.635  1502  2571 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-30 06:14:29.638 26265 26391 I Finsky  : [688] SCH: Scheduling phonesky job Id: 12-1, CT: 1798607669051, Constraints: [{ L: 15000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-30 06:14:29.647 26265 26389 I Finsky  : [685] SCH: Scheduling 1 system job(s)
+12-30 06:14:29.647 26265 26389 I Finsky  : [685] SCH: Scheduling system job Id: 9666, L: 14404, D: 71905066, C: false, I: false, N: 1
+12-30 06:14:29.652 19822 28165 W SQLiteLog: (28) double-quoted string literal: "com.framstag.naviveylin.test"
+12-30 06:14:29.658 19822 19822 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 06:14:29.658 19822 19822 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 06:14:29.660   574   626 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~ibXFdFJypuRpNo8GGzXbEg==/com.framstag.naviveylin.test-SUtwC59rHsSMaErdD49VfQ==/base.apk
+12-30 06:14:29.670 19822 28175 I NearbyDiscovery: (REDACTED) processGrantSlicePermission: %s
+12-30 06:14:29.673 26265 26381 I Finsky  : [679] WM::SCH: Logging work initialize for 12-1
+12-30 06:14:29.678   906   906 D CarrierSvcBindHelper: onPackageUpdateFinished: com.framstag.naviveylin.test
+12-30 06:14:29.681   906   906 D CarrierSvcBindHelper: No carrier app for: 0
+12-30 06:14:29.681   906   906 D CarrierSvcBindHelper: onPackageModified: com.framstag.naviveylin.test
+12-30 06:14:29.681   906   906 D CarrierSvcBindHelper: No carrier app for: 0
+12-30 06:14:29.711 26484 26553 I Finsky  : [686] [ContentSync] finished, scheduled=true
+12-30 06:14:29.712 26484 26564 I Finsky  : [694] SCH: Scheduling phonesky job Id: 12-1, CT: 1798607669130, Constraints: [{ L: 15000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-30 06:14:29.715 15207 28167 I Auth    : (REDACTED) [SupervisedAccountIntentOperation] onHandleIntent: %s
+12-30 06:14:29.717 15207 28156 W AppInstallOperation: FDL Migration::InstallIntentOperation by FDL Module [CONTEXT service_id=77 ]
+12-30 06:14:29.723 26405 26405 I Finsky:background: [2] syt - Received: android.intent.action.PACKAGE_ADDED, [VJh2-9Rtzuh_HxfoQkK_dk6ED90j3615iSDDwe_Lq5w]
+12-30 06:14:29.736 15207 28189 I NearbyDiscovery: (REDACTED) processGrantSlicePermission: %s
+12-30 06:14:29.765 26265 26385 I Finsky  : [683] SCH: Scheduling phonesky job Id: 12-1, CT: 1798607669189, Constraints: [{ L: 15000, D: 86400000, C: CHARGING_NONE, I: IDLE_NONE, N: NET_ANY, B: BATTERY_ANY }]
+12-30 06:14:29.782 26405 28134 I Finsky:background: [731] Wrote row to frosting DB: 1421
+12-30 06:14:29.783 26405 26405 I Finsky:background: [2] syt - Deduping intent android.intent.action.PACKAGE_ADDED
+12-30 06:14:29.784 26405 26475 I Finsky:background: [687] RECEIVER_PACKAGE_MONITOR_BACKGROUND#logWorkEndAndFinishGoAsync: SUCCESS
+12-30 06:14:29.787 28186 28186 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 06:14:29.795  1120 28168 I FontLog : (REDACTED) Package %s has no metadata
+12-30 06:14:29.797 26484 26558 I Finsky  : [691] SCH: Scheduling 0 system job(s)
+12-30 06:14:29.798 28186 28186 I AndroidRuntime: Using default boot image
+12-30 06:14:29.798 28186 28186 I AndroidRuntime: Leaving lock profiling enabled
+12-30 06:14:29.798 26484 26558 I Finsky  : [691] [ContentSync] finished, scheduled=true
+12-30 06:14:29.812 26484 26484 I Finsky  : [2] syz - Received: android.intent.action.PACKAGE_ADDED, [VJh2-9Rtzuh_HxfoQkK_dk6ED90j3615iSDDwe_Lq5w]
+12-30 06:14:29.824 26265 26391 I Finsky  : [688] [ContentSync] finished, scheduled=true
+12-30 06:14:29.831   574   604 W Searchables: No global search activity found
+12-30 06:14:29.843   574   604 W Searchables: No global search activity found
+12-30 06:14:29.843 21042 21401 D EGL_emulation: app_time_stats: avg=123.24ms min=94.03ms max=149.17ms count=9
+12-30 06:14:29.854 15207 15207 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 06:14:29.854 15207 15207 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-30 06:14:29.858  1410  2146 I GmsAccounts: GMSCore Auth returned 0 accounts.
+12-30 06:14:29.859  1410  2146 I GmsAccounts: GoogleOwnersProvider returned 0 accounts.
+12-30 06:14:29.867 21042 21091 D EGL_emulation: app_time_stats: avg=118.41ms min=95.77ms max=187.63ms count=9
+12-30 06:14:29.880 26484 26484 I Finsky  : [2] syz - Deduping intent android.intent.action.PACKAGE_ADDED
+12-30 06:14:29.886 26484 26546 I Finsky  : [679] RECEIVER_PACKAGE_MONITOR#logWorkEndAndFinishGoAsync: SUCCESS
+12-30 06:14:29.891 26265 26385 I Finsky  : [683] SCH: Scheduling 0 system job(s)
+12-30 06:14:29.903   782  1393 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:29.907   782  1393 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:29.918 26613 26613 I Finsky:background: [2] syt - Received: android.intent.action.PACKAGE_ADDED, [VJh2-9Rtzuh_HxfoQkK_dk6ED90j3615iSDDwe_Lq5w]
+12-30 06:14:29.952 21042 21091 D EGL_emulation: app_time_stats: avg=170.83ms min=118.70ms max=279.56ms count=6
+12-30 06:14:29.957   574   604 W VoiceInteractionManager: no available voice recognition services found for user 0
+12-30 06:14:29.990 15207 28166 W SQLiteLog: (28) double-quoted string literal: "com.framstag.naviveylin.test"
+12-30 06:14:30.011 26613 28131 I Finsky:background: [757] Wrote row to frosting DB: 2202
+12-30 06:14:30.048 26613 26613 I Finsky:background: [2] syt - Deduping intent android.intent.action.PACKAGE_ADDED
+12-30 06:14:30.057 26613 26688 I Finsky:background: [714] RECEIVER_PACKAGE_MONITOR_BACKGROUND#logWorkEndAndFinishGoAsync: SUCCESS
+12-30 06:14:30.067   574  2173 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package: flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-30 06:14:30.069 28186 28186 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-30 06:14:30.069 28186 28186 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt70l.dat
+12-30 06:14:30.085 26265 26385 I Finsky  : [683] [ContentSync] finished, scheduled=true
+12-30 06:14:30.086 28186 28186 W app_process: Unexpected CPU variant for x86: x86_64.
+12-30 06:14:30.086 28186 28186 W app_process: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-30 06:14:30.108  1410  2147 I SignedoutTaskManager: Not Triggering tasks for signed out mode as it was already done.
+12-30 06:14:30.110   574   605 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package: flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-30 06:14:30.110   574   605 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package: flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-30 06:14:30.110   574   605 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_REPLACED dat=package: flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-30 06:14:30.114  1410  1585 I InstalledAppsStoreServi: maybeUpdateCacheDataForAddedPackage com.framstag.naviveylin.test
+12-30 06:14:30.152 28186 28186 D AndroidRuntime: Calling main entry com.android.commands.am.Am
+12-30 06:14:30.167  1410  1585 I InstalledAppsStoreServi: Package com.framstag.naviveylin.test is not launchable
+12-30 06:14:30.175   574   754 I ActivityManager: Force stopping com.framstag.naviveylin appid=10211 user=10: start instr
+12-30 06:14:30.183   574   626 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~ibXFdFJypuRpNo8GGzXbEg==/com.framstag.naviveylin.test-SUtwC59rHsSMaErdD49VfQ==/base.apk
+12-30 06:14:30.197   574   754 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 1010211; state: DISABLED
+12-30 06:14:30.199   574   606 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 1010211; state: ENABLED
+12-30 06:14:30.200   335   335 W Zygote  : forkRepeatedly terminated due to non-simple command
+12-30 06:14:30.200   335   335 D Zygote  : mbuffer starts with 18, nice name is , mEnd = 1155, mNext = 35, mLinesLeft = 16, mFd = 5
+12-30 06:14:30.250   335   335 I Zygote  : Entering forkRepeatedly native zygote loop
+12-30 06:14:30.277   574   604 W TextServicesManagerService: no available spell checker services found
+12-30 06:14:30.280   782   795 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:30.300   782   795 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:30.302   574   574 W Looper  : Slow dispatch took 141ms main h=android.os.Handler c=android.view.accessibility.AccessibilityManager$1$$ExternalSyntheticLambda0@2e33b46 m=0
+12-30 06:14:30.312   335   335 D Zygote  : Forked child process 28216
+12-30 06:14:30.315   574   606 W ActivityManager: Slow operation: 129ms so far, now at startProcess: returned from zygote!
+12-30 06:14:30.316   574   606 W ActivityManager: Slow operation: 130ms so far, now at startProcess: done updating battery stats
+12-30 06:14:30.316   574   606 W ActivityManager: Slow operation: 130ms so far, now at startProcess: building log message
+12-30 06:14:30.316   574   606 I ActivityManager: Start proc 28216:com.framstag.naviveylin/u10a211 for added application com.framstag.naviveylin
+12-30 06:14:30.316   574   606 W ActivityManager: Slow operation: 130ms so far, now at startProcess: starting to update pids map
+12-30 06:14:30.320   574   606 W ActivityManager: Slow operation: 134ms so far, now at startProcess: done updating pids map
+12-30 06:14:30.329 28216 28216 I stag.naviveylin: Late-enabling -Xcheck:jni
+12-30 06:14:30.378   574   604 W Searchables: No global search activity found
+12-30 06:14:30.385   574   604 W Searchables: No global search activity found
+12-30 06:14:30.394 28216 28216 W stag.naviveylin: Unexpected CPU variant for x86: x86_64.
+12-30 06:14:30.394 28216 28216 W stag.naviveylin: Known variants: atom, sandybridge, silvermont, kabylake, default
+12-30 06:14:30.405   421   449 I adbd    : jdwp connection from 28216
+12-30 06:14:30.410   574   626 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~ibXFdFJypuRpNo8GGzXbEg==/com.framstag.naviveylin.test-SUtwC59rHsSMaErdD49VfQ==/base.apk
+12-30 06:14:30.425   574   754 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 1010211; state: DISABLED
+12-30 06:14:30.426   574   754 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 1010211; state: DISABLED
+12-30 06:14:30.491 28216 28216 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 1010211; state: ENABLED
+12-30 06:14:30.511   574   626 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~ibXFdFJypuRpNo8GGzXbEg==/com.framstag.naviveylin.test-SUtwC59rHsSMaErdD49VfQ==/base.apk
+12-30 06:14:30.523 28216 28216 W ActivityThread: Package uses different ABI(s) than its instrumentation: package[com.framstag.naviveylin]: x86_64, null instrumentation[com.framstag.naviveylin.test]: null, null
+12-30 06:14:30.541 28216 28216 W ziparchive: Unable to open '/data/app/~~ibXFdFJypuRpNo8GGzXbEg==/com.framstag.naviveylin.test-SUtwC59rHsSMaErdD49VfQ==/base.dm': No such file or directory
+12-30 06:14:30.541 28216 28216 W ziparchive: Unable to open '/data/app/~~ibXFdFJypuRpNo8GGzXbEg==/com.framstag.naviveylin.test-SUtwC59rHsSMaErdD49VfQ==/base.dm': No such file or directory
+12-30 06:14:30.563  1502  4843 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-30 06:14:30.564   574   594 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@36a5e46
+12-30 06:14:30.569 28216 28216 W ziparchive: Unable to open '/data/app/~~9LoNeSBd06rnK0I9bRXRBg==/com.framstag.naviveylin-_Xv-lyWCzGobaF7vXZi69g==/base.dm': No such file or directory
+12-30 06:14:30.569 28216 28216 W ziparchive: Unable to open '/data/app/~~9LoNeSBd06rnK0I9bRXRBg==/com.framstag.naviveylin-_Xv-lyWCzGobaF7vXZi69g==/base.dm': No such file or directory
+12-30 06:14:30.660   782 11495 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:30.662   782 11495 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:30.675 21042 21128 D EGL_emulation: app_time_stats: avg=108.37ms min=54.16ms max=168.00ms count=10
+12-30 06:14:30.856 21042 21401 D EGL_emulation: app_time_stats: avg=112.49ms min=62.91ms max=153.65ms count=9
+12-30 06:14:30.966 21042 21091 D EGL_emulation: app_time_stats: avg=126.95ms min=29.42ms max=270.53ms count=8
+12-30 06:14:31.042 21042 21091 D EGL_emulation: app_time_stats: avg=121.51ms min=49.48ms max=197.89ms count=8
+12-30 06:14:31.053   782 11495 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:31.053   782 11495 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:31.175 28216 28216 V GraphicsEnvironment: ANGLE Developer option for 'com.framstag.naviveylin' set to: 'default'
+12-30 06:14:31.176 28216 28216 V GraphicsEnvironment: ANGLE GameManagerService for com.framstag.naviveylin: false
+12-30 06:14:31.176 28216 28216 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-30 06:14:31.193 28216 28216 W ziparchive: Unable to open '/data/app/~~ibXFdFJypuRpNo8GGzXbEg==/com.framstag.naviveylin.test-SUtwC59rHsSMaErdD49VfQ==/base.dm': No such file or directory
+12-30 06:14:31.193 28216 28216 W ziparchive: Unable to open '/data/app/~~ibXFdFJypuRpNo8GGzXbEg==/com.framstag.naviveylin.test-SUtwC59rHsSMaErdD49VfQ==/base.dm': No such file or directory
+12-30 06:14:31.242 28216 28216 W ziparchive: Unable to open '/data/app/~~9LoNeSBd06rnK0I9bRXRBg==/com.framstag.naviveylin-_Xv-lyWCzGobaF7vXZi69g==/base.dm': No such file or directory
+12-30 06:14:31.246 28216 28216 W ziparchive: Unable to open '/data/app/~~9LoNeSBd06rnK0I9bRXRBg==/com.framstag.naviveylin-_Xv-lyWCzGobaF7vXZi69g==/base.dm': No such file or directory
+12-30 06:14:31.456   782  5069 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:31.458   782  5069 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:31.581  1502  2571 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-30 06:14:31.582   574   594 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@36a5e46
+12-30 06:14:31.741 21042 21128 D EGL_emulation: app_time_stats: avg=96.85ms min=71.67ms max=146.51ms count=11
+12-30 06:14:31.758 28216 28216 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: true
+12-30 06:14:31.761 28216 28216 D NetworkSecurityConfig: Using Network Security Config from resource network_security_config debugBuild: true
+12-30 06:14:31.761 28216 28216 I AndroidJUnitRunner: newApplication com.naviveylin.NaviVeylinApp
+12-30 06:14:31.803 28216 28216 I AndroidJUnitRunner: onCreate Bundle[mParcelledData.dataSize=140]
+12-30 06:14:31.803 28216 28216 D AndroidJUnitRunner: Use the raw file system for managing file I/O.
+12-30 06:14:31.825 28216 28216 V TestEventClient: No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+12-30 06:14:31.827 28216 28233 D AndroidJUnitRunner: onStart is called.
+12-30 06:14:31.842 28216 28216 D Diag/NaviVeylinApp: Process started
+12-30 06:14:31.854   782  5069 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:31.864   782  5069 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:31.944 21042 21401 D EGL_emulation: app_time_stats: avg=90.45ms min=55.27ms max=121.34ms count=12
+12-30 06:14:32.029 21042 21091 D EGL_emulation: app_time_stats: avg=83.00ms min=6.62ms max=142.87ms count=10
+12-30 06:14:32.071 21042 21091 D EGL_emulation: app_time_stats: avg=139.08ms min=74.40ms max=213.37ms count=7
+12-30 06:14:32.076   782  1393 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:32.077   782  1393 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:32.080 28216 28216 D Diag/WARMUP: Application.onCreate took 234ms
+12-30 06:14:32.093 28216 28216 D Diag/WARMUP: NotificationController.activate took 0ms
+12-30 06:14:32.095 28216 28216 D Diag/WARMUP: MapUpdates.checkIfDue took 1ms
+12-30 06:14:32.109 28216 28236 D MapUpdates: runCheck: the built-in provider reports no update state
+12-30 06:14:32.145   574  2171 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 1010211; state: DISABLED
+12-30 06:14:32.177 28216 28233 I TestRunner: run started: 1 tests
+12-30 06:14:32.178 28216 28233 I TestRunner: started: panReleaseRequestsTheReanchoredFrame(com.naviveylin.auto.render.PanReleaseReanchorDeviceTest)
+12-30 06:14:32.207 28216 28233 D AutoMapRenderer: renderer 0 created: projection dpi=160.0
+12-30 06:14:32.212 28216 28233 D AutoMapRenderer: renderer#0 surface created: 204875954
+12-30 06:14:32.484   782  1393 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:32.496   782  1393 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:32.575   574   594 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@36a5e46
+12-30 06:14:32.576  1502  4843 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-30 06:14:32.643 28216 28239 D Diag/MAP: render mag=12.00 dpi=160 -> bitmap 1228x921
+12-30 06:14:32.646   168   168 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-30 06:14:32.648 28216 28239 I Gralloc4: mapper 4.x is not supported
+12-30 06:14:32.697   168   168 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.allocator@4.0::IAllocator/default in either framework or device VINTF manifest.
+12-30 06:14:32.698   167   167 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-30 06:14:32.699 28216 28239 W Gralloc4: allocator 4.x is not supported
+12-30 06:14:32.705 28216 28239 D AutoMapRenderer: renderer#0 lock OK surface=204875954
+12-30 06:14:32.759   782  1393 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:32.774   782  1393 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:32.890 21042 21128 D EGL_emulation: app_time_stats: avg=104.34ms min=39.57ms max=154.94ms count=11
+12-30 06:14:32.966 21042 21401 D EGL_emulation: app_time_stats: avg=127.64ms min=47.32ms max=236.52ms count=8
+12-30 06:14:33.055   782  1800 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:33.055 21042 21091 D EGL_emulation: app_time_stats: avg=136.74ms min=56.55ms max=185.72ms count=7
+12-30 06:14:33.055   782  1800 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:33.106 21042 21091 D EGL_emulation: app_time_stats: avg=107.52ms min=11.00ms max=210.01ms count=9
+12-30 06:14:33.249 28216 28233 D Diag/PAN: onScroll dx=300.0 dy=0.0 mag=12 angle=0.0
+12-30 06:14:33.254   782  1800 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:33.255   782  1800 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:33.461   782  5069 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:33.474   782  5069 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:33.510 28216 28239 D AutoMapRenderer: renderer#0 lock OK surface=204875954
+12-30 06:14:33.591   574   594 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@36a5e46
+12-30 06:14:33.592  1502  2571 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]
+12-30 06:14:33.855   782  1800 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:33.856   782  1800 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:33.915 21042 21128 D EGL_emulation: app_time_stats: avg=92.69ms min=37.42ms max=154.75ms count=11
+12-30 06:14:33.967 21042 21401 D EGL_emulation: app_time_stats: avg=90.98ms min=50.50ms max=153.05ms count=11
+12-30 06:14:34.080 21042 21091 D EGL_emulation: app_time_stats: avg=112.96ms min=64.13ms max=156.03ms count=8
+12-30 06:14:34.099 28216 28236 D AutoMapRenderer: follow spd=36.0 eff=36.0 dec=false stp=false off=102.0,-0.0 clamped=true frameMag=12.00 frameAng=0.000 pendingMag=12.00 pendingAng=0.000 dAng=0.000 dMag=0.000 last=render renders=2 blits=1
+12-30 06:14:34.162 21042 21091 D EGL_emulation: app_time_stats: avg=89.15ms min=12.04ms max=166.56ms count=10
+12-30 06:14:34.274   782  1800 D CarPropertyService: mSyncGetSetPropertyOpCount: 1
+12-30 06:14:34.275   782  1800 D CarPropertyService: mSyncGetSetPropertyOpCount: 0
+12-30 06:14:34.341 28216 28235 D Diag/MAP: render mag=12.00 dpi=160 -> bitmap 1228x921
+12-30 06:14:34.343 28216 28235 D AutoMapRenderer: renderer#0 lock OK surface=204875954
+12-30 06:14:34.375 28216 28233 D DeviceCheck: panRelease framesBeforeRelease=3 framesAfter=4 renders=3 panned=42.505,1.448201904296875 after=42.505006906216316,1.51 fix=42.505,1.51 reanchored=true
+12-30 06:14:34.385 28216 28233 D AutoMapRenderer: renderer#0 surface destroyed: null
+12-30 06:14:34.389 28216 28233 I TestRunner: finished: panReleaseRequestsTheReanchoredFrame(com.naviveylin.auto.render.PanReleaseReanchorDeviceTest)
+12-30 06:14:34.396 28216 28233 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored
+12-30 06:14:34.404   574   754 I ActivityManager: Force stopping com.framstag.naviveylin appid=10211 user=10: finished inst
+12-30 06:14:34.406   574   754 I ActivityManager: Killing 28216:com.framstag.naviveylin/u10a211 (adj 0): stop com.framstag.naviveylin due to finished inst
+12-30 06:14:34.415 28186 28186 I app_process: System.exit called, status: 0
+12-30 06:14:34.415 28186 28186 I AndroidRuntime: VM exiting with result code 0.
+12-30 06:14:34.438   574   607 I libprocessgroup: Successfully killed process cgroup uid 1010211 pid 28216 in 5ms
+12-30 06:14:34.538   574   754 V ActivityManager: Got obituary of 28216:com.framstag.naviveylin
+12-30 06:14:34.540   335   335 I Zygote  : Process 28216 exited due to signal 9 (Killed)
+12-30 06:14:34.569   574   594 W AlarmManager: Unrecognized alarm listener com.android.server.location.gnss.GnssLocationProvider$$ExternalSyntheticLambda22@36a5e46
+12-30 06:14:34.570  1502  4843 W GnssLocationManager: dropping gnss zero bearing [CONTEXT service_id=6 ]

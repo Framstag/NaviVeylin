@@ -138,7 +138,10 @@ Every command answers "which project am I in?" from its own working tree, so the
 and no configuration pointing at itself. **Rule: an engine names no project value** — not a repository, not an
 author, not a vocabulary value, not a path — and `tools/check-portability.sh` fails when one appears,
 reading the values it forbids from the profile and the per-tool configs so that it cannot become a stale
-list. A value is a leak when an engine **names** it: inside a quote, as a `<namespace>/<value>` label, or
+list. An explicit `--profile <path>` names an override of keys, not a replacement of the document:
+`issues_resolve` lays the override's top-level keys over the working tree's own profile, so a profile naming
+only `baseBranch` keeps the default `allowedAuthors` and `roles`, while a key the override names replaces the
+default value whole. A value is a leak when an engine **names** it: inside a quote, as a `<namespace>/<value>` label, or
 as the argument of a flag. A bare word that happens to be a value and stands before another tool's own
 option — GitHub's `--state open`, `awk -v` — is not a name: no scan can tell the two apart, and a rule
 that fires on both is a rule nobody keeps (measured: the whole status, class, agent, source and prio

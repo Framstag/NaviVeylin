@@ -10,7 +10,9 @@
 #   * the project is discovered, never told: the root from the working tree, the repository from the
 #     authenticated `gh` (with a git fallback), the profile from `<root>/tools/tooling.json`. No script
 #     takes a project name, a repository or a path as a required argument, and `--profile <path>` is the
-#     only override. The environment never decides the project.
+#     only override: it layers its own top-level keys over the working tree's profile rather than replacing
+#     the document (#1814), so a profile naming only `baseBranch` keeps the default allowlist and roles. The
+#     environment never decides the project.
 #
 # `issues_resolve` is called once, at the top of a script, and *not* inside a command substitution: a
 # failure inside `$( )` would exit a subshell and be swallowed, leaving an empty root that silently
@@ -32,6 +34,7 @@ ISSUES_CORE_DIR="$ISSUES_LIB_DIR/core"
 ISSUES_ROOT=""
 ISSUES_REPO=""
 ISSUES_PROFILE=""
+ISSUES_PROFILE_SOURCE=""
 
 issues_die() {
   printf '%s\n' "$*" >&2
@@ -148,7 +151,7 @@ issues_repo_of() {
 # Resolve the project once: root from the working tree, repo from `gh`, profile from the root.
 issues_resolve() {
   local override="${1:-}"
-  local root
+  local root default
   root=$(git rev-parse --show-toplevel 2>/dev/null) || {
     printf 'issues: not inside a git working tree — run this from the project you mean to act on\n' >&2
     exit "$ISSUES_EXIT_USAGE"
@@ -157,10 +160,52 @@ issues_resolve() {
   ISSUES_REPO=$(issues_repo_of)
   if [ -n "$override" ]; then
     [ -f "$override" ] || issues_die "issues: --profile $override does not exist"
-    ISSUES_PROFILE="$override"
+    ISSUES_PROFILE_SOURCE="$override"
+    default="$ISSUES_ROOT/tools/tooling.json"
+    if [ -f "$default" ] && [ "$override" != "$default" ]; then
+      ISSUES_PROFILE=$(issues_layer_profile "$default" "$override") || exit "$ISSUES_EXIT_USAGE"
+    else
+      ISSUES_PROFILE="$override"
+    fi
   else
     ISSUES_PROFILE="$ISSUES_ROOT/tools/tooling.json"
+    ISSUES_PROFILE_SOURCE="$ISSUES_PROFILE"
   fi
+}
+
+# The profile an explicit `--profile <path>` resolves to: the override's top-level keys laid over the working
+# tree's own profile (#1814). `--profile` names an override of one project fact or a few, not a replacement of
+# the whole document, so a document carrying only `baseBranch` keeps the default allowlist and roles — while a
+# key the override does name (`allowedAuthors`, `roles`) replaces the default value whole.
+issues_layer_profile() { # <default> <override> → the layered profile path
+  local default="$1" override="$2" cache_dir key merged tmp
+  cache_dir="${ISSUES_CORE_CACHE:-${TMPDIR:-/tmp}/issues-core}/profile-layer"
+  key=$( (sha256sum "$default" "$override" 2>/dev/null || cksum "$default" "$override") \
+    | (sha256sum 2>/dev/null || cksum) | tr -d ' ' | cut -c1-16 )
+  merged="$cache_dir/$key.json"
+  if [ -f "$merged" ]; then
+    printf '%s\n' "$merged"
+    return 0
+  fi
+  mkdir -p "$cache_dir" 2>/dev/null || true
+  tmp=$(mktemp "$cache_dir/.layer.XXXXXX" 2>/dev/null) || tmp=$(mktemp) || {
+    printf 'issues: cannot write the layered profile for --profile %s\n' "$override" >&2
+    return 1
+  }
+  if ! jq -s '.[0] + .[1]' "$default" "$override" > "$tmp" 2>/dev/null; then
+    rm -f "$tmp"
+    printf 'issues: --profile %s is not a JSON object that can be layered over %s\n' "$override" "$default" >&2
+    return 1
+  fi
+  if ! mv "$tmp" "$merged" 2>/dev/null; then
+    if ! cat "$tmp" > "$merged" 2>/dev/null; then
+      rm -f "$tmp"
+      printf 'issues: cannot write the layered profile for --profile %s\n' "$override" >&2
+      return 1
+    fi
+    rm -f "$tmp"
+  fi
+  printf '%s\n' "$merged"
 }
 
 # The identity the tooling runs as — the attributable term of the gate. It has three outcomes, and the
@@ -1744,7 +1789,7 @@ issues_discover() {
   issues_resolve "${1:-}"
   printf 'root=%s\n' "$ISSUES_ROOT"
   printf 'repo=%s\n' "$ISSUES_REPO"
-  printf 'profile=%s\n' "$ISSUES_PROFILE"
+  printf 'profile=%s\n' "${ISSUES_PROFILE_SOURCE:-$ISSUES_PROFILE}"
 }
 
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then

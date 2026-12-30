@@ -2,23 +2,23 @@
 
 ## Root cause
 
-`tools/loop/worktree-arm.sh:206` records the refused-start block as
+`tools/loop/worktree-arm.sh:227` recorded the refused-start block as
 `loop_state done "$issue" --result blocked --verdict blocked --note "$start_out"`, with no `--stop-reason`, so
-`stopReason` is null even though the refusal is in `$start_out`. The same omission is on the direct blocked writes at
-`tools/loop/worktree-arm.sh:95`, `:117`, `:291` and `tools/loop/run.sh:836`. The closed vocabulary in
-`tools/loop/state-item.sh:280-283` had no class for the refusal shapes a start raises, so the arm could not name them.
+`stopReason` was null even though the refusal is in `$start_out`. The same omission was on the direct blocked writes at
+`tools/loop/worktree-arm.sh:109`, `:131`, `:313` and `tools/loop/run.sh:836`. The closed vocabulary in
+`tools/loop/state-item.sh:281-283` had no class for the refusal shapes a start raises, so the arm could not name them.
 
 ## The single fix
 
-- `block_stop_class_for_refusal` in `tools/loop/worktree-arm.sh` reads the refusal text the arm already holds and
+- `block_stop_class_for_refusal` (`tools/loop/worktree-arm.sh:64`) reads the refusal text the arm already holds and
   returns one class from the closed vocabulary: `branch-carries-work` when the branch carries commits the base does
   not, `base-moved` when the base moved, `gate-red` when the refusal names a red gate, `uncommitted` when the
   worktree is not clean, and `refused` for any shape it does not recognise.
-- The refused-start arm (`:206`) passes `--stop-reason "$stop_class"`. When the shape is unrecognised it records the
+- The refused-start arm (`:227`) passes `--stop-reason "$stop_class"`. When the shape is unrecognised it records the
   refusal's first clause as the note (the first line of `$start_out`) rather than the whole multi-line refusal, so
   the reason is present and readable; recognised shapes keep the refusal text they already wrote.
-- The other direct blocked writes pass an existing vocabulary class: the host memory floor (`:95`) `bound`, the
-  unreadable tracker (`:117`) `unanswered`, the dirty-leftovers writes (`:291`, `run.sh:836`) `uncommitted`.
+- The other direct blocked writes pass an existing vocabulary class: the host memory floor (`:109`) `bound`, the
+  unreadable tracker (`:131`) `unanswered`, the dirty-leftovers writes (`:313`, `run.sh:836`) `uncommitted`.
 - `tools/loop/state-item.sh` extends the closed vocabulary and its usage error with `branch-carries-work`,
   `base-moved` and `gate-red`. The requirement in `specs/agent-issue-loop/spec.md` of this change names them and the
   unrecognised-shape fallback.

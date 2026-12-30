@@ -2290,7 +2290,7 @@ keeps only the facts it records beside the verdict (`review_verdict`, the clock'
 sites and the engine file that calls them — and `block#theClassifierAnswersEverySiteThatBlocks` reads it in both
 directions, the way the engine's other tables are read: a site with no row is refused, and a row with no site is refused
 (issue #1169; #1315 named the record, #1316 its first class, #1317 the classifier). A direct arm that holds its
-refusal — the refused start at `tools/loop/worktree-arm.sh:206` — maps the refusal's shape onto that same vocabulary
+refusal — the refused start at `tools/loop/worktree-arm.sh:227` — maps the refusal's shape onto that same vocabulary
 (`branch-carries-work`, `base-moved`, `gate-red`, `uncommitted`, else `refused`) and records the refusal's first
 clause in its note when the shape is unrecognised, so a block written outside `step_classify` still carries a class
 (issue #1555).

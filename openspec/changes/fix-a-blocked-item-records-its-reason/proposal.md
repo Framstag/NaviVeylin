@@ -9,16 +9,19 @@ LOOP-ROUTE: guidelines/Backlog.recipes.md §7e
 `loop: branch fix/issue-1491-… carries work the base does not`. `report.sh` and `state.sh show` classify by
 `stopReason`, so the table prints `-` for three of the five.
 
-**Root cause, one sentence.** The refused-start blocked arm at `tools/loop/worktree-arm.sh:206` writes
-`loop_state done "$issue" --result blocked --verdict blocked --note "$start_out"` without `--stop-reason`, although
-the refusal is in hand; the same omission is on the other direct blocked writes at `tools/loop/worktree-arm.sh:95`
-(host memory floor), `:117` (tracker unreadable), `:291` and `tools/loop/run.sh:836` (dirty kept-worktree leftovers),
-and the state's closed vocabulary has no class for the refusal shapes a start raises.
+**Root cause, one sentence.** The refused-start blocked arm wrote
+`loop_state done "$issue" --result blocked --verdict blocked --note "$start_out"` (now `tools/loop/worktree-arm.sh:227`)
+without `--stop-reason`, although the refusal was in hand; the same omission was on the other direct blocked writes at
+`tools/loop/worktree-arm.sh:109` (host memory floor), `:131` (tracker unreadable), `:313`
+and `tools/loop/run.sh:836` (dirty kept-worktree leftovers), and the state's closed vocabulary had no class for the
+refusal shapes a start raises.
 
 **The red test, on base `3a54da2c9ef5fb9136887e58016c748340efdca6`.** The new case
 `state#aBlockedItemRecordsItsReason` in `tools/loop/tests/cases/state.sh` fails on the base
 (`evidence/red-on-HEAD.log`, `evidence/red-on-HEAD.xml`, 2026-12-29T16:51:58Z; tests=1 failures=1): the arm records
-no stop class and the helper that maps the refusal's shape does not exist.
+no stop class and the helper that maps the refusal's shape does not exist. The branch was rebased onto
+`dc9a3e8b50c094d57efbf59773920bcf9aba7bf0`; the helper and the arm's `--stop-reason` are still absent there, so the
+case stays red on the rebased base.
 
 ```
 FAIL state#aBlockedItemRecordsItsReason

@@ -1,0 +1,160 @@
+state#aBlockedItemRecordsItsReason|   the refused start records the item blocked: []
+state#aBlockedItemRecordsItsReason| null — pre-screen: 0 eligible, 0 excluded — gates 2-5 stay the worker's (design D6) — GH=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/fixtures/scenarios/two CONF=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.vzKWeC/cases/000/tree/case.oMPXSC/loop.conf: expected 'blocked', got ''
+--- state#aBlockedItemRecordsItsReason[0] (exit 1)
+  the refused start records the item blocked: []
+null — pre-screen: 0 eligible, 0 excluded — gates 2-5 stay the worker's (design D6) — GH=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/tests/fixtures/scenarios/two CONF=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.vzKWeC/cases/000/tree/case.oMPXSC/loop.conf: expected 'blocked', got ''
+FAIL state#aBlockedItemRecordsItsReason
+loop-selftest: 1 of 1 cases failed
+PASS state#aBlockedItemNamesTheMechanismThatStoppedIt
+PASS state#aBlockAtTheRunsBoundIsNoRefusal
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#noEngineFileExceedsItsBound
+PASS driver#anOwnedFunctionIsInItsOwnersFile
+PASS run#theBaseAheadOfItsRemoteIsRefused
+run#anUnreadableItemIsNotTheEndOfTheRun|   the item the tracker did not answer for is recorded rather than left unrecorded: agent-issue-loop: items=1 minutes=90 review=off pre-gate-review=off may-close=yes push=no max-decisions=10 max-review-rounds=2 review-read-only=on strict-outside-write=no child-max-seconds=7200 child-turns-max=worker:300,worker-gate:100,worker-tail:65,worker-rework:150,reviewer:120,reviewer-pre-gate:110 child-checks-max=40 item-context-warn=90000 item-context-max=250000 item-context-bounds=worker:250000,worker-gate:250000,worker-tail:250000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:250000 min-free-mib=1024 free-mib=5335 dry-run=0 reset-worktree=0 agent-roles=worker-gate,worker-tail,worker-rework,reviewer,reviewer-pre-gate quota=off record=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/issue-loop/run-events.jsonl record-max=4194304
+run#anUnreadableItemIsNotTheEndOfTheRun| run: the pre-screen runs next and is not instant; live view: bash tools/loop/state.sh show · state directory /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/issue-loop
+run#anUnreadableItemIsNotTheEndOfTheRun| lock held: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/issue-loop/lock (owner 689913)
+run#anUnreadableItemIsNotTheEndOfTheRun| state: budget 1 items / 90 min · review off · may-close yes · max-decisions 10 · max-review-rounds 2 · base 5debc919fe2e
+run#anUnreadableItemIsNotTheEndOfTheRun| state: bounds result 2000 · context warn 90000 · context max 250000 · worker prompt 35000
+run#anUnreadableItemIsNotTheEndOfTheRun| state: deadline 2026-12-30T07:47:19Z
+run#anUnreadableItemIsNotTheEndOfTheRun| base-red: measured by the gate that first needs a step — no pre-flight runs at the start
+run#anUnreadableItemIsNotTheEndOfTheRun| the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
+run#anUnreadableItemIsNotTheEndOfTheRun| loop: pre-screen · 8s · started — its own output follows as it is written, its text is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/issue-loop/prescreen.log
+run#anUnreadableItemIsNotTheEndOfTheRun| pre-screen: 0 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+run#anUnreadableItemIsNotTheEndOfTheRun| loop: pre-screen · 11s · finished (exit 3) — the run decides on it next
+run#anUnreadableItemIsNotTheEndOfTheRun| nothing eligible: the pre-screen found no candidate this run may work
+run#anUnreadableItemIsNotTheEndOfTheRun| **agent-issue-loop — 2026-12-30T06:17:25Z** (budget 1 items / 90 min · review off · review rounds 2 · may-close yes · max-decisions 10 · base 5debc919fe2e)
+run#anUnreadableItemIsNotTheEndOfTheRun| 
+run#anUnreadableItemIsNotTheEndOfTheRun| source: the state file is the authority for every figure below · the record is a cross-check (--from-events)
+run#anUnreadableItemIsNotTheEndOfTheRun| 
+run#anUnreadableItemIsNotTheEndOfTheRun| bounds: result bound 2000 · context warn 90000 · context max 250000 · worker prompt 35000
+run#anUnreadableItemIsNotTheEndOfTheRun| 
+run#anUnreadableItemIsNotTheEndOfTheRun| closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 · tokens per landed item - · budget left 1 items / 90 min · spent 0 min
+run#anUnreadableItemIsNotTheEndOfTheRun| 
+run#anUnreadableItemIsNotTheEndOfTheRun| stop: not stopped — the run is still going, or it ended without recording a reason
+run#anUnreadableItemIsNotTheEndOfTheRun| 
+run#anUnreadableItemIsNotTheEndOfTheRun| over the item token bound (16858818 tokens): none
+run#anUnreadableItemIsNotTheEndOfTheRun| bound: 0 of 0 items (-) · archive: -
+run#anUnreadableItemIsNotTheEndOfTheRun| route: - · no guideline directory at guidelines — a route cannot resolve, so none is counted
+run#anUnreadableItemIsNotTheEndOfTheRun| archive classes: -
+run#anUnreadableItemIsNotTheEndOfTheRun| rounds a bound ended: 0 of 0 item(s) · none
+run#anUnreadableItemIsNotTheEndOfTheRun| closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 of 1 items · budget 90 min
+run#anUnreadableItemIsNotTheEndOfTheRun| 
+run#anUnreadableItemIsNotTheEndOfTheRun| | issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round | model |
+run#anUnreadableItemIsNotTheEndOfTheRun| |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+run#anUnreadableItemIsNotTheEndOfTheRun| | — | — | — | — | — | — | — | — | — | — | — | — | nothing processed | — | — | — | — | — | — | — |
+run#anUnreadableItemIsNotTheEndOfTheRun| 
+run#anUnreadableItemIsNotTheEndOfTheRun| merged finished attempts: none
+run#anUnreadableItemIsNotTheEndOfTheRun| no exclusions
+run#anUnreadableItemIsNotTheEndOfTheRun| 
+run#anUnreadableItemIsNotTheEndOfTheRun| skipped: none
+run#anUnreadableItemIsNotTheEndOfTheRun| mis-diagnosed: none
+run#anUnreadableItemIsNotTheEndOfTheRun| excluded before any work: none
+run#anUnreadableItemIsNotTheEndOfTheRun| requests waiting: none
+run#anUnreadableItemIsNotTheEndOfTheRun| cut short by the run's own bound: none
+run#anUnreadableItemIsNotTheEndOfTheRun| what the bound cut from a round's input: none
+run#anUnreadableItemIsNotTheEndOfTheRun| rounds a bound cut and the run restarted: none
+run#anUnreadableItemIsNotTheEndOfTheRun| by epic: none — no item of this run recorded an epic
+run#anUnreadableItemIsNotTheEndOfTheRun| decisions the owner owes: none
+run#anUnreadableItemIsNotTheEndOfTheRun| reshape requests: none
+run#anUnreadableItemIsNotTheEndOfTheRun| branches: none
+run#anUnreadableItemIsNotTheEndOfTheRun| landed, removable: none
+run#anUnreadableItemIsNotTheEndOfTheRun| publish refused: none
+run#anUnreadableItemIsNotTheEndOfTheRun| worktree: not present at run end (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/worktrees/loop)
+run#anUnreadableItemIsNotTheEndOfTheRun| state: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/issue-loop/run.json
+run#anUnreadableItemIsNotTheEndOfTheRun| 
+run#anUnreadableItemIsNotTheEndOfTheRun| trend — this run's own items; no rate is green or red in one run:
+run#anUnreadableItemIsNotTheEndOfTheRun|   review: - · no round of this run ended in a verdict · 0 undecided · 0 never reviewed
+run#anUnreadableItemIsNotTheEndOfTheRun|   waived: - · no item of this run closed
+run#anUnreadableItemIsNotTheEndOfTheRun|   attributed: - · this state records no gate attribution — it was written before the report counted one
+run#anUnreadableItemIsNotTheEndOfTheRun|   retried: 0 of 0 items were asked their change child twice
+run#anUnreadableItemIsNotTheEndOfTheRun|   wall:   - · no item recorded a wall time
+run#anUnreadableItemIsNotTheEndOfTheRun|   calls:  - · no item recorded a turn
+run#anUnreadableItemIsNotTheEndOfTheRun|   reads:  - · no item recorded a file read · the rule counted no second read
+run#anUnreadableItemIsNotTheEndOfTheRun|   volume: no item recorded a file read
+run#anUnreadableItemIsNotTheEndOfTheRun|   phases: - · no item recorded a phase duration
+run#anUnreadableItemIsNotTheEndOfTheRun|   gate share: - · no item recorded a phase duration, so no item holds a gate bucket to take a share of
+run#anUnreadableItemIsNotTheEndOfTheRun|   outside items: - · this state records no run window — the run has not stopped, or its record carries no start and stop to measure
+run#anUnreadableItemIsNotTheEndOfTheRun|   roles:  - · no item recorded a session role
+run#anUnreadableItemIsNotTheEndOfTheRun|   after the first gate: - · no item of this run ran a gate in its stream
+run#anUnreadableItemIsNotTheEndOfTheRun|   truncated: - · no item had its stream rotated
+run#anUnreadableItemIsNotTheEndOfTheRun|   landings: - · no item of this run landed
+run#anUnreadableItemIsNotTheEndOfTheRun| 
+run#anUnreadableItemIsNotTheEndOfTheRun| actions the caller owes: decide 0 · land 0 · resume 0 · worktree 0
+run#anUnreadableItemIsNotTheEndOfTheRun|   none — no decision, no branch carrying commits, no kept worktree, no gate left incomplete, no item ended at a bound, no leftover patch, no label write the tracker refused, no landing a merge refused
+run#anUnreadableItemIsNotTheEndOfTheRun| worktree: no branch of the loop to prune: expected '21', got 'none'
+--- run#anUnreadableItemIsNotTheEndOfTheRun[0] (exit 1)
+  the item the tracker did not answer for is recorded rather than left unrecorded: agent-issue-loop: items=1 minutes=90 review=off pre-gate-review=off may-close=yes push=no max-decisions=10 max-review-rounds=2 review-read-only=on strict-outside-write=no child-max-seconds=7200 child-turns-max=worker:300,worker-gate:100,worker-tail:65,worker-rework:150,reviewer:120,reviewer-pre-gate:110 child-checks-max=40 item-context-warn=90000 item-context-max=250000 item-context-bounds=worker:250000,worker-gate:250000,worker-tail:250000,worker-rework:250000,reviewer:250000,reviewer-pre-gate:250000 min-free-mib=1024 free-mib=5335 dry-run=0 reset-worktree=0 agent-roles=worker-gate,worker-tail,worker-rework,reviewer,reviewer-pre-gate quota=off record=/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/issue-loop/run-events.jsonl record-max=4194304
+run: the pre-screen runs next and is not instant; live view: bash tools/loop/state.sh show · state directory /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/issue-loop
+lock held: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/issue-loop/lock (owner 689913)
+state: budget 1 items / 90 min · review off · may-close yes · max-decisions 10 · max-review-rounds 2 · base 5debc919fe2e
+state: bounds result 2000 · context warn 90000 · context max 250000 · worker prompt 35000
+state: deadline 2026-12-30T07:47:19Z
+base-red: measured by the gate that first needs a step — no pre-flight runs at the start
+the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
+loop: pre-screen · 8s · started — its own output follows as it is written, its text is kept in /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/issue-loop/prescreen.log
+pre-screen: 0 eligible, 0 excluded — gates 2-5 stay the worker's (design D6)
+loop: pre-screen · 11s · finished (exit 3) — the run decides on it next
+nothing eligible: the pre-screen found no candidate this run may work
+**agent-issue-loop — 2026-12-30T06:17:25Z** (budget 1 items / 90 min · review off · review rounds 2 · may-close yes · max-decisions 10 · base 5debc919fe2e)
+
+source: the state file is the authority for every figure below · the record is a cross-check (--from-events)
+
+bounds: result bound 2000 · context warn 90000 · context max 250000 · worker prompt 35000
+
+closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 · tokens per landed item - · budget left 1 items / 90 min · spent 0 min
+
+stop: not stopped — the run is still going, or it ended without recording a reason
+
+over the item token bound (16858818 tokens): none
+bound: 0 of 0 items (-) · archive: -
+route: - · no guideline directory at guidelines — a route cannot resolve, so none is counted
+archive classes: -
+rounds a bound ended: 0 of 0 item(s) · none
+closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 of 1 items · budget 90 min
+
+| issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round | model |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — | — | — | — | — | nothing processed | — | — | — | — | — | — | — |
+
+merged finished attempts: none
+no exclusions
+
+skipped: none
+mis-diagnosed: none
+excluded before any work: none
+requests waiting: none
+cut short by the run's own bound: none
+what the bound cut from a round's input: none
+rounds a bound cut and the run restarted: none
+by epic: none — no item of this run recorded an epic
+decisions the owner owes: none
+reshape requests: none
+branches: none
+landed, removable: none
+publish refused: none
+worktree: not present at run end (/home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/worktrees/loop)
+state: /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-selftest.JmANFT/cases/000/tree/case.Zibu1J/repo/.pi/issue-loop/run.json
+
+trend — this run's own items; no rate is green or red in one run:
+  review: - · no round of this run ended in a verdict · 0 undecided · 0 never reviewed
+  waived: - · no item of this run closed
+  attributed: - · this state records no gate attribution — it was written before the report counted one
+  retried: 0 of 0 items were asked their change child twice
+  wall:   - · no item recorded a wall time
+  calls:  - · no item recorded a turn
+  reads:  - · no item recorded a file read · the rule counted no second read
+  volume: no item recorded a file read
+  phases: - · no item recorded a phase duration
+  gate share: - · no item recorded a phase duration, so no item holds a gate bucket to take a share of
+  outside items: - · this state records no run window — the run has not stopped, or its record carries no start and stop to measure
+  roles:  - · no item recorded a session role
+  after the first gate: - · no item of this run ran a gate in its stream
+  truncated: - · no item had its stream rotated
+  landings: - · no item of this run landed
+
+actions the caller owes: decide 0 · land 0 · resume 0 · worktree 0
+  none — no decision, no branch carrying commits, no kept worktree, no gate left incomplete, no item ended at a bound, no leftover patch, no label write the tracker refused, no landing a merge refused
+worktree: no branch of the loop to prune: expected '21', got 'none'
+FAIL run#anUnreadableItemIsNotTheEndOfTheRun
+loop-selftest: 1 of 1 cases failed

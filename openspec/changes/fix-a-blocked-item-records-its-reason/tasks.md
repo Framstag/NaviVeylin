@@ -4,8 +4,8 @@
       `3a54da2c9ef5fb9136887e58016c748340efdca6` and copy the red output into `evidence/red-on-HEAD.log` and
       `evidence/red-on-HEAD.xml`
 - [x] 1.2 Add `block_stop_class_for_refusal` to `tools/loop/worktree-arm.sh`, pass `--stop-reason` on the
-      refused-start arm (`:206`) with the first-clause note fallback, and classify the other direct blocked writes
-      at `:95`, `:117`, `:291` and `tools/loop/run.sh:836`
+      refused-start arm (`:227`) with the first-clause note fallback, and classify the other direct blocked writes
+      at `:109`, `:131`, `:313` and `tools/loop/run.sh:836`
 - [x] 1.3 Extend the closed vocabulary and its usage error in `tools/loop/state-item.sh` with `branch-carries-work`,
       `base-moved` and `gate-red`
 - [x] 1.4 Run the focused cases green and copy the output into `evidence/green-on-change.log` and

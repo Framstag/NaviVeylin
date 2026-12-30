@@ -514,13 +514,34 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
     # outside the child — and a value of 0 declares no such bound.
     stall_cap=$(loop_conf_value LOOP_CHILD_STALL_MAX_SECONDS)
     case "$stall_cap" in ''|*[!0-9]*) stall_cap=1200 ;; esac
+    # A tool call that changes nothing the item keeps is not progress (issue #1844). The clock below reads the
+    # stream's mtime, and a worker's poll is `sleep 600; tail …`: one call every ten minutes, each writing the
+    # stream inside the recorded window, so the clock never reaches its bound however long the poll runs — measured
+    # 2026-12-30 on #1790, whose event stream ends on that call repeated, cut at the wall-clock cap instead.
+    # The worktree is what the item keeps, so a phase that adds no changed file and no commit for the whole bound
+    # is waiting, not working, whatever its stream says. Only the phases that write the tree are read this way:
+    # the reviewer, the gate and the tail children never touch it, and their own clock is the mtime one.
+    case "$phase" in
+      worker|worker-rework|worker-tail)
+        progress_sig="$(git -C "$LOOP_WORKTREE" status --porcelain 2>/dev/null | wc -l | tr -d ' '):$(git -C "$LOOP_WORKTREE" rev-list --count "${base:-HEAD}..HEAD" 2>/dev/null || printf 0)"
+        if [ "${progress_sig:-}" != "${progress_last:-}" ]; then
+          progress_last="$progress_sig"
+          progress_at="$now"
+        fi
+        ;;
+    esac
     if [ "$stall_cap" -gt 0 ]; then
       quiet=$(($(date +%s) - $(stat -c %Y "$2" 2>/dev/null || printf '%s' "$now")))
       [ "$quiet" -ge 0 ] || quiet=0
-      if [ "$quiet" -ge "$stall_cap" ]; then
+      idle="$quiet"
+      if [ -n "${progress_at:-}" ]; then
+        still=$((now - progress_at))
+        [ "$still" -gt "$idle" ] && idle="$still"
+      fi
+      if [ "$idle" -ge "$stall_cap" ]; then
         ended_by=stall
         timed_out=1
-        loop_emit child-stall-ended phase="$phase" silent="$(fmt_elapsed "$quiet")" --stderr
+        loop_emit child-stall-ended phase="$phase" silent="$(fmt_elapsed "$idle")" progress="${progress_last:-none}" --stderr
         kill_child_tree "$child"
         sleep 1
         kill -KILL -"$child" 2>/dev/null || true

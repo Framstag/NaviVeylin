@@ -3,7 +3,7 @@
 ## Root cause
 
 One mechanism: the item boundary's standing-request pass (`land_clean_requests`,
-`tools/loop/close-arm.sh:351-422` on base `16bb488f6f34f724dd3ac59e6e950194a166456c`) lists only the owner's
+`tools/loop/close-arm.sh:351-422` on base `cc04595a593e5618a09cecc566f603e9e8ebc5ab`) lists only the owner's
 `OPEN` requests (`gh pr list` with no state filter, then `.state == "OPEN"` at lines 369 and 380), and the only other
 way the run closes an item without a fresh child — `adopt_finished_attempt` (`tools/loop/leftovers.sh:23`) — needs a
 kept local branch to adopt. A request the forge merged outside the run answers `MERGED` and its branch is gone from

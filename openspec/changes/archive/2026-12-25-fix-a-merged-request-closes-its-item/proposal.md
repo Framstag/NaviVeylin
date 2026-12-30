@@ -5,7 +5,7 @@
 ## Why
 
 **Root cause.** `land_clean_requests` (`tools/loop/close-arm.sh:351-422` on base
-`16bb488f6f34f724dd3ac59e6e950194a166456c`) reads only the owner's *open* requests — `gh pr list` without a state
+`cc04595a593e5618a09cecc566f603e9e8ebc5ab`) reads only the owner's *open* requests — `gh pr list` without a state
 filter answers `OPEN` requests and the pass filters `.state == "OPEN"` (`tools/loop/close-arm.sh:369`,
 `tools/loop/close-arm.sh:380`) — and `adopt_finished_attempt` (`tools/loop/leftovers.sh:23`) closes an item only when
 it can adopt a kept **local branch** onto the base. A request the forge merged outside the run is `MERGED`, its branch
@@ -19,7 +19,7 @@ landing, while the shipped clean-request case `leftovers#aCleanRequestIsLanded`
 left as it stands. `tools/look.sh 'land_clean_requests'` prints `LOOK: 25 matches in 13 files` over this change:
 the function is called at the boundary (`tools/loop/run.sh:1270`) and read one list of open requests before this
 change; nothing read a `MERGED` request back against the item its branch names. The claim holds on the base commit
-`16bb488f6f34f724dd3ac59e6e950194a166456c`.
+`cc04595a593e5618a09cecc566f603e9e8ebc5ab`.
 
 **The red test.** `land#aMergedRequestClosesItsItem` (`tools/loop/tests/cases/land.sh`) on the base commit,
 production files unchanged:
@@ -42,4 +42,4 @@ landing"; its paragraph states the boundary rule this change adds.
 `tools/loop/tests/loop-case-index.sh`), 1 engine file changed (`tools/loop/close-arm.sh`), 1 layout bound raised for
 `tools/loop/close-arm.sh` beside the bounds for the two test files, 1 mutation row, 1 guideline paragraph, 1 shipped
 spec requirement and the existing `agent-issue-loop` classification (no new `specs.json` entry) — no compiled file;
-`tools/look.sh 'land_clean_requests'` prints `LOOK: 19 matches in 10 files`.
+`tools/look.sh 'land_clean_requests'` prints `LOOK: 25 matches in 13 files`.

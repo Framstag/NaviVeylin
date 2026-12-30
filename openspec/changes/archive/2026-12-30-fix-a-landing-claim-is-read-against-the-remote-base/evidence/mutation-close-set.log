@@ -1,0 +1,24 @@
+A1.1	close#writesTheSettledStatus	the settled state being written before the closure — without it an item is closed and still reads on-hold
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/close.sh
+  GREEN(exit 0)  restored, and the case passes again
+A1.2	close#writesTheSettledStatus	a person's not-planned decision recording the state a fix records
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/close.sh
+  GREEN(exit 0)  restored, and the case passes again
+A1.3	close#keepsTheItemOpenWhenTheStateCannotBeWritten	a rejected label write exiting 0, so the caller proceeds from a state the tracker does not carry
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/update.sh
+  GREEN(exit 0)  restored, and the case passes again
+A1.4	close#refusesAProfileThatNamesNoSettledState	a half-adapted profile being refused instead of silently recording the fix state
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/close.sh
+  GREEN(exit 0)  restored, and the case passes again
+A1.5	update#commentOnlyReportsNoStatusWrite	the `already carries` note being printed only by a call that named a state (#182)
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/update.sh
+  GREEN(exit 0)  restored, and the case passes again
+A1.6	close#refusesAClosureTheBaseDoesNotCarry	the ancestry check a closure's claim rests on (#715) — without it the item is closed on a commit the base branch does not carry, which is the state five items of the run of 2026-10-30 were found in
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/close.sh
+  GREEN(exit 0)  restored, and the case passes again
+A1.7	close#aLandingClaimTheRemoteDoesNotCarryIsRefused	the remote-tracking ref a closure's claim is read against (#1816) — with the local branch again a commit only the working copy carries closes the item, which is how #1620 was closed and reopened by hand
+  RED(exit 1)  1 occurrence(s) replaced in tools/issues/close.sh
+  GREEN(exit 0)  restored, and the case passes again
+
+mutate: 7 mutation(s) run, 7 went red and restored green, 0 problem(s)
+mutate: the whole set is falsified — every named case failed with its mutation in place and passed again after the restore

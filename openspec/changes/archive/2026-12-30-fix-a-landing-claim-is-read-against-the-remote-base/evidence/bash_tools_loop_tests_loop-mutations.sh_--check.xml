@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-mutations.sh --check" tests="625" failures="0" errors="0" time="420" timestamp="2026-12-30T22:10:12Z">
+  <system-out>loop-mutations: all 625 cases passed — every selected record applies to the file it names</system-out>
+</testsuite>

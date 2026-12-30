@@ -286,7 +286,7 @@ case_labels_closeNamesTheSettledTransition() {
 }
 case_labels_closeRefusesACommitTheBaseDoesNotCarry() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/labels.sh tools/loop/lib.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
-  local d p log out status sha base_sha
+  local d p log out status sha base_sha local_only_sha
   p=$(new_project); d=$(scratch)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario retired)
   log="$d/gh-close-unlanded.log"; : > "$log"; export GH_STUB_RECORD="$log"
@@ -316,6 +316,20 @@ case_labels_closeRefusesACommitTheBaseDoesNotCarry() {
   assert_eq "0" "$status" "a closure on a commit the base carries is recorded: $out"
   assert_contains "$(grep 'issue edit' "$log" || true)" "--add-label status/fixed-by" "the settled state is recorded"
   assert_eq "1" "$(grep -c 'issue close' "$log")" "and the item is closed"
+
+  # A commit only the local base branch carries is not a landing either (#1816): the base branch a closure's
+  # claim is read against is the remote's `origin/main`, not this working copy's `main`.
+  printf 'a local landing only\n' > "$p/LOCAL"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.email=selftest@example.invalid -c user.name=selftest commit -qm 'a local landing only' >/dev/null 2>&1 ||
+    fail "could not commit the local landing"
+  local_only_sha=$(git -C "$p" rev-parse HEAD)
+  : > "$log"
+  out=$(run_labels "$p" close 21 --landed "$local_only_sha" --reason "the fixture cause" --evidence "the fixture evidence" 2>&1)
+  status=$?
+  assert_eq "3" "$status" "a closure whose commit is only on the local base is a policy refusal: $out"
+  assert_contains "$out" "not-on-base" "the refusal names its reason"
+  [ ! -s "$log" ] || fail "a refused local-only closure wrote to the tracker: $(cat "$log")"
 
   # `--landed` is the close verdict's own argument: another verdict claims no landing.
   out=$(run_labels "$p" pick 21 --landed "$base_sha" 2>&1); status=$?

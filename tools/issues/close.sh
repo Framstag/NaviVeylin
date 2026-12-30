@@ -23,8 +23,10 @@
 # item's *branch*, and a branch is exactly what the base may carry none of — five items read
 # `CLOSED status/fixed-by` on 2026-10-30 while their commits sat on a branch the base never received. A completed
 # closure that names a commit refuses with exit 3 and the reason `not-on-base` unless `git merge-base --is-ancestor`
-# finds it on the base branch the profile's `baseBranch` names (the repository's own default branch where the
-# profile names none), and the refusal names the ref, the base branch and the landing the item still needs. It is
+# finds it on the base branch's remote-tracking ref (`refs/remotes/origin/<base>`) — never the local branch, which
+# carries commits the remote never received (#1816) — and the refusal names the ref, the base branch and the landing
+# the item still needs. The base name is the profile's `baseBranch`, falling back to the repository's own default
+# branch where the profile names none. It is
 # refused before the first write, so nothing is posted, labelled or closed. A closure that names no commit is
 # untouched: a person's not-planned retirement and a check's metric closure make no claim about a commit, which is
 # why `--not-planned` refuses `--landed` as a usage error rather than checking a landing nothing landed.
@@ -330,7 +332,8 @@ fi
 if [ -n "$landed" ]; then
   # The branch name is this project's, so the profile carries it: an engine that wrote it would be the project
   # inside the tool (`tools/check-portability.sh`). A profile that records none is read against the repository's
-  # own default branch, which is the branch it merges into.
+  # own default branch, which is the branch it merges into. The claim is read against the remote-tracking ref,
+  # never the local branch: the local base can carry a commit `origin/<base>` never received (#1816).
   base_branch=$(jq -r '.baseBranch // empty' "$profile" 2>/dev/null) || base_branch=""
   if [ -z "$base_branch" ]; then
     base_branch=$(git -C "$ISSUES_ROOT" symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null) || base_branch=""
@@ -338,20 +341,21 @@ if [ -n "$landed" ]; then
   fi
   base_commit=""
   if [ -n "$base_branch" ]; then
-    base_commit=$(git -C "$ISSUES_ROOT" rev-parse --verify --quiet "${base_branch}^{commit}" 2>/dev/null) || base_commit=""
+    base_commit=$(git -C "$ISSUES_ROOT" rev-parse --verify --quiet "refs/remotes/origin/${base_branch}^{commit}" 2>/dev/null) || base_commit=""
   fi
   # A base branch this tree cannot resolve is no verdict about the item, so it is refused as the unread claim it
   # is rather than reported as a landing that is owed.
   [ -n "$base_commit" ] || issues_refuse "not-on-base" \
-    "$landed cannot be read against a base branch — this tree resolves none, so no claim about the item's landing can be checked until the profile's baseBranch names the branch it merges into"
+    "$landed cannot be read against a base branch — this tree resolves no remote-tracking ref refs/remotes/origin/${base_branch:-<base>}, so no claim about the item's landing can be checked until the profile's baseBranch names the branch it merges into and its remote-tracking ref exists"
   landed_commit=$(git -C "$ISSUES_ROOT" rev-parse --verify --quiet "${landed}^{commit}" 2>/dev/null) || landed_commit=""
   [ -n "$landed_commit" ] || issues_refuse "not-on-base" \
     "$landed does not resolve in this tree, so no base branch carries it — the item is not fixed in the tree"
   if ! git -C "$ISSUES_ROOT" merge-base --is-ancestor "$landed_commit" "$base_commit" >/dev/null 2>&1; then
     # The refusal names the ref, the base branch and the landing the item still needs — the same sentence the
-    # loop's `adopt-item` prints when it is handed a branch that finished and was never landed.
+    # loop's `adopt-item` prints when it is handed a branch that finished and was never landed. The ref it names
+    # is the remote-tracking one the claim was read against, so a reader sees which base answered the claim.
     issues_refuse "not-on-base" \
-      "$landed is not on the base branch $base_branch — the commit this closure's evidence names is on a branch the base has not received, so the item is not fixed in the tree; land that branch first (adopt-item merges a finished attempt onto the base), because a closure records a fix the tree carries"
+      "$landed is not on the base branch $base_branch (read against refs/remotes/origin/${base_branch}) — the commit this closure's evidence names is on a branch the base has not received, so the item is not fixed in the tree; land that branch first (adopt-item merges a finished attempt onto the base), because a closure records a fix the tree carries"
   fi
 fi
 

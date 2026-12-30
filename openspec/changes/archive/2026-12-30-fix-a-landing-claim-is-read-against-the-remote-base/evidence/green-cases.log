@@ -1,0 +1,25 @@
+green cases — run on the tree with the fix (base commit 2b4c02bda plus the change)
+
+bash tools/issues/tests/issue-tooling-selftest.sh --case close#aLandingClaimTheRemoteDoesNotCarryIsRefused
+  PASS close#aLandingClaimTheRemoteDoesNotCarryIsRefused
+  full log: evidence/green-landing-claim.log
+
+bash tools/issues/tests/issue-tooling-selftest.sh --case close#refusesAClosureTheBaseDoesNotCarry
+  PASS close#refusesAClosureTheBaseDoesNotCarry
+  full log: evidence/green-old-case.log
+
+bash tools/loop/tests/loop-selftest.sh --case labels#closeRefusesACommitTheBaseDoesNotCarry
+  PASS labels#closeRefusesACommitTheBaseDoesNotCarry
+  full log: evidence/green-labels.log
+
+bash tools/issues/tests/issue-tooling-selftest.sh
+  issue-tooling-selftest: all 229 cases passed (JDK 21, offline, no token, HEAD 2b4c02bda, tools a56aa310973b, 2026-12-30T22:09:11Z)
+  full log: evidence/green-issues-full.log
+
+bash tools/loop/tests/loop-mutations.sh --check
+  loop-mutations: all 625 cases passed — every selected record applies to the file it names
+  full log: evidence/mutation-check.log
+
+bash tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --root .
+  mutate: 7 mutation(s) run, 7 went red and restored green, 0 problem(s)
+  full log: evidence/mutation-close-set.log

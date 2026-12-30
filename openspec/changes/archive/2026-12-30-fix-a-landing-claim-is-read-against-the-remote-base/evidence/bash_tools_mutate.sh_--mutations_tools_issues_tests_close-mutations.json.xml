@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --root ." tests="7" failures="0" errors="0" time="120" timestamp="2026-12-30T22:10:12Z">
+  <system-out>mutate: 7 mutation(s) run, 7 went red and restored green, 0 problem(s) — mutate: the whole set is falsified — every named case failed with its mutation in place and passed again after the restore</system-out>
+</testsuite>

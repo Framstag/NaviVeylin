@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="red-on-HEAD" tests="2" failures="2" errors="0" time="95" timestamp="2026-12-30T22:10:12Z">
+  <system-out>close#aLandingClaimTheRemoteDoesNotCarryIsRefused: a landing claim the remote does not carry is a policy refusal: closed #24 (completed): expected '3', got '0' (FAIL) — labels#closeRefusesACommitTheBaseDoesNotCarry: a closure whose commit is only on the local base is a policy refusal: close #21: expected '3', got '0' (FAIL) — run on the base commit 2b4c02bda before the fix; logs evidence/red-issues.log, evidence/red-loop.log</system-out>
+</testsuite>

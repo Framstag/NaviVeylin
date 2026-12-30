@@ -1,0 +1,87 @@
+loop-mutations: selected 29 of 625 records (files: tools/loop/lib.sh)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-mutations.FvK24e
+RED    25.1  worktree#keepsSourcesNotBuildOutput   (the symlink refusal that keeps the cleanup inside a kept worktree) [16627 ms]
+       2026-12-30T22:11:18Z — case log line 1: a recorded path that is a symlink was removed from the kept worktree
+RED    26.2  state#inheritedStatePathOutsideTheTreeIsIgnored   (the guard that ignores a run identity named from outside this tree (issue #214)) [894 ms]
+       2026-12-30T22:11:19Z — case log line 2: a state path named from outside the tree is not written: expected '{"sentinel":"a state file no tree here owns"}', got '{"current":null,"excluded":[],"items":[],"live":[],"queue":[],"run":{"base":"743c0cd379fc9d868c8ef5067831b2622b606276","
+RED    28.1  clean#interruptedSuiteEndsItsProcessGroup   (the one implementation of ending a process group a layer of the loop started) [11150 ms]
+       2026-12-30T22:11:30Z — case log line 1: 10 s after TERM the suite was still running its case (driver alive: 0) and left 2 process(es) of it running: 617723 617724 — a suite ended by a signal must end the case and everything the case started, at once
+RED    34.3  run#everyPhaseBoundaryIsPrinted   (the elapsed field of a phase line (issue #191)) [15889 ms]
+       2026-12-30T22:11:46Z — case log line 1: the pre-screen is announced and reported: expected '2', got '0'
+RED    34.4  run#everyPhaseBoundaryIsPrinted   (the rule that a phase line is terminal output and never a state field (issue #191)) [16469 ms]
+       2026-12-30T22:12:03Z — case log line 1: no progress line is written to the state file: 'loop: ' should not appear in: {"current":null,"excluded":[],"items":[{"adopted":null,"at":"2026-12-30T22:12:01Z","boundKey":null,"boundValue":null,"change":"2026-01-01-fix-demo","class":"bug",
+RED    35.1  worktree#reusesABranchWhoseWorkAlreadyLanded   (the patch identity a branch is read by, instead of its commit objects) [1920 ms]
+       2026-12-30T22:12:04Z — case log line 4: a branch whose work the base already carries was refused: loop: branch fix/issue-21-demo already exists and carries commits the base does not — a previous attempt's work is on it:
+RED    75.2  run#aVerdictOutsideTheListWritesNoLabel   (the question `roles.shapingVerdicts` answers — whether a verdict is a shaping verdict — so every hold would carry the shaping label (capability `shaping-inbox`, D2)) [1347 ms]
+       2026-12-30T22:12:06Z — case log line 1: and no shaping label is written: expected '0', got '1'
+RED    88.1  worktree#aSetAsideBranchWhosePatchesLandedIsRemoved   (the set-aside namespace among the branches a sweep enumerates, so a branch the run set aside is invisible to both removal paths again (issue #803)) [1018 ms]
+       2026-12-30T22:12:07Z — case log line 1: a set-aside branch whose patches are in the base is swept: 'would remove loop/leftover/issue-21-demo-20260101T000000Z' not found in: would remove fix/issue-21-demo (its patches are in the base)
+RED    99.1  labels#closeRefusesACommitTheBaseDoesNotCarry   (the loop asking the base branch before it settles the item, so the state write lands and the closure is refused after it — the item reads settled on a fix the tree does not have, which no later run revisits (issue #715)) [1399 ms]
+       2026-12-30T22:12:08Z — case log line 1: a refused closure wrote to the tracker: gh issue edit 21 --add-label status/fixed-by --remove-label agent/in-progress --remove-label status/retired
+RED    99.2  labels#closeRefusesACommitTheBaseDoesNotCarry   (the remote-tracking ref the loop reads a closure claim against (#1816), so the local branch again decides the landing and a commit only the working copy carries settles the item) [52 ms]
+RED    262.3  gate#aThirdFullRunInOneSessionIsRefused   (the digest of the change itself, so a tree corrected after the gate reads as the tree the gate measured (issue #819)) [1063 ms]
+       2026-12-30T22:12:09Z — case log line 1: a tree corrected after the gate is a tree the gate never saw: head=6aa07377feb1c77e47e84786ac3b748a54e3d898 diff=0000000000000000
+RED    262.4  gate#theGateAndTheRoundNameOneTree   (the path set the one derivation leaves the generated trees out of, so a gate reads its own evidence as a correction of the tree it measured (issue #819)) [797 ms]
+       2026-12-30T22:12:10Z — case log line 1: the gate's tree and the tree the round is handed are one digest, so the evidence a gate writes cannot read as a correction: expected '3d96e1b9a404715b', got '2b0fc8428692d795'
+RED    262.5  gate#aMovedChangeNamesTheSameTree   (the files a change carries in the digest, so a change being worked is in no listing the derivation reads while every path of its archived self is (issue #837)) [739 ms]
+       2026-12-30T22:12:11Z — case log line 1: a change being worked is in the tree the gate names, evidence or not: e3b0c44298fc1c14
+RED    262.6  gate#aMovedChangeNamesTheSameTree   (the date prefix removed from a change path under the archive, so a change renamed into the archive is a different tree from the one the gate named (issue #837)) [747 ms]
+       2026-12-30T22:12:12Z — case log line 1: the archive's move of a change nobody corrected is the tree the gate measured: expected '077cde14780a260c', got '6ead8ac2b170551a'
+RED    262.7  gate#aRedGateRestoresTheChangeToItsUnarchivedName   (the move that puts a change back under its unarchived name, so an item whose gate did not pass is left archived and the next attempt reads it as work nobody graded (issue #837)) [677 ms]
+       2026-12-30T22:12:12Z — case log line 1: the restore a red gate owes the item succeeds: LOOP-CHANGE-RESTORE-REFUSED: openspec/changes/archive/2026-11-10-demo could not be moved back to openspec/changes/demo: expected '0', got '1'
+GREEN  272.1  report#aCallThatNamesTheGateIsNotAGateRun   <-- the case did not notice the mutation [3631 ms]
+GREEN  272.2  report#aCallThatNamesTheGateIsNotAGateRun   <-- the case did not notice the mutation [3509 ms]
+GREEN  272.3  report#aCallThatNamesTheGateIsNotAGateRun   <-- the case did not notice the mutation [3567 ms]
+GREEN  855.1  report#aCheckTheGateWouldRunIsTheGateTime   <-- the case did not notice the mutation [3590 ms]
+RED    882.2  run#childPastItsCheckBoundIsCut   (the clause that reads the program a call runs, so a call that only names the path of a program the gate-s checks start is counted as one that ran it and the transcript names four checks where the child ran two (issue #882)) [14530 ms]
+       2026-12-30T22:12:41Z — case log line 1: and counts the two checks the child ran, not the two calls that only read the gate's file: 'after 2 check(s)' not found in: Fertig                     "${cmd[@]}" "${extension[@]}" "${policy[@]}" "${mode[@]}" "${context[@]}" "$prompt_arg" |
+RED    937.1  run#aChildCheckSkipsTheGatesOwnSuite   (the arm that classes a whole run of a check programme as the gate-s work, so the suite a child runs by hand is one of its 40 checks again and the bound cuts a child for the work the gate re-runs (issue #937)) [637 ms]
+       2026-12-30T22:12:42Z — case log line 1: a child that ran the gate's whole suite by hand spends no check of the bound (issue #937): it read '4 4': expected '0 4', got '4 4'
+RED    937.2  run#aFocusedCaseIsStillAChildCheck   (the narrowing that keeps a call with --case or --tests a child-s check, so every call to a check programme reads as the gate-s and no focused iteration is bounded at all (issue #937)) [636 ms]
+       2026-12-30T22:12:42Z — case log line 1: a child's focused cases are still the checks its bound counts (issue #937): it read '0 2': expected '2 2', got '0 2'
+RED    944.2  gate#theBaseStateIsMeasuredWhenTheGateFirstNeedsIt   (a worktree of the run's own repository as a tree the run's state belongs to, so a gate run in the item's worktree resolves no record and measures nothing — the state the gate writes and the next gate reads is gone (issue #944)) [1402 ms]
+       2026-12-30T22:12:44Z — case log line 1: the gate measured the step's base state and carried the red it found: LOOP-GATE-PROFILE: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.JIBGvY/cases/000/tree/case.HmhTvA/gate.conf — pinned; not the profile beside t
+RED    974.1  check#aRouteSectionResolvesAgainstItsDocument   (the comparison that resolves a cited § against the `## ` headings the document carries, so any id resolves and the id a document does not carry is filed as a route (issue #974)) [758 ms]
+       2026-12-30T22:12:45Z — case log line 1: a § the document does not have is refused: ok   C1 §references: 1 checked, 0 exempted as archived pointers
+RED    1113.1  report#theRouteShareIsPrinted   (the resolution the report counts, so every cited id resolves and a report no document carries is counted as routed (issue #1113)) [2241 ms]
+       2026-12-30T22:12:47Z — case log line 1: the numerator is the item whose route resolves and the denominator the two items whose change carries a route: 'route: 1 of 2 item(s)' not found in: route: 2 of 2 item(s) whose report routes (100.0 %) · archive: -
+RED    1148.1  run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn   (the dot clause that makes a root dot-note residue by its shape, so a scratch name no pattern list carries refuses the next start again — the shape that cost 3.5 h on the night of 2026-11-27 (issue #1148)) [9385 ms]
+       2026-12-30T22:12:56Z — case log line 1: and it is quarantined by its shape, not by a name a list would have to carry
+RED    977.1  run#aDivergentRouteIsPrintedBesideTheVerdict   (the line the comparison leaves, deleted, so two sets that differ record nothing and the report prints no divergence — the silence the item was filed against (issue #977)) [18985 ms]
+       2026-12-30T22:13:15Z — case log line 1: and the record names both routes it compared, so the number the rate needs exists: expected 'worker §5 · reviewer §7', got 'null'
+RED    1182.1  run#theItemsStateIsOneCommentEditedInPlace   (the id the first answer carried is recorded, so every later transition edits that comment instead of posting another) [20139 ms]
+       2026-12-30T22:13:35Z — case log line 1: the item's state is one comment, not one per transition — recorded: gh issue edit 21 --add-label agent/in-progress
+RED    1516.1  worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept   (the bounded retry of the open pull requests read before a remote ref is kept (issue #1516)) [759 ms]
+       2026-12-30T22:13:36Z — case log line 1: the sweep did not remove the landed head after retrying the failed read: 'removed origin/fix/issue-1-landed' not found in: kept origin/fix/issue-1-landed — the open pull requests could not be read
+restore 25.1 worktree#keepsSourcesNotBuildOutput green again
+restore 26.2 state#inheritedStatePathOutsideTheTreeIsIgnored green again
+restore 28.1 clean#interruptedSuiteEndsItsProcessGroup green again
+restore 34.3 run#everyPhaseBoundaryIsPrinted green again
+restore 34.4 run#everyPhaseBoundaryIsPrinted green again
+restore 35.1 worktree#reusesABranchWhoseWorkAlreadyLanded green again
+restore 75.2 run#aVerdictOutsideTheListWritesNoLabel green again
+restore 88.1 worktree#aSetAsideBranchWhosePatchesLandedIsRemoved green again
+restore 99.1 labels#closeRefusesACommitTheBaseDoesNotCarry green again
+restore 99.2 labels#closeRefusesACommitTheBaseDoesNotCarry green again
+restore 262.3 gate#aThirdFullRunInOneSessionIsRefused green again
+restore 262.4 gate#theGateAndTheRoundNameOneTree green again
+restore 262.5 gate#aMovedChangeNamesTheSameTree green again
+restore 262.6 gate#aMovedChangeNamesTheSameTree green again
+restore 262.7 gate#aRedGateRestoresTheChangeToItsUnarchivedName green again
+restore 272.1 report#aCallThatNamesTheGateIsNotAGateRun green again
+restore 272.2 report#aCallThatNamesTheGateIsNotAGateRun green again
+restore 272.3 report#aCallThatNamesTheGateIsNotAGateRun green again
+restore 855.1 report#aCheckTheGateWouldRunIsTheGateTime green again
+restore 882.2 run#childPastItsCheckBoundIsCut green again
+restore 937.1 run#aChildCheckSkipsTheGatesOwnSuite green again
+restore 937.2 run#aFocusedCaseIsStillAChildCheck green again
+restore 944.2 gate#theBaseStateIsMeasuredWhenTheGateFirstNeedsIt green again
+restore 974.1 check#aRouteSectionResolvesAgainstItsDocument green again
+restore 1113.1 report#theRouteShareIsPrinted green again
+restore 1148.1 run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn green again
+restore 977.1 run#aDivergentRouteIsPrintedBesideTheVerdict green again
+restore 1182.1 run#theItemsStateIsOneCommentEditedInPlace green again
+restore 1516.1 worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept green again
+
+red-when-mutated: 25 · not-noticed: 4 · restore-failures: 0
+loop-mutations: 29 record(s), 24 green run(s) of 29 queued — red 154.5 s, green 109.7 s, total 264.4 s

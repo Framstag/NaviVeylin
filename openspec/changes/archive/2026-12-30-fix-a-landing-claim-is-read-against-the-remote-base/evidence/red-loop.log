@@ -1,0 +1,15 @@
+labels#closeRefusesACommitTheBaseDoesNotCarry|   a closure whose commit is only on the local base is a policy refusal: stub gh: recorded `gh issue edit`
+labels#closeRefusesACommitTheBaseDoesNotCarry| update: #21 removed status/retired — a settled state, displaced by --displace-settled
+labels#closeRefusesACommitTheBaseDoesNotCarry| stub gh: recorded `gh issue edit`
+labels#closeRefusesACommitTheBaseDoesNotCarry| update: #21 removed status/retired — a settled state, displaced by --displace-settled
+labels#closeRefusesACommitTheBaseDoesNotCarry| closed #21 (completed)
+labels#closeRefusesACommitTheBaseDoesNotCarry| close #21: expected '3', got '0'
+--- labels#closeRefusesACommitTheBaseDoesNotCarry[0] (exit 1)
+  a closure whose commit is only on the local base is a policy refusal: stub gh: recorded `gh issue edit`
+update: #21 removed status/retired — a settled state, displaced by --displace-settled
+stub gh: recorded `gh issue edit`
+update: #21 removed status/retired — a settled state, displaced by --displace-settled
+closed #21 (completed)
+close #21: expected '3', got '0'
+FAIL labels#closeRefusesACommitTheBaseDoesNotCarry
+loop-selftest: 1 of 1 cases failed

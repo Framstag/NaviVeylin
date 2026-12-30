@@ -93,6 +93,7 @@ ISSUES_SHELL_CASES=(
   'close#aProfileThatNamesOnlyTheBaseKeepsTheAllowlist'
   'close#namesTheSettledStateItDisplaces'
   'close#refusesAClosureTheBaseDoesNotCarry'
+  'close#aLandingClaimTheRemoteDoesNotCarryIsRefused'
   'decisions#listsTheQueueAndItsQuestions'
   'decisions#theQuestionIsNotTheVerdictWord'
   'decisions#aParkedItemIsListedAsParked'
@@ -315,6 +316,7 @@ issues_run_shell_case() {
     'close#aProfileThatNamesOnlyTheBaseKeepsTheAllowlist') case_close_aProfileThatNamesOnlyTheBaseKeepsTheAllowlist ;;
     'close#namesTheSettledStateItDisplaces') case_close_namesTheSettledStateItDisplaces ;;
     'close#refusesAClosureTheBaseDoesNotCarry') case_close_refusesAClosureTheBaseDoesNotCarry ;;
+    'close#aLandingClaimTheRemoteDoesNotCarryIsRefused') case_close_aLandingClaimTheRemoteDoesNotCarryIsRefused ;;
     'decisions#listsTheQueueAndItsQuestions') case_decisions_listsTheQueueAndItsQuestions ;;
     'decisions#theQuestionIsNotTheVerdictWord') case_decisions_theQuestionIsNotTheVerdictWord ;;
     'decisions#aParkedItemIsListedAsParked') case_decisions_aParkedItemIsListedAsParked ;;
@@ -3217,6 +3219,10 @@ case_close_refusesAClosureTheBaseDoesNotCarry() {
   git -C "$repo" add -A >/dev/null 2>&1
   git -C "$repo" commit -qm base >/dev/null 2>&1 || fail "could not commit the base"
   base=$(git -C "$repo" rev-parse HEAD)
+  # A remote whose base branch carries the base, so the claim is read against `origin/main`, not local `main`.
+  git init -q --bare "$dir/origin.git" >/dev/null 2>&1 || fail "could not create the remote"
+  git -C "$repo" remote add origin "$dir/origin.git" >/dev/null 2>&1 || fail "could not add the remote"
+  git -C "$repo" push -q origin main >/dev/null 2>&1 || fail "could not publish the base"
   # A commit the base does not carry: a branch cut from the base and never merged, which is the state all five
   # closures of 2026-10-30 cited.
   git -C "$repo" switch -q -c fix/issue-24-unlanded || fail "could not create the branch"
@@ -3269,6 +3275,44 @@ case_close_refusesAClosureTheBaseDoesNotCarry() {
   out=$(close_in_repo 25 --reason "fixed" --evidence "the case is green" --profile "$profile" 2>&1); status=$?
   assert_eq "0" "$status" "a closure naming no commit keeps the behaviour it had: $out"
   assert_eq "1" "$(grep -c 'issue close' "$log")" "and it still closes the item"
+  return 0
+}
+
+# A landing claim is evidence only when the remote's base carries it. The local base may be ahead of the
+# remote after a cooperative stop, so reading the local branch admits a commit the remote never received.
+case_close_aLandingClaimTheRemoteDoesNotCarryIsRefused() {
+  local dir repo log out status landed profile
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"; repo="$dir/repo"
+  mkdir -p "$repo"
+  git -C "$repo" init -q -b main || fail "could not create the throwaway repository"
+  git -C "$repo" config user.email selftest@example.invalid
+  git -C "$repo" config user.name selftest
+  printf 'the remote base\n' > "$repo/FILE"
+  git -C "$repo" add -A >/dev/null 2>&1
+  git -C "$repo" commit -qm base >/dev/null 2>&1 || fail "could not commit the remote base"
+  git -C "$repo" update-ref refs/remotes/origin/main HEAD
+  printf 'the local-only landing\n' > "$repo/LOCAL"
+  git -C "$repo" add -A >/dev/null 2>&1
+  git -C "$repo" commit -qm local-only >/dev/null 2>&1 || fail "could not commit the local-only landing"
+  landed=$(git -C "$repo" rev-parse HEAD)
+  export GH_STUB_DIR="$dir" GH_STUB_RECORD="$log"
+  profile=$(profile_path)
+
+  close_in_repo() { ( cd "$repo" && run_tool close.sh "$@" ); }
+  status_tracker "$dir" 24 status/on-hold class/bug category/car source/agent agent/eligible
+  out=$(close_in_repo 24 --reason "fixed" --evidence "the local base carries $landed" --landed "$landed" \
+    --profile "$profile" 2>&1); status=$?
+  assert_eq "3" "$status" "a landing claim the remote does not carry is a policy refusal: $out"
+  assert_contains "$out" "not-on-base" "the refusal names its reason"
+  assert_contains "$out" "$landed" "the refusal names the commit the claim rests on"
+  assert_contains "$out" "origin/main" "the refusal names the remote-tracking base"
+  [ ! -s "$log" ] || fail "nothing may be written for a claim the remote does not carry: $(cat "$log")"
+
+  git -C "$repo" update-ref refs/remotes/origin/main "$landed"
+  out=$(close_in_repo 24 --reason "fixed" --evidence "the remote carries $landed" --landed "$landed" \
+    --profile "$profile" 2>&1); status=$?
+  assert_eq "0" "$status" "a landing claim the remote carries closes: $out"
+  assert_eq "1" "$(grep -c 'issue close' "$log")" "and exactly one closure is written"
   return 0
 }
 

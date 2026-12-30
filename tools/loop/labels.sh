@@ -280,7 +280,7 @@ if [ -n "$landed" ]; then
   landed_check=0
   loop_landed_on_base "$landed" || landed_check=$?
   if [ "$landed_check" -ne 0 ]; then
-    base_ref=$(loop_base_ref)
+    base_ref="origin/$(loop_base_ref)"
     case "$landed_check" in
       2) landed_detail="$landed does not resolve in this tree, so the base branch cannot carry it" ;;
       3) landed_detail="the base branch $base_ref does not resolve in this tree, so the claim cannot be read" ;;

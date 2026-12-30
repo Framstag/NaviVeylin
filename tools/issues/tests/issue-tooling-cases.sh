@@ -58,6 +58,7 @@ ISSUES_SHELL_CASES=(
   'close#recordsStateReason'
   'close#refusesOnPolicyFailure'
   'close#notPlannedNeedsNoOptIn'
+  'close#AContainerWhoseChildrenAreClosedIsClosedByTheRun'
   'list#filtersByEachCriterion'
   'list#idResolvesTheMarker'
   'list#idDoesNotMatchASubstring'
@@ -278,6 +279,7 @@ issues_run_shell_case() {
     'close#recordsStateReason') case_close_recordsStateReason ;;
     'close#refusesOnPolicyFailure') case_close_refusesOnPolicyFailure ;;
     'close#notPlannedNeedsNoOptIn') case_close_notPlannedNeedsNoOptIn ;;
+    'close#AContainerWhoseChildrenAreClosedIsClosedByTheRun') case_close_AContainerWhoseChildrenAreClosedIsClosedByTheRun ;;
     'list#filtersByEachCriterion') case_list_filtersByEachCriterion ;;
     'list#idResolvesTheMarker') case_list_idResolvesTheMarker ;;
     'list#idDoesNotMatchASubstring') case_list_idDoesNotMatchASubstring ;;
@@ -3296,6 +3298,76 @@ case_close_notPlannedNeedsNoOptIn() {
   assert_eq "0" "$status" "a not-planned closure needs no opt-in: $out"
   grep -q -- '--reason not\\ planned' "$log" || fail "the CLI spelling of not planned must be used (#195)"
   [ "$(grep -c 'issue comment' "$log" || true)" -ge 1 ] || fail "the reason and its evidence are posted"
+  return 0
+}
+
+# A container whose every sub-issue is closed is retired by the run's own path, and the opt-in it never carries is
+# not written to make that happen (#1838). A container is never work — the pre-screen refuses it by type — so it
+# never carries the label that authorises unattended work, and writing that label to make the gate pass would be
+# the misuse the reserved label exists to prevent. The census of the closed sub-issues is the evidence, the reason
+# code is the container's own, and a container with an open sub-issue is left alone and reported.
+case_close_AContainerWhoseChildrenAreClosedIsClosedByTheRun() {
+  local dir log out status comment edit
+  dir=$(scratch)
+  log="$dir/calls.log"; : > "$log"
+  export GH_STUB_DIR="$dir" GH_STUB_RECORD="$log"
+
+  # The tracker: a container whose work is done, a container that still has work left, and one ordinary item.
+  jq -n '[
+    {number: 1014, title: "an epic whose work is done", state: "OPEN", stateReason: "", body: "",
+     author: {login: "Framstag"}, issueType: {name: "Epic"},
+     labels: [{name: "class/bug"}, {name: "category/ui"}, {name: "status/open"}, {name: "source/agent"}]},
+    {number: 999, title: "a finished child", state: "CLOSED", stateReason: "completed", body: "",
+     author: {login: "Framstag"}, issueType: {name: "Bug"}, parent: {number: 1014},
+     labels: [{name: "class/bug"}, {name: "status/fixed-by"}]},
+    {number: 943, title: "another finished child", state: "CLOSED", stateReason: "completed", body: "",
+     author: {login: "Framstag"}, issueType: {name: "Bug"}, parent: {number: 1014},
+     labels: [{name: "class/bug"}, {name: "status/fixed-by"}]},
+    {number: 1475, title: "an epic with work left", state: "OPEN", stateReason: "", body: "",
+     author: {login: "Framstag"}, issueType: {name: "Epic"},
+     labels: [{name: "class/bug"}, {name: "status/open"}]},
+    {number: 1493, title: "a finished child", state: "CLOSED", stateReason: "completed", body: "",
+     author: {login: "Framstag"}, issueType: {name: "Bug"}, parent: {number: 1475},
+     labels: [{name: "class/bug"}, {name: "status/fixed-by"}]},
+    {number: 1494, title: "an open child", state: "OPEN", stateReason: "", body: "",
+     author: {login: "Framstag"}, issueType: {name: "Bug"}, parent: {number: 1475},
+     labels: [{name: "class/bug"}, {name: "status/open"}]},
+    {number: 41, title: "an ordinary item", state: "OPEN", stateReason: "", body: "",
+     author: {login: "Framstag"}, issueType: {name: "Bug"},
+     labels: [{name: "class/bug"}, {name: "category/ui"}, {name: "status/open"}, {name: "source/agent"}]}
+  ]' > "$dir/issues.json"
+
+  # A container with an open sub-issue is left alone, and the refusal says which sub-issue is open.
+  out=$(run_tool close.sh 1475 --retire-container 2>&1); status=$?
+  assert_eq "3" "$status" "a container with an open sub-issue is refused, not retired"
+  assert_contains "$out" "container-open-child" "the refusal names the open sub-issue"
+  assert_contains "$out" "#1494" "the refusal names which sub-issue is open"
+  [ -z "$(grep 'issue close' "$log" || true)" ] || fail "a refused retirement closed the container"
+
+  # The container whose every sub-issue is closed is retired, with the census as its comment.
+  out=$(run_tool close.sh 1014 --retire-container 2>&1); status=$?
+  assert_eq "0" "$status" "the container's retirement succeeds: $out"
+  assert_contains "$out" "container_closed" "the closure carries the container's own reason code"
+  comment=$(grep -A 3 'issue comment' "$log" || true)
+  assert_contains "$comment" "#999 (closed)" "the census names every closed sub-issue"
+  assert_contains "$comment" "#943 (closed)" "the census names every closed sub-issue"
+  assert_contains "$comment" "container_closed" "the census is posted under the container's own reason code"
+  edit=$(grep 'issue edit' "$log" || true)
+  assert_contains "$edit" "--add-label status/retired" "the container leaves the backlog"
+  [ -z "$(grep 'agent/eligible' "$log" || true)" ] || fail "the retirement wrote the opt-in label: $(cat "$log")"
+
+  # An item that is not a container still refuses with the opt-in's own reason: the exemption is the container's.
+  out=$(run_tool close.sh 41 --retire-container 2>&1); status=$?
+  assert_eq "3" "$status" "an ordinary item without the opt-in is still refused"
+  assert_contains "$out" "missing-eligibility-label" "the refusal names the opt-in"
+
+  # The maintenance pass retires the finished container and reports the one that is not finished.
+  : > "$log"
+  out=$(run_tool close.sh --retire-containers 2>&1); status=$?
+  assert_eq "0" "$status" "the maintenance pass succeeds: $out"
+  assert_contains "$out" "closed #1014 (container_closed)" "the finished container is retired by the pass"
+  assert_contains "$out" "left #1475 alone" "the unfinished container is reported and left alone"
+  [ -z "$(grep 'issue close 1475' "$log" || true)" ] || fail "the pass closed a container that is not finished"
   return 0
 }
 

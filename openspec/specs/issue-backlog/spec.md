@@ -98,7 +98,10 @@ carries — SHALL NOT require it: that closure SHALL proceed when the gate's onl
 `missing-eligibility-label`, and every other refusal (the author allowlist, a reserved label, a missing
 reason or missing evidence) SHALL still stop it. A completed closure of an item that no declared check owns
 SHALL still require the opt-in, because that one asserts work which landed; a declared check's closure of its
-own issue is authorised by that check's row instead, so the `--sensor` path needs no opt-in either.
+own issue is authorised by that check's row instead, so the `--sensor` path needs no opt-in either. A
+container's retirement — the closure of a container whose every sub-issue is closed, which asserts no work on
+the container itself — SHALL NOT require it either: that closure SHALL proceed when the gate's only refusal is
+`missing-eligibility-label` and the item is a container, and the opt-in SHALL NOT be written to make it pass.
 
 #### Scenario: An unauthorised author is not acted on
 
@@ -128,6 +131,15 @@ own issue is authorised by that check's row instead, so the `--sensor` path need
   state reason — while the completed closure of that same item is still refused with
   `missing-eligibility-label` and posts nothing
 - **Case**: `close#notPlannedNeedsNoOptIn`
+
+#### Scenario: A container's retirement is a record write, not an act of work
+
+- **WHEN** a container whose every sub-issue is closed carries no opt-in label, and the retirement of that
+  container is requested
+- **THEN** the closure proceeds — the census of its sub-issues is posted and the settled state is written —
+  while the completed closure of that same item is still refused with `missing-eligibility-label` and posts
+  nothing, and the opt-in is not written
+- **Case**: `close#AContainerWhoseChildrenAreClosedIsClosedByTheRun`
 
 ### Requirement: Identity survives its source
 
@@ -580,3 +592,18 @@ checks and closure state reads see.
 - **Case**: `close#aProfileThatNamesOnlyTheBaseKeepsTheAllowlist`
 
 LOOP-ROUTE: guidelines/BacklogTooling.md §10
+
+### Requirement: A container whose every sub-issue is closed is retired by the run's own path
+
+The tooling SHALL close a container whose every sub-issue is closed, without the project's opt-in label and
+without writing one: a container is never work, so the opt-in would authorise nothing. That closure SHALL carry
+the census of the container's sub-issues as its evidence, SHALL record its own reason code, and SHALL leave a
+container with an open sub-issue untouched and reported.
+
+#### Scenario: A container whose sub-issues are all closed is retired by the run
+
+- **WHEN** a container's every sub-issue is closed and the retirement of that container is requested
+- **THEN** the container is closed with the census of its sub-issues posted as its comment and no opt-in label
+  written, while a container with one open sub-issue is left alone and reported, and a pass that finds the
+  containers itself retires the finished ones and reports the ones it left alone
+- **Case**: `close#AContainerWhoseChildrenAreClosedIsClosedByTheRun`

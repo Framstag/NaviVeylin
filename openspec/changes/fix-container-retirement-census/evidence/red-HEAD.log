@@ -1,0 +1,2 @@
+  a container with an open sub-issue is refused, not retired: expected '3', got '2'
+FAIL close#AContainerWhoseChildrenAreClosedIsClosedByTheRun

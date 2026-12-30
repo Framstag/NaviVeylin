@@ -29,6 +29,19 @@
 # untouched: a person's not-planned retirement and a check's metric closure make no claim about a commit, which is
 # why `--not-planned` refuses `--landed` as a usage error rather than checking a landing nothing landed.
 #
+# `--retire-container` retires a container whose every child is closed (#1838). A container is refused as work by
+# the pre-screen (`tools/loop/prescreen.sh`), so it never carries the opt-in label that authorises unattended work,
+# and the closure path the opt-in gates could not close the one item whose work is finished by definition: a
+# container whose children are all closed. This path is that item's own — it reads the container's children from
+# the tracker, refuses unless every one of them is closed, posts the census of those children as the closure's
+# evidence, and records the settled state a retirement records under its own reason code, `container_closed`,
+# with no opt-in label written and none required. The opt-in's refusal stands for everything else: an ordinary
+# item without the label is still refused with `missing-eligibility-label`.
+#
+# `--retire-containers` is that path as a maintenance pass: it reads every open container in the tracker, retires
+# the ones whose children are all closed and reports the ones it left alone — a container with an open child is
+# not finished, and retiring it would assert work that is not done.
+#
 # There is no delete path in this tooling, and this script adds none: the issue is the only record of a
 # finding.
 #
@@ -40,19 +53,74 @@
 #
 # Usage: close.sh <issue-number> --reason <text> --evidence <text> [--landed <ref>] [--not-planned]
 #                  [--comment-only] [--sensor <id>] [--json] [--profile <path>]
+#        close.sh <issue-number> --retire-container --reason <text> [--evidence <text>]
+#        close.sh --retire-containers [--profile <path>]
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=tools/issues/lib.sh
 source "$here/lib.sh"
 
-[ $# -gt 0 ] || issues_die "close: usage: close.sh <issue-number> --reason <text> --evidence <text> [--not-planned]"
+# ── the container's census (#1838) ────────────────────────────────────────────────────────────────
+#
+# A container is never work: the pre-screen refuses it as work by type, so it never carries the opt-in label
+# that authorises unattended work, and the closure path that label gates could not close the one item whose
+# work is finished by definition — a container whose every sub-issue is closed. This is that item's own path:
+# it reads the container's sub-issues from the tracker, refuses unless every one of them is closed, posts the
+# census of those sub-issues as the closure's evidence, and records the settled state a retirement records
+# under its own reason code, `container_closed`, with no opt-in label written and none required.
+#
+# The tracker is read whole, once, with the fields the census reads: a container's children are the items that
+# name it as their parent, and their state says whether they are closed. The window is the counted set plus one
+# and a read that comes back full is refused (`issue-set-uncovered`), so a census is never taken over a set the
+# read could not cover (#1093).
 
-number="$1"
-shift
-case "$number" in
-  ''|*[!0-9]*) issues_die "close: '$number' is not an issue number" ;;
-esac
+issues_tracker_set() { # → the whole tracker, with the fields a census reads
+  local window count list
+  window=$(issues_set_window all) || return $?
+  list=$(gh issue list --state all --limit "$window" \
+    --json number,title,labels,body,issueType,parent,state 2>/dev/null) || return $?
+  count=$(printf '%s' "$list" | jq 'length' 2>/dev/null) || count=""
+  case "$count" in
+    ''|*[!0-9]*) issues_die "close: the tracker's answer is not a countable issue array" ;;
+  esac
+  issues_set_covered "$((window - 1))" "$window" "$count"
+  printf '%s' "$list"
+}
+
+# The sub-issues of a container, one per line: the number and the state (#1838). The relation is the tracker's
+# own — an item names its parent — so nothing here parses prose.
+container_children() { # <tracker-json> <container-number> → "number<TAB>state" per line
+  printf '%s' "$1" | jq -r --argjson n "$2" '
+    def parentnumber: if type == "object" then (.number // "") else (. // "") end;
+    .[]
+    | select((.parent | parentnumber | tostring) == ($n | tostring))
+    | [(.number | tostring), (.state // "OPEN")] | @tsv'
+}
+
+# The type an item carries, as the tracker states it (#911): a container is an item of the profile's
+# `roles.containerType`, and the census is only about such an item.
+container_type_of() { # <tracker-json> <number> → the type name, or nothing
+  printf '%s' "$1" | jq -r --argjson n "$2" '
+    [ .[] | select(.number == $n)
+      | .issueType | if type == "object" then (.name // "") else (. // "") end ][0] // ""'
+}
+
+[ $# -gt 0 ] || issues_die "close: usage: close.sh <issue-number> --reason <text> --evidence <text> [--not-planned] | close.sh <issue-number> --retire-container | close.sh --retire-containers"
+
+# The maintenance pass takes no item: it finds the containers itself (#1838).
+number=""
+sweep=0
+if [ "${1:-}" = "--retire-containers" ]; then
+  sweep=1
+  shift
+else
+  number="$1"
+  shift
+  case "$number" in
+    ''|*[!0-9]*) issues_die "close: '$number' is not an issue number" ;;
+  esac
+fi
 
 profile_arg=""
 json=0
@@ -62,6 +130,7 @@ state_reason="completed"
 comment_only=0
 sensor_id=""
 landed=""
+retire_container=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --profile) need_value "$@"; profile_arg="${2:-}"; shift 2 ;;
@@ -71,14 +140,33 @@ while [ $# -gt 0 ]; do
     --not-planned) state_reason="not_planned"; shift ;;
     --comment-only) comment_only=1; shift ;;
     --sensor) need_value "$@"; sensor_id="${2:-}"; shift 2 ;;
+    --retire-container) retire_container=1; shift ;;
+    --retire-containers) sweep=1; shift ;;
     --json) json=1; shift ;;
     -h|--help) sed -n '2,32p' "$0"; exit 0 ;;
     *) issues_die "close: unknown argument $1" ;;
   esac
 done
 
-[ -n "$reason" ] || issues_die "close: --reason is required — a closure carries the reason it was made"
-[ -n "$evidence" ] || issues_die "close: --evidence is required — a closure carries the evidence for it"
+# A container's retirement carries the census of its children as its evidence, so it owes no `--evidence` of
+# its own (#1838), and the reason it carries is derived from the census unless the caller names one. Every
+# other closure still owes a reason and its evidence.
+if [ "$retire_container" -eq 1 ] || [ "$sweep" -eq 1 ]; then
+  # A container's retirement is its own record: it is not a person's decision not to act, not a check's completed
+  # fix and not a commit that landed, so it is closed under its own reason code.
+  [ "$state_reason" = "completed" ] || issues_die \
+    "close: --retire-container records a container's own retirement — it is not a person's decision not to act"
+  [ -z "$sensor_id" ] || issues_die \
+    "close: --retire-container retires a container whose children are closed — a check's completed fix is a different record"
+  [ -z "$landed" ] || issues_die \
+    "close: --retire-container records that a container's children were closed — it names no commit"
+  [ "$comment_only" -eq 0 ] || issues_die \
+    "close: --retire-container retires the container — a comment-only call leaves it open, which is not a retirement"
+  state_reason="container_closed"
+else
+  [ -n "$reason" ] || issues_die "close: --reason is required — a closure carries the reason it was made"
+  [ -n "$evidence" ] || issues_die "close: --evidence is required — a closure carries the evidence for it"
+fi
 # A not-planned closure asserts that nothing landed, so a commit beside it is a usage error and not a claim to
 # check (#715): the verdict and the commit say opposite things, and no refusal below could read both.
 if [ -n "$landed" ] && [ "$state_reason" = "not_planned" ]; then
@@ -99,6 +187,74 @@ fi
 
 issues_preflight "$profile"
 
+# The census a container's retirement rests on, read before the gate so that the gate knows what the item is
+# (#1838). The exemption below is the container's own and reaches nothing else: an item that is not a
+# container still refuses with `missing-eligibility-label`, because the opt-in authorises work and a
+# non-container's closure is work.
+container_type=""
+tracker=""
+is_container=0
+if [ "$retire_container" -eq 1 ] || [ "$sweep" -eq 1 ]; then
+  container_type=$(jq -r '.roles.containerType // empty' "$profile")
+  [ -n "$container_type" ] || issues_die \
+    "close: the profile's roles section declares no containerType — no item can be recognised as a container"
+  tracker=$(issues_tracker_set) || issues_die "close: the tracker could not be read"
+  if [ "$sweep" -eq 0 ] && [ "$(container_type_of "$tracker" "$number")" = "$container_type" ]; then
+    is_container=1
+  fi
+fi
+
+# The maintenance pass (#1838): it finds the open containers itself, retires the ones whose sub-issues are all
+# closed, and reports the ones it left alone — a container with an open sub-issue is not finished, and retiring
+# it would assert work that is not done.
+if [ "$sweep" -eq 1 ]; then
+  [ -z "$number" ] || issues_die "close: --retire-containers takes no item — it finds the containers itself"
+  retired=0
+  left=0
+  sweep_results=()
+  for container in $(printf '%s' "$tracker" | jq -r --arg t "$container_type" '
+    .[] | select((.state // "OPEN") != "CLOSED")
+    | select((.issueType | if type == "object" then (.name // "") else (. // "") end) == $t)
+    | .number | tostring'); do
+    children=$(container_children "$tracker" "$container")
+    if [ -z "$children" ]; then
+      left=$((left + 1))
+      sweep_results+=("$(printf '%s\t%s\t%s' "$container" left "it names no sub-issue")")
+      [ "$json" -eq 1 ] ||
+        printf 'left #%s alone — it names no sub-issue, so no census can say that its work is finished\n' "$container"
+      continue
+    fi
+    open_children=$(printf '%s\n' "$children" | awk -F'\t' '$2 != "CLOSED" { print "#" $1 }' | paste -sd', ' -)
+    if [ -n "$open_children" ]; then
+      left=$((left + 1))
+      sweep_results+=("$(printf '%s\t%s\t%s' "$container" left "an open sub-issue remains: $open_children")")
+      [ "$json" -eq 1 ] || printf 'left #%s alone — an open sub-issue remains: %s\n' "$container" "$open_children"
+      continue
+    fi
+    # The retirement itself is the single-item path, run again for this container: one closure, one census, one
+    # settled state, and the gate's own refusals applying to it as they do to any other closure.
+    if out=$(bash "$here/close.sh" "$container" --retire-container --profile "$profile" 2>&1); then
+      retired=$((retired + 1))
+      sweep_results+=("$(printf '%s\t%s\t%s' "$container" retired "every sub-issue is closed")")
+      [ "$json" -eq 1 ] || printf '%s\n' "$out"
+    else
+      sweep_status=$?
+      left=$((left + 1))
+      sweep_results+=("$(printf '%s\t%s\t%s' "$container" left "the retirement was refused")")
+      printf '%s\n' "$out" >&2
+      [ "$json" -eq 1 ] || printf 'left #%s alone — the retirement was refused (exit %s)\n' "$container" "$sweep_status"
+    fi
+  done
+  if [ "$json" -eq 1 ]; then
+    jq -n --argjson retired "$retired" --argjson left "$left" \
+      --arg raw "$(printf '%s\n' "${sweep_results[@]+"${sweep_results[@]}"}")" '
+      {outcome: "swept", retired: $retired, left: $left,
+       containers: [$raw | split("\n")[] | select(length > 0)
+                    | split("\t") | {issue: .[0], outcome: .[1], detail: (.[2] // "")}]}'
+  fi
+  exit "$ISSUES_EXIT_OK"
+fi
+
 issue=$(gh issue view "$number" --json number,title,labels,body,author 2>/dev/null) \
   || issues_die "close: gh could not read issue #$number"
 issue_file=$(mktemp) || issues_die "close: cannot create a temporary file"
@@ -115,7 +271,8 @@ out=$(issues_core Policy check "$issue_file" --profile "$profile" 2>&1)
 status=$?
 reason_code="${out%%:*}"
 if [ "$status" -eq 3 ] && [ "$reason_code" = "missing-eligibility-label" ] \
-  && { [ -n "$sensor_label" ] || [ "$state_reason" = "not_planned" ]; }; then
+  && { [ -n "$sensor_label" ] || [ "$state_reason" = "not_planned" ] \
+    || { [ "$state_reason" = "container_closed" ] && [ "$is_container" -eq 1 ]; }; }; then
   :
 elif [ "$status" -eq 3 ]; then
   if [ "$json" -eq 1 ]; then
@@ -128,6 +285,25 @@ elif [ "$status" -eq 3 ]; then
   exit "$ISSUES_EXIT_POLICY"
 elif [ "$status" -ne 0 ]; then
   issues_die "close: policy check failed: $out"
+fi
+
+# The census, and the refusals that guard it (#1838). Nothing is written before this: a container that names no
+# sub-issue, or that has one sub-issue still open, is left exactly as it was, and the refusal says which
+# sub-issue is open.
+if [ "$retire_container" -eq 1 ]; then
+  [ "$is_container" -eq 1 ] || issues_refuse "not-a-container" \
+    "#$number is not a container — a container's retirement is a container's own, and this item is not one"
+  children=$(container_children "$tracker" "$number")
+  [ -n "$children" ] || issues_refuse "container-no-children" \
+    "#$number names no sub-issue, so no census can say that its work is finished"
+  open_children=$(printf '%s\n' "$children" | awk -F'\t' '$2 != "CLOSED" { print "#" $1 " (" $2 ")" }' |
+    paste -sd', ' -)
+  [ -z "$open_children" ] || issues_refuse "container-open-child" \
+    "#$number still has an open sub-issue: $open_children — a container is retired when every sub-issue is closed"
+  census=$(printf '%s\n' "$children" |
+    awk -F'\t' '{ printf "%s#%s (%s)", (n++ ? ", " : ""), $1, tolower($2) }')
+  [ -n "$reason" ] || reason="every sub-issue of this container is closed, so the container is retired from the backlog (#1838)"
+  evidence="container_closed — the census of its sub-issues: $census"
 fi
 
 # The ownership scope, checked after the gate and before any write: a check may act only on an issue that
@@ -183,7 +359,11 @@ fi
 # names no such state refuses while the item is still untouched — the alternative is a comment explaining a
 # closure that then does not happen.
 settled_role="closeStatus"
-[ "$state_reason" = "not_planned" ] && settled_role="retiredStatus"
+# A container's retirement records the state a retirement records: the container's premise — that it still holds
+# work — is settled, because every sub-issue of it is closed. It names no commit, so it records no landing (#19).
+case "$state_reason" in
+  not_planned|container_closed) settled_role="retiredStatus" ;;
+esac
 settled_status=$(jq -r --arg k "$settled_role" '.roles[$k] // empty' "$profile")
 [ -n "$settled_status" ] || issues_die \
   "close: the profile's roles section declares no $settled_role — a closed item would keep the state it carried"
@@ -245,7 +425,7 @@ fi
 # to the CLI, because a value the CLI refuses leaves the item open with its settled state already written
 # (#195).
 case "$state_reason" in
-  not_planned) cli_reason="not planned" ;;
+  not_planned|container_closed) cli_reason="not planned" ;;
   *) cli_reason="$state_reason" ;;
 esac
 gh issue close "$number" --reason "$cli_reason" >/dev/null || issues_die \

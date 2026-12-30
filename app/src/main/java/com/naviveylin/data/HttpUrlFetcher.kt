@@ -104,7 +104,7 @@ class HttpUrlFetcher @Inject constructor() : RepositoryFetcher {
             }
             try {
                 val failure = streamBody(connection, url, onBytes)
-                connection.disconnect()
+                if (failure != null) connection.disconnect()
                 failure
             } catch (cancelled: RepositoryTransferCancelled) {
                 connection.disconnect()

@@ -5,7 +5,7 @@
 `tools/loop/worktree-arm.sh:227` recorded the refused-start block as
 `loop_state done "$issue" --result blocked --verdict blocked --note "$start_out"`, with no `--stop-reason`, so
 `stopReason` was null even though the refusal is in `$start_out`. The same omission was on the direct blocked writes at
-`tools/loop/worktree-arm.sh:109`, `:131`, `:313` and `tools/loop/run.sh:836`. The closed vocabulary in
+`tools/loop/worktree-arm.sh:109`, `:131`, `:313` and `tools/loop/run.sh:846`. The closed vocabulary in
 `tools/loop/state-item.sh:281-283` had no class for the refusal shapes a start raises, so the arm could not name them.
 
 ## The single fix
@@ -18,7 +18,7 @@
   refusal's first clause as the note (the first line of `$start_out`) rather than the whole multi-line refusal, so
   the reason is present and readable; recognised shapes keep the refusal text they already wrote.
 - The other direct blocked writes pass an existing vocabulary class: the host memory floor (`:109`) `bound`, the
-  unreadable tracker (`:131`) `unanswered`, the dirty-leftovers writes (`:313`, `run.sh:836`) `uncommitted`.
+  unreadable tracker (`:131`) `unanswered`, the dirty-leftovers writes (`:313`, `run.sh:846`) `uncommitted`.
 - `tools/loop/state-item.sh` extends the closed vocabulary and its usage error with `branch-carries-work`,
   `base-moved` and `gate-red`. The requirement in `specs/agent-issue-loop/spec.md` of this change names them and the
   unrecognised-shape fallback.
@@ -40,7 +40,7 @@
 - `tools/loop/run.sh` — one `--stop-reason` on the kept-worktree blocked write.
 - `tools/loop/state-item.sh` — vocabulary list and usage error.
 - `tools/loop/tests/cases/state.sh`, `tools/loop/tests/loop-case-index.sh` — the new case and its arm.
-- `guidelines/Backlog.recipes.md` — §7e names the classes and the direct arm.
+- `guidelines/Backlog.recipes.md` — section 7e names the classes and the direct arm.
 - `tools/loop/layout.tsv` — raised bounds for the grown engine files and the new owned helper.
 
 ## Rollback

@@ -5,12 +5,12 @@
       `evidence/red-on-HEAD.xml`
 - [x] 1.2 Add `block_stop_class_for_refusal` to `tools/loop/worktree-arm.sh`, pass `--stop-reason` on the
       refused-start arm (`:227`) with the first-clause note fallback, and classify the other direct blocked writes
-      at `:109`, `:131`, `:313` and `tools/loop/run.sh:836`
+      at `:109`, `:131`, `:313` and `tools/loop/run.sh:846`
 - [x] 1.3 Extend the closed vocabulary and its usage error in `tools/loop/state-item.sh` with `branch-carries-work`,
       `base-moved` and `gate-red`
 - [x] 1.4 Run the focused cases green and copy the output into `evidence/green-on-change.log` and
       `evidence/green-on-change.xml`
-- [x] 2.1 State the new classes and the direct arm's mapping in `guidelines/Backlog.recipes.md` §7e
+- [x] 2.1 State the new classes and the direct arm's mapping in `guidelines/Backlog.recipes.md` section 7e
 - [x] 2.2 Raise the grown `tools/loop/layout.tsv` bounds with their reasons and add the new owned helper; run
       `tools/check-doc-routes.sh`, `tools/check-rule-routes.sh`, `tools/check-openspec-hygiene.sh`,
       `tools/check-todo-references.sh`, `tools/check-case-names.sh` and `driver#noEngineFileExceedsItsBound`

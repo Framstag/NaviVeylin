@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest" tests="1" failures="1">
+  <testcase classname="state" name="aBlockedItemRecordsItsReason"><failure message="a branch the base does not carry is classed branch-carries-work: 'branch-carries-work	loop: branch fix/issue-1491-x' not found in: _: Zeile 7: block_stop_class_for_refusal: Kommando nicht gefunden"></failure></testcase>
+</testsuite>

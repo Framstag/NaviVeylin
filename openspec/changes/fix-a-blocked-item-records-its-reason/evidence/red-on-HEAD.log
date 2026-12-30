@@ -1,0 +1,20 @@
+state#aBlockedItemRecordsItsReason|   a branch the base does not carry is classed branch-carries-work: 'branch-carries-work	loop: branch fix/issue-1491-x' not found in: _: Zeile 7: block_stop_class_for_refusal: Kommando nicht gefunden
+state#aBlockedItemRecordsItsReason| 	loop: branch fix/issue-1491-x already exists and carries commits the base does not
+state#aBlockedItemRecordsItsReason| _: Zeile 7: block_stop_class_for_refusal: Kommando nicht gefunden
+state#aBlockedItemRecordsItsReason| 	loop: base moved: origin/main is abc but this run recorded def
+state#aBlockedItemRecordsItsReason| _: Zeile 7: block_stop_class_for_refusal: Kommando nicht gefunden
+state#aBlockedItemRecordsItsReason| 	the branch ended on a red gate — gate-red.log
+state#aBlockedItemRecordsItsReason| _: Zeile 7: block_stop_class_for_refusal: Kommando nicht gefunden
+state#aBlockedItemRecordsItsReason| 	loop: a refusal nobody classified
+--- state#aBlockedItemRecordsItsReason[0] (exit 1)
+  a branch the base does not carry is classed branch-carries-work: 'branch-carries-work	loop: branch fix/issue-1491-x' not found in: _: Zeile 7: block_stop_class_for_refusal: Kommando nicht gefunden
+	loop: branch fix/issue-1491-x already exists and carries commits the base does not
+_: Zeile 7: block_stop_class_for_refusal: Kommando nicht gefunden
+	loop: base moved: origin/main is abc but this run recorded def
+_: Zeile 7: block_stop_class_for_refusal: Kommando nicht gefunden
+	the branch ended on a red gate — gate-red.log
+_: Zeile 7: block_stop_class_for_refusal: Kommando nicht gefunden
+	loop: a refusal nobody classified
+FAIL state#aBlockedItemRecordsItsReason
+loop-selftest: 1 of 1 cases failed
+exit=1

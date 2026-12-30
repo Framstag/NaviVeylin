@@ -13,19 +13,18 @@ LOOP-ROUTE: guidelines/Backlog.recipes.md §7e
 `loop_state done "$issue" --result blocked --verdict blocked --note "$start_out"` (now `tools/loop/worktree-arm.sh:227`)
 without `--stop-reason`, although the refusal was in hand; the same omission was on the other direct blocked writes at
 `tools/loop/worktree-arm.sh:109` (host memory floor), `:131` (tracker unreadable), `:313`
-and `tools/loop/run.sh:836` (dirty kept-worktree leftovers), and the state's closed vocabulary had no class for the
+and `tools/loop/run.sh:846` (dirty kept-worktree leftovers), and the state's closed vocabulary had no class for the
 refusal shapes a start raises.
 
-**The red test, on base `3a54da2c9ef5fb9136887e58016c748340efdca6`.** The new case
+**The red test, on base `3f78540236ce953c8e6256b18b7938b44a5ee88f`.** The new case
 `state#aBlockedItemRecordsItsReason` in `tools/loop/tests/cases/state.sh` fails on the base
-(`evidence/red-on-HEAD.log`, `evidence/red-on-HEAD.xml`, 2026-12-29T16:51:58Z; tests=1 failures=1): the arm records
-no stop class and the helper that maps the refusal's shape does not exist. The branch was rebased onto
-`dc9a3e8b50c094d57efbf59773920bcf9aba7bf0`; the helper and the arm's `--stop-reason` are still absent there, so the
-case stays red on the rebased base.
+(`evidence/red-on-HEAD.log`, `evidence/red-on-HEAD.xml`, 2026-12-30T15:55:11Z; tests=1 failures=1): the arm records
+no stop class and the helper that maps the refusal's shape does not exist. The base is the commit this run measured
+the change against, and the helper and the arm's `--stop-reason` are absent there, so the case is red on it.
 
 ```
 FAIL state#aBlockedItemRecordsItsReason
-  a branch the base does not carry is classed branch-carries-work: block_stop_class_for_refusal: command not found
+  a branch the base does not carry is classed branch-carries-work: 'branch-carries-work	loop: branch fix/issue-1491-x' not found in: _: Zeile 7: block_stop_class_for_refusal: Kommando nicht gefunden
 ```
 
 **Owning requirement.** `agent-issue-loop` — "A block records the mechanism that stopped it", in
@@ -46,12 +45,12 @@ in 3 files plus one mutation record).
    (`branch-carries-work`, `base-moved`, `gate-red`, `uncommitted`, else `refused`); the refused-start arm
    (`:206`) passes `--stop-reason` and records an unrecognised refusal's first clause as its note. The other direct
    blocked writes pass their existing classes (`bound`, `unanswered`, `uncommitted`).
-2. **`tools/loop/run.sh`** — the kept-worktree blocked write (`:836`) passes `--stop-reason uncommitted`.
+2. **`tools/loop/run.sh`** — the kept-worktree blocked write (`:846`) passes `--stop-reason uncommitted`.
 3. **`tools/loop/state-item.sh`** — the closed vocabulary and its usage error accept `branch-carries-work`,
    `base-moved` and `gate-red`.
 4. **`tools/loop/tests/cases/state.sh`**, **`tools/loop/tests/loop-case-index.sh`** — add and index
    `state#aBlockedItemRecordsItsReason`.
-5. **`guidelines/Backlog.recipes.md`** §7e — name the classes and the direct arm beside the classifier paragraph.
+5. **`guidelines/Backlog.recipes.md`** section 7e — name the classes and the direct arm beside the classifier paragraph.
 
 ## Not
 

@@ -1081,7 +1081,7 @@ case_state_aBlockedItemRecordsItsReason() {
   # A refused start records the class of the mechanism that stopped it (issue #1555): the arm already holds the
   # refusal, so the class is read from its shape and an unrecognised shape falls to the vocabulary's `refused` with
   # the refusal's first clause in the note, instead of leaving `stopReason` null and every table printing `-`.
-  local d p f out branch probe status note report
+  local d p f out branch probe status note report tracker
   probe=$(bash -c 'here="$1"; source "$1/worktree-arm.sh"
     for text in \
       "loop: branch fix/issue-1491-x already exists and carries commits the base does not" \
@@ -1100,7 +1100,14 @@ case_state_aBlockedItemRecordsItsReason() {
   # elsewhere: the retry fails with a refusal no shape names, so the record carries the fallback class and the
   # refusal's first clause rather than a null stop reason.
   d=$(scratch); p=$(new_project)
-  export GH_STUB_DIR; GH_STUB_DIR=$(scenario two)
+  tracker=$(scratch)
+  cp "$LOOP_ISSUE_FIXTURES/labels.json" "$LOOP_ISSUE_FIXTURES/login.txt" \
+    "$LOOP_ISSUE_FIXTURES/repo.txt" "$LOOP_ISSUE_FIXTURES/issue-types.json" \
+    "$LOOP_ISSUE_FIXTURES/comments.json" "$tracker/"
+  jq '.[0] as $i | [$i, ($i | .number = 22 | .title = "§22 A bug" | .body = "<!-- nvid: 22 -->\n\n- **Observed** ✗: the surface shows nothing.\n- **Evidence** ⟹: logcat line at the frame.")]' \
+    "$LOOP_ISSUE_FIXTURES/scenarios/eligible/issues.json" > "$tracker/issues.json"
+  export GH_STUB_DIR="$tracker"
+  export LOOP_SLOT_CATEGORIES=""
   local conf
   conf="$d/loop.conf"
   conf_with_child_cap 2 "$conf"

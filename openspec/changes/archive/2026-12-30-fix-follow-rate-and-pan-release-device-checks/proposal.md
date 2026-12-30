@@ -9,6 +9,11 @@ base did not compile (four stale imports, since repaired on main). On base
 `ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f` the automotive debug build compiles and was installed over
 the existing app (versionCode 19, `lastUpdateTime=2026-12-30 05:58:40`; no wipe, no uninstall).
 
+The branch was rebased onto the run's current base `c94ad07b12da94c21cfb2344f733d19e7fbda495` after the
+device run. The two commits that base carries over the measured one (`dc9a3e8b5`, `c94ad07b1`) change no
+app and no auto source — `git diff --stat ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f c94ad07b12da94c21cfb2344f733d19e7fbda495 -- app auto`
+prints nothing — so the build these two checks were taken on is the current base's app build.
+
 ### Check 1 — extrapolation loop rate
 
 Measured on that current-base build during a free-drive session with a moving fix stream on the AAOS AVD

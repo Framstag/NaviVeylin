@@ -3,7 +3,10 @@
 ## Condition
 
 The two checks item #304 carries are observations on a running build, not a production defect. On base
-`ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f`:
+`ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f` — the base this change was measured on, and the base the branch
+was rebased onto afterwards (`c94ad07b12da94c21cfb2344f733d19e7fbda495`, which changes no app and no auto
+source: `git diff --stat ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f c94ad07b12da94c21cfb2344f733d19e7fbda495 -- app auto`
+prints nothing):
 
 - Check 1: one `follow spd=` line per 30 ticks (`AutoMapRendererMotion.kt:209`);
   `EXTRAPOLATION_FRAME_MS = 33L` (`AutoMapRenderer.kt:931`). The measured rate is **12.3 Hz** over a

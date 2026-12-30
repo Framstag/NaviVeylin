@@ -1,4 +1,0 @@
-FAIL glossary#theNativeLayerIsOutsideTheCensus
-check-glossary: green rows=1 anchored=1 kinds=entity files=2
-
-0 passed, 1 failed

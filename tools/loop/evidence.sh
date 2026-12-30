@@ -82,7 +82,11 @@ bound_key_value() { # bound_key_value <timeout line> → "<KEY> <value>", or not
       *deadline*) ;;
       *)
         value=$(printf '%s' "$line" | sed -n 's/.*child exceeded \([0-9][0-9]*\) s.*/\1/p')
-        [ -z "$value" ] || key=LOOP_CHILD_MAX_SECONDS
+        # The key the clock was read from, when the transcript names it (issue #1826): a role's own key is a
+        # different bound from the floor every other child is held to, and the archive attributes the cut to the
+        # one that fired.
+        key=$(printf '%s' "$line" | sed -n 's/.*child exceeded [0-9][0-9]* s (\([A-Z][A-Z0-9_]*\)).*/\1/p')
+        [ -n "$key" ] || key=LOOP_CHILD_MAX_SECONDS
         ;;
     esac
   fi

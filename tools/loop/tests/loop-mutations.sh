@@ -282,7 +282,7 @@ MUTATIONS=(
   # *first* one: rendered last, the paths the section names survive as literal placeholders and the round that
   # exists to verify corrections points its reviewer at a file called `{{DIFF_PATH}}` (item #245's round-1 review).
   # Two expressions, because the defect is an order: the pair is deleted from the head and appended after the last.
-  '40.3@-@tools/loop/child.sh@run#aCorrectiveRoundIsHandedTheCorrections@the correction section substituted before the paths it names@s|^    "CORRECTION_SCOPE=\${2:-}" "PRE_GATE=\${3:-}" \\$|    "LOOP_REORDERED=1" \\|;;s|^    "REVIEW_EXCLUDE=\${review_exclude_spec:-none}" "REVIEW_WALL_CLOCK=\${child_max:-2700}"$|& \\\n    "CORRECTION_SCOPE=${2:-}" "PRE_GATE=${3:-}"|'
+  '40.3@-@tools/loop/child.sh@run#aCorrectiveRoundIsHandedTheCorrections@the correction section substituted before the paths it names@s|^    "CORRECTION_SCOPE=\${2:-}" "PRE_GATE=\${3:-}" \\$|    "LOOP_REORDERED=1" \\|;;s|^    "REVIEW_EXCLUDE=\${review_exclude_spec:-none}" "REVIEW_WALL_CLOCK=\$(child_cap "\$(child_role "\$1")")"$|& \\\n    "CORRECTION_SCOPE=${2:-}" "PRE_GATE=${3:-}"|'
   '20.1@-@tools/loop/prescreen.sh@prescreen#itemAwaitingADecisionIsNotQueued@`alreadyEscalated` following the label rather than the hold@s|^    if \[ "$awaiting_label" -eq 1 \]; then$|    if true; then|'
   '20.2@-@tools/loop/prescreen.sh@prescreen#escalatedItemKeepsItsBranchAsEvidence@the awaiting clause not overwriting the branch the adoption path reads@s|^  if \[ "$verdict" = "$queued_verdict" \] && \[ "$awaiting_decision" -eq 1 \]; then$|  if [ "$awaiting_decision" -eq 1 ]; then|'
   '21.1@-@tools/loop/prescreen.sh@prescreen#aHoldWithNoDecisionIsNotADecision@a hold with no recorded decision reported as a hold rather than as a decision@s|^      verdict="$held_verdict"$|      verdict="$decision_verdict"|'
@@ -720,12 +720,12 @@ MUTATIONS=(
   # bound reads a gate that is still inside a suite which never returns — the state the item was filed about.
   '63.2@-@tools/loop/gate.sh@gate#aStepIsBoundedAndTheOverrunNamesIt@the bound that answers a gate step which has not returned (issue #311)@s|^      if \[ .* -ge "\$step_max" \]; then$|      if false; then|'
 
-  # 64.1 — the child's bound following what one item's gate owes (issue #663). Measured 2026-10-26 on #310, a
-  # `tools/loop/**` item: 957 s of red gate round, 233 s of one focused falsification suite, 972 s of green gate
-  # round and 542 s of phases = 2 704 s against the 2 700 s constant, and the child was ended 8 s after its green
-  # `gate-summary.xml` was written; #664 and #666 ended the same way. The mutation keeps the floor and drops the
-  # derivation, so the case reads a child given less than its own item's gate costs.
-  '64.1@-@tools/loop/child.sh@run#theChildCapIsNeverBelowWhatOneItemsGateOwes@the bound that follows what one item'"'"'s gate owes (issue #663)@s|^  if \[ "\$owes" -gt "\$floor" \]; then .*$|  : # the mutation keeps the floor|'
+  # 64.1 — the bound a phase is given, and the role's own key that may raise it (issue #1826). The item's gate used to
+  # raise the ceiling of every child: with 2 700 s and 7 200 s recorded, every child ran 2 h 40 min, the 45-minute
+  # bound never fired, and a worker that polled its own gate in ten-minute sleeps was cut at the item ceiling —
+  # measured 2026-12-29 on #1790 (epic #1789), 438 cuts against 68 closures. The mutation drops the role's own key,
+  # so the cap answers the floor for every role and the gate phase is given less than its own item's gate costs.
+  '64.1@-@tools/loop/child.sh@child#TheItemGateDoesNotRaiseTheChildCap@the bound a phase is given and the key that raises it (issue #1826)@s|^    --prefix LOOP_CHILD_MAX_SECONDS --fallback "\$floor" --value)$|    --prefix LOOP_CHILD_MAX_SECONDS_NONE --fallback "\$floor" --value)|'
   # 64.2 — the other clock the run answers "may this item start?" with (issue #663). `next` refuses an item the
   # remaining budget cannot pay for, and the floor below what one item's gate owes lets an item start that pays for
   # its gate and loses the phases after a green round: the bound's own loss through the other door.

@@ -28,7 +28,6 @@ child_check_calls	lib.sh	child.sh
 child_checks_bound	child.sh	run.sh
 child_context_bound	child.sh	run.sh
 child_ended_by_context_bound	child.sh	run.sh
-child_max	run.sh	child.sh
 child_refusal	child.sh	run.sh
 child_turn_bound	child.sh	run.sh
 child_usage_json	state-readers.sh	state-item.sh

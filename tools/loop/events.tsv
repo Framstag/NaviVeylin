@@ -47,7 +47,7 @@
 # composers	review_findings_part review_findings_evidence review_findings_for_double_cut
 # composers	pid_ppid loop_now_ms loop_proc_count review_restart_before_deadline
 # composers	child_turn_bound child_context_bound_key child_context_bound child_agent_cmd_key host_free_mib
-# composers	child_refusal fmt_elapsed child_cap child_role report_verdict flake_probe gate_tally_state
+# composers	child_refusal fmt_elapsed child_cap child_cap_key child_role report_verdict flake_probe gate_tally_state
 # composers	loop_tmp_dir_for loop_base_ref loop_unlanded_commits loop_end_pids_under
 # composers	change_readiness_of owner_of_marker
 # composers	loop_conf_value loop_main_worktree loop_event_bound gate_program gate_check_programs
@@ -68,7 +68,7 @@
 #
 # outcomes	item-result item-blocked item-closed
 kind	fields	format
-run-start	items:num+minutes:num+review:ident+pre_gate:ident+may_close:ident+push:ident+max_decisions:num+max_review_rounds:num+read_only:ident+strict_outside_write:ident+child_max:num+child_turns:ident+child_checks:num+item_context_warn:num+item_context_max:num+item_context_bounds:ident+min_free_mib:num+free_mib:text+dry_run:num+reset_worktree:num+agent_roles:text+quota:ident+record:path+record_max:num	agent-issue-loop: items=%s minutes=%s review=%s pre-gate-review=%s may-close=%s push=%s max-decisions=%s max-review-rounds=%s review-read-only=%s strict-outside-write=%s child-max-seconds=%s child-turns-max=%s child-checks-max=%s item-context-warn=%s item-context-max=%s item-context-bounds=%s min-free-mib=%s free-mib=%s dry-run=%s reset-worktree=%s agent-roles=%s quota=%s record=%s record-max=%s\n
+run-start	items:num+minutes:num+review:ident+pre_gate:ident+may_close:ident+push:ident+max_decisions:num+max_review_rounds:num+read_only:ident+strict_outside_write:ident+child_max:num+child_max_bounds:ident+child_turns:ident+child_checks:num+item_context_warn:num+item_context_max:num+item_context_bounds:ident+min_free_mib:num+free_mib:text+dry_run:num+reset_worktree:num+agent_roles:text+quota:ident+record:path+record_max:num	agent-issue-loop: items=%s minutes=%s review=%s pre-gate-review=%s may-close=%s push=%s max-decisions=%s max-review-rounds=%s review-read-only=%s strict-outside-write=%s child-max-seconds=%s child-max-seconds-by-role=%s child-turns-max=%s child-checks-max=%s item-context-warn=%s item-context-max=%s item-context-bounds=%s min-free-mib=%s free-mib=%s dry-run=%s reset-worktree=%s agent-roles=%s quota=%s record=%s record-max=%s\n
 run-live-view	state_dir:path	run: the pre-screen runs next and is not instant; live view: bash tools/loop/state.sh show · state directory %s\n
 run-end	reason:text	stop: %s\n
 item-closed	issue:num+result:ident+branch:ident+rounds:num	item #%s: %s (merged %s — a finished attempt the base did not have) · %s review round(s)\n

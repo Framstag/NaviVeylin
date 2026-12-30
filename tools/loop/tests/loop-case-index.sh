@@ -207,6 +207,7 @@ loop_run_shell_case() {
     'evidence#scansWhatTheProfileNames') fn=case_evidence_scansWhatTheProfileNames ;;
     'evidence#aCutAtTheCapKeepsEveryWholeLine') fn=case_evidence_aCutAtTheCapKeepsEveryWholeLine ;;
     'check#aRouteSectionResolvesAgainstItsDocument') fn=case_check_aRouteSectionResolvesAgainstItsDocument ;;
+    'child#TheItemGateDoesNotRaiseTheChildCap') fn=case_child_TheItemGateDoesNotRaiseTheChildCap ;;
     'worktree#checksOutTheSubmoduleTheLoopConfigNames') fn=case_worktree_checksOutTheSubmoduleTheLoopConfigNames ;;
     'worktree#checksOutTheNewPinWhenItReusesTheWorktree') fn=case_worktree_checksOutTheNewPinWhenItReusesTheWorktree ;;
     'worktree#placesAPinOnlyTheRootCheckoutHolds') fn=case_worktree_placesAPinOnlyTheRootCheckoutHolds ;;
@@ -439,7 +440,7 @@ loop_run_shell_case() {
     'run#prescreenAnnouncesItselfBeforeItReturns') fn=case_run_prescreenAnnouncesItselfBeforeItReturns ;;
     'run#everyPhaseBoundaryIsPrinted') fn=case_run_everyPhaseBoundaryIsPrinted ;;
     'run#childOutlastingTheWallClockIsCut') fn=case_run_childOutlastingTheWallClockIsCut ;;
-    'run#theChildCapIsNeverBelowWhatOneItemsGateOwes') fn=case_run_theChildCapIsNeverBelowWhatOneItemsGateOwes ;;
+    'run#theChildCapIsThePhasesOwnAndNotTheItemsGate') fn=case_run_theChildCapIsThePhasesOwnAndNotTheItemsGate ;;
     'state#theItemFloorMaySitBelowWhatOneItemsGateOwes') fn=case_state_theItemFloorMaySitBelowWhatOneItemsGateOwes ;;
     'run#childIsEndedAtTheRunsDeadline') fn=case_run_childIsEndedAtTheRunsDeadline ;;
     'run#aVanishedWriterEndsTheWait') fn=case_run_aVanishedWriterEndsTheWait ;;

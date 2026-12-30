@@ -12,7 +12,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mockito.Mockito.mock
+import org.mockito.Mockito.never
+import org.mockito.Mockito.verify
+import org.mockito.Mockito.`when`
 import org.robolectric.RobolectricTestRunner
+import java.io.ByteArrayInputStream
+import java.net.HttpURLConnection
 import java.net.InetSocketAddress
 import java.nio.charset.StandardCharsets
 
@@ -178,10 +184,103 @@ class HttpUrlFetcherTest {
         assertEquals(null, probed)
     }
 
+    @Test
+    fun aCompletedTextRequestDoesNotDisconnectItsConnection() = runTest {
+        val (connection, stream) = successfulConnection("repository document")
+        val fetcher = HttpUrlFetcher().apply {
+            ioDispatcher = Dispatchers.Unconfined
+            cleartextPermitted = { true }
+            connectionOpener = { connection }
+        }
+
+        assertEquals(
+            TextFetch.Loaded("repository document"),
+            fetcher.text("http://repository.test/names.json")
+        )
+
+        assertTrue(stream.closed)
+        verify(connection, never()).disconnect()
+    }
+
+    @Test
+    fun aCompletedDownloadDoesNotDisconnectItsConnection() = runTest {
+        val (connection, stream) = successfulConnection("repository document")
+        val fetcher = HttpUrlFetcher().apply {
+            ioDispatcher = Dispatchers.Unconfined
+            cleartextPermitted = { true }
+            connectionOpener = { connection }
+        }
+        val received = StringBuilder()
+
+        assertEquals(null, fetcher.download("http://repository.test/names.json") { buffer, length ->
+            received.append(String(buffer, 0, length, StandardCharsets.UTF_8))
+        })
+        assertEquals("repository document", received.toString())
+
+        assertTrue(stream.closed)
+        verify(connection, never()).disconnect()
+    }
+
+    @Test
+    fun aFailedRequestDisconnectsItsConnection() = runTest {
+        val connection = mock(HttpURLConnection::class.java)
+        `when`(connection.responseCode).thenReturn(500)
+        val fetcher = HttpUrlFetcher().apply {
+            ioDispatcher = Dispatchers.Unconfined
+            cleartextPermitted = { true }
+            connectionOpener = { connection }
+        }
+
+        assertEquals(
+            TextFetch.Failed(RepositoryFailure.HttpStatus(500)),
+            fetcher.text("http://repository.test/names.json")
+        )
+
+        verify(connection).disconnect()
+    }
+
+    @Test
+    fun theDownloadReadsWithA64KbBuffer() {
+        assertEquals(64 * 1024, readBufferBytes())
+    }
+
+    /**
+     * The buffer the download path allocates, read from the class rather than from a seam the class
+     * does not have: the case has to compile — and fail — against the tree before the fix.
+     */
+    private fun readBufferBytes(): Int {
+        val companion = HttpUrlFetcher::class.java.declaredClasses
+            .firstOrNull { it.simpleName == "Companion" }
+        val field = (HttpUrlFetcher::class.java.declaredFields + (companion?.declaredFields ?: emptyArray()))
+            .firstOrNull { it.name == "BUFFER_BYTES" }
+            ?: error("HttpUrlFetcher declares no BUFFER_BYTES constant")
+        field.isAccessible = true
+        return field.getInt(null)
+    }
+
     private fun respond(path: String, status: Int, body: ByteArray) {
         server.createContext(path) { exchange: HttpExchange ->
             exchange.sendResponseHeaders(status, body.size.toLong())
             exchange.responseBody.use { it.write(body) }
+        }
+    }
+
+    /** A successful HTTP connection whose response body can be observed by the fetcher. */
+    private fun successfulConnection(body: String): Pair<HttpURLConnection, TrackingInputStream> {
+        val connection = mock(HttpURLConnection::class.java)
+        val stream = TrackingInputStream(body)
+        `when`(connection.responseCode).thenReturn(200)
+        `when`(connection.inputStream).thenReturn(stream)
+        return connection to stream
+    }
+
+    /** Response body whose close is observable. */
+    private class TrackingInputStream(body: String) : ByteArrayInputStream(body.toByteArray()) {
+        var closed = false
+
+        override fun close() {
+            closed = true
+            super.close()
         }
     }
 }

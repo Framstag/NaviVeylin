@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/check-case-names.sh" tests="0" failures="0" errors="1" time="17" run="4054096">
+  <system-out>unresolved: openspec/specs/agent-issue-loop/spec.md:214  run#theChildCapIsNeverBelowWhatOneItemsGateOwes  (The bound a child is given is what one item's own gate costs)  — no harness lists this name unresolved: openspec/specs/agent-issue-loop/spec.md:3079  run#theChildCapIsNeverBelowWhatOneItemsGateOwes  (The child's bound follows what one item's gate owes)  — no harness lists this name CASE-NAMES</system-out>
+</testsuite>

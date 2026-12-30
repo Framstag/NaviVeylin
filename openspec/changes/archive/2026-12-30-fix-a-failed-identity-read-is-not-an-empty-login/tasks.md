@@ -11,9 +11,9 @@ Reference: `proposal.md` for the evidence and the surface count, `design.md` for
       exit 75 and must not report `author-not-allowlisted`; the same read with a login the tracker names must
       still answer `allow`.
       Verify: `bash tools/issues/tests/issue-tooling-selftest.sh --case 'issues#AFailedIdentityReadIsNotAnEmptyLogin'`
-      fails on base `3f78540236ce953c8e6256b18b7938b44a5ee88f` with exit 3 and
+      fails on base `97006929bf4951c015de511a526d25a32386f572` with exit 3 and
       `reason=author-not-allowlisted` — `evidence/red-on-HEAD.log`, `evidence/red-on-HEAD.xml`
-      (XML `tests="1" failures="1"`, `2026-12-30T15:43:40Z`).
+      (XML `tests="1" failures="1"`, `2026-12-30T22:44:32Z`).
 
 ## 2. The identity read answers the unreachable status
 

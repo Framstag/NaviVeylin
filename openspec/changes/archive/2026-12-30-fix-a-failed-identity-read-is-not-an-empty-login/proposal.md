@@ -19,14 +19,16 @@ transport's failures and a 403 abuse refusal is deliberately not among them. So 
 slot saw: `author-not-allowlisted: (no authenticated login)` while `gh api rate_limit` still read 5000/5000.
 
 The red case `issues#AFailedIdentityReadIsNotAnEmptyLogin` fails on base
-`3f78540236ce953c8e6256b18b7938b44a5ee88f`: the stub `gh` is told to refuse `api user` with a non-transient error
+`97006929bf4951c015de511a526d25a32386f572` (the base this round measures; the red proof was re-taken after the
+rebase onto it, and `tools/issues/` is byte-identical to the base the change was written against): the stub `gh` is
+told to refuse `api user` with a non-transient error
 (`tools/issues/tests/fixtures/gh:88`), and the preflight answers `decision=refuse`,
 `reason=author-not-allowlisted` and exit 3 where the case expects the unreachable status 75 and no verdict —
-XML `tests="1" failures="1"` (`2026-12-30T15:43:40Z`), `evidence/red-on-HEAD.log` and `evidence/red-on-HEAD.xml`.
+XML `tests="1" failures="1"` (`2026-12-30T22:44:32Z`), `evidence/red-on-HEAD.log` and `evidence/red-on-HEAD.xml`.
 
 **Owning capability and guideline.** `openspec/specs/agent-issue-loop/spec.md` owns the rule, requirement
 "An identity that could not be read is not a refusal" (line 1530) and its scenario "An unreachable tracker is not a
-policy refusal" (line 1543); `guidelines/Backlog.md` §4 "The invariants" carries invariant I17 (line 177), whose
+policy refusal" (line 1541); `guidelines/Backlog.md` §4 "The invariants" carries invariant I17 (line 177), whose
 *held by* column already names `issues_login` and the status `75`.
 
 **Surface counted before the plan.**

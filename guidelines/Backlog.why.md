@@ -73,6 +73,9 @@ half-write, closed as the probe it was; re-read 2026-11-14: the account also dec
 A child's missing type leaves it out from under its container: `parent` and `subIssues.totalCount` were both
 correct while nine children of a finished epic read as an empty epic (measured 2026-11-14, issue #911).
 
+A stalled container takes no slot: the run of 2026-11-15T19:32:41Z spent 51.3 of its 175.0 Mtok on two containers
+that closed nothing, one of them on a single child a bound ended (issue #938).
+
 ## §5 Who may write what — why
 
 The rules of §5 were each a decision taken against a concrete failure:

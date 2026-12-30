@@ -523,10 +523,18 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
     # the reviewer, the gate and the tail children never touch it, and their own clock is the mtime one.
     case "$phase" in
       worker|worker-rework|worker-tail)
-        progress_sig="$(git -C "$LOOP_WORKTREE" status --porcelain 2>/dev/null | wc -l | tr -d ' '):$(git -C "$LOOP_WORKTREE" rev-list --count "${base:-HEAD}..HEAD" 2>/dev/null || printf 0)"
-        if [ "${progress_sig:-}" != "${progress_last:-}" ]; then
-          progress_last="$progress_sig"
-          progress_at="$now"
+        # Sampled no more than every 30 s, not every poll: one `git status --porcelain` costs ~53 ms on this
+        # repository and `git rev-list` beside it roughly doubles that, so a per-second sample spends a tenth of a
+        # core on each child and takes the index lock against the child's own writes (measured 2026-12-30, the
+        # evening items ran slower than the morning's). The bound it feeds is 1800 s, so 30 s of granularity
+        # costs nothing the guard can see.
+        if [ "${progress_next:-0}" -le "$now" ]; then
+          progress_next=$((now + 30))
+          progress_sig="$(git -C "$LOOP_WORKTREE" status --porcelain 2>/dev/null | wc -l | tr -d ' '):$(git -C "$LOOP_WORKTREE" rev-list --count "${base:-HEAD}..HEAD" 2>/dev/null || printf 0)"
+          if [ "${progress_sig:-}" != "${progress_last:-}" ]; then
+            progress_last="$progress_sig"
+            progress_at="$now"
+          fi
         fi
         ;;
     esac

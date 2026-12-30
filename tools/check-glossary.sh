@@ -36,7 +36,8 @@
 # the artefact"). A green run prints the rows declared, the rows anchored, the kinds used and the files scanned.
 #
 # `--census` prints the census instead — one sorted line per identifier occurrence of `app/src/main`,
-# `auto/src/main` and `core/src/main`, `token<TAB>spelling<TAB>role<TAB>file:line<TAB>flags`, with the tallies on
+# `auto/src/main` and `core/src/main` without the native layer under `app/src/main/cpp` (design D1),
+# `token<TAB>spelling<TAB>role<TAB>file:line<TAB>flags`, with the tallies on
 # stderr — and takes no judgement (`domain-vocabulary`, "Surfaces are declared per grammatical role"; design D1).
 #
 # `--json` prints each finding as one JSON object and the green summary as an object, for the sensor row that
@@ -148,7 +149,7 @@ cut -f3 "$tmp/structure.tsv" | grep -v '^-$' | grep -v '^$' | sort -u > "$tmp/fe
 for r in "${census_roots[@]}"; do
   [ -d "$root/$r" ] || continue
   for e in "${census_exts[@]}"; do
-    find "$root/$r" -type f -name "*.$e" >> "$tmp/files.txt" 2>/dev/null
+    find "$root/$r" -path "$root/$r/cpp" -prune -o -type f -name "*.$e" -print >> "$tmp/files.txt" 2>/dev/null
   done
 done
 files_scanned=$(wc -l < "$tmp/files.txt" | tr -d ' ')

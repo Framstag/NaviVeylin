@@ -1,0 +1,217 @@
+# the gate child's tool output, where the gate it ran printed — the last 200 lines
+#   LOOP_GATE_PACKAGE_CMD        the packaging invocation the pipeline's build step runs: owed by the same paths
+#                                as the compiled step and run alone right after it, because the build refuses the
+#                                test suite and the packaging in one invocation (issue #1181)
+#   LOOP_GATE_SUITES             `<glob>|<command>` pairs, `;`-separated: the suites a path pulls in
+#   LOOP_GATE_FIRST_STEPS        the same shape, read before the build and before every suite: a step that
+#                                refuses a delta in seconds is not left to the end of the gate
+#   LOOP_GATE_MERGED_STEPS       `;`-separated commands whose subject is a comparison between files: each owed step
+#                                is measured over a trial merge of the base branch into a throwaway copy of the item
+#                                worktree, because CI judges the merge request and not the item tree alone (issue
+#                                #1434)
+#   LOOP_GATE_POOL_JOBS          how m
+[LOOP-TRIMMED: ctx_read returned 2162 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+--- lock files ---
+--- conf gate vars ---
+LOOP_ITEM_GATE_SECONDS=7200
+LOOP_GATE_STEP_MAX_SECONDS=3000
+LOOP_GATE_POOL_JOBS=4
+LOOP_CHANGE_ARCHIVE_PREFIX="[0-9]{4}-[0-9]{2}-[0-9]{2}-"
+LOOP_GATE_CMD="./tools/loop/gate.sh"
+LOOP_GATE_RUNS_MAX=2
+LOOP_GATE_TALLY_DIR="app/build/test-results/loop-gate"
+LOOP_GATE_COMPILED_CMD="app/src/automotive/*|./gradlew :app:testAutomotiveDebugUnitTest -PforceTests -PjvmTestsOnly --no-build-cache;*|./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache"
+LOOP_GATE_COMPILED_PATTERNS="*/src/* */lint.xml *.gradle.kts *.gradle *.toml CMakeLists.txt"
+LOOP_GATE_PACKAGE_CMD="./gradlew :app:assembleMobileDebug --no-build-cache"
+LOOP_GATE_PIPELINE=".github/workflows/build.yml"
+LOOP_GATE_SUITES="tools/loop/*|tools/loop/tests/loop-selftest.sh --from-git {base} --tier fast;tools/loop/run.sh|tools/loop/tests/loop-selftest.sh --case run#theBaseAheadOfItsRemoteIsRefused;tools/loop/*|bash tools/loop/tests/loop-mutations.sh --check;tools/loop/tests/loop-cases.sh|tools/loop/tests/loop-selftest.sh --from-git {base} --tier fast;tools/loop/tests/loop-mutations.sh|tools/loop/tests/loop-mutations-selftest.sh;tools/loop/tests/loop-mutations.sh|bash tools/loop/tests/loop-mutations.sh --check;tools/loop/tests/loop-mutations-selftest.sh|tools/loop/tests/loop-mutations-selftest.sh;tools/loop/tests/loop-selftest.sh|tools/loop/tests/loop-selftest.sh --from-git {base} --tier fast;tools/loop/tests/loop-selftest.sh|bash tools/loop/tests/loop-mutations.sh --check;tools/mutate*|tools/tests/mutate-selftest.sh;tools/issues/*|tools/issues/tests/issue-tooling-selftest.sh;tools/issues/*|tools/issues/check-metadata.sh;tools/issues/*|tools/issues/tests/metadata-mutations.sh --list;tools/tooling.json|tools/issues/tests/issue-tooling-selftest.sh;tools/issues/tests/issue-tooling-cases.sh|tools/issues/tests/issue-tooling-selftest.sh;tools/issues/tests/status-mutations.json|tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list;tools/issues/tests/create-mutatio
+[LOOP-TRIMMED: ctx_shell returned 14174 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+[pi-permission-system] This 'bash' call (invoked as 'ctx_shell') (rule '<indirection-bash-wrapper>') requires approval, but no interactive UI is available.
+started pid 2801976
+ok   glossary#aPortRoleIsNotAVacuousName — a port role carrying a refused suffix is legal, because a port does not coin a term
+ok   glossary#aRowWithAnUnknownFieldIsRefused — a row carrying a field the schema does not declare is refused
+ok   glossary#aMissingDeclarationFailsClosed — a missing structure declaration fails closed, naming the file
+ok   glossary#aRefusalNamesItsRowAndItsArtefact — one finding is one line, carrying key, file:line, counts and the word
+ok   glossary#aGreenRunPrintsFigures — a green run prints the rows, anchored rows, kinds and files it verified
+ok   glossary#aComposableIsNotAnOperation — a PascalCase function is a component, not an operation, so it raises no drift
+ok   glossary#theNativeLayerIsOutsideTheCensus — a surface observed only under app/src/main/cpp is refused as phantom
+
+27 passed, 0 failed
+gate: tools/tests/check-glossary-selftest.sh — 14s
+gate: tools/mutate.sh --mutations tools/tests/check-glossary-mutations.json --list
+# tools/tests/check-glossary-mutations.json — 14 mutation(s), case command: bash tools/tests/check-glossary-selftest.sh --case {case}
+phantom	glossary#aSurfaceTheCensusNeverObservesIsRefused	a declared surface the census never observes is refused, so a word the code does not carry cannot be declared into existence
+drift	glossary#aForbiddenFormInItsRoleIsDrift	a forbidden form observed in the role it is forbidden in is a finding naming the file and the line, so a rename cannot leave the old spelling behind unremarked
+undecided	glossary#aSplitWithNoDeclarationIsRefused	a spelling the code splits evenly is refused until a canonical form is declared, because no majority can settle it
+overruled	glossary#anOverruledDeclarationIsRefused	a declared form a ten-to-one majority of the code contradicts is refused, with both counts on the line
+kind-mismatch	glossary#aDeclaredKindWithNoSurfaceIsARefusal	a row's kind decides the grammatical role it must declare a surface in, so a value declaring only an operation is refused
+uniword whose type sits in a port, platform or shell package is reported
+bad-name	glossary#aVacuousSuffixIsRefusedInACoiningKind	a vacuous suffix from the declared lexicon is refused in a coining kind, naming the type, the suffix and the lexicon's reason
+undeclared-context	glossary#anUndeclaredScopeIsRefused	a row's scope names a feature the structure declaration carries, so the glossary cannot invent a context of its own
+gate: tools/mutate.sh --mutations tools/tests/check-glossary-mutations.json --list — 1s
+gate: tools/tests/gen-glossary-selftest.sh
+ok   projection#theDefinitionReachesTheType
+ok   projection#anExistingKdocIsNotRewritten
+ok   projection#aSkeletonIsEmittedForAMissingConcept
+ok   projection#anExistingSkeletonIsNotOverwritten
+ok   projection#aModifiedProjectionFailsTheCheck
+ok   projection#aCurrentTreeWritesNothing
+ok   projection#fiftyTermsAreOneCondition
+ok   projection#theFirstRunReports
+ok   projection#aThirdRecurrenceGoesToAPerson
+gen-glossary-selftest: 9 cases passed (offline, no Gradle, no device)
+gate: tools/tests/gen-glossary-selftest.sh — 2s
+LOOP-GATE: tests=67 failures=0 errors=2 (bash tools/check-gate-coverage.sh 21s, bash tools/gen-feature-list.sh --check-classification 13s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 30s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-rule-routes.sh 15s, tools/tests/check-rule-routes-selftest.sh 19s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 6s, tools/check-openspec-hygiene.sh 4s, tools/tests/check-openspec-hygiene-selftest.sh 3s, tools/check-glossary.sh 68s, tools/tests/check-glossary-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-glossary-mutations.json --list 1s, tools/tests/gen-glossary-selftest.sh 2s) — failing: bash tools/check-gate-coverage.sh tools/check-glossary.sh
+[LOOP-TRIMMED: ctx_shell returned 5081 characters; the first 2000 and last 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+worker.md 342L lines:280-342
+ 280| 
+ 281| ## What the run reads back from your report
+ 282| 
+ 283| End your output with exactly these lines, and keep them the last lines. The run verifies each of them
+ 284| against the tree itself, and it starts the tail process from them: a line you leave out is a fact that process does
+ 285| not get.
+ 286| 
+ 287| ```
+ 288| LOOP-CHANGE: <the change name, or - when nothing was planned>
+ 289| LOOP-ROOT-CAUSE: <one line>
+ 290| LOOP-ROUTE: guidelines/<doc>.md §<id>
+ 291| LOOP-RED-TEST: <case name> fails on HEAD — XML tests=<n> failures=<n> (<timestamp>)
+ 292| LOOP-GATE: tests=<n> failures=<n> errors=<n> (<flavour/module coverage>)
+ 293| LOOP-DIFF-READY: <the change name — required in place of the gate line when the gate is not yours>
+ 294| ```
+ 295| 
+ 296| `LOOP-ROUTE` is the line the change's own markdown carries as well, and the markdown is the copy that matters: C6
+ 297| reads that file, resolves the id against the headings the named document carries, and refuses an id it does not
+ 298| carry — so a route that only this block printed would resolve nothing.
+ 299| 
+ 300| **The gate line, or the diff marker, is what ends your session** — whichever Phase D put at the end of it. `LOOP-GATE`
+ 301| is required when you ran the gate, and a `LOOP-GATE` you did not run is a false claim the tree contradicts.
+ 302| `LOOP-DIFF-READY` is required when the gate was deferred, and its value is the change whose diff is ready to be read:
+ 303| that is what the run hands the gate child and the reviewer in place of a gate line, and printing a gate line there
+ 304| instead is a claim about a gate that has not been run.
+ 305| 
+ 306| **A verdict is yours only when the item never reached the end of Phase D.** Print `LOOP-VERDICT: skipped` with its
+ 307| `LOOP-SKIP-VERDICT` when the item never reached Phase D — the claim did not hold, or one of the eligibility gate's
+ 308| conditions failed — or `LOOP-VERDICT: blocked` when the work stopped before your sessi
+[LOOP-TRIMMED: ctx_read returned 2201 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+=== gate tail lines ===
+ok   projection#theFirstRunReports
+ok   projection#aThirdRecurrenceGoesToAPerson
+gen-glossary-selftest: 9 cases passed (offline, no Gradle, no device)
+gate: tools/tests/gen-glossary-selftest.sh — 2s
+LOOP-GATE: tests=67 failures=0 errors=2 (bash tools/check-gate-coverage.sh 21s, bash tools/gen-feature-list.sh --check-classification 13s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 30s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-rule-routes.sh 15s, tools/tests/check-rule-routes-selftest.sh 19s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 6s, tools/check-openspec-hygiene.sh 4s, tools/tests/check-openspec-hygiene-selftest.sh 3s, tools/check-glossary.sh 68s, tools/tests/check-glossary-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-glossary-mutations.json --list 1s, tools/tests/gen-glossary-selftest.sh 2s) — failing: bash tools/check-gate-coverage.sh tools/check-glossary.sh
+=== failing lines ===
+33:LOOP-GATE-COVERAGE: tracked=19614 named=19412 allowlisted=180 unnamed=22
+35:LOOP-GATE-BASERED-UNMEASURED:bash tools/check-gate-coverage.sh — no clean tree at ca8870e2ee68 to measure it in, so its red stays with the item
+179:check-glossary: misplaced-term destination#entity /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt:40 — the declared term is declared in a 'platform' package (com.naviveylin.core.platform); only concept and feature/<name> coin a term
+180:check-glossary: red 1 refusal(s) — misplaced-term
+182:LOOP-GATE-BASERED-UNMEASURED:tools/check-glossary.sh — no clean tree at ca8870e2ee68 to measure it in, so its red stays with the item
+227:misplaced-term	glossary#aTermInANonCoiningKindIsRefused	only a coining kind declares a term, so a declared word whose type sits in a port, platform or shell package is reported
+243:LOOP-GATE: tests=67 failures=0 errors=2 (bash tools/check-gate-coverage.sh 21s, bash tools/gen-feature-list.sh --check-classification 13s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 30s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-rule-routes.sh 15s, tools/tests/check-rule-routes-selftest.sh 19s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 6s, tools/check-openspec-hygiene.sh 4s, tools/tests/check-openspec-hygiene-selftest.sh 3s, tools/check-glossary.sh 68s, tools/tests/check-glossary-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-glossary-mutations.json --list 1s, tools/tests/gen-glossary-selftest.sh 2s) — failing: bash tools/check-gate-coverage.sh tools/check-glossary.sh
+=== xml in item dir ===
+-rw-r--r-- 1 tim tim 373 29. Dez 23:31 /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1634/green-after-fix.xml
+-rw-r--r-- 1 tim tim 470 29. Dez 23:31 /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1634/red-on-HEAD.xml
+=== xml head ===
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1634/red-on-HEAD.xml:tests="1" failures="1"
+/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1634/green-after-fix.xml:tests="27" failures="0"
+=== git status ===
+ D openspec/changes/fix-the-census-excludes-the-native-layer/.openspec.yaml
+ D openspec/changes/fix-the-census-excludes-the-native-layer/design.md
+ D openspec/changes/fix-the-census-excludes-the-native-layer/evidence/check-glossary-no-phantom.log
+ D openspec/changes/fix-the-census-excludes-the-native-layer/evidence/classification.log
+ D openspec/changes/fix-the-census-excludes-the-native-layer/evidence/evidence-check.log
+worker.md 342L lines:300-342
+ 300| **The gate line, or the diff marker, is what ends your session** — whichever Phase D put at the end of it. `LOOP-GATE`
+ 301| is required when you ran the gate, and a `LOOP-GATE` you did not run is a false claim the tree contradicts.
+ 302| `LOOP-DIFF-READY` is required when the gate was deferred, and its value is the change whose diff is ready to be read:
+ 303| that is what the run hands the gate child and the reviewer in place of a gate line, and printing a gate line there
+ 304| instead is a claim about a gate that has not been run.
+ 305| 
+ 306| **A verdict is yours only when the item never reached the end of Phase D.** Print `LOOP-VERDICT: skipped` with its
+ 307| `LOOP-SKIP-VERDICT` when the item never reached Phase D — the claim did not hold, or one of the eligibility gate's
+ 308| conditions failed — or `LOOP-VERDICT: blocked` when the work stopped before your session's end (tests red after three
+ 309| focused attempts, a measurement the change needed and could not take). Omit `LOOP-VERDICT` when you left a gate line or
+ 310| `LOOP-DIFF-READY`: the item's verdict is written by the child that follows you, because it is a claim about work — the
+ 311| gate, the archive — that you did not finish.
+ 312| 
+ 313| ```
+ 314| LOOP-VERDICT: skipped|blocked
+ 315| LOOP-SKIP-VERDICT: <one of the gate's verdicts, when LOOP-VERDICT is skipped>
+ 316| LOOP-DECISION: <the question in one sentence, then the options in order, then the one you recommend and why>
+ 317| LOOP-RECOMMENDS: <continue|device|park|retire>
+ 318| LOOP-FALSIFIED: <the mechanism the item blames, quoted — only with LOOP-SKIP-VERDICT: falsified>
+ 319| LOOP-MEASURED: <the number you measured instead, and how you took it: case name, command, or probe>
+ 320| ```
+ 321| 
+ 322| `LOOP-DECISION` is required when your verdict leaves a person a choice — a skip on `needs-decision`,
+ 323| `needs-diagnosis` or `stale`, or a blocked item. It is what the item's escalation carries onto the tracker,
+[LOOP-TRIMMED: ctx_read returned 2201 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+worker-tail-report-gate-output.txt 208L lines:150-185
+ 150| 25:LOOP-GATE-COVERAGE-UNNAMED: tools/check-gate-coverage.sh
+ 151| 26:LOOP-GATE-COVERAGE-UNNAMED: tools/check-store-metadata.sh
+ 152| 27:LOOP-GATE-COVERAGE-UNNAMED: tools/gate-coverage-allow.txt
+ 153| 28:LOOP-GATE-COVERAGE-UNNAMED: tools/gen-layout-table.sh
+ 154| 29:LOOP-GATE-COVERAGE-UNNAMED: tools/store/link-play-graphics.sh
+ 155| 30:LOOP-GATE-COVERAGE-UNNAMED: tools/store/publish-automotive-screenshots.sh
+ 156| 31:LOOP-GATE-COVERAGE: tracked=19582 named=19380 allowlisted=180 unnamed=22
+ 157| 32:gate: bash tools/check-gate-coverage.sh — 14s
+ 158| 33:LOOP-GATE-BASERED-UNMEASURED:bash tools/check-gate-coverage.sh — no clean tree at cc04595a593e to measure it in, so its red stays with the item
+ 159| 55:PASS  values#aProfileWithoutTheKeysIsRefused — a profile with no turn-bound key is refused instead of read as a tree with nothing to compare
+ 160| 157:  tools/tests/check-todo-references-selftest.sh            the fixtures of that check: the citations it must resolve and refuse live in it
+ 161| 166:Every open change names its issue: openspec/changes/a-clean-start-takes-its-own-dirt-back=#1511, openspec/changes/a-device-probe-lets-the-run-work-device-items=#1660, openspec/changes/a-known-vulnerability-is-a-row=#1356, openspec/changes/a-landing-the-remote-lacks-is-named=#1464, openspec/changes/a-live-change-cannot-be-emptied-silently=#1466, openspec/changes/al-prefixed-loop-skills=#10
+ 162| [LOOP-TRIMMED: ctx_shell returned 9760 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+ 163| 
+ 164| XML_MATCH
+ 165| ---GATE TAIL
+ 166| gate-pool: 4 steps start together — at most 4 in flight
+ 167| gate: tools/check-glossary.sh
+ 168| check-glossary: misplaced-term destination#entity /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt:40 — the declared term is declared in a 'platform' package (com.naviveylin.core.platform
+[LOOP-TRIMMED: ctx_read returned 2176 characters; the first 2000 are shown — read the rest in ranges (ctx_read mode="lines:N-M")]
+
+[LOOP-ALREADY-READ: red-on-HEAD.xml (469 characters) was read at turn 8 in the worker-tail-prompt session and is unchanged since — read a range instead of the whole file again (ctx_read mode="lines:N-M")]
+
+worker.md 342L lines:323-342
+ 323| `needs-diagnosis` or `stale`, or a blocked item. It is what the item's escalation carries onto the tracker, and it is the
+ 324| only thing a later reader will see: name what must be chosen between, what each option costs, and which one you
+ 325| recommend. An escalation that carries a verdict and no question is a state nobody can answer.
+ 326| 
+ 327| `LOOP-RECOMMENDS` names the outcome your recommendation implies — `continue`, `device`, `park` or `retire` — and is
+ 328| written whenever `LOOP-DECISION` is. The run writes it beside the question as `<!-- recommend: <outcome> -->`, which the
+ 329| answer transcribes into the shadow line (issue #1240); anything else writes no marker.
+ 330| 
+ 331| **A sheet the run's own arithmetic settles.** When `LOOP-RECOMMENDS` is `park` or `retire`, your `LOOP-DECISION`
+ 332| carries the score block as well, or the run will not answer it (issue #1749). The block, the brackets its `outcome`
+ 333| column implies and what an `anchor` owes are one file away, named above: write it there rather than here, because
+ 334| this prompt is re-sent at every turn and that file is not.
+ 335| 
+ 336| **The one skip that is not a question.** When your verification shows the item's *premise* does not hold — the
+ 337| mechanism it blames is not what the measurement shows, or the cause it names is not in the tree — answer
+ 338| `skipped` with the sub-verdict `falsified` and record both halves: `LOOP-FALSIFIED` names what the item blames,
+ 339| `LOOP-MEASURED` names the number you measured instead **and how you took it** (the case, the command, or the
+ 340| probe). A falsification means the tree is unchanged, so it carries no `LOOP-DECISION`: the run holds the
+ 341| measurement, closes the item as mis-diagnosed and records it apart from a fix. A falsification with no number,
+ 342| or with a number whose origin nobody can repeat, is read as an ordinary skip and escalated.
+
+Compressed 6770 → 488 tokens (-93%)
+ENOENT: no such file or directory, open '/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1634/red-on-HEAD.log'
+
+# the gate child's own closing answer
+Gate ran once, detached, on tree `item-2` (change archived as `openspec/changes/archive/2026-12-30-fix-the-census-excludes-the-native-layer`). Gate red, errors=2, both `LOOP-GATE-BASERED-UNMEASURED` at base `ca8870e2ee68`:
+
+- `bash tools/check-gate-coverage.sh`: `LOOP-GATE-COVERAGE: tracked=19614 named=19412 allowlisted=180 unnamed=22` → unnamed 22 baseline, no clean base tree to measure it (`LOOP-GATE-BASERED-UNMEASURED`).
+- `tools/check-glossary.sh`: `check-glossary: misplaced-term destination#entity .../core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt:40` — pre-existing issue #1620, `LOOP-GATE-BASERED-UNMEASURED`.
+
+Evidence-check PASS; classification green (`unclassified: 0`); XMLs `red-on-HEAD.xml` (tests=1 failures=1) and `green-after-fix.xml` (tests=27 failures=0) in item dir and change evidence. Tree untouched after gate.
+
+```
+LOOP-CHANGE: fix-the-census-excludes-the-native-layer
+LOOP-ROOT-CAUSE: tools/check-glossary.sh census find scans app/src/main/cpp despite design D1 scope, masking installation#entity as non-phantom
+LOOP-ROUTE: guidelines/Glossary.md §1
+LOOP-RED-TEST: glossary#theNativeLayerIsOutsideTheCensus fails on HEAD — XML tests=1 failures=1 (2026-12-29T22:21:24Z)
+LOOP-GATE: tests=67 failures=0 errors=2 (bash tools/check-gate-coverage.sh 21s, bash tools/gen-feature-list.sh --check-classification 13s, tools/check-doc-values.sh 0s, tools/tests/check-doc-values-selftest.sh 1s, tools/check-doc-routes.sh 3s, tools/tests/check-doc-routes-selftest.sh 30s, tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list 1s, tools/check-rule-routes.sh 15s, tools/tests/check-rule-routes-selftest.sh 19s, tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list 1s, tools/check-todo-references.sh 6s, tools/check-openspec-hygiene.sh 4s, tools/tests/check-openspec-hygiene-selftest.sh 3s, tools/check-glossary.sh 68s, tools/tests/check-glossary-selftest.sh 14s, tools/mutate.sh --mutations tools/tests/check-glossary-mutations.json --list 1s, tools/tests/gen-glossary-selftest.sh 2s) — failing: bash tools/check-gate-coverage.sh tools/check-glossary.sh
+```

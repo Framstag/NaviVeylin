@@ -1,0 +1,12 @@
+== revert-check: the cpp prune removed (mutation) ==
+FAIL glossary#theNativeLayerIsOutsideTheCensus
+check-glossary: green rows=1 anchored=1 kinds=entity files=2
+
+0 passed, 1 failed
+EXIT:1
+
+== restored: the cpp prune back ==
+ok   glossary#theNativeLayerIsOutsideTheCensus — a surface observed only under app/src/main/cpp is refused as phantom
+
+1 passed, 0 failed
+EXIT:0

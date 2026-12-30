@@ -1,0 +1,2 @@
+{"refusal":"misplaced-term","key":"destination#entity","file":"/home/tim/projects/NaviVeylin/.pi/worktrees/item-2/core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt","line":40,"detail":"the declared term is declared in a 'platform' package (com.naviveylin.core.platform); only concept and feature/<name> coin a term","hard":true}
+{"summary":"red","hard":1,"refusals":"misplaced-term"}

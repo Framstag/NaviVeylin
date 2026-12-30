@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="glossary-selftest" tests="27" failures="0" errors="0" time="25">
+  <properties>
+    <property name="run" value="2026-12-29T22:24:00Z"/>
+    <property name="base" value="2a309685e0125b7b6708fc2aaf651ac4ad2247ef"/>
+  </properties>
+  <testcase classname="glossary" name="theNativeLayerIsOutsideTheCensus"/>
+</testsuite>

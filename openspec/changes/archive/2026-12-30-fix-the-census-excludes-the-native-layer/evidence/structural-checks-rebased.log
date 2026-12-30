@@ -1,0 +1,109 @@
+== check-gate-coverage ==
+LOOP-GATE-COVERAGE-UNNAMED: .one-case.out
+LOOP-GATE-COVERAGE-UNNAMED: .one-case2.out
+LOOP-GATE-COVERAGE-UNNAMED: .s44.txt
+LOOP-GATE-COVERAGE-UNNAMED: .s48.txt
+LOOP-GATE-COVERAGE-UNNAMED: .s4888.txt
+LOOP-GATE-COVERAGE-UNNAMED: .s88.txt
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-1.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-2.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-3.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-3c.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-48.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-88.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard3-declared.txt
+LOOP-GATE-COVERAGE-UNNAMED: .shard3-list.txt
+LOOP-GATE-COVERAGE-UNNAMED: .shard3-passed.txt
+LOOP-GATE-COVERAGE-UNNAMED: tools/check-device-attached.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/check-gate-coverage.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/check-store-metadata.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/gate-coverage-allow.txt
+LOOP-GATE-COVERAGE-UNNAMED: tools/gen-layout-table.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/store/link-play-graphics.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/store/publish-automotive-screenshots.sh
+LOOP-GATE-COVERAGE: tracked=19614 named=19412 allowlisted=180 unnamed=22
+EXIT:1
+== gen-feature-list ==
+gen-feature-list: classified ahead of its archive (an open change's delta — unfinished work, not a stale entry):
+  vehicle-profile
+specs read: 197
+classified: 198
+unclassified: 0
+delta spec ids: 32
+stale: 0
+pending (classified ahead of its archive): 1
+car-only areas: 1
+highlights: 19
+EXIT:0
+== check-doc-values ==
+LOOP-CHILD-TURNS-MAX: 6 roles, prose matches config
+EXIT:0
+== check-doc-routes ==
+check-doc-routes: all 379 section references resolve, all 8 skill references resolve
+EXIT:0
+== check-rule-routes ==
+check-rule-routes: every glob matches the tree and all 699 named rule(s) are reached
+EXIT:0
+== check-todo-references ==
+check-todo-references: excluded, and why:
+  openspec/changes/archive/*                               history: the artifacts of a change record what was known when they landed
+  .pi/tmp/*                                                machine-local state, never a project document
+  openspec/specs/compass-button/spec.md                    provenance: names where an item came from
+  openspec/specs/osmscout-jni/spec.md                      provenance: names where an item came from
+  openspec/specs/route-analysis/spec.md                    provenance: names where an item came from
+  openspec/specs/route-planning-session/spec.md            provenance: names where an item came from
+  tools/check-todo-references.sh                           the check itself: it names the file in order to look for it
+  tools/tests/check-todo-references-selftest.sh            the fixtures of that check: the citations it must resolve and refuse live in it
+  tools/issues/import/todo-md.sh                           the source adapter: the old record is its subject, not an instruction
+  tools/issues/core/TodoAdapter.java                       the adapter half of that grammar
+  tools/issues/core/TodoSections.java                      that grammar
+  Agentisches-Coding-NaviVeylin.md                         the untracked strategy document that proposed this migration
+check-todo-references: 203 line(s) scanned, 67 distinct citation(s), 162 in the recorded table
+check-todo-references: 67 citation(s) resolve through the recorded table; 17006 file(s) excluded by the allowlist above
+EXIT:0
+== check-openspec-hygiene ==
+Every open change names its issue: openspec/changes/a-clean-start-takes-its-own-dirt-back=#1511, openspec/changes/a-device-probe-lets-the-run-work-device-items=#1660, openspec/changes/a-known-vulnerability-is-a-row=#1356, openspec/changes/a-landing-the-remote-lacks-is-named=#1464, openspec/changes/a-live-change-cannot-be-emptied-silently=#1466, openspec/changes/al-prefixed-loop-skills=#1012, openspec/changes/an-owed-action-is-checked-at-the-close=#1397, openspec/changes/a-red-gate-earns-one-repair-round=#1457, openspec/changes/fix-a-compiled-delta-asks-only-its-module=#1313, openspec/changes/fix-a-falsified-answer-names-the-outside-write=#992, openspec/changes/fix-a-landed-item-carries-the-change-it-names=#1452, openspec/changes/fix-a-pre-gate-round-is-not-ended-by-its-checks=#990, openspec/changes/fix-a-ranged-read-of-undelivered-lines-is-served=#1478, openspec/changes/fix-a-refused-pool-is-recorded=#946, openspec/changes/fix-a-row-states-its-types-localized-name=none, openspec/changes/fix-portability-skill-surface=#1535, openspec/changes/fix-the-boundary-case-declares-the-files-it-guards=#1488, openspec/changes/fix-the-census-excludes-the-native-layer=#1634, openspec/changes/fix-the-checks-bound-is-read-by-its-reader=#711, openspec/changes/fix-the-finished-cases-viewmodel-is-joined-before-main=#1443, openspec/changes/fix-the-gate-child-classifies-the-delta-it-archives=#914, openspec/changes/fix-the-gate-measures-the-merged-base=#1434, openspec/changes/fix-the-restore-spares-pre-existing-change-files=#1479, openspec/changes/fix-the-worker-prompt-names-the-bookkeeping-rules=#1534, openspec/changes/idea-shape=#1031, openspec/changes/loop-protocol-core-in-java=#882, openspec/changes/package-structure-rules-and-suite=none, openspec/changes/play-product-requirements=#1640, openspec/changes/resumable=#1759, openspec/changes/the-boundary-lands-what-the-forge-will-take=#1462, openspec/changes/the-car-step-keeps-only-what-its-icon-cannot-say=none, openspec/changes/the-compiled-step-is-the-command-its-path-asks=#945, openspec/changes/the-factory-measures-itself=#1358, openspec/changes/the-gate-owes-the-fast-tier-and-ci-the-slow-one=#1401, openspec/changes/the-item-boundary-re-runs-the-pre-screen=#1461, openspec/changes/the-loop-cases-move-to-the-unit-side=#1403, openspec/changes/the-mutation-pass-runs-its-reds-in-parallel=#1159, openspec/changes/the-next-item-starts-while-the-gate-runs=#1402, openspec/changes/the-queue-leads-with-the-priority-band=#1432, openspec/changes/the-run-answers-what-it-can-decide=#1387, openspec/changes/the-run-re-reads-the-tracker-and-its-requests=#1426, openspec/changes/the-run-state-is-typed=#1038, openspec/changes/the-sheet-the-rule-settles-is-answered-and-performed=#1749, openspec/changes/the-start-cost-is-bounded-per-row=#1354, openspec/changes/the-unheld-guards-are-retired=none, openspec/changes/vehicle-energy-profile=#1785.
+Written before the field was required (created before 2026-11-19), reported rather than refused: openspec/changes/a-case-name-resolves-to-one-harness=2026-11-14, openspec/changes/run-event-stream-is-typed=2026-11-14, openspec/changes/settings-taxonomy-and-surface=2026-11-14, openspec/changes/the-bounds-spend-and-budget-are-typed=2026-11-14, openspec/changes/the-print-sites-are-converted=2026-11-14.
+Every capability spec states its Purpose.
+Shipped spec requirements over the 500-character bound: 289 (baseline 289).
+OpenSpec artifacts are consistent: 49 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+EXIT:0
+== check-glossary ==
+check-glossary: misplaced-term destination#entity /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt:40 — the declared term is declared in a 'platform' package (com.naviveylin.core.platform); only concept and feature/<name> coin a term
+check-glossary: red 1 refusal(s) — misplaced-term
+EXIT:1
+== gen-glossary ==
+gen-glossary: not projected Address — no file declares it and it is not a concept row (row address#entity)
+gen-glossary: not projected Contact — no file declares it and it is not a concept row (row contact#entity)
+gen-glossary: not projected Link — no file declares it and it is not a concept row (row link#entity)
+gen-glossary: not projected Basemap — no file declares it and it is not a concept row (row basemap#entity)
+gen-glossary: not projected Tile — no file declares it and it is not a concept row (row tile#entity)
+gen-glossary: not projected Epoch — no file declares it and it is not a concept row (row epoch#entity)
+gen-glossary: not projected Marker — no file declares it and it is not a concept row (row marker#entity)
+gen-glossary: not projected Viewport — no file declares it and it is not a concept row (row viewport#entity)
+gen-glossary: not projected Style — no file declares it and it is not a concept row (row style#entity)
+gen-glossary: not projected Layer — no file declares it and it is not a concept row (row layer#entity)
+gen-glossary: not projected Overlay — no file declares it and it is not a concept row (row overlay#entity)
+gen-glossary: not projected Surface — no file declares it and it is not a concept row (row surface#entity)
+gen-glossary: not projected Renderer — no file declares it and it is not a concept row (row renderer#entity)
+gen-glossary: not projected Camera — no file declares it and it is not a concept row (row camera#entity)
+gen-glossary: not projected Compass — no file declares it and it is not a concept row (row compass#entity)
+gen-glossary: not projected Repository — no file declares it and it is not a concept row (row repository#entity)
+gen-glossary: not projected Install — no file declares it and it is not a concept row (row installation#entity)
+gen-glossary: not projected Update — no file declares it and it is not a concept row (row update#entity)
+gen-glossary: not projected Guidance — no file declares it and it is not a concept row (row guidance#entity)
+gen-glossary: not projected Maneuver — no file declares it and it is not a concept row (row maneuver#entity)
+gen-glossary: not projected Arrival — no file declares it and it is not a concept row (row arrival#entity)
+gen-glossary: not projected Notification — no file declares it and it is not a concept row (row notification#entity)
+gen-glossary: not projected Glyph — no file declares it and it is not a concept row (row glyph#entity)
+gen-glossary: not projected Route — no file declares it and it is not a concept row (row route#entity)
+gen-glossary: not projected Step — no file declares it and it is not a concept row (row step#entity)
+gen-glossary: not projected Leg — no file declares it and it is not a concept row (row leg#entity)
+gen-glossary: not projected Polyline — no file declares it and it is not a concept row (row polyline#entity)
+gen-glossary: not projected Exit — no file declares it and it is not a concept row (row exit#entity)
+gen-glossary: not projected Motorway — no file declares it and it is not a concept row (row motorway#entity)
+gen-glossary: not projected Search — no file declares it and it is not a concept row (row search#entity)
+gen-glossary: not projected Query — no file declares it and it is not a concept row (row query#entity)
+gen-glossary: not projected History — no file declares it and it is not a concept row (row history#entity)
+gen-glossary: green current=40 skeletons=0 — every projection is the declaration's text
+EXIT:0

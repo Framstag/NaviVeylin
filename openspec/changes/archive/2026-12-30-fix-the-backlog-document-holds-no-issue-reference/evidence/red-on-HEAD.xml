@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="purity" tests="3" failures="2" timestamp="2026-12-30T01:14:03Z">
+  <testcase classname="purity" name="theBacklogDocumentHoldsNoIssueCitation"><failure message="Backlog.md names 1 issue citation(s); the normative layer holds none"></failure></testcase>
+  <testcase classname="purity" name="theBacklogDocumentHoldsNoDatedMeasurement"></testcase>
+  <testcase classname="purity" name="theRationaleCompanionCarriesTheProvenance"><failure message="Backlog.why.md carries 2 of the three moved issue citations (#874, #938, #911)"></failure></testcase>
+</testsuite>

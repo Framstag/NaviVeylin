@@ -104,8 +104,7 @@ container whose children the run cannot collect from is not work at any level: a
 queued is refused with the verdict `epic-stalled` when every child the screen saw under its container is refused with
 the decision verdict, or when this run recorded a child of it cut at a bound — and the record names the decision or
 `KEY=VALUE` the container waits for (cases `prescreen#aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot` and
-`prescreen#aContainerCutAtABoundTakesNoFurtherSlot`, issue #938: the run of 2026-11-15T19:32:41Z spent 51.3 of its
-175.0 Mtok on two containers that closed nothing, one of them on a single child a bound ended). The verdict writes
+`prescreen#aContainerCutAtABoundTakesNoFurtherSlot`). The verdict writes
 nothing to the tracker, for the reason `blocked` writes nothing: the label or the record it names is already visible
 where the refusal read it. It clears itself — the decision arm on the first run whose labels say no decision stands,
 the bound arm with the run that recorded the cut — and the bound arm is one slot per container per run: once this

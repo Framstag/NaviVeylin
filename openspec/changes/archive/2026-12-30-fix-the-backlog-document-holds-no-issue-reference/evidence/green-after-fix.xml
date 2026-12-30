@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="purity" tests="3" failures="0" timestamp="2026-12-30T01:14:26Z">
+  <testcase classname="purity" name="theBacklogDocumentHoldsNoIssueCitation"></testcase>
+  <testcase classname="purity" name="theBacklogDocumentHoldsNoDatedMeasurement"></testcase>
+  <testcase classname="purity" name="theRationaleCompanionCarriesTheProvenance"></testcase>
+</testsuite>

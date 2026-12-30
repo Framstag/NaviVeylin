@@ -1,0 +1,3 @@
+FAIL theBacklogDocumentHoldsNoIssueCitation — Backlog.md names 1 issue citation(s); the normative layer holds none
+PASS theBacklogDocumentHoldsNoDatedMeasurement
+FAIL theRationaleCompanionCarriesTheProvenance — Backlog.why.md carries 2 of the three moved issue citations (#874, #938, #911)

@@ -1,2 +1,0 @@
-  a profile naming only the base branch keeps the default allowlist and roles: author-not-allowlisted: Framstag: expected '0', got '3'
-FAIL close#aProfileThatNamesOnlyTheBaseKeepsTheAllowlist

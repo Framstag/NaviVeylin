@@ -39,7 +39,7 @@ the boundary". The routing guideline is `guidelines/Backlog.recipes.md`, the sec
 landing"; its paragraph states the boundary rule this change adds.
 
 **Surface.** 1 case added (`tools/loop/tests/cases/land.sh` and its arm in
-`tools/loop/tests/loop-case-index.sh`), 1 engine file changed (`tools/loop/close-arm.sh`), 1 layout bound raised for
-`tools/loop/close-arm.sh` beside the bounds for the two test files, 1 mutation row, 1 guideline paragraph, 1 shipped
+`tools/loop/tests/loop-case-index.sh`), 1 engine file changed (`tools/loop/close-arm.sh`), 2 layout bounds raised for
+`tools/loop/close-arm.sh` and `tools/loop/tests/cases/land.sh`, 2 mutation rows, 1 guideline paragraph, 1 shipped
 spec requirement and the existing `agent-issue-loop` classification (no new `specs.json` entry) — no compiled file;
 `tools/look.sh 'land_clean_requests'` prints `LOOK: 25 matches in 13 files`.

@@ -43,7 +43,7 @@ request whose commit the base does not carry all close nothing.
 ## Blast radius
 
 `tools/loop/close-arm.sh` (the merged block inside `land_clean_requests`), `tools/loop/layout.tsv` (bounds for
-`close-arm.sh`, `tests/cases/land.sh` and `tests/loop-case-index.sh`), the two test files, one mutation row in
+`close-arm.sh` and `tests/cases/land.sh`), the two test files, two mutation rows in
 `tools/loop/tests/loop-mutations.sh`, one paragraph in `guidelines/Backlog.recipes.md`'s "Refusals, records and the
 landing" section, one requirement in
 `openspec/specs/agent-issue-loop/spec.md` through this change's delta, and the existing classification of

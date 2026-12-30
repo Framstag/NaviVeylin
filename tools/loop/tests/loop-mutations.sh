@@ -2067,6 +2067,9 @@ MUTATIONS=(
   # 1551.1 — the boundary closes the item of a merged request on its merge commit (issue #1551): a pass that reads
   # no merged requests leaves the finished item open and eligible as work.
   '1551.1@-@tools/loop/close-arm.sh@land#aMergedRequestClosesItsItem@the boundary closes the item of a merged request on its merge commit, so a pass that reads no merged requests must fail the case that closes one (issue #1551)@s|^  merged=\$(gh pr list --state merged.*$|  merged="[]"|'
+  # 1551.2 — a merged request whose branch names no item closes nothing (issue #1551): without the guard the
+  # request number is used as an item number, so an unrelated item can be closed.
+  '1551.2@-@tools/loop/close-arm.sh@land#aMergedRequestClosesItsItem@a merged request whose branch names no item must close nothing, so the request number must not stand in for an item number (issue #1551)@s|^    \[ -n "\$issue" \] \|\| continue$|    [ -n "$issue" ] \|\| issue="$number"|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

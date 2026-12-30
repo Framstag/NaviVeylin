@@ -397,7 +397,7 @@ land_clean_requests() { # → 0, the owner's clean standing requests landed and 
   while IFS=$'\t' read -r number branch commit; do
     [ -n "$number" ] && [ -n "$branch" ] && [ -n "$commit" ] || continue
     issue=$(printf '%s\n' "$branch" | sed -n 's/[^0-9]*\([0-9][0-9]*\).*/\1/p')
-    [ -n "$issue" ] || issue="$number"
+    [ -n "$issue" ] || continue
     [ "$(gh issue view "$issue" --json state --jq .state 2>/dev/null || true)" = "OPEN" ] || continue
     [ -n "$origin_base" ] || continue
     git -C "$LOOP_ROOT" merge-base --is-ancestor "$commit" "$origin_base" >/dev/null 2>&1 || continue

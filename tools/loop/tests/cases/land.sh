@@ -95,8 +95,8 @@ case_land_aMergedRequestClosesItsItem() {
   # A request the forge merged outside the loop leaves its item open (issue #1551): nothing reads a MERGED request
   # back against the item its branch names, so completed work stays eligible. The boundary pass closes the item on
   # the forge's merge commit, but only when the request reads MERGED, is the owner's own, names an open item, and
-  # its merge commit is an ancestor of the base; a merely open request, another author's request and a merged
-  # request whose commit the base lacks are left as they stand.
+  # its merge commit is an ancestor of the base; a merely open request, another author's request, a merged request
+  # whose branch names no item and a merged request whose commit the base lacks are left as they stand.
   local d p log out merge_sha stray_sha origin
   d=$(scratch); p=$(new_project); log="$d/boundary.log"; : > "$log"
   origin=$(git -C "$p" remote get-url origin) || fail "the project has no origin remote"
@@ -131,7 +131,8 @@ gh() {
       printf '%s\n' "[{\"number\":9077,\"state\":\"MERGED\",\"headRefName\":\"fix/issue-42-the-merged-one\",\"author\":{\"login\":\"Framstag\"},\"mergeCommit\":{\"oid\":\"$merge\"}}," \
         "{\"number\":9078,\"state\":\"MERGED\",\"headRefName\":\"fix/issue-43-not-on-base\",\"author\":{\"login\":\"Framstag\"},\"mergeCommit\":{\"oid\":\"$stray\"}}," \
         "{\"number\":9079,\"state\":\"OPEN\",\"headRefName\":\"fix/issue-44-only-open\",\"author\":{\"login\":\"Framstag\"},\"mergeCommit\":{\"oid\":\"$merge\"}}," \
-        "{\"number\":9080,\"state\":\"MERGED\",\"headRefName\":\"fix/issue-45-somebody-else\",\"author\":{\"login\":\"someone\"},\"mergeCommit\":{\"oid\":\"$merge\"}}]" ;;
+        "{\"number\":9080,\"state\":\"MERGED\",\"headRefName\":\"fix/issue-45-somebody-else\",\"author\":{\"login\":\"someone\"},\"mergeCommit\":{\"oid\":\"$merge\"}}," \
+        "{\"number\":9081,\"state\":\"MERGED\",\"headRefName\":\"merged-without-an-item\",\"author\":{\"login\":\"Framstag\"},\"mergeCommit\":{\"oid\":\"$merge\"}}]" ;;
     "pr list "*) printf '[]\n' ;;
     "issue view "*) printf 'OPEN\n' ;;
     *) return 1 ;;

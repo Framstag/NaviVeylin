@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/tests/check-portability-selftest.sh" tests="32" failures="4" errors="0" time="55" run="3754275">
+  <system-out>PASS porting#statesTheCopyCost PASS portability#theSkillSurfaceIsCovered check-portability-selftest: 4 of 32 cases failed</system-out>
+</testsuite>

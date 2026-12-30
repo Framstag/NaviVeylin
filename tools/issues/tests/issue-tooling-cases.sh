@@ -28,6 +28,7 @@ ISSUES_SHELL_CASES=(
   'policy#preflightRefusesUnknownLogin'
   'policy#preflightReportsAnUnreachableTracker'
   'policy#checkAnswersWithoutAnIdentityRead'
+  'issues#AFailedIdentityReadIsNotAnEmptyLogin'
   'create#duplicateRefusesAndNamesTheIssue'
   'create#writesMarkerAndLabels'
   'create#refusesTwoValuesOfOneNamespace'
@@ -245,6 +246,7 @@ issues_run_shell_case() {
     'policy#preflightRefusesUnknownLogin') case_policy_preflightRefusesUnknownLogin ;;
     'policy#preflightReportsAnUnreachableTracker') case_policy_preflightReportsAnUnreachableTracker ;;
     'policy#checkAnswersWithoutAnIdentityRead') case_policy_checkAnswersWithoutAnIdentityRead ;;
+    'issues#AFailedIdentityReadIsNotAnEmptyLogin') case_issues_AFailedIdentityReadIsNotAnEmptyLogin ;;
     'create#duplicateRefusesAndNamesTheIssue') case_create_duplicateRefusesAndNamesTheIssue ;;
     'create#writesMarkerAndLabels') case_create_writesMarkerAndLabels ;;
     'create#refusesTwoValuesOfOneNamespace') case_create_refusesTwoValuesOfOneNamespace ;;
@@ -809,6 +811,23 @@ case_policy_preflightReportsAnUnreachableTracker() {
   assert_eq "75" "$status" "the text form reports it too: $out"
   assert_contains "$out" "tracker-unreachable" "and names the reason"
   case "$out" in *author-not-allowlisted*) fail "a network outage is still reported as a policy refusal" ;; esac
+}
+
+# A non-transient failure of the identity read carries no identity. It must not become an empty successful
+# login, because the policy core can read only that as an unauthorised author.
+case_issues_AFailedIdentityReadIsNotAnEmptyLogin() {
+  local out status
+  export GH_STUB_DIR="$ISSUES_FIXTURES" GH_STUB_READ_FAIL="api user"
+  out=$(run_tool policy.sh preflight --json 2>/dev/null); status=$?
+  assert_eq "75" "$status" "a failed identity read has no policy verdict: $out"
+  assert_eq "unknown" "$(jq -r '.decision' <<< "$out")" "no verdict is given when the identity could not be read"
+  assert_eq "tracker-unreachable" "$(jq -r '.reason' <<< "$out")" "the caller can branch on the failed read"
+  case "$out" in *author-not-allowlisted*) fail "a failed identity read is reported as a policy refusal" ;; esac
+
+  unset GH_STUB_READ_FAIL
+  out=$(run_tool policy.sh preflight --json 2>/dev/null); status=$?
+  assert_eq "0" "$status" "an allowlisted identity still passes: $out"
+  assert_eq "allow" "$(jq -r '.decision' <<< "$out")" "the allowlisted identity is allowed"
 }
 
 # `check` judges the issue's own author from the record it is handed, so it needs no identity read at all: a

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="issues#AFailedIdentityReadIsNotAnEmptyLogin" tests="1" failures="1" errors="0" time="1">
+  <properties>
+    <property name="run" value="2026-12-30T15:43:40Z"/>
+    <property name="base" value="3f78540236ce953c8e6256b18b7938b44a5ee88f"/>
+  </properties>
+  <testcase classname="issues" name="AFailedIdentityReadIsNotAnEmptyLogin">
+    <failure message="a failed identity read has no policy verdict: the preflight answered decision=refuse reason=author-not-allowlisted detail=(no authenticated login) and exit 3, where the case expects exit 75 and no verdict"/>
+  </testcase>
+</testsuite>

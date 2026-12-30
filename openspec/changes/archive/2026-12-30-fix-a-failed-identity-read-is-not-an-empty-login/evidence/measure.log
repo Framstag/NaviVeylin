@@ -1,0 +1,36 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/tools/loop/loop.conf
+LOOP-MEASURE base=3f78540236ce953c8e6256b18b7938b44a5ee88f paths=6 insertions=45 deletions=11
+LOOP-MEASURE-PATH guidelines/Backlog.md
+LOOP-MEASURE-PATH openspec/changes/archive/2026-12-30-fix-a-failed-identity-read-is-not-an-empty-login/
+LOOP-MEASURE-PATH openspec/specs/agent-issue-loop/spec.md
+LOOP-MEASURE-PATH tools/case-harnesses.json
+LOOP-MEASURE-PATH tools/issues/lib.sh
+LOOP-MEASURE-PATH tools/issues/tests/issue-tooling-cases.sh
+LOOP-MEASURE-CHECK bash tools/check-gate-coverage.sh
+LOOP-MEASURE-CHECK tools/issues/tests/issue-tooling-selftest.sh
+LOOP-MEASURE-CHECK tools/issues/check-metadata.sh
+LOOP-MEASURE-CHECK tools/issues/tests/metadata-mutations.sh --list
+LOOP-MEASURE-CHECK bash tools/gen-feature-list.sh --check-classification
+LOOP-MEASURE-CHECK tools/check-doc-values.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-values-selftest.sh
+LOOP-MEASURE-CHECK tools/check-doc-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-rule-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-rule-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-todo-references.sh
+LOOP-MEASURE-CHECK tools/check-openspec-hygiene.sh
+LOOP-MEASURE-CHECK tools/tests/check-openspec-hygiene-selftest.sh
+LOOP-MEASURE-CHECK tools/check-portability.sh
+LOOP-MEASURE-CHECK tools/tests/check-portability-selftest.sh
+LOOP-MEASURE-CHECK tools/tests/mutate-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/portability-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-case-names.sh
+LOOP-MEASURE-CHECK tools/tests/check-case-names-selftest.sh
+LOOP-MEASURE-SUITE cases=784 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE 2026-12-30-fix-a-failed-identity-read-is-not-an-empty-login scenarios=4 cases=4 unnamed=0
+LOOP-MEASURE-TALLY openspec/changes/archive/2026-12-30-fix-a-failed-identity-read-is-not-an-empty-login/evidence/red-on-HEAD.xml tests=1 failures=1 time=1s
+LOOP-MEASURE-SURFACE surface: 1 site over 4 files against the worker's turn bound — `tools/look.sh 'issues_login' --path tools`
+LOOP-MEASURE-END

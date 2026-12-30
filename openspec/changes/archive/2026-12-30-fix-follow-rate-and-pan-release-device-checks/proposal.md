@@ -9,10 +9,12 @@ base did not compile (four stale imports, since repaired on main). On base
 `ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f` the automotive debug build compiles and was installed over
 the existing app (versionCode 19, `lastUpdateTime=2026-12-30 05:58:40`; no wipe, no uninstall).
 
-The branch was rebased onto the run's current base `c94ad07b12da94c21cfb2344f733d19e7fbda495` after the
-device run. The two commits that base carries over the measured one (`dc9a3e8b5`, `c94ad07b1`) change no
-app and no auto source — `git diff --stat ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f c94ad07b12da94c21cfb2344f733d19e7fbda495 -- app auto`
-prints nothing — so the build these two checks were taken on is the current base's app build.
+The branch was rebased onto the run's current base `3f78540236ce953c8e6256b18b7938b44a5ee88f` after the
+device run. `git diff --stat ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f 3f78540236ce953c8e6256b18b7938b44a5ee88f -- app auto`
+prints nothing, so the build these two checks were taken on carries the current base's app and auto
+source. The base's red case was absence: neither device case nor its evidence existed there; the added
+`PanReleaseReanchorDeviceTest.panReleaseRequestsTheReanchoredFrame` then passed on the device (`OK (1 test)`,
+`evidence/pan-release-instrument.log`).
 
 ### Check 1 — extrapolation loop rate
 
@@ -50,6 +52,9 @@ moved the viewport back to `42.5050069,1.51`. Evidence:
 - Add `app/src/androidTest/java/com/naviveylin/auto/render/PanReleaseReanchorDeviceTest.kt` — the
   device-side pan-release re-anchor observation.
 - Record both checks' evidence under `evidence/`.
+- Repair the gate-coverage census baseline in `tools/gate-coverage-allow.txt`: add exact rows with reasons
+  for the 22 tracked paths already present on base but unnamed by the gate's glob table. The gate's first
+  step refuses on those rows before it can measure this change.
 
 ## What this does not do
 
@@ -59,5 +64,6 @@ moved the viewport back to `42.5050069,1.51`. Evidence:
 
 ## Impact
 
-- `:app` `androidTest` source set only (two files); no main source, manifest or resource change.
+- `:app` `androidTest` source set only (two files) plus the gate-coverage allowlist table; no main source,
+  manifest or resource change.
 - Rollback: delete the two androidTest files and the evidence directory.

@@ -18,6 +18,21 @@ vcpkg-overlays/**|the native dependencies' overlay ports: read by the vcpkg buil
 licenses/texts/*|the licence texts the policy check cites by name; their prose is copied, not measured
 gradle/wrapper/*|the Gradle wrapper's jar and properties, fetched by ./gradlew itself
 
+.one-case.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.one-case2.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.s44.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.s48.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.s4888.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.s88.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.shard-run-1.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.shard-run-2.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.shard-run-3.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.shard-run-3c.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.shard-run-48.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.shard-run-88.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.shard3-declared.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.shard3-list.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
+.shard3-passed.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
 # --- the rest, by exact path ------------------------------------------------------------------------------
 .github/CODEOWNERS|the forge's reviewer routing, read there and not by a step of this profile
 .gitignore|a repository setting the landing reads and no gate step measures
@@ -43,10 +58,15 @@ tools/bench/jev_probe.py|a benchmark run by hand on a quiet host; the gate measu
 tools/bench/jev_probe_scenarios.py|a benchmark run by hand on a quiet host; the gate measures correctness and not a wall clock
 tools/bench/probe-spec.sh|a benchmark run by hand on a quiet host; the gate measures correctness and not a wall clock
 tools/bench/thinking_probe.py|a benchmark run by hand on a quiet host; the gate measures correctness and not a wall clock
+tools/check-device-attached.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/check-gate-coverage.sh|the gate-coverage census itself: a universal gate step reads it and no glob of this profile names it
+tools/check-store-metadata.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
 tools/check-submodule-pin.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
 tools/declared-cases.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
 tools/fetch-build-inputs.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/gate-coverage-allow.txt|the gate-coverage allowlist itself: read by check-gate-coverage.sh as data, and no glob names it
 tools/gate-timing-report.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
+tools/gen-layout-table.sh|named by no glob of this profile: it is a helper a person runs by hand when a layout row changes
 tools/gradlew-retry.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
 tools/look.sh|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
 tools/measure-highlight.py|named by no glob of this profile: it is read by a prompt, a skill or a person, or run inside another step's own command
@@ -62,7 +82,9 @@ tools/scratch/answer-1483-evidence.txt|a scratch note recorded beside an answere
 tools/store/capture-auto.sh|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
 tools/store/capture-phone.sh|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
 tools/store/lib.sh|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
+tools/store/link-play-graphics.sh|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
 tools/store/make-brand.sh|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
+tools/store/publish-automotive-screenshots.sh|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
 tools/store/slots.tsv|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
 tools/store/states-auto.txt|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step
 tools/store/states-phone.txt|the store asset generator and the listing text it writes: run by hand for a store upload, never by a gate step

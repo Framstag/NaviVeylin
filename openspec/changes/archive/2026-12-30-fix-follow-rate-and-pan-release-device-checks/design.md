@@ -3,10 +3,10 @@
 ## Condition
 
 The two checks item #304 carries are observations on a running build, not a production defect. On base
-`ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f` — the base this change was measured on, and the base the branch
-was rebased onto afterwards (`c94ad07b12da94c21cfb2344f733d19e7fbda495`, which changes no app and no auto
-source: `git diff --stat ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f c94ad07b12da94c21cfb2344f733d19e7fbda495 -- app auto`
-prints nothing):
+`ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f` — the base this change was measured on. The branch was rebased
+afterwards onto `3f78540236ce953c8e6256b18b7938b44a5ee88f`, which changes no app and no auto source:
+`git diff --stat ca8870e2ee68a2b2d8274e7d879b6ef47e9c879f 3f78540236ce953c8e6256b18b7938b44a5ee88f -- app auto`
+prints nothing:
 
 - Check 1: one `follow spd=` line per 30 ticks (`AutoMapRendererMotion.kt:209`);
   `EXTRAPOLATION_FRAME_MS = 33L` (`AutoMapRenderer.kt:931`). The measured rate is **12.3 Hz** over a
@@ -34,6 +34,13 @@ switches to a moving fix stream so the follow extrapolation loop is active. It a
 `DeviceFakeRenderClient` (`app/src/androidTest/java/com/framstag/libosmscout/client/DeviceFakeRenderClient.kt`)
 overrides the three render entry points the renderer can call; the frame path uses `renderInto`, so the
 fake fills the caller's direct buffer with solid ARGB bytes and returns `true`.
+
+## Gate baseline repair
+
+The gate's first step, `bash tools/check-gate-coverage.sh`, reported
+`tracked=19647 named=19445 allowlisted=180 unnamed=22`. The 22 paths were already tracked on base; the
+allowlist had no exact row for them. This change rebuilds that table from the tracked paths and adds one
+reasoned exact row per path. No wildcard and no measurement semantics change.
 
 ## Alternatives eliminated
 

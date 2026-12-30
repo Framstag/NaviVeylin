@@ -46,7 +46,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#prescreenAnnouncesItselfBeforeItReturns'
   printf '%s\n' 'run#everyPhaseBoundaryIsPrinted'
   printf '%s\n' 'run#childOutlastingTheWallClockIsCut'
-  printf '%s\n' 'run#theChildCapIsNeverBelowWhatOneItemsGateOwes'
+  printf '%s\n' 'run#theChildCapIsThePhasesOwnAndNotTheItemsGate'
   printf '%s\n' 'run#childIsEndedAtTheRunsDeadline'
 }
 
@@ -1033,36 +1033,37 @@ case_run_childOutlastingTheWallClockIsCut() {
   assert_eq "0" "$(grep -c 'add-label agent/needs-decision' "$GH_STUB_RECORD" || true)" \
     "no decision label is written for a cap-ended item"
 }
-case_run_theChildCapIsNeverBelowWhatOneItemsGateOwes() {
+case_run_theChildCapIsThePhasesOwnAndNotTheItemsGate() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
-  local d p conf out cap owes
+  local d p conf out cap owes floor bounds
   d=$(scratch); p=$(new_project)
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario one)
+  floor=$(sed -n 's/^LOOP_CHILD_MAX_SECONDS=//p' "$LOOP_CONF")
+  [ -n "$floor" ] ||
+    fail "the profile records no LOOP_CHILD_MAX_SECONDS: what one phase may run is not a recorded number, so the child's bound cannot be one"
+  case "$floor" in ''|*[!0-9]*) fail "LOOP_CHILD_MAX_SECONDS is not a number: $floor" ;; esac
   owes=$(sed -n 's/^LOOP_ITEM_GATE_SECONDS=//p' "$LOOP_CONF")
   [ -n "$owes" ] ||
-    fail "the profile records no LOOP_ITEM_GATE_SECONDS: what one item's gate owes is not a recorded number, so the child's bound cannot follow it"
+    fail "the profile records no LOOP_ITEM_GATE_SECONDS: what one item's gate owes is not a recorded number, so the child's bound cannot be measured against it"
   case "$owes" in ''|*[!0-9]*) fail "LOOP_ITEM_GATE_SECONDS is not a number: $owes" ;; esac
-  # The measurement the number is derived from, as one floor: two gate rounds (957 s red + 972 s green), one
-  # focused falsification suite (233 s) and the phases beside them (542 s).
-  [ "$owes" -ge 2704 ] ||
-    fail "LOOP_ITEM_GATE_SECONDS=$owes is below the 2704 s one item measured on 2026-10-26: the profile would record a bound its own item outlives"
+  # The two numbers measure different things, and the defect (issue #1826) was that the larger of them was the bound
+  # every child was given: with 2 700 s and 7 200 s recorded, every child ran 2 h 40 min, the 45-minute bound never
+  # fired, and a worker that polled its own gate in ten-minute sleeps was cut at the item ceiling — measured
+  # 2026-12-29 on #1790 (epic #1789), with #1551 and #1795 the same way: 438 cuts against 68 closures.
+  [ "$owes" -gt "$floor" ] ||
+    fail "the profile records a gate cost ($owes s) that is not above the floor ($floor s): this case measures the gate's cost against the floor, and there is nothing to measure"
   out=$(run_loop "$p" --items 1 --minutes 90 --review off --dry-run 2>&1) || fail "the run itself failed"
   cap=$(printf '%s\n' "$out" | sed -n 's/.*child-max-seconds=\([0-9][0-9]*\).*/\1/p' | head -1)
   [ -n "$cap" ] || fail "the run's header names no child-max-seconds: $out"
-  [ "$cap" -ge "$owes" ] ||
-    fail "the child's bound ($cap s) is below what one item's gate owes ($owes s): a child ended inside its own item's cost is a green change the run pays for and discards"
-  # …and the bound follows the gate rather than the floor, which is the half a single constant cannot answer: a
-  # one-minute floor under an hour of gate gives the child the hour.
-  conf="$d/follows.conf"
-  sed -e 's/^LOOP_CHILD_MAX_SECONDS=.*/LOOP_CHILD_MAX_SECONDS=60/' \
-      -e 's/^LOOP_ITEM_GATE_SECONDS=.*/LOOP_ITEM_GATE_SECONDS=3600/' "$LOOP_CONF" > "$conf"
-  p=$(new_project)
-  out=$( export LOOP_CONF="$conf"; run_loop "$p" --items 1 --minutes 90 --review off --dry-run 2>&1 ) ||
-    fail "the run itself failed"
-  cap=$(printf '%s\n' "$out" | sed -n 's/.*child-max-seconds=\([0-9][0-9]*\).*/\1/p' | head -1)
-  assert_eq "3600" "$cap" "the child is given what the gate owes, not the floor under it"
-  # …and a project that records no gate cost keeps its floor, so the derivation invents no bound for a tree whose
-  # gate costs nothing.
+  assert_eq "$floor" "$cap" \
+    "the item's gate does not raise the bound a child is given: the header names the floor the profile records"
+  # …and the role that carries a key of its own is named beside it, so the gate phase keeps what an item's gate owes
+  # while every other phase keeps the floor.
+  bounds=$(printf '%s\n' "$out" | sed -n 's/.*child-max-seconds-by-role=\([^ ]*\).*/\1/p' | head -1)
+  [ -n "$bounds" ] || fail "the run's header names no child-max-seconds-by-role: $out"
+  assert_contains "$bounds" "worker-gate:$owes" "the gate phase is given what an item's gate owes"
+  assert_contains "$bounds" "worker:$floor" "and every other phase is given the floor"
+  # …and a project that records no gate cost keeps its floor.
   conf="$d/floor.conf"
   sed -e 's/^LOOP_CHILD_MAX_SECONDS=.*/LOOP_CHILD_MAX_SECONDS=1200/' \
       -e 's/^LOOP_ITEM_GATE_SECONDS=.*/LOOP_ITEM_GATE_SECONDS=/' "$LOOP_CONF" > "$conf"

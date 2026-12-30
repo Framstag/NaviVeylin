@@ -193,7 +193,8 @@ fi
 
 # The run header names every effective value, so a run can be repeated and audited (D2). The child's
 # wall-clock is a recorded value too (`loop.conf`), so it is named here with the rest of the budget — as the
-# bound the child is given, so the header and the `LOOP-TIMEOUT` line that ends it cannot disagree.
+# floor every child is bounded by, and as the bound each role is given, so a reader of the run's own line and of
+# the transcript that ends a child cannot disagree (issue #842).
 child_max=$(child_cap)
 
 # What the header names, so a run can be repeated and audited (D2) and the header and the `LOOP-TIMEOUT` line that
@@ -202,6 +203,14 @@ child_max=$(child_cap)
 child_turn_bounds=""
 for role in worker worker-gate worker-tail worker-rework reviewer reviewer-pre-gate; do
   child_turn_bounds="${child_turn_bounds:+$child_turn_bounds,}$role:$(child_turn_bound "$role")"
+done
+
+# The seconds each role's child may run, named beside the floor they share: the cap is the phase's own and only a
+# role that records its own key may raise it (issue #1826), so the header names what each role is given rather
+# than one number that every role is given by accident.
+child_max_bounds=""
+for role in worker worker-gate worker-tail worker-rework reviewer reviewer-pre-gate; do
+  child_max_bounds="${child_max_bounds:+$child_max_bounds,}$role:$(child_cap "$role")"
 done
 
 # How many of the gate's own checks one child may start by hand (issue #882). `LOOP_GATE_RUNS_MAX` bounds the gate's
@@ -338,6 +347,7 @@ loop_emit run-start items="$items" minutes="$minutes" review="$review" pre_gate=
   may_close="$may_close" push="$push" max_decisions="$max_decisions" \
   max_review_rounds="$max_review_rounds" read_only="$read_only" \
   strict_outside_write="$strict_outside_write" child_max="$child_max" \
+  child_max_bounds="$child_max_bounds" \
   child_turns="$child_turn_bounds" child_checks="$checks_bound" \
   item_context_warn="$item_context_warn" item_context_max="$item_context_max" \
   item_context_bounds="$child_context_bounds" min_free_mib="$min_free_mib" \

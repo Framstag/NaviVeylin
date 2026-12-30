@@ -1,0 +1,5 @@
+child#TheItemGateDoesNotRaiseTheChildCap|   the item's gate does not raise the bound a phase is given: the worker is bounded by the floor the profile records: expected '2700', got '7200'
+--- child#TheItemGateDoesNotRaiseTheChildCap[0] (exit 1)
+  the item's gate does not raise the bound a phase is given: the worker is bounded by the floor the profile records: expected '2700', got '7200'
+FAIL child#TheItemGateDoesNotRaiseTheChildCap
+loop-selftest: 1 of 1 cases failed

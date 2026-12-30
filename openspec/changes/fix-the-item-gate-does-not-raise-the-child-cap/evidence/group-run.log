@@ -1,0 +1,158 @@
+loop-selftest: set unpriced: 247 of 247 case(s) carry no figure — running 0.00 s of measured cases, ceiling 3000 s
+PASS run#aShapingVerdictWritesTheLabel
+PASS run#aVerdictOutsideTheListWritesNoLabel
+PASS run#theShapingInboxDoesNotCountAgainstTheCeiling
+PASS run#aChangeWhosePremiseMovedIsNotRePlanned
+PASS run#aForkTheChangeDoesNotAnswerIsNamed
+PASS run#preflightRefusalStopsBeforeAnyWork
+PASS run#aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen
+PASS run#aTierBItemWritesNoSecondChange
+PASS run#aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn
+PASS run#aNeedsDiagnosisSkipCarriesTheLabelsTheProfileNames
+PASS run#blockedItemAsksItsOwnQuestion
+PASS run#aBlockedItemCarriesTheWorkersDecision
+PASS run#aForkCarriesTheRecommendationItsChildMade
+PASS run#theItemsStateIsOneCommentEditedInPlace
+PASS run#aReportNamingNoOutcomeWritesNoMarker
+PASS run#aReviewersDecisionOutranksTheWorkers
+PASS run#anEditorSwapFileIsNotAChildsWrite
+PASS run#falsifiedSkipClosesWithItsMeasurement
+PASS run#falsificationWithoutAMeasurementIsEscalated
+PASS run#decisionCapRefusesToStart
+PASS run#mayCloseNoKeepsAFalsificationOpen
+PASS run#theDecisionCapRecordsItsStopReason
+PASS run#falsificationWithAChangedTreeIsBlocked
+PASS run#refusesARepositoryThatIsNotAWorkTree
+PASS run#aFailedPreScreenRecordsItsStopReason
+PASS run#anUnreadableItemIsNotTheEndOfTheRun
+run#oneItemOrderIsFixed| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261230-104043')
+run#oneItemOrderIsFixed| HEAD ist jetzt bei 2cb1860 init
+run#oneItemOrderIsFixed| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+run#oneItemOrderIsFixed| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (1bc22cc)
+run#oneItemOrderIsFixed| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (1748909)
+run#oneItemOrderIsFixed| To /home/tim/projects/NaviVeylin/.pi/worktrees/fix1826/.pi/tmp/loop-selftest.1oLLuh/cases/003/tree/case.rrulUQ/origin.git
+run#oneItemOrderIsFixed|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#oneItemOrderIsFixed| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+run#oneItemOrderIsFixed| HEAD ist jetzt bei 1748909 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#oneItemOrderIsFixed| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 1748909).
+run#oneItemOrderIsFixed| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+PASS run#anEmptyTreeIsRefusedBeforeTheGateChild
+run#oneItemOrderIsFixed| stub gh: recorded `gh issue edit`
+run#oneItemOrderIsFixed| closed #21 (completed)
+run#oneItemOrderIsFixed|   landing #21 8df080ed272017d6fb000f6e2b1e222d42959724: unscored — the pipeline runs of this commit could not be read
+PASS run#decisionCapCountsOnlyCandidates
+PASS run#oneItemOrderIsFixed
+PASS run#blockedItemIsEscalatedWithItsReason
+run#childStartsInTheProjectRoot| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20261230-104131')
+run#childStartsInTheProjectRoot| HEAD ist jetzt bei b92b199 init
+run#childStartsInTheProjectRoot| state: the quota check 'bash tools/loop-quota.sh' exited 127 — a check that cannot be made is not a refusal
+run#childStartsInTheProjectRoot| stub gh: recorded `gh issue edit`
+PASS run#aFailedEscalationWriteIsNamed
+run#childStartsInTheProjectRoot| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (9146f0b)
+run#childStartsInTheProjectRoot| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (4a48af6)
+run#childStartsInTheProjectRoot| To /home/tim/projects/NaviVeylin/.pi/worktrees/fix1826/.pi/tmp/loop-selftest.1oLLuh/cases/003/tree/case.idmjK3/origin.git
+run#childStartsInTheProjectRoot|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+run#childStartsInTheProjectRoot| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+PASS run#aFailedUnpickIsNamed
+run#childStartsInTheProjectRoot| HEAD ist jetzt bei 4a48af6 review: 2026-01-01-fix-demo round 1 passed (#21)
+run#childStartsInTheProjectRoot| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 4a48af6).
+run#childStartsInTheProjectRoot| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+run#childStartsInTheProjectRoot| stub gh: recorded `gh issue edit`
+run#childStartsInTheProjectRoot| stub gh: recorded `gh issue edit`
+run#childStartsInTheProjectRoot| closed #21 (completed)
+run#childStartsInTheProjectRoot|   landing #21 bcd55a9d991bebbb11d1f6d3bb45102bd72ac9ef: unscored — the pipeline runs of this commit could not be read
+PASS run#childStartsInTheProjectRoot
+PASS run#childReportsWhileItWaits
+PASS run#headerNamesTheLiveView
+run#theWaitEndsWhenTheChildDoes| the wait for a 150 ms child cost 318 ms
+PASS run#theWaitEndsWhenTheChildDoes
+PASS run#prescreenAnnouncesItselfBeforeItReturns
+run#theProgressLineKeepsItsInterval| 2 running line(s) for a 4 s child at a 2 s interval
+PASS run#theProgressLineKeepsItsInterval
+PASS run#everyPhaseBoundaryIsPrinted
+PASS run#childOutlastingTheWallClockIsCut
+PASS run#theChildCapIsThePhasesOwnAndNotTheItemsGate
+PASS run#childIsEndedAtTheRunsDeadline
+PASS run#aSlowChildIsNotMistakenForAVanishedWriter
+PASS run#reviewerEndedAtTheRunsDeadlineIsNotADecision
+PASS run#aReviewerEndedAtItsTurnBoundIsNotARefusal
+PASS run#aBoundEndedItemRecordsItsBound
+PASS run#aBoundCutItemAtTheWorkerTurnBoundIsHeldAsTooWide
+PASS run#aRoundTheRunEndedRecordsItsBound
+PASS run#aReviewRoundBoundIsTheItemsStopClass
+PASS run#aBoundCutRoundIsRestartedWithItsFindings
+PASS run#detachedProcessInTheWorktreeIsEndedByTheCap
+PASS run#aNewFindingAtRoundTwoBuysRoundThree
+PASS run#treeOfAChildTheCapEndedIsCommitted
+PASS run#treeOfACapEndedChildIsKeptAsAPatch
+PASS run#noProcessOfASignalledRunOutlivesIt
+PASS run#aHupEndedRunRecordsItsStopAndUnpicksItsItem
+PASS run#aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase
+PASS run#theStopWaitIsDecidedByTheStateTheRunWrites
+PASS run#aBoundEndedItemsKeptWorkIsResumedByTheNextStart
+PASS run#aHupTheRunNeverTookIsAnsweredAtTheCasesOwnClock
+PASS run#childThatNeverStartedIsTheRunsFault
+PASS run#treeOfACapEndedReworkOfARefusingRoundIsNotCommitted
+PASS run#aChildThatExitsZeroWithAnEmptyAnswerIsTheRunsFault
+PASS run#anEmptyAnswerOverACommitIsTheChangePhasesFailure
+PASS run#aChildTheRunEndedIsNotAskedAgain
+PASS run#aPhaseThatWroteNothingIsAskedOnceMore
+PASS run#aChildThatNeverStartedIsRetriedBeforeTheRunStops
+PASS run#theRetryCapIsSpentAndTheRunStops
+PASS run#aPhaseThatAnswersNothingIsThatPhasesFailure
+PASS run#hostBelowTheFloorBlocksTheItemAndStops
+PASS run#anEmptyAnswerOverWorkIsRetriedBeforeTheStop
+PASS run#aHostWithoutThePlacementReadingIsRefused
+PASS run#hostAboveTheFloorRunsTheItem
+PASS run#hostWithoutTheReadingPasses
+PASS run#childWriteOutsideTheWorktreeIsNoted
+PASS run#aChildIsGivenOneScratchDirectory
+PASS run#aWriterTheRunCanPlaceBlocksTheItem
+PASS run#theRoundAfterAWriteStarts
+run#aStopThatNamesAChildReadsThatChildsOwnWrite|   the run itself failed
+--- run#theWorkersOwnShellWriteIsRecordedAndNotPlaced[1] (exit 1)
+  the run itself failed
+FAIL run#aStopThatNamesAChildReadsThatChildsOwnWrite
+run#theWorkersOwnShellWriteIsRecordedAndNotPlaced|   the run itself failed
+run#anEmptyTreeWithAnOutsideWriteNamesThePaths|   the run itself failed
+--- run#theWorkersOwnShellWriteIsRecordedAndNotPlaced[2] (exit 1)
+  the run itself failed
+FAIL run#anEmptyTreeWithAnOutsideWriteNamesThePaths
+--- run#theWorkersOwnShellWriteIsRecordedAndNotPlaced[0] (exit 1)
+  the run itself failed
+FAIL run#theWorkersOwnShellWriteIsRecordedAndNotPlaced
+run#aPeerWriteWhileAChildStandsDoesNotDecideTheItem|   the run itself failed
+--- run#mergesOverADifferenceItCannotPlace[3] (exit 1)
+  the run itself failed
+FAIL run#aPeerWriteWhileAChildStandsDoesNotDecideTheItem
+run#theHeartbeatNamesHowLongTheStreamHasBeenSilent|   the run itself failed
+run#strictOutsideWriteBlocksTheItem|   the run itself failed
+run#aStopWhoseChildWroteNothingGetsNoClause|   the run itself failed
+run#mergesOverADifferenceItCannotPlace|   the run itself failed
+--- run#mergesOverADifferenceItCannotPlace[3] (exit 1)
+  the run itself failed
+FAIL run#strictOutsideWriteBlocksTheItem
+--- run#mergesOverADifferenceItCannotPlace[0] (exit 1)
+  the run itself failed
+FAIL run#mergesOverADifferenceItCannotPlace
+--- [1] (exit 1)
+  the run itself failed
+FAIL run#aStopWhoseChildWroteNothingGetsNoClause
+--- [2] (exit 1)
+  the run itself failed
+FAIL run#theHeartbeatNamesHowLongTheStreamHasBeenSilent
+PASS run#mergesAFinishedAttemptAndClosesTheItem
+PASS run#strictOutsideWriteDiscardsTheReviewRound
+PASS run#doesNotMergeAnAttemptWithoutAGreenVerification
+PASS run#leftoverBranchIsRecordedNotDropped
+PASS run#branchThatAppearsWhileTheRunIsOpenIsSetAside
+PASS run#anAdoptionLandsOverADifferenceItCannotPlace
+PASS run#mergesItsCommittedBranchBeforeClosing
+PASS run#aRefusedLandingIsRecordedWithItsBranchAndPaths
+PASS run#theRemoteSweepKeepsAnOpenPullRequest
+PASS run#theSweepComparesAgainstTheFetchedBase
+PASS run#aMergedBranchIsRemoved
+PASS run#theEndSweepsTheLandedBranchesItMade
+tools/loop/tests/loop-selftest.sh: Zeile 1556: 771012 Getötet                   ( sleep "$case_max"; [ "$(cat "$dir/token" 2> /dev/null)" = "$token" ] || exit 0; [ -s "$dir/status" ] && exit 0; printf '%s\n' "$LOOP_CHILD_TIMEOUT" > "$dir/status"; printf '%s\n' "$case_max" > "$dir/bound"; kill -TERM -- -"${case_slot_pgid[$slot]}" 2> /dev/null || true ) < /dev/null > /dev/null 2>&1

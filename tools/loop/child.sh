@@ -15,13 +15,6 @@ source "$here/evidence.sh"
 # shellcheck source=tools/loop/leftovers.sh
 source "$here/leftovers.sh"
 
-# What one child may run (issue #663). Two recorded numbers decide it: the floor a child may run even when the
-# profile records no gate cost (`LOOP_CHILD_MAX_SECONDS`, 45 min), and what one item's gate owes
-# (`LOOP_ITEM_GATE_SECONDS`) — an item owes a red gate round and a green one, and the phases the gate is not. The
-# child is given the larger of the two, because a child ended inside its own item's cost is a green change the run
-# pays for and then discards: measured 2026-10-26, one gate round of a `tools/loop/**` item cost 971 s over 23
-# suites, an item owed 957 s + 233 s + 972 s of gate and 542 s of phases — 2 704 s against the 2 700 s constant —
-# and the child was ended 8 s after its green `gate-summary.xml` was written (#310, and #664, #666 the same way).
 # The child is a wrapper (`pi-child-events.sh`) with the agent under it, and the agent is what holds the turn. A kill
 # that reaches only the wrapper leaves `pi` alive: measured 2026-12-23, a worker ran 50 minutes past its 45-minute cap
 # and kept writing into the kept worktree because `kill -TERM -"$child"` matched no process group — the wrapper is not
@@ -32,13 +25,45 @@ kill_child_tree() { # <pid> — the process and everything it started, deepest f
   for kid in $kids; do kill_child_tree "$kid"; done
   kill -TERM "$pid" 2>/dev/null || true
 }
-child_cap() { # → the seconds a child may run
-  local floor owes
+# What one child may run (issue #1826). Two recorded numbers measure different things, and neither may silently win:
+# `LOOP_CHILD_MAX_SECONDS` (45 min) bounds **one phase**, so a stall costs a fraction of an item, and
+# `LOOP_ITEM_GATE_SECONDS` bounds **an item's whole gate**. The cap used to answer the larger of the two, so the
+# item's gate raised the ceiling of every child: with 2 700 s and 7 200 s recorded, every child ran 2 h 40 min, the
+# 45-minute bound never fired, and a worker that polled its own gate in ten-minute sleeps was cut at the item
+# ceiling — measured 2026-12-29 on #1790 (epic #1789), with #1551 and #1795 the same way: 438 cuts against 68
+# closures, and no landing. The cap is therefore the **phase's own**: the floor below, and only a role that
+# genuinely needs longer may raise it, through its own key (`LOOP_CHILD_MAX_SECONDS_<ROLE>`) — the per-role
+# indirection the turn bound and the context bound already read (`child_turn_bound`, `child_context_bound`). The
+# gate phase keeps what an item's gate owes through that key of its own, because a gate child ended inside its own
+# item's cost is a green change the run pays for and then discards: measured 2026-10-26, one gate round of a
+# `tools/loop/**` item cost 971 s over 23 suites, an item owed 957 s + 233 s + 972 s of gate and 542 s of phases —
+# 2 704 s against the 2 700 s constant — and the child was ended 8 s after its green `gate-summary.xml` was written
+# (#310, and #664, #666 the same way).
+child_cap() { # child_cap <role> → the seconds that role's child may run
+  local role="${1:-}" floor own
   floor="${LOOP_CHILD_MAX_SECONDS:-2700}"
   case "$floor" in ''|*[!0-9]*|0) floor=2700 ;; esac
-  owes="${LOOP_ITEM_GATE_SECONDS:-0}"
-  case "$owes" in ''|*[!0-9]*) owes=0 ;; esac
-  if [ "$owes" -gt "$floor" ]; then printf '%s\n' "$owes"; else printf '%s\n' "$floor"; fi
+  [ -n "$role" ] || { printf '%s\n' "$floor"; return 0; }
+  # The role's own key, read through the core like the turn bound and the context bound (issue #1132): the key, the
+  # value and whether the recorded key fired are one answer, so two readers cannot drift apart. The key the profile
+  # records for this role is the only thing that may raise the floor above it.
+  own=$(loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "$role" \
+    --prefix LOOP_CHILD_MAX_SECONDS --fallback "$floor" --value)
+  case "$own" in ''|*[!0-9]*|0) own="$floor" ;; esac
+  printf '%s\n' "$own"
+}
+
+# The key the cap above was read from: the role's own key when the profile records one for it, and the floor's key
+# when it does not — so the transcript names the bound that fired and the archive attributes the cut to it (the rule
+# issue #1308 gave the clock, applied to the key the clock was read from).
+child_cap_key() { # child_cap_key <role> → the key that role's cap was read from
+  local role="${1:-}" answer key
+  [ -n "$role" ] || { printf 'LOOP_CHILD_MAX_SECONDS\n'; return 0; }
+  answer=$(loop_core bounds --profile "${LOOP_CONF_PATH:-$LOOP_CONF}" --role "$role" \
+    --prefix LOOP_CHILD_MAX_SECONDS --fallback "${LOOP_CHILD_MAX_SECONDS:-2700}") || answer=""
+  key=$(printf '%s' "$answer" | jq -r 'select(.fired == true) | .key // empty' 2>/dev/null)
+  [ -n "$key" ] || key="LOOP_CHILD_MAX_SECONDS"
+  printf '%s\n' "$key"
 }
 
 # How many turns a child may take before the run ends it, **per role** (issues #686, #784). The wall clock bounds
@@ -287,7 +312,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
   # resolved at the directory the process starts in, and every path the child is handed — the work package,
   # its evidence directory, the change root its prompt names — lies inside the project. The tree it is told
   # to change is still the worktree, by the path in its prompt.
-  local before after rc phase child_cmd role role_key role_cmd turns_max turns_base stop hb started interval poll cap child timed_out=0 sweep status_file ended_by deadline_epoch now last_second hb_base next elapsed turns ctx_lines=0 ctx_max=0 ctx_warned=0 ctx_has_work=0 ctx_read ctx_new ctx_prev ctx_anchor ctx_bound ctx_bound_key checks_max checks_seen=0 checks_done=0 chk_new chk_read chk_done
+  local before after rc phase child_cmd role role_key role_cmd turns_max turns_base stop hb started interval poll cap cap_key child timed_out=0 sweep status_file ended_by deadline_epoch now last_second hb_base next elapsed turns ctx_lines=0 ctx_max=0 ctx_warned=0 ctx_has_work=0 ctx_read ctx_new ctx_prev ctx_anchor ctx_bound ctx_bound_key checks_max checks_seen=0 checks_done=0 chk_new chk_read chk_done
   # The patch the child this call ends left its work in, and nothing from the child before it: `keep_leftovers`
   # sets it, and the item's record must name the patch of the child that just ended (issue #674).
   leftover_patch=""
@@ -359,10 +384,11 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
   poll="${LOOP_POLL_SECONDS:-0.05}"
   case "$poll" in ''|.|*.|*[!0-9.]*|*.*.*) poll=0.05 ;; esac
   case "$poll" in *[1-9]*) ;; *) poll=0.05 ;; esac
-  # The bound this child is given, derived once by `child_cap` from the profile's two recorded numbers (issue
-  # #663): the header names the same value, so a reader of the run's own line and of the transcript that ends the
-  # child reads one number.
-  cap="$child_max"
+  # The bound this child is given, derived once by `child_cap` from the profile's recorded numbers (issue #1826): the
+  # phase's own floor, raised only by the role's own key, and the key the answer was read from — so the transcript
+  # that ends the child and the run's own line name one number and one key.
+  cap=$(child_cap "$role")
+  cap_key=$(child_cap_key "$role")
   stop="$2.progress-stop"
   rm -f "$stop"
   : > "$2"
@@ -693,7 +719,8 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
       printf 'LOOP-TIMEOUT: the child\047s writer (pid %s) vanished before it wrote its completion record — the run ended the wait\n' \
         "$child" >> "$2"
     else
-      printf 'LOOP-TIMEOUT: the child exceeded %s s — the run ended it and everything it started\n' "$cap" >> "$2"
+      printf 'LOOP-TIMEOUT: the child exceeded %s s (%s) — the run ended it and everything it started\n' \
+        "$cap" "$cap_key" >> "$2"
     fi
     # …and "everything it started" is more than the group: a descendant that gave itself its own session
     # (`setsid`) is a member of no group the signals above reach, so it kept mutating and restoring the
@@ -1196,7 +1223,7 @@ render_reviewer_prompt() { # render_reviewer_prompt <out file> [the corrections-
     "REVIEW_INPUTS=${4:-}" \
     "ISSUE=$issue" "CHANGE_ROOT=$worktree" "DIFF_PATH=$diff_file" "DIFF_RANGE=$diff_base" "EVIDENCE_DIR=$item_dir" \
     "WORK_PACKAGE=${package:-}" \
-    "REVIEW_EXCLUDE=${review_exclude_spec:-none}" "REVIEW_WALL_CLOCK=${child_max:-2700}"
+    "REVIEW_EXCLUDE=${review_exclude_spec:-none}" "REVIEW_WALL_CLOCK=$(child_cap "$(child_role "$1")")"
 }
 
 # A review round the run's own bound ended is written on the branch as a **cut**, and the announcement of the same

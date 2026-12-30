@@ -950,7 +950,8 @@ st_named_stopped=(); st_state_at=(); st_dir=(); st_prefail_msg=()
 # and a step that wrote into it would put its own lines in the record a later reader attributes the item by.
 item_session_vars=(LOOP_TOOL_RESULT_MAX_CHARS LOOP_TOOL_RESULT_AGE_TURNS LOOP_BATCH_NUDGE_TURNS LOOP_REPEAT_READ LOOP_REPEAT_READ_REFUSALS \
   LOOP_CHILD_SESSION \
-  LOOP_TOOL_RESULT_TRIM_RECORD LOOP_TOOL_RESULT_LEDGER LOOP_CHILD_EVENTS LOOP_BASE_RED)
+  LOOP_TOOL_RESULT_TRIM_RECORD LOOP_TOOL_RESULT_LEDGER LOOP_CHILD_EVENTS LOOP_BASE_RED \
+  LOOP_SLOT LOOP_SLOT_CATEGORIES)
 
 start_step() { # <slot> <command> → the step is running, its own files written and its own clock started
   local i=$1 cmd=$2 stream status_file dir prefail

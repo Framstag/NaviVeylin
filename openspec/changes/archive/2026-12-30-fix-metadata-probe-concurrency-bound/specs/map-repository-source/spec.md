@@ -10,7 +10,7 @@ probes in flight across repository update comparisons and repository-tree leaf p
 - **WHEN** the app compares five or more installed repository maps with their published version slots
 - **THEN** at most four metadata probes are in flight at once
 - **AND** the comparison still returns one item per compared installation in installation order
-- **Case**: `MapUpdateCheckerTest.concurrentInstalledRegionComparesStayWithinTheBound`
+- **Case**: `MapUpdateCheckTest.concurrentInstalledRegionComparesStayWithinTheBound`
 
 #### Scenario: Leaf expansion shares the metadata probe bound
 

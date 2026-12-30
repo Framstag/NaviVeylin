@@ -5,7 +5,7 @@ LOOP-ROUTE: guidelines/Design.md §4
 ## Why
 
 Issue **#1839**. Repository metadata probes had no shared concurrency bound. `MapUpdateChecker.check()`
-(`core/src/main/java/com/naviveylin/core/mapsource/MapUpdateCheck.kt:80-92`) compared installed regional
+(`core/src/main/java/com/naviveylin/core/mapsource/MapUpdateCheck.kt:84-96`) compared installed regional
 maps with a sequential `forEach`, while `MapManagerViewModel.probeLeavesUnder()`
 (`app/src/main/java/com/naviveylin/platform/mapmanager/MapManagerViewModel.kt:875-882`) started one
 `viewModelScope.launch` per leaf through `probeLeaf()` (`:832-851`) with no cap.
@@ -15,7 +15,7 @@ call paths, so no single limiter bounds the number of fetches in flight.
 
 The owner's decision on **#1798** settles the bound at **4**; this change does not reopen that decision.
 
-Red test: `MapUpdateCheckerTest.concurrentInstalledRegionComparesStayWithinTheBound` fails on HEAD because
+Red test: `MapUpdateCheckTest.concurrentInstalledRegionComparesStayWithinTheBound` fails on HEAD because
 the installed-region probes are serial and never reach the required four-probe concurrency. The same
 fake-fetch measurement is added for the view-model leaf path in
 `MapManagerRepositoryTreeTest.concurrentLeafProbesStayWithinTheBound`.

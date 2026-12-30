@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.mapsource.MapUpdateCheckTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:24:06.739Z" hostname="dingens" time="0.097">
+  <properties/>
+  <testcase name="aLeftoverStagingDirectoryIsNotCompared" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.014"/>
+  <testcase name="aSlotThatIsNoLongerPublishedIsNotAnUpdate" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.005"/>
+  <testcase name="aNewerVersionSlotIsNotOffered" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.004"/>
+  <testcase name="anUnreadableIndexFailsTheWholeCheck" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.004"/>
+  <testcase name="theInstalledMetadataCannotBeRead" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.005"/>
+  <testcase name="aProviderInstalledMapReportsNoUpdateState" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.005"/>
+  <testcase name="onlyUpdateAvailableItemsAreActionable" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.011"/>
+  <testcase name="concurrentInstalledRegionComparesStayWithinTheBound" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.023"/>
+  <testcase name="twoLeavesOnOneDirectoryNameAreUnknown" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.004"/>
+  <testcase name="stagingDataOfAMapThatIsNotInstalledIsStillReported" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.003"/>
+  <testcase name="installedDataOfAnotherRepositoryIsNotCompared" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.003"/>
+  <testcase name="thePublishedDatabaseIsNotNewer" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.004"/>
+  <testcase name="aNewerDatabaseIsPublishedForTheClientsVersion" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.004"/>
+  <testcase name="aDirectoryMatchingNoLeafIsUnknown" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.003"/>
+  <testcase name="oneUnreachableItemDoesNotHideTheOthers" classname="com.naviveylin.core.mapsource.MapUpdateCheckTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

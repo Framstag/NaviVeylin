@@ -3,6 +3,9 @@ package com.naviveylin.core.mapsource
 import com.framstag.libosmscout.client.MapDownloadManager
 import java.nio.file.Path
 import java.time.Instant
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import com.naviveylin.core.mapsource.port.BasemapManifestResult
 import com.naviveylin.core.mapsource.port.DatabaseMetadata
 import com.naviveylin.core.mapsource.port.DatabaseMetadataResult
@@ -49,7 +52,8 @@ import com.naviveylin.core.mapsource.port.UpdateState
  */
 class MapUpdateChecker(
     private val fetcher: RepositoryFetcher,
-    val databaseFormatVersion: Int = MapDownloadManager.DATABASE_FORMAT_VERSION
+    val databaseFormatVersion: Int = MapDownloadManager.DATABASE_FORMAT_VERSION,
+    private val metadataProbeLimiter: MetadataProbeLimiter = MetadataProbeLimiter()
 ) {
 
     /**
@@ -77,15 +81,16 @@ class MapUpdateChecker(
             .flatMap { it.leaves() }
             .groupBy { RepositoryUrlPlanner.databaseDirectoryName(it.idPath) }
 
+        val regionalItems = coroutineScope {
+            installedDirectories
+                .filter { directory ->
+                    !SlotInstall.isStaging(directory.fileName.toString()) && isFrom(source, directory)
+                }
+                .map { directory -> async { compareRegion(directory, leavesByDirectoryName, source) } }
+                .awaitAll()
+        }
         val items = buildList {
-            installedDirectories.forEach { directory ->
-                if (SlotInstall.isStaging(directory.fileName.toString())) {
-                    return@forEach
-                }
-                if (isFrom(source, directory)) {
-                    add(compareRegion(directory, leavesByDirectoryName, source))
-                }
-            }
+            addAll(regionalItems)
             if (basemapDirectory != null && isFrom(source, basemapDirectory)) {
                 compareBasemap(basemapDirectory, source)?.let { add(it) }
             }
@@ -227,7 +232,7 @@ class MapUpdateChecker(
         slotVersion: Int
     ): MetadataFetch {
         val url = RepositoryUrlPlanner.metadataUrl(source.baseUrl, idPath, slotVersion)
-        return when (val fetched = fetcher.text(url)) {
+        return when (val fetched = metadataProbeLimiter.withPermit { fetcher.text(url) }) {
             is TextFetch.Loaded ->
                 (DatabaseMetadataParser.parse(fetched.body, slotVersion)
                     as? DatabaseMetadataResult.Loaded)

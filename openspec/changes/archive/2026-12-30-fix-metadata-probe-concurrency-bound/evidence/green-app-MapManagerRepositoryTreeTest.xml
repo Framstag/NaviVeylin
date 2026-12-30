@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:14:28.193Z" hostname="dingens" time="6.948">
+  <properties/>
+  <testcase name="concurrentLeafProbesStayWithinTheBound" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="6.566"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

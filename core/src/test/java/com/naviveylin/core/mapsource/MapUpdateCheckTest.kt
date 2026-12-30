@@ -1,6 +1,10 @@
 package com.naviveylin.core.mapsource
 
 import com.framstag.libosmscout.client.MapDownloadManager
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,13 +15,16 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.concurrent.atomic.AtomicInteger
 import com.naviveylin.core.mapsource.port.MapSource
 import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.port.MapSourceRecord
 import com.naviveylin.core.mapsource.port.MapUpdateCheckResult
 import com.naviveylin.core.mapsource.port.MapUpdateItem
 import com.naviveylin.core.mapsource.port.RepositoryFailure
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
 import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
+import com.naviveylin.core.mapsource.port.TextFetch
 import com.naviveylin.core.mapsource.port.UpdateState
 
 /**
@@ -26,6 +33,7 @@ import com.naviveylin.core.mapsource.port.UpdateState
  * Spec: map-updates — "An installed repository database is compared with its own version slot" / "Each
  * compared item carries one update state" / "The check covers the active repository source only".
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class MapUpdateCheckTest {
 
     @get:Rule
@@ -44,6 +52,30 @@ class MapUpdateCheckTest {
     private val typeConfigBytes = 8L
 
     private val indexUrl = RepositoryUrlPlanner.regionIndexUrl(source.baseUrl)
+
+    @Test
+    fun concurrentInstalledRegionComparesStayWithinTheBound() = runTest {
+        val leaves = (1..5).map { listOf("region-$it") }
+        val installed = leaves.map { installRegion(directoryNameOf(it)) }
+        val fetcher = ConcurrentMetadataFetcher().apply {
+            serveText(indexUrl, indexDocument(leaves))
+            leaves.forEach { leaf ->
+                serveText(metadataUrl(leaf), metadataDocument(generatedAt = "2026-09-07T16:35:44Z"))
+            }
+        }
+
+        val result = async { checkResult(fetcher, installed) }
+        runCurrent()
+        fetcher.releaseMetadataReads()
+        val compared = result.await()
+
+        assertEquals("four installed regions are compared concurrently", 4, fetcher.maxConcurrent)
+        assertEquals(
+            "the comparison keeps installation order",
+            installed.map { it.fileName.toString() },
+            compared.items.map { it.directoryName }
+        )
+    }
 
     @Test
     fun aDirectoryMatchingNoLeafIsUnknown() = runTest {
@@ -289,7 +321,7 @@ class MapUpdateCheckTest {
         checkResult(fetcher, installed).items
 
     private suspend fun checkResult(
-        fetcher: FakeRepositoryFetcher,
+        fetcher: RepositoryFetcher,
         installed: List<Path>
     ): MapUpdateCheckResult.Compared =
         when (val result = MapUpdateChecker(fetcher).check(source, installed, null, "en")) {
@@ -355,4 +387,41 @@ class MapUpdateCheckTest {
                 }
             }
             .joinToString(",")
+
+    /** A repository fetcher whose database metadata reads overlap until the test releases them. */
+    private class ConcurrentMetadataFetcher : RepositoryFetcher {
+        private val texts = mutableMapOf<String, String>()
+        private val release = CompletableDeferred<Unit>()
+        private val inFlight = AtomicInteger(0)
+
+        var maxConcurrent: Int = 0
+            private set
+
+        fun serveText(url: String, body: String) {
+            texts[url] = body
+        }
+
+        fun releaseMetadataReads() {
+            release.complete(Unit)
+        }
+
+        override suspend fun text(url: String): TextFetch {
+            val body = texts[url] ?: return TextFetch.Failed(RepositoryFailure.HttpStatus(404))
+            if (!url.endsWith("/db.json")) return TextFetch.Loaded(body)
+
+            val open = inFlight.incrementAndGet()
+            synchronized(this) { if (open > maxConcurrent) maxConcurrent = open }
+            return try {
+                release.await()
+                TextFetch.Loaded(body)
+            } finally {
+                inFlight.decrementAndGet()
+            }
+        }
+
+        override suspend fun download(
+            url: String,
+            onBytes: (ByteArray, Int) -> Unit
+        ): RepositoryFailure? = RepositoryFailure.HttpStatus(404)
+    }
 }

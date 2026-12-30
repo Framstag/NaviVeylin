@@ -11,7 +11,9 @@ import com.naviveylin.core.mapsource.port.MapSource
 import com.naviveylin.core.mapsource.port.MapSourceKind
 import com.naviveylin.core.mapsource.MapSourceMarker
 import com.naviveylin.core.mapsource.port.MapSourceRecord
+import com.naviveylin.core.mapsource.port.RepositoryFetcher
 import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
+import com.naviveylin.core.mapsource.port.TextFetch
 import com.naviveylin.settings.AppSettings
 import com.naviveylin.mapsource.BasemapRegistrar
 import com.naviveylin.data.HttpUrlFetcher
@@ -23,6 +25,7 @@ import com.naviveylin.test.MainDispatcherRule
 import com.naviveylin.test.LoopbackTlsServer
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpsServer
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -38,6 +41,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Unit tests for the repository source in [MapManagerViewModel]: the region tree, the lazy metadata
@@ -96,6 +100,28 @@ class MapManagerRepositoryTreeTest {
         assertEquals(2, leafRequests.size)
         assertTrue(leafRequests.contains(RepositoryUrlPlanner.metadataUrl(baseUrl, listOf("europe", "germany", "berlin"), version)))
         assertTrue(leafRequests.contains(RepositoryUrlPlanner.metadataUrl(baseUrl, listOf("europe", "germany", "brandenburg"), version)))
+    }
+
+    @Test
+    fun concurrentLeafProbesStayWithinTheBound() = runTest(mainDispatcherRule.dispatcher) {
+        val fetcher = ConcurrentMetadataFetcher(fiveLeafIndex(), metadataDocument(version))
+        val viewModel = repositoryViewModel(fetcher = fetcher)
+
+        viewModel.refreshRepositoryRegions()
+        advanceUntilIdle()
+        viewModel.probeLeavesUnder("europe/germany")
+        advanceUntilIdle()
+
+        assertEquals("four leaf metadata probes are in flight", 4, fetcher.maxConcurrent)
+
+        fetcher.releaseMetadataReads()
+        advanceUntilIdle()
+
+        assertEquals(
+            "every leaf still reaches its loaded metadata state",
+            5,
+            viewModel.uiState.value.leafMetadata.values.count { it is LeafMetadataState.Loaded }
+        )
     }
 
     @Test
@@ -262,12 +288,15 @@ class MapManagerRepositoryTreeTest {
     }
 
     /** The view model under test, with the repository active and a built-in provider as its sibling. */
-    private suspend fun TestScope.repositoryViewModel(storedUrl: String = baseUrl): MapManagerViewModel {
+    private suspend fun TestScope.repositoryViewModel(
+        storedUrl: String = baseUrl,
+        fetcher: RepositoryFetcher = HttpUrlFetcher().apply { ioDispatcher = mainDispatcherRule.dispatcher }
+    ): MapManagerViewModel {
         val provider = MapProvider("karry.cz", baseUrl, "$baseUrl/latest.php?fromVersion=%1&toVersion=%2&locale=%3")
         val registry = MapSourceRegistry(
             settings,
             provider,
-            HttpUrlFetcher().apply { ioDispatcher = mainDispatcherRule.dispatcher }
+            fetcher
         )
         val viewModel = mapManagerViewModelForTest(
             ApplicationProvider.getApplicationContext<Application>(),
@@ -288,6 +317,51 @@ class MapManagerRepositoryTreeTest {
         // The published state is what the next call reads, so let it land before returning.
         advanceUntilIdle()
         return viewModel
+    }
+
+    /** A fetcher whose metadata reads overlap until the test releases them. */
+    private class ConcurrentMetadataFetcher(
+        private val indexBody: String,
+        private val metadataBody: String
+    ) : RepositoryFetcher {
+        private val release = CompletableDeferred<Unit>()
+        private val inFlight = AtomicInteger(0)
+
+        var maxConcurrent: Int = 0
+            private set
+
+        fun releaseMetadataReads() {
+            release.complete(Unit)
+        }
+
+        override suspend fun text(url: String): TextFetch {
+            if (url.endsWith("/names.json")) return TextFetch.Loaded(indexBody)
+
+            val open = inFlight.incrementAndGet()
+            synchronized(this) { if (open > maxConcurrent) maxConcurrent = open }
+            return try {
+                release.await()
+                TextFetch.Loaded(metadataBody)
+            } finally {
+                inFlight.decrementAndGet()
+            }
+        }
+
+        override suspend fun download(
+            url: String,
+            onBytes: (ByteArray, Int) -> Unit
+        ): com.naviveylin.core.mapsource.port.RepositoryFailure =
+            com.naviveylin.core.mapsource.port.RepositoryFailure.HttpStatus(404)
+    }
+
+    /** A region index with five sibling leaves below `europe/germany`. */
+    private fun fiveLeafIndex(): String {
+        val leaves = (1..5).joinToString(",") { leaf ->
+            """{"id":"leaf-$leaf","names":{"en":"Leaf $leaf"}}"""
+        }
+        return """{"schema":1,"regions":[{"id":"europe","names":{"en":"Europe"},"children":[
+            {"id":"germany","names":{"en":"Germany"},"children":[$leaves]}
+        ]}]}"""
     }
 
     private fun handle(exchange: HttpExchange) {

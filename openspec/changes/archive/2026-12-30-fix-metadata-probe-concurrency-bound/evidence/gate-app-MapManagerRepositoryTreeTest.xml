@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-30T19:27:14.191Z" hostname="dingens" time="1.678">
+  <properties/>
+  <testcase name="treeParentChainMatchesTheIndexNesting" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.223"/>
+  <testcase name="theActiveSourceIsNeverChangedByATest" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.098"/>
+  <testcase name="testFailureNamesTheUrlAndTheReason" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.105"/>
+  <testcase name="noGlobalErrorBannerOnLeafNotFound" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.15"/>
+  <testcase name="notFoundStateNamesTheDatabaseVersion" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.143"/>
+  <testcase name="localizedNamesReachTheRows" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.124"/>
+  <testcase name="expandTriggersOneProbePerLeaf" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.227"/>
+  <testcase name="directoryRowsCarryTheIndexNamesNotTheIdentifiers" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.138"/>
+  <testcase name="concurrentLeafProbesStayWithinTheBound" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.082"/>
+  <testcase name="urlFieldRetainsPerSourceValue" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.077"/>
+  <testcase name="testSuccessShowsRegionAndLeafCounts" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.124"/>
+  <testcase name="probingTwiceIssuesOneRequest" classname="com.naviveylin.platform.mapmanager.MapManagerRepositoryTreeTest" time="0.178"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -17,9 +17,9 @@ concurrently, and every metadata request runs while holding a permit. Repository
 `MapManagerViewModel` use the same limiter, so leaf expansion and update checks share the process-wide
 four-probe ceiling rather than each receiving a private allowance.
 
-The limiter is injected as a singleton at the application boundary. Core tests can construct a limiter
-directly; production wiring gives `MapUpdates` and `MapSourceRegistry` the same instance, and the registry
-passes it to every `RepositorySource` it creates.
+The singleton `MapSourceRegistry` owns the limiter at the application boundary. Core tests can
+construct a limiter directly; production wiring gives `MapUpdates` and every `RepositorySource` the registry's
+same instance.
 
 ## Ordering and failure behavior
 

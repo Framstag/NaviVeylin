@@ -9,6 +9,37 @@ import com.naviveylin.core.mapsource.port.RepositoryFailure
 import com.naviveylin.core.mapsource.port.RepositoryFetcher
 import com.naviveylin.core.mapsource.port.RepositoryUrlPlanner
 import com.naviveylin.core.mapsource.port.TextFetch
+import kotlinx.coroutines.sync.Semaphore
+
+/**
+ * Bounds repository metadata probes running at the same time.
+ *
+ * One instance is shared by update comparisons and repository-tree leaf probes, so the bound applies
+ * across both paths rather than separately to each caller.
+ */
+class MetadataProbeLimiter(permits: Int = DEFAULT_PERMITS) {
+
+    init {
+        require(permits > 0) { "a metadata probe limiter needs at least one permit" }
+    }
+
+    private val semaphore = Semaphore(permits)
+
+    /** Run [probe] while holding one permit, releasing it when the probe settles. */
+    suspend fun <T> withPermit(probe: suspend () -> T): T {
+        semaphore.acquire()
+        return try {
+            probe()
+        } finally {
+            semaphore.release()
+        }
+    }
+
+    companion object {
+        /** The owner's settled bound for concurrent repository metadata probes. */
+        const val DEFAULT_PERMITS = 4
+    }
+}
 
 /**
  * Lists what a source offers, and reads one leaf's database metadata from its own version slot.
@@ -20,7 +51,9 @@ import com.naviveylin.core.mapsource.port.TextFetch
 class RepositorySource(
     private val fetcher: RepositoryFetcher,
     /** The repository source, the same one the metadata was fetched from. */
-    val source: MapSource
+    val source: MapSource,
+    /** The shared bound on repository metadata probes. */
+    private val metadataProbeLimiter: MetadataProbeLimiter = MetadataProbeLimiter()
 ) {
 
     init {
@@ -55,7 +88,7 @@ class RepositorySource(
         RepositoryUrlPlanner.sourceRefusal(source.baseUrl)
             ?.let { return DatabaseMetadataResult.Unusable(it) }
         val url = RepositoryUrlPlanner.metadataUrl(source.baseUrl, idPath, databaseFormatVersion)
-        return when (val fetched = fetcher.text(url)) {
+        return when (val fetched = metadataProbeLimiter.withPermit { fetcher.text(url) }) {
             is TextFetch.Loaded -> DatabaseMetadataParser.parse(fetched.body, databaseFormatVersion)
             is TextFetch.Failed -> when (fetched.failure) {
                 is RepositoryFailure.HttpStatus ->

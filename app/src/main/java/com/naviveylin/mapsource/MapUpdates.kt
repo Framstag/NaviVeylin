@@ -169,7 +169,11 @@ class MapUpdates @Inject constructor(
         _state.update { it.copy(isChecking = true, lastAttemptFailure = null) }
         try {
             val installed = installedDatabaseDirectories()
-            val result = MapUpdateChecker(fetcher, sourceRegistry.databaseFormatVersion).check(
+            val result = MapUpdateChecker(
+                fetcher,
+                sourceRegistry.databaseFormatVersion,
+                sourceRegistry.metadataProbeLimiter
+            ).check(
                 source = source,
                 installedDirectories = installed,
                 basemapDirectory = installedBasemapDirectory(),

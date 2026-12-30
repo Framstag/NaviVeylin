@@ -1,0 +1,8 @@
+# This change carries no spec delta: it takes the two device-gated checks item #304
+# left and adds the device-side pan-release case for the existing auto-smooth-follow
+# requirement "A follow re-engage requests the frame it re-anchored"; no requirement
+# text changes.
+schema: spec-driven
+created: 2026-12-30
+x-issue: 304
+skip_specs: true

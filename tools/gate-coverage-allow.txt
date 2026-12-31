@@ -12,7 +12,7 @@
 # --- the trees no step of this gate measures -------------------------------------------------------------
 store/**|the store listing's screenshots, graphics and manifest: assets a store upload reads, and no gate step measures an image
 docs/store/**|the listing text's source, written for a store upload and read there
-evidence/**|JUnit tallies copied out of a gate run as the evidence a closure cites: each file is one run's record, not the tree's
+openspec/changes/*/evidence/*|JUnit tallies copied out of a gate run as the evidence a closure cites: each file is one run's record, not the tree's
 vcpkg-overlays/**|the native dependencies' overlay ports: read by the vcpkg build, not by a step of this profile
 .pi/skills/**|a skill's own helper scripts, run by the skill that names them
 .githooks/pre-push|the git hook that refuses a direct push to the base branch (#1879): git runs it on a push, installed by copying it into `.git/hooks`, and no step of this profile runs it
@@ -20,21 +20,6 @@ licenses/texts/*|the licence texts the policy check cites by name; their prose i
 gradle/wrapper/*|the Gradle wrapper's jar and properties, fetched by ./gradlew itself
 .githooks/pre-push|the hook that refuses a direct push to the base branch (#1879): git runs it on a developer's push, and no step of this profile can run a hook
 
-.one-case.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.one-case2.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.s44.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.s48.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.s4888.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.s88.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.shard-run-1.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.shard-run-2.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.shard-run-3.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.shard-run-3c.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.shard-run-48.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.shard-run-88.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.shard3-declared.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.shard3-list.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
-.shard3-passed.txt|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
 # --- the rest, by exact path ------------------------------------------------------------------------------
 .github/CODEOWNERS|the forge's reviewer routing, read there and not by a step of this profile
 .gitignore|a repository setting the landing reads and no gate step measures
@@ -44,7 +29,6 @@ app/proguard-rules.pro|a ProGuard rule file the release build reads; no glob of 
 architecture/baseline.tsv|a recorded baseline a check reads as its ratchet, not a delta any step measures
 architecture/openspec-requirement-bound.baseline|a recorded baseline a check reads as its ratchet, not a delta any step measures
 architecture/structure.tsv|a recorded baseline a check reads as its ratchet, not a delta any step measures
-gate-run.log|a gate log a run left in the tree; no step reads it, and deleting it is not this change's business
 gradle.properties|a build property read by Gradle itself, not by a step of this profile
 gradle/gradle-daemon-jvm.properties|a build property read by Gradle itself, not by a step of this profile
 gradlew|an entry point run by hand or by CI before the gate, not by a step of it

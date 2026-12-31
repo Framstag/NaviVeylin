@@ -1,0 +1,7 @@
+# red on base 1dc249e12dc8d7863a7bd9a01937b012938222a9 (2026-12-31T12:49Z)
+# bash tools/loop/tests/loop-selftest.sh --case gate#theAllowlistHidesNoRootResidue
+gate#theAllowlistHidesNoRootResidue|   no family row allowlists the repository root's evidence tree: expected '0', got '1'
+--- gate#theAllowlistHidesNoRootResidue[0] (exit 1)
+  no family row allowlists the repository root's evidence tree: expected '0', got '1'
+FAIL gate#theAllowlistHidesNoRootResidue
+loop-selftest: 1 of 1 cases failed

@@ -17,7 +17,7 @@
 #   * the allowlist at `tools/gate-coverage-allow.txt`, or `$LOOP_GATE_COVERAGE_ALLOW`: one `<glob>|<reason>` row per
 #     path or family the gate deliberately does not measure, every row carrying the reason it is ungated;
 #   * `git ls-files`, the tracked set — a path nobody has committed cannot be a delta, so it is not the census's
-#     question.
+#     question; and a path the index holds while the tree does not is a **deletion**, which owes no step either.
 #
 # The matcher is the gate's own (`matches` in `tools/loop/gate.sh`, which this copies rather than approximates): a
 # path this census calls named is exactly a path the gate owes a step for. A glob of `*` is **not** a name: it is the
@@ -100,6 +100,10 @@ done < "$allow"
 
 tracked=0 named=0 listed=0 unnamed=0
 while IFS= read -r path; do
+  # A path the index holds and the tree does not is a **deletion**, and a deletion owes no step: without this line no
+  # change could remove a file at all — the census called the removed path unnamed until the run committed it, which is
+  # after the gate (issue #1823; the root residue was allowlisted instead of deleted for exactly this reason).
+  [ -e "$root/$path" ] || continue
   tracked=$((tracked+1))
   if matches "$name_globs" "$path"; then named=$((named+1)); continue; fi
   if matches "${allow_globs# }" "$path"; then listed=$((listed+1)); continue; fi

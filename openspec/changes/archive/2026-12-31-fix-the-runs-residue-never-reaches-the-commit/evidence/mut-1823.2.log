@@ -1,0 +1,6 @@
+gate#theAllowlistHidesNoRootResidue|   no family row allowlists the repository root's evidence tree: expected '0', got '1'
+--- gate#theAllowlistHidesNoRootResidue[0] (exit 1)
+  no family row allowlists the repository root's evidence tree: expected '0', got '1'
+FAIL gate#theAllowlistHidesNoRootResidue
+loop-selftest: 1 of 1 cases failed
+PASS gate#theAllowlistHidesNoRootResidue

@@ -230,6 +230,7 @@ loop_run_shell_case() {
     'worktree#reusesABranchWhoseWorkAlreadyLanded') fn=case_worktree_reusesABranchWhoseWorkAlreadyLanded ;;
     'worktree#refusesABranchCarryingAPreviousAttempt') fn=case_worktree_refusesABranchCarryingAPreviousAttempt ;;
     'worktree#continuesAFinishedAttemptOnItsOwnBranch') fn=case_worktree_continuesAFinishedAttemptOnItsOwnBranch ;;
+    'worktree#endItemLeavesTheRunsOwnResidueOutOfItsCommits') fn=case_worktree_endItemLeavesTheRunsOwnResidueOutOfItsCommits ;;
     'worktree#setsAsideABlockedAttemptAndStartsFresh') fn=case_worktree_setsAsideABlockedAttemptAndStartsFresh ;;
     'worktree#setsAsideAReworkCutBranchAndStartsFresh') fn=case_worktree_setsAsideAReworkCutBranchAndStartsFresh ;;
     'worktree#doesNotAdoptAChangeCreditedToAnotherIssue') fn=case_worktree_doesNotAdoptAChangeCreditedToAnotherIssue ;;
@@ -359,6 +360,7 @@ loop_run_shell_case() {
     'gate#aCompiledPathAsksTheCommandItsTreeOwns') fn=case_gate_aCompiledPathAsksTheCommandItsTreeOwns ;;
     'gate#theBaseRedOwesEveryCompiledCommand') fn=case_gate_theBaseRedOwesEveryCompiledCommand ;;
     'gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase') fn=case_gate_aStructuralCheckMeasuresTheMergeWithTheMovedBase ;;
+    'gate#theAllowlistHidesNoRootResidue') fn=case_gate_theAllowlistHidesNoRootResidue ;;
     'gate#aFailingSuiteIsReadFromTheSameStream') fn=case_gate_aFailingSuiteIsReadFromTheSameStream ;;
     'gate#aFailingSuiteWithNoSummaryInventsNoTest') fn=case_gate_aFailingSuiteWithNoSummaryInventsNoTest ;;
     'gate#aCompiledStepsTallyIsNotHidden') fn=case_gate_aCompiledStepsTallyIsNotHidden ;;

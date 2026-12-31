@@ -15,6 +15,7 @@ loop_shell_cases() {
   printf '%s\n' 'worktree#refusesWhenMainAdvanced'
   printf '%s\n' 'worktree#keepsByDefaultAndRemovesOnRequest'
   printf '%s\n' 'worktree#aSecondSlotHasItsOwnTree'
+  printf '%s\n' 'worktree#endItemLeavesTheRunsOwnResidueOutOfItsCommits'
   printf '%s\n' 'worktree#keepsSourcesNotBuildOutput'
   printf '%s\n' 'worktree#noPushWithoutTheFlag'
   printf '%s\n' 'worktree#aDiffIsPublishedAsAPullRequestWhenAsked'
@@ -1525,4 +1526,37 @@ case_worktree_aKeptAttemptSetIsBounded() {
   assert_contains "$out" "pruned loop/leftover/issue-24-attempt-20260101T000000Z" "the oldest name is named as it goes"
   git -C "$p" rev-parse --verify --quiet "refs/heads/loop/leftover/issue-24-attempt-20260105T000000Z" >/dev/null ||
     fail "the newest attempt was pruned"
+}
+case_worktree_endItemLeavesTheRunsOwnResidueOutOfItsCommits() {
+  # files: tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
+  local p w out files residue
+  p=$(new_project); w="$p/.pi/worktrees/loop"
+  git -C "$p" worktree add -q "$w" -b fix/issue-7-demo "$(git -C "$p" rev-parse main)" >/dev/null 2>&1 ||
+    fail "could not create the item's worktree"
+  # The item's work, and beside it the three shapes a child leaves when it writes a relative path (issue #1823): a root
+  # dot-note, the root `evidence/` tree a JUnit copy lands in, and the gate log a hand-run leaves at the root. None of
+  # the three is work, and before this rule `end-item`'s `git add -A` (tools/loop/worktree.sh:628, 657) committed all
+  # three into the item's branch.
+  printf 'the fix\n' > "$w/demo-fix.txt"
+  printf 'a scratch dump\n' > "$w/.run-residue.out"
+  mkdir -p "$w/evidence"
+  printf 'a root junit copy\n' > "$w/evidence/TEST-demo.xml"
+  printf 'a gate log\n' > "$w/gate-run.log"
+  out=$(run_worktree "$p" end-item 7 demo 2>&1) || fail "end-item refused the item's own work: $out"
+  files=$(git -C "$p" ls-tree -r --name-only fix/issue-7-demo)
+  assert_contains "$files" 'demo-fix.txt' "the item's own work is the commit: $out"
+  assert_eq "0" "$(printf '%s\n' "$files" | grep -c '^\.run-residue\.out$' || true)" \
+    "the item's commit carries no root scratch dump"
+  assert_eq "0" "$(printf '%s\n' "$files" | grep -c '^evidence/' || true)" \
+    "nor the root evidence tree a JUnit copy lands in"
+  assert_eq "0" "$(printf '%s\n' "$files" | grep -c '^gate-run\.log$' || true)" "nor the root gate log"
+  # …and nothing is lost: each is moved into the quarantine, byte for byte, as a start already moves the same shapes.
+  residue=$(find "$p/.pi/issue-loop/quarantine" -name '.run-residue.out' 2>/dev/null | head -1)
+  [ -n "$residue" ] || fail "the scratch dump is moved into the quarantine, not dropped"
+  assert_contains "$(cat "$residue")" "a scratch dump" "and it is kept byte for byte"
+  [ -n "$(find "$p/.pi/issue-loop/quarantine" -name 'TEST-demo.xml' 2>/dev/null | head -1)" ] ||
+    fail "the root evidence file is quarantined too"
+  [ -n "$(find "$p/.pi/issue-loop/quarantine" -name 'gate-run.log' 2>/dev/null | head -1)" ] ||
+    fail "and so is the root gate log"
+  return 0
 }

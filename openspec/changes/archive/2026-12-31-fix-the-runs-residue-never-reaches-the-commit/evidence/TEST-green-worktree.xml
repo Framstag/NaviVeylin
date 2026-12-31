@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --case worktree#endItemLeavesTheRunsOwnResidueOutOfItsCommits" tests="1" failures="0" errors="0" time="9">
+  <system-out>PASS worktree#endItemLeavesTheRunsOwnResidueOutOfItsCommits</system-out>
+</testsuite>

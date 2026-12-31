@@ -72,6 +72,7 @@ loop_shell_cases() {
   printf '%s\n' 'gate#aCompiledPathAsksTheCommandItsTreeOwns'
   printf '%s\n' 'gate#theBaseRedOwesEveryCompiledCommand'
   printf '%s\n' 'gate#aStructuralCheckMeasuresTheMergeWithTheMovedBase'
+  printf '%s\n' 'gate#theAllowlistHidesNoRootResidue'
 }
 
 case_gate_theDeltaSelectsTheSuitesItTouches() {
@@ -2578,6 +2579,16 @@ case_gate_aPathNoGlobNamesIsRedNotGreen() {
   assert_contains "$out" "LOOP-GATE-COVERAGE-UNNAMED: notes.md" "and the census prints it: $out"
   assert_contains "$out" "unnamed=1" "and counts it: $out"
 
+  # A path the index holds and the tree does not is a deletion, and a deletion owes no step (#1823): without this the
+  # census reddens every change that removes a file, and it is why the root residue was allowlisted instead of deleted.
+  rm -f "$cov/notes.md"; : > "$allow"
+  out=$( cd "$cov" && LOOP_CONF="$conf" LOOP_GATE_COVERAGE_ALLOW="$allow" \
+         bash "$LOOP_PROJECT_ROOT/tools/check-gate-coverage.sh" 2>&1 ); status=$?
+  assert_eq 0 "$status" "a tracked path the tree no longer holds owes no step: $out"
+  assert_not_contains "$out" "LOOP-GATE-COVERAGE-UNNAMED" "and the census names no path: $out"
+  assert_contains "$out" "tracked=0" "and counts no member of the set it measured: $out"
+  printf 'a note\n' > "$cov/notes.md"
+
   # ...and the same path carried by a row that states its reason is green.
   printf 'notes.md|a note no step of this gate reads\n' > "$allow"
   out=$( cd "$cov" && LOOP_CONF="$conf" LOOP_GATE_COVERAGE_ALLOW="$allow" \
@@ -2608,4 +2619,27 @@ case_gate_aPathNoGlobNamesIsRedNotGreen() {
          bash "$LOOP_PROJECT_ROOT/tools/check-gate-coverage.sh" 2>&1 ); status=$?
   assert_eq 2 "$status" "an absent allowlist is refused: $out"
   assert_contains "$out" "$d/absent.txt" "and the refusal names the file: $out"
+}
+case_gate_theAllowlistHidesNoRootResidue() {
+  # files: tools/check-gate-coverage.sh tools/gate-coverage-allow.txt
+  local allow tracked status
+  allow="$LOOP_PROJECT_ROOT/tools/gate-coverage-allow.txt"
+  # A row for a root scratch shape is not a decision about a tree the gate does not measure: it is the suppression this
+  # rule exists to refuse (issue #1823). The evidence a closure cites lives under the change, never at the repository root.
+  assert_eq "0" "$(grep -c '^evidence/\*\*|' "$allow" || true)" \
+    "no family row allowlists the repository root's evidence tree"
+  assert_eq "0" "$(grep -c '^gate-run\.log|' "$allow" || true)" "nor the root gate log"
+  assert_eq "0" "$(grep -cE '^\.[a-z0-9_-]+\.(out|txt)\|' "$allow" || true)" "nor a root dot-scratch name"
+  # …and the tracked set carries none of the three shapes either, so the narrowing above is not the only thing holding.
+  # A path the index holds and the tree does not is a deletion the run has not committed yet, so it is read the way the
+  # census reads it (tools/check-gate-coverage.sh).
+  tracked=$(git -C "$LOOP_PROJECT_ROOT" ls-files | while IFS= read -r f; do
+    [ -e "$LOOP_PROJECT_ROOT/$f" ] && printf '%s\n' "$f"
+  done)
+  assert_eq "0" "$(printf '%s\n' "$tracked" | grep -cE '^(evidence/|gate-run\.log$|\.[a-z0-9_-]+\.(out|txt)$)' || true)" \
+    "and the tree tracks no root scratch shape itself"
+  # The census over that tracked set is green: the row that used to hide the root also hid it from this check.
+  status=0
+  ( cd "$LOOP_PROJECT_ROOT" && bash "$LOOP_PROJECT_ROOT/tools/check-gate-coverage.sh" >/dev/null 2>&1 ) || status=$?
+  assert_eq "0" "$status" "the coverage census of the tracked set is green"
 }

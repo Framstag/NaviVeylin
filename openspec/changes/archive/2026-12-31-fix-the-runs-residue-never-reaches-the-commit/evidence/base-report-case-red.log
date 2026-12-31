@@ -1,0 +1,123 @@
+report#headerAndTableShape| the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
+report#headerAndTableShape|   the row carries the root cause: 'the fixture has exactly one cause' not found in: **agent-issue-loop — 2026-12-31T12:59:11Z** (budget 1 items / 90 min · review on · review rounds 2 · may-close yes · max-decisions 10 · base 1b37405839d6)
+report#headerAndTableShape| 
+report#headerAndTableShape| source: the state file is the authority for every figure below · the record is a cross-check (--from-events)
+report#headerAndTableShape| 
+report#headerAndTableShape| bounds: result bound 2000 · context warn 90000 · context max 250000 · worker prompt 35000
+report#headerAndTableShape| 
+report#headerAndTableShape| closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 · tokens per landed item - · budget left unknown: the run that wrote this state is gone (pid 906507) — it was killed and recorded no stop
+report#headerAndTableShape| 
+report#headerAndTableShape| stop: the run that wrote this state is gone — its process (pid 906507) is not running and it recorded no reason
+report#headerAndTableShape| 
+report#headerAndTableShape| over the item token bound (16858818 tokens): none
+report#headerAndTableShape| bound: 0 of 0 items (-) · archive: -
+report#headerAndTableShape| route: - · no guideline directory at guidelines — a route cannot resolve, so none is counted
+report#headerAndTableShape| archive classes: -
+report#headerAndTableShape| rounds a bound ended: 0 of 0 item(s) · none
+report#headerAndTableShape| closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 of 1 items · budget 90 min
+report#headerAndTableShape| 
+report#headerAndTableShape| | issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round | model |
+report#headerAndTableShape| |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+report#headerAndTableShape| | — | — | — | — | — | — | — | — | — | — | — | — | nothing processed | — | — | — | — | — | — | — |
+report#headerAndTableShape| 
+report#headerAndTableShape| merged finished attempts: none
+report#headerAndTableShape| no exclusions
+report#headerAndTableShape| 
+report#headerAndTableShape| skipped: none
+report#headerAndTableShape| mis-diagnosed: none
+report#headerAndTableShape| excluded before any work: none
+report#headerAndTableShape| requests waiting: none
+report#headerAndTableShape| cut short by the run's own bound: none
+report#headerAndTableShape| what the bound cut from a round's input: none
+report#headerAndTableShape| rounds a bound cut and the run restarted: none
+report#headerAndTableShape| by epic: none — no item of this run recorded an epic
+report#headerAndTableShape| decisions the owner owes: none
+report#headerAndTableShape| reshape requests: none
+report#headerAndTableShape| branches: none
+report#headerAndTableShape| landed, removable: none
+report#headerAndTableShape| publish refused: none
+report#headerAndTableShape| worktree: not present at run end (/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1823/scratch/baseclone/.pi/tmp/loop-selftest.eBRs74/cases/000/tree/case.MsCvKd/repo/.pi/worktrees/loop)
+report#headerAndTableShape| state: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1823/scratch/baseclone/.pi/tmp/loop-selftest.eBRs74/cases/000/tree/case.MsCvKd/repo/.pi/issue-loop/run.json
+report#headerAndTableShape| 
+report#headerAndTableShape| trend — this run's own items; no rate is green or red in one run:
+report#headerAndTableShape|   review: - · no round of this run ended in a verdict · 0 undecided · 0 never reviewed
+report#headerAndTableShape|   waived: - · no item of this run closed
+report#headerAndTableShape|   attributed: - · this state records no gate attribution — it was written before the report counted one
+report#headerAndTableShape|   retried: 0 of 0 items were asked their change child twice
+report#headerAndTableShape|   wall:   - · no item recorded a wall time
+report#headerAndTableShape|   calls:  - · no item recorded a turn
+report#headerAndTableShape|   reads:  - · no item recorded a file read · the rule counted no second read
+report#headerAndTableShape|   volume: no item recorded a file read
+report#headerAndTableShape|   phases: - · no item recorded a phase duration
+report#headerAndTableShape|   gate share: - · no item recorded a phase duration, so no item holds a gate bucket to take a share of
+report#headerAndTableShape|   outside items: - · this state records no run window — the run has not stopped, or its record carries no start and stop to measure
+report#headerAndTableShape|   roles:  - · no item recorded a session role
+report#headerAndTableShape|   after the first gate: - · no item of this run ran a gate in its stream
+report#headerAndTableShape|   truncated: - · no item had its stream rotated
+report#headerAndTableShape|   landings: - · no item of this run landed
+report#headerAndTableShape| 
+report#headerAndTableShape| actions the caller owes: decide 0 · land 0 · resume 0 · worktree 0
+report#headerAndTableShape|   none — no decision, no branch carrying commits, no kept worktree, no gate left incomplete, no item ended at a bound, no leftover patch, no label write the tracker refused, no landing a merge refused
+--- report#headerAndTableShape[0] (exit 1)
+the base's CI 'bash .pi/scratch/base-ci-conclusion.sh' answered 'nothing' — the base's own reading is not applied
+  the row carries the root cause: 'the fixture has exactly one cause' not found in: **agent-issue-loop — 2026-12-31T12:59:11Z** (budget 1 items / 90 min · review on · review rounds 2 · may-close yes · max-decisions 10 · base 1b37405839d6)
+
+source: the state file is the authority for every figure below · the record is a cross-check (--from-events)
+
+bounds: result bound 2000 · context warn 90000 · context max 250000 · worker prompt 35000
+
+closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 · tokens per landed item - · budget left unknown: the run that wrote this state is gone (pid 906507) — it was killed and recorded no stop
+
+stop: the run that wrote this state is gone — its process (pid 906507) is not running and it recorded no reason
+
+over the item token bound (16858818 tokens): none
+bound: 0 of 0 items (-) · archive: -
+route: - · no guideline directory at guidelines — a route cannot resolve, so none is counted
+archive classes: -
+rounds a bound ended: 0 of 0 item(s) · none
+closed 0 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 of 1 items · budget 90 min
+
+| issue | class | verdict | change | root cause | red test | gate | review | wall | tools | tokens | context | outcome | reason | stop | over | calls | dup reads | round | model |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — | — | — | — | — | nothing processed | — | — | — | — | — | — | — |
+
+merged finished attempts: none
+no exclusions
+
+skipped: none
+mis-diagnosed: none
+excluded before any work: none
+requests waiting: none
+cut short by the run's own bound: none
+what the bound cut from a round's input: none
+rounds a bound cut and the run restarted: none
+by epic: none — no item of this run recorded an epic
+decisions the owner owes: none
+reshape requests: none
+branches: none
+landed, removable: none
+publish refused: none
+worktree: not present at run end (/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1823/scratch/baseclone/.pi/tmp/loop-selftest.eBRs74/cases/000/tree/case.MsCvKd/repo/.pi/worktrees/loop)
+state: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1823/scratch/baseclone/.pi/tmp/loop-selftest.eBRs74/cases/000/tree/case.MsCvKd/repo/.pi/issue-loop/run.json
+
+trend — this run's own items; no rate is green or red in one run:
+  review: - · no round of this run ended in a verdict · 0 undecided · 0 never reviewed
+  waived: - · no item of this run closed
+  attributed: - · this state records no gate attribution — it was written before the report counted one
+  retried: 0 of 0 items were asked their change child twice
+  wall:   - · no item recorded a wall time
+  calls:  - · no item recorded a turn
+  reads:  - · no item recorded a file read · the rule counted no second read
+  volume: no item recorded a file read
+  phases: - · no item recorded a phase duration
+  gate share: - · no item recorded a phase duration, so no item holds a gate bucket to take a share of
+  outside items: - · this state records no run window — the run has not stopped, or its record carries no start and stop to measure
+  roles:  - · no item recorded a session role
+  after the first gate: - · no item of this run ran a gate in its stream
+  truncated: - · no item had its stream rotated
+  landings: - · no item of this run landed
+
+actions the caller owes: decide 0 · land 0 · resume 0 · worktree 0
+  none — no decision, no branch carrying commits, no kept worktree, no gate left incomplete, no item ended at a bound, no leftover patch, no label write the tracker refused, no landing a merge refused
+FAIL report#headerAndTableShape
+loop-selftest: 1 of 1 cases failed

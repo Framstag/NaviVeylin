@@ -599,6 +599,29 @@ carry_gate_record() { # → the gate's record in the archived change the tree ca
 # reads as a record of what the tree held rather than as a delivery, and the item's result stays `cut`. It lands in
 # the state the loop already resumes: `branch-state` answers `interrupted` for a branch with commits and no archived
 # change, and the pre-screen already treats that as work. Nothing here decides anything about the change.
+quarantine_item_residue() { # → the run's own residue moved out of the item's tree before anything is staged (issue #1823)
+  # The start moves the same shapes (`run.sh`, issues #1144 and #1148). `end-item` and `commit-interrupted` staged the
+  # whole tree with `git add -A`, so a child's leftover scratch was committed into the item's branch instead: 39 such
+  # paths reached the tree this way. The reading is the start's — an **untracked** path `loop_is_project_residue` names
+  # is residue, and the topmost matching ancestor is what is moved, once, into the quarantine the start uses.
+  local line path probe dir
+  [ -n "${LOOP_STATE_FILE:-}" ] || return 0
+  dir="$(dirname "$LOOP_STATE_FILE")/quarantine/$(date -u +%Y%m%dT%H%M%SZ)"
+  while IFS= read -r line; do
+    case "$line" in '?? '*) ;; *) continue ;; esac
+    probe=${line#?? }
+    path=""
+    while [ -n "$probe" ]; do
+      loop_is_project_residue "$probe" && path="$probe"
+      case "$probe" in */*) probe=${probe%/*} ;; *) break ;; esac
+    done
+    [ -n "$path" ] || continue
+    mkdir -p "$dir/$(dirname "$path")" 2>/dev/null || true
+    mv "$worktree/$path" "$dir/$path" 2>/dev/null || continue
+    printf 'end-item: quarantined the run own residue %s\n' "$path" >&2
+  done <<< "$(gitw status --porcelain -uall 2>/dev/null)"
+}
+
 cmd_commit_interrupted() { # <issue> <slug> <why> -> "committed:<sha>" or "nothing"
   local issue="${1:-}" slug="${2:-}" why="${3:-}" who_name who_email head
   case "$issue" in ''|*[!0-9]*) loop_die "commit-interrupted: usage: worktree.sh commit-interrupted <issue> <slug> <why>" ;; esac
@@ -607,6 +630,8 @@ cmd_commit_interrupted() { # <issue> <slug> <why> -> "committed:<sha>" or "nothi
   # The gate's own record travels with the work when it is there: it is what the next round reads to know how far the
   # gate got, and a commit without it would make the tree look like one the gate never saw.
   carry_gate_record
+  # Nothing the run itself left behind is staged: the whole tree is added below, so the residue goes first.
+  quarantine_item_residue
   gitw add -A >&2
   if gitw diff --cached --quiet; then
     printf 'nothing\n'
@@ -629,6 +654,8 @@ cmd_end_item() {
   [ -n "$slug" ] || loop_die "end-item: usage: worktree.sh end-item <issue> <slug>"
   # The gate's own record is the change's, and it is committed with it (issue #979).
   carry_gate_record
+  # Nothing the run itself left behind is staged: both `git add -A` calls below add the whole tree (issue #1823).
+  quarantine_item_residue
   # Two commits, in the order the archive requires: the fix first, then the archive with its evidence.
   # The archive travels with the fix, but it is not the fix — a later revert of the fix must not have to
   # revert the record of why it was made.

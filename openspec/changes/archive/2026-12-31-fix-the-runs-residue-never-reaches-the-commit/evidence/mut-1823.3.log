@@ -1,0 +1,8 @@
+gate#aPathNoGlobNamesIsRedNotGreen|   a tracked path the tree no longer holds owes no step: LOOP-GATE-COVERAGE-UNNAMED: notes.md
+gate#aPathNoGlobNamesIsRedNotGreen| LOOP-GATE-COVERAGE: tracked=1 named=0 allowlisted=0 unnamed=1: expected '0', got '1'
+--- gate#aPathNoGlobNamesIsRedNotGreen[0] (exit 1)
+  a tracked path the tree no longer holds owes no step: LOOP-GATE-COVERAGE-UNNAMED: notes.md
+LOOP-GATE-COVERAGE: tracked=1 named=0 allowlisted=0 unnamed=1: expected '0', got '1'
+FAIL gate#aPathNoGlobNamesIsRedNotGreen
+loop-selftest: 1 of 1 cases failed
+PASS gate#aPathNoGlobNamesIsRedNotGreen

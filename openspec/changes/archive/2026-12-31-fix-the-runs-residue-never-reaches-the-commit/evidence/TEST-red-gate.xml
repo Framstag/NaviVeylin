@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --case gate#theAllowlistHidesNoRootResidue" tests="1" failures="1" errors="0" time="3">
+  <system-err>no family row allowlists the repository root's evidence tree: expected '0', got '1'</system-err>
+</testsuite>

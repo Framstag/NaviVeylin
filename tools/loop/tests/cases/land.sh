@@ -565,8 +565,11 @@ EOS
     "with the reason the sweep exists for"
   assert_contains "$(grep '^labels close 77' "$log")" "--landed" \
     "and the commit the base holds for it, not a claim it cannot point at"
-  assert_contains "$out" "item-closed issue=55 result=closed settled=yes" "the run emits the item whose landing commit names it"
-  assert_contains "$out" "item-closed issue=77 result=closed settled=yes" "and the one whose branch is in the base"
+  # The row's declared fields, not a `settled=yes` the vocabulary never carried: that call emitted a field its row did
+  # not declare and omitted two it required, so the sweep registered nothing at all (issue #1844). The assertion stops
+  # before the branch, because the branch is the witness each closure carries and differs between them.
+  assert_contains "$out" "item-closed issue=55 result=closed branch=" "the run emits the item whose landing commit names it"
+  assert_contains "$out" "item-closed issue=77 result=closed branch=" "and the one whose branch is in the base"
   if grep -q '^labels close 88' "$log"; then fail "an item whose remote branch still carries commits was closed"; fi
   if grep -q '^labels close 66' "$log"; then fail "an item with a leftover the base does not carry was closed"; fi
   if grep -q '^labels close 44' "$log"; then fail "an item whose only ref is the base's own tip was closed"; fi

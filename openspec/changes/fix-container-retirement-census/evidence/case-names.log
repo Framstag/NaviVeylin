@@ -1,4 +1,0 @@
-group: loop emits `child#TheItemGateDoesNotRaiseTheChildCap` in a group it did not claim
-unresolved: openspec/specs/agent-issue-loop/spec.md:214  run#theChildCapIsNeverBelowWhatOneItemsGateOwes  (The bound a child is given is what one item's own gate costs)  — no harness lists this name
-unresolved: openspec/specs/agent-issue-loop/spec.md:3068  run#theChildCapIsNeverBelowWhatOneItemsGateOwes  (The child's bound follows what one item's gate owes)  — no harness lists this name
-CASE-NAMES: refused unresolved=2 duplicates=0 rows=0 undeclared=1 hinges=0

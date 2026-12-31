@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="tools/issue-tooling-selftest.sh" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:29:24Z">
-  <system-out>PASS close#AContainerWhoseChildrenAreClosedIsClosedByTheRun (the change's close.sh, HEAD 0ce07b39a)</system-out>
-</testsuite>

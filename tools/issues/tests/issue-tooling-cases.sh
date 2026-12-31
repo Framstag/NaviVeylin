@@ -3344,6 +3344,13 @@ case_close_AContainerWhoseChildrenAreClosedIsClosedByTheRun() {
   assert_contains "$out" "#1494" "the refusal names which sub-issue is open"
   [ -z "$(grep 'issue close' "$log" || true)" ] || fail "a refused retirement closed the container"
 
+  # The same container still needs the opt-in for a completed closure: the retirement is the container's own
+  # record, while completed work on the container is still work.
+  out=$(run_tool close.sh 1014 --reason "fixed elsewhere" --evidence "the case is green" 2>&1); status=$?
+  assert_eq "3" "$status" "a completed closure of a container without the opt-in is still refused"
+  assert_contains "$out" "missing-eligibility-label" "the refusal names the opt-in"
+  [ -z "$(grep 'issue close' "$log" || true)" ] || fail "the refused completed closure closed the container"
+
   # The container whose every sub-issue is closed is retired, with the census as its comment.
   out=$(run_tool close.sh 1014 --retire-container 2>&1); status=$?
   assert_eq "0" "$status" "the container's retirement succeeds: $out"

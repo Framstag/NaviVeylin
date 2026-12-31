@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="tools/issue-tooling-selftest.sh" tests="229" skipped="0" failures="0" errors="0" timestamp="2026-12-30T21:32:00Z">
-  <system-out>issue-tooling-selftest: all 229 cases passed (JDK 21, offline, no token, HEAD 0ce07b39a, tools ca1f80a4887e, 2026-12-30T21:32:00Z)</system-out>
-</testsuite>

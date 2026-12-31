@@ -209,7 +209,7 @@ fi
 # it would assert work that is not done.
 if [ "$sweep" -eq 1 ]; then
   [ -z "$number" ] || issues_die "close: --retire-containers takes no item — it finds the containers itself"
-  retired=0
+  finished=0
   left=0
   sweep_results=()
   for container in $(printf '%s' "$tracker" | jq -r --arg t "$container_type" '
@@ -234,7 +234,7 @@ if [ "$sweep" -eq 1 ]; then
     # The retirement itself is the single-item path, run again for this container: one closure, one census, one
     # settled state, and the gate's own refusals applying to it as they do to any other closure.
     if out=$(bash "$here/close.sh" "$container" --retire-container --profile "$profile" 2>&1); then
-      retired=$((retired + 1))
+      finished=$((finished + 1))
       sweep_results+=("$(printf '%s\t%s\t%s' "$container" retired "every sub-issue is closed")")
       [ "$json" -eq 1 ] || printf '%s\n' "$out"
     else
@@ -246,9 +246,9 @@ if [ "$sweep" -eq 1 ]; then
     fi
   done
   if [ "$json" -eq 1 ]; then
-    jq -n --argjson retired "$retired" --argjson left "$left" \
+    jq -n --argjson finished "$finished" --argjson left "$left" \
       --arg raw "$(printf '%s\n' "${sweep_results[@]+"${sweep_results[@]}"}")" '
-      {outcome: "swept", retired: $retired, left: $left,
+      {outcome: "swept", retired: $finished, left: $left,
        containers: [$raw | split("\n")[] | select(length > 0)
                     | split("\t") | {issue: .[0], outcome: .[1], detail: (.[2] // "")}]}'
   fi

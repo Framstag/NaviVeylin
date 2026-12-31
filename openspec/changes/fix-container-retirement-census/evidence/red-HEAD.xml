@@ -1,4 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="tools/issue-tooling-selftest.sh" tests="1" skipped="0" failures="1" errors="0" timestamp="2026-12-30T21:29:19Z">
-  <system-out>FAIL close#AContainerWhoseChildrenAreClosedIsClosedByTheRun — a container with an open sub-issue is refused, not retired: expected '3', got '2' (HEAD 0ce07b39a, base close.sh, the flag does not exist yet)</system-out>
-</testsuite>

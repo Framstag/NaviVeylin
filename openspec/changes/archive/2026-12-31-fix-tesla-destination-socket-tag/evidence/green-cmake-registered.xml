@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite tests="1" failures="0" skipped="0" timestamp="2026-12-31T17:07:40" name="(empty)" hostname="" time="0" disabled="0">
+  <testcase name="ChargingStationFeatureTest" time="0.00438408" classname="ChargingStationFeatureTest" status="run">
+    <properties/>
+    <system-out>
+      Randomness seeded to: 2840696467
+===============================================================================
+All tests passed (7 assertions in 1 test case)
+    </system-out>
+  </testcase>
+</testsuite>

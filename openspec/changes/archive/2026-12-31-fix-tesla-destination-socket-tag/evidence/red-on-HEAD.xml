@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite tests="4" failures="1" errors="0" skipped="0" timestamp="2026-12-31T16:04:49Z" name="red-on-HEAD.bin" hostname="tbd" time="0.001">
+    <properties>
+      <property name="random-seed" value="1611183989"/>
+    </properties>
+    <testcase name="ChargingStation Parse reads socket:tesla_destination as TeslaDestination" time="0.000" classname="red-on-HEAD.bin.global" status="run">
+      <failure message="value-&gt;GetSockets().size()==1" type="REQUIRE">
+        FAILED:
+  REQUIRE( value->GetSockets().size()==1 )
+with expansion:
+  0 == 1
+at Tests/src/ChargingStationFeatureTest.cpp:60
+      </failure>
+    </testcase>
+    <system-out/>
+    <system-err/>
+  </testsuite>
+</testsuites>

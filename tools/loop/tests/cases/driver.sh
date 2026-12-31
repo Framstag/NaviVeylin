@@ -3039,9 +3039,7 @@ case_driver_everyEmittedFieldIsDeclared() {
       *"+$field:"*) ;;
       *) bad="$bad $kind.$field" ;;
     esac
-  done <<EOF
-$out
-EOF
+  done <<< "$out"
   [ -z "$bad" ] || fail "these fields are emitted and their row does not declare them:$bad"
   return 0
 }

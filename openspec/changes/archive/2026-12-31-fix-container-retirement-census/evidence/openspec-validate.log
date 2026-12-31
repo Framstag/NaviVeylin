@@ -1,0 +1,14 @@
+Doctor
+
+Root
+  Location: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2
+  OpenSpec root: ok
+
+References
+  (none declared)
+--- validate ---
+Specification 'issue-backlog' is valid
+⚠ [WARNING] requirements[1]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+⚠ [WARNING] requirements[2]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+⚠ [WARNING] requirements[10]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.
+⚠ [WARNING] requirements[18]: Requirement text is very long (>500 characters). Move examples and edge cases into scenarios, or split it into separate requirements that each state one behavior.

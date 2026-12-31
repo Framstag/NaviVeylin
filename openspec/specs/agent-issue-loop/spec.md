@@ -211,7 +211,7 @@ written; two more items ended the same way the same day with their work on disk.
 - **THEN** the run gives the child the larger of that number and `LOOP_CHILD_MAX_SECONDS`, the header names the
   bound it gave, and a `LOOP-TIMEOUT` line names the same number — and a profile that records no gate cost keeps
   the floor
-- **Case**: `run#theChildCapIsNeverBelowWhatOneItemsGateOwes`
+- **Case**: `run#theChildCapIsThePhasesOwnAndNotTheItemsGate`
 
 ### Requirement: The run acts only on authorised, eligible items
 
@@ -3065,7 +3065,7 @@ deadline ends and leaves for the next run with its work kept (issue #674).
 - **WHEN** the profile records `LOOP_ITEM_GATE_SECONDS` and a child wall-clock floor below it
 - **THEN** the run gives each child the larger of the two, so an item owing a red round and a green one is not ended
   inside its own cost
-- **Case**: `run#theChildCapIsNeverBelowWhatOneItemsGateOwes`
+- **Case**: `run#theChildCapIsThePhasesOwnAndNotTheItemsGate`
 
 #### Scenario: The item floor is not below what one item's gate owes
 

@@ -1102,6 +1102,14 @@
         "phone"
       ]
     },
+    "route-poi-label": {
+      "area": "routing",
+      "userVisible": true,
+      "surfaces": [
+        "phone",
+        "car"
+      ]
+    },
     "route-planning-session": {
       "area": "routing",
       "userVisible": true,
@@ -1316,14 +1324,6 @@
       "userVisible": false,
       "surfaces": []
     },
-    "vehicle-profile": {
-      "area": "settings-legal",
-      "userVisible": true,
-      "surfaces": [
-        "phone",
-        "car"
-      ]
-    },
     "viewport-persist": {
       "area": "map-interaction",
       "userVisible": true,
@@ -1344,6 +1344,14 @@
       "userVisible": true,
       "surfaces": [
         "phone"
+      ]
+    },
+    "vehicle-profile": {
+      "area": "settings-legal",
+      "userVisible": true,
+      "surfaces": [
+        "phone",
+        "car"
       ]
     }
   }

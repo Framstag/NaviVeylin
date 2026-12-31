@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
-  <testsuite tests="4" failures="1" errors="0" skipped="0" timestamp="2026-12-31T20:16:33Z" name="red-on-HEAD.bin" hostname="tbd" time="0.001">
+  <testsuite tests="3" failures="1" errors="0" skipped="0" timestamp="2026-12-31T21:43:13Z" name="red-on-HEAD.bin" hostname="tbd" time="0.002">
     <properties>
-      <property name="random-seed" value="2953089856"/>
+      <property name="random-seed" value="178688128"/>
     </properties>
     <testcase name="ChargingStation Parse reads socket:tesla_destination as TeslaDestination" time="0.000" classname="red-on-HEAD.bin.global" status="run">
       <failure message="value-&gt;GetSockets().size()==1" type="REQUIRE">
@@ -10,7 +10,7 @@
   REQUIRE( value->GetSockets().size()==1 )
 with expansion:
   0 == 1
-at Tests/src/ChargingStationFeatureTest.cpp:60
+at Tests/src/ChargingStationFeatureTest.cpp:61
       </failure>
     </testcase>
     <system-out/>

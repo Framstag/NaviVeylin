@@ -12,9 +12,9 @@ checks the gate's plan names stand in.
       `amenity=charging_station`, `socket:tesla_destination=2` and `socket:tesla_destination:output=11 kW`
       parses to exactly one socket of type `TeslaDestination`, capacity 2, output `11 kW`.
       Verify: built against the base library the case fails at
-      `Tests/src/ChargingStationFeatureTest.cpp:60: failed: value->GetSockets().size()==1 for: 0 == 1` —
-      `evidence/red-on-HEAD.log` and `evidence/red-on-HEAD.xml` (`tests="4" failures="1"`,
-      `2026-12-31T20:16:33Z`). — *spec: osmscout-native, "A Tesla Destination socket key yields a
+      `Tests/src/ChargingStationFeatureTest.cpp:61: failed: value->GetSockets().size()==1 for: 0 == 1` —
+      `evidence/red-on-HEAD.log` and `evidence/red-on-HEAD.xml` (`tests="3" failures="1"`,
+      `2026-12-31T21:43:13Z`). — *spec: osmscout-native, "A Tesla Destination socket key yields a
       TeslaDestination socket"*
 
 ## 2. The fix
@@ -23,7 +23,7 @@ checks the gate's plan names stand in.
       the `TeslaDestination` rows from `socket:tesla_detination` / `socket:tesla_detination:output` to
       `socket:tesla_destination` / `socket:tesla_destination:output` (`:111-112`); no other row changes.
       Verify: the same binary now passes — `evidence/green-after-fix.log`, `evidence/green-after-fix.xml`
-      (`tests="7" failures="0"`, `2026-12-31T20:16:45Z`).
+      (`tests="6" failures="0"`, `2026-12-31T21:43:47Z`).
 
 ## 3. The case runs in the submodule's own suites
 
@@ -36,7 +36,7 @@ checks the gate's plan names stand in.
       -DOSMSCOUT_BUILD_CLIENT=ON` (configure rc=0, `evidence/build-cmake-case.log` shows
       `[3/3] Creating executable symlink Tests/ChargingStationFeatureTest`), then
       `ctest -R ChargingStationFeatureTest` exits 0 — `evidence/green-cmake-registered.log`,
-      `evidence/green-cmake-registered.xml` (`tests="1" failures="0"`, `2026-12-31T21:16:56`).
+      `evidence/green-cmake-registered.xml` (`tests="1" failures="0"`, `2026-12-31T22:44:22`).
       The three JUnit files in `evidence/` were rewritten by `normalize-junit.py` (kept in the item's
       scratch directory, not in the tree) so every `<testsuite>` tag carries `tests=` before `failures=`, the
       order the project's evidence checker reads; only attribute order changed, the failure body and the
@@ -59,9 +59,10 @@ checks the gate's plan names stand in.
       `tools/check-case-names.sh`, `tools/check-todo-references.sh`, `tools/check-openspec-hygiene.sh` (this
       change reads `#1787`) and `tools/tests/check-openspec-hygiene-selftest.sh` —
       `evidence/structural-checks.log`.
-- [x] 4.5 Rework round: the branch no longer took the base, so it was rebased onto `c6b8f7e0b`, which rewrote the
-      commits the earlier gate read — `evidence/gate-evidence-stale.md` records that. The submodule's four writes
-      were re-applied to the rebased tree and every evidence file above was re-taken against it, rather than carried
-      over from the pre-rebase tree.
+- [x] 4.5 Rework round: the branch's tree had lost all four submodule writes (`Tests/src/ChargingStationFeatureTest.cpp`
+      absent, both registrations absent, `ChargingStationFeature.cpp:111-112` still misspelt), so they were re-applied
+      and every evidence file above was re-taken against the tree this round's gate measures rather than carried over
+      from an earlier tree. The run's base `5d2615212` is an ancestor of the branch head, so this round owed no rebase;
+      `evidence/gate-evidence-stale.md` was withdrawn because the evidence it declared stale is now this tree's own.
       Verify: `bash tools/loop/evidence-check.sh openspec/changes/archive/2026-12-31-fix-tesla-destination-socket-tag --root .`
       PASS (C1–C6).

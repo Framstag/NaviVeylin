@@ -454,7 +454,10 @@ close_settled_items() { # → 0; prints each item it closed
     if loop_labels close "$n" --reason "the work this item names is already in the base" \
          --evidence "every branch naming it is contained in $base, and the base holds $evidence" \
          --landed "$landed" >&2; then
-      loop_emit item-closed issue="$n" result=closed settled=yes
+      # The row's four fields, not a fifth: `settled` was never declared on `item-closed`, so this emit recorded
+      # nothing — and it was missing `branch` and `rounds` as well, which is why the vocabulary guard beside it now
+      # reads the two declarations against each other (`driver`, issue #1844).
+      loop_emit item-closed issue="$n" result=closed branch="${evidence%% *}" rounds=0
     else
       loop_note "settled: #$n carries work the base holds and the tracker refused its closure"
     fi

@@ -1,3 +1,183 @@
-[1/3] Building CXX object Tests/CMakeFiles/ChargingStationFeatureTest.dir/src/ChargingStationFeatureTest.cpp.o
-[2/3] Linking CXX executable Tests/ChargingStationFeatureTest-1.1.1
-[3/3] Creating executable symlink Tests/ChargingStationFeatureTest
+[0/1] Re-running CMake...
+-- Could NOT find LibAgg (missing: LIBAGG_INCLUDE_DIRS LIBAGG_LIBRARIES) 
+CMake Warning (author) at /usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake:493 (message):
+  The package name passed to find_package_handle_standard_args() (Glib2) does
+  not match the name of the calling package (GLIB2).  This can lead to
+  problems in calling code that expects find_package() result variables
+  (e.g., `_FOUND`) to follow a certain pattern.
+Call Stack (most recent call first):
+  cmake/FindGLIB2.cmake:58 (FIND_PACKAGE_HANDLE_STANDARD_ARGS)
+  cmake/FindPango.cmake:57 (FIND_PACKAGE)
+  cmake/features.cmake:255 (find_package)
+  CMakeLists.txt:72 (include)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+CMake Warning (author) at /usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake:493 (message):
+  The package name passed to find_package_handle_standard_args() (Gobject)
+  does not match the name of the calling package (GObject).  This can lead to
+  problems in calling code that expects find_package() result variables
+  (e.g., `_FOUND`) to follow a certain pattern.
+Call Stack (most recent call first):
+  cmake/FindGObject.cmake:58 (FIND_PACKAGE_HANDLE_STANDARD_ARGS)
+  cmake/FindPango.cmake:63 (FIND_PACKAGE)
+  cmake/features.cmake:255 (find_package)
+  CMakeLists.txt:72 (include)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+CMake Warning (author) at /usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake:493 (message):
+  The package name passed to find_package_handle_standard_args() (Pangocairo)
+  does not match the name of the calling package (Pango).  This can lead to
+  problems in calling code that expects find_package() result variables
+  (e.g., `_FOUND`) to follow a certain pattern.
+Call Stack (most recent call first):
+  cmake/FindPango.cmake:96 (FIND_PACKAGE_HANDLE_STANDARD_ARGS)
+  cmake/features.cmake:255 (find_package)
+  CMakeLists.txt:72 (include)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+CMake Warning (author) at /usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake:493 (message):
+  The package name passed to find_package_handle_standard_args() (Pangoft2)
+  does not match the name of the calling package (Pango).  This can lead to
+  problems in calling code that expects find_package() result variables
+  (e.g., `_FOUND`) to follow a certain pattern.
+Call Stack (most recent call first):
+  cmake/FindPango.cmake:136 (FIND_PACKAGE_HANDLE_STANDARD_ARGS)
+  cmake/features.cmake:255 (find_package)
+  CMakeLists.txt:72 (include)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+-- Checking Qt6 availability (implicitly preferred version)...
+-- Choosing Qt6, since implicitly preferred
+-- Qt version used: 6
+-- Qt6 map dependencies found
+-- Qt6 client dependencies found
+-- Direct2D_INCLUDE_DIRS: Direct2D_INCLUDE_DIRS-NOTFOUND
+-- Direct2D_D2D1_LIBRARY: Direct2D_D2D1_LIBRARY-NOTFOUND
+-- Direct2D_DWRITE_LIBRARY: Direct2D_DWRITE_LIBRARY-NOTFOUND
+-- Could NOT find Direct2D (missing: Direct2D_LIBRARIES Direct2D_INCLUDE_DIRS) 
+-- Checking for module 'skia'
+--   Package 'skia' not found
+-- Skia SVG headers not found — nanosvg fallback
+-- nlohmann_json: using system installation (/usr/share/cmake/nlohmann_json)
+-- Detected g++ 16
+
+-- Enabling GCC visibility flags
+-- Preconditions for building libosmscout-map-agg MISSING
+-- Preconditions for building libosmscout-map-cairo OK
+-- Preconditions for building libosmscout-map-qt OK
+-- Preconditions for building libosmscout-map-skia OK
+Skip DrawTextQt test, libosmscout-map-qt is missing.
+Skip RouteStepCollision test, libosmscout-client-qt is missing.
+Skip ClientQtThreading test, libosmscout-client-qt is missing.
+Skip QtFileDownloader test, libosmscout-client-qt is missing.
+Skip SymbolRendererSVG test, libosmscout-map-svg is missing.
+Skip MapPainterAreaBorderRender test, libosmscout-map-svg is missing.
+Skip OpenGLAreaVisibilityTest test, libosmscout-map-opengl is missing.
+Skip PolygonTriangulationTest, libosmscout-map-opengl is missing.
+Skip MapPainterCairoPattern test, libosmscout-map-cairo is missing.
+Skip SymbolRendererCairo test, libosmscout-map-cairo is missing.
+-- 
+-- libosmscout 1.1.1 build configuration:
+-- Shared libraries:                OFF
+-- 
+-- Dependencies:
+-- - Freetype::Freetype             TRUE
+-- - glm::glm                       TRUE
+-- - glfw                           TRUE
+-- - harfbuzz::harfbuzz             TRUE
+-- - LibLZMA::LibLZMA               TRUE
+-- - LibXml2::LibXml2               TRUE
+-- - PNG::PNG                       TRUE
+-- - protobuf::libprotobuf          TRUE
+-- - protobuf:                      TRUE
+-- - ZLIB::ZLIB                     TRUE
+-- - nlohmann_json::nlohmann_json   TRUE
+-- - httplib:                       TRUE
+-- - piper:                         FALSE
+-- 
+-- Qt5 libraries ():
+-- - Core                           FALSE
+-- - Svg                            FALSE
+-- - Gui                            FALSE
+-- - Widgets                        FALSE
+-- - Qml                            FALSE
+-- - Quick                          FALSE
+-- - Network                        FALSE
+-- - Location                       FALSE
+-- - Multimedia                     FALSE
+-- - Positioning                    FALSE
+-- - LinguistTools                  FALSE
+-- 
+-- Qt6 libraries (1):
+-- - Core                           TRUE
+-- - Core5Compat                    TRUE
+-- - Svg                            TRUE
+-- - Gui                            TRUE
+-- - Widgets                        TRUE
+-- - Qml                            TRUE
+-- - Quick                          TRUE
+-- - Network                        TRUE
+-- - Multimedia                     TRUE
+-- - Positioning                    TRUE
+-- - LinguistTools                  TRUE
+-- 
+-- Using Qt in version:             6
+-- Qt map dependencies found:       1
+-- Qt client dependencies found:    1
+-- 
+-- Tests:                           ON
+-- - Catch2::Catch2                TRUE
+-- - Catch2::Catch2WithMain        TRUE
+-- 
+-- core library:                    ON
+--  - marisa support:              TRUE
+-- 
+-- import library:                  ON
+--  - C++17 parallel execution:     1
+-- 
+-- gpx library:                     OFF
+-- 
+-- map drawing interface:           ON
+--  - Agg map drawing backend:      OFF
+--  - Cairo map drawing backend:    OFF
+--  - OpenGL map drawing backend:   OFF
+--  - DirectX map drawing backend:  OFF
+--  - Qt map drawing backend:       OFF
+--  - SVG map drawing backend:      OFF
+--  - Skia map drawing backend:     OFF
+--  - OS X/iOS map drawing backend: OFF
+--  - GDI+ map drawing backend:     OFF
+-- 
+-- client libraries:
+--  - Qt client library:            OFF
+--  - Java client library:          OFF
+-- 
+-- tools:
+--  - Import/Import:                OFF
+--  - Import/BasemapImport:         OFF
+--  - DumpData:                     OFF
+--  - MCPServer:                    OFF
+--  - OSMScout2:                    OFF
+--  - OSMScoutOpenGL:               OFF
+--  - StyleEditor:                  OFF
+--  - JavaScout:                    OFF
+-- 
+-- demos:                           OFF
+--  - heap profiler (Gperftools)    ON
+-- 
+-- bindings:
+--  - Java binding:                 
+--  - C# binding:                   
+-- 
+-- external interfaces:
+--  - MATLAB mex function:          OFF
+-- 
+-- doxygen:                         YES
+-- documentation:                   ON
+-- webpage:                         ON
+-- Configuring done (3.0s)
+-- Generating done (0.2s)
+-- Build files have been written to: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1787/scratch/b2
+[1/4] Building CXX object Tests/CMakeFiles/ChargingStationFeatureTest.dir/src/ChargingStationFeatureTest.cpp.o
+[2/4] Linking CXX executable Tests/ChargingStationFeatureTest-1.1.1
+[3/4] Creating executable symlink Tests/ChargingStationFeatureTest

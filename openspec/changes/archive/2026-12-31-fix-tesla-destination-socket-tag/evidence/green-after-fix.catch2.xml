@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
-  <testsuite name="green-after-fix.bin" errors="0" failures="0" skipped="0" tests="7" hostname="tbd" time="0.001" timestamp="2026-12-31T16:05:05Z">
+  <testsuite name="green-after-fix.bin" errors="0" failures="0" skipped="0" tests="7" hostname="tbd" time="0.001" timestamp="2026-12-31T17:40:05Z">
     <properties>
-      <property name="random-seed" value="2952439095"/>
+      <property name="random-seed" value="4112879359"/>
     </properties>
     <testcase classname="green-after-fix.bin.global" name="ChargingStation Parse reads socket:tesla_destination as TeslaDestination" time="0.001" status="run"/>
     <system-out/>

@@ -14,7 +14,7 @@ checks the gate's plan names stand in.
       Verify: built against the base library the case fails at
       `Tests/src/ChargingStationFeatureTest.cpp:60: failed: value->GetSockets().size()==1 for: 0 == 1` —
       `evidence/red-on-HEAD.log` and `evidence/red-on-HEAD.xml` (`tests="4" failures="1"`,
-      `2026-12-31T16:04:49Z`). — *spec: osmscout-native, "A Tesla Destination socket key yields a
+      `2026-12-31T17:39:50Z`). — *spec: osmscout-native, "A Tesla Destination socket key yields a
       TeslaDestination socket"*
 
 ## 2. The fix
@@ -23,7 +23,7 @@ checks the gate's plan names stand in.
       the `TeslaDestination` rows from `socket:tesla_detination` / `socket:tesla_detination:output` to
       `socket:tesla_destination` / `socket:tesla_destination:output` (`:111-112`); no other row changes.
       Verify: the same binary now passes — `evidence/green-after-fix.log`, `evidence/green-after-fix.xml`
-      (`tests="7" failures="0"`, `2026-12-31T16:05:05Z`).
+      (`tests="7" failures="0"`, `2026-12-31T17:40:05Z`).
 
 ## 3. The case runs in the submodule's own suites
 
@@ -36,11 +36,11 @@ checks the gate's plan names stand in.
       -DOSMSCOUT_BUILD_CLIENT=ON` (configure rc=0, `evidence/build-cmake-case.log` shows
       `[3/3] Creating executable symlink Tests/ChargingStationFeatureTest`), then
       `ctest -R ChargingStationFeatureTest` exits 0 — `evidence/green-cmake-registered.log`,
-      `evidence/green-cmake-registered.xml` (`tests="1" failures="0"`, `2026-12-31T17:07:40`).
-      The two Catch2 JUnit files in `evidence/` were rewritten by `normalize-junit.py` (kept in the item's
+      `evidence/green-cmake-registered.xml` (`tests="1" failures="0"`, `2026-12-31T18:40:21`).
+      The three JUnit files in `evidence/` were rewritten by `normalize-junit.py` (kept in the item's
       scratch directory, not in the tree) so every `<testsuite>` tag carries `tests=` before `failures=`, the
       order the project's evidence checker reads; only attribute order changed, the failure body and the
-      timestamps are the run's own. The reporter's raw output is kept beside them as `*.catch2.xml`.
+      timestamps are the run's own. The reporters' raw output is kept beside them as `*.catch2.xml` (Catch2) and `*.ctest.xml` (CTest).
 
 ## 4. Route, checks and evidence
 

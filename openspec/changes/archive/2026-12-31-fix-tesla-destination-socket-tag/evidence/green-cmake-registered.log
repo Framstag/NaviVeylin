@@ -1,26 +1,7 @@
-UpdateCTestConfiguration  from :/home/tim/projects/NaviVeylin/.pi/issue-loop/items/1787/scratch/b2/DartConfiguration.tcl
 Test project /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1787/scratch/b2
-Constructing a list of tests
-Done constructing a list of tests
-Updating test list for fixtures
-Added 0 tests to meet fixture requirements
-Checking test dependency graph...
-Checking test dependency graph end
-test 44
     Start 44: ChargingStationFeatureTest
-
-44: Test command: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1787/scratch/b2/Tests/ChargingStationFeatureTest
-44: Working Directory: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/app/src/main/cpp/libosmscout/Tests
-44: Test timeout computed to be: 10000000
-44: Randomness seeded to: 2840696467
-44: ===============================================================================
-44: All tests passed (7 assertions in 1 test case)
-44: 
-1/1 Test #44: ChargingStationFeatureTest .......   Passed    0.00 sec
-
-The following tests passed:
-	ChargingStationFeatureTest
+1/1 Test #44: ChargingStationFeatureTest .......   Passed    0.01 sec
 
 100% tests passed out of 1
 
-Total Test time (real) =   0.02 sec
+Total Test time (real) =   0.01 sec

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
-  <testsuite name="red-on-HEAD.bin" errors="0" failures="1" skipped="0" tests="3" hostname="tbd" time="0.002" timestamp="2026-12-31T21:43:13Z">
+  <testsuite name="red-on-HEAD.bin" errors="0" failures="1" skipped="0" tests="3" hostname="tbd" time="0.001" timestamp="2026-12-31T23:15:13Z">
     <properties>
-      <property name="random-seed" value="178688128"/>
+      <property name="random-seed" value="1105143753"/>
     </properties>
     <testcase classname="red-on-HEAD.bin.global" name="ChargingStation Parse reads socket:tesla_destination as TeslaDestination" time="0.000" status="run">
       <failure message="value->GetSockets().size()==1" type="REQUIRE">

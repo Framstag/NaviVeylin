@@ -15,9 +15,9 @@ Destination socket matches nothing.
 `5d2615212035f14726e1e9ed912251b9e35b0292` the new case `libosmscout: ChargingStationFeatureTest` fails for the
 right reason — the parsed value holds no socket:
 `Tests/src/ChargingStationFeatureTest.cpp:61: failed: value->GetSockets().size()==1 for: 0 == 1`, JUnit
-`tests="3" failures="1"` (`2026-12-31T21:43:13Z`), recorded in `evidence/red-on-HEAD.log` and
+`tests="3" failures="1"` (`2026-12-31T23:15:13Z`), recorded in `evidence/red-on-HEAD.log` and
 `evidence/red-on-HEAD.xml`. With the two keys spelled `socket:tesla_destination`, the same binary passes:
-`All tests passed (6 assertions in 1 test case)`, `tests="6" failures="0"` (`2026-12-31T21:43:47Z`), recorded in
+`All tests passed (6 assertions in 1 test case)`, `tests="6" failures="0"` (`2026-12-31T23:15:28Z`), recorded in
 `evidence/green-after-fix.log` and `evidence/green-after-fix.xml`.
 
 **Owning capability and guideline.** `openspec/specs/osmscout-native/spec.md` gains the requirement "The

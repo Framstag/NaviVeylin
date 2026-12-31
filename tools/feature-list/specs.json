@@ -1353,6 +1353,11 @@
         "phone",
         "car"
       ]
+    },
+    "release-script": {
+      "area": "build-tooling",
+      "userVisible": false,
+      "surfaces": []
     }
   }
 }

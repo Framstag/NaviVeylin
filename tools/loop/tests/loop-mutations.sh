@@ -194,7 +194,7 @@ MUTATIONS=(
   '13.10@-@tools/loop/worktree-arm.sh@run#theStartAfterTheRunsOwnEndedChildIsNotRefused@the run discarding the dirt its own ended child left, the record being in place@s|^        if recorded_leftovers_of .*$|        if false; then|'
   # 1772.1 is the skip of an item whose change the base already carries (issue #1772): with the arm dead the refusal
   # falls to the catch-all and the run stops, the shape that ended two runs on #1358's `the-factory-measures-itself`.
-  '1772.1@-@tools/loop/worktree-arm.sh@run#aChangeTheBaseCarriesIsSkippedNotStopped@the skip of an item whose change the base carries, so the refusal ends the run again (issue #1772)@s|^      \*"the base already carries"\*)$|      *"__no-such-refusal__")|'
+  '1772.1@-@tools/loop/worktree.sh@run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree@the base-carries arm stops short-circuiting, so the working tree%ss copy is written over the change the base already holds (issue #1873)@s|^  if gitw cat-file -e "HEAD:\$rel" 2>/dev/null; then$|  if false; then|'
   # 13.16 and 13.17 are the same repair one condition wider (measured 2026-11-10): an item this run **recorded** is not
   # "another item's" work, so its leftovers are written to its patch and discarded and the start is retried. The
   # predicate is a reading of the run's own state, and the record is the patch written before anything is thrown away;

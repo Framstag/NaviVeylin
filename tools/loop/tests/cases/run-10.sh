@@ -10,7 +10,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aConflictedRequestAtTheBoundaryIsRecorded'
   printf '%s\n' 'run#aVanishedWriterEndsTheWait'
   printf '%s\n' 'run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree'
-  printf '%s\n' 'run#aChangeTheBaseCarriesIsSkippedNotStopped'
+  printf '%s\n' 'run#aChangeTheBaseCarriesIsWorkedNotSkipped'
   printf '%s\n' 'run#aBoundEndedItemsBranchIsContinuedByTheNextStart'
   printf '%s\n' 'run#aChangeEmptiedUnderTheRunIsNamed'
   printf '%s\n' 'run#aConflictedRequestIsNotCounted'
@@ -262,13 +262,19 @@ case_run_aChangeTheBaseCarriesIsNotOverwrittenFromTheTree() {
     git -C "$p" -c user.email=selftest@example.invalid -c user.name=selftest \
       commit -qm 'the prepared change, committed' >/dev/null 2>&1 ||
     fail "could not commit the change on the base"
+  # Only now is the tree's version marked: anything copied over the base's copy shows up in the worktree.
+  printf '%s\n' 'TREES-OWN-VERSION' >> "$p/openspec/changes/add-prepared-change/proposal.md"
   init_state "$p" 31 90
   run_worktree "$p" create --branch loop-test >/dev/null 2>&1 || fail "worktree create failed"
   out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change 2>&1); status=$?
-  [ "$status" -ne 0 ] || fail "the copy-in replaced a change the base already carries"
-  assert_contains "$out" "refusing to replace" "the refusal says which rule it keeps"
-  assert_contains "$out" "HEAD:openspec/changes/add-prepared-change" "and names the base's copy"
-  assert_contains "$out" "$p/openspec/changes/add-prepared-change" "and the working tree's copy"
+  assert_eq "0" "$status" "a change the base carries starts instead of refusing (#1873): $out"
+  assert_contains "$out" "the base already carries" "and the start says where the plan came from"
+  # What the old refusal protected still holds: the working tree's copy is *not* written over the base's. The tree's
+  # version carries a marker the base's does not, so a copy-in would be visible in the worktree.
+  [ -f "$w/openspec/changes/add-prepared-change/proposal.md" ] || fail "the worktree lost the plan it was cut from"
+  if grep -q 'TREES-OWN-VERSION' "$w/openspec/changes/add-prepared-change/proposal.md"; then
+    fail "the working tree's copy was written over the change the base carries"
+  fi
 
   # The restore arm refuses over a live copy the tree already carries too, and names both paths.
   d=$(scratch); conf="$d/restore.conf"
@@ -285,14 +291,17 @@ case_run_aChangeTheBaseCarriesIsNotOverwrittenFromTheTree() {
 # arm refuses to replace the committed directory (issue #1453), and that refusal is the item's own, not the run's
 # — the item is recorded skipped and the next candidate is taken, instead of the whole run stopping after the
 # start as it did for #1358's `the-factory-measures-itself`.
-case_run_aChangeTheBaseCarriesIsSkippedNotStopped() {
+case_run_aChangeTheBaseCarriesIsWorkedNotSkipped() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/prescreen.sh tools/loop/prescreen-arm.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/loop/state-item.sh tools/loop/state-common.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/loop/gate-arm.sh tools/loop/report-arm.sh tools/loop/close-arm.sh tools/loop/layout.tsv tools/loop/shared.tsv tools/loop/events.tsv tools/loop/phases.tsv tools/pi-child-events.sh tools/tooling.json tools/issues/tests/fixtures/gh tools/check-change-readiness.sh
   local d p out status f
   d=$(scratch); p=$(new_project)
   mkdir -p "$d/fixture"
   cp -R "$(scenario two)/." "$d/fixture/"
   # The first item is filed as a tier-B item whose change a person prepared — and that change is committed on the
-  # base, so the worktree the run cuts from the base already holds it and `start-item` refuses to replace it.
+  # base, so the worktree the run cuts from the base already holds it. Until #1873 that was a refusal and the item was
+  # recorded `skipped (already on the base)`, which reads as finished work; nine items sat in that state on
+  # 2026-12-31. A *live* change in the base is a plan nobody has worked, so the item is worked — an item whose work
+  # did land is marked `settled` by the pre-screen's archive arm and never reaches this start at all.
   jq -c 'map(if .number == 21
              then .body = "<!-- tier: b -->\n<!-- change: add-prepared-change -->\n\n- **Anchor** ℹ: `tools/tooling.json`."
              else . end)' "$d/fixture/issues.json" > "$d/fixture/issues.new" &&
@@ -307,15 +316,13 @@ case_run_aChangeTheBaseCarriesIsSkippedNotStopped() {
     fail "could not commit the prepared change on the base"
   out=$(run_loop "$p" --items 2 --minutes 90 --review off 2>&1); status=$?
   f=$(state_file "$p")
-  assert_eq "0" "$status" "the run is not refused for one item's landed change: $out"
+  assert_eq "0" "$status" "the run is not refused for one item's prepared change: $out"
   assert_not_contains "$out" "the item could not be started" \
-    "the refusal no longer ends the run (issue #1772): $out"
-  assert_eq "1" "$(jq -r '[.items[] | select(.issue == 21 and .result == "skipped")] | length' "$f")" \
-    "the item whose change the base carries is recorded skipped"
-  assert_contains "$(jq -r '.items[] | select(.issue == 21) | .note' "$f")" "already on the base" \
-    "and its note says why it was skipped"
+    "nor does the plan's presence on the base end the run: $out"
+  assert_eq "0" "$(jq -r '[.items[] | select(.issue == 21 and .result == "skipped")] | length' "$f")" \
+    "the item whose change the base carries is worked, not recorded as skipped work"
   assert_eq "1" "$(jq -r '[.items[] | select(.issue == 22)] | length' "$f")" \
-    "the run takes the next candidate and works it"
+    "and the run still takes the next candidate"
   return 0
 }
 

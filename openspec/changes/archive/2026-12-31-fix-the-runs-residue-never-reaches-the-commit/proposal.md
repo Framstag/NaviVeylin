@@ -13,7 +13,7 @@ child left behind is committed into the item's branch. `cmd_commit_interrupted` 
 `run#theRunsOwnResidueIsQuarantinedAndTheStartGoesOn` and `loop_is_project_residue`
 (`tools/loop/lib.sh:341`) — and no staging path applies that reading.
 
-**Second defect found while measuring the deletion** — `tools/check-gate-coverage.sh:102` iterates `git ls-files`, so
+**Second defect found while measuring the deletion** — `tools/check-gate-coverage.sh:112` iterates `git ls-files`, so
 the paths a deletion removes are printed `LOOP-GATE-COVERAGE-UNNAMED` until the run commits the deletion, which happens
 *after* the gate: measured on this tree with the allowlist rows removed and the 39 files deleted but not yet committed,
 `LOOP-GATE-COVERAGE: tracked=19781 named=19579 allowlisted=163 unnamed=39`, exit 1. A change that removes a file is

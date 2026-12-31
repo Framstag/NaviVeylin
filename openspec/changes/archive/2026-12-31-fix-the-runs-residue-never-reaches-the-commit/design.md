@@ -21,17 +21,17 @@ where the tree is added.
    each path's ancestors for the topmost one `loop_is_project_residue` names, and moves it into
    `$(dirname "$LOOP_STATE_FILE")/quarantine/<UTC>`, printing each path it moved. It is a move, not a delete: the
    quarantine the start uses is where the bytes end up.
-2. `LOOP_PROJECT_RESIDUE_PATTERNS` gains `evidence`, `evidence/*` and `gate-run.log` (`tools/loop/loop.conf:1554`), so
+2. `LOOP_PROJECT_RESIDUE_PATTERNS` gains `evidence`, `evidence/*` and `gate-run.log` (`tools/loop/loop.conf:1561`), so
    the two shapes that are not dot-entries are residue by name, at start as well as at staging. The ancestor walk is what
    covers `evidence/<anything>`: the topmost match is `evidence` itself.
 3. The 39 tracked paths are deleted, and `tools/gate-coverage-allow.txt` loses the 16 exact rows that hid them and the
    `evidence/**` family row, which becomes `openspec/changes/*/evidence/*` — the tree a closure's JUnit copy lives in.
-4. `tools/check-gate-coverage.sh:102` skips a path the index holds and the tree does not. Without it the deletion is
+4. `tools/check-gate-coverage.sh:106` skips a path the index holds and the tree does not. Without it the deletion is
    itself red: measured `unnamed=39`, exit 1, on the tree that has the files deleted and the rows removed.
 
 ## Blast radius
 
-- `tools/loop/worktree.sh` +22 lines (bound raised to 1 686 with its reason in `tools/loop/layout.tsv`), and the two
+- `tools/loop/worktree.sh` +27 lines (bound raised to 1 686 with its reason in `tools/loop/layout.tsv`), and the two
   staging paths now run one extra reading each. The quarantine is under `.pi/`, which is gitignored, so it cannot enter
   a commit itself.
 - `tools/loop/loop.conf`: one value. Every command that calls `loop_is_project_residue` inherits it — the start's

@@ -1,5 +1,5 @@
-<!-- cachekey: 57c3cf8ff376b1ad41b607dc76b66c630af8747535a1eaebe0a9bfc2b8afbe2f area: offline-maps -->
-- **Maps and basemap on your device** — Download maps by region from the built-in source or your own repository, with a world basemap rendered under them. Search to find a map, keep downloading while the screen stays on, and a cancel, delete or update that fails keeps what is installed usable.
+<!-- cachekey: d2d2804b9bb532128504d1bb5e04a7912cb6e3c645ee8056650a633824e63869 area: offline-maps -->
+- **Maps and basemap on the device** — Maps and the basemap live on the device: download them, watch progress, and cancel or delete them when no longer needed. Choose the source, search the region tree, and see each installed map's source. Failures are shown, updates replace the basemap atomically, and the screen stays on until downloads end.
   <!-- cap: basemap-download#A repository is fetched over an authenticated transport -->
   <!-- cap: basemap-download#Cancel basemap download -->
   <!-- cap: basemap-download#Delete basemap -->

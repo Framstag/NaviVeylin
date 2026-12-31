@@ -1,5 +1,5 @@
-<!-- cachekey: 2fc2e6f5686e79ce79e7efe2407982ee98ff16bdc3d79c6cb18c714df07dcf22 area: settings-legal -->
-- **Location is not transmitted** — OpenStreetMap attribution is shown in a corner of the map, on your phone and in the car, and the license list works offline, including the app's own GPL text. The app states what it does with your location: used on-device, not transmitted, and a diagnostics log with no coordinates, kept for at most 7 days.
+<!-- cachekey: 6f7500a40690c3d9fc3b06fe1a43f8fe4f845b699bb396dcfe4c677b4a0b3055 area: settings-legal -->
+- **Location stays on-device** — OpenStreetMap attribution is shown on the map, on your phone and in the car, and the bundled license list shows the app's own GPL text offline. The app states what it handles: location used on-device, not transmitted, and a diagnostics log with no coordinates, kept at most 7 days.
   <!-- cap: about-dialog#About dialog can be dismissed -->
   <!-- cap: about-dialog#About dialog displays app description -->
   <!-- cap: about-dialog#About dialog displays app name and version -->

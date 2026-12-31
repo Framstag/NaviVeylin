@@ -4,7 +4,7 @@
 
 _Phone and car_
 
-- **Plan it before you set off** — Set a start and a destination, pick Car, Bicycle or Pedestrian, and see distance, estimated time and the whole turn list. The map fits the whole route, and you can swap the start and destination, clear it, or start and stop navigation.
+- **Plan it before you set off** — Set a start and a destination, select Car, Bicycle or Pedestrian, and see the distance, the travel time and every turn before you drive. The map fits the whole route, and you can swap the two ends or clear it.
   <!-- cap: route-map-overview#Degenerate route geometry degrades safely -->
   <!-- cap: route-map-overview#Route fit is suppressed while driving -->
   <!-- cap: route-map-overview#Route overview fits the route bounding box -->
@@ -28,7 +28,7 @@ _Phone and car_
   <!-- cap: route-summary-dialog#Stop Navigation button -->
   <!-- cap: route-summary-dialog#Stop navigation from summary dialog hides route -->
 
-- **Follow the turn** — The next turn, the street or signposted destination and the turn after it, in type large enough to read from the driver seat. Current speed, the maximum allowed speed, ETA, remaining time and remaining distance are shown, and the first instruction is displayed immediately when navigation starts.
+- **Follow the turn** — A large icon, the distance and the street or signposted destination for the next turn, with a smaller hint of the turn after it. Current speed, the maximum allowed speed, ETA and remaining distance stay in view, and the first instruction shows as navigation starts.
   <!-- cap: immediate-turn-instruction#No regression for subsequent instructions -->
   <!-- cap: immediate-turn-instruction#Show first instruction on route start -->
   <!-- cap: immediate-turn-instruction#State flag for immediate instruction -->
@@ -53,13 +53,13 @@ _Phone and car_
   <!-- cap: next-turn-overlay#The second line carries the signposted destination -->
   <!-- cap: next-turn-overlay#Turn type icon -->
 
-- **Know which lane to be in** — Lane arrows on the next turn show the suggested lanes highlighted, and you can turn lane hints off in settings.
+- **Know which lane to be in** — Lane arrows at complex junctions show which lanes to choose, with the suggested lanes highlighted. Lane hints are on by default and you can turn them off in settings.
   <!-- cap: lane-guidance#Arrow mapping -->
   <!-- cap: lane-guidance#Lane arrows in next-turn overlay -->
   <!-- cap: lane-guidance#Lane data flow -->
   <!-- cap: lane-guidance#Lane hints toggle -->
 
-- **Off-route, your route stays drawn** — If you have left the planned route, the phone's status card shows a red tint while a new route is calculated. Your last route stays drawn until the new route replaces it, a failed reroute shows a message, and the car shows the wait with the percentage.
+- **Off-route, your route stays drawn** — Leave the planned route and your last route stays on the map until the new one replaces it, with a red tint on the status card while the reroute is calculated. A failed reroute shows a message, and the car shows the wait with a percentage.
   <!-- cap: off-route-indicator#Off-route red tint on status card -->
   <!-- cap: reroute-route-visibility#Failed reroute calculation is surfaced during navigation -->
   <!-- cap: reroute-route-visibility#Panel-driven route clearing unchanged -->
@@ -271,7 +271,7 @@ _Phone and car_
 
 _Phone and car_
 
-- **Maps and basemap on your device** — Download maps by region from the built-in source or your own repository, with a world basemap rendered under them. Search to find a map, keep downloading while the screen stays on, and a cancel, delete or update that fails keeps what is installed usable.
+- **Maps and basemap on the device** — Maps and the basemap live on the device: download them, watch progress, and cancel or delete them when no longer needed. Choose the source, search the region tree, and see each installed map's source. Failures are shown, updates replace the basemap atomically, and the screen stays on until downloads end.
   <!-- cap: basemap-download#A repository is fetched over an authenticated transport -->
   <!-- cap: basemap-download#Cancel basemap download -->
   <!-- cap: basemap-download#Delete basemap -->
@@ -307,7 +307,7 @@ _Phone and car_
 
 _Phone and car_
 
-- **Day, night, or a style choice** — Set the map style — standard, cycle, or winter-sports — and it follows you from phone to Android Auto. Use symbols or icons and tile or direct rendering. Day, night, or automatic with the ambient light sensor, the map and controls dim together; a failed style switch keeps the style you had.
+- **Day, night, or a style choice** — Pick standard, cycle, or winter-sports and your map keeps that style on phone and Android Auto; a style that fails to load leaves the one you had. Day, night, or automatic follows the ambient light sensor, dimming map and controls while car chrome stays the host's; symbol or icon, tiles or direct.
   <!-- cap: dark-mode#A user change outranks an in-flight settings read -->
   <!-- cap: dark-mode#Ambient light sensor option -->
   <!-- cap: dark-mode#Android Auto template chrome is host-owned and host-themed -->
@@ -548,7 +548,7 @@ _Phone and car_
 
 _Phone and car_
 
-- **Location is not transmitted** — OpenStreetMap attribution is shown in a corner of the map, on your phone and in the car, and the license list works offline, including the app's own GPL text. The app states what it does with your location: used on-device, not transmitted, and a diagnostics log with no coordinates, kept for at most 7 days.
+- **Location stays on-device** — OpenStreetMap attribution is shown on the map, on your phone and in the car, and the bundled license list shows the app's own GPL text offline. The app states what it handles: location used on-device, not transmitted, and a diagnostics log with no coordinates, kept at most 7 days.
   <!-- cap: about-dialog#About dialog can be dismissed -->
   <!-- cap: about-dialog#About dialog displays app description -->
   <!-- cap: about-dialog#About dialog displays app name and version -->

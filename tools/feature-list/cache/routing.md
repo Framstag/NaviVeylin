@@ -1,5 +1,5 @@
-<!-- cachekey: 4f010d9a22e3de3a9375e61a394beeb9e4d3dd118ac8ca26514b67294fa00e7f area: routing -->
-- **Plan it before you set off** — Set a start and a destination, pick Car, Bicycle or Pedestrian, and see distance, estimated time and the whole turn list. The map fits the whole route, and you can swap the start and destination, clear it, or start and stop navigation.
+<!-- cachekey: 559b5e950e283c15bbbbc2d0253ca5a50619354eb6b8e3c415c003b859bf3d76 area: routing -->
+- **Plan it before you set off** — Set a start and a destination, select Car, Bicycle or Pedestrian, and see the distance, the travel time and every turn before you drive. The map fits the whole route, and you can swap the two ends or clear it.
   <!-- cap: route-map-overview#Degenerate route geometry degrades safely -->
   <!-- cap: route-map-overview#Route fit is suppressed while driving -->
   <!-- cap: route-map-overview#Route overview fits the route bounding box -->
@@ -23,7 +23,7 @@
   <!-- cap: route-summary-dialog#Stop Navigation button -->
   <!-- cap: route-summary-dialog#Stop navigation from summary dialog hides route -->
 
-- **Follow the turn** — The next turn, the street or signposted destination and the turn after it, in type large enough to read from the driver seat. Current speed, the maximum allowed speed, ETA, remaining time and remaining distance are shown, and the first instruction is displayed immediately when navigation starts.
+- **Follow the turn** — A large icon, the distance and the street or signposted destination for the next turn, with a smaller hint of the turn after it. Current speed, the maximum allowed speed, ETA and remaining distance stay in view, and the first instruction shows as navigation starts.
   <!-- cap: immediate-turn-instruction#No regression for subsequent instructions -->
   <!-- cap: immediate-turn-instruction#Show first instruction on route start -->
   <!-- cap: immediate-turn-instruction#State flag for immediate instruction -->
@@ -48,13 +48,13 @@
   <!-- cap: next-turn-overlay#The second line carries the signposted destination -->
   <!-- cap: next-turn-overlay#Turn type icon -->
 
-- **Know which lane to be in** — Lane arrows on the next turn show the suggested lanes highlighted, and you can turn lane hints off in settings.
+- **Know which lane to be in** — Lane arrows at complex junctions show which lanes to choose, with the suggested lanes highlighted. Lane hints are on by default and you can turn them off in settings.
   <!-- cap: lane-guidance#Arrow mapping -->
   <!-- cap: lane-guidance#Lane arrows in next-turn overlay -->
   <!-- cap: lane-guidance#Lane data flow -->
   <!-- cap: lane-guidance#Lane hints toggle -->
 
-- **Off-route, your route stays drawn** — If you have left the planned route, the phone's status card shows a red tint while a new route is calculated. Your last route stays drawn until the new route replaces it, a failed reroute shows a message, and the car shows the wait with the percentage.
+- **Off-route, your route stays drawn** — Leave the planned route and your last route stays on the map until the new one replaces it, with a red tint on the status card while the reroute is calculated. A failed reroute shows a message, and the car shows the wait with a percentage.
   <!-- cap: off-route-indicator#Off-route red tint on status card -->
   <!-- cap: reroute-route-visibility#Failed reroute calculation is surfaced during navigation -->
   <!-- cap: reroute-route-visibility#Panel-driven route clearing unchanged -->

@@ -1,4 +1,4 @@
-• Routenhinweise nennen jetzt auf Handy und Auto den Ort, an dem ein Manöver vorbeiführt.
-• Der Auto-Hinweis zeigt kompakte Anweisung, Entfernung, Ankunft und ein großes Abbiegesymbol mit Kreisverkehr-Ausfahrt.
-• Das Beenden einer Auto-Sitzung während der Navigation stürzt nicht mehr ab und lässt keine Hinweis-Aktualisierungen weiterlaufen.
-• Allgemeine Verbesserungen und Optimierungen.
+• Basiskarten-Download und -Aktualisierung im Kartenmanager, mit Fortschritt und ohne Neustart nach Quellenwechsel.
+• Neue Quellenauswahl: unverschlüsselte URLs werden markiert und von der Build-Richtlinie abgelehnt; das URL-Feld zeigt das erwartete Format.
+• Installierte Karten zeigen verfügbare Updates mit Downloadgröße, Fortschritt und Abbrechen; veraltete Karten werden gemeldet.
+• Karten-Updates auf Wunsch prüfen.

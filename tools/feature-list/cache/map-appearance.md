@@ -1,5 +1,5 @@
-<!-- cachekey: 8a69bd3a0e32961aee19f8d28482f69ba691e0092f5c7312a6343683fbb9e336 area: map-appearance -->
-- **Day, night, or a style choice** — Set the map style — standard, cycle, or winter-sports — and it follows you from phone to Android Auto. Use symbols or icons and tile or direct rendering. Day, night, or automatic with the ambient light sensor, the map and controls dim together; a failed style switch keeps the style you had.
+<!-- cachekey: 601c9d340882b13624a6cf646f4d282a4a86bff2d822f315a74b6f2a1a063080 area: map-appearance -->
+- **Day, night, or a style choice** — Pick standard, cycle, or winter-sports and your map keeps that style on phone and Android Auto; a style that fails to load leaves the one you had. Day, night, or automatic follows the ambient light sensor, dimming map and controls while car chrome stays the host's; symbol or icon, tiles or direct.
   <!-- cap: dark-mode#A user change outranks an in-flight settings read -->
   <!-- cap: dark-mode#Ambient light sensor option -->
   <!-- cap: dark-mode#Android Auto template chrome is host-owned and host-themed -->

@@ -1,4 +1,4 @@
-• Route instructions now name the place a manoeuvre passes, on phone and car.
-• The car hint shows the compact instruction, distance, arrival and a large turn icon with the roundabout exit number.
-• Ending a car session mid-navigation no longer throws or leaves hint updates running.
-• General improvements and optimisations.
+• Basemap download and update control in the map manager, with progress and no restart after a source switch.
+• New repository source selection: cleartext URLs are flagged and refused by build policy, and the URL field shows the expected format.
+• Installed maps now show available updates with download size, live progress and a cancel action; outdated maps are reported.
+• Check for map updates on demand.

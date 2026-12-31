@@ -32,6 +32,7 @@ loop_shell_cases() {
   printf '%s\n' 'driver#everyEngineScriptIsInTheTable'
   printf '%s\n' 'driver#noEngineFileExceedsItsBound'
   printf '%s\n' 'driver#theLayoutTableIsRaisedByItsTool'
+  printf '%s\n' 'driver#everyEmittedFieldIsDeclared'
   printf '%s\n' 'driver#aFileWithoutABoundIsRefused'
   printf '%s\n' 'driver#aNameAssignedTwiceIsRefused'
   printf '%s\n' 'driver#anUndeclaredReadIsRefused'
@@ -2986,5 +2987,61 @@ case_driver_theLayoutTableIsRaisedByItsTool() {
   printf 'a.sh\t5\t-\t-\n' > "$d/tools/loop/layout.tsv"
   bash "$LOOP_PROJECT_ROOT/tools/gen-layout-table.sh" --root "$d" >/dev/null 2>&1
   assert_eq "a.sh	5	-	-" "$(cat "$d/tools/loop/layout.tsv")" "a file inside its bound keeps the headroom it was argued for"
+  return 0
+}
+
+
+case_driver_everyEmittedFieldIsDeclared() {
+  # files: tools/loop/
+  # The vocabulary refuses a field its row does not declare, and the refusal is a line on the stream — so a call site
+  # that carries one extra field records nothing at all, and nothing in the suite noticed. Measured 2026-12-31:
+  # `child.sh` emitted `progress=` against a row declaring `phase` and `silent`, so every stall cut that day printed
+  # `LOOP-EMIT-REFUSED` and left no record of what it had cut (issue #1844).
+  #
+  # The check reads the two declarations against each other rather than copying either: the call sites out of the
+  # engine's own scripts, the fields out of `events.tsv`. A continued line is joined first, and a `$(…)` group is
+  # removed before the fields are read, because a value's own `|` or `=` is not a field. Under-reading is the safe
+  # direction here — a field this misses is unguarded, while a field it invents would refuse a correct call site.
+  local out
+  out=$(awk '
+    FNR == 1 { file = FILENAME }
+    { buf = buf $0; if ($0 ~ /\\$/) { sub(/\\$/, "", buf); next } lines[++n] = buf; buf = "" }
+    END {
+      for (i = 1; i <= n; i++) {
+        s = lines[i]
+        sub(/^[ \t]+/, "", s)
+        if (s !~ /loop_emit[ \t]/) continue
+        sub(/.*loop_emit[ \t]+/, "", s)
+        split(s, w, /[ \t]+/)
+        kind = w[1]
+        body = s
+        for (k = 0; k < 6; k++) gsub(/\$\([^()]*\)/, "", body)
+        split(body, t, /[ \t]+/)
+        for (j = 2; j <= length(t); j++) {
+          tok = t[j]
+          if (tok == ";" || tok == "|" || tok == "&&" || tok == "||") break
+          if (tok !~ /^[a-z_][a-z0-9_]*=/) continue
+          nm = tok; sub(/=.*/, "", nm)
+          print kind "\t" nm
+        }
+      }
+    }
+  ' "$LOOP_ENGINE"/*.sh | sort -u)
+  [ -n "$out" ] || fail "no emit site was read at all, so this case proves nothing"
+
+  local kind field declared bad=""
+  while IFS="$(printf '\t')" read -r kind field; do
+    declared=$(awk -F'\t' -v k="$kind" '$0 !~ /^#/ && $1 == k { print $2; exit }' "$LOOP_ENGINE/events.tsv")
+    if [ -z "$declared" ]; then
+      bad="$bad $kind(no row)"; continue
+    fi
+    case "+$declared+" in
+      *"+$field:"*) ;;
+      *) bad="$bad $kind.$field" ;;
+    esac
+  done <<EOF
+$out
+EOF
+  [ -z "$bad" ] || fail "these fields are emitted and their row does not declare them:$bad"
   return 0
 }

@@ -1,6 +1,6 @@
-RNG seed: 3727737123
-Tests/src/ChargingStationFeatureTest.cpp:60: failed: value->GetSockets().size()==1 for: 0 == 1
+RNG seed: 1497023713
+Tests/src/ChargingStationFeatureTest.cpp:61: failed: value->GetSockets().size()==1 for: 0 == 1
 test cases: 1 | 1 failed
-assertions: 4 | 3 passed | 1 failed
+assertions: 3 | 2 passed | 1 failed
 
 

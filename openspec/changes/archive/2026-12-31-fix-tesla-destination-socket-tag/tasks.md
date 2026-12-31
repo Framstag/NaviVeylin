@@ -14,7 +14,7 @@ checks the gate's plan names stand in.
       Verify: built against the base library the case fails at
       `Tests/src/ChargingStationFeatureTest.cpp:61: failed: value->GetSockets().size()==1 for: 0 == 1` —
       `evidence/red-on-HEAD.log` and `evidence/red-on-HEAD.xml` (`tests="3" failures="1"`,
-      `2026-12-31T21:43:13Z`). — *spec: osmscout-native, "A Tesla Destination socket key yields a
+      `2026-12-31T23:15:13Z`). — *spec: osmscout-native, "A Tesla Destination socket key yields a
       TeslaDestination socket"*
 
 ## 2. The fix
@@ -23,7 +23,7 @@ checks the gate's plan names stand in.
       the `TeslaDestination` rows from `socket:tesla_detination` / `socket:tesla_detination:output` to
       `socket:tesla_destination` / `socket:tesla_destination:output` (`:111-112`); no other row changes.
       Verify: the same binary now passes — `evidence/green-after-fix.log`, `evidence/green-after-fix.xml`
-      (`tests="6" failures="0"`, `2026-12-31T21:43:47Z`).
+      (`tests="6" failures="0"`, `2026-12-31T23:15:28Z`).
 
 ## 3. The case runs in the submodule's own suites
 
@@ -36,7 +36,7 @@ checks the gate's plan names stand in.
       -DOSMSCOUT_BUILD_CLIENT=ON` (configure rc=0, `evidence/build-cmake-case.log` shows
       `[3/3] Creating executable symlink Tests/ChargingStationFeatureTest`), then
       `ctest -R ChargingStationFeatureTest` exits 0 — `evidence/green-cmake-registered.log`,
-      `evidence/green-cmake-registered.xml` (`tests="1" failures="0"`, `2026-12-31T22:44:22`).
+      `evidence/green-cmake-registered.xml` (`tests="1" failures="0"`, `2027-01-01T00:15:43`).
       The three JUnit files in `evidence/` were rewritten by `normalize-junit.py` (kept in the item's
       scratch directory, not in the tree) so every `<testsuite>` tag carries `tests=` before `failures=`, the
       order the project's evidence checker reads; only attribute order changed, the failure body and the

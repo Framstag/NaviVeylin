@@ -1,4 +1,4 @@
-[0/1] Re-running CMake...
+$ cmake -DOSMSCOUT_BUILD_TESTS=ON -DOSMSCOUT_BUILD_IMPORT=ON -DOSMSCOUT_BUILD_CLIENT=ON .
 -- Could NOT find LibAgg (missing: LIBAGG_INCLUDE_DIRS LIBAGG_LIBRARIES) 
 CMake Warning (author) at /usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake:493 (message):
   The package name passed to find_package_handle_standard_args() (Glib2) does
@@ -175,9 +175,12 @@ Skip SymbolRendererCairo test, libosmscout-map-cairo is missing.
 -- doxygen:                         YES
 -- documentation:                   ON
 -- webpage:                         ON
--- Configuring done (3.0s)
+-- Configuring done (3.1s)
 -- Generating done (0.2s)
 -- Build files have been written to: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1787/scratch/b2
-[1/4] Building CXX object Tests/CMakeFiles/ChargingStationFeatureTest.dir/src/ChargingStationFeatureTest.cpp.o
-[2/4] Linking CXX executable Tests/ChargingStationFeatureTest-1.1.1
-[3/4] Creating executable symlink Tests/ChargingStationFeatureTest
+configure rc=0
+$ ninja ChargingStationFeatureTest
+[1/3] Building CXX object Tests/CMakeFiles/ChargingStationFeatureTest.dir/src/ChargingStationFeatureTest.cpp.o
+[2/3] Linking CXX executable Tests/ChargingStationFeatureTest-1.1.1
+[3/3] Creating executable symlink Tests/ChargingStationFeatureTest
+build rc=0

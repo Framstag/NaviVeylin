@@ -210,9 +210,9 @@ issues_layer_profile() { # <default> <override> → the layered profile path
 
 # The identity the tooling runs as — the attributable term of the gate. It has three outcomes, and the
 # first two used to be the same empty string: a login (the tracker answered), an empty string with status 0
-# (the tracker answered and names no identity — a refusal), and `ISSUES_EXIT_UNREACHABLE` (the tracker did
-# not answer at all, so no policy verdict may be given). `issues_preflight` and `policy.sh` read the third
-# (#231); a call site that captures the login itself would fold it back into the first, so none does.
+# (the tracker answered and names no identity — a refusal), and `ISSUES_EXIT_UNREACHABLE` (the read failed, so
+# no policy verdict may be given). `issues_preflight` and `policy.sh` read the third (#231); a call site that
+# captures the login itself would fold it back into the first, so none does (#1822).
 issues_login() {
   local login status
   login=$(gh api user --jq .login 2>/dev/null)
@@ -221,8 +221,11 @@ issues_login() {
     printf '%s\n' "$login"
     return 0
   fi
-  [ "$status" -eq "$ISSUES_EXIT_UNREACHABLE" ] && return "$ISSUES_EXIT_UNREACHABLE"
-  return 0
+  # Every failure of the read — the transport's, and the tracker's own answer the retry seam passes straight
+  # through — means no identity was read, so no policy verdict may be given: the status of its own, 75, that
+  # no path reads as allow or as refuse (#1822). An empty login with status 0 stays the tracker's answer
+  # that names no identity, and that one is a refusal.
+  return "$ISSUES_EXIT_UNREACHABLE"
 }
 
 # The issue types the account declares, one name per line, enabled ones only (`guidelines/Backlog.md` §3,

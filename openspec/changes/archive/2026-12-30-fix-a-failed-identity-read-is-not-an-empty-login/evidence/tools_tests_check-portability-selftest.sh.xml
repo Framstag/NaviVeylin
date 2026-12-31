@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/tests/check-portability-selftest.sh" tests="32" failures="0" errors="0" time="48" run="4054096">
+  <system-out>PASS porting#statesTheCopyCost PASS portability#theSkillSurfaceIsCovered check-portability-selftest: all 32 cases passed (JDK 21, offline, no token, no Gradle)</system-out>
+</testsuite>

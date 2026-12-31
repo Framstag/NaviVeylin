@@ -1,0 +1,7 @@
+  a failed identity read has no policy verdict: {
+  "login": "",
+  "decision": "refuse",
+  "reason": "author-not-allowlisted",
+  "detail": "(no authenticated login)"
+}: expected '75', got '3'
+FAIL issues#AFailedIdentityReadIsNotAnEmptyLogin

@@ -2,12 +2,10 @@
 
 ### Requirement: The run's own residue never reaches the item's commit
 
-`end-item` and `commit-interrupted` SHALL move every untracked path the run's own children left in the item's tree into
-the quarantine the start uses, before either staging path adds the whole tree, and SHALL name each path it moved. A path
-SHALL be read as the run's residue by the rule the start already applies — a root dot-entry, or a name
-`LOOP_PROJECT_RESIDUE_PATTERNS` carries, which SHALL name a root `evidence/` tree and `gate-run.log` — and when a path
-lies inside a matching ancestor, that ancestor SHALL be what is moved. Nothing SHALL be discarded: the quarantine is a
-move.
+`end-item` and `commit-interrupted` SHALL move every untracked path the run's own children left in the item's tree
+into the start's quarantine before either stages the whole tree, and SHALL name each path moved. A path is residue by
+the start's rule: a root dot-entry, or a name `LOOP_PROJECT_RESIDUE_PATTERNS` carries (a root `evidence/` tree,
+`gate-run.log`); a path under a matching ancestor moves that ancestor. Nothing is discarded.
 
 #### Scenario: The item's own work is committed and the residue beside it is not
 
@@ -36,9 +34,8 @@ has run.
 ### Requirement: An allowlist row names a tree, never the repository root's residue
 
 `tools/gate-coverage-allow.txt` SHALL carry no family row covering a root `evidence/` tree, no exact row for a root
-scratch name, and no row for a root gate log: a row there is a decision that the gate does not measure that path, and the
-run's own residue is removed rather than excused. The evidence a closure cites SHALL keep its family row under
-`openspec/changes/*/evidence/*`.
+scratch name and no row for a root gate log: such a row excuses a path the gate should measure, and the run's residue
+is removed instead. A closure's evidence SHALL keep its family row under `openspec/changes/*/evidence/*`.
 
 #### Scenario: The allowlist and the tracked set carry no root residue shape
 

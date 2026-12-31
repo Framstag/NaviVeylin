@@ -1,0 +1,13 @@
+gen-feature-list: unclassified spec id(s):
+  route-poi-label (introduced by the open change the-passed-place-becomes-a-map-label — classify it in that change, before it archives)
+gen-feature-list: classified ahead of its archive (an open change's delta — unfinished work, not a stale entry):
+  vehicle-profile
+specs read: 197
+classified: 198
+unclassified: 1
+delta spec ids: 33
+stale: 0
+pending (classified ahead of its archive): 1
+car-only areas: 1
+highlights: 19
+gen-feature-list: classification gate failed

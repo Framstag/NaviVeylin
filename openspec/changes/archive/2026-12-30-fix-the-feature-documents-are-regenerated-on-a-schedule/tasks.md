@@ -27,4 +27,12 @@
       (`evidence/check-openspec-hygiene.log`, `evidence/check-todo-references.log`).
 - [x] 6. No build, no device: this change compiles nothing, so the structural checks above stand in place of a
       build task — the check's own suite (9 cases), the four tree checks the gate's scope map names for this
-      pathspec, and `openspec validate` on the change (`evidence/openspec-validate.log`).
+      pathspec, and `bash tools/check-openspec-hygiene.sh`, which reads the delta's shape after the archive has
+      merged it (`evidence/check-openspec-hygiene.log`).
+- [x] 7. Name the new check in the gate's own selection, so it is a step and not a file no glob measures: four
+      `glob|command` pairs in `tools/loop/loop.conf`'s `LOOP_GATE_SUITES` (each new path's own, and
+      `.github/workflows/feature-list.yml`'s). Verified by `bash tools/check-gate-coverage.sh`
+      (`evidence/check-gate-coverage.log`, `unnamed=0`), which refuses a tracked path no glob names — the red this
+      task repairs. The same census is red on the base's own `.githooks/pre-push` (#1879 landed no row for it), so
+      `tools/gate-coverage-allow.txt` gains that one row with its reason; the repair is named in the item's report
+      as a base defect.

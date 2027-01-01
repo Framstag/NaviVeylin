@@ -65,7 +65,10 @@ plus the structural check that keeps that workflow's shape.
 - `.github/workflows/feature-list.yml` (new) — a scheduled job with `contents: write` on `main`.
 - `tools/feature-list/phrase-pi.sh` (new) — runs `pi -p`; it is the only place the tree calls a model.
 - `tools/check-feature-list-schedule.sh`, `tools/tests/check-feature-list-schedule-selftest.sh` (new),
-  `tools/case-harnesses.json`, `.github/workflows/build.yml` — the guard and its registration.
+  `tools/case-harnesses.json`, `.github/workflows/build.yml` — the guard and its registration,
+- `tools/loop/loop.conf`'s `LOOP_GATE_SUITES` (four pairs naming the two new paths and the workflow they read) and
+  one row in `tools/gate-coverage-allow.txt` for the base's `.githooks/pre-push` — the wiring that makes the guard
+  a step of the gate rather than a path no glob names, which `tools/check-gate-coverage.sh` refuses.
 - `guidelines/FeatureList.md`'s section 11 (new), `AGENTS.md`'s route row, `tools/doc-routes.json` — the
   rule and its routes.
 - `openspec/specs/feature-list-generation/spec.md` — one added requirement and nine scenarios, one case each.

@@ -43,6 +43,9 @@ Phase A's evidence, verbatim:
 - `.github/workflows/build.yml` — the CI step that runs the suite.
 - `guidelines/FeatureList.md`'s section 11, `AGENTS.md`'s route row and `tools/doc-routes.json` — the rule, the route that
   names it, and the map that derives it for a change that touches a workflow.
+- `tools/loop/loop.conf` (four `LOOP_GATE_SUITES` pairs: the two new paths' own, and the workflow's) and one row in
+  `tools/gate-coverage-allow.txt` — the wiring that makes the check a gate step, because a tracked path no glob of
+  the profile names is red to `tools/check-gate-coverage.sh`; the allow row is the base's own `.githooks/pre-push`.
 
 ## Capabilities
 

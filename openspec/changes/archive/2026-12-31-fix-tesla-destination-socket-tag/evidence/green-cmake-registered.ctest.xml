@@ -6,11 +6,11 @@
 	skipped="0"
 	hostname=""
 	time="0"
-	timestamp="2027-01-01T00:15:43"
+	timestamp="2027-01-01T02:16:16"
 	>
-	<testcase name="ChargingStationFeatureTest" classname="ChargingStationFeatureTest" time="0.0069164" status="run">
+	<testcase name="ChargingStationFeatureTest" classname="ChargingStationFeatureTest" time="0.0047609" status="run">
 		<properties/>
-		<system-out>Randomness seeded to: 2967891966
+		<system-out>Randomness seeded to: 835448255
 ===============================================================================
 All tests passed (6 assertions in 1 test case)
 

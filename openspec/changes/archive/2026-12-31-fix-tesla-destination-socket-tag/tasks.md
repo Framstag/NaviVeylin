@@ -14,7 +14,7 @@ checks the gate's plan names stand in.
       Verify: built against the base library the case fails at
       `Tests/src/ChargingStationFeatureTest.cpp:61: failed: value->GetSockets().size()==1 for: 0 == 1` —
       `evidence/red-on-HEAD.log` and `evidence/red-on-HEAD.xml` (`tests="3" failures="1"`,
-      `2026-12-31T23:15:13Z`). — *spec: osmscout-native, "A Tesla Destination socket key yields a
+      `2027-01-01T01:15:50Z`). — *spec: osmscout-native, "A Tesla Destination socket key yields a
       TeslaDestination socket"*
 
 ## 2. The fix
@@ -23,7 +23,7 @@ checks the gate's plan names stand in.
       the `TeslaDestination` rows from `socket:tesla_detination` / `socket:tesla_detination:output` to
       `socket:tesla_destination` / `socket:tesla_destination:output` (`:111-112`); no other row changes.
       Verify: the same binary now passes — `evidence/green-after-fix.log`, `evidence/green-after-fix.xml`
-      (`tests="6" failures="0"`, `2026-12-31T23:15:28Z`).
+      (`tests="6" failures="0"`, `2027-01-01T01:16:05Z`).
 
 ## 3. The case runs in the submodule's own suites
 
@@ -36,7 +36,7 @@ checks the gate's plan names stand in.
       -DOSMSCOUT_BUILD_CLIENT=ON` (configure rc=0, `evidence/build-cmake-case.log` shows
       `[3/3] Creating executable symlink Tests/ChargingStationFeatureTest`), then
       `ctest -R ChargingStationFeatureTest` exits 0 — `evidence/green-cmake-registered.log`,
-      `evidence/green-cmake-registered.xml` (`tests="1" failures="0"`, `2027-01-01T00:15:43`).
+      `evidence/green-cmake-registered.xml` (`tests="1" failures="0"`, `2027-01-01T02:16:16`).
       The three JUnit files in `evidence/` were rewritten by `normalize-junit.py` (kept in the item's
       scratch directory, not in the tree) so every `<testsuite>` tag carries `tests=` before `failures=`, the
       order the project's evidence checker reads; only attribute order changed, the failure body and the
@@ -66,3 +66,23 @@ checks the gate's plan names stand in.
       `evidence/gate-evidence-stale.md` was withdrawn because the evidence it declared stale is now this tree's own.
       Verify: `bash tools/loop/evidence-check.sh openspec/changes/archive/2026-12-31-fix-tesla-destination-socket-tag --root .`
       PASS (C1–C6).
+- [x] 4.6 Second rework round (this attempt): the same four writes were absent again
+      (`git -C app/src/main/cpp/libosmscout status --porcelain` listed only
+      `Tests/src/ChargingStationFeatureTest.cpp` — as a parked copy under
+      `.pi/issue-loop/items/1787/submodule-app_src_main_cpp_libosmscout-files/` — and no tracked change), so they were
+      re-applied from that parked copy plus the three tracked edits, and every tally above was re-taken:
+      red `tests="3" failures="1"` at `Tests/src/ChargingStationFeatureTest.cpp:61` (`0 == 1`), green
+      `tests="6" failures="0"`, CMake registration built and `ctest -R ChargingStation` 1/1 passed. The rebase the run
+      asked for was a no-op: `git merge-base --is-ancestor 599ef7ac6 HEAD` holds, so the branch already takes its base
+      and no conflict existed to resolve.
+
+## 5. Landing — a person's, not this loop's
+
+- [ ] 5.1 The four writes live in the submodule and the loop cannot land one: `tools/loop/run.sh:447-453` records that
+      a submodule with dirty content is dirt the outer tree cannot commit, that it never commits inside the submodule,
+      and that it parks the difference beside the item instead. So the commit
+      (`git -C app/src/main/cpp/libosmscout commit`) and the pin bump it owes
+      (`guidelines/DesignNative.md` §5b, "the submodule is pinned and kept clean"; `tools/check-submodule-pin.sh`)
+      are a person's step. Verify: `git -C app/src/main/cpp/libosmscout status --porcelain` lists the four writes and
+      the parent's gitlink still reads `68281a687` — the module is dirty and unpinned, which is the state this round
+      hands over.

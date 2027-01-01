@@ -182,7 +182,7 @@ EOF
   # #1085 (issue #842) — so a key recorded there and a header printing five roles is the disagreement this assertion
   # exists to catch.
   assert_contains "$out" \
-    'child-turns-max=worker:20,worker-gate:100,worker-tail:65,worker-rework:150,reviewer:8,reviewer-pre-gate:110' \
+    'child-turns-max=worker:20,worker-gate:100,worker-tail:120,worker-rework:150,reviewer:8,reviewer-pre-gate:110' \
     "and every role's figure in that order, the rework round's 150 among the six the project records (issue #842)"
   # …and the six figures a run reads out of the **shipped** configuration, this case's copy standing at its own 20 and
   # 8 above: "the other five unchanged" was otherwise a reading rather than an assertion (issue #842, the correction
@@ -190,7 +190,7 @@ EOF
   shipped=$(for key in WORKER WORKER_GATE WORKER_TAIL WORKER_REWORK REVIEWER REVIEWER_PRE_GATE; do
     sed -n "s/^LOOP_CHILD_TURNS_MAX_${key}=//p" "$LOOP_PROJECT_ROOT/tools/loop/loop.conf" | head -1
   done | paste -sd, -)
-  assert_eq "300,100,65,150,120,110" "$shipped" \
+  assert_eq "300,100,120,150,120,110" "$shipped" \
     "the six turn bounds the shipped loop.conf records: worker, worker-gate, worker-tail, worker-rework, reviewer, reviewer-pre-gate"
   worker_report="$p/.pi/issue-loop/items/21/worker-report.md"
   reviewer_report="$p/.pi/issue-loop/items/21/reviewer-report-1.md"

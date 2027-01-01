@@ -65,18 +65,47 @@ adopt_finished_attempt() { # <issue> <branch> → 0 adopted and closed, 5 not ad
   local close_args=("$issue" \
     --reason "a previous attempt finished this item and was merged, not re-run" \
     --evidence "branch $merged_branch (commits $merged_commits), $worktree/openspec/changes/archive/$merged_change, evidence checked: $merged_evidence")
+  # The base this adoption advanced is published before the closure (issue #1887, ruled by the owner on 2027-01-01): the
+  # closure's claim is read against `origin/<base>` (#1881), and an adoption has no request for the forge to merge — the
+  # work was finished and merged here — so publishing the base is the only road that makes the claim true. This is not
+  # the publish #1350 refuses for an item's own landing: there the request carries the work, and a base push would be a
+  # second landing of it. A base that cannot be published leaves the closure refused and the item owed, which the arm
+  # below records rather than closing on a claim the remote contradicts.
+  local base_ref=""
+  if [ "$may_close" != no ] && [ -n "$base" ]; then
+    base_ref=$(loop_base_ref 2>/dev/null) || base_ref=""
+    if [ -n "$base_ref" ]; then
+      # `ALLOW_MAIN_PUSH=1` is the one bypass the repository's own pre-push hook offers (`#1879`): the hook exists to
+      # stop an *ad hoc* push to the base, and this is the engine's recorded landing — the item, its branch and its
+      # evidence are in the run's state before the push is attempted.
+      if ! ALLOW_MAIN_PUSH=1 git -C "$LOOP_ROOT" push origin "$base:refs/heads/$base_ref" >&2; then
+        relay "adopt-item: the base $base could not be published to origin/$base_ref — the closure would name a commit the remote does not carry"
+      fi
+    fi
+  fi
   # The commit the landing made is what the closure's claim rests on (#715): `base` is the branch this function
   # has just re-read, the same commit it records as `merged.sha` below.
   [ -z "$base" ] || close_args+=(--landed "$base")
   if [ "$may_close" = "no" ]; then close_args+=(--no-close); fi
-  local closure="no"
+  local closure="no" closure_refusal=""
   if loop_labels close "${close_args[@]}" >&2; then
     closure="$(if [ "$may_close" = yes ]; then printf yes; else printf skipped; fi)"
+  else
+    # The closure was refused, and the item is *landed and not closed* (issue #1887). The merge this function made
+    # moved the base branch in this run's own tree; the closure's claim is read against `origin/<base>` (#1881), and
+    # nothing publishes the base — the forge is the only road into it (#1350). So the claim is true of the tree and
+    # not yet of the remote, the refusal is the correct answer, and the record must not answer differently: an item
+    # written `closed` here is a closure the tracker does not carry, which is the one thing #1881 exists to stop.
+    closure="no"
+    closure_refusal="landed, the closure refused: the base this run advanced is not on origin yet — the publish is the owner's"
   fi
   # The `--adopted` flag is the one fact that tells this closure from one a child of the run worked (issue #1064): both
-  # adoption paths come through this call, so the record is written here and nowhere else.
-  loop_state done "$issue" --result done --verdict closed --change "$merged_change" \
-    --closed "$closure" --note "$out" \
+  # adoption paths come through this call, so the record is written here and nowhere else. A refused closure takes the
+  # verdict that puts the item in the report's owed figures rather than the closed one.
+  loop_state done "$issue" --result done \
+    --verdict "$(if [ -n "$closure_refusal" ]; then printf blocked; else printf closed; fi)" \
+    --change "$merged_change" \
+    --closed "$closure" --note "$(if [ -n "$closure_refusal" ]; then printf '%s; %s' "$out" "$closure_refusal"; else printf '%s' "$out"; fi)" \
     --merged-branch "$merged_branch" --merged-commits "$merged_commits" --merged-evidence "$merged_evidence" \
     --merged-sha "$base" --adopted yes \
     --review-verdict off \
@@ -86,6 +115,10 @@ adopt_finished_attempt() { # <issue> <branch> → 0 adopted and closed, 5 not ad
   # the branch it merged (a cherry-picked adoption is not an ancestor of the base, so git's safe delete
   # refuses it and the branch stays for the sweep — which asks the same question by patch identity).
   bash "$LOOP_DIR/worktree.sh" release-branch "$branch" >&2 || true
+  if [ -n "$closure_refusal" ]; then
+    loop_emit item-blocked issue="$issue" result=blocked reason="$closure_refusal"
+    return 0
+  fi
   loop_emit item-closed issue="$issue" result=closed branch="$merged_branch" rounds=0
 }
 

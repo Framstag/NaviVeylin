@@ -2,12 +2,11 @@
 
 ### Requirement: A finding is filed in one of two shapes, and neither is optional
 
-The filing path SHALL accept a finding in exactly one of two shapes and SHALL refuse a finding that carries
-neither: **tier A**, which owes the cause that proves it, or **tier B**, which owes the change it will be worked
-as. A finding that carries both SHALL be refused rather than resolved, because which shape the work takes is not a
-decision the writer may make silently. A shape-less finding whose class is the profile's `roles.unshapedClass`
-SHALL instead be filed with its exemption recorded on the item; a project that declares no such class SHALL keep
-the refusal unchanged.
+The filing path SHALL accept one of two shapes and SHALL refuse a finding that carries neither: **tier A**, which
+owes the cause that proves it, or **tier B**, which owes the change it will be worked as. A finding that carries both
+SHALL be refused, because which shape the work takes is not the writer's silent decision. A shape-less finding whose
+class is the profile's `roles.unshapedClass` SHALL be filed with its exemption recorded on the item; with no such class
+the refusal stands.
 
 #### Scenario: A finding with neither shape is refused
 

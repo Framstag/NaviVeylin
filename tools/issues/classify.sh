@@ -75,6 +75,10 @@ area_values=$(issues_profile_value "namespaces.$area_namespace")
 in_vocabulary() { # <name> <value>
   printf '%s\n' "$2" | grep -v '^$' | grep -qxF "$1"
 }
+# The classes this pass may propose: the profile's `roles.classifyClasses`, every class but the unshaped one.
+# Empty leaves today's behaviour — the whole kind vocabulary — so a profile that declares none is unchanged.
+classify_classes=$(issues_profile_value roles.classifyClasses 2>/dev/null || true)
+classify_values=${classify_classes:-$kind_values}
 
 started_ms=$(issues_now_ms)
 scratch=$(mktemp -d) || issues_die "classify: cannot create a scratch directory"
@@ -123,6 +127,8 @@ if [ -z "$proposals_file" ]; then
       "$kind_namespace" "$area_namespace"
     printf '# label yourself:\n'
     printf '#\n'
+    printf '# Classes the pass may propose (%s): %s\n' "$kind_namespace" "$(printf '%s' "$classify_values" | tr '\n' ' ')"
+    printf '#\n'
     printf '#   [{"issue": <number>, "class": "<value>", "category": "<value>", "rationale": "<one line>"}]\n'
     printf '#\n'
     printf '# Then: classify.sh --proposals <file> --write\n'
@@ -165,6 +171,8 @@ if [ -n "$proposals_file" ]; then
       { printf '%s|out-of-scope\n' "$number" >> "$scratch/refusals.tsv"; continue; }
     in_vocabulary "$kind_values" "$kind" ||
       issues_refuse "label-opaque" "${kind_namespace}${separator}${kind} is not in the project vocabulary"
+    in_vocabulary "$classify_values" "$kind" ||
+      issues_refuse "label-opaque" "${kind_namespace}${separator}${kind} is not a class the classify pass may propose"
     in_vocabulary "$area_values" "$area" ||
       issues_refuse "label-opaque" "${area_namespace}${separator}${area} is not in the project vocabulary"
     labels+=("${kind_namespace}${separator}${kind}")

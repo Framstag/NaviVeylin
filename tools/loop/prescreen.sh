@@ -90,6 +90,10 @@ held_verdict=$(loop_role heldVerdict)
 # that holds it is appended as `:#N`, so the record names its predecessor. Empty is a project that does not block.
 blocked_verdict=$(loop_role blockedVerdict)
 decision_verdict=$(loop_role decisionAgent)
+# The profile's unshaped class (`backlog-source-of-truth`, the shape requirement): a class that names an idea, a
+# thing worth doing that nobody has yet decided *how* to do. Empty is a project with no such class, and the two-shape
+# rule stands unchanged there.
+unshaped_class=$(loop_role unshapedClass)
 # The verdict for a candidate the tracker did not answer for. It is deliberately *not* a profile role: it names no
 # judgement about the item, only that nothing is known about it, so it writes no label and reaches no other
 # verdict's branch (issue #231's rule, applied to a single read).
@@ -785,6 +789,11 @@ while [ "$scan_index" -lt "$count" ]; do
     # The label alone would be self-served: the author term of the gate is the other half (change 1, D2).
     verdict="author-not-allowlisted"
     reason="author '$author' is not on the profile's allowlist"
+  elif [ -n "$unshaped_class" ] && [ "$class" = "$unshaped_class" ]; then
+    # An unshaped class names an idea, not work: it carries neither a cause nor a change, so the screen leaves
+    # it out without borrowing a refusal label — it is neither refused nor settled.
+    verdict="unshaped"
+    reason="class${separator}${class} is an unshaped idea, not work — it carries neither a cause nor a change"
   elif is_refused_class "$class"; then
     # The verdict names the judgement, not a value of the profile's class namespace (issue #1030): the class that
     # was refused is what the reason names, and a verdict spelling `feature` logged a refused improvement as a

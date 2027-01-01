@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/sensors/tests/sensor-selftest.sh" tests="123" failures="1" errors="0" time="310" run="3712951">
+  <system-out>PASS sensors#aLandedBranchClosesItsRow PASS sensors#aBranchNamingNoItemIsFiledAsUnattributed sensor-selftest: 1 of 123 cases failed</system-out>
+</testsuite>

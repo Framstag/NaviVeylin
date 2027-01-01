@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="sensor-selftest (base b3463bb97 without the fix)" tests="2" failures="2" errors="0" timestamp="2027-01-01T13:55:00Z">
+  <system-out>  the registry declares no routed-row-size row
+FAIL sensors#routedRowSizeRow
+exit=1
+  the registry declares no routed-row-size row
+FAIL sensors#routedRowSizeClearsWhenTheRowShrinks
+exit=1</system-out>
+</testsuite>

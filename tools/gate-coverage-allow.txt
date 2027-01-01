@@ -21,6 +21,7 @@ gradle/wrapper/*|the Gradle wrapper's jar and properties, fetched by ./gradlew i
 .githooks/pre-push|the hook that refuses a direct push to the base branch (#1879): git runs it on a developer's push, and no step of this profile can run a hook
 
 # --- the rest, by exact path ------------------------------------------------------------------------------
+.githooks/pre-push|a git hook the clone installs and git runs at push time (issue #1879); no step of this profile reads it
 .github/CODEOWNERS|the forge's reviewer routing, read there and not by a step of this profile
 .gitignore|a repository setting the landing reads and no gate step measures
 .gitmodules|a repository setting the landing reads and no gate step measures

@@ -101,5 +101,30 @@
         "name": "agent/eligible"
       }
     ]
+  },
+  {
+    "number": 99,
+    "title": "the item the live change belongs to",
+    "body": "- **Observed** ✗: the plan this item owns is not landable yet.\n\n- **Change** ↦: `the-factory-measures-itself`",
+    "author": {
+      "login": "Framstag"
+    },
+    "issueType": {
+      "name": "Bug"
+    },
+    "labels": [
+      {
+        "name": "class/improvement"
+      },
+      {
+        "name": "category/build-and-harness"
+      },
+      {
+        "name": "status/open"
+      },
+      {
+        "name": "agent/eligible"
+      }
+    ]
   }
 ]

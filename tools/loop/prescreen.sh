@@ -635,6 +635,15 @@ while [ "$scan_index" -lt "$count" ]; do
   # change as its *plan* and states no task, and that is exactly the work this must not defer.
   named_task_change=$(issues_named_change "$issue_body")
   named_task_number=$(issues_named_task "$issue_body")
+  # …and the item that **owns** that change, from the change's own declaration (issue #1883): `.openspec.yaml` carries
+  # `x-issue: <n>`, so the tree says which item the plan belongs to and the screen does not have to infer it from prose.
+  # An item that names a live change which belongs to a different item is a task of that change, and the change is
+  # worked as a whole — this read is the discriminator, and a change with no `x-issue` is not read as one.
+  named_task_owner=""
+  if [ -n "$named_task_change" ] && [ -f "$named_task_dir/$named_task_change/.openspec.yaml" ]; then
+    named_task_owner=$(grep -oE '^[[:space:]]*x-issue:[[:space:]]*[0-9]+' "$named_task_dir/$named_task_change/.openspec.yaml" 2>/dev/null |
+      grep -oE '[0-9]+$' | head -1)
+  fi
   # The epic this item belongs to (issue #920): the tracker's own parent link, recorded here because a run's record
   # named the item's class, its change and its spend and never what those were part of — a run that worked six
   # children of one epic could not say so. It costs no second read: `loop_issue_json` (`lib.sh`) already asks for
@@ -803,14 +812,16 @@ while [ "$scan_index" -lt "$count" ]; do
     # the item actually is, and the item keeps its type — the verdict is a statement about the work, not a relabel.
     verdict="$container_verdict"
     reason="the item says it is a container in its own words — its children carry the work, so nothing is worked here (issue #1883)"
-  elif [ -n "$named_task_change" ] && [ -n "$named_task_number" ] && [ -d "$named_task_dir/$named_task_change" ]; then
+  elif [ -n "$named_task_change" ] && [ -d "$named_task_dir/$named_task_change" ] &&
+       [ -n "$named_task_owner" ] && [ "$named_task_owner" != "$number" ]; then
     # A task of a change the tree already holds is not an item of its own (issue #1883). The change is the plan and
     # it carries the row; working the item instead of the change produces a second plan beside the first, which the
     # forge then cannot merge with either. Deferred, not parked: the arm stops firing the moment the change is
-    # archived, because `$named_task_dir` is the live family and an archived change is not in it.
+    # archived, because `$named_task_dir` is the live family and an archived change is not in it. The owning item
+    # (`x-issue`) keeps its place in the queue, because that item *is* the plan.
     verdict="$deferred_verdict"
-    reason="the item is task $named_task_number of the live change '$named_task_change', whose tasks.md carries that row — the change is worked as a whole, so this item waits for it to land (issue #1883)"
-    evidence="openspec/changes/$named_task_change/tasks.md: task $named_task_number"
+    reason="the item is $(if [ -n "$named_task_number" ]; then printf 'task %s of' "$named_task_number"; else printf 'a task of'; fi) the live change '$named_task_change', which belongs to #$named_task_owner — the change is worked as a whole, so this item waits for it to land (issue #1883)"
+    evidence="$named_task_dir/$named_task_change/.openspec.yaml: x-issue $named_task_owner"
   elif ! printf '%s\n' "$allowed_authors" | grep -qxF "$author"; then
     # The label alone would be self-served: the author term of the gate is the other half (change 1, D2).
     verdict="author-not-allowlisted"

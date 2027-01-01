@@ -1277,7 +1277,8 @@ case_prescreen_aContainerTypeIsNotWork() {
   # The live change a task names is on the tree before the first screen (issue #1883): the arm asks whether the
   # change the item's prose names is in the live family, and a change that is not there is not live.
   mkdir -p "$p/openspec/changes/the-factory-measures-itself" &&
-    printf -- '- [ ] 2.3 the row this item names\n' > "$p/openspec/changes/the-factory-measures-itself/tasks.md" ||
+    printf -- '- [ ] 2.3 the row this item names\n' > "$p/openspec/changes/the-factory-measures-itself/tasks.md" &&
+    printf 'schema: spec-driven\nx-issue: 99\n' > "$p/openspec/changes/the-factory-measures-itself/.openspec.yaml" ||
     fail "could not put the live change on the fixture's tree"
   export GH_STUB_DIR; GH_STUB_DIR=$(scenario container)
   out=$(run_prescreen "$p" --json 2>"$p/prescreen.err"); status=$?
@@ -1286,7 +1287,7 @@ case_prescreen_aContainerTypeIsNotWork() {
     "an item whose type the profile declares a container is not worked"
   assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 95) | .reason')" "container" \
     "the reason names the type as the reason"
-  assert_eq "1" "$(jq -r '.queue | length' "$(state_file "$p")")" "only one item reaches the queue"
+  assert_eq "2" "$(jq -r '.queue | length' "$(state_file "$p")")" "only the two items that are work reach the queue"
   assert_eq "96" "$(jq -r '.queue[0].issue' "$(state_file "$p")")" \
     "an item of another type is work like any other"
   # The type is the tracker's classification and not the only reading of the item (issue #1883): `#97` carries
@@ -1301,6 +1302,10 @@ case_prescreen_aContainerTypeIsNotWork() {
     "a task of a live change waits for the change instead of being worked"
   assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 98) | .reason')" "the-factory-measures-itself" \
     "and the deferral names the change the task belongs to"
+  # …and the item the change belongs to is the plan, so it is *not* deferred by the same arm (issue #1883): the
+  # change's own `x-issue` names it, and an item that owns its change keeps its place in the queue.
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 99) | .verdict')" \
+    "the item that owns the live change is work, not a task of it"
   # The same item once the change has landed is at the end of the case: the live family no longer holds it, so
   # nothing defers it. The screens between here and there need the change on the tree.
   # The same tree with the role declared empty: the type is then no container, so the guard refuses nothing and
@@ -1308,7 +1313,7 @@ case_prescreen_aContainerTypeIsNotWork() {
   jq '.roles.containerType = ""' "$p/tools/tooling.json" > "$p/tools/tooling.json.new" &&
     mv "$p/tools/tooling.json.new" "$p/tools/tooling.json" || fail "could not empty the container role"
   out=$(run_prescreen "$p" --json 2>"$p/prescreen.err") || fail "the screen failed with no container role"
-  assert_eq "2" "$(jq -r '.queue | length' "$(state_file "$p")")" \
+  assert_eq "3" "$(jq -r '.queue | length' "$(state_file "$p")")" \
     "with no container declared, every typed item is work"
   # …and emptying the type role does not make the item that says it is a container into work: the two readings
   # are independent, which is what keeps this arm from being a second spelling of the one above (issue #1883).

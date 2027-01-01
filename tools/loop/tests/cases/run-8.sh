@@ -1132,6 +1132,10 @@ case_run_theCheckpointFollowsTheItemsCategory() {
     sed -e '/^LOOP_ITEM_CONTEXT_WARN=/d' -e '/^LOOP_ITEM_CONTEXT_WARN_[A-Z_]*=/d' "$LOOP_CONF" > "$conf" ||
       fail "could not copy loop.conf"
     printf 'LOOP_ITEM_CONTEXT_WARN=90000\n%s\n' "$line" >> "$conf"
+    # The bounds this case's stub children are held to (issue #1890). A stub that never answers must cost the case
+    # seconds, not the profile's child cap: measured 2027-01-01, this case sat at 2810 s in the suite's own cost table
+    # — longer than the leg that runs it could finish — and the same wait is what a red `run 3/3` leg costs on CI.
+    printf 'LOOP_CHILD_MAX_SECONDS=30\nLOOP_CHILD_STALL_MAX_SECONDS=15\nLOOP_CHILD_TURNS_MAX_WORKER=8\n' >> "$conf"
     grep -qx 'LOOP_ITEM_CONTEXT_WARN=90000' "$conf" || fail "this case could not record the item-wide checkpoint"
     stub_write "$dd" "$STUB_WORKER_REPORT" 'VERDICT: PASS'
     fixture="$dd/events.jsonl"

@@ -104,7 +104,7 @@
     {
       "id": "routed-row-size",
       "cmd": "tools/sensors/metrics/doc-context.sh",
-      "cron": "15 11 * * *",
+      "cron": "30 11 * * *",
       "threshold": 20000,
       "comparison": "greater-than",
       "consecutive": 2,

@@ -1005,6 +1005,20 @@ issues_tier_of() {
 issues_change_of() {
   issues_body_field "${1:-}" change
 }
+# The change an item is a **task of**, as its own prose states it (issue #1883): `- **Change** ⊨: `some-slug`,
+# task 2.3.` — a different thing from the change a tier-B finding will be worked as, and the difference is the
+# task number. Nothing reads this as a marker: these items were filed by a person reading a change's `tasks.md`,
+# so the shape they share is the line, not a `<!-- … -->` record.
+issues_named_change() {
+  printf '%s' "${1:-}" | grep -oE '\*\*Change\*\*[^`]*`[a-z0-9][a-z0-9-]*`' | head -1 |
+    grep -oE '`[a-z0-9][a-z0-9-]*`' | tr -d '`'
+}
+# The task of that change the item names, or nothing. Absent in a finding that names a change as its plan, which
+# is what keeps this reading from deferring tier-B work.
+issues_named_task() {
+  printf '%s' "${1:-}" | grep -oE '^[[:space:]]*-?[[:space:]]*\*\*Change\*\*.*\btasks?[[:space:]]+[0-9]+(\.[0-9]+)+' |
+    head -1 | grep -oE '[0-9]+(\.[0-9]+)+$'
+}
 
 # The blocker a record states (issue #1211): the one token the item's body names as the thing whose absence would
 # prove the condition over, on a line of its own beside the body record's `change` — the shape a writer that looked

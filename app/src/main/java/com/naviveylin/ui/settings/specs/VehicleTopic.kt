@@ -119,7 +119,7 @@ internal val vehicleTopicRows: List<SettingSpec> = listOf(
         payload = null,
         choicesOf = ::vehicleChoices,
         surfaceContentDescriptionRes = R.string.settings_scope_phone,
-        read = { settings -> settings.defaultVehicle()?.label.orEmpty() },
+        read = { settings -> settings.vehicleStore.defaultVehicleId.orEmpty() },
         write = { settings, id ->
             settings.copy(vehicleStore = settings.vehicleStore.withDefault(id))
         }

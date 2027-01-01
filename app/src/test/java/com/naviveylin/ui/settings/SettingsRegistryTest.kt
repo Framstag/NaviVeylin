@@ -253,7 +253,10 @@ class SettingsRegistryTest {
         "freeDrivingAnchorId" to "free-driving-anchor",
         "autoRoutingAnchorId" to "car-routing-anchor",
         "autoFreeDrivingAnchorId" to "car-free-driving-anchor",
-        "autoVoiceGuidanceEnabled" to "voice-guidance-car"
+        "autoVoiceGuidanceEnabled" to "voice-guidance-car",
+        // The stored vehicle list, default id, device bindings and auto-create flags ride one field
+        // (spec: `vehicle-profile` — "The vehicle list round-trips through the settings file").
+        "vehicleStore" to "vehicle-list"
     )
 
     /**

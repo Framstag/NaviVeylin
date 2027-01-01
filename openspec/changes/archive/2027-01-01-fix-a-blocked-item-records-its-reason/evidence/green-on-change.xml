@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="loop-selftest-focused" tests="7" failures="1" timestamp="2027-01-01T20:01:34Z">
+  <testcase classname="state" name="aBlockedItemRecordsItsReason"/>
+  <testcase classname="state" name="aBlockedItemNamesTheMechanismThatStoppedIt"/>
+  <testcase classname="state" name="aBlockAtTheRunsBoundIsNoRefusal"/>
+  <testcase classname="driver" name="noEngineFileExceedsItsBound"/>
+  <testcase classname="driver" name="everyCaseDeclaresTheFilesItCanReach"/>
+  <testcase classname="driver" name="anOwnedFunctionIsInItsOwnersFile"/>
+  <testcase classname="run" name="anUnreadableItemIsNotTheEndOfTheRun"><failure message="red on the base 11fa65d519c1c08bcbc01f5d3f2a92bd82ba048a as well: unpacked from that commit, the same case fails the same way (base-red-run-unreadable.log)"/></testcase>
+</testsuite>

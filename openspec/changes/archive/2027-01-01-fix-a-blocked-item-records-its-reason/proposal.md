@@ -19,8 +19,9 @@ refusal shapes a start raises.
 **The red test, on base `3f78540236ce953c8e6256b18b7938b44a5ee88f`.** The new case
 `state#aBlockedItemRecordsItsReason` in `tools/loop/tests/cases/state.sh` fails on the base
 (`evidence/red-on-HEAD.log`, `evidence/red-on-HEAD.xml`, 2026-12-30T15:55:11Z; tests=1 failures=1): the arm records
-no stop class and the helper that maps the refusal's shape does not exist. The base is the commit this run measured
-the change against, and the helper and the arm's `--stop-reason` are absent there, so the case is red on it.
+no stop class and the helper that maps the refusal's shape does not exist. The helper and the arm's `--stop-reason`
+are absent there, so the case is red on it. This run rebased the branch onto
+`11fa65d519c1c08bcbc01f5d3f2a92bd82ba048a`, and both are still absent on that base (`evidence/base-absence.log`).
 
 ```
 FAIL state#aBlockedItemRecordsItsReason

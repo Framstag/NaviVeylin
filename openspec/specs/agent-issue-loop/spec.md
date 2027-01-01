@@ -2708,10 +2708,14 @@ short of a bound or a phase of it answered nothing, `outside-write` when a child
 `reviewer-wrote` when a round was discarded because the item's own tree changed under its reviewer, `unanswered` when
 a round's answer arrived cut twice, `uncommitted` when the report's claim is not what the tree shows, `unverified`
 when the gate result the report claims is not in its tally or a cited result carries no evidence beside it, and
-`contradicted` when a falsification's unchanged tree had moved by the end of its review. The arms a run records SHALL
-each name one, and the result, the class and the reason SHALL be written in one place, so no arm blocks without a
-class and the class cannot drift from the result it belongs to. `bound` is also the one class an item recorded `cut`
-carries, because the same bound is the phase the next run resumes.
+`contradicted` when a falsification's unchanged tree had moved by the end of its review. A start refused because the
+item's branch carries commits the base does not SHALL carry `branch-carries-work`, one refused because the base moved
+SHALL carry `base-moved`, and one refused beside a branch whose run ended on a red gate SHALL carry `gate-red`. A
+direct arm that holds a refusal and whose shape it does not recognise SHALL record `refused` with the refusal's first
+clause as its note, never a null class and never a null note. The arms a run records SHALL each name one, and the
+result, the class and the reason SHALL be written in one place, so no arm blocks without a class and the class cannot
+drift from the result it belongs to. `bound` is also the one class an item recorded `cut` carries, because the same
+bound is the phase the next run resumes.
 That holds for the child clock, the run's deadline, a review round's turn bound, the gate child's, the tail's and the
 rework worker of a refusing round. It does **not** hold for the item's own worker ended at the turn bound its
 worker role records with nothing merged (issue #1039): the tree that arm leaves is the base, so there is no phase
@@ -2784,6 +2788,14 @@ own bound into a question its owner owes an answer.
   `agent/needs-decision` label, no `status/on-hold`, no comment, and no line in the report's decisions the owner
   owes, so the decision cap's population does not grow and the next run is not refused by it
 - **Case**: `run#treeOfACapEndedReworkOfARefusingRoundIsNotCommitted`
+
+#### Scenario: A refused start records the class its refusal names
+
+- **WHEN** a start is refused because the item's branch carries commits the base does not, the base moved, or a
+  refusal's shape the arm does not recognise, and the item is recorded blocked
+- **THEN** the record carries `branch-carries-work`, `base-moved` or `refused` respectively as its stop reason, and
+  for an unrecognised shape its note is the refusal's first clause rather than the whole refusal
+- **Case**: `state#aBlockedItemRecordsItsReason`
 
 #### Scenario: A mechanism outside the vocabulary is refused
 

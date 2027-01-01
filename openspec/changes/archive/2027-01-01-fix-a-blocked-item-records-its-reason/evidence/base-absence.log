@@ -1,0 +1,5 @@
+# What the run base carries
+base: 11fa65d519c1c08bcbc01f5d3f2a92bd82ba048a
+block_stop_class_for_refusal definitions on the base: 0
+class vocabulary entries on the base: branch-carries-work=0 base-moved=0 gate-red=0
+stop reasons on the base: 6

@@ -6,7 +6,7 @@
 `loop_state done "$issue" --result blocked --verdict blocked --note "$start_out"`, with no `--stop-reason`, so
 `stopReason` was null even though the refusal is in `$start_out`. The same omission was on the direct blocked writes at
 `tools/loop/worktree-arm.sh:109`, `:131`, `:313` and `tools/loop/run.sh:846`. The closed vocabulary in
-`tools/loop/state-item.sh:281-283` had no class for the refusal shapes a start raises, so the arm could not name them.
+`tools/loop/state-item.sh:282-283` had no class for the refusal shapes a start raises, so the arm could not name them.
 
 ## The single fix
 

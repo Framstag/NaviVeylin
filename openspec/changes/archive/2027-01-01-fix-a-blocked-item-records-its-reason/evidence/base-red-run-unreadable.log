@@ -1,0 +1,12 @@
+  gate share: - · no item recorded a phase duration, so no item holds a gate bucket to take a share of
+  outside items: - · this state records no run window — the run has not stopped, or its record carries no start and stop to measure
+  roles:  - · no item recorded a session role
+  after the first gate: - · no item of this run ran a gate in its stream
+  truncated: - · no item had its stream rotated
+  landings: - · no item of this run landed
+
+actions the caller owes: decide 0 · land 0 · resume 0 · worktree 0
+  none — no decision, no branch carrying commits, no kept worktree, no gate left incomplete, no item ended at a bound, no leftover patch, no label write the tracker refused, no landing a merge refused
+worktree: no branch of the loop to prune: expected '21', got 'none'
+FAIL run#anUnreadableItemIsNotTheEndOfTheRun
+loop-selftest: 1 of 1 cases failed

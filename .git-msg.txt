@@ -1,0 +1,26 @@
+loop: an epic finishes when its last child does, and a run holds a bounded number of them
+
+Two of the four levers the owner chose for "finishing epics is no explicit strategy of the loop" (2027-01-01).
+
+**1. A completed container is retired at the boundary.** The tooling has had the sweep since #1838 —
+`close.sh --retire-containers` finds the open containers, retires the ones whose sub-issues are all closed and reports
+the ones it left alone. **No path of the run ever called it**, so an epic stayed open after its last child closed until
+a person swept it by hand: two were swept that way on 2027-01-01 (#1789, #1017). `retire_completed_containers` now runs
+at the item boundary beside the other boundary reads, under `LOOP_RETIRE_CONTAINERS` (default `on`), and emits
+`containers-swept` with the tool's own counts.
+
+**2. A run holds `LOOP_EPIC_WIP` epics in flight (default 3).** The pre-screen ranks a task by its own band, so a task
+whose epic is one close from done loses to a fresh one every time and work scatters across epics that never finish. The
+run's own state already records each item's parent (`state-item.sh`), so the set of open epics is a read of the record:
+a task in an epic the run has not touched is **deferred** while it holds that many, and the moment one closes its epic
+leaves the set and the task is offered again. A sibling of an epic already in flight is still work — finishing it is the
+whole point. `LOOP_EPIC_WIP=0` is the engine as it was.
+
+Evidence: `prescreen#theScreenRecordsTheItemsEpic` gains the bound's three assertions (a task in an untouched epic
+defers, the reason names the epics it waits on, a sibling of the epic in flight stays eligible) — PASS; prescreen group
+**72/72**; `loop-mutations --check` **624/624** with 892.1 retargeted to the raised layout row; portability OK; OpenSpec
+hygiene OK; `driver#noEngineFileExceedsItsBound` PASS.
+
+What this does not do, and why: the score still knows nothing about how near an epic is to done (lever 2), and the epic
+is not the unit of work (lever 4). The two here make an epic finish once it is close; the other two change which epic
+gets worked first.

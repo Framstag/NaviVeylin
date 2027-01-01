@@ -163,6 +163,17 @@ container_verdict="container"
 # archived change is not, so the arm stops firing the moment the change lands and the item is offered again.
 named_task_dir=$(loop_conf_value LOOP_CHANGE_SOURCE_DIR)
 named_task_dir="${named_task_dir:-openspec/changes}"
+# The epics this run already has in flight (the owner's question, 2027-01-01): the record carries the tracker's parent
+# link beside the class and the change (`state-item.sh`), so the set is a read of the run's own state and no second
+# tracker call. `LOOP_EPIC_WIP=0` is the engine as it was — every task ranked on its own band alone.
+epic_wip=$(loop_conf_value LOOP_EPIC_WIP)
+case "$epic_wip" in ''|*[!0-9]*) epic_wip=3 ;; esac
+epic_in_flight=""
+if [ "$epic_wip" -gt 0 ] && [ -n "${LOOP_STATE_FILE:-}" ] && [ -r "$LOOP_STATE_FILE" ]; then
+  epic_in_flight=$(jq -r '[.items[]? | select((.parent // "") != "" and ((.result // "") != "closed")) | (.parent | tostring)] | unique | join(" ")' "$LOOP_STATE_FILE" 2>/dev/null || printf '')
+fi
+epic_in_flight_count=0
+[ -z "$epic_in_flight" ] || epic_in_flight_count=$(printf '%s\n' "$epic_in_flight" | tr ' ' '\n' | grep -c . || true)
 # The reads window an eligible item must fit inside, and the shaping verdict an item past it takes (issue #1311).
 # `0` disables the rule, which is what a project with no measurement behind it wants.
 reads_max=$(loop_conf_value LOOP_ITEM_READS_MAX)
@@ -822,6 +833,15 @@ while [ "$scan_index" -lt "$count" ]; do
     verdict="$deferred_verdict"
     reason="the item is $(if [ -n "$named_task_number" ]; then printf 'task %s of' "$named_task_number"; else printf 'a task of'; fi) the live change '$named_task_change', which belongs to #$named_task_owner — the change is worked as a whole, so this item waits for it to land (issue #1883)"
     evidence="$named_task_dir/$named_task_change/.openspec.yaml: x-issue $named_task_owner"
+  elif [ -n "$parent" ] && [ "$epic_wip" -gt 0 ] && [ "$epic_in_flight_count" -ge "$epic_wip" ] &&
+       ! printf ' %s ' "$epic_in_flight" | grep -q " $parent "; then
+    # Work scatters when every boundary opens a new epic: a task whose epic is one close from done loses to a fresh
+    # one every time, because the ranking knows the task's band and not its epic's progress. So a task in an epic this
+    # run has not touched waits while it already holds `LOOP_EPIC_WIP` epics open. Deferred, not parked: the moment one
+    # of them closes, its epic leaves the set and this task is offered again.
+    verdict="$deferred_verdict"
+    reason="this run already holds $epic_in_flight_count epic(s) in flight (#$epic_in_flight) — a task in epic #$parent waits until one of them closes, so work finishes instead of scattering (LOOP_EPIC_WIP=$epic_wip)"
+    evidence="epic #$parent"
   elif ! printf '%s\n' "$allowed_authors" | grep -qxF "$author"; then
     # The label alone would be self-served: the author term of the gate is the other half (change 1, D2).
     verdict="author-not-allowlisted"

@@ -648,6 +648,22 @@ JQ
 # nobody's to bound, and a suite run **whole** is the gate's work under another name (issue #937). A stream that is
 # absent, empty or unreadable is no reading rather than an error, exactly as `child_context` treats one: a child
 # whose command writes no events is bounded by its clock, its turns and its context alone.
+child_progress_sig() { # <worktree> <base> <item dir> → "<changed>:<commits>:<gate log bytes>"
+  local worktree=$1 base=$2 dir=$3
+  printf '%s:%s:%s' \
+    "$(git -C "$worktree" status --porcelain 2>/dev/null | wc -l | tr -d ' ')" \
+    "$(git -C "$worktree" rev-list --count "${base}..HEAD" 2>/dev/null || printf 0)" \
+    "$(stat -c %s "$dir/gate.log" 2>/dev/null || printf 0)"
+}
+
+# The three things a child's progress is read from, as one string (issues #1844, #1876): changed files, commits since
+# the base, and the item's gate log's own size. The third reading is what makes the verdict safe for a child whose
+# *job* is to wait — an item's gate writes a step line every few seconds, so a running gate keeps the signature moving
+# and a child waiting on its own gate is never read as stalled. Without it the bound had to sit above the gate's
+# measured round (2 704 s) and a poll then ran for 90 minutes; with it the bound is the worker's own 1 800 s again.
+#
+# The reader lives in the base because it is pure: `child.sh` needs `$here` set before it will source, so a case can
+# read only what this file carries, and a rule no case can reach is a rule nobody guards.
 child_check_calls() { # <events file> <lines already read> → "<check calls in the new lines> <lines read>"
   local f="${1:-}" done_lines="${2:-0}" total gate_prog checks_json n
   [ -n "$f" ] && [ -f "$f" ] || { printf '0 0\n'; return 0; }

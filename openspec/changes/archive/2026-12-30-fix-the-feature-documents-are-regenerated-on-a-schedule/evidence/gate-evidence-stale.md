@@ -1,6 +1,6 @@
 # Gate evidence stale after rebase
 
-Branch `fix/issue-99-regenerating-the-feature-documents-is-a` was rebased onto `b3463bb971faf1c46750b1401a4af4548bd82e26` after its gate ran. The rebase rewrote the commits the gate read,
+Branch `fix/issue-99-regenerating-the-feature-documents-is-a` was rebased onto `main` after its gate ran. The rebase rewrote the commits the gate read,
 so the gate evidence below no longer describes the tree the base receives. The landing must not read it
 as a verdict; CI on the new head validates the rebased branch.
 
@@ -9,6 +9,8 @@ Gate evidence invalidated by the rebase:
 - bash_tools_gen-feature-list.sh_--check-classification.xml
 - check-case-names.log
 - check-doc-routes.log
+- check-feature-list-schedule.log
+- check-gate-coverage.log
 - check-openspec-hygiene.log
 - check-rule-routes.log
 - check-todo-references.log

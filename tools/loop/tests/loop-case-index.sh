@@ -128,6 +128,7 @@ loop_run_shell_case() {
     'state#aSecondSlotsRunIsNotRefusedByTheFirstsLock') fn=case_state_aSecondSlotsRunIsNotRefusedByTheFirstsLock ;;
     'state#twoItemsKeepTheirOwnStepAndLock') fn=case_state_twoItemsKeepTheirOwnStepAndLock ;;
     'state#initKeepsTheStateItReplaces') fn=case_state_initKeepsTheStateItReplaces ;;
+    'state#anUnreadableReplacedStateIsNotKeptAsARecord') fn=case_state_anUnreadableReplacedStateIsNotKeptAsARecord ;;
     'state#initAnnouncesARunWithoutAStop') fn=case_state_initAnnouncesARunWithoutAStop ;;
     'state#recordsTheBaseBranchNotTheCheckout') fn=case_state_recordsTheBaseBranchNotTheCheckout ;;
     'state#baseBranchIsAConfigurationKey') fn=case_state_baseBranchIsAConfigurationKey ;;

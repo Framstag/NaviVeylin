@@ -87,6 +87,8 @@ SENSOR_CASES=(
   'sensors#sourceSizeSkipsTheChangeTree'
   'sensors#routedSectionSizeRow'
   'sensors#routedSectionSizeSkipsUnrouted'
+  'sensors#routedRowSizeRow'
+  'sensors#routedRowSizeClearsWhenTheRowShrinks'
   'sensors#entryDocumentSizeRow'
   'sensors#documentSizeRow'
   'sensors#normativePurityRow'
@@ -221,6 +223,8 @@ sensor_run_case() {
     'sensors#sourceSizeSkipsTheChangeTree') case_sensors_sourceSizeSkipsTheChangeTree ;;
     'sensors#routedSectionSizeRow') case_sensors_routedSectionSizeRow ;;
     'sensors#routedSectionSizeSkipsUnrouted') case_sensors_routedSectionSizeSkipsUnrouted ;;
+    'sensors#routedRowSizeRow') case_sensors_routedRowSizeRow ;;
+    'sensors#routedRowSizeClearsWhenTheRowShrinks') case_sensors_routedRowSizeClearsWhenTheRowShrinks ;;
     'sensors#entryDocumentSizeRow') case_sensors_entryDocumentSizeRow ;;
     'sensors#documentSizeRow') case_sensors_documentSizeRow ;;
     'sensors#normativePurityRow') case_sensors_normativePurityRow ;;
@@ -2922,6 +2926,119 @@ case_sensors_routedSectionSizeSkipsUnrouted() {
   assert_not_contains "$findings" '"section":"2"' "a section the table does not route is not a condition: $findings"
   assert_not_contains "$findings" '"section":"3"' "a second unrouted section is not a condition either: $findings"
   assert_not_contains "$findings" 'Loose' "a document no row of the table names is not a condition: $findings"
+}
+
+# The sections one row names are bounded as a row, not only one at a time; every part of a row that names
+# fourteen sections is legal and the sum is not (issue #1354). The row's identity is its first cell — the
+# question the table answers — so the condition is the row a session would follow, and a route the named
+# document does not carry is named in the finding and left out of the sum, the figure being a floor (decided
+# 2026-12-14).
+case_sensors_routedRowSizeRow() {
+  local dir row out findings expected first third narrow
+
+  row=$(jq -c '.rows[] | select(.id == "routed-row-size")' "$SENSORS_ENGINE/sensors.json")
+  [ -n "$row" ] || fail "the registry declares no routed-row-size row"
+  assert_eq "20000" "$(jq -r '.threshold' <<< "$row")" "the row's bound is the 20 000 bytes the decision recorded"
+  assert_eq "greater-than" "$(jq -r '.comparison' <<< "$row")" "the row fires above its bound"
+  assert_eq '["row"]' "$(jq -c '.fingerprint.fields' <<< "$row")" "the condition's identity is the routing row"
+  assert_eq "improvement" "$(jq -r '.class' <<< "$row")" "the row files an improvement"
+  assert_eq "routed-row" "$(jq -r '.scope' <<< "$row")" "the row measures the sections one routing row names"
+  assert_eq "AGENTS.md" "$(jq -r '.entry' <<< "$row")" "the table the rows are read from is the row's"
+
+  dir=$(scratch)
+  mkdir -p "$dir/guidelines"
+  {
+    printf '# a fixture project\n\n## Documentation Map\n\n| what you are changing | read |\n|---|---|\n'
+    printf '| the wide one | `Doc.md` §1, §3, §9 |\n'
+    printf '| the narrow one | `Doc.md` §2 |\n\n## Tech Stack\n\n- the table ends above this heading\n'
+  } > "$dir/AGENTS.md"
+  {
+    printf '## 1. The first wide one\n'
+    seq 1 260 | sed 's/^/a line of prose that fills the section — and carries one em dash/'
+    printf '\n## 2. The narrow one\n'
+    seq 1 5 | sed 's/^/a short line/'
+    printf '\n## 3. The second wide one\n'
+    seq 1 200 | sed 's/^/a line of prose that fills the section — and carries one em dash/'
+    printf '\n'
+  } > "$dir/guidelines/Doc.md"
+  first=$(sed -n '/^## 1\./,/^## 2\./p' "$dir/guidelines/Doc.md" | head -n -1 | wc -c | tr -d ' ')
+  third=$(sed -n '/^## 3\./,$p' "$dir/guidelines/Doc.md" | wc -c | tr -d ' ')
+  narrow=$(sed -n '/^## 2\./,/^## 3\./p' "$dir/guidelines/Doc.md" | head -n -1 | wc -c | tr -d ' ')
+  expected=$((first + third))
+  [ "$expected" -gt 20000 ] || fail "the fixture's two sections must sum past the bound: $expected"
+
+  out=$(cd "$dir" && SENSORS_ID=routed-row-size SENSORS_ROOT="$dir" SENSORS_THRESHOLD=20000 \
+    SENSORS_ROW="$row" SENSORS_CONDITIONS='[]' SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/doc-context.sh" 2>&1)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"row":"the wide one"' "a routing row past the bound is its own condition: $out"
+  assert_contains "$findings" '"measurement":"'"$expected"'"' \
+    "the measurement is the sum of the sections the row names ($expected), not one section's own cost: $out"
+  assert_contains "$findings" '"verdict":"violation"' "a row past the bound is a violation: $out"
+  assert_contains "$findings" '§9' "the route the document does not carry is named in the finding: $out"
+  assert_contains "$findings" 'floor' "the finding says the figure leaves that route out: $out"
+  assert_not_contains "$findings" '"row":"the narrow one"' \
+    "a row whose sections are inside the bound is no condition: $findings"
+  [ "$narrow" -lt 20000 ] || fail "the fixture's narrow section must be inside the bound: $narrow"
+
+  # The bound is the registry's, not the script's: retuning the check is one edit in `sensors.json`.
+  [ "$(grep -nE 'threshold=[0-9]|threshold="?[0-9]' "$SENSORS_ENGINE/metrics/doc-context.sh" || true)" = "" ] \
+    || fail "the script holds no threshold constant"
+}
+
+# A recorded row condition clears under that identity once the row's sections are back inside the bound, and a
+# condition for a row the table no longer names clears as outside the scope: the issue carrying it closes on the
+# row it holds, with the number this run measured.
+case_sensors_routedRowSizeClearsWhenTheRowShrinks() {
+  local dir row out findings current
+
+  row=$(jq -c '.rows[] | select(.id == "routed-row-size")' "$SENSORS_ENGINE/sensors.json")
+  [ -n "$row" ] || fail "the registry declares no routed-row-size row"
+
+  dir=$(scratch)
+  mkdir -p "$dir/guidelines"
+  {
+    printf '# a fixture project\n\n## Documentation Map\n\n| what you are changing | read |\n|---|---|\n'
+    printf '| the shrunk one | `Doc.md` §1, §3 |\n\n## Tech Stack\n'
+  } > "$dir/AGENTS.md"
+  {
+    printf '## 1. A short first one\n\ntwo lines now\n\n## 3. A short second one\n'
+    seq 1 4 | sed 's/^/a short line/'
+    printf '\n'
+  } > "$dir/guidelines/Doc.md"
+  current=$(sed -n '/^## 1\./,/^## 3\./p' "$dir/guidelines/Doc.md" | head -n -1 | wc -c | tr -d ' ')
+  current=$((current + $(sed -n '/^## 3\./,$p' "$dir/guidelines/Doc.md" | wc -c | tr -d ' ')))
+
+  out=$(cd "$dir" && SENSORS_ID=routed-row-size SENSORS_ROOT="$dir" SENSORS_THRESHOLD=20000 \
+    SENSORS_ROW="$row" \
+    SENSORS_CONDITIONS='[{"state":"OPEN","condition":{"row":"the shrunk one"}},{"state":"OPEN","condition":{"row":"a row the table dropped"}}]' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/doc-context.sh" 2>&1)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"row":"the shrunk one"' \
+    "a recorded row condition inside the bound clears under its own identity: $out"
+  assert_contains "$findings" '"measurement":"'"$current"'"' "the clear measures the row it names: $out"
+  assert_contains "$findings" '"verdict":"clear"' "a recorded condition inside the bound is a clear: $out"
+  assert_contains "$findings" '"row":"a row the table dropped"' \
+    "a condition for a row the table no longer names clears too: $out"
+  assert_not_contains "$findings" '"row":"none"' "a cleared condition is not the row-level clear: $out"
+
+  # A table whose every row is inside the bound still reaches a verdict: the runner reads a row that printed
+  # nothing as a failed check, so the clear has to be printed.
+  out=$(cd "$dir" && SENSORS_ID=routed-row-size SENSORS_ROOT="$dir" SENSORS_THRESHOLD=20000 \
+    SENSORS_ROW="$row" SENSORS_CONDITIONS='[]' SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/doc-context.sh" 2>&1)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"verdict":"clear"' "a table inside the bound reports a clear: $out"
+  assert_contains "$findings" '"row":"none"' "the row-level clear carries the row's own identity: $out"
+  assert_not_contains "$findings" '"verdict":"violation"' "nothing is past the bound"
+
+  # A table the measurement cannot find is the third outcome, never a clean tree.
+  rm -f "$dir/AGENTS.md"
+  out=$(cd "$dir" && SENSORS_ID=routed-row-size SENSORS_ROOT="$dir" SENSORS_THRESHOLD=20000 \
+    SENSORS_ROW="$row" SENSORS_CONDITIONS='[]' SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/doc-context.sh" 2>&1)
+  assert_contains "$out" '"verdict":"error"' "an entry document the measurement cannot find is a failed check: $out"
 }
 
 # The entry document is the other half: every session is handed it before it reads anything else, so its own

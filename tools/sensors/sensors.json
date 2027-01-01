@@ -102,6 +102,20 @@
       "fingerprint": { "fields": ["document", "section"] }
     },
     {
+      "id": "routed-row-size",
+      "cmd": "tools/sensors/metrics/doc-context.sh",
+      "cron": "15 11 * * *",
+      "threshold": 20000,
+      "comparison": "greater-than",
+      "consecutive": 2,
+      "class": "improvement",
+      "category": "specs-and-process",
+      "lifecycle": "file+close",
+      "scope": "routed-row",
+      "entry": "AGENTS.md",
+      "fingerprint": { "fields": ["row"] }
+    },
+    {
       "id": "entry-document-size",
       "cmd": "tools/sensors/metrics/doc-context.sh",
       "cron": "30 11 * * *",

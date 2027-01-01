@@ -133,18 +133,22 @@ map is a failed check rather than a clean one. Measured on the tree this landed 
 `:auto` 85 files, `:core` 52, `app.platform.map` 38, `app.data` 30, `core.mapsource` 20, and three blob shares at
 or above the floor — `core.mapsource` 1.000 (20 of 20), `app.data` 1.000 (30 of 30), `:auto` 0.976 (83 of 85).
 
-Two rows bound **what a session must read before it works**, because nothing did (issue #197):
+Three rows bound **what a session must read before it works**, because nothing did (issue #197):
 `routed-section-size` measures every section the routing table names — the pair (document, section) is read
 out of `AGENTS.md`'s own Documentation Map, so a section the table stops routing stops being a condition
-without an edit to the row — and `entry-document-size` measures the entry document itself, which every session
-is handed before it reads anything else. A section's cost is the byte count of its lines from its `## ` heading
+without an edit to the row — `routed-row-size` measures the sections one routing row names, summed (issue
+#1354), because a row that names fourteen sections at three thousand bytes each is legal one section at a
+time and forty-two thousand together — and `entry-document-size` measures the entry document itself, which
+every session is handed before it reads anything else. A section's cost is the byte count of its lines from its `## ` heading
 through the line before the next one; the line count is reported beside it and a bound is read in lines too, at
 80 bytes/line (12 000 bytes ≈ 150 lines), because a document's size is thought of in lines. A section, or a
 document, the table does not route is not part of the start cost and is never a condition. The identity is the
-document and the section (and the path, for the entry document), so one over-long section is one item that
+document and the section (the path for the entry document, the row's own first cell for a routing row), so one
+over-long section is one item that
 closes when that section shrinks; a recorded condition whose pair the table no longer routes clears on its own
-identity and carries no byte count. The unit, the two bounds (12 000 bytes per routed section, 32 000 bytes for
-the entry document) and the exclusion are the owner's recorded decision (2026-10-27), and each bound is its own
+identity and carries no byte count. The unit, the three bounds (12 000 bytes per routed section, 20 000 bytes
+per routing row, 32 000 bytes for the entry document) and the exclusion are the owner's recorded decision
+(2026-10-27), and each bound is its own
 row's, so retuning one is one edit in `sensors.json`. Measured on the tree this landed on, the bound convicts
 eight sections — `UI.md` §1 (25 206 bytes) and `UIPhone.md` §8 (19 681), `MapRendering.md` §1 (22 592), `UIPhone.md` §7a (13 102),
 this §9 (15 389 bytes), `Design.md` §5 (12 781) and §8 (12 058), and `Build.md`

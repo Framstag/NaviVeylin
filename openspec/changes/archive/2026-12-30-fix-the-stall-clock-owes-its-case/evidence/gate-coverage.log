@@ -1,0 +1,23 @@
+LOOP-GATE-COVERAGE-UNNAMED: .one-case.out
+LOOP-GATE-COVERAGE-UNNAMED: .one-case2.out
+LOOP-GATE-COVERAGE-UNNAMED: .s44.txt
+LOOP-GATE-COVERAGE-UNNAMED: .s48.txt
+LOOP-GATE-COVERAGE-UNNAMED: .s4888.txt
+LOOP-GATE-COVERAGE-UNNAMED: .s88.txt
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-1.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-2.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-3.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-3c.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-48.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard-run-88.out
+LOOP-GATE-COVERAGE-UNNAMED: .shard3-declared.txt
+LOOP-GATE-COVERAGE-UNNAMED: .shard3-list.txt
+LOOP-GATE-COVERAGE-UNNAMED: .shard3-passed.txt
+LOOP-GATE-COVERAGE-UNNAMED: tools/check-device-attached.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/check-gate-coverage.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/check-store-metadata.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/gate-coverage-allow.txt
+LOOP-GATE-COVERAGE-UNNAMED: tools/gen-layout-table.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/store/link-play-graphics.sh
+LOOP-GATE-COVERAGE-UNNAMED: tools/store/publish-automotive-screenshots.sh
+LOOP-GATE-COVERAGE: tracked=19637 named=19435 allowlisted=180 unnamed=22

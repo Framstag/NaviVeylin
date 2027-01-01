@@ -66,6 +66,24 @@ child_cap_key() { # child_cap_key <role> → the key that role's cap was read fr
   printf '%s\n' "$key"
 }
 
+# The stall clock, read from what the child produces and not from its traffic alone (issue #1844). A worker's poll is
+# `sleep 600; tail …`: one call every ten minutes, each writing the stream inside the recorded window, so a clock that
+# reads only the stream's mtime never reaches its bound however long the poll runs — measured 2026-12-30 on #1790, whose
+# event stream ends on that call repeated, cut at the wall-clock cap instead. The worktree is the other clock: a phase
+# that writes the tree leaves a changed file or a commit behind, and a child that leaves neither for the whole bound is
+# waiting, not working. Both clocks are read here, so the case that names the invariant reads the reader the guard
+# reads and not a copy of it.
+child_stall_idle() { # child_stall_idle <now> <stream mtime> <last progress> → the seconds the child has produced nothing
+  local now="$1" mtime="$2" progress_at="$3" idle still
+  idle=$(( now - mtime ))
+  [ "$idle" -ge 0 ] || idle=0
+  if [ -n "$progress_at" ]; then
+    still=$(( now - progress_at ))
+    [ "$still" -gt "$idle" ] && idle="$still"
+  fi
+  printf '%s' "$idle"
+}
+
 # How many turns a child may take before the run ends it, **per role** (issues #686, #784). The wall clock bounds
 # how long a child runs and says nothing about how much it spends being slow to converge: `cacheRead` is 97 % of
 # the archive's spend, a turn re-reads the whole conversation, and no turn amortises two calls, so a heavy item is
@@ -541,13 +559,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
         ;;
     esac
     if [ "$stall_cap" -gt 0 ]; then
-      quiet=$(($(date +%s) - $(stat -c %Y "$2" 2>/dev/null || printf '%s' "$now")))
-      [ "$quiet" -ge 0 ] || quiet=0
-      idle="$quiet"
-      if [ -n "${progress_at:-}" ]; then
-        still=$((now - progress_at))
-        [ "$still" -gt "$idle" ] && idle="$still"
-      fi
+      idle=$(child_stall_idle "$now" "$(stat -c %Y "$2" 2>/dev/null || printf '%s' "$now")" "${progress_at:-}")
       if [ "$idle" -ge "$stall_cap" ]; then
         ended_by=stall
         timed_out=1

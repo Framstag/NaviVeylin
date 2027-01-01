@@ -35,6 +35,14 @@
       "userVisible": false,
       "surfaces": []
     },
+    "route-poi-label": {
+      "area": "object-info",
+      "userVisible": true,
+      "surfaces": [
+        "phone",
+        "car"
+      ]
+    },
     "always-on-display": {
       "area": "device-fit",
       "userVisible": true,

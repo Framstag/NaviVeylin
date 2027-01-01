@@ -195,6 +195,13 @@ MUTATIONS=(
   # 1772.1 is the skip of an item whose change the base already carries (issue #1772): with the arm dead the refusal
   # falls to the catch-all and the run stops, the shape that ended two runs on #1358's `the-factory-measures-itself`.
   '1772.1@-@tools/loop/worktree.sh@run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree@the base-carries arm stops short-circuiting, so the working tree%ss copy is written over the change the base already holds (issue #1873)@s|^  if gitw cat-file -e "HEAD:\$rel" 2>/dev/null; then$|  if false; then|'
+  # 1844.1 — the stall clock reads the worktree as well as the stream (issue #1844). A worker's poll is `sleep 600;
+  # tail …`: one call every ten minutes, each writing the stream inside the recorded window, so a clock that reads only
+  # the stream's mtime never reaches its bound however long the poll runs — measured 2026-12-30 on #1790, whose event
+  # stream ends on that call repeated, cut at the wall-clock cap instead of by the guard meant to end a poller in
+  # minutes. The mutation drops the progress clock — the arithmetic before the fix — so the child the guard was meant
+  # to end is read as working, and the case that names the invariant goes red.
+  '1844.1@-@tools/loop/child.sh@child#ASleepDoesNotRefreshTheStallClock@the stall clock reading the worktree, so a sleep-shaped call does not refresh it (issue #1844)@s|^  if \[ -n "\$progress_at" \]; then$|  if false; then|'
   # 13.16 and 13.17 are the same repair one condition wider (measured 2026-11-10): an item this run **recorded** is not
   # "another item's" work, so its leftovers are written to its patch and discarded and the start is retried. The
   # predicate is a reading of the run's own state, and the record is the patch written before anything is thrown away;

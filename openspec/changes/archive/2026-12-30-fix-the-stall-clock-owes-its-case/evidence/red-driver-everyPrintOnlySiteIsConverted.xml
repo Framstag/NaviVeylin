@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/loop/tests/loop-selftest.sh --from-git 5d2615212035f14726e1e9ed912251b9e35b0292 --tier fast" tests="332" failures="1" errors="0" time="1146" run="2940449">
+  <system-out>loop-selftest: land 9 cases 21.69 s loop-selftest: leftovers 3 cases 2.80 s loop-selftest: 1 of 332 cases failed — 1139.63 s</system-out>
+</testsuite>

@@ -1,0 +1,3 @@
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.5W2Nq9
+MUTATION-PATTERN-STALE 892.1  tools/loop/layout.tsv (an expression of this record names no line of this file — fix the record, not the case)
+loop-mutations: 1 of 625 checked records no longer apply — the set is stale

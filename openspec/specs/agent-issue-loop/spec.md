@@ -8906,3 +8906,13 @@ land action, with the branch and the command that publishes it.
 - **THEN** the report counts one land action named for the base branch and prints `land <base> onto origin/<base>`
   with `git -C <root> push origin <base>`
 - **Case**: `run#theBaseAheadOfItsRemoteIsRefused`
+
+### Requirement: The stall clock reads progress, not stream traffic
+
+A child that changes nothing in the worktree for the recorded stall bound SHALL be ended, whatever its stream says.
+
+#### Scenario: A sleep-shaped call does not refresh the stall clock
+
+- **WHEN** a child's events are calls that write its stream and change nothing
+- **THEN** the guard ends it at the bound, and a child that changes the worktree keeps running
+- **Case**: `child#ASleepDoesNotRefreshTheStallClock`

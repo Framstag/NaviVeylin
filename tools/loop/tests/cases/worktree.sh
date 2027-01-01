@@ -38,6 +38,7 @@ loop_shell_cases() {
   printf '%s\n' 'worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom'
   printf '%s\n' 'worktree#refusesToMergeIntoATreeOffTheBaseBranch'
   printf '%s\n' 'worktree#theNamedChangeIsCopiedIntoTheItem'
+  printf '%s\n' 'worktree#aChangeTheBaseCarriesIsUsedAsItStands'
   printf '%s\n' 'worktree#aMissingChangeRefusesTheItem'
   printf '%s\n' 'worktree#aSetAsideBranchWhosePatchesLandedIsRemoved'
   printf '%s\n' 'worktree#aSetAsideBranchThatCarriesWorkIsNamedNotRemoved'
@@ -1369,6 +1370,31 @@ case_worktree_theNamedChangeIsCopiedIntoTheItem() {
   [ "$(printf '%s' "$record" | jq -r '.bytes')" -gt 0 ] || fail "the recorded size is not a measurement: $record"
   assert_contains "$out" "change: openspec/changes/add-prepared-change copied into the worktree" \
     "the start names the copy"
+}
+
+case_worktree_aChangeTheBaseCarriesIsUsedAsItStands() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/state.sh tools/loop/worktree.sh tools/check-change-readiness.sh tools/pi-child-events.sh tools/tooling.json
+  # The other half of issue #1873. A tier-b item could be worked in exactly one state — the plan in the working tree and
+  # not in the base — and the two states either side of it were dead ends: absent, where the pre-screen excludes the
+  # item as `change-unreadable` and no run ever writes the plan, and in the base, where `start-item` refused it and the
+  # run recorded the item `settled`. Nine items sat in the second state on 2026-12-31. A plan the base carries is the
+  # plan this item works, and the worktree is cut from that base, so there is nothing to copy and nothing to refuse.
+  local p w out
+  p=$(new_project); w="$p/.pi/worktrees/loop"
+  tier_b_change "$p" add-prepared-change
+  git -C "$p" add -A >/dev/null 2>&1 || fail "could not stage the prepared change"
+  git -C "$p" -c user.email=t@example.invalid -c user.name=t commit -qm 'the plan, committed on the base' >/dev/null 2>&1 ||
+    fail "could not commit the prepared change on the base"
+  git -C "$p" rev-parse --verify --quiet HEAD:openspec/changes/add-prepared-change >/dev/null ||
+    fail "the fixture did not put the change in the base"
+  init_state "$p" 1 90
+  run_worktree "$p" create --branch loop-test >/dev/null 2>&1 || fail "worktree create failed"
+
+  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change 2>&1) ||
+    fail "start-item refused a change the base carries, which is the dead end #1873 names: $out"
+  assert_contains "$out" "the base already carries" "the start says the base is where the plan came from"
+  [ -f "$w/openspec/changes/add-prepared-change/proposal.md" ] ||
+    fail "the worktree does not carry the change it was cut from"
 }
 case_worktree_aMissingChangeRefusesTheItem() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/state.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json

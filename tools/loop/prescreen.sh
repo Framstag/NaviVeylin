@@ -621,6 +621,10 @@ while [ "$scan_index" -lt "$count" ]; do
   # tier: a container is a real item that is never *work*. `// ""` keeps a tracker without types, and a fixture
   # written before this field, reading exactly as before.
   issue_type=$(printf '%s' "$issue" | jq -r '.issueType.name // ""')
+  # The item's own words, read once here because two arms below decide from them: the container statement
+  # (issue #1883) and nothing else yet. `body` is a field `loop_issue_json` already asks for (`lib.sh`), so this
+  # costs a read of the JSON the screen already holds and no second tracker call.
+  issue_body=$(printf '%s' "$issue" | jq -r '.body // ""')
   # The epic this item belongs to (issue #920): the tracker's own parent link, recorded here because a run's record
   # named the item's class, its change and its spend and never what those were part of — a run that worked six
   # children of one epic could not say so. It costs no second read: `loop_issue_json` (`lib.sh`) already asks for
@@ -781,6 +785,14 @@ while [ "$scan_index" -lt "$count" ]; do
   elif [ -n "$container_type" ] && [ "$issue_type" = "$container_type" ]; then
     verdict="$container_verdict"
     reason="the item's issue type is '$issue_type', which this project declares a container — its children carry the work, so nothing is worked here"
+  elif printf '%s\n' "$issue_body" | grep -qiE '^[[:space:]#*]*container[[:space:]]*([-—:]|$)|into a split|split into'; then
+    # A container that says so in its own words is not work either (issue #1883). The type is the tracker's
+    # classification and the cheapest reading, but not the only one: three items that opened "## Container —
+    # split into children" carried `class/bug`, so the type arm above passed them and the screen handed a split
+    # statement to a worker that could only fail on it. This reads the sentence the owner wrote, which is what
+    # the item actually is, and the item keeps its type — the verdict is a statement about the work, not a relabel.
+    verdict="$container_verdict"
+    reason="the item says it is a container in its own words — its children carry the work, so nothing is worked here (issue #1883)"
   elif ! printf '%s\n' "$allowed_authors" | grep -qxF "$author"; then
     # The label alone would be self-served: the author term of the gate is the other half (change 1, D2).
     verdict="author-not-allowlisted"

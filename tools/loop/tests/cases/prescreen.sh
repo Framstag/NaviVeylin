@@ -1284,6 +1284,12 @@ case_prescreen_aContainerTypeIsNotWork() {
   assert_eq "1" "$(jq -r '.queue | length' "$(state_file "$p")")" "only one item reaches the queue"
   assert_eq "96" "$(jq -r '.queue[0].issue' "$(state_file "$p")")" \
     "an item of another type is work like any other"
+  # The type is the tracker's classification and not the only reading of the item (issue #1883): `#97` carries
+  # `Bug` and opens "## Container — split into children", which is a statement about the work, not a label.
+  assert_eq "container" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 97) | .verdict')" \
+    "an item that says it is a container in its own words is not worked, whatever its type"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 97) | .reason')" "its own words" \
+    "and the refusal says which reading decided it"
   # The same tree with the role declared empty: the type is then no container, so the guard refuses nothing and
   # both items are work. That is what tells a comparison against the profile's value from a literal in the engine.
   jq '.roles.containerType = ""' "$p/tools/tooling.json" > "$p/tools/tooling.json.new" &&
@@ -1291,6 +1297,10 @@ case_prescreen_aContainerTypeIsNotWork() {
   out=$(run_prescreen "$p" --json 2>"$p/prescreen.err") || fail "the screen failed with no container role"
   assert_eq "2" "$(jq -r '.queue | length' "$(state_file "$p")")" \
     "with no container declared, every typed item is work"
+  # …and emptying the type role does not make the item that says it is a container into work: the two readings
+  # are independent, which is what keeps this arm from being a second spelling of the one above (issue #1883).
+  assert_eq "container" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 97) | .verdict')" \
+    "a container in its own words stays one when the type role is empty"
 }
 case_prescreen_aContainerWhoseChildrenAllAwaitADecisionTakesNoSlot() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json

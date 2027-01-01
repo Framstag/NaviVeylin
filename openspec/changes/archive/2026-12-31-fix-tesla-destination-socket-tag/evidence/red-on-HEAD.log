@@ -1,5 +1,5 @@
-RNG seed: 4067059578
-Tests/src/ChargingStationFeatureTest.cpp:61: failed: value->GetSockets().size()==1 for: 0 == 1
+RNG seed: 3014086330
+/home/tim/projects/NaviVeylin/.pi/worktrees/loop/app/src/main/cpp/libosmscout/Tests/src/ChargingStationFeatureTest.cpp:61: failed: value->GetSockets().size()==1 for: 0 == 1
 test cases: 1 | 1 failed
 assertions: 3 | 2 passed | 1 failed
 

@@ -1,1 +1,487 @@
-ninja: no work to do.
+-- The C compiler identification is GNU 16.2.1
+-- The CXX compiler identification is GNU 16.2.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test HAVE_ALTIVEC
+-- Performing Test HAVE_ALTIVEC - Failed
+-- Performing Test HAVE_AVX
+-- Performing Test HAVE_AVX - Success
+-- Performing Test HAVE_MMX
+-- Performing Test HAVE_MMX - Success
+-- Performing Test HAVE_VISIBILITY
+-- Performing Test HAVE_VISIBILITY - Success
+-- Looking for dlfcn.h
+-- Looking for dlfcn.h - found
+-- Looking for fcntl.h
+-- Looking for fcntl.h - found
+-- Looking for inttypes.h
+-- Looking for inttypes.h - found
+-- Looking for memory.h
+-- Looking for memory.h - found
+-- Looking for stdint.h
+-- Looking for stdint.h - found
+-- Looking for stdlib.h
+-- Looking for stdlib.h - found
+-- Looking for strings.h
+-- Looking for strings.h - found
+-- Looking for string.h
+-- Looking for string.h - found
+-- Looking for sys/stat.h
+-- Looking for sys/stat.h - found
+-- Looking for sys/time.h
+-- Looking for sys/time.h - found
+-- Looking for sys/types.h
+-- Looking for sys/types.h - found
+-- Looking for unistd.h
+-- Looking for unistd.h - found
+-- Looking for stddef.h
+-- Looking for stddef.h - found
+-- Check size of int16_t
+-- Check size of int16_t - done
+-- Check size of int32_t
+-- Check size of int32_t - done
+-- Check size of int64_t
+-- Check size of int64_t - done
+-- Check size of int8_t
+-- Check size of int8_t - done
+-- Check size of long long
+-- Check size of long long - done
+-- Check size of uint16_t
+-- Check size of uint16_t - done
+-- Check size of uint32_t
+-- Check size of uint32_t - done
+-- Check size of uint64_t
+-- Check size of uint64_t - done
+-- Check size of uint8_t
+-- Check size of uint8_t - done
+-- Check size of unsigned long long
+-- Check size of unsigned long long - done
+-- Check size of wchar_t
+-- Check size of wchar_t - done
+-- Looking for fseeko
+-- Looking for fseeko - found
+-- Looking for mmap
+-- Looking for mmap - found
+-- Looking for posix_fadvise
+-- Looking for posix_fadvise - found
+-- Looking for posix_madvise
+-- Looking for posix_madvise - found
+-- Looking for mallinfo2
+-- Looking for mallinfo2 - found
+-- Found PkgConfig: /usr/bin/pkg-config (found version "3.0.12")
+-- Found Marisa: /usr/include
+-- Found LibXml2: /usr/lib/libxml2.so (found version "2.15.4")
+-- Found Protobuf: /usr/lib/libprotobuf.so (found version "7.37.1")
+-- Found ZLIB: /usr/lib/libz.so (found version "1.4")
+-- Looking for lzma_auto_decoder in /usr/lib/liblzma.so
+-- Looking for lzma_auto_decoder in /usr/lib/liblzma.so - found
+-- Looking for lzma_easy_encoder in /usr/lib/liblzma.so
+-- Looking for lzma_easy_encoder in /usr/lib/liblzma.so - found
+-- Looking for lzma_lzma_preset in /usr/lib/liblzma.so
+-- Looking for lzma_lzma_preset in /usr/lib/liblzma.so - found
+-- Found LibLZMA: /usr/lib/liblzma.so (found version "5.8.5")
+-- Found PNG: /usr/lib/libpng.so (found version "1.6.59")
+-- Checking for module 'cairo'
+--   Found cairo, version 1.18.6
+-- Found Cairo: debug;/usr/lib/libcairo.so;optimized;/usr/lib/libcairo.so
+-- Could NOT find LibAgg (missing: LIBAGG_INCLUDE_DIRS LIBAGG_LIBRARIES) 
+-- Found Freetype: /usr/lib/libfreetype.so (found version "2.15.0")
+-- Performing Test OSMSCOUT_MAP_CAIRO_HAVE_LIB_CAIRO_FT
+-- Performing Test OSMSCOUT_MAP_CAIRO_HAVE_LIB_CAIRO_FT - Success
+-- Found Pango: /usr/include/pango-1.0
+CMake Warning (author) at /usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake:493 (message):
+  The package name passed to find_package_handle_standard_args() (Glib2) does
+  not match the name of the calling package (GLIB2).  This can lead to
+  problems in calling code that expects find_package() result variables
+  (e.g., `_FOUND`) to follow a certain pattern.
+Call Stack (most recent call first):
+  cmake/FindGLIB2.cmake:58 (FIND_PACKAGE_HANDLE_STANDARD_ARGS)
+  cmake/FindPango.cmake:57 (FIND_PACKAGE)
+  cmake/features.cmake:255 (find_package)
+  CMakeLists.txt:72 (include)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+-- Found Glib2: /usr/include/glib-2.0;/usr/lib/glib-2.0/include
+CMake Warning (author) at /usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake:493 (message):
+  The package name passed to find_package_handle_standard_args() (Gobject)
+  does not match the name of the calling package (GObject).  This can lead to
+  problems in calling code that expects find_package() result variables
+  (e.g., `_FOUND`) to follow a certain pattern.
+Call Stack (most recent call first):
+  cmake/FindGObject.cmake:58 (FIND_PACKAGE_HANDLE_STANDARD_ARGS)
+  cmake/FindPango.cmake:63 (FIND_PACKAGE)
+  cmake/features.cmake:255 (find_package)
+  CMakeLists.txt:72 (include)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+-- Found Gobject: /usr/include/glib-2.0;/usr/lib/glib-2.0/include
+CMake Warning (author) at /usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake:493 (message):
+  The package name passed to find_package_handle_standard_args() (Pangocairo)
+  does not match the name of the calling package (Pango).  This can lead to
+  problems in calling code that expects find_package() result variables
+  (e.g., `_FOUND`) to follow a certain pattern.
+Call Stack (most recent call first):
+  cmake/FindPango.cmake:96 (FIND_PACKAGE_HANDLE_STANDARD_ARGS)
+  cmake/features.cmake:255 (find_package)
+  CMakeLists.txt:72 (include)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+-- Found Pangocairo: /usr/include/pango-1.0
+-- Found Fontconfig: /usr/lib/libfontconfig.so (found version "2.19.0")
+CMake Warning (author) at /usr/share/cmake/Modules/FindPackageHandleStandardArgs.cmake:493 (message):
+  The package name passed to find_package_handle_standard_args() (Pangoft2)
+  does not match the name of the calling package (Pango).  This can lead to
+  problems in calling code that expects find_package() result variables
+  (e.g., `_FOUND`) to follow a certain pattern.
+Call Stack (most recent call first):
+  cmake/FindPango.cmake:136 (FIND_PACKAGE_HANDLE_STANDARD_ARGS)
+  cmake/features.cmake:255 (find_package)
+  CMakeLists.txt:72 (include)
+This warning is for project developers.  Use -Wno-author to suppress it.
+
+-- Found Pangoft2: /usr/include/pango-1.0;/usr/include/glib-2.0;/usr/lib/glib-2.0/include;/usr/include/glib-2.0;/usr/lib/glib-2.0/include;/usr/include/pango-1.0;/usr/include/pango-1.0;/usr/include/freetype2
+-- Found OpenGL: /usr/lib/libOpenGL.so
+-- Found GLEW: /usr/include (found version "2.3.1")
+-- Found Threads: TRUE
+-- Checking Qt6 availability (implicitly preferred version)...
+-- Choosing Qt6, since implicitly preferred
+-- Performing Test HAVE_STDATOMIC
+-- Performing Test HAVE_STDATOMIC - Success
+-- Qt version used: 6
+-- Qt6 map dependencies found
+-- Qt6 client dependencies found
+-- Direct2D_INCLUDE_DIRS: Direct2D_INCLUDE_DIRS-NOTFOUND
+-- Direct2D_D2D1_LIBRARY: Direct2D_D2D1_LIBRARY-NOTFOUND
+-- Direct2D_DWRITE_LIBRARY: Direct2D_DWRITE_LIBRARY-NOTFOUND
+-- Could NOT find Direct2D (missing: Direct2D_LIBRARIES Direct2D_INCLUDE_DIRS) 
+-- Checking for module 'skia'
+--   Package 'skia' not found
+-- Performing Test SKIA_RUNTIME_COMPATIBLE
+-- Performing Test SKIA_RUNTIME_COMPATIBLE - Success
+-- Looking for C++ include svg/include/SkSVGDOM.h
+-- Looking for C++ include svg/include/SkSVGDOM.h - not found
+-- Skia SVG headers not found — nanosvg fallback
+-- nlohmann_json: using system installation (/usr/share/cmake/nlohmann_json)
+-- Performing Test OSMSCOUT_GCC_VISIBILITY
+-- Performing Test OSMSCOUT_GCC_VISIBILITY - Success
+-- Detected g++ 16
+
+-- Enabling GCC visibility flags
+-- Checking for 64-bit off_t
+-- Checking for 64-bit off_t - present
+-- Checking for _fseeki64/_ftelli64
+-- Checking for _fseeki64/_ftelli64 - not found
+-- Checking for fseeko/ftello
+-- Checking for fseeko/ftello - present
+-- Large File support - found
+-- Preconditions for building libosmscout-map-agg MISSING
+-- Preconditions for building libosmscout-map-cairo OK
+-- Checking preconditions for libosmscout-map-cairo...
+-- Checking preconditions for libosmscout-map-cairo...OK
+Template dir: osmscoutmapcairo
+Template dir: osmscoutmapopengl
+-- Preconditions for building libosmscout-map-qt OK
+-- Checking preconditions for libosmscout-map-qt...
+-- Checking preconditions for libosmscout-map-qt...OK
+Template dir: osmscoutmapqt
+Template dir: osmscoutmapsvg
+-- Preconditions for building libosmscout-map-skia OK
+-- Checking preconditions for libosmscout-map-skia...
+-- Checking preconditions for libosmscout-map-skia...OK
+-- Performing Test HAVE_SKIA_FONTMGR_DIRECTWRITE
+-- Performing Test HAVE_SKIA_FONTMGR_DIRECTWRITE - Failed
+-- Performing Test HAVE_SKIA_FONTMGR_GDI
+-- Performing Test HAVE_SKIA_FONTMGR_GDI - Failed
+-- Performing Test HAVE_SKIA_FONTMGR_FONTCONFIG
+-- Performing Test HAVE_SKIA_FONTMGR_FONTCONFIG - Success
+Template dir: osmscoutmapskia
+-- Checking for module 'fontconfig'
+--   Found fontconfig, version 2.19.0
+-- Found JNI: /home/tim/.local/share/mise/installs/java/temurin-21.0.13.1+2.0.LTS/include  found components: AWT JVM
+-- Found Java: /home/tim/.local/share/mise/installs/java/temurin-21.0.13.1+2.0.LTS/bin/java (found version "21.0.13") found components: Development
+Template dir: osmscoutclientqt
+Skip Tiler and DrawMapAgg demos, libosmscout-map-agg is missing.
+CMake Warning at Demos/CMakeLists.txt:227 (message):
+  Skip RoutingParameters demo, QML needs to be ported for Qt6 for this demo.
+
+
+Skip Piper demo, Piper is missing.
+Skip DrawMapDirectX demo, libosmscout-map-directx is missing.
+Skip DrawMapGDI demo, libosmscout-map-gdi is missing.
+-- 
+-- libosmscout 1.1.1 build configuration:
+-- Shared libraries:                ON
+-- 
+-- Dependencies:
+-- - Freetype::Freetype             TRUE
+-- - glm::glm                       TRUE
+-- - glfw                           TRUE
+-- - harfbuzz::harfbuzz             TRUE
+-- - LibLZMA::LibLZMA               TRUE
+-- - LibXml2::LibXml2               TRUE
+-- - PNG::PNG                       TRUE
+-- - protobuf::libprotobuf          TRUE
+-- - protobuf:                      TRUE
+-- - ZLIB::ZLIB                     TRUE
+-- - nlohmann_json::nlohmann_json   TRUE
+-- - httplib:                       TRUE
+-- - piper:                         FALSE
+-- 
+-- Qt5 libraries ():
+-- - Core                           FALSE
+-- - Svg                            FALSE
+-- - Gui                            FALSE
+-- - Widgets                        FALSE
+-- - Qml                            FALSE
+-- - Quick                          FALSE
+-- - Network                        FALSE
+-- - Location                       FALSE
+-- - Multimedia                     FALSE
+-- - Positioning                    FALSE
+-- - LinguistTools                  FALSE
+-- 
+-- Qt6 libraries (1):
+-- - Core                           TRUE
+-- - Core5Compat                    TRUE
+-- - Svg                            TRUE
+-- - Gui                            TRUE
+-- - Widgets                        TRUE
+-- - Qml                            TRUE
+-- - Quick                          TRUE
+-- - Network                        TRUE
+-- - Multimedia                     TRUE
+-- - Positioning                    TRUE
+-- - LinguistTools                  TRUE
+-- 
+-- Using Qt in version:             6
+-- Qt map dependencies found:       1
+-- Qt client dependencies found:    1
+-- 
+-- Tests:                           ON
+-- - Catch2::Catch2                TRUE
+-- - Catch2::Catch2WithMain        TRUE
+-- 
+-- core library:                    ON
+--  - marisa support:              TRUE
+-- 
+-- import library:                  ON
+--  - C++17 parallel execution:     1
+-- 
+-- gpx library:                     ON
+-- 
+-- map drawing interface:           ON
+--  - Agg map drawing backend:      OFF
+--  - Cairo map drawing backend:    ON
+--  - OpenGL map drawing backend:   ON
+--  - DirectX map drawing backend:  OFF
+--  - Qt map drawing backend:       ON
+--  - SVG map drawing backend:      ON
+--  - Skia map drawing backend:     ON
+--  - OS X/iOS map drawing backend: OFF
+--  - GDI+ map drawing backend:     OFF
+-- 
+-- client libraries:
+--  - Qt client library:            ON
+--  - Java client library:          ON
+-- 
+-- tools:
+--  - Import/Import:                ON
+--  - Import/BasemapImport:         ON
+--  - DumpData:                     ON
+--  - MCPServer:                    ON
+--  - OSMScout2:                    ON
+--  - OSMScoutOpenGL:               ON
+--  - StyleEditor:                  ON
+--  - JavaScout:                    ON
+-- 
+-- demos:                           ON
+--  - heap profiler (Gperftools)    ON
+-- 
+-- bindings:
+--  - Java binding:                 
+--  - C# binding:                   
+-- 
+-- external interfaces:
+--  - MATLAB mex function:          OFF
+-- 
+-- doxygen:                         YES
+-- documentation:                   OFF
+-- webpage:                         OFF
+-- Configuring done (15.7s)
+-- Generating done (0.5s)
+-- Build files have been written to: /home/tim/projects/NaviVeylin/.pi/issue-loop/items/1787/scratch/b3
+ninja: Entering directory `b3'
+[1/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/async/Breaker.cpp.o
+[2/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/async/Worker.cpp.o
+[3/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/io/Crc32.cpp.o
+[4/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/async/WorkQueue.cpp.o
+[5/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/async/Thread.cpp.o
+[6/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/log/LoggerImpl.cpp.o
+[7/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/log/Logger.cpp.o
+[8/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/async/ReadWriteLock.cpp.o
+[9/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/io/NumericIndex.cpp.o
+[10/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/io/File.cpp.o
+[11/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/AdminLevelFeature.cpp.o
+[12/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/AccessRestrictedFeature.cpp.o
+[13/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/AddressFeature.cpp.o
+[14/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/AccessFeature.cpp.o
+[15/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/io/FileWriter.cpp.o
+[16/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/BridgeFeature.cpp.o
+[17/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/BrandFeature.cpp.o
+[18/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/ClockwiseDirectionFeature.cpp.o
+[19/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/BuildingFeature.cpp.o
+[20/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/async/AsyncWorker.cpp.o
+[21/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/ColorFeature.cpp.o
+[22/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/DestinationFeature.cpp.o
+[23/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/io/FileScanner.cpp.o
+[24/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/EleFeature.cpp.o
+[25/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/EmbankmentFeature.cpp.o
+[26/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/ChargingStationFeature.cpp.o
+[27/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/ConstructionYearFeature.cpp.o
+[28/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/HighwayMilestoneFeature.cpp.o
+[29/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/FeeFeature.cpp.o
+[30/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/GradeFeature.cpp.o
+[31/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/TollFeature.cpp.o
+[32/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/FromToFeature.cpp.o
+[33/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/LayerFeature.cpp.o
+[34/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/IsInFeature.cpp.o
+[35/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/LocationFeature.cpp.o
+[36/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/MaxSpeedFeature.cpp.o
+[37/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/MaxStayFeature.cpp.o
+[38/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/NameShortFeature.cpp.o
+[39/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/NameFeature.cpp.o
+[40/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/NameAltFeature.cpp.o
+[41/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/OpeningHoursFeature.cpp.o
+[42/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/NetworkFeature.cpp.o
+[43/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/OperatorFeature.cpp.o
+[44/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/description/DescriptionService.cpp.o
+[45/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/LanesFeature.cpp.o
+[46/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/RoundaboutFeature.cpp.o
+[47/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/RefFeature.cpp.o
+[48/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/TunnelFeature.cpp.o
+[49/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/PostalCodeFeature.cpp.o
+[50/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/PhoneFeature.cpp.o
+[51/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/projection/Earth.cpp.o
+[52/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/SidewayFeature.cpp.o
+[53/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/WebsiteFeature.cpp.o
+[54/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/feature/WidthFeature.cpp.o
+[55/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/projection/Projection.cpp.o
+[56/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/navigation/Engine.cpp.o
+[57/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/RouteData.cpp.o
+[58/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/projection/MercatorProjection.cpp.o
+[59/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/projection/TileProjection.cpp.o
+[60/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/navigation/Agents.cpp.o
+[61/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/navigation/DataAgent.cpp.o
+[62/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/navigation/BearingAgent.cpp.o
+[63/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/navigation/ArrivalEstimateAgent.cpp.o
+[64/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/ost/Scanner.cpp.o
+[65/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/navigation/RouteInstructionAgent.cpp.o
+[66/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/navigation/RouteStateAgent.cpp.o
+[67/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/navigation/SpeedAgent.cpp.o
+[68/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/navigation/LaneAgent.cpp.o
+[69/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/system/SSEMath.cpp.o
+[70/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/RouteNode.cpp.o
+[71/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/TurnRestriction.cpp.o
+[72/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Bearing.cpp.o
+[73/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/navigation/PositionAgent.cpp.o
+[74/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/RoutingService.cpp.o
+[75/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/RouteNodeDataFile.cpp.o
+[76/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Distance.cpp.o
+[77/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Color.cpp.o
+[78/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Cache.cpp.o
+[79/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/MultiDBRoutingState.cpp.o
+[80/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/RouteDataFile.cpp.o
+[81/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/LaneTurn.cpp.o
+[82/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/ost/Parser.cpp.o
+[83/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Number.cpp.o
+[84/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/navigation/VoiceInstructionAgent.cpp.o
+[85/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/RoutingProfile.cpp.o
+[86/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Parsing.cpp.o
+[87/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/RouteDescriptionPostprocessor.cpp.o
+[88/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/NodeUseMap.cpp.o
+[89/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Exception.cpp.o
+[90/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/RouteDescription.cpp.o
+[91/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Locale.cpp.o
+[92/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/HTMLWriter.cpp.o
+[93/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/NumberSet.cpp.o
+[94/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/GeoBox.cpp.o
+[95/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/ScreenBox.cpp.o
+[96/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Magnification.cpp.o
+[97/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/MemoryMonitor.cpp.o
+[98/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/utf8helper_charmap.cpp.o
+[99/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Progress.cpp.o
+[100/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/RoutingDB.cpp.o
+[101/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Geometry.cpp.o
+[102/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Tiling.cpp.o
+[103/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/StopClock.cpp.o
+[104/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/TagErrorReporter.cpp.o
+[105/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/utf8helper.cpp.o
+[106/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/OpeningHours.cpp.o
+[107/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/StringMatcher.cpp.o
+[108/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/PolygonCenter.cpp.o
+[109/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/TileId.cpp.o
+[110/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/SunriseSunset.cpp.o
+[111/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/AreaDataFile.cpp.o
+[112/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/AreaRouteIndex.cpp.o
+[113/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/CoverageIndex.cpp.o
+[114/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/Transformation.cpp.o
+[115/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/BoundingBoxDataFile.cpp.o
+[116/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/util/String.cpp.o
+[117/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/AreaWayIndex.cpp.o
+[118/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/AreaNodeIndex.cpp.o
+[119/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/AreaIndex.cpp.o
+[120/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/CoordDataFile.cpp.o
+[121/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/TypeDistributionDataFile.cpp.o
+[122/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/AreaAreaIndex.cpp.o
+[123/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/AbstractRoutingService.cpp.o
+[124/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/SimpleRoutingService.cpp.o
+[125/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/DebugDatabase.cpp.o
+[126/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/MultiDBRoutingService.cpp.o
+[127/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/NodeDataFile.cpp.o
+[128/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/ObjectVariantDataFile.cpp.o
+[129/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/GroundTile.cpp.o
+[130/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/PTRouteDataFile.cpp.o
+[131/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/WaterIndex.cpp.o
+[132/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/Path.cpp.o
+[133/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/OptimizeWaysLowZoom.cpp.o
+[134/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/ObjectRef.cpp.o
+[135/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/WayDataFile.cpp.o
+[136/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/OptimizeAreasLowZoom.cpp.o
+[137/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/GeoCoord.cpp.o
+[138/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/location/Location.cpp.o
+[139/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/Pixel.cpp.o
+[140/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/elevation/SRTM.cpp.o
+[141/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/OSMScoutTypes.cpp.o
+[142/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/Point.cpp.o
+[143/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/Intersection.cpp.o
+[144/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/LocationIndex.cpp.o
+[145/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/Node.cpp.o
+[146/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/Area.cpp.o
+[147/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/Route.cpp.o
+[148/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/TypeFeature.cpp.o
+[149/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/FeatureReader.cpp.o
+[150/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/Way.cpp.o
+[151/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/PublicTransport.cpp.o
+[152/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/TypeInfoSet.cpp.o
+[153/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/TextSearchIndex.cpp.o
+[154/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/Tag.cpp.o
+[155/166] Building CXX object Tests/CMakeFiles/ChargingStationFeatureTest.dir/src/ChargingStationFeatureTest.cpp.o
+[156/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/db/Database.cpp.o
+[157/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/poi/POIService.cpp.o
+[158/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/location/LocationService.cpp.o
+[159/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/cli/CmdLineParsing.cpp.o
+[160/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/routing/RoutePostprocessor.cpp.o
+[161/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/location/LocationDescriptionService.cpp.o
+[162/166] Building CXX object libosmscout/CMakeFiles/OSMScout.dir/src/osmscout/TypeConfig.cpp.o
+[163/166] Linking CXX shared library libosmscout/libosmscout.so.1.1.1
+[164/166] Creating library symlink libosmscout/libosmscout.so.1 libosmscout/libosmscout.so
+[165/166] Linking CXX executable Tests/ChargingStationFeatureTest-1.1.1
+[166/166] Creating executable symlink Tests/ChargingStationFeatureTest

@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
-  <testsuite tests="3" failures="1" errors="0" skipped="0" timestamp="2027-01-01T01:15:50Z" name="red-retry.bin" hostname="tbd" time="0.001">
+  <testsuite tests="3" failures="1" errors="0" skipped="0" timestamp="2027-01-01T20:42:17Z" name="ChargingStationFeatureTest" hostname="tbd" time="0.000">
     <properties>
-      <property name="random-seed" value="3420327171"/>
+      <property name="random-seed" value="3037755052"/>
     </properties>
-    <testcase name="ChargingStation Parse reads socket:tesla_destination as TeslaDestination" time="0.000" classname="red-retry.bin.global" status="run">
+    <testcase name="ChargingStation Parse reads socket:tesla_destination as TeslaDestination" time="0.000" classname="ChargingStationFeatureTest.global" status="run">
       <failure message="value-&gt;GetSockets().size()==1" type="REQUIRE">
         FAILED:
   REQUIRE( value->GetSockets().size()==1 )
 with expansion:
   0 == 1
-at Tests/src/ChargingStationFeatureTest.cpp:61
+at /home/tim/projects/NaviVeylin/.pi/worktrees/loop/app/src/main/cpp/libosmscout/Tests/src/ChargingStationFeatureTest.cpp:61
       </failure>
     </testcase>
     <system-out/>

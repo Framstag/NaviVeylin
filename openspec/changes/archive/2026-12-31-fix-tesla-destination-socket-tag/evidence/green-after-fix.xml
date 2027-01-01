@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
-  <testsuite tests="6" failures="0" errors="0" skipped="0" timestamp="2027-01-01T01:16:05Z" name="green-retry.bin" hostname="tbd" time="0.001">
+  <testsuite tests="6" failures="0" errors="0" skipped="0" timestamp="2027-01-01T20:42:28Z" name="ChargingStationFeatureTest" hostname="tbd" time="0.000">
     <properties>
-      <property name="random-seed" value="1643649260"/>
+      <property name="random-seed" value="3310038457"/>
     </properties>
-    <testcase name="ChargingStation Parse reads socket:tesla_destination as TeslaDestination" time="0.001" classname="green-retry.bin.global" status="run"/>
+    <testcase name="ChargingStation Parse reads socket:tesla_destination as TeslaDestination" time="0.000" classname="ChargingStationFeatureTest.global" status="run"/>
     <system-out/>
     <system-err/>
   </testsuite>

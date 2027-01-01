@@ -257,3 +257,4 @@ worktree_phase	worktree-arm.sh	run.sh
 write_review_diff	evidence.sh	child.sh run.sh
 write_state	state-common.sh	state-run.sh
 resume_request_open_landings	close-arm.sh	run.sh
+child_progress_sig	lib.sh	child.sh

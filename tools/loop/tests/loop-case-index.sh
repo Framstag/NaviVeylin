@@ -207,6 +207,7 @@ loop_run_shell_case() {
     'evidence#scansWhatTheProfileNames') fn=case_evidence_scansWhatTheProfileNames ;;
     'evidence#aCutAtTheCapKeepsEveryWholeLine') fn=case_evidence_aCutAtTheCapKeepsEveryWholeLine ;;
     'check#aRouteSectionResolvesAgainstItsDocument') fn=case_check_aRouteSectionResolvesAgainstItsDocument ;;
+    'child#AGrowingGateLogIsProgress') fn=case_child_AGrowingGateLogIsProgress ;;
     'child#TheItemGateDoesNotRaiseTheChildCap') fn=case_child_TheItemGateDoesNotRaiseTheChildCap ;;
     'worktree#checksOutTheSubmoduleTheLoopConfigNames') fn=case_worktree_checksOutTheSubmoduleTheLoopConfigNames ;;
     'worktree#checksOutTheNewPinWhenItReusesTheWorktree') fn=case_worktree_checksOutTheNewPinWhenItReusesTheWorktree ;;

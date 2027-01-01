@@ -299,6 +299,8 @@ child_role() { # child_role <prompt-file> → worker | worker-rework | worker-ga
   esac
 }
 
+# The progress reader lives in `lib.sh` (it is pure, and a case must be able to read it); the wait bound is read at the
+# call site below, beside the other per-role bounds.
 run_child() { # run_child <prompt-file> <report-file> — every child goes through LOOP_AGENT_CMD (D3)
   # The child is bounded by the recorded wall-clock (`LOOP_CHILD_MAX_SECONDS`, default 2700 = 45 min) and not
   # only by the run's `--minutes`: the deadline is consulted between items, so a child that never returns
@@ -530,7 +532,7 @@ run_child() { # run_child <prompt-file> <report-file> — every child goes throu
         # costs nothing the guard can see.
         if [ "${progress_next:-0}" -le "$now" ]; then
           progress_next=$((now + 30))
-          progress_sig="$(git -C "$LOOP_WORKTREE" status --porcelain 2>/dev/null | wc -l | tr -d ' '):$(git -C "$LOOP_WORKTREE" rev-list --count "${base:-HEAD}..HEAD" 2>/dev/null || printf 0)"
+          progress_sig=$(child_progress_sig "$LOOP_WORKTREE" "${base:-HEAD}" "$item_dir")
           if [ "${progress_sig:-}" != "${progress_last:-}" ]; then
             progress_last="$progress_sig"
             progress_at="$now"

@@ -240,6 +240,7 @@ loop_run_shell_case() {
     'worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom') fn=case_worktree_refusesToReplayABranchTheBaseDoesNotDescendFrom ;;
     'worktree#refusesToMergeIntoATreeOffTheBaseBranch') fn=case_worktree_refusesToMergeIntoATreeOffTheBaseBranch ;;
     'worktree#theNamedChangeIsCopiedIntoTheItem') fn=case_worktree_theNamedChangeIsCopiedIntoTheItem ;;
+    'worktree#aChangeTheBaseCarriesIsUsedAsItStands') fn=case_worktree_aChangeTheBaseCarriesIsUsedAsItStands ;;
     'worktree#aMissingChangeRefusesTheItem') fn=case_worktree_aMissingChangeRefusesTheItem ;;
     'worktree#aSetAsideBranchWhosePatchesLandedIsRemoved') fn=case_worktree_aSetAsideBranchWhosePatchesLandedIsRemoved ;;
     'worktree#aSetAsideBranchThatCarriesWorkIsNamedNotRemoved') fn=case_worktree_aSetAsideBranchThatCarriesWorkIsNamedNotRemoved ;;
@@ -780,7 +781,7 @@ loop_run_shell_case() {
     'run#aLandedItemIsTheForgesMerge') fn=case_run_aLandedItemIsTheForgesMerge ;;
     'run#theForgeMergesTheVerifiedPullRequest') fn=case_run_theForgeMergesTheVerifiedPullRequest ;;
     'run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree') fn=case_run_aChangeTheBaseCarriesIsNotOverwrittenFromTheTree ;;
-    'run#aChangeTheBaseCarriesIsSkippedNotStopped') fn=case_run_aChangeTheBaseCarriesIsSkippedNotStopped ;;
+    'run#aChangeTheBaseCarriesIsWorkedNotSkipped') fn=case_run_aChangeTheBaseCarriesIsWorkedNotSkipped ;;
     'run#theRecordedZeroKeepsTheContextBoundOff') fn=case_run_theRecordedZeroKeepsTheContextBoundOff ;;
     'state#aQuotaWindowIsAHoldNotAStop') fn=case_state_aQuotaWindowIsAHoldNotAStop ;;
     'run#theQuotaSwitchIsExplicit') fn=case_run_theQuotaSwitchIsExplicit ;;

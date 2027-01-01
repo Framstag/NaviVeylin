@@ -1,0 +1,5 @@
+worktree#aChangeTheBaseCarriesIsUsedAsItStands|   start-item refused a change the base carries, which is the dead end #1873 names: loop: start-item: the base already carries openspec/changes/add-prepared-change (HEAD:openspec/changes/add-prepared-change), so refusing to replace it from /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.GMmjp2/cases/000/tree/case.ZpD3GN/repo/openspec/changes/add-prepared-change — a change the base carries is not overwritten from the working tree
+--- worktree#aChangeTheBaseCarriesIsUsedAsItStands[0] (exit 1)
+  start-item refused a change the base carries, which is the dead end #1873 names: loop: start-item: the base already carries openspec/changes/add-prepared-change (HEAD:openspec/changes/add-prepared-change), so refusing to replace it from /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.GMmjp2/cases/000/tree/case.ZpD3GN/repo/openspec/changes/add-prepared-change — a change the base carries is not overwritten from the working tree
+FAIL worktree#aChangeTheBaseCarriesIsUsedAsItStands
+loop-selftest: 1 of 1 cases failed

@@ -317,8 +317,9 @@ by nothing while eight of them stood in `openspec/changes/` as in-progress (issu
 is the earlier slice's, not this one's. Two consequences: the copy is the authority, so an edit to the source while
 the item runs is recorded and not merged, and a change the tree does not hold, or one the readiness check no longer
 passes, refuses the item before any child starts. A change declaring `x-issue: none` owes no item and is refused the
-same way as `change-unreadable`, and a change the base already carries is never overwritten from the working tree —
-the copy-in refuses and names both paths, as does a restore over a live copy, naming the live copy and the archived
+same way as `change-unreadable`, and a change the base already carries is the plan the worktree was cut from, so the copy-in says so
+and copies nothing — the base's copy stands and the working tree's is never written over it, which is the rule a
+restore over a live copy still keeps, naming the live copy and the archived
 one it would move back. The requirements are `agent-issue-loop`'s — "A change the item names
 is handed to its worktree" and its three neighbours; the pre-screen's refusal is `change-not-ready`.
 

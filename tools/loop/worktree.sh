@@ -264,7 +264,14 @@ copy_named_change() { # <issue> <change> — refuses when the tree holds no such
   src="$LOOP_ROOT/$rel"
   dest="$worktree/$rel"
   if gitw cat-file -e "HEAD:$rel" 2>/dev/null; then
-    loop_refuse "start-item: the base already carries $rel (HEAD:$rel), so refusing to replace it from $src — a change the base carries is not overwritten from the working tree"
+    # The base already carries the plan, so there is nothing to copy and nothing to refuse *unless* the tree beside it
+    # has moved on: the worktree is cut from that same base, so the plan is already in it (issue #1873). Refusing here
+    # made the two states the item can be in the only two that exist — absent, where the pre-screen excludes the item
+    # as `change-unreadable` and no run ever creates the plan, and present in the base, where `start-item` refused it
+    # and the run recorded the item `settled`. Nine items were in the second state on 2026-12-31 and one of them,
+    # #1872, had spent six weeks excluded in the first.
+    loop_note "start-item: the base already carries $rel — the plan the worktree is cut from is the one this item works"
+    return 0
   fi
   if [ ! -d "$src" ]; then
     loop_refuse "the change '$change' that #$issue names is not in the tree — looked for $rel: the worktree is cut from the base and a new change lives only in the project tree until its first commit, so the run copies it in, and an absent source is a refusal rather than an empty directory"

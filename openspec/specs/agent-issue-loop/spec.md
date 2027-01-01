@@ -3549,10 +3549,10 @@ that is not a commit SHALL be refused.
 
 ### Requirement: A change the item names is handed to its worktree
 
-When an item's body records a change, the run SHALL copy that change's directory from the project's tree into the
-item's worktree before the worker starts, whole, and SHALL record the copy. A change the tree does not hold SHALL
-refuse the item, never produce an empty directory, because the run cuts the worktree from the base and the change
-is gitignored, so nothing else would carry it.
+When an item's body records a change, the run SHALL see that change's directory in the item's worktree before the
+worker starts: copied whole from the project's tree, or already carried by the base the worktree was cut from, and
+never copied over from the working tree. A change the tree does not hold SHALL refuse the item, never produce an
+empty directory.
 
 #### Scenario: The named change is in the worktree the worker gets
 
@@ -3560,6 +3560,20 @@ is gitignored, so nothing else would carry it.
 - **THEN** the item's worktree carries that directory with every file it had, before the worker process starts, and
   the run records the source path and the copy's file count
 - **Case**: `worktree#theNamedChangeIsCopiedIntoTheItem`
+
+#### Scenario: A change the base carries starts the item as it stands
+
+- **WHEN** the change the item names is committed on the base the worktree is cut from
+- **THEN** `start-item` accepts the item, says the base already carries the change, and the worktree's copy is the
+  base's — the working tree's version is never written over it
+- **Case**: `worktree#aChangeTheBaseCarriesIsUsedAsItStands`
+
+#### Scenario: A change the base carries is worked, not recorded as landed work
+
+- **WHEN** a run starts an item whose named change the base carries
+- **THEN** the item is worked rather than recorded `skipped`/`settled`, which is what the run did while the copy-in
+  refused that state
+- **Case**: `run#aChangeTheBaseCarriesIsWorkedNotSkipped`
 
 #### Scenario: A change the tree does not hold refuses the item
 

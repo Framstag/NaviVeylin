@@ -1,0 +1,9 @@
+PASS worktree#aChangeTheBaseCarriesIsUsedAsItStands
+worktree#theNamedChangeIsCopiedIntoTheItem| change add-prepared-change copied into the worktree for #31 (4 file(s), 32768 B) — source openspec/changes/add-prepared-change
+worktree#theNamedChangeIsCopiedIntoTheItem| Zu neuem Branch 'fix/issue-31-a-prepared-change' gewechselt
+PASS worktree#theNamedChangeIsCopiedIntoTheItem
+PASS worktree#aMissingChangeRefusesTheItem
+PASS run#aChangeTheBaseCarriesIsWorkedNotSkipped
+PASS run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree
+PASS driver#everyCaseDeclaresTheFilesItCanReach
+PASS driver#noEngineFileExceedsItsBound

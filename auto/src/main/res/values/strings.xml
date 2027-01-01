@@ -32,6 +32,15 @@
     <string name="overspeed_warning">Overspeed warning</string>
     <string name="vehicle_position_routing">Vehicle position (navigation)</string>
     <string name="vehicle_position_free_driving">Vehicle position (free driving)</string>
+    <!-- The read-only chosen-vehicle row on the car's Preferences root (spec: `vehicle-profile` — "The
+         car's preferences root names the chosen vehicle"): the profile's label in the title, the source
+         it was chosen by as the row's text, and one word per source of design D9. -->
+    <string name="chosen_vehicle">Vehicle: %1$s</string>
+    <string name="chosen_vehicle_source_model_match">chosen from the car model</string>
+    <string name="chosen_vehicle_source_this_head_unit">bound to this head unit</string>
+    <string name="chosen_vehicle_source_created">created for this car</string>
+    <string name="chosen_vehicle_source_default">the default vehicle</string>
+    <string name="chosen_vehicle_source_none">no vehicle</string>
     <string name="adjust_nav_settings">Adjust navigation settings</string>
     <string name="view_crash_logs">View crash and session logs</string>
     <string name="app_information">App information</string>

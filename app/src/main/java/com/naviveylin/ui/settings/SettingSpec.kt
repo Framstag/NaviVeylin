@@ -23,7 +23,14 @@ enum class SettingControl {
     SLIDER,
     CHOICE,
     SELECT,
-    COLOR
+    COLOR,
+
+    /**
+     * A free-text value: the vehicle topic's label is the one setting the user types, so the row shows a
+     * text input whose write is the text as it stands (spec: `vehicle-profile` — the profile editor's
+     * label). Nothing else in the registry uses it today.
+     */
+    TEXT
 }
 
 /** One value a [SettingControl.CHOICE] or [SettingControl.SELECT] row offers. */
@@ -42,7 +49,13 @@ data class SettingChoice(
      * the two pickers cannot drift (spec: `settings-surface` — "The phone edits the settings Android
      * Auto owns").
      */
-    val label: String? = null
+    val label: String? = null,
+    /**
+     * The mark this option carries while it is the chosen one of its kind: the vehicle topic's list marks
+     * the default vehicle and the session vehicle on their own options (spec: `vehicle-profile` — "The
+     * vehicle topic marks default and session vehicle"). Null for every other option.
+     */
+    @param:StringRes val markRes: Int? = null
 )
 
 /** The payload a control kind needs beside its key; [SettingControl.SWITCH] carries none. */
@@ -101,6 +114,13 @@ data class SettingSpec(
     @param:StringRes val helpLongRes: Int? = null,
     val control: SettingControl,
     val payload: SettingControlPayload? = null,
+    /**
+     * The options of a [SettingControl.SELECT] or [SettingControl.CHOICE] row whose set is stored rather
+     * than declared: the vehicle topic lists the profiles the document holds, so its options are read out
+     * of the settings on every render instead of being fixed here (spec: `vehicle-profile` — the profile
+     * list). Null for every row whose options the [payload] already names.
+     */
+    val choicesOf: ((AppSettings) -> List<SettingChoice>)? = null,
     @param:StringRes val valueFormatRes: Int? = null,
     @param:StringRes val surfaceContentDescriptionRes: Int? = null,
     val enabled: (AppSettings) -> Boolean = { true },

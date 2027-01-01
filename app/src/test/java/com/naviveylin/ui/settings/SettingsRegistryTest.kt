@@ -129,16 +129,17 @@ class SettingsRegistryTest {
     }
 
     /**
-     * The root is the four topics, in the order the spec names them, with no fifth level (spec:
-     * `settings-taxonomy` — "The settings root holds four topics and no deeper level").
+     * The root is the five topics, in the order the spec names them, with no fifth level (spec:
+     * `settings-taxonomy` — "The settings root holds five topics and no deeper level").
      */
     @Test
-    fun theRootHoldsFourTopicsInOrder() {
+    fun theRootHoldsFiveTopicsInOrder() {
         assertEquals(
-            "the root is Karte, Navigation & Route, Hinweise & Sprache, Erweitert",
+            "the root is Karte, Navigation & Route, Fahrzeug, Hinweise & Sprache, Erweitert",
             listOf(
                 SettingsTopic.MAP,
                 SettingsTopic.NAVIGATION_AND_ROUTE,
+                SettingsTopic.VEHICLE,
                 SettingsTopic.HINTS_AND_LANGUAGE,
                 SettingsTopic.ADVANCED
             ),

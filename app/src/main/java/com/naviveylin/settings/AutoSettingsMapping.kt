@@ -1,7 +1,7 @@
 package com.naviveylin.settings
 
 import com.naviveylin.core.port.AutoSettings
-
+import com.naviveylin.core.vehicle.VehicleStoreCodec
 /**
  * Mapping between the phone app's persisted [AppSettings] and the shared
  * [AutoSettings] consumed by the Android Auto process.
@@ -32,7 +32,10 @@ internal fun AppSettings.toAutoSettings(): AutoSettings = AutoSettings(
     routingAnchorId = autoRoutingAnchorId ?: routingAnchorId,
     freeDrivingAnchorId = autoFreeDrivingAnchorId ?: freeDrivingAnchorId,
     routeColourDay = routeColourDay,
-    routeColourNight = routeColourNight
+    routeColourNight = routeColourNight,
+    // The vehicle store crosses as the text the settings file holds: a profile the car creates or binds
+    // comes back to the phone's list (spec: `vehicle-profile`).
+    vehicleStoreJson = VehicleStoreCodec.encode(vehicleStore)
 )
 
 /**
@@ -57,6 +60,7 @@ internal fun AutoSettings.toAppSettings(current: AppSettings): AppSettings = cur
     announceGpsState = announceGpsState,
     routeColourDay = routeColourDay,
     routeColourNight = routeColourNight,
+    vehicleStore = VehicleStoreCodec.decode(vehicleStoreJson).repaired(),
     // The car's own anchor fields are deliberately NOT written here: they are set
     // only by an explicit anchor selection on the car
     // (AutoSettingsProvider.saveCarAnchor). A generic settings write (dark mode,

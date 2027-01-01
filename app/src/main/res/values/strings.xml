@@ -497,6 +497,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_topic_map">Karte</string>
     <string name="settings_topic_navigation">Navigation &amp; Route</string>
+    <string name="settings_topic_vehicle">Fahrzeug</string>
     <string name="settings_topic_hints">Hinweise &amp; Sprache</string>
     <string name="settings_topic_advanced">Erweitert</string>
     <string name="settings_back">Back</string>
@@ -507,6 +508,43 @@
     <string name="settings_section_announcements">Announcements</string>
     <string name="settings_section_map_presentation">Presentation</string>
     <string name="settings_section_interaction">Interaction</string>
+    <string name="settings_section_vehicle">Vehicle</string>
+    <!-- The "Fahrzeug" topic (spec: `vehicle-profile`): the stored vehicle list, the mark the list puts
+         on the default and on the running session's vehicle, and the editor of the default vehicle's
+         label, energy kind and two plug slots. A slot names its own socket class's four types and never
+         the other class's (spec: `vehicle-profile` - "Each plug slot offers only its socket class's four
+         types"). -->
+    <string name="settings_vehicle_list">Vehicle</string>
+    <string name="settings_vehicle_list_help">The default vehicle is used by phone car navigation and by a projected session whose car names no model.</string>
+    <string name="settings_vehicle_mark_default">default</string>
+    <string name="settings_vehicle_mark_session">session</string>
+    <string name="settings_vehicle_label">Label</string>
+    <string name="settings_vehicle_label_help">The name this vehicle is listed and announced by.</string>
+    <string name="settings_vehicle_energy_kind">Energy kind</string>
+    <string name="settings_vehicle_energy_kind_help">A combustion vehicle hides the plug slots; a stored plug value is kept.</string>
+    <string name="settings_vehicle_energy_unset">Not set</string>
+    <string name="settings_vehicle_energy_combustion">Combustion</string>
+    <string name="settings_vehicle_energy_electric">Electric</string>
+    <string name="settings_vehicle_energy_plugin_hybrid">Plug-in hybrid</string>
+    <string name="settings_vehicle_ac_plug">AC plug</string>
+    <string name="settings_vehicle_ac_plug_help">The AC socket this vehicle can charge from.</string>
+    <string name="settings_vehicle_dc_plug">DC plug</string>
+    <string name="settings_vehicle_dc_plug_help">The DC socket this vehicle can charge from.</string>
+    <string name="settings_vehicle_no_ac_plug">No AC plug</string>
+    <string name="settings_vehicle_no_dc_plug">No DC plug</string>
+    <string name="settings_vehicle_ac_min_kw">Minimum AC power</string>
+    <string name="settings_vehicle_dc_min_kw">Minimum DC power</string>
+    <string name="settings_vehicle_kw">%1$d kW</string>
+    <!-- The eight socket types, in libosmscout's `EnumToString` spellings: four AC and four DC, and a
+         slot offers only its own class's four (spec: `vehicle-profile`). -->
+    <string name="plug_ac_type_1">Type 1</string>
+    <string name="plug_ac_type_2">Type 2</string>
+    <string name="plug_ac_type_2_cable">Type 2 Cable</string>
+    <string name="plug_ac_tesla_destination">Tesla Destination</string>
+    <string name="plug_dc_type_1_combo">Type 1 Combo</string>
+    <string name="plug_dc_type_2_combo">Type 2 Combo</string>
+    <string name="plug_dc_chademo">Chademo</string>
+    <string name="plug_dc_tesla_supercharger">Tesla Supercharger</string>
     <!-- The "Karte" topic's presentation rows (spec: `map-styles`): the style picker and the
          symbol-versus-icon preference, which decide what the active style draws. -->
     <string name="settings_help_map_style">Every style bundled with the app, applied as you pick it.</string>

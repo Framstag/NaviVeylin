@@ -24,7 +24,8 @@ class StructureReportTest {
         )
 
         assertTrue("the project's own tree must pass the check: ${report.summary()}", report.passed)
-        assertEquals("every declaration row must be read: ${report.summary()}", 67, report.rows)
+        // 68: the vehicle-energy-profile change (item #1785) added the com.naviveylin.core.vehicle row.
+        assertEquals("every declaration row must be read: ${report.summary()}", 68, report.rows)
         assertEquals(
             "every main and test source file of the three modules must be classified: ${report.summary()}",
             ProjectSources.sourceFiles().size,

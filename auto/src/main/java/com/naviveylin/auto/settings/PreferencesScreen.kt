@@ -1,6 +1,7 @@
 package com.naviveylin.auto.settings
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.model.Action
@@ -9,11 +10,15 @@ import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Row
 import com.naviveylin.auto.R
+import com.naviveylin.auto.host.ChosenVehicle
+import com.naviveylin.auto.host.ChosenVehicleRecord
 import com.naviveylin.core.platform.AutoEntryPoint
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.port.AutoSettingsProvider
 import com.naviveylin.core.runtime.BundledMapStyles
+import com.naviveylin.core.vehicle.SelectionSource
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import com.naviveylin.auto.host.carScreenScope
 import com.naviveylin.auto.host.enableBackNavigation
@@ -38,7 +43,9 @@ class PreferencesScreen private constructor(
     carContext: CarContext,
     private val settingsProvider: AutoSettingsProvider,
     private val stylesLoader: () -> List<String>,
-    private val onDarkModeChanged: (String) -> Unit = {}
+    private val onDarkModeChanged: (String) -> Unit = {},
+    /** The live session's vehicle, named by the read-only row the root carries (design D9). */
+    private val chosenVehicle: StateFlow<ChosenVehicle?> = ChosenVehicleRecord.chosen
 ) : Screen(carContext) {
 
     /** Production path: resolve the provider and the live style list via Hilt. */
@@ -49,16 +56,18 @@ class PreferencesScreen private constructor(
         onDarkModeChanged
     )
 
-    /** Test path: injected provider and the bundled fallback style list. */
+    /** Test path: injected provider, the bundled fallback style list and an injected chosen vehicle. */
     constructor(
         carContext: CarContext,
         settingsProvider: AutoSettingsProvider,
-        onDarkModeChanged: (String) -> Unit = {}
+        onDarkModeChanged: (String) -> Unit = {},
+        chosenVehicle: StateFlow<ChosenVehicle?> = ChosenVehicleRecord.chosen
     ) : this(
         carContext,
         settingsProvider,
         { BundledMapStyles.USER_SELECTABLE },
-        onDarkModeChanged
+        onDarkModeChanged,
+        chosenVehicle
     )
 
     private val scope = carScreenScope("PreferencesScreen")
@@ -136,6 +145,7 @@ class PreferencesScreen private constructor(
                         .build()
                 )
             }
+            chosenVehicleRow()?.let { builder.addItem(it) }
             builder.build()
         }
 
@@ -148,6 +158,31 @@ class PreferencesScreen private constructor(
             )
             .setSingleList(itemList)
             .build()
+    }
+
+    /**
+     * The read-only row naming the live session's vehicle and how it was chosen (spec: `vehicle-profile` —
+     * "The car's preferences root names the chosen vehicle"), or null while no session has chosen one. It
+     * is read-only on purpose: editing a plug while driving is not a driver-safe interaction (design D9).
+     */
+    private fun chosenVehicleRow(): Row? {
+        val chosen = chosenVehicle.value ?: return null
+        return Row.Builder()
+            .setTitle(carContext.getString(R.string.chosen_vehicle, chosen.label))
+            .addText(carContext.getString(chosenVehicleSourceRes(chosen.source)))
+            .build()
+    }
+
+    /** The driver-facing name of a selection's source; one word per source of design D9. */
+    @StringRes
+    private fun chosenVehicleSourceRes(source: SelectionSource): Int = when (source) {
+        SelectionSource.MODEL_MATCH -> R.string.chosen_vehicle_source_model_match
+        SelectionSource.THIS_HEAD_UNIT -> R.string.chosen_vehicle_source_this_head_unit
+        SelectionSource.CREATED -> R.string.chosen_vehicle_source_created
+        SelectionSource.DEFAULT -> R.string.chosen_vehicle_source_default
+        // A session that chose no vehicle records none, so this word is on no row today; the mapping stays
+        // total because the source set is the selection's, not this screen's.
+        SelectionSource.NONE -> R.string.chosen_vehicle_source_none
     }
 
     /** Open [topic]'s rows; back from there returns to this list, not to the map. */

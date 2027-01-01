@@ -29,6 +29,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
@@ -73,6 +74,9 @@ internal const val SETTINGS_TOPIC_TAG = "settings-topic"
 
 /** Test handle prefix on a setting row, so a case points at one row rather than at its label. */
 internal const val SETTINGS_ROW_TAG_PREFIX = "settings-row-"
+
+/** The text input a [SettingControl.TEXT] row shows, tagged by its key. */
+internal const val SETTINGS_TEXT_TAG_PREFIX = "settings-text-"
 
 /** Test handle prefix on the control a numeric row renders, so a case can drag its track. */
 internal const val SETTINGS_SLIDER_TAG_PREFIX = "settings-slider-"
@@ -239,7 +243,7 @@ fun SettingsSurface(
                         .selectableGroup()
                         .testTag(SETTINGS_SELECT_TAG)
                 ) {
-                    val choices = select?.choices.orEmpty()
+                    val choices = row.choicesOf?.invoke(settings) ?: select?.choices.orEmpty()
                     // An option with no key is a row's "inherits" entry: its text is a sentence rather
                     // than a preset's name, so it takes a full-width row above the grid (spec:
                     // `settings-surface` — "Returning to the phone value").
@@ -460,7 +464,7 @@ private fun SettingRow(
 
                 SettingControl.SELECT -> {
                     Text(
-                        text = valueText(row, value),
+                        text = valueText(row, value, settings),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -472,7 +476,7 @@ private fun SettingRow(
 
                 SettingControl.COLOR -> {
                     Text(
-                        text = valueText(row, value),
+                        text = valueText(row, value, settings),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -483,9 +487,16 @@ private fun SettingRow(
                 }
 
                 SettingControl.CHOICE, SettingControl.SLIDER -> Text(
-                    text = valueText(row, value),
+                    text = valueText(row, value, settings),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                SettingControl.TEXT -> OutlinedTextField(
+                    value = value,
+                    onValueChange = { onWrite(row, it) },
+                    singleLine = true,
+                    modifier = Modifier.testTag(SETTINGS_TEXT_TAG_PREFIX + row.key)
                 )
             }
         }
@@ -494,7 +505,9 @@ private fun SettingRow(
         // kinds (tasks.md groups 3-5), because a control this group does not render would be a
         // surface no case can reach; until then the row shows its current value.
         if (row.control == SettingControl.CHOICE) {
-            (row.payload as? SettingControlPayload.Choice)?.choices.orEmpty().forEach { choice ->
+            val choices = row.choicesOf?.invoke(settings)
+                ?: (row.payload as? SettingControlPayload.Choice)?.choices.orEmpty()
+            choices.forEach { choice ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -524,8 +537,11 @@ private fun SettingRow(
  * else its key (a map style's name is its stylesheet's file name — spec: `map-styles`).
  */
 @Composable
-private fun choiceLabel(choice: SettingChoice): String =
-    choice.label ?: choice.labelRes?.let { stringResource(it) } ?: choice.key
+private fun choiceLabel(choice: SettingChoice): String {
+    val label = choice.label ?: choice.labelRes?.let { stringResource(it) } ?: choice.key
+    val mark = choice.markRes?.let { stringResource(it) } ?: return label
+    return "$label·$mark"
+}
 
 /**
  * One `SELECT` option as a full-width row: the shape an option with a sentence for a label needs (a
@@ -622,7 +638,7 @@ private fun SliderControl(
  * (guidelines/UI.md §10).
  */
 @Composable
-private fun valueText(row: SettingSpec, value: String): String {
+private fun valueText(row: SettingSpec, value: String, settings: AppSettings): String {
     // A `SELECT` row whose stored value is empty is a car value that still inherits the phone's, and
     // the row says so rather than showing a blank line (spec: `settings-surface` — "An inheriting
     // anchor is shown as inheriting").
@@ -633,9 +649,13 @@ private fun valueText(row: SettingSpec, value: String): String {
     // radio list below it does rather than showing the key the settings file holds (spec:
     // `settings-surface` — "A finite value set is presented as options, never only by cycling").
     if (row.control == SettingControl.CHOICE) {
-        val chosen = (row.payload as? SettingControlPayload.Choice)
-            ?.choices
-            ?.firstOrNull { choice -> choice.key == value }
+        val choices = row.choicesOf?.invoke(settings)
+            ?: (row.payload as? SettingControlPayload.Choice)?.choices.orEmpty()
+        val chosen = choices.firstOrNull { choice -> choice.key == value }
+        if (chosen != null) return choiceLabel(chosen)
+    }
+    if (row.control == SettingControl.SELECT) {
+        val chosen = row.choicesOf?.invoke(settings)?.firstOrNull { choice -> choice.key == value }
         if (chosen != null) return choiceLabel(chosen)
     }
     if (row.control == SettingControl.COLOR) {

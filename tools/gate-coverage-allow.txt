@@ -15,6 +15,7 @@ docs/store/**|the listing text's source, written for a store upload and read the
 evidence/**|JUnit tallies copied out of a gate run as the evidence a closure cites: each file is one run's record, not the tree's
 vcpkg-overlays/**|the native dependencies' overlay ports: read by the vcpkg build, not by a step of this profile
 .pi/skills/**|a skill's own helper scripts, run by the skill that names them
+.githooks/pre-push|the git hook that refuses a direct push to the base branch (#1879): git runs it on a push, installed by copying it into `.git/hooks`, and no step of this profile runs it
 licenses/texts/*|the licence texts the policy check cites by name; their prose is copied, not measured
 gradle/wrapper/*|the Gradle wrapper's jar and properties, fetched by ./gradlew itself
 .githooks/pre-push|the hook that refuses a direct push to the base branch (#1879): git runs it on a developer's push, and no step of this profile can run a hook

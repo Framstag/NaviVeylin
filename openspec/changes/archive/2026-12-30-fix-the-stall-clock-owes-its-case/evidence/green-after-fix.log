@@ -1,0 +1,5 @@
+loop-selftest: set unpriced: 2 of 2 case(s) carry no figure — running 0.00 s of measured cases, ceiling 3000 s
+PASS child#ASleepDoesNotRefreshTheStallClock
+PASS child#TheItemGateDoesNotRaiseTheChildCap
+loop-selftest: child 2 cases 3.56 s
+loop-selftest: all 2 cases passed (JDK 21, offline, no token, no sandbox) — 2.46 s, selection: --group child

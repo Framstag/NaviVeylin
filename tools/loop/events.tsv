@@ -47,7 +47,7 @@
 # composers	review_findings_part review_findings_evidence review_findings_for_double_cut
 # composers	pid_ppid loop_now_ms loop_proc_count review_restart_before_deadline
 # composers	child_turn_bound child_context_bound_key child_context_bound child_agent_cmd_key host_free_mib
-# composers	child_refusal fmt_elapsed child_cap child_cap_key child_role report_verdict flake_probe gate_tally_state
+# composers	child_refusal fmt_elapsed child_cap child_cap_key child_stall_idle child_role report_verdict flake_probe gate_tally_state
 # composers	loop_tmp_dir_for loop_base_ref loop_unlanded_commits loop_end_pids_under
 # composers	change_readiness_of owner_of_marker
 # composers	loop_conf_value loop_main_worktree loop_event_bound gate_program gate_check_programs

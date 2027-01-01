@@ -11,6 +11,7 @@
 loop_shell_cases() {
   printf '%s\n' 'child#AGrowingGateLogIsProgress'
   printf '%s\n' 'child#TheItemGateDoesNotRaiseTheChildCap'
+  printf '%s\n' 'child#ASleepDoesNotRefreshTheStallClock'
 }
 
 # The engine's own reader, asked with a profile of the case's own: the child's supervision is the engine's top-level
@@ -118,4 +119,47 @@ case_child_TheItemGateDoesNotRaiseTheChildCap() {
   assert_eq "LOOP_CHILD_MAX_SECONDS_WORKER" "$key" "and the bound it was read from is named"
   own=$(child_cap_read "$conf" reviewer)
   assert_eq "2700" "$own" "a role that records no key of its own keeps the floor"
+}
+
+# The stall clock, read through the engine's own reader: the guard's clock and the case's clock are one function, so
+# the case proves the guard's arithmetic and not a copy of it.
+child_stall_idle_read() { # <profile> <now> <stream mtime> <last progress> → the seconds the child has produced nothing
+  (
+    cd "$LOOP_PROJECT_ROOT" || exit 1
+    export LOOP_CONF="$1" LOOP_CONF_PATH="$1"
+    # shellcheck source=tools/loop/loop.conf
+    source "$1" >/dev/null 2>&1
+    here="$LOOP_PROJECT_ROOT/tools/loop"
+    # shellcheck source=tools/loop/child.sh
+    source "$here/child.sh" >/dev/null 2>&1
+    child_stall_idle "$2" "$3" "$4"
+  )
+}
+
+case_child_ASleepDoesNotRefreshTheStallClock() {
+  # files: tools/loop/child.sh tools/loop/lib.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/loop.conf tools/loop/core/Bounds.java tools/loop/tests/loop-selftest.sh tools/tooling.json
+  local cap idle now
+  core_ensure
+  # The bound the profile records for the stall clock: the case reads the tree's own number, not one it chose
+  # (issue #1844).
+  cap=$(sed -n 's/^LOOP_CHILD_STALL_MAX_SECONDS=//p' "$LOOP_CONF" | tail -1)
+  case "$cap" in ''|*[!0-9]*) fail "the profile records no usable LOOP_CHILD_STALL_MAX_SECONDS: $cap" ;; esac
+  [ "$cap" -gt 0 ] || fail "the profile records no stall bound at all: $cap"
+  now=$(( 100000 + cap ))
+  # The measured shape: a worker's poll is `sleep 600; tail …` — one call every ten minutes, each writing the stream
+  # inside the recorded window (measured 2026-12-30 on #1790, whose event stream ends on that call repeated, and who was
+  # cut at the wall-clock cap instead of by the guard meant to end a poller in minutes). The stream was written just now,
+  # so the clock that reads only the stream's mtime says the child is working.
+  idle=$(child_stall_idle_read "$LOOP_CONF" "$now" "$now" "$(( now - cap ))")
+  assert_eq "$cap" "$idle" \
+    "a sleep-shaped call does not refresh the stall clock: a child that changed nothing for the whole bound is idle for it"
+  # …and the same reading with the tree moving: a call that changes the worktree is progress, and the child keeps
+  # running past the bound.
+  idle=$(child_stall_idle_read "$LOOP_CONF" "$now" "$now" "$now")
+  assert_eq "0" "$idle" \
+    "a child whose calls change the worktree keeps running past the bound: the progress clock is the later one"
+  # The guard reads this reader and not a copy of it: a reader the guard does not call would leave the invariant
+  # unproved by the very case that names it.
+  assert_contains "$(cat "$LOOP_PROJECT_ROOT/tools/loop/child.sh")" 'child_stall_idle "$now"' \
+    "the guard reads the stall clock through the reader the case reads"
 }

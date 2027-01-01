@@ -1,0 +1,11 @@
+gen-feature-list: classified ahead of its archive (an open change's delta — unfinished work, not a stale entry):
+  route-poi-label
+  vehicle-profile
+specs read: 197
+classified: 199
+unclassified: 0
+delta spec ids: 32
+stale: 0
+pending (classified ahead of its archive): 2
+car-only areas: 1
+highlights: 19

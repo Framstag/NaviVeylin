@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own output — the shell self-tests write no JUnit XML. -->
+<testsuite name="close#aLandingClaimTheRemoteDoesNotCarryIsRefused labels#closeRefusesACommitTheBaseDoesNotCarry" tests="2" failures="2" errors="0" timestamp="2026-12-29T15:05:30Z">
+  <testcase classname="close" name="aLandingClaimTheRemoteDoesNotCarryIsRefused"><failure message="expected '3', got '0'">a closure naming a commit only the local base carries is a policy refusal: stub gh: recorded `gh issue edit`\nclosed #24 (completed): expected '3', got '0'</failure></testcase>
+  <testcase classname="labels" name="closeRefusesACommitTheBaseDoesNotCarry"><failure message="close #21: expected '3', got '0'">a closure whose commit is only on the local base is a policy refusal: stub gh: recorded `gh issue edit`\nupdate: #21 removed status/retired — a settled state, displaced by --displace-settled\nstub gh: recorded `gh issue edit`\nupdate: #21 removed status/retired — a settled state, displaced by --displace-settled\nclosed #21 (completed)\nclose #21: expected '3', got '0'</failure></testcase>
+</testsuite>

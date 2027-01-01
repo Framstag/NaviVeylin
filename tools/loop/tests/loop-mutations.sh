@@ -1128,6 +1128,10 @@ MUTATIONS=(
   # one case each: the tooling's own refusal (`tools/issues/tests/close-mutations.json` A1.6) and the loop's ask, which happens
   # *before* the state write so a refused closure leaves the item unsettled.
   '99.1@-@tools/loop/lib.sh@labels#closeRefusesACommitTheBaseDoesNotCarry@the loop asking the base branch before it settles the item, so the state write lands and the closure is refused after it — the item reads settled on a fix the tree does not have, which no later run revisits (issue #715)@s|^  git -C "\$LOOP_ROOT" merge-base --is-ancestor "\$commit" "\$base" >/dev/null 2>&1 \&\& return 0$|  return 0|'
+  # 1816.1 — the loop reads the base's remote-tracking ref where the tree carries one, so a landing the run merged
+  # into the local base and never pushed is not a landing (issue #1816). The refusal happens before the state write,
+  # as #715's does, so the item is not left settled.
+  '1816.1@-@tools/loop/lib.sh@labels#aCommitOnlyTheLocalBaseCarriesIsRefused@the loop preferring the base remote-tracking ref, so a commit the run merged onto the local base and never pushed settles the item as fixed while the remote never received it (issue #1816)@s|^    \&\& ref="origin/.*$|    \&\& :|'
   # 261.1 — the profile's shaping list and the run's write are one answer (issue #738). The list named
   # `needs-diagnosis` while `run.sh`'s skipped arm escalated that verdict to the decision label and never wrote the
   # shaping one, so the declaration and the write disagreed and no case compared them: the matrix case called

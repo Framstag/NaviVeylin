@@ -1,0 +1,31 @@
+# structural checks — base 14f2f6015, 2027-01-01T08:55:39Z
+bash tools/check-gate-coverage.sh
+rc=0 | LOOP-GATE-COVERAGE: tracked=19776 named=19574 allowlisted=202 unnamed=0
+bash tools/check-doc-values.sh
+rc=0 | LOOP-CHILD-TURNS-MAX: 6 roles, prose matches config
+bash tools/tests/check-doc-values-selftest.sh
+rc=0 | check-doc-values-selftest: all 5 cases passed (throwaway fixtures and this tree, no Gradle, no device, no network)
+bash tools/check-doc-routes.sh
+rc=0 | check-doc-routes: all 379 section references resolve, all 8 skill references resolve
+bash tools/check-rule-routes.sh
+rc=0 | check-rule-routes: every glob matches the tree and all 699 named rule(s) are reached
+bash tools/check-case-names.sh
+rc=0 | CASE-NAMES: ok harnesses=43 lines=2031 named=1827 none=103 unnamed=101 unclaimed=6501
+bash tools/issues/check-metadata.sh
+rc=0 | check-metadata: 0 issue(s) checked · 0 violation(s) · 0 untyped
+bash tools/check-openspec-hygiene.sh
+rc=0 | OpenSpec artifacts are consistent: 51 open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline.
+bash tools/check-portability.sh
+rc=0 | check-portability: OK — 109 engines and 11 templates name no project value (135 value(s) read from the project)
+bash tools/gen-feature-list.sh --check-classification
+rc=0 | highlights: 19
+bash tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+rc=0 | PASS driver#everyCaseDeclaresTheFilesItCanReach
+bash tools/loop/tests/loop-selftest.sh --case driver#noEngineFileExceedsItsBound
+rc=0 | PASS driver#noEngineFileExceedsItsBound
+bash tools/loop/tests/loop-selftest.sh --case driver#theSharedNamesAreDeclared
+rc=0 | PASS driver#theSharedNamesAreDeclared
+bash tools/loop/tests/loop-selftest.sh --case driver#anOwnedFunctionIsInItsOwnersFile
+rc=0 | PASS driver#anOwnedFunctionIsInItsOwnersFile
+bash tools/loop/tests/loop-mutations.sh --check
+rc=0 | loop-mutations: all 625 cases passed — every selected record applies to the file it names

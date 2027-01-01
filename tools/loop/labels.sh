@@ -280,7 +280,10 @@ if [ -n "$landed" ]; then
   landed_check=0
   loop_landed_on_base "$landed" || landed_check=$?
   if [ "$landed_check" -ne 0 ]; then
-    base_ref=$(loop_base_ref)
+    # The ref the claim was read against, not the branch name the tree happens to have checked out: the check
+    # above reads the base's remote-tracking ref where the tree carries one (#1816), and `loop_landed_base_ref`
+    # is how it reports which ref that was.
+    base_ref=$(loop_landed_base_ref)
     case "$landed_check" in
       2) landed_detail="$landed does not resolve in this tree, so the base branch cannot carry it" ;;
       3) landed_detail="the base branch $base_ref does not resolve in this tree, so the claim cannot be read" ;;

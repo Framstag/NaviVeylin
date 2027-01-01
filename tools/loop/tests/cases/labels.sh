@@ -16,6 +16,7 @@ loop_shell_cases() {
   printf '%s\n' 'labels#closeRemovesTheShapingLabel'
   printf '%s\n' 'labels#closeNamesTheSettledTransition'
   printf '%s\n' 'labels#closeRefusesACommitTheBaseDoesNotCarry'
+  printf '%s\n' 'labels#aCommitOnlyTheLocalBaseCarriesIsRefused'
   printf '%s\n' 'labels#reconcileWithdrawsAStaleInFlightLabel'
   printf '%s\n' 'labels#reconcileRestoresALabelTheRecordRequires'
   printf '%s\n' 'labels#reconcileLeavesTheOtherLabelsAlone'
@@ -320,4 +321,42 @@ case_labels_closeRefusesACommitTheBaseDoesNotCarry() {
   # `--landed` is the close verdict's own argument: another verdict claims no landing.
   out=$(run_labels "$p" pick 21 --landed "$base_sha" 2>&1); status=$?
   assert_eq "2" "$status" "a verdict that claims no landing refuses the flag as a usage error: $out"
+}
+
+# The loop's closure reads the base's remote-tracking ref where the tree carries one (#1816): the run's own
+# landing is a merge into the local base and nothing pushes it (#1788), so a commit on `main` alone closed an
+# item the remote never received (#1620, 2026-12-29). The refusal must land before the state write, as it does
+# for a branch commit, so the item is not left settled on a fix the remote lacks.
+case_labels_aCommitOnlyTheLocalBaseCarriesIsRefused() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/labels.sh tools/loop/lib.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local d p log out status published unpublished
+  p=$(new_project); d=$(scratch)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario retired)
+  log="$d/gh-close-unpublished.log"; : > "$log"; export GH_STUB_RECORD="$log"
+
+  # The base's remote-tracking ref at the base commit, which is the state a run starts in: `run.sh` refuses a
+  # base ahead of its remote (#739).
+  published=$(git -C "$p" rev-parse main)
+  git -C "$p" update-ref refs/remotes/origin/main "$published" || fail "could not publish the base's ref"
+  # The landing the run made and never pushed: a commit on the local base alone (#1788).
+  printf 'the adopted fix\n' > "$p/FIX"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" -c user.email=selftest@example.invalid -c user.name=selftest commit -qm 'an adopted fix' >/dev/null 2>&1 ||
+    fail "could not commit on the local base"
+  unpublished=$(git -C "$p" rev-parse main)
+
+  out=$(run_labels "$p" close 21 --landed "$unpublished" --reason "the fixture cause" --evidence "the fixture evidence" 2>&1)
+  status=$?
+  assert_eq "3" "$status" "a closure on a commit only the local base carries is a policy refusal: $out"
+  assert_contains "$out" "not-on-base" "the refusal names its reason"
+  assert_contains "$out" "origin/main" "and the ref the claim was read against"
+  [ ! -s "$log" ] || fail "a refused closure wrote to the tracker: $(cat "$log")"
+
+  # A commit the remote carries is the same call, accepted: the refusal is about the remote, not the path.
+  : > "$log"
+  out=$(run_labels "$p" close 21 --landed "$published" --reason "the fixture cause" --evidence "the fixture evidence" 2>&1)
+  status=$?
+  assert_eq "0" "$status" "a closure on a commit the remote carries is recorded: $out"
+  assert_contains "$(grep 'issue edit' "$log" || true)" "--add-label status/fixed-by" "the settled state is recorded"
+  assert_eq "1" "$(grep -c 'issue close' "$log")" "and the item is closed"
 }

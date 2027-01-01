@@ -93,6 +93,7 @@ ISSUES_SHELL_CASES=(
   'close#aProfileThatNamesOnlyTheBaseKeepsTheAllowlist'
   'close#namesTheSettledStateItDisplaces'
   'close#refusesAClosureTheBaseDoesNotCarry'
+  'close#aLandingClaimTheRemoteDoesNotCarryIsRefused'
   'decisions#listsTheQueueAndItsQuestions'
   'decisions#theQuestionIsNotTheVerdictWord'
   'decisions#aParkedItemIsListedAsParked'
@@ -315,6 +316,7 @@ issues_run_shell_case() {
     'close#aProfileThatNamesOnlyTheBaseKeepsTheAllowlist') case_close_aProfileThatNamesOnlyTheBaseKeepsTheAllowlist ;;
     'close#namesTheSettledStateItDisplaces') case_close_namesTheSettledStateItDisplaces ;;
     'close#refusesAClosureTheBaseDoesNotCarry') case_close_refusesAClosureTheBaseDoesNotCarry ;;
+    'close#aLandingClaimTheRemoteDoesNotCarryIsRefused') case_close_aLandingClaimTheRemoteDoesNotCarryIsRefused ;;
     'decisions#listsTheQueueAndItsQuestions') case_decisions_listsTheQueueAndItsQuestions ;;
     'decisions#theQuestionIsNotTheVerdictWord') case_decisions_theQuestionIsNotTheVerdictWord ;;
     'decisions#aParkedItemIsListedAsParked') case_decisions_aParkedItemIsListedAsParked ;;
@@ -3269,6 +3271,59 @@ case_close_refusesAClosureTheBaseDoesNotCarry() {
   out=$(close_in_repo 25 --reason "fixed" --evidence "the case is green" --profile "$profile" 2>&1); status=$?
   assert_eq "0" "$status" "a closure naming no commit keeps the behaviour it had: $out"
   assert_eq "1" "$(grep -c 'issue close' "$log")" "and it still closes the item"
+  return 0
+}
+
+# A landing is a claim about what the remote holds, not about this working copy (#1816). A loop closure's
+# evidence is the item's branch, `adopt-item` cherry-picks a finished attempt onto the local base and pushes
+# nothing (#1788), so a commit can sit on `main` alone and never be received by `origin/main` — the state that
+# closed #1620 on 2026-12-29 while the remote never got `aad747128`. The closure therefore reads its commit
+# against the base's remote-tracking ref where this tree has one, and against the local branch only where it
+# has none.
+case_close_aLandingClaimTheRemoteDoesNotCarryIsRefused() {
+  local dir repo remote log out status published unpublished profile
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"; repo="$dir/repo"; remote="$dir/remote.git"
+  mkdir -p "$repo"
+  git init -q --bare "$remote" || fail "could not create the throwaway remote"
+  git -C "$repo" init -q -b main || fail "could not create the throwaway repository"
+  git -C "$repo" config user.email selftest@example.invalid
+  git -C "$repo" config user.name selftest
+  printf 'the base\n' > "$repo/FILE"
+  git -C "$repo" add -A >/dev/null 2>&1
+  git -C "$repo" commit -qm base >/dev/null 2>&1 || fail "could not commit the base"
+  git -C "$repo" remote add origin "$remote" >/dev/null 2>&1
+  git -C "$repo" push -q origin main >/dev/null 2>&1 || fail "could not publish the base to the remote"
+  published=$(git -C "$repo" rev-parse HEAD)
+  # A commit the local base carries and the remote never received: `adopt-item` cherry-picked it onto `main`
+  # and nothing pushed it (#1788), which is the state #1620's closure cited.
+  printf 'the fix\n' > "$repo/FIX"
+  git -C "$repo" add -A >/dev/null 2>&1
+  git -C "$repo" commit -qm fix >/dev/null 2>&1 || fail "could not commit the fix on the local base"
+  unpublished=$(git -C "$repo" rev-parse HEAD)
+  assert_eq "$published" "$(git -C "$repo" rev-parse origin/main)" "the remote-tracking ref stayed where the base was published"
+  export GH_STUB_DIR="$dir" GH_STUB_RECORD="$log"
+  profile=$(profile_path)
+
+  # The closure runs in the throwaway repository, whose remote is the tree the claim is about.
+  close_in_repo() { ( cd "$repo" && run_tool close.sh "$@" ); }
+
+  status_tracker "$dir" 26 status/on-hold class/bug category/car source/agent agent/eligible
+  out=$(close_in_repo 26 --reason "fixed" --evidence "the commit $unpublished" --landed "$unpublished" \
+    --profile "$profile" 2>&1); status=$?
+  assert_eq "3" "$status" "a closure naming a commit only the local base carries is a policy refusal: $out"
+  assert_contains "$out" "not-on-base" "the refusal names its reason"
+  assert_contains "$out" "$unpublished" "and the commit the claim rests on"
+  assert_contains "$out" "origin/main" "and the ref that does not carry it"
+  [ ! -s "$log" ] || fail "nothing may be written for a claim the remote does not carry: $(cat "$log")"
+
+  # The same claim on a commit the remote carries closes the item: the refusal is about the remote, not the
+  # path this closure happened to take.
+  status_tracker "$dir" 27 status/on-hold class/bug category/car source/agent agent/eligible
+  out=$(close_in_repo 27 --reason "fixed" --evidence "the remote carries $published" --landed "$published" \
+    --profile "$profile" 2>&1); status=$?
+  assert_eq "0" "$status" "a closure on a commit the remote carries succeeds: $out"
+  assert_contains "$(cat "$log")" "--add-label status/fixed-by" "the settled state is recorded"
+  assert_eq "1" "$(grep -c 'issue close' "$log")" "and the item is closed"
   return 0
 }
 

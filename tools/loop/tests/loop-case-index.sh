@@ -287,6 +287,7 @@ loop_run_shell_case() {
     'labels#closeNamesTheSettledTransition') fn=case_labels_closeNamesTheSettledTransition ;;
     'labels#closeRemovesTheShapingLabel') fn=case_labels_closeRemovesTheShapingLabel ;;
     'labels#closeRefusesACommitTheBaseDoesNotCarry') fn=case_labels_closeRefusesACommitTheBaseDoesNotCarry ;;
+    'labels#aCommitOnlyTheLocalBaseCarriesIsRefused') fn=case_labels_aCommitOnlyTheLocalBaseCarriesIsRefused ;;
     'labels#reconcileWithdrawsAStaleInFlightLabel') fn=case_labels_reconcileWithdrawsAStaleInFlightLabel ;;
     'labels#reconcileRestoresALabelTheRecordRequires') fn=case_labels_reconcileRestoresALabelTheRecordRequires ;;
     'labels#reconcileLeavesTheOtherLabelsAlone') fn=case_labels_reconcileLeavesTheOtherLabelsAlone ;;

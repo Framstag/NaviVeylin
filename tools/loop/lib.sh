@@ -693,11 +693,24 @@ loop_base_ref() { printf '%s\n' "${LOOP_BASE_REF:-main}"; }
 #
 # The answers are told apart because a caller reports different things: a commit the tree does not have and a base
 # branch that does not resolve are both no verdict about the item, and only `1` is the item's own state.
+# The ref a landing claim is read against (#1816): the base's remote-tracking ref where this tree carries one, and
+# the local branch where it carries none — a tree with no remote has no other base to read. The loop's own landing
+# is a merge into the local base and nothing pushes it (#1788), so reading the local branch closed #1620 on
+# 2026-12-29 on a commit the remote never received. One definition, because `labels.sh` names the ref in its refusal
+# and `loop_landed_on_base` reads it.
+loop_landed_base_ref() {
+  local ref
+  ref=$(loop_base_ref)
+  git -C "$LOOP_ROOT" rev-parse --verify --quiet "refs/remotes/origin/${ref}^{commit}" >/dev/null 2>&1 \
+    && ref="origin/${ref}"
+  printf '%s\n' "$ref"
+}
+
 loop_landed_on_base() { # <ref> → 0 the base branch carries it, 1 it does not, 2 the ref does not resolve, 3 no base
   local ref="${1:-}" commit base base_ref
+  base_ref=$(loop_landed_base_ref)
   [ -n "$ref" ] || return 2
   commit=$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "${ref}^{commit}" 2>/dev/null) || return 2
-  base_ref=$(loop_base_ref)
   base=$(git -C "$LOOP_ROOT" rev-parse --verify --quiet "${base_ref}^{commit}" 2>/dev/null) || return 3
   git -C "$LOOP_ROOT" merge-base --is-ancestor "$commit" "$base" >/dev/null 2>&1 && return 0
   return 1

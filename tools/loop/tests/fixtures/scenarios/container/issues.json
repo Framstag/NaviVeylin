@@ -76,5 +76,30 @@
         "name": "agent/eligible"
       }
     ]
+  },
+  {
+    "number": 98,
+    "title": "A task of a live change, filed as its own item",
+    "body": "- **Observed** ✗: the task is not done.\n\n- **Change** ⊨: `the-factory-measures-itself`, task 2.3.",
+    "author": {
+      "login": "Framstag"
+    },
+    "issueType": {
+      "name": "Bug"
+    },
+    "labels": [
+      {
+        "name": "class/improvement"
+      },
+      {
+        "name": "category/build-and-harness"
+      },
+      {
+        "name": "status/open"
+      },
+      {
+        "name": "agent/eligible"
+      }
+    ]
   }
 ]

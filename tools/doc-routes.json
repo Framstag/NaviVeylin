@@ -908,6 +908,7 @@
         "BuildEvidence.md §4f \"verify `md5` after any `git stash` cycle before rebuilding\"",
         "BuildEvidence.md §4f \"the search scope's extent derivation is a host unit\"",
         "BuildEvidence.md §7 \"coverage is report-only — no threshold gate.\"",
+        "BuildEvidence.md §7 \"a change's own new lines are measured against their own floor\"",
         "BuildEvidence.md §7 \"two engines report coverage.\"",
         "BuildEvidence.md §7 \"the JNI module has two provenances, and each is its own report and its own coverage-row key\"",
         "BuildEvidence.md §7 \"the agent is attached by default; `-PnoCoverage` detaches it\"",

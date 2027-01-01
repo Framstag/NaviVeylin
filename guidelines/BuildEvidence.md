@@ -307,6 +307,11 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
 
 - **Rule: coverage is report-only — no threshold gate.** `./gradlew test` never fails on coverage percentages;
   measurement is an explicit, separate step.
+- **Rule: a change's own new lines are measured against their own floor** (change
+  `the-factory-measures-itself`, spec `factory-self-measurement`): the `diff-coverage` row attributes the merged
+  diff's added lines to the module whose report carries them, against 80 percent — above the module's 70 — so a
+  change that adds untested lines is named with the paths it left unexecuted instead of passing on its module's
+  average. Like every row it is report-only: it files one condition per module and refuses no commit.
 - **Rule: two engines report coverage.** JVM unit tests only (Robolectric runs on the host JVM and is covered;
   no instrumented/device coverage):
   - `app`, `auto`, `core` use Kover 0.9.9: `./gradlew :koverHtmlReport :koverXmlReport` (root merge),

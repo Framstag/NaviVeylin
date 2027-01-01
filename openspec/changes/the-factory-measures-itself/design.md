@@ -74,9 +74,10 @@ reading rule once mis-voted 48 of 49 verdicts (`guidelines/Backlog.md` §6).
 
 - `consecutive: 2` for every number that can move with one change (a size, a rate, a percentage); `1` for a
   condition that is a fact once (a case that flipped on one commit, a skeleton that is over its recorded size).
-- A `baseline-multiple` bound where the number is a multiple of a recorded figure (`diff-coverage` against the
-  module floor, `item-spend-outlier` against the class median), so a re-tuned figure moves one recorded value and
-  not the row.
+- A `baseline-multiple` bound where the number is a multiple of a recorded figure (`item-spend-outlier` against
+  the class median), so a re-tuned figure moves one recorded value and not the row. `diff-coverage` names its
+  floor instead (`below-floor 80`): the recorded decision of 2026-12-14 fixed it above the module's 70 rather
+  than as a multiple of that row, so the two figures move independently.
 - `maxFilings` where one run can hold many conditions of the same shape (`flake-rate`, `gate-retries`), so a
   mis-fitted bound costs one summary item rather than one item per condition (issue #666).
 - A fingerprint over the *condition* — the case, the path, the class, the prompt field — never over the check

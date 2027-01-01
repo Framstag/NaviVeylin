@@ -2,9 +2,16 @@
 
 ## 1. The proof a change carries is mechanical
 
-- [ ] 1.1 `tools/sensors/metrics/diff-coverage.sh` + a `diff-coverage` row: the new-line share of a merged diff,
+- [x] 1.1 `tools/sensors/metrics/diff-coverage.sh` + a `diff-coverage` row: the new-line share of a merged diff,
   derived from the Kover/JaCoCo XML the coverage row already consumes, bound `below-floor 80`, `consecutive 2`,
-  fingerprint `module`; the row's body names the paths whose new lines are uncovered.
+  fingerprint `module`; the row's body names the paths whose new lines are uncovered. Landed: the row declares
+  which report belongs to which module (`reports`, five entries — `app`/`auto`/`core` Kover, the Java module's own
+  and vendored JaCoCo), a line the report does not carry is counted neither way, and the two cases are
+  `diffCoverage#theBoundFiresOnTheChangesOwnLines` (half the new lines, a violation naming the uncovered path)
+  and `diffCoverage#theFingerprintIsTheModule` (two modules, two identities, unchanged when the bound is retuned)
+  — `evidence/red/diffCoverage-theBoundFiresOnTheChangesOwnLines.txt`,
+  `evidence/green/diffCoverage-theBoundFiresOnTheChangesOwnLines.txt`.
+  LOOP-ROUTE: guidelines/BuildEvidence.md §7
 - [ ] 1.2 `tools/loop/evidence-check.sh` gains class **C7 freshness**: every cited `path:NN` is dated at or after
   `git log -1 --format=%ct -- <path>`, refused with the path and the following commit on the line.
 - [ ] 1.3 `tools/check-falsification.sh` + `tools/tests/check-falsification-selftest.sh`: a change that adds a

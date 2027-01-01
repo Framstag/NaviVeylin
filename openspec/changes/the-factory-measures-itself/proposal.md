@@ -64,9 +64,9 @@ its previous row count, and a check that is reverted leaves the gate's step list
 
 This change was archived on 2026-12-15 with **1 of 22 tasks done**, and it archived its spec delta: the requirement
 *A case that flips on one commit is reported* is in `openspec/specs/factory-self-measurement/spec.md`. The archive is
-not evidence that the change's work landed — 17 of the artifacts its tasks name are absent from `main`:
+not evidence that the change's work landed — 16 of the artifacts its tasks name are absent from `main`:
 
-    tools/sensors/metrics/{diff-coverage,fix-recurrence,review-escape,gate-retries,item-spend,decision-age,shaping-age,archived-case-drift}.sh
+    tools/sensors/metrics/{fix-recurrence,review-escape,gate-retries,item-spend,decision-age,shaping-age,archived-case-drift}.sh
     tools/check-{review-tier,falsification,prompt-fence,decision-shadow,arm-write-preconditions,spec-validity}.sh
     tools/review-tiers.tsv, tools/tests/check-{falsification,spec-validity}-selftest.sh
 

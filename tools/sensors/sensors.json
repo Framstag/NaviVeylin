@@ -76,6 +76,26 @@
       "fingerprint": { "fields": ["module"] }
     },
     {
+      "id": "diff-coverage",
+      "cmd": "tools/sensors/metrics/diff-coverage.sh",
+      "cron": "0 6 * * *",
+      "threshold": 80,
+      "comparison": "below-floor",
+      "consecutive": 2,
+      "class": "improvement",
+      "category": "verification",
+      "lifecycle": "file+close",
+      "comment": "The new lines of a merged diff, against a floor above the module's 70 (item #1360, decision recorded 2026-12-14): the `coverage` row applies a module-wide floor, so a change that adds four hundred untested lines passes it and \"the new lines are proven\" stays an opinion. The row declares which report belongs to which module (design D12: the registry is data), because the merged root report cannot say which module a line came from and the module is the fingerprint.",
+      "reports": [
+        { "module": "app", "xml": "app/build/reports/kover/report.xml" },
+        { "module": "auto", "xml": "auto/build/reports/kover/report.xml" },
+        { "module": "core", "xml": "core/build/reports/kover/report.xml" },
+        { "module": "osmscout-client-java", "xml": "osmscout-client-java/build/reports/jacoco/test/jacocoTestReport.xml" },
+        { "module": "osmscout-client-java-vendored", "xml": "osmscout-client-java/build/reports/jacoco/vendored/jacocoVendoredTestReport.xml" }
+      ],
+      "fingerprint": { "fields": ["module"] }
+    },
+    {
       "id": "source-size",
       "cmd": "tools/sensors/metrics/source-size.sh",
       "cron": "0 8 * * *",

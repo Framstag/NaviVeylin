@@ -55,6 +55,7 @@
         "Registry",
         "close",
         "create",
+        "diffCoverage",
         "flake",
         "guard",
         "hotspot",

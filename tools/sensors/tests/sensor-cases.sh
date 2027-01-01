@@ -131,6 +131,8 @@ SENSOR_CASES=(
   'packageCohesion#aDeclarationKeywordIsNotATypeName'
   'packageCohesion#aRowBelowTheFileFloorReportsNothing'
   'flake#aCaseThatFlipsOnOneTreeIsReported'
+  'diffCoverage#theBoundFiresOnTheChangesOwnLines'
+  'diffCoverage#theFingerprintIsTheModule'
   'sensors#aKeptBranchPastTheBoundIsARow'
   'sensors#aLandedBranchClosesItsRow'
   'sensors#aBranchNamingNoItemIsFiledAsUnattributed'
@@ -182,6 +184,8 @@ sensor_run_case() {
     'packageCohesion#aDeclarationKeywordIsNotATypeName') case_packageCohesion_aDeclarationKeywordIsNotATypeName ;;
     'packageCohesion#aRowBelowTheFileFloorReportsNothing') case_packageCohesion_aRowBelowTheFileFloorReportsNothing ;;
     'flake#aCaseThatFlipsOnOneTreeIsReported') case_flake_aCaseThatFlipsOnOneTreeIsReported ;;
+    'diffCoverage#theBoundFiresOnTheChangesOwnLines') case_diffCoverage_theBoundFiresOnTheChangesOwnLines ;;
+    'diffCoverage#theFingerprintIsTheModule') case_diffCoverage_theFingerprintIsTheModule ;;
     'update#commentPostsExactlyOnce') case_update_commentPostsExactlyOnce ;;
     'update#commentRefusesOnPolicyFailure') case_update_commentRefusesOnPolicyFailure ;;
     'close#sensorScopeRefusesAForeignIssue') case_close_sensorScopeRefusesAForeignIssue ;;
@@ -4649,4 +4653,95 @@ case_flake_aCaseThatFlipsOnOneTreeIsReported() {
   assert_contains "$findings" '"verdict":"clear"' "an archive with no gate log is a clear, not a failed check"
   assert_contains "$findings" '"case":"stream-absent"' "and the absence is named as its own token"
 }
+
+# The share of a merged change's own new lines is measured against a floor of its own (item #1360): the
+# `coverage` row's floor is module-wide, so a change that adds untested lines passes it. This row joins the
+# merged diff's added lines to the Kover/JaCoCo report the coverage row already consumes, and its claim names
+# the paths whose new lines the report did not execute — so the share is a number, not a reviewer's opinion.
+case_diffCoverage_theBoundFiresOnTheChangesOwnLines() {
+  local dir out findings row
+  dir=$(scratch)
+  cd "$dir" || fail "cannot enter the fixture repository"
+  git init -q -b main . >/dev/null 2>&1 || fail "cannot create the fixture repository"
+  mkdir -p app/src/main/java/com/example app/build/reports/kover
+  printf 'fun kept() = 1\n' > app/src/main/java/com/example/Kept.kt
+  git_commit "$dir" base
+  # Four added executable lines, two of them executed: half of the change's own lines, under the row's 80.
+  printf 'fun proven() = 1\nfun proven2() = 2\nfun untested() = 3\nfun untested2() = 4\n' \
+    > app/src/main/java/com/example/Added.kt
+  printf '<report><package name="com/example"><sourcefile name="Added.kt"><line nr="1" mi="0" ci="3"/><line nr="2" mi="0" ci="3"/><line nr="3" mi="3" ci="0"/><line nr="4" mi="3" ci="0"/></sourcefile></package></report>\n' \
+    > app/build/reports/kover/report.xml
+  git_commit "$dir" change
+
+  out=$(cd "$dir" && SENSORS_ID=diff-coverage SENSORS_ROOT="$dir" SENSORS_THRESHOLD=80 \
+    SENSORS_CONDITIONS='[]' \
+    SENSORS_ROW='{"id":"diff-coverage","reports":[{"module":"app","xml":"app/build/reports/kover/report.xml"}]}' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/diff-coverage.sh" 2>&1)
+  assert_eq "0" "$?" "the measurement runs: $out"
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"module":"app"' "the module the report belongs to is the condition"
+  assert_contains "$findings" '"verdict":"violation"' "a change whose own new lines are below the floor is a violation"
+  assert_contains "$findings" '"measurement":"50.0"' "the share of the change's own new lines is the measurement"
+  assert_contains "$findings" 'Added.kt (2 line(s))' "the claim names the path whose new lines are uncovered"
+
+  # The row is the bound's owner: the script reads the registry's number and holds none of its own.
+  row=$(jq -c '.rows[] | select(.id == "diff-coverage")' "$SENSORS_ENGINE/sensors.json")
+  assert_eq "tools/sensors/metrics/diff-coverage.sh" "$(jq -r '.cmd' <<< "$row")" "the row runs this measurement"
+  assert_eq "80" "$(jq -r '.threshold' <<< "$row")" "the change's floor sits above the module's 70"
+  assert_eq "below-floor" "$(jq -r '.comparison' <<< "$row")" "and it is answered as a floor"
+  assert_eq "2" "$(jq -r '.consecutive' <<< "$row")" "two runs are owed before the row files"
+  assert_eq "app/build/reports/kover/report.xml" \
+    "$(jq -r '.reports[] | select(.module == "app") | .xml' <<< "$row")" \
+    "the row declares which report belongs to which module"
+  assert_empty "$(grep -nE 'threshold=[0-9]|threshold="?[0-9]' "$SENSORS_ENGINE/metrics/diff-coverage.sh" || true)" \
+    "the script holds no threshold constant"
+  assert_contains "$(cat "$SENSORS_ENGINE/metrics/diff-coverage.sh")" 'SENSORS_THRESHOLD' "the bound comes from the row"
+}
+
+# The condition's identity is the module the new lines belong to, never the check that reported them (item
+# #1360; issue #257's reading): two modules are two conditions, and retuning the bound moves no identity.
+case_diffCoverage_theFingerprintIsTheModule() {
+  local dir out findings module app_fp core_fp
+  dir=$(scratch)
+  cd "$dir" || fail "cannot enter the fixture repository"
+  git init -q -b main . >/dev/null 2>&1 || fail "cannot create the fixture repository"
+  mkdir -p app/src/main/java/com/example core/src/main/java/com/example
+  printf 'fun kept() = 1\n' > app/src/main/java/com/example/Kept.kt
+  printf 'fun kept() = 1\n' > core/src/main/java/com/example/Kept.kt
+  git_commit "$dir" base
+  printf 'fun added() = 1\nfun untested() = 2\n' > app/src/main/java/com/example/Added.kt
+  printf 'fun added() = 1\nfun untested() = 2\n' > core/src/main/java/com/example/Added.kt
+  for module in app core; do
+    mkdir -p "$module/build/reports/kover"
+    printf '<report><package name="com/example"><sourcefile name="Added.kt"><line nr="1" mi="0" ci="2"/><line nr="2" mi="2" ci="0"/></sourcefile></package></report>\n' \
+      > "$module/build/reports/kover/report.xml"
+  done
+  git_commit "$dir" change
+  app_fp=$(fingerprint_of module app)
+  core_fp=$(fingerprint_of module core)
+
+  out=$(cd "$dir" && SENSORS_ID=diff-coverage SENSORS_ROOT="$dir" SENSORS_THRESHOLD=80 \
+    SENSORS_CONDITIONS='[]' \
+    SENSORS_ROW='{"id":"diff-coverage","reports":[{"module":"app","xml":"app/build/reports/kover/report.xml"},{"module":"core","xml":"core/build/reports/kover/report.xml"}]}' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/diff-coverage.sh" 2>/dev/null)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" "\"fingerprint\":\"$app_fp\"" "the app module is its own condition"
+  assert_contains "$findings" "\"fingerprint\":\"$core_fp\"" "and core is another, under its own identity"
+  assert_eq "2" "$(printf '%s\n' "$findings" | grep -c '"verdict":"violation"' || true)" \
+    "each module under the floor is one condition, not one per check"
+
+  # The bound is not part of the identity: the same module read under a floor its share clears keeps its number.
+  out=$(cd "$dir" && SENSORS_ID=diff-coverage SENSORS_ROOT="$dir" SENSORS_THRESHOLD=10 \
+    SENSORS_CONDITIONS='[]' \
+    SENSORS_ROW='{"id":"diff-coverage","reports":[{"module":"app","xml":"app/build/reports/kover/report.xml"}]}' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/diff-coverage.sh" 2>/dev/null)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" "\"fingerprint\":\"$app_fp\"" "a retuned bound moves no identity"
+  assert_contains "$findings" '"verdict":"clear"' "and the module clears under the floor it now meets"
+  assert_not_contains "$findings" "\"fingerprint\":\"$core_fp\"" "a module the row did not read is no condition"
+}
+
 

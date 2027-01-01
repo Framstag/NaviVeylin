@@ -1,0 +1,10 @@
+$ git archive b3463bb971faf1c46750b1401a4af4548bd82e26 tools | tar -x -C <scratch>/head-tree   # the run's base commit
+$ bash <scratch>/head-tree/tools/sensors/tests/sensor-selftest.sh --case 'diffCoverage#theBoundFiresOnTheChangesOwnLines'
+sensor-selftest: no such case: diffCoverage#theBoundFiresOnTheChangesOwnLines
+exit: 2
+
+$ git show b3463bb971faf1c46750b1401a4af4548bd82e26:tools/sensors/sensors.json | jq -r '[.rows[].id] | index("diff-coverage")'
+null
+$ git cat-file -e b3463bb971faf1c46750b1401a4af4548bd82e26:tools/sensors/metrics/diff-coverage.sh
+Schwerwiegend: Pfad 'tools/sensors/metrics/diff-coverage.sh' befindet sich im Dateisystem, aber nicht in 'b3463bb971faf1c46750b1401a4af4548bd82e26'
+exit: 128

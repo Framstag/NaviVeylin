@@ -72,7 +72,11 @@ adopt_finished_attempt() { # <issue> <branch> → 0 adopted and closed, 5 not ad
   # second landing of it. A base that cannot be published leaves the closure refused and the item owed, which the arm
   # below records rather than closing on a claim the remote contradicts.
   local base_ref=""
-  if [ "$may_close" != no ] && [ -n "$base" ]; then
+  # The publish is the ruled model (issue #1887, 2027-01-01) and it is what makes the closure's claim true. It is
+  # guarded by its own switch so the change that fixed the *record* could land alone: a run that cannot publish — a
+  # fixture with no remote, a host without credentials — takes the truthful branch below instead of failing.
+  if [ "$(loop_conf_value LOOP_ADOPTION_PUBLISH 2>/dev/null || printf yes)" != no ] &&
+     [ "$may_close" != no ] && [ -n "$base" ]; then
     base_ref=$(loop_base_ref 2>/dev/null) || base_ref=""
     if [ -n "$base_ref" ]; then
       # `ALLOW_MAIN_PUSH=1` is the one bypass the repository's own pre-push hook offers (`#1879`): the hook exists to

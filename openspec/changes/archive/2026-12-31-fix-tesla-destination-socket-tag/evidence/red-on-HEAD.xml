@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
-  <testsuite tests="3" failures="1" errors="0" skipped="0" timestamp="2026-12-31T23:15:13Z" name="red-on-HEAD.bin" hostname="tbd" time="0.001">
+  <testsuite tests="3" failures="1" errors="0" skipped="0" timestamp="2027-01-01T01:15:50Z" name="red-retry.bin" hostname="tbd" time="0.001">
     <properties>
-      <property name="random-seed" value="1105143753"/>
+      <property name="random-seed" value="3420327171"/>
     </properties>
-    <testcase name="ChargingStation Parse reads socket:tesla_destination as TeslaDestination" time="0.000" classname="red-on-HEAD.bin.global" status="run">
+    <testcase name="ChargingStation Parse reads socket:tesla_destination as TeslaDestination" time="0.000" classname="red-retry.bin.global" status="run">
       <failure message="value-&gt;GetSockets().size()==1" type="REQUIRE">
         FAILED:
   REQUIRE( value->GetSockets().size()==1 )

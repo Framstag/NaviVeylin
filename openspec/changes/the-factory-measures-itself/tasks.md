@@ -44,10 +44,18 @@
 
 ## 4. The factory's machinery is checked
 
-- [ ] 4.1 `tools/check-review-tier.sh` + `tools/review-tiers.tsv`: classify a diff's paths (through the
+- [x] 4.1 `tools/check-review-tier.sh` + `tools/review-tiers.tsv`: classify a diff's paths (through the
   path→rules map `tools/doc-routes.json`) into the declared tiers and assert that a tier-1 path was given a
   reviewer round; `tools/loop/review-arm.sh` records the tier on the report. Cases
-  `review-tier#aLowRiskPathSetNeedsNoReader`, `review-tier#aHighRiskPathWithoutAReaderIsRefused`.
+  `review-tier#aLowRiskPathSetNeedsNoReader`, `review-tier#aHighRiskPathWithoutAReaderIsRefused`. Landed: the
+  checker takes its two paths from `tools/tooling.json` (`reviewTiers`, `docRoutes`) and refuses a table defect — a
+  tier that is neither 0 nor 1, a row with no reason, a row no tracked path reaches, a tier-1 row no route reaches,
+  a table declaring no tier-1 row; the three root build files the table names as tier 1 were routed
+  (`*.gradle.kts`, `gradle.properties`) rather than demoted. `review_round_tier` in `tools/loop/review-arm.sh`
+  records the round's tier as the `review-tier` event beside the round it read, declared in
+  `tools/loop/events.tsv`. `tools/tests/check-review-tier-selftest.sh` holds the cases and
+  `tools/tests/check-review-tier-mutations.json` is the revert-check: the tier-1 row commented out, case two red,
+  restored, green.
 - [ ] 4.2 `tools/check-prompt-fence.sh` + self-test + mutation that unfences one field: every tracker-derived
   value in `tools/loop/prompts/*.md` and at every interpolating site appears inside a delimited field. Case
   `fence#anUnfencedTrackerFieldIsRefused`.

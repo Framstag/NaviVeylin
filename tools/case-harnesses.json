@@ -277,6 +277,19 @@
       "why": "the Sonar workflow's declared triggers and exclusions."
     },
     {
+      "id": "review-tier",
+      "kind": "command",
+      "command": [
+        "bash",
+        "tools/tests/check-review-tier-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "review-tier"
+      ],
+      "why": "the review obligation's declared tiers: which paths owe a reviewer round and which do not."
+    },
+    {
       "id": "sonar-findings",
       "kind": "command",
       "command": [

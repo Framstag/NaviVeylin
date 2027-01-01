@@ -448,6 +448,22 @@
       ]
     },
     {
+      "glob": "*.gradle.kts",
+      "sections": [
+        "Build.md §3",
+        "BuildEvidence.md §4",
+        "BuildRelease.md §5"
+      ],
+      "rules": []
+    },
+    {
+      "glob": "gradle.properties",
+      "sections": [
+        "BuildGate.md §2d"
+      ],
+      "rules": []
+    },
+    {
       "glob": "auto/**",
       "sections": [
         "DesignCrossVariant.md §8a",

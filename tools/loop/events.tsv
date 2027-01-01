@@ -143,6 +143,7 @@ child-start-retry	child:ident+retry:num+of:num+delay:num+retry_max:num+retry_del
 review-announce-unrecorded	round:num+change:ident	run: review round %s could not be announced on the branch — a later run may adopt %s as if no review had been asked for\n
 review-answer-cut-retry	round:num+last:text	run: the round %s answer was cut short (%s) — retrying the round once\n
 review-answer-unrecorded	round:num+change:ident	run: the round %s answer could not be recorded on the branch — a later run reads %s as never answered\n
+review-tier	round:num+tier:text+paths:num	run: review round %s read its diff as tier %s over %s path(s)\n
 review-failed-unrecorded	-	run: the failed review could not be recorded on the branch — a later run may adopt it\n
 review-refusal-unrecorded	round:num+change:ident	run: the refusal of round %s could not be recorded on the branch — a later run reads %s as a round nobody answered\n
 record-rotated	bound:num+kept:path	run: the record passed %s bytes and is rotated — the file it replaced is kept at %s\n

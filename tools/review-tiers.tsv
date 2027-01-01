@@ -1,0 +1,28 @@
+# review-tiers.tsv — what a diff's paths cost to get wrong, and so whether it owes a reader.
+#
+# The review appetite used to be all-or-nothing (`LOOP_REVIEW_DEFAULT=on`, `LOOP_PRE_GATE_REVIEW_DEFAULT=on` in
+# `tools/loop/loop.conf`): a documentation edit and a change to the native boundary were given the same reviewer
+# round. The obligation is keyed by path and never by the diff's size — a one-line change to the native boundary
+# is the most expensive thing in this tree to get wrong — and it is read through the path→rules map
+# (`tools/doc-routes.json`), so a tier-1 row that no route reaches is refused by `tools/check-review-tier.sh`.
+#
+# Tier 0: the paths a reader need not read. Tier 1: the paths that owe a reviewer round.
+#
+# A path's tier is the **highest** tier among the rows that match it, so a narrow tier-1 row under a wide tier-0
+# family is how an exception is declared. A path no row matches is tier 0.
+#
+# Format: <tier>\t<glob>\t<why>. Blank lines and `#` lines are not rows.
+
+0	guidelines/**	prose that states a rule: a wrong sentence is corrected by the next change that reads it
+0	docs/**	a dated study or a design note, read by a person and measured by nothing
+0	openspec/**	the change and capability documents: the delta a review reads, not a behaviour a phone runs
+0	tools/**	the tooling: a broken step reddens its own selftest before it reaches a phone
+1	tools/loop/**	the run's engine: a wrong bound or refusal spends a night of the budget nobody gets back
+1	app/**	the compiled app: every behaviour, every screen and the native boundary
+1	auto/**	the Android Auto module: the same behaviour, one projection away
+1	core/**	the shared module every surface compiles against
+1	buildSrc/**	a build plugin: a wrong one reddens every module at once
+1	build.gradle.kts	the root build: an exclusion or a toolchain here reaches every module
+1	settings.gradle.kts	the module set every build resolves
+1	gradle.properties	the flags every module's build reads
+1	.github/workflows/**	the pipeline that decides what reaches the base branch

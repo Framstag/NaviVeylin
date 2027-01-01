@@ -2141,6 +2141,7 @@ ${timeout_claim:-the recorded context bound}${continuation_phases:+ · the phase
       review_rounds=$round
       diff_file="$item_dir/review-$round.diff"
       write_review_diff "$diff_base" "$diff_file"
+      review_round_tier
       # The round's three parts, each capped (issue #924); the section is empty when none of them is over it.
       review_inputs=$(bound_review_inputs "$diff_file" "${pre_gate_report:-}")
       review_input_cut_scale=$(review_input_scale_of "$diff_file")

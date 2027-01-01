@@ -10,6 +10,24 @@ source "$here/evidence.sh"
 # shellcheck source=tools/loop/child.sh
 source "$here/child.sh"
 
+# ── the tier the round's diff was owed a reader for (issue #1359) ──────────────────────────────────────────────
+#
+# The review appetite is not one setting for every diff: `tools/review-tiers.tsv` declares which paths cost enough to
+# get wrong that a reader must read them, and `tools/check-review-tier.sh` classifies the round's own diff through it.
+# The arm records the tier it read beside the round, so the item's report says whether the round was owed or was given
+# to a diff that owed no reader. The obligation is *recorded* here and never enforced: refusing the phase the run is
+# already inside spends the item to save a round, and the check's own refusal lives where a diff is offered for review.
+review_round_tier() { # reads $diff_base, $round; records the diff's tier beside the round
+  local root="${LOOP_ROOT:-$(cd "$here/../.." && pwd)}" tier="-" paths=0 file
+  file=$(mktemp "${TMPDIR:-/tmp}/review-tier.XXXXXX") || return 0
+  git -C "$root" diff --name-only "$diff_base" 2>/dev/null > "$file" || : > "$file"
+  paths=$(grep -c . "$file" || true)
+  tier=$(bash "$root/tools/check-review-tier.sh" --root "$root" --paths "$file" --max-tier 2>/dev/null) || tier="-"
+  rm -f "$file"
+  [ -n "$tier" ] || tier="-"
+  loop_emit review-tier round="$round" tier="$tier" paths="$paths"
+}
+
 # ── the round's child, its retry and the restart a bound bought (issues #224, #918; lifted by #1292) ─────
 #
 # The child below is started, read and then possibly started again, and only the three things a round needs are

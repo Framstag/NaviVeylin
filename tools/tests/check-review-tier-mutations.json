@@ -1,0 +1,14 @@
+{
+  "comment": "The revert-check of task 4.1 of `the-factory-measures-itself`: a tier-1 row taken out of `tools/review-tiers.tsv` must let a diff that was given no reviewer round through, so `review-tier#aHighRiskPathWithoutAReaderIsRefused` — the case that refuses a tier-1 path in such a diff — goes red on the mutated table and green again when the row is back. The row is removed by commenting it out, which is how the table's own reader skips a line, so the mutated file stays a file the check reads. Run it with `bash tools/mutate.sh --mutations tools/tests/check-review-tier-mutations.json`; `.pi/skills/mutation-runner` owns how, `.pi/skills/revert-check` owns the rule.",
+  "case-cmd": "bash tools/tests/check-review-tier-selftest.sh --case {case}",
+  "mutations": [
+    {
+      "label": "4.1",
+      "case": "review-tier#aHighRiskPathWithoutAReaderIsRefused",
+      "file": "tools/review-tiers.tsv",
+      "search": "1\ttools/loop/**\tthe run's engine: a wrong bound or refusal spends a night of the budget nobody gets back",
+      "replace": "# the tier-1 row this mutation removed",
+      "why": "a tier-1 path with no reader is refused only while the table still declares it tier 1"
+    }
+  ]
+}

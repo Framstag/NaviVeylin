@@ -5,8 +5,10 @@
 - [ ] 1.1 `tools/sensors/metrics/diff-coverage.sh` + a `diff-coverage` row: the new-line share of a merged diff,
   derived from the Kover/JaCoCo XML the coverage row already consumes, bound `below-floor 80`, `consecutive 2`,
   fingerprint `module`; the row's body names the paths whose new lines are uncovered.
-- [ ] 1.2 `tools/loop/evidence-check.sh` gains class **C7 freshness**: every cited `path:NN` is dated at or after
-  `git log -1 --format=%ct -- <path>`, refused with the path and the following commit on the line.
+- [x] 1.2 `tools/loop/evidence-check.sh` gains class **C7 freshness**: every cited `path:NN` is dated at or after
+  `git log -1 --format=%ct -- <path>`, refused with the path and the following commit on the line. Landed #1361:
+  case `evidence#aStaleCitationIsRefused`, red `evidence/red/citation-aStaleCitationIsRefused.txt`, green
+  `evidence/green/citation-aStaleCitationIsRefused.txt`.
 - [ ] 1.3 `tools/check-falsification.sh` + `tools/tests/check-falsification-selftest.sh`: a change that adds a
   guard test must cite a red-then-green pair (mutation text, failing case id, both run ids); a revert-check task
   with no pair is refused before archive. Case `falsification#aGuardWithoutARedIsRefused`.

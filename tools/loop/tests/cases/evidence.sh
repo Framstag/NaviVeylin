@@ -9,6 +9,7 @@
 loop_shell_cases() {
   printf '%s\n' 'evidence#scansWhatTheProfileNames'
   printf '%s\n' 'evidence#aCutAtTheCapKeepsEveryWholeLine'
+  printf '%s\n' 'evidence#aStaleCitationIsRefused'
 }
 
 case_evidence_scansWhatTheProfileNames() {
@@ -69,4 +70,31 @@ EOF
     "the fragment the cap left is not handed as a line of the reading"
   assert_contains "$out" "1 of the 3" "and the marker counts the one finding line the quote carries"
   assert_contains "$out" "pre-gate-review.md" "the marker names the report the whole of the findings stands in"
+}
+case_evidence_aStaleCitationIsRefused() {
+  # files: tools/loop/ tools/loop/evidence-check.sh tools/loop/loop.conf tools/pi-child-events.sh tools/tooling.json
+  local p out code
+  p=$(new_project)
+  mkdir -p "$p/src/module" "$p/build/test-results" "$p/openspec/changes/demo" "$p/tools/loop"
+  printf '| § | issue |\n|---|---|\n| 12 | #7 |\n' > "$p/table.md"
+  printf 'fun a() = 1\nfun b() = 2\nfun c() = 3\n' > "$p/src/module/Foo.kt"
+  printf 'LOOP_EVIDENCE_SCAN_PATHS="src/module"\nLOOP_EVIDENCE_XML_DIR="build/test-results"\n' > "$p/tools/loop/loop.conf"
+  printf -- '- Files: `src/module/Foo.kt:2`\n' > "$p/openspec/changes/demo/proposal.md"
+  git -C "$p" add -A >/dev/null 2>&1
+  git -C "$p" commit -q -m "the tree the citation quotes" >/dev/null 2>&1 || fail "could not commit the fixture"
+
+  # The artifact that carries the citation is at least as new as the commit it quotes, which is every citation a
+  # live change writes: green.
+  out=$( cd "$p" && bash "$LOOP_ENGINE/evidence-check.sh" openspec/changes/demo --root . --table table.md 2>&1 ); code=$?
+  assert_eq 0 "$code" "a citation at least as new as its path's last commit passes: $out"
+  assert_contains "$out" "ok   C7 freshness: 1 citations dated, 0 stale" "and C7 is the check that dated it"
+
+  # The same citation, written before that commit: its line 2 still resolves, so C5 stays green and only the date
+  # refuses it — the failure a growing file hides from a line-count check (issue #1361).
+  touch -t 200001010000 "$p/openspec/changes/demo/proposal.md"
+  out=$( cd "$p" && bash "$LOOP_ENGINE/evidence-check.sh" openspec/changes/demo --root . --table table.md 2>&1 ); code=$?
+  assert_eq 1 "$code" "a citation older than the commit that touched its path is refused: $out"
+  assert_contains "$out" "ok   C5 file:line: 1 resolved and in range" "the line number still resolves, which is why C5 cannot see it"
+  assert_contains "$out" "FAIL C7 src/module/Foo.kt:2" "the refusal names the citation"
+  assert_contains "$out" "$(git -C "$p" log -1 --format=%h -- src/module/Foo.kt)" "and the commit that followed it"
 }

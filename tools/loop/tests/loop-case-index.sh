@@ -206,6 +206,7 @@ loop_run_shell_case() {
     'worktree#seedsAllFourInputs') fn=case_worktree_seedsAllFourInputs ;;
     'evidence#scansWhatTheProfileNames') fn=case_evidence_scansWhatTheProfileNames ;;
     'evidence#aCutAtTheCapKeepsEveryWholeLine') fn=case_evidence_aCutAtTheCapKeepsEveryWholeLine ;;
+    'evidence#aStaleCitationIsRefused') fn=case_evidence_aStaleCitationIsRefused ;;
     'check#aRouteSectionResolvesAgainstItsDocument') fn=case_check_aRouteSectionResolvesAgainstItsDocument ;;
     'child#AGrowingGateLogIsProgress') fn=case_child_AGrowingGateLogIsProgress ;;
     'child#TheItemGateDoesNotRaiseTheChildCap') fn=case_child_TheItemGateDoesNotRaiseTheChildCap ;;

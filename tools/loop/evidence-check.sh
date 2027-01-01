@@ -23,6 +23,9 @@
 #   C6 route         the report's `LOOP-ROUTE: <doc> §<id>` names a document under the project's guideline
 #                    directory whose own `^## ` heading carries that id; a report with no route line is a WARN
 #                    until the project's configuration makes it a FAIL (`LOOP_EVIDENCE_ROUTE`)
+#   C7 freshness     every cited `path:NN` is dated by the artifact that carries it, and a citation older
+#                    than the cited path's last commit is stale whether or not its line number still resolves
+#                    (`git log -1 --format=%ct -- <path>`, issue #1361)
 #
 # Usage: evidence-check.sh <change-dir> [--table <file>] [--root .] [--conf <file>] [--scan <paths>]
 #                           [--xml-dir <path>] [--guidelines <dir>] [--route <warn|fail>] [--selftest]
@@ -35,7 +38,7 @@ here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=tools/loop/lib.sh
 source "$here/lib.sh"
 
-usage() { sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,29p' "$0" | sed 's/^# \{0,1\}//'; }
 
 # The recorded `§ → issue` table: the migration wrote it into its change directory, and archiving moved that
 # directory under `openspec/changes/archive/`. Either location is the same record.
@@ -68,7 +71,7 @@ run_checks() { # <change> <root> <table> <scan-paths> <xml-dir> <guideline-dir> 
 
   local mode="live"
   case "$change" in */openspec/changes/archive/*) mode="archived";; esac
-  [ "$mode" = "archived" ] && echo "note archived change: C1/C2 are report-only (archived artifacts keep their historical §-citations and a later run may have overwritten their XML); C3/C4/C5 stay strict"
+  [ "$mode" = "archived" ] && echo "note archived change: C1/C2 are report-only (archived artifacts keep their historical §-citations and a later run may have overwritten their XML); C3/C4/C5 stay strict; C7 is report-only there as C1/C2 are, because an archived citation was true when it was written"
 
   # ---- C1: §references ------------------------------------------------------------------
   local missing=0 exempt=0 total=0
@@ -187,6 +190,38 @@ run_checks() { # <change> <root> <table> <scan-paths> <xml-dir> <guideline-dir> 
     done
   done < <(grep -n '' $mds)
   echo "ok   C5 file:line: $fl_checked resolved and in range, $fl_unresolved unresolved or ambiguous"
+
+  # ---- C7: freshness ----------------------------------------------------------------------
+  # C5 resolves a citation by path and by line count, so a claim quoted against a file that has only grown still
+  # resolves after a later commit rewrote the lines it quotes (issue #1361). The date a citation carries is the
+  # artifact's own file time — the moment the line was written — and the date the cited path carries is its last
+  # commit: a citation dated before that commit is stale whether or not its line number still resolves. One git
+  # call per distinct cited path answers the whole change. A tree that is not a repository dates no path, and C7
+  # counts that rather than reading it as clean.
+  local fr_dated=0 fr_stale=0 fr_undated=0 fr_older=0
+  local c7_md c7_ref c7_file c7_rel c7_cite c7_commit
+  declare -A c7_path_ts=()
+  for c7_md in $mds; do
+    c7_cite=$(stat -c %Y "$c7_md" 2>/dev/null || stat -f %m "$c7_md" 2>/dev/null || true)
+    for c7_ref in $(grep -ohE '[A-Za-z0-9_./-]+\.(kt|java|kts|py|md|cpp|h|xml|gradle|sh|json):[0-9]+' "$c7_md" | sort -u || true); do
+      c7_file=$(resolve_ref "${c7_ref%:*}")
+      [ -n "$c7_file" ] || { fr_undated=$((fr_undated+1)); continue; }
+      c7_rel="${c7_file#./}"
+      c7_rel="${c7_rel#"${root%/}"/}"
+      if [ -z "${c7_path_ts[$c7_rel]+x}" ]; then
+        c7_path_ts[$c7_rel]=$(git -C "$root" log -1 --format=%ct -- "$c7_rel" 2>/dev/null || true)
+      fi
+      if [ -z "$c7_cite" ] || [ -z "${c7_path_ts[$c7_rel]}" ]; then fr_undated=$((fr_undated+1)); continue; fi
+      fr_dated=$((fr_dated+1))
+      [ "$c7_cite" -lt "${c7_path_ts[$c7_rel]}" ] || continue
+      if [ "$mode" = "archived" ]; then fr_older=$((fr_older+1)); else
+        c7_commit=$(git -C "$root" log -1 --format='%h %cs %s' -- "$c7_rel" 2>/dev/null || true)
+        echo "FAIL C7 $c7_ref in ${c7_md#"$root"/} is older than the commit that last touched it — $c7_commit"
+        fails=$((fails+1)); fr_stale=$((fr_stale+1))
+      fi
+    done
+  done
+  echo "ok   C7 freshness: $fr_dated citations dated, $fr_stale stale, $fr_undated undated (no commit or no file time), $fr_older stale in an archived change (report-only)"
 
   # ---- C6: the guideline route ------------------------------------------------------------
   # A report says which rule it was worked against in one line, `LOOP-ROUTE: <doc> §<id>`, and nothing resolved

@@ -1,0 +1,19 @@
+evidence#aStaleCitationIsRefused|   and C7 is the check that dated it: 'ok   C7 freshness: 1 citations dated, 0 stale' not found in: ok   C1 §references: 0 checked, 0 exempted as archived pointers
+evidence#aStaleCitationIsRefused| ok   C2 test tallies: 0 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+evidence#aStaleCitationIsRefused| ok   C3 /tmp pointers: none cited
+evidence#aStaleCitationIsRefused| ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): src/module
+evidence#aStaleCitationIsRefused| ok   C5 file:line: 1 resolved and in range, 0 unresolved or ambiguous
+evidence#aStaleCitationIsRefused| note C6 route: no guideline directory at <unnamed> under . — a route cannot resolve, so none is required
+evidence#aStaleCitationIsRefused| ----
+evidence#aStaleCitationIsRefused| evidence-check: PASS
+--- evidence#aStaleCitationIsRefused[0] (exit 1)
+  and C7 is the check that dated it: 'ok   C7 freshness: 1 citations dated, 0 stale' not found in: ok   C1 §references: 0 checked, 0 exempted as archived pointers
+ok   C2 test tallies: 0 pairs confirmed, 0 exempted (not retained), 0 unparsable, 0 drift
+ok   C3 /tmp pointers: none cited
+ok   C4 mutations: no REVERT-CHECK MUTATION marker under 1 configured path(s): src/module
+ok   C5 file:line: 1 resolved and in range, 0 unresolved or ambiguous
+note C6 route: no guideline directory at <unnamed> under . — a route cannot resolve, so none is required
+----
+evidence-check: PASS
+FAIL evidence#aStaleCitationIsRefused
+loop-selftest: 1 of 1 cases failed

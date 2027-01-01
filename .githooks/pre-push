@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# pre-push — refuse a direct push to the base branch.
+#
+# Why it exists: on 2026-12-31 five changes went straight to `main` from one shell, and two of them reddened the base —
+# a vocabulary row whose field count contradicted its format, and a turn bound a case still quoted at the old number.
+# Each printed `Bypassed rule violations for refs/heads/main: Required status check "Build debug APK (all ABIs)" is
+# expected` and landed anyway, because `main` requires no pull request and exempts administrators. The CI that runs the
+# slow suite therefore never had the chance to refuse them, and a red base stops the loop (`run.sh` exit 3) for as long
+# as it lasts: the night of 2026-12-31 was lost to one of the two.
+#
+# What it enforces, and only this: a push whose destination is the base branch is refused here, so a change reaches the
+# base through a branch, a pull request and a green build. Branches are never blocked — the loop pushes its own
+# branches (`leftovers.sh`), and a pull request merge reaches `main` on the remote with no local push at all.
+#
+# Install it by copying it to `.git/hooks/pre-push` in a clone (or by `git config core.hooksPath .githooks`). A hook is
+# a local control: it is installed per clone, and `ALLOW_MAIN_PUSH=1` is the one escape hatch — a caller who uses it is
+# stating that the check they skip is the point of this file.
+set -u
+base=${BASE_BRANCH:-main}
+if [ "${ALLOW_MAIN_PUSH:-}" = 1 ]; then
+  exit 0
+fi
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    "refs/heads/$base")
+      printf 'pre-push: refusing to push %s to %s directly.\n' "${local_ref#refs/heads/}" "$base" >&2
+      printf 'pre-push: a change reaches %s through a branch, a pull request and a green build.\n' "$base" >&2
+      printf 'pre-push: ALLOW_MAIN_PUSH=1 skips this — and skips the check it exists for.\n' >&2
+      exit 1
+      ;;
+  esac
+done
+exit 0

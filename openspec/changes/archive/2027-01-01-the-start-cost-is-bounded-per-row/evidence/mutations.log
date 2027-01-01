@@ -1,0 +1,6 @@
+MUTATION 12.1: sensors#routedRowSizeRow red under the mutation, green after the restore — a routing row costs the sections it names summed, not the last one it names (issue #1354)
+
+sensor-mutations: 1 behaved, 0 did not
+MUTATION 12.2: sensors#routedRowSizeClearsWhenTheRowShrinks red under the mutation, green after the restore — a recorded row condition inside the bound clears under its own identity (issue #1354)
+
+sensor-mutations: 1 behaved, 0 did not

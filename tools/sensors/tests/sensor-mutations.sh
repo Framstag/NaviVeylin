@@ -89,6 +89,8 @@ MUTATIONS=(
   '11.2@.github/workflows/sensors.yml@s|^        if: always() && steps.record.outputs.ready == .true.$|        if: always()|@workflow#theReportIsGatedOnTheRecord@the report is gated on the record it would report'
   '11.3@tools/sensors/report.sh@s|; a dispatch with --unmeasured --apply records its first measurement||@sensors#reportReddensOnANeverMeasuredRow@the stale line names the dispatch that records the first measurement'
   '11.4@tools/issues/create.sh@s|index($label)) != null|index($label)) == null|@run#aConditionIsNotAnotherRowsDuplicate@a sensor filing keeps the items of its own row and not another row'
+  '12.1@tools/sensors/metrics/doc-context.sh@s/bytes\[\$4\] += cost\[key\]/bytes[$4] = cost[key]/@sensors#routedRowSizeRow@a routing row costs the sections it names summed, not the last one it names (issue #1354)'
+  '12.2@tools/sensors/metrics/doc-context.sh@s/\$1 == r { print \$2; exit }/\$1 == r { exit }/@sensors#routedRowSizeClearsWhenTheRowShrinks@a recorded row condition inside the bound clears under its own identity (issue #1354)'
 )
 
 if [ "$mode" = "list" ]; then

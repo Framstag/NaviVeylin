@@ -3,9 +3,10 @@
 #
 # The start-of-session cost is the entry document a session is handed plus the guideline sections it is then
 # sent to. Nothing measured either, so a section that doubled broke nothing and announced nothing (issue #197).
-# Four rows share this measurement, and the registry's `scope` field says which half each one bounds:
+# Five rows share this measurement, and the registry's `scope` field says which half each one bounds:
 #
 #   routed-section     every section the routing table names, one condition per (document, section)
+#   routed-row         the sections one routing row names, summed, one condition per routing-table row
 #   entry-document     the always-read entry document the table lives in, one condition for it
 #   normative-document every normative `guidelines/<Concern>.md` (companions excluded), one condition per document
 #   normative-purity   a measured figure, a tally, a dated provenance or a `### Why …` heading inside a
@@ -49,6 +50,7 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/doc-context.XXXXXX") || {
     entry-document) sensors_emit_error '{"path":"unknown"}' "no-scratch-directory" ;;
     normative-document) sensors_emit_error '{"document":"unknown"}' "no-scratch-directory" ;;
     normative-purity) sensors_emit_error '{"document":"unknown","token":"unknown"}' "no-scratch-directory" ;;
+    routed-row) sensors_emit_error '{"row":"unknown"}' "no-scratch-directory" ;;
     *) sensors_emit_error '{"document":"unknown","section":"unknown"}' "no-scratch-directory" ;;
   esac
   exit 0
@@ -63,6 +65,7 @@ fail_check() { # <reason-token>
     entry-document) sensors_emit_error '{"path":"unknown"}' "$1" ;;
     normative-document) sensors_emit_error '{"document":"unknown"}' "$1" ;;
     normative-purity) sensors_emit_error '{"document":"unknown","token":"unknown"}' "$1" ;;
+    routed-row) sensors_emit_error '{"row":"unknown"}' "$1" ;;
     *) sensors_emit_error '{"document":"unknown","section":"unknown"}' "$1" ;;
   esac
 }
@@ -71,7 +74,7 @@ fail_check() { # <reason-token>
 # table its pairs are derived from); the normative-document and normative-purity scopes read `guidelines/`
 # alone and declare no entry.
 case "$scope" in
-  entry-document|routed-section)
+  entry-document|routed-section|routed-row)
     [ -n "$entry" ] || { fail_check "no-entry-document-declared"; exit 0; }
     entry_path="$root/$entry"
     [ -f "$entry_path" ] || { fail_check "no-entry-document"; exit 0; }
@@ -259,6 +262,11 @@ alternation=$(printf '%s\n' $named | paste -sd '|' -)
 sed -E "s/($alternation)\\.md/@@&@@/g" "$tmp/region" | awk -F'@@' -v pat="$alternation" '
   BEGIN { filere = "^(" pat ")\\.md$" }
   {
+    row = ""
+    if ($0 ~ /^\|/) {
+      split(substr($0, 2), cells, "|"); row = cells[1]
+      gsub(/^[ \t]+/, "", row); gsub(/[ \t]+$/, "", row)
+    }
     file = ""
     for (i = 1; i <= NF; i++) {
       if ($i ~ filere) { file = substr($i, 1, length($i) - 3); continue }
@@ -274,7 +282,7 @@ sed -E "s/($alternation)\\.md/@@&@@/g" "$tmp/region" | awk -F'@@' -v pat="$alter
           rest = substr(chunk, 2); q = index(rest, "\"")
           if (q > 0) { txt = substr(rest, 1, q - 1); chunk = substr(rest, q + 1) }
         }
-        print file "\t" num "\t" txt
+        print file "\t" num "\t" txt "\t" row
       }
     }
   }' | sort -u > "$tmp/pairs"
@@ -301,7 +309,7 @@ done
 # 5. each routed pair with the cost of the heading it names. A pair whose number the document does not carry
 #    gets no measurement rather than a guessed one — reporting a dangling route is the route check's job.
 LC_ALL=C awk -F'\t' -v OFS="$tab" '
-  FNR == NR { key = $1 SUBSEP $2; want[key] = 1; want_text[key] = $3; next }
+  FNR == NR { key = $1 SUBSEP $2; want[key] = 1; want_text[key] = $3; want_row[key] = $4; next }
   {
     key = $1 SUBSEP $2
     if (!(key in want)) next
@@ -312,9 +320,85 @@ LC_ALL=C awk -F'\t' -v OFS="$tab" '
     for (k in want) {
       split(k, parts, SUBSEP)
       v = (k in hit) ? hit[k] : (k in fallback ? fallback[k] : "")
-      print parts[1], parts[2], v
+      print parts[1], parts[2], v, (k in want_row ? want_row[k] : "")
     }
   }' "$tmp/pairs" "$tmp/sections" | sort > "$tmp/routed"
+
+# 6. each routing row's cost: the sections one row names, summed. No section row can see this aggregate — a row
+#    that names fourteen sections at three thousand bytes each is legal one section at a time and forty-two
+#    thousand together (issue #1354). A route the named document does not carry is named in the finding and left
+#    out of the sum, so a row's figure is a floor and the reader is told which section it misses (decided
+#    2026-12-14). The row's identity is its first cell: the question the table answers.
+if [ "$scope" = "routed-row" ]; then
+  LC_ALL=C awk -F'\t' -v OFS="$tab" '
+    FNR == NR { key = $1 SUBSEP $2; cost[key] = $3; costlines[key] = $4; next }
+    {
+      if ($4 == "") next
+      key = $1 SUBSEP $2; seen = $4 SUBSEP key
+      if (seen in counted) next
+      counted[seen] = 1
+      if (!(key in cost) || cost[key] == "") {
+        miss[$4] = (($4 in miss) ? miss[$4] ", " : "") $1 " §" $2
+        next
+      }
+      bytes[$4] += cost[key]; lines[$4] += costlines[key]; named[$4] = 1
+    }
+    END {
+      for (r in named) print r, bytes[r], lines[r], (r in miss ? miss[r] : "")
+      for (r in miss) if (!(r in named)) print r, "", "", miss[r]
+    }' "$tmp/routed" "$tmp/pairs" | sort > "$tmp/rows"
+
+  findings=0
+  while IFS="$tab" read -r routing_row bytes lines unrouted; do
+    [ -n "$routing_row" ] || continue
+    fields=$(jq -nc --arg r "$routing_row" '{row: $r}')
+    fingerprint=$(sensors_fingerprint "$fields" "row")
+    if [ -z "$bytes" ]; then
+      printf 'doc-context: the row "%s" names no section its document carries, so it costs nothing to measure: %s\n' \
+        "$routing_row" "$unrouted" >&2
+      continue
+    fi
+    sensors_compare "$bytes" "$threshold" greater-than || continue
+    note="the row \"${routing_row}\" names sections costing ${bytes} bytes in ${lines} lines, past the row's bound of ${threshold} bytes (~$((threshold / line_bytes)) lines at ${line_bytes} bytes/line)"
+    [ -z "$unrouted" ] || note="$note; the row also names ${unrouted}, which no section of that document carries, so the figure leaves it out and is a floor"
+    sensors_emit "$fingerprint" "$bytes" violation "$fields" "" \
+      "the routing row is past the size bound" "$note"
+    findings=$((findings + 1))
+  done < "$tmp/rows"
+
+  # A recorded row condition clears under its own identity once the row is inside the bound, or once the table
+  # names no such row any more — the contract the section rows keep, on the row's identity.
+  while IFS= read -r condition; do
+    [ -n "$condition" ] || continue
+    routing_row=$(jq -r '.condition.row // empty' <<< "$condition")
+    [ -n "$routing_row" ] || continue
+    fields=$(jq -nc --arg r "$routing_row" '{row: $r}')
+    fingerprint=$(sensors_fingerprint "$fields" "row")
+    if ! awk -F'\t' -v r="$routing_row" '$1 == r { found = 1 } END { exit found ? 0 : 1 }' "$tmp/rows"; then
+      sensors_emit "$fingerprint" "outside-scope" clear "$fields" "" \
+        "the routing row is inside the size bound" \
+        "the routing table names no row \"${routing_row}\", so it carries no cost and no condition"
+      findings=$((findings + 1))
+      continue
+    fi
+    current=$(awk -F'\t' -v r="$routing_row" '$1 == r { print $2; exit }' "$tmp/rows")
+    [ -n "$current" ] || continue
+    sensors_compare "$current" "$threshold" greater-than && continue
+    sensors_emit "$fingerprint" "$current" clear "$fields" "" \
+      "the routing row is inside the size bound" \
+      "the row \"${routing_row}\" names sections costing ${current} bytes, inside the row's bound of ${threshold} bytes"
+    findings=$((findings + 1))
+  done < <(jq -c '.[]? | select(.state == "OPEN")' <<< "${SENSORS_CONDITIONS:-[]}")
+
+  if [ "$findings" -eq 0 ]; then
+    fields='{"row":"none"}'
+    fingerprint=$(sensors_fingerprint "$fields" "row")
+    sensors_emit "$fingerprint" "none" clear "$fields" "" \
+      "no routing row is past the size bound" \
+      "every row of the routing table names sections inside the row's bound of ${threshold} bytes, and no size condition is recorded"
+  fi
+  exit 0
+fi
 
 # The ranking is what makes "which routed section is largest" answerable without the row filing anything; it is
 # the stderr half, and the findings below are the contract.

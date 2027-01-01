@@ -5,7 +5,7 @@
 ## Why
 
 - **Observed** ✗: `AGENTS.md`'s routing table names up to 14 sections in one row, and the four `tools/sensors/metrics/doc-context.sh` rows bound a section (12 000) and a document (32 000) and nothing else — so a row sums past every bound while each of its parts is legal.
-- **Measured** ⊨: routing region of `AGENTS.md` (16 171 of its 30 834 bytes), section costs as the `routed-section` scope computes them, 2026-12-14: `guidelines/Backlog.md` §1, §3, §4, §5, §6 = **50 437**; `guidelines/UIPhoneMap.md` §7–§11 = 32 421; `guidelines/BuildEvidence.md` §4–§11 = 32 289; `guidelines/MapRendering.md` §1–§5 = 29 045; `guidelines/BuildGate.md` §2–§2e = 27 960. A session start
+- **Measured** ⊨: routing region of `AGENTS.md` (16 171 of its 30 834 bytes), section costs as the `routed-section` scope computes them, 2026-12-14: `guidelines/Backlog.md` §1, §3, §4, §5, §6 = **50 437**; `guidelines/UIPhoneMap.md` sections 7–11 = 32 421; `guidelines/BuildEvidence.md` sections 4–11 = 32 289; `guidelines/MapRendering.md` §1–§5 = 29 045; `guidelines/BuildGate.md` §2–§2e = 27 960. A session start
 - **Blast radius** ⊨: 8 rows are past 20 000 bytes on today's tree.
 - **Plan** ⊨: `openspec/changes/the-start-cost-is-bounded-per-row` — a fifth `routed-row` scope in `tools/sensors/metrics/doc-context.sh`, one registry row, two cases in `tools/sensors/tests/sensor-cases.sh`.
 - **Not this item** ⊨: the section bound (12 000) stays; only two sections violate it (`guidelines/Backlog.md` §5 at 21 237, `guidelines/MapCar.md` §14 at 12 759).
@@ -18,8 +18,14 @@
 
 ## What changes
 
-The work this item names, as its record states it. The artifacts beside this file were rebuilt from the item after the
-2026-12-18 emptying (issue #1466); the item's body is the authority for the detail they summarise.
+`tools/sensors/metrics/doc-context.sh` gains a fifth scope, `routed-row`: the sections one routing row names,
+summed, one condition per routing-table row, with the row's own first cell as its identity and a floor figure
+where a route the document does not carry is left out. `tools/sensors/sensors.json` declares the
+`routed-row-size` row at 20 000 bytes, and `guidelines/BacklogTooling.recipes.md` §9 states it beside the two
+start-cost rows it joins. The cases are `sensors#routedRowSizeRow` and
+`sensors#routedRowSizeClearsWhenTheRowShrinks`, with one mutation each (12.1, 12.2).
 
-surface: the reading the item's record names — `gh issue view 1354 --json body` and
-`bash tools/check-change-readiness.sh openspec/changes/the-start-cost-is-bounded-per-row`.
+surface: 2 cases added, 2 mutations added, 1 guideline section edited — `bash tools/sensors/tests/sensor-selftest.sh --list`
+and `bash tools/sensors/tests/sensor-mutations.sh --list`.
+
+LOOP-ROUTE: guidelines/BacklogTooling.recipes.md §9

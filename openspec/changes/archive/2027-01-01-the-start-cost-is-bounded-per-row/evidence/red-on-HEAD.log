@@ -1,0 +1,6 @@
+  the registry declares no routed-row-size row
+FAIL sensors#routedRowSizeRow
+exit=1
+  the registry declares no routed-row-size row
+FAIL sensors#routedRowSizeClearsWhenTheRowShrinks
+exit=1

@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/tests/build-inputs-selftest.sh" tests="0" failures="0" errors="1" time="4" run="3712951">
+  <system-out>PASS inputs#theScanRecordIsTheScanPipelinesOwn PASS inputs#theFindingsRecordIsPairedNotWritten 16 cases, 1 failed</system-out>
+</testsuite>

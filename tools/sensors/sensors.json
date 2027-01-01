@@ -399,6 +399,51 @@
       "lifecycle": "file",
       "comment": "What share of the last finished runs came back red, as a percentage (issue #1179). A rate is a property of the pipeline, so the identity is the row's own and the consecutive count is what keeps one bad run from filing.",
       "fingerprint": { "fields": ["scope"] }
+    },
+    {
+      "id": "vulnerability-immediate",
+      "cmd": "tools/sensors/metrics/vulnerability.sh",
+      "cron": "0 16 * * *",
+      "threshold": 0,
+      "comparison": "greater-than",
+      "consecutive": 1,
+      "class": "bug",
+      "category": "security",
+      "lifecycle": "file+close",
+      "input": "grype-findings.json",
+      "level": "immediate",
+      "comment": "The advisories in the shipped SBOM that can be acted on now: one with a remedy, and every one at Critical or High whatever its remedy (issue #1356). One condition per advisory and component, because each is remedied by a different change, and one reading is enough — a published advisory does not become less true on a second tick.",
+      "fingerprint": { "fields": ["advisory", "package"] }
+    },
+    {
+      "id": "vulnerability-todo",
+      "cmd": "tools/sensors/metrics/vulnerability.sh",
+      "cron": "30 16 * * *",
+      "threshold": 0,
+      "comparison": "greater-than",
+      "consecutive": 2,
+      "class": "improvement",
+      "category": "security",
+      "lifecycle": "file+close",
+      "input": "grype-findings.json",
+      "level": "todo",
+      "comment": "The remainder at or above Low, reported per advisory and filed once per component (issue #1356): one upgrade clears whatever the component holds, so the component is the identity and the advisories are named in the claim. Two readings, because what is left has no remedy yet and is a backlog rather than an alarm.",
+      "fingerprint": { "fields": ["package"] }
+    },
+    {
+      "id": "grype-currency",
+      "cmd": "tools/sensors/metrics/grype-currency.sh",
+      "cron": "0 17 * * *",
+      "threshold": 30,
+      "comparison": "greater-than",
+      "consecutive": 2,
+      "class": "improvement",
+      "category": "security",
+      "lifecycle": "file+close",
+      "input": "tools/sensors/sensors.json",
+      "pin": { "scanner": "grype", "version": "0.122.1", "released": "2026-11-18" },
+      "comment": "How long ago the pinned scanner was released, in days (issue #1356): the inventory is only as good as the advisory database the scan came with, and a pin nobody reads is the same silence as an inventory nobody scans. The pin is this row's own object, in the committed registry, so the measurement needs no network, no release feed and no binary, and `build-inputs.sh --check` pairs the input with a file the tree already holds.",
+      "fingerprint": { "fields": ["scanner"] }
     }
   ]
 }

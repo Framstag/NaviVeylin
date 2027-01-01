@@ -134,6 +134,12 @@ SENSOR_CASES=(
   'sensors#aKeptBranchPastTheBoundIsARow'
   'sensors#aLandedBranchClosesItsRow'
   'sensors#aBranchNamingNoItemIsFiledAsUnattributed'
+  'sensors#theAdvisoryWithARemedyIsABug'
+  'sensors#theTrackedLevelIsOneItemPerPackage'
+  'sensors#anAbsentVulnerabilityReportIsAThirdOutcome'
+  'sensors#aPinPastItsBoundIsACondition'
+  'Registry#everyDeclaredRowIsNamedByARowsList'
+  'workflow#theInventoryIsScannedBeforeItsRowsRun'
 )
 
 sensor_cases() {
@@ -263,6 +269,12 @@ sensor_run_case() {
     'sensors#aKeptBranchPastTheBoundIsARow') case_sensors_aKeptBranchPastTheBoundIsARow ;;
     'sensors#aLandedBranchClosesItsRow') case_sensors_aLandedBranchClosesItsRow ;;
     'sensors#aBranchNamingNoItemIsFiledAsUnattributed') case_sensors_aBranchNamingNoItemIsFiledAsUnattributed ;;
+    'sensors#theAdvisoryWithARemedyIsABug') case_sensors_theAdvisoryWithARemedyIsABug ;;
+    'sensors#theTrackedLevelIsOneItemPerPackage') case_sensors_theTrackedLevelIsOneItemPerPackage ;;
+    'sensors#anAbsentVulnerabilityReportIsAThirdOutcome') case_sensors_anAbsentVulnerabilityReportIsAThirdOutcome ;;
+    'sensors#aPinPastItsBoundIsACondition') case_sensors_aPinPastItsBoundIsACondition ;;
+    'Registry#everyDeclaredRowIsNamedByARowsList') case_Registry_everyDeclaredRowIsNamedByARowsList ;;
+    'workflow#theInventoryIsScannedBeforeItsRowsRun') case_workflow_theInventoryIsScannedBeforeItsRowsRun ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
 }
@@ -4648,5 +4660,180 @@ case_flake_aCaseThatFlipsOnOneTreeIsReported() {
   findings=$(printf '%s\n' "$out" | grep '^{' || true)
   assert_contains "$findings" '"verdict":"clear"' "an archive with no gate log is a clear, not a failed check"
   assert_contains "$findings" '"case":"stream-absent"' "and the absence is named as its own token"
+}
+
+# --------------------------------------------------------------------------- the inventory
+#
+# The fixture report is one `grype` scan of the SBOM the build publishes: seven advisories over six components
+# of the seven severity/remedy combinations the two levels are drawn on. Every case measures against it, so the
+# rows' contract is asserted on those numbers rather than on invented ones.
+vulnerability_findings() { printf '%s\n' "$(fixture sensors/grype-findings.json)"; }
+
+# One inventory row's findings, run the way `run.sh` runs it: the row's own id (the level is the row's
+# declaration, read from the registry) and the fixture report as the input.
+vulnerability_row() { # <row-id> <threshold> [<input>]
+  local id="$1" threshold="$2" input="${3:-$(vulnerability_findings)}"
+  ( cd "$SENSORS_REPO_ROOT" && SENSORS_ID="$id" SENSORS_ROOT="$SENSORS_REPO_ROOT" \
+    SENSORS_THRESHOLD="$threshold" SENSORS_INPUT="$input" SENSORS_CONDITIONS='[]' \
+    SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+    bash "$SENSORS_ENGINE/metrics/vulnerability.sh" 2>&1 )
+}
+
+# The immediate level is what an upgrade can take away now: an advisory the scanner names a remedy for, and
+# every advisory at Critical or High whatever its remedy. It is a bug per advisory and component, so the
+# identity is that pair and one component's four advisories are four items.
+case_sensors_theAdvisoryWithARemedyIsABug() {
+  local out findings
+  out=$(vulnerability_row vulnerability-immediate 0)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+
+  assert_eq "3" "$(printf '%s\n' "$findings" | grep -c '"verdict":"violation"')" \
+    "three advisories are reachable now, not seven: $out"
+  assert_contains "$findings" '"advisory":"CVE-2026-1111"' "a High advisory with a remedy is an immediate condition"
+  assert_contains "$findings" '"package":"org.example:http-client"' "and it names the component to upgrade"
+  # A Critical advisory with no remedy is still immediate: the level is what a reader must act on, not only what
+  # an upgrade removes (a later fix must not be the reason a Critical advisory goes unreported).
+  assert_contains "$findings" '"advisory":"CVE-2026-2222"' "a Critical advisory is immediate even with no remedy"
+  assert_contains "$findings" '"advisory":"CVE-2026-3333"' "a Medium advisory with a remedy is immediate"
+  assert_contains "$findings" "$(fingerprint_of advisory CVE-2026-1111 package org.example:http-client)" \
+    "the condition's identity is the advisory and the component"
+  # The claim names the version and the version that fixes it, so the item says what to change to.
+  assert_contains "$findings" '2.14.0' "the claim names the version that is in the build"
+  assert_contains "$findings" '2.15.0' "and the version that fixes it"
+  # The tracked level's advisories are not this row's: an unfixed Medium and a Low are below it.
+  assert_not_contains "$findings" 'CVE-2026-4444' "an unfixed Medium advisory is not an immediate condition"
+  assert_not_contains "$findings" 'CVE-2026-5555' "a Low advisory is not an immediate condition"
+  assert_not_contains "$findings" 'CVE-2026-7777' "a Negligible advisory is below every floor: $out"
+}
+
+# The tracked level is the remainder at or above Low, and it is per component rather than per advisory: the
+# advisories are named in the claim and the item is the component, so a component that collects advisories does
+# not turn one upgrade into five items.
+case_sensors_theTrackedLevelIsOneItemPerPackage() {
+  local out findings
+  out=$(vulnerability_row vulnerability-todo 0)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+
+  assert_eq "2" "$(printf '%s\n' "$findings" | grep -c '"verdict":"violation"')" \
+    "two components hold the advisories below the immediate level: $out"
+  assert_contains "$findings" '"package":"libbar"' "the component is the condition, not its two advisories"
+  assert_contains "$findings" '"measurement":"2"' "and its measurement is how many advisories it holds"
+  assert_contains "$findings" "$(fingerprint_of package libbar)" "the identity is the component"
+  assert_contains "$findings" 'CVE-2026-4444' "the claim names the unfixed Medium advisory"
+  assert_contains "$findings" 'CVE-2026-5555' "and the Low one beside it"
+  assert_contains "$findings" '"package":"org.example:util"' "a Low advisory with a remedy is tracked too"
+  assert_contains "$findings" '"measurement":"1"' "and measures the one it holds"
+  # The immediate level is not repeated here, and a Negligible advisory is below both floors.
+  assert_not_contains "$findings" 'CVE-2026-1111' "an immediate advisory is not a tracked condition"
+  assert_not_contains "$findings" 'CVE-2026-2222' "nor is a Critical one"
+  assert_not_contains "$findings" 'CVE-2026-7777' "a Negligible advisory is below every floor: $out"
+}
+
+# No report is the third outcome, never a clear: a scan that has not run yet has not measured the inventory, and
+# a row that answered `clear` would close every item it had filed.
+case_sensors_anAbsentVulnerabilityReportIsAThirdOutcome() {
+  local dir out findings
+  dir=$(scratch)
+  out=$(vulnerability_row vulnerability-immediate 0 "$dir/no-such-report.json")
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"verdict":"error"' "a missing report is the third outcome: $out"
+  assert_contains "$findings" 'no-vulnerability-report' "and the reason is named"
+  assert_not_contains "$findings" '"verdict":"clear"' "an absent report never clears a condition"
+
+  # A report that is there and unreadable is a failed measurement of its own, named apart.
+  printf '%s\n' 'not json' > "$dir/broken.json"
+  out=$(vulnerability_row vulnerability-immediate 0 "$dir/broken.json")
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" 'unreadable-vulnerability-report' "an unreadable report is its own reason"
+}
+
+# The scanner's currency is one committed pin, measured as the days since the release it names: the inventory is
+# only as good as the advisory database the scanner came with, and a pin nobody looks at is the same silence as
+# an inventory nobody reads.
+case_sensors_aPinPastItsBoundIsACondition() {
+  local out findings row broken
+  # The row as the registry declares it: the pin is the row's own object, so the case varies the instant alone and
+  # the reading the registry ships with is what a run measures.
+  row=$(jq -c '.rows[] | select(.id == "grype-currency")' "$SENSORS_ENGINE/sensors.json")
+  [ -n "$row" ] || fail "the registry declares no grype-currency row"
+
+  currency_row() { # <row-json> <now>
+    ( cd "$SENSORS_REPO_ROOT" && SENSORS_ID=grype-currency SENSORS_ROW="$1" SENSORS_ROOT="$SENSORS_REPO_ROOT" \
+      SENSORS_THRESHOLD=30 SENSORS_NOW="$2" SENSORS_CONDITIONS='[]' \
+      SENSORS_PROFILE="$SENSORS_REPO_ROOT/tools/tooling.json" \
+      bash "$SENSORS_ENGINE/metrics/grype-currency.sh" 2>&1 )
+  }
+
+  # Thirty days on the day is inside the bound; one day past it is the condition, and the number is the days.
+  out=$(currency_row "$row" 2026-12-18T00:00:00Z)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"verdict":"clear"' "a pin inside its bound is a clear: $out"
+  assert_contains "$findings" '"measurement":"30"' "and it measures the days since the pin's release"
+
+  out=$(currency_row "$row" 2026-12-19T00:00:00Z)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"verdict":"violation"' "a pin past its bound is a condition: $out"
+  assert_contains "$findings" '"measurement":"31"' "measured in days"
+  assert_contains "$findings" "$(fingerprint_of scanner grype)" "the identity is the scanner the pin names"
+  assert_contains "$findings" '0.122.1' "the claim names the pinned version"
+
+  # A row whose pin cannot be read is not a currency: it is the third outcome, named.
+  broken=$(jq -c '.pin |= del(.released)' <<< "$row")
+  out=$(currency_row "$broken" 2026-12-19T00:00:00Z)
+  findings=$(printf '%s\n' "$out" | grep '^{' || true)
+  assert_contains "$findings" '"verdict":"error"' "a pin with no release day is the third outcome: $out"
+  assert_contains "$findings" 'row-pin-incomplete' "and the reason is named"
+}
+
+# Every row the registry declares is a row some tick runs: a declared row that no `--rows` list names is a check
+# nobody measures, and the silence reads exactly like a green one.
+case_Registry_everyDeclaredRowIsNamedByARowsList() {
+  local file declared selected id
+  file="$SENSORS_REPO_ROOT/.github/workflows/sensors.yml"
+  [ -f "$file" ] || fail "the sensor pipeline has no file"
+  declared=$(jq -r '.rows[].id' "$SENSORS_ENGINE/sensors.json" | sort -u)
+  selected=$(grep -o -- '--rows [a-z0-9,.-]*' "$file" | sed 's/^--rows //' | tr ',' '\n' | sort -u)
+  while IFS= read -r id; do
+    [ -n "$id" ] || continue
+    grep -qx -- "$id" <<< "$selected" ||
+      fail "the registry declares '$id' and no --rows list in .github/workflows/sensors.yml runs it"
+  done <<< "$declared"
+  while IFS= read -r id; do
+    [ -n "$id" ] || continue
+    grep -qx -- "$id" <<< "$declared" ||
+      fail "the workflow selects '$id', which the registry does not declare"
+  done <<< "$selected"
+}
+
+# The inventory is scanned into the report the rows read, and that happens before the rows run: a step after
+# them measures the previous tick's inventory, and a step with no gate measures a commit whose SBOM has not
+# been published.
+case_workflow_theInventoryIsScannedBeforeItsRowsRun() {
+  local file scan_block rows_block fetch_block scan_line rows_line
+  file="$SENSORS_REPO_ROOT/.github/workflows/sensors.yml"
+  [ -f "$file" ] || fail "the sensor pipeline has no file"
+
+  fetch_block=$(awk "/- name: Fetch this commit.s build record/ { inside = 1; next }
+                     inside && /^[[:space:]]*- name:/ { inside = 0 } inside" "$file")
+  assert_contains "$fetch_block" 'sbom-ready=true' "the SBOM's readiness is reported"
+  assert_contains "$fetch_block" 'naviveylin-sbom' "from the artifact the build publishes"
+
+  scan_block=$(awk '/- name: Scan the inventory/ { inside = 1; next }
+                    inside && /^[[:space:]]*- name:/ { inside = 0 } inside' "$file")
+  [ -n "$scan_block" ] || fail "no step scans the inventory"
+  assert_contains "$scan_block" 'grype-findings.json' "the scan writes the record its rows read"
+  assert_contains "$scan_block" 'tools/sensors/sensors.json' "the scanner's version is the pin the registry carries"
+  assert_contains "$scan_block" 'sbom-ready' "the scan runs only for a commit whose SBOM is published"
+
+  rows_block=$(awk '/- name: Run the inventory rows/ { inside = 1; next }
+                     inside && /^[[:space:]]*- name:/ { inside = 0 } inside' "$file")
+  [ -n "$rows_block" ] || fail "no step runs the inventory rows"
+  assert_contains "$rows_block" 'vulnerability-immediate,vulnerability-todo' \
+    "both levels are selected in the one step"
+  assert_contains "$rows_block" 'sbom-ready' "and that step waits for the same record the scan read"
+
+  scan_line=$(grep -n 'name: Scan the inventory' "$file" | cut -d: -f1)
+  rows_line=$(grep -n 'name: Run the inventory rows' "$file" | cut -d: -f1)
+  [ "$scan_line" -lt "$rows_line" ] || fail "the scan runs after the rows that read its report"
 }
 

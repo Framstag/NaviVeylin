@@ -1,0 +1,103 @@
+{
+  "descriptor": {
+    "name": "grype",
+    "version": "0.122.1"
+  },
+  "source": {
+    "type": "sbom",
+    "target": "bom.json"
+  },
+  "matches": [
+    {
+      "vulnerability": {
+        "id": "CVE-2026-1111",
+        "severity": "High",
+        "fix": { "state": "fixed", "versions": ["2.15.0"] },
+        "epss": [{ "epss": 0.61, "percentile": 0.97 }]
+      },
+      "artifact": {
+        "name": "org.example:http-client",
+        "version": "2.14.0",
+        "purl": "pkg:maven/org.example/http-client@2.14.0"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-2222",
+        "severity": "Critical",
+        "fix": { "state": "not-fixed", "versions": [] },
+        "epss": [{ "epss": 0.41, "percentile": 0.92 }]
+      },
+      "artifact": {
+        "name": "libfoo",
+        "version": "1.2.3",
+        "purl": "pkg:generic/libfoo@1.2.3"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-3333",
+        "severity": "Medium",
+        "fix": { "state": "fixed", "versions": ["3.0.1"] },
+        "epss": [{ "epss": 0.05, "percentile": 0.55 }]
+      },
+      "artifact": {
+        "name": "com.example:json",
+        "version": "3.0.0",
+        "purl": "pkg:maven/com.example/json@3.0.0"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-4444",
+        "severity": "Medium",
+        "fix": { "state": "not-fixed", "versions": [] },
+        "epss": [{ "epss": 0.02, "percentile": 0.31 }]
+      },
+      "artifact": {
+        "name": "libbar",
+        "version": "0.9.1",
+        "purl": "pkg:generic/libbar@0.9.1"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-5555",
+        "severity": "Low",
+        "fix": { "state": "not-fixed", "versions": [] },
+        "epss": [{ "epss": 0.01, "percentile": 0.12 }]
+      },
+      "artifact": {
+        "name": "libbar",
+        "version": "0.9.1",
+        "purl": "pkg:generic/libbar@0.9.1"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-6666",
+        "severity": "Low",
+        "fix": { "state": "fixed", "versions": ["1.1.0"] },
+        "epss": [{ "epss": 0.01, "percentile": 0.09 }]
+      },
+      "artifact": {
+        "name": "org.example:util",
+        "version": "1.0.0",
+        "purl": "pkg:maven/org.example/util@1.0.0"
+      }
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-7777",
+        "severity": "Negligible",
+        "fix": { "state": "not-fixed", "versions": [] },
+        "epss": [{ "epss": 0.001, "percentile": 0.01 }]
+      },
+      "artifact": {
+        "name": "libbaz",
+        "version": "0.1.0",
+        "purl": "pkg:generic/libbaz@0.1.0"
+      }
+    }
+  ]
+}

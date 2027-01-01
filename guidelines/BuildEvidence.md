@@ -357,6 +357,18 @@ and a restored mutation", §4d "Attributing a red run", §4e "Falsification, fla
   before its `sonar-reliability`, `sonar-maintainability` and `sonar-duplication` rows run. The quality gate
   above still fails no run, and those rows file tracker items in `category: code-quality` — they report, and
   neither a merge nor a run waits on them.
+- **Rule: the inventory is scanned into a record, and three sensor rows read it, and neither gates a merge.**
+  The SBOM the build already publishes (`:app:generateSbomMobileDebug` → `bom.json` → the `naviveylin-sbom`
+  artifact) is fetched by the checks' pipeline beside its other records, and one `Scan the inventory` step runs the
+  pinned scanner over it into `grype-findings.json`. The rows read that record and never run the scanner
+  themselves, so every case stays offline and fixture-driven: `vulnerability-immediate` (class `bug`, identity
+  advisory+component) is what an upgrade can take away now — an advisory with a remedy, and every advisory at
+  Critical or High whatever its remedy — `vulnerability-todo` (class `improvement`, identity the component) is the
+  remainder at or above Low, reported per advisory and filed once per component, and `grype-currency` reports the
+  days since the release the row's own `pin` carries, so an ageing advisory database is an item rather than a fact
+  nobody reads. A scan that cannot complete fails the run and writes no record; a commit whose SBOM was never
+  published selects none of the three, and `Registry#everyDeclaredRowIsNamedByARowsList` refuses a declared row
+  that no tick runs.
 
 (The baseline figures, the engine/agent timings, the deprecation baselines and the case histories are
 `guidelines/BuildEvidence.why.md` §7; the sample commands and tallies are `guidelines/Build.recipes.md` §7.)

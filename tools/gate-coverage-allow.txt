@@ -17,6 +17,7 @@ vcpkg-overlays/**|the native dependencies' overlay ports: read by the vcpkg buil
 .pi/skills/**|a skill's own helper scripts, run by the skill that names them
 licenses/texts/*|the licence texts the policy check cites by name; their prose is copied, not measured
 gradle/wrapper/*|the Gradle wrapper's jar and properties, fetched by ./gradlew itself
+.githooks/pre-push|the pre-push guard: git runs it on a developer's machine before a push, and no step of this gate can exercise a hook that fires on a push (tracked in by 103fe3845, #1879)
 
 .one-case.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it
 .one-case2.out|a killed child's scratch dump tracked into the tree root by #1769: read by no gate step, and #1816 records the landing that carried it

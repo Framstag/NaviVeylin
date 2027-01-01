@@ -914,3 +914,57 @@ top-level type name. A declaration modifier or declaration keyword SHALL NOT be 
 - **THEN** no two files are connected and the largest connected component holds one of the four files (share
   0.250)
 - **Case**: `packageCohesion#aDeclarationKeywordIsNotATypeName`
+
+### Requirement: The shipped inventory is measured for known vulnerabilities
+
+The SBOM the build publishes SHALL be scanned into one findings record by a workflow step, and the sensor rows
+SHALL read that record rather than run a scanner themselves, so that a component with a published advisory reaches
+the tracker as an item instead of shipping with every gate green. The record's absence SHALL be a named third
+outcome and never a clear, and the scanner's own age SHALL be a measured row so that a stale advisory database is
+an item rather than a fact nobody reads.
+
+#### Scenario: An advisory with a remedy is an immediate condition
+
+- **WHEN** the findings record holds an advisory with a fix, or any advisory at Critical or High, for a component
+  the SBOM lists
+- **THEN** the `vulnerability-immediate` row reports one condition per advisory and component, whose measurement
+  is one and whose claim names the version in the build and the version that fixes it, and an advisory below that
+  level is not a condition of this row
+- **Case**: `sensors#theAdvisoryWithARemedyIsABug`
+
+#### Scenario: The remainder is one condition per component
+
+- **WHEN** the findings record holds an advisory at or above Low that the immediate level does not take
+- **THEN** the `vulnerability-todo` row reports one condition per component, whose measurement is how many
+  advisories that component holds and whose claim names each of them, and an advisory below Low is not a
+  condition of either row
+- **Case**: `sensors#theTrackedLevelIsOneItemPerPackage`
+
+#### Scenario: No record is not a clear
+
+- **WHEN** the findings record is missing, or is there and unreadable
+- **THEN** the row reports the third outcome with the reason named (`no-vulnerability-report`,
+  `unreadable-vulnerability-report`) and reports no clear, so a scan that has not run closes nothing
+- **Case**: `sensors#anAbsentVulnerabilityReportIsAThirdOutcome`
+
+#### Scenario: The scanner's age is a condition
+
+- **WHEN** the days since the release the pinned scanner names exceed the bound the row declares
+- **THEN** the `grype-currency` row reports a condition whose measurement is that count of days and whose claim
+  names the pinned version, and a pin inside the bound is a clear; a pin with no release day is the third outcome
+  (`row-pin-incomplete`)
+- **Case**: `sensors#aPinPastItsBoundIsACondition`
+
+#### Scenario: Every declared row is run
+
+- **WHEN** the registry declares a row
+- **THEN** a `--rows` list in `.github/workflows/sensors.yml` names it, and a list naming an id the registry does
+  not declare is refused, so no row is declared and never run
+- **Case**: `Registry#everyDeclaredRowIsNamedByARowsList`
+
+#### Scenario: The scan precedes the rows that read it
+
+- **WHEN** the sensors workflow runs
+- **THEN** the SBOM is fetched with its own readiness, the scan that writes the findings record runs after that
+  fetch and before the rows that read it, and those rows are gated on the same record
+- **Case**: `workflow#theInventoryIsScannedBeforeItsRowsRun`

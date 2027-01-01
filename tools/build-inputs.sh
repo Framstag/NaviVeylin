@@ -92,6 +92,11 @@ scan_result="scan-result.json"
 # path is carried under its basename — and it is in the manifest `--check` compares the registry against and in
 # no `--write` of the build's, exactly as the scan's result record is (design D1).
 sonar_findings="sonar-findings.json"
+# The inventory scan's findings record, written by the `Scan the inventory` step of the sensors workflow
+# (`grype` over the SBOM the build publishes) and read by the two `vulnerability-*` rows (issue #1356). It sits at
+# the workspace root for the same reason the scan's own records do, and it is in the manifest `--check` compares
+# the registry against — the pairing of a row's input with its producer is this file's whole purpose.
+grype_findings="grype-findings.json"
 # The job and step wall times the checks' fetcher writes (`--jobs-record`), read by the `build-duration` row.
 # The path sits under `build/` because the build pipeline's own outputs do, and the fetcher is handed it
 # explicitly, so the row and the producer are one string in one place.
@@ -129,7 +134,7 @@ produced_paths() {
 # one place the registry's inputs are paired with their producers, and they are written by nobody here: the
 # scan's workflow writes its record itself (`--scan-result`), and only while it scans.
 foreign_paths() {
-  printf '%s\n' "$scan_result" "$sonar_findings" "$job_timings"
+  printf '%s\n' "$scan_result" "$sonar_findings" "$grype_findings" "$job_timings"
 }
 
 # What the build job of this pipeline must find in the tree when `--write` ends: exactly the paths this run

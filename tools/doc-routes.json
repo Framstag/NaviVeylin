@@ -575,7 +575,8 @@
       ],
       "rules": [
         "BuildEvidence.md §7 \"the analysis is a consumer of the reports, and gates nothing.\"",
-        "BuildEvidence.md §7 \"the scan publishes a findings record, and three sensor rows read it, and neither gates a merge.\""
+        "BuildEvidence.md §7 \"the scan publishes a findings record, and three sensor rows read it, and neither gates a merge.\"",
+        "BuildEvidence.md §4f \"the inventory is scanned into a record, and three sensor rows read it, and neither gates a merge.\""
       ]
     },
     {

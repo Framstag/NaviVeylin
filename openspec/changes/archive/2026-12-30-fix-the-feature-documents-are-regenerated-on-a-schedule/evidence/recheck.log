@@ -1,0 +1,6 @@
+== check-action-runtimes
+action runtimes: 24 action pins across 5 workflow files target Node 24, and their 7 hosted runner image(s) are pinned.
+exit=0
+== the new suite
+9 of 9 cases passed
+exit=0

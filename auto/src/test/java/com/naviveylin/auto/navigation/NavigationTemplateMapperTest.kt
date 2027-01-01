@@ -259,6 +259,18 @@ class NavigationTemplateMapperTest {
         assertEquals("Turn right", step.cue.toString())
     }
 
+    @Test
+    fun `the car cue carries no passing clause`() {
+        // The place the route passes is drawn as the route POI map label, so the cue is the compact
+        // target alone (spec: `route-poi-label` — No instruction surface carries the passing place).
+        val step = NavigationTemplateMapper.stepForStep(
+            instr(350.0, TurnType.LEFT, "Hauptstraße"), testIcon, resolver = resolver
+        )
+
+        assertEquals("Hauptstraße", step.cue.toString())
+        assertFalse(step.cue.toString().contains("pass", ignoreCase = true))
+    }
+
     /** A motorway change onto [to], the manoeuvre a signposted destination exists for. */
     private fun motorwayChangeStep(
         destination: String? = "München",

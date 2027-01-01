@@ -10,17 +10,15 @@ import com.framstag.libosmscout.client.RouteStep
  * On the car the manoeuvre icon already draws the direction and the roundabout exit ordinal, so the
  * instruction panel cue, the rail-widget primary title and the route-description row text keep only
  * what the icon cannot say: the target (street, motorway reference, and a signposted destination as
- * `A8 → München`), plus the place the leg passes (`Hauptstraße pass Markt`, German
- * `Hauptstraße an Markt vorbei`). A manoeuvre that names no target keeps its short wording, so a
- * roundabout exit without a target still reads `Exit 3` and nothing is ever empty.
+ * `A8 → München`). A manoeuvre that names no target keeps its short wording, so a roundabout exit
+ * without a target still reads `Exit 3` and nothing is ever empty.
  */
 object CarCompactLabels {
 
     /**
-     * The compact car wording for [manoeuvre]: its target, or its short wording when it names no
-     * target, with the passing clause for [place] when the leg carries one.
+     * The compact car wording for [manoeuvre]: its target, or its short wording when it names no target.
      */
-    fun cue(resolver: ManoeuvreLabelText, manoeuvre: Manoeuvre, place: String? = null): String {
+    fun cue(resolver: ManoeuvreLabelText, manoeuvre: Manoeuvre): String {
         val base = when (manoeuvre.kind) {
             // Start, arrival and roundabout entry keep their own short wording on every surface.
             RouteStep.Kind.START,
@@ -28,8 +26,7 @@ object CarCompactLabels {
             RouteStep.Kind.ROUNDABOUT_ENTER -> ManoeuvreLabels.short(resolver, manoeuvre)
             else -> target(resolver, manoeuvre) ?: ManoeuvreLabels.short(resolver, manoeuvre)
         }
-        return listOfNotNull(base.takeIf { it.isNotBlank() }, passing(resolver, place))
-            .joinToString(" ")
+        return base
     }
 
     /**
@@ -52,13 +49,6 @@ object CarCompactLabels {
             else -> resolver.get(ManoeuvreLabel.CAR_TARGET_DESTINATION, target, sign)
         }
     }
-
-    /**
-     * The compact passing clause — `pass <place>` (German `an <place> vorbei`) — or `null` when the
-     * leg passes no named place.
-     */
-    fun passing(resolver: ManoeuvreLabelText, place: String?): String? =
-        place?.takeIf { it.isNotBlank() }?.let { resolver.get(ManoeuvreLabel.CAR_PASSING, it) }
 
     private fun carriesDestination(manoeuvre: Manoeuvre): Boolean =
         manoeuvre.destination != null &&

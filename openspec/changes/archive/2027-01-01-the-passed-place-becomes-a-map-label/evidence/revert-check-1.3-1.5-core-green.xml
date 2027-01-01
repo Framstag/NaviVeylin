@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.guidance.RoutePoiLabelTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2027-01-01T17:38:36.877Z" hostname="dingens" time="0.082">
+  <properties/>
+  <testcase name="no label while off route or rerouting" classname="com.naviveylin.core.guidance.RoutePoiLabelTest" time="0.025"/>
+  <testcase name="the next named POI ahead is selected" classname="com.naviveylin.core.guidance.RoutePoiLabelTest" time="0.043"/>
+  <testcase name="the label hides once the vehicle has passed" classname="com.naviveylin.core.guidance.RoutePoiLabelTest" time="0.001"/>
+  <testcase name="the label is hidden before the window" classname="com.naviveylin.core.guidance.RoutePoiLabelTest" time="0.001"/>
+  <testcase name="a stop falls back to the planned leg speed" classname="com.naviveylin.core.guidance.RoutePoiLabelTest" time="0.0"/>
+  <testcase name="a passed POI is never selected" classname="com.naviveylin.core.guidance.RoutePoiLabelTest" time="0.001"/>
+  <testcase name="no named POI ahead yields no label" classname="com.naviveylin.core.guidance.RoutePoiLabelTest" time="0.001"/>
+  <testcase name="the label shows within ten seconds of the POI" classname="com.naviveylin.core.guidance.RoutePoiLabelTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

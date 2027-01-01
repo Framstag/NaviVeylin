@@ -16,6 +16,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import com.naviveylin.core.guidance.NavigationState
+import com.naviveylin.core.guidance.routePoiLabels
 import com.naviveylin.core.port.NavigationViewModel
 import com.naviveylin.core.port.AutoSettings
 import kotlin.math.roundToInt
@@ -64,6 +65,8 @@ import com.naviveylin.auto.surface.StreetNameUpdater
 import com.naviveylin.auto.surface.SurfaceIndicators
 import com.naviveylin.auto.surface.SurfaceAttribution
 import com.naviveylin.auto.surface.ManeuverGlyphs
+import com.naviveylin.auto.surface.drawRoutePoiLabel
+import com.naviveylin.auto.surface.setRoutePoiLabel
 import com.naviveylin.auto.navigation.host.publishCalculationStrip
 import com.naviveylin.auto.navigation.host.onNavigationState
 import com.naviveylin.auto.navigation.host.onGpsFix
@@ -345,6 +348,10 @@ class NavigationScreen(
         rendererGate.setOverlayDrawer({ canvas, w, h ->
             val state = lastState
             val density = (surfaceDpi / 160.0).toFloat()
+            // The place the route passes: selected and windowed once in :core, published to the
+            // renderer's volatile fields so the render thread reads a value, never a state
+            // (spec: route-poi-label — Both variants draw the route POI label on the map).
+            rendererGate.rendererOrNull()?.setRoutePoiLabel(state?.let { routePoiLabels(it).firstOrNull() })
             if (state != null) {
                 val headingAngle = if (navNorthUp) 0.0 else state.position?.bearing?.let { -Math.toRadians(it) } ?: 0.0
                 SurfaceIndicators.draw(
@@ -396,6 +403,12 @@ class NavigationScreen(
                 snapshot = calculationStrip,
                 label = calculationStripLabel
             )
+            // The place the route passes (spec: route-poi-label — Both variants draw the route POI
+            // label on the map): a name-only pill above its published node position, drawn on the
+            // surface's own overlay drawer and hidden when that position leaves the stable band.
+            rendererGate.rendererOrNull()?.let { renderer ->
+                drawRoutePoiLabel(renderer, canvas, w, h, stableArea)
+            }
             // The map is gone (design D5): the host template has no slot for this text, so the
             // app draws it — the surface keeps its last frame, which is where the driver reads it.
             if (mapDegraded) {

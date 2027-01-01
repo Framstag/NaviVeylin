@@ -24,7 +24,6 @@ import com.naviveylin.core.guidance.exitOrdinal
 import com.naviveylin.core.guidance.formatDistanceNumber
 import com.naviveylin.core.guidance.manoeuvreFromStep
 import com.naviveylin.core.guidance.nextManoeuvreFrom
-import com.naviveylin.core.guidance.passedPlaceFrom
 import com.naviveylin.core.guidance.remainingMeters
 import com.naviveylin.core.guidance.remainingSeconds
 import com.naviveylin.core.guidance.roundDistanceMeters
@@ -143,8 +142,7 @@ object NavigationTemplateMapper {
         icon: CarIcon,
         lanes: List<Lane> = emptyList(),
         lanesImage: CarIcon? = null,
-        resolver: StringResolver,
-        passedPlace: String? = null
+        resolver: StringResolver
     ): Step {
         val manoeuvre = manoeuvreFromStep(step)
         val builder = Maneuver.Builder(maneuverTypeForStep(step))
@@ -163,12 +161,11 @@ object NavigationTemplateMapper {
             .setManeuver(maneuver)
             // The cue carries the whole car-compact instruction: the icon already draws the direction
             // and roundabout exit ordinal, so the cue keeps only what the icon cannot say — the target
-            // (with a signposted destination as `A8 → München`) and the place the leg passes. The
+            // (with a signposted destination as `A8 → München`). The
             // routing card draws the cue while the road field is documented as primarily for vehicle
             // clusters and heads-up displays, so the destination must reach the cue too (spec:
-            // `auto/navigation-view` — The car step keeps only what its icon cannot say; spec:
-            // `auto-navigation-hints` — An instruction names what the manoeuvre passes).
-            .setCue(CarCompactLabels.cue(resolver, manoeuvre, passedPlace))
+            // `auto/navigation-view` — The car step keeps only what its icon cannot say).
+            .setCue(CarCompactLabels.cue(resolver, manoeuvre))
         // Kept for the displays that do draw a road line; it carries the same compact target as the cue.
         CarCompactLabels.target(resolver, manoeuvre)?.let { stepBuilder.setRoad(it) }
         lanes.forEach { stepBuilder.addLane(it) }
@@ -276,10 +273,7 @@ object NavigationTemplateMapper {
                     iconFor(current),
                     lanes,
                     if (lanes.isNotEmpty()) laneImageFor(state.laneTurns, recommended) else null,
-                    resolver,
-                    // The place the route passes on the leg that ends at this manoeuvre, resolved once
-                    // from the published steps — the same `:core` call the phone's third line makes.
-                    passedPlaceFrom(state.steps, current)
+                    resolver
                 ),
                 distanceForDisplay(current.remainingMeters)
             )

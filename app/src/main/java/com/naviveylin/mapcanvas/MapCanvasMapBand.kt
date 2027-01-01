@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.unit.IntSize
 import android.content.Context
 import com.naviveylin.core.geometry.OverrunWindow
+import com.naviveylin.core.guidance.RoutePoiLabel
 import com.naviveylin.ui.route.RoutePanelUiState
 
 import android.util.Log
@@ -60,6 +61,7 @@ import com.naviveylin.mapstate.zoomIn
 import com.naviveylin.mapstate.zoomOut
 import com.naviveylin.mapoverlay.LocationMarkerOverlay
 import com.naviveylin.mapoverlay.MapGestureCallbacks
+import com.naviveylin.mapoverlay.RoutePoiLabelOverlay
 import com.naviveylin.mapoverlay.RouteSegmentHighlightOverlay
 import com.naviveylin.mapoverlay.dispatchMapCanvasKey
 import com.naviveylin.mapoverlay.mapGestureHandler
@@ -118,7 +120,8 @@ internal fun BoxScope.MapCanvasMapBandContent(
     panOffsetYState: MutableState<Float>,
     rotationHoldActiveState: MutableState<Boolean>,
     zoomAnchorState: MutableState<Offset>,
-    zoomAnimScaleState: MutableState<Float>
+    zoomAnimScaleState: MutableState<Float>,
+    routePoiLabel: RoutePoiLabel? = null
 ) {
     when {
         state.isLoading && state.renderedBitmap == null -> {
@@ -377,6 +380,11 @@ internal fun BoxScope.MapCanvasMapBandContent(
                 )
             }
 
+            // The place the route passes (spec: route-poi-label): a name-only pill on the POI's own
+            // projected position, above the markers so the place stays visible under its name, and
+            // hidden when its anchor leaves the visible map area.
+            RoutePoiLabelBand(routePoiLabel, displayedViewport, context)
+
             // GPS marker is rendered as a Compose overlay on top of the rendered map,
             // never baked into cached tiles or reusable buffers (spec: gps-location-marker).
             // Projection uses the front-buffer viewport so the marker stays anchored
@@ -422,6 +430,25 @@ internal fun BoxScope.MapCanvasMapBandContent(
  * the point the wheel is over. Split out of the canvas's pointer modifier, whose lambda is already the gesture
  * seam, so the four decisions above read where the wheel event is taken and not five blocks deep.
  */
+/**
+ * The route POI label band: the pill the phone draws over the map for the place the route passes
+ * (spec: `route-poi-label` — Both variants draw the route POI label on the map). Drawn only while the
+ * band has a displayed viewport to project the anchor against.
+ */
+@Composable
+private fun RoutePoiLabelBand(
+    label: RoutePoiLabel?,
+    viewport: MapRenderer.RenderViewport?,
+    context: Context
+) {
+    if (label == null || viewport == null) return
+    RoutePoiLabelOverlay(
+        label = label,
+        viewport = viewport,
+        dpi = context.resources.displayMetrics.densityDpi.toDouble()
+    )
+}
+
 private fun handleScrollZoom(
     change: PointerInputChange,
     isMouseScroll: Boolean,

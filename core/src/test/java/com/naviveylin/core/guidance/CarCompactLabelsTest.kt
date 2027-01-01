@@ -64,11 +64,13 @@ class CarCompactLabelsTest {
     }
 
     @Test
-    fun `a passing clause is pass in English and an vorbei in German`() {
+    fun `the car compact wording carries no passing clause`() {
+        // The place the leg passes is the route POI map label, never a clause of the compact wording
+        // (spec: `route-poi-label` — No instruction surface carries the passing place).
         val turn = manoeuvre(RouteStep.Kind.TURN, move = TurnType.LEFT, name = "Hauptstraße")
 
-        assertEquals("Hauptstraße pass Markt", CarCompactLabels.cue(en, turn, "Markt"))
-        assertEquals("Hauptstraße an Markt vorbei", CarCompactLabels.cue(de, turn, "Markt"))
+        assertEquals("Hauptstraße", CarCompactLabels.cue(en, turn))
+        assertEquals("Hauptstraße", CarCompactLabels.cue(de, turn))
     }
 
     @Test
@@ -122,7 +124,6 @@ class CarCompactLabelsTest {
             R.string.nav_turn_left to "Turn left",
             R.string.nav_turn_right to "Turn right",
             R.string.nav_straight_on to "Straight on",
-            R.string.nav_car_passing to "pass %1\$s",
             R.string.nav_car_destination to "→ %1\$s",
             R.string.nav_car_target_destination to "%1\$s → %2\$s"
         )
@@ -137,7 +138,6 @@ class CarCompactLabelsTest {
             R.string.nav_turn_left to "Links abbiegen",
             R.string.nav_turn_right to "Rechts abbiegen",
             R.string.nav_straight_on to "Geradeaus",
-            R.string.nav_car_passing to "an %1\$s vorbei",
             R.string.nav_car_destination to "→ %1\$s",
             R.string.nav_car_target_destination to "%1\$s → %2\$s"
         )

@@ -44,7 +44,6 @@ class CarHintContentTest {
                 ManoeuvreLabel.KEEP_ONTO -> "Keep onto ${args[0]}"
                 ManoeuvreLabel.ENTER_ONTO -> "Enter ${args[0]}"
                 ManoeuvreLabel.TURN_INTO -> "${args[0]} into ${args[1]}"
-                ManoeuvreLabel.CAR_PASSING -> "pass ${args[0]}"
                 ManoeuvreLabel.CAR_DESTINATION -> "→ ${args[0]}"
                 ManoeuvreLabel.CAR_TARGET_DESTINATION -> "${args[0]} → ${args[1]}"
                 else -> error("no wording for $label")
@@ -59,6 +58,27 @@ class CarHintContentTest {
         shortDescription: String = "Turn left",
         distanceTo: Double = 250.0
     ) = stepOf(distanceTo, turnType, streetName, description, shortDescription)
+
+    @Test
+    fun `the hint carries no passing clause`() {
+        // The place the leg passes is drawn as the route POI map label, so the hint's primary text is
+        // the compact target alone (spec: `route-poi-label` — No instruction surface carries the
+        // passing place).
+        val state = NavigationState(
+            isNavigating = true,
+            nextStep = instruction(),
+            steps = listOf(instruction()),
+            remainingDistance = 12_400.0,
+            etaMillis = 1_700_000_000_000L
+        )
+
+        val hint = NavigationNotificationContentFormatter.carHint(
+            state, resolver, etaClock = { "14:32" }, locale = Locale.US
+        )
+
+        assertEquals("Hauptstrasse", hint?.title)
+        assertTrue(hint?.title?.contains("pass", ignoreCase = true) != true)
+    }
 
     /** A motorway change onto the A8, the manoeuvre a signposted destination exists for. */
     private fun motorwayChange(destination: String? = "München") = RouteStep().apply {

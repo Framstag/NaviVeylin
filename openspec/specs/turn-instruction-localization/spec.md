@@ -82,8 +82,8 @@ words in a description, and their wording SHALL follow the move the step reports
 
 The instruction strings SHALL live in the `:core` module resources so the phone app and the Android Auto
 variant resolve them from one place for every locale. The phone wording SHALL be the same in both variants;
-the car's compact wording (`CarCompactLabels`) SHALL use its own `:core` keys (`nav_car_passing`,
-`nav_car_destination`, `nav_car_target_destination`) beside the phone's so `ManoeuvreLabels` stays unchanged.
+the car's compact wording (`CarCompactLabels`) SHALL use its own `:core` keys (`nav_car_destination`,
+`nav_car_target_destination`) beside the phone's so `ManoeuvreLabels` stays unchanged.
 
 #### Scenario: Same German string on phone and Auto
 
@@ -194,16 +194,16 @@ clause. A step with no destination record SHALL keep today's wording.
 
 ### Requirement: The car compact wording is a separate `:core` resource set
 
-The car's compact wording SHALL use its own `:core` string resource keys beside the phone's. English SHALL
-word the passing clause `pass <place>` and German `an <place> vorbei`; a signposted destination SHALL use a
-plain `→` arrow (`A8 → München`, `→ München`); a roundabout exit that names a target SHALL drop its ordinal
-and one naming no target SHALL keep `Exit 3`.
+The car's compact wording SHALL use its own `:core` string resource keys beside the phone's. A signposted
+destination SHALL use a plain `→` arrow (`A8 → München`, `→ München`); a roundabout exit that names a target
+SHALL drop its ordinal and one naming no target SHALL keep `Exit 3`.
 
 #### Scenario: Car passing clause in English and German
 
-- **WHEN** the car compact wording adds a passing clause
-- **THEN** English SHALL read `pass <place>` and German `an <place> vorbei`
-- **Case**: `core: CarCompactLabelsTest` "a passing clause is pass in English and an vorbei in German"
+- **WHEN** the car compact wording is built for a manoeuvre whose leg passes a named place, in English and in
+  German
+- **THEN** both SHALL carry no passing clause (`nav_car_passing` is gone; the place is the `route-poi-label`)
+- **Case**: `core: CarCompactLabelsTest` "the car compact wording carries no passing clause"
 
 #### Scenario: Car destination uses a plain arrow
 

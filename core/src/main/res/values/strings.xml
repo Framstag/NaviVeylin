@@ -39,10 +39,8 @@
     <!-- The place the route passes on the leg that ends at the manoeuvre; one wording for the phone's
          third line and the car's cue (spec: auto-navigation-hints — An instruction names what the
          manoeuvre passes). -->
-    <string name="nav_passing">passing %1$s</string>
     <!-- Car-compact wording (spec: auto/navigation-view — The car step keeps only what its icon cannot
          say): the icon draws direction and exit ordinal, and car destinations use a plain arrow. -->
-    <string name="nav_car_passing">pass %1$s</string>
     <string name="nav_car_destination">→ %1$s</string>
     <string name="nav_car_target_destination">%1$s → %2$s</string>
 

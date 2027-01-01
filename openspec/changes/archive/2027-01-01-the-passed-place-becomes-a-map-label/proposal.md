@@ -1,5 +1,7 @@
 # The passed place becomes a map label
 
+LOOP-ROUTE: guidelines/UI.md §6
+
 ## Why
 
 The passing place a route POI names is presented as text inside the turn instruction, beside the distance to
@@ -51,7 +53,7 @@ nothing on the map shows where the place actually is — the driver cannot locat
   and `nav_car_passing` from `values/strings.xml` and `values-de/strings.xml`.
 - `:app` (phone): `ui/navigation/NextTurnOverlay.kt` (drop the third line),
   `feature/navigation/InstructionLines.kt` (drop `passes`), new map overlay drawn at the projected POI
-  position (`ui/mapoverlay/` alongside the existing overlays), `res/` strings if any.
+  position (`mapoverlay/` alongside the existing overlays), `res/` strings if any.
 - `:auto`: `auto/navigation/NavigationTemplateMapper.kt` (`setCue` without passing clause),
   `auto/navigation/NavigationScreen.kt` overlay drawer, new `auto/surface/` Canvas label drawing in the
   style of `StreetNameLabel.kt` / the destination pin label in `auto/render/AutoMapRendererMarkers.kt`.

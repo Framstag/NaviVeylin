@@ -8,7 +8,7 @@ Defines the Android Auto navigation view: the host-rendered `NavigationTemplate`
 
 ### Requirement: Next turn maneuver in host instruction panel
 
-The system SHALL render the next turn instruction in the host-rendered navigation instruction panel of the `NavigationTemplate`, showing a turn-type icon, the distance to the turn and the target street name, and SHALL update it as navigation progresses. The cue SHALL carry the car's compact wording (the target and any passing clause), never the direction or roundabout exit ordinal the icon draws; a roundabout exit naming no target SHALL keep its short wording.
+The system SHALL render the next turn instruction in the host-rendered navigation instruction panel of the `NavigationTemplate`, showing a turn-type icon, the distance to the turn and the target street name, and SHALL update it as navigation progresses. The cue SHALL carry the car's compact wording (the target), never the direction or roundabout exit ordinal the icon draws; a roundabout exit naming no target SHALL keep its short wording.
 
 #### Scenario: Maneuver shown during navigation
 
@@ -677,8 +677,8 @@ SHALL still carry that target, for vehicle clusters and heads-up displays.
 
 The car's instruction cue, rail-widget primary title and route-description row text SHALL carry only what
 the manoeuvre icon cannot draw: the target (street, motorway reference, or a signposted destination as
-`A8 → München`) and the passing clause. They SHALL NOT repeat the direction or roundabout exit ordinal the
-icon draws. A manoeuvre naming no target SHALL keep its short wording (`Exit 3`). The phone surfaces and
+`A8 → München`). They SHALL NOT repeat the direction or roundabout exit ordinal the icon draws. A
+manoeuvre naming no target SHALL keep its short wording (`Exit 3`). The phone surfaces and
 `ManoeuvreLabels` SHALL stay unchanged.
 
 #### Scenario: A turn cue keeps only its target
@@ -715,5 +715,5 @@ icon draws. A manoeuvre naming no target SHALL keep its short wording (`Exit 3`)
 #### Scenario: A passing clause joins the compact cue
 
 - **WHEN** a left turn onto `Hauptstraße` passes `Bahnhof`
-- **THEN** the car cue SHALL read `Hauptstraße pass Bahnhof`
-- **Case**: `app: GuidancePlaceHintTest` "aTurnNamesThePlaceItPasses"
+- **THEN** the car cue SHALL read `Hauptstraße` with no passing clause
+- **Case**: `auto: NavigationTemplateMapperTest` "the car cue carries no passing clause"

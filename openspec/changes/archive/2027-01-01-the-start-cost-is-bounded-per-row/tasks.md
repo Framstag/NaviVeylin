@@ -7,6 +7,10 @@
 - [x] 1.2 `tools/sensors/sensors.json` declares the `routed-row-size` row — 20 000 bytes, `greater-than`,
   fingerprint `["row"]`, entry `AGENTS.md`, scope `routed-row`.
 - [x] 1.3 `guidelines/BacklogTooling.recipes.md` §9 states the third start-cost row, its bound and its floor figure.
+- [x] 1.4 `.github/workflows/sensors.yml` selects the new row in the condition-rows step's `--rows` list, and the
+  row's declared minute is one the tick fires (`30 11 * * *` against `0,30 * * * *`) —
+  `workflow#aRedRecordRunsNoRecordRow` and `workflow#tickMinutesCoverTheRegistryCrons` green, the latter red before
+  the minute moved off `15`.
 
 ## 2. The cases
 

@@ -1,0 +1,19 @@
+PASS workflow#tickMinutesCoverTheRegistryCrons
+PASS inputs#manifestIsTheProducerSet
+PASS inputs#refusesADeclaredInputWithNoProducer
+PASS inputs#aTreeFileIsItsOwnProducer
+PASS inputs#writesTheGateTimingRecord
+PASS inputs#convertsPerModuleCoverage
+PASS inputs#splitsTheJavaModulesCoverageByProvenance
+PASS inputs#resultRecordShapes
+PASS inputs#aRedBuildStillCarriesTheResultRecord
+PASS inputs#fetchRestoresTheDeclaredPaths
+PASS inputs#reportsTheRunsConclusion
+PASS inputs#refusesAnotherCommitsRecord
+PASS inputs#noRecordExitsThree
+PASS inputs#theFetcherPublishesTheJobTimings
+PASS inputs#theScanRecordIsTheScanPipelinesOwn
+PASS inputs#theFindingsRecordIsPairedNotWritten
+16 cases, 0 failed
+PASS workflow#aRedRecordRunsNoRecordRow
+LOOP-CHILD-TURNS-MAX: 6 roles, prose matches config

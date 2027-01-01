@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="tools/sensors/tests/sensor-mutations.sh --list" tests="0" failures="0" errors="0" time="0" run="3992737">
+  <system-out>11.4 run#aConditionIsNotAnotherRowsDuplicate — a sensor filing keeps the items of its own row and not another row (tools/issues/create.sh) 12.1 sensors#routedRowSizeRow — a routing row costs the sections it names summed, not the last one it names (issue #1354) (tools/sensors/metrics/doc-context.sh) 12.2 sensors#routedRowSizeClearsWhenTheRowShrinks — a recorded row condition inside the bound clears</system-out>
+</testsuite>

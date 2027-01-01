@@ -23,15 +23,18 @@ Guessing a cost for a section that does not exist would be the dangling route's 
 
 ## Blast radius
 
-Five files beside this change: the metric, the registry, the sensor cases and their mutation set, and the
-guideline section that states the start-cost rows. The new block is guarded by `[ "$scope" = "routed-row" ]`, and
+Six files beside this change: the metric, the registry, the sensor cases and their mutation set, the
+guideline section that states the start-cost rows, and the sensor pipeline that selects the new row and covers its
+declared minute (`.github/workflows/sensors.yml`) — a row no step's `--rows` selects has no record, and a minute
+the tick does not fire is a row that never runs (`workflow#aRedRecordRunsNoRecordRow`,
+`workflow#tickMinutesCoverTheRegistryCrons`). The new block is guarded by `[ "$scope" = "routed-row" ]`, and
 the four existing rows' code paths are untouched, so every other row emits exactly what it emitted before.
 
 ## Rollback
 
-Delete the `routed-row-size` row from `tools/sensors/sensors.json`: no other row names the `routed-row` scope, so
-the block is unreachable and the four existing rows behave as before. The cases and the guideline paragraph come
-out with it.
+Delete the `routed-row-size` row from `tools/sensors/sensors.json` and its id from the condition-rows step's
+`--rows` list in `.github/workflows/sensors.yml`: no other row names the `routed-row` scope, so the block is
+unreachable and the four existing rows behave as before. The cases and the guideline paragraph come out with it.
 
 ## Alternatives the evidence eliminated
 

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart" tests="3" failures="0" errors="0" time="26">
+  <properties>
+    <property name="run" value="2026-12-29T10:08:00Z"/>
+    <property name="base" value="d13e77232f454588f81750e1616bb26311ff9939"/>
+  </properties>
+  <testcase classname="run" name="aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart"/>
+  <testcase classname="run" name="aCheckoutOffTheBaseBranchIsRefusedBeforeThePreScreen"/>
+  <testcase classname="run" name="aDirtyProjectTreeIsKeptAsAPatchAndTheRunGoesOn"/>
+</testsuite>

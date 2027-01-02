@@ -19,6 +19,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#thePatchCarriesOnlyWhatTheItemWrote'
   printf '%s\n' 'run#aParkedSubmodulePatchCarriesAStagedNewFile'
   printf '%s\n' 'run#aCancelledBaseRunIsNotARedBase'
+  printf '%s\n' 'run#aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart'
 }
 case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-item.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/pi-child-events.sh tools/tooling.json
@@ -632,5 +633,50 @@ case_run_aCancelledBaseRunIsNotARedBase() {
   out=$(run_loop "$p" --items 0 --minutes 90 --review off 2>&1); status=$?
   assert_eq "3" "$status" "a failed base run still stops the run"
   assert_contains "$out" "the base's CI answered failure" "and emits the red-base reading it refused"
+  return 0
+}
+case_run_aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart() {
+  # files: tools/loop/events.tsv tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # A staged difference at the start is never the run's own, because the run stages only inside its worktrees
+  # (issue #1815). A fixture tree with one staged deletion stops the start by name and prints the count, and a
+  # clean tree still starts.
+  local d p out status f reason
+  d=$(scratch); p=$(new_project)
+  printf 'a tracked file\n' > "$p/notes.txt"
+  printf 'one\n' > "$p/a.txt"; printf 'two\n' > "$p/b.txt"; printf 'three\n' > "$p/c.txt"
+  git -C "$p" add notes.txt a.txt b.txt c.txt >/dev/null 2>&1 &&
+    git -C "$p" -c user.email=selftest@example.invalid -c user.name=selftest \
+      commit -qm 'files to stage deletions of' >/dev/null 2>&1 &&
+    git -C "$p" push -q origin main >/dev/null 2>&1 ||
+    fail "could not commit the tracked files in the fixture"
+  git -C "$p" rm -q notes.txt >/dev/null 2>&1 || fail "could not stage the deletion"
+  stub_success "$d"
+
+  out=$(run_loop "$p" --items 1 --minutes 90 2>&1); status=$?
+  f=$(state_file "$p")
+  assert_eq "5" "$status" "a run whose index disagrees with HEAD is refused"
+  assert_contains "$out" "index disagrees with HEAD" "the refusal names the staged index"
+  assert_contains "$out" "1 staged path(s)" "and prints the count"
+  assert_contains "$out" "notes.txt" "and the path a person repairs"
+  reason=$(jq -r '.run.stop.reason // ""' "$f")
+  assert_contains "$reason" "index disagrees with HEAD" "the reason is recorded, so the report can say why"
+  assert_eq "0" "$(jq -r '.queue | length' "$f")" "the pre-screen was not paid for"
+  assert_eq "0" "$(jq -r '.items | length' "$f")" "and no item was started"
+  assert_eq "" "$(cat "$PI_STUB_LOG" 2>/dev/null || true)" "no agent process was started"
+
+  git -C "$p" restore --source=HEAD --staged --worktree notes.txt >/dev/null 2>&1 ||
+    fail "could not restore the staged deletion"
+  git -C "$p" rm -q a.txt b.txt c.txt notes.txt >/dev/null 2>&1 || fail "could not stage four deletions"
+  out=$(run_loop "$p" --items 1 --minutes 90 2>&1); status=$?
+  assert_eq "5" "$status" "four staged paths are refused too"
+  assert_contains "$out" "4 staged path(s)" "the refusal prints the total count"
+  assert_contains "$out" "a.txt b.txt c.txt" "and names the first three paths a person repairs"
+  assert_not_contains "$out" "a.txt b.txt c.txt notes.txt" "and no more than three paths"
+  git -C "$p" restore --source=HEAD --staged --worktree . >/dev/null 2>&1 ||
+    fail "could not restore the staged deletions"
+  out=$(run_loop "$p" --items 0 --minutes 90 2>&1); status=$?
+  assert_eq "0" "$status" "a clean tree still starts"
+  assert_contains "$out" "nothing eligible" "the start reaches the queue on a clean tree"
+  assert_not_contains "$out" "index disagrees with HEAD" "and names no staged index"
   return 0
 }

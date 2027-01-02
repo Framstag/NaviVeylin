@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart" tests="1" failures="1" errors="0" time="3">
+  <properties>
+    <property name="run" value="2026-12-29T10:06:36Z"/>
+    <property name="base" value="d13e77232f454588f81750e1616bb26311ff9939"/>
+  </properties>
+  <testcase classname="run" name="aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart">
+    <failure message="the refusal names the staged index: 'index disagrees with HEAD' not found"/>
+  </testcase>
+</testsuite>

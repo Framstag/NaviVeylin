@@ -854,6 +854,7 @@ loop_run_shell_case() {
     'run#theContinuationArmIsTheChildsOwnBody') fn=case_run_theContinuationArmIsTheChildsOwnBody ;;
     'run#thePatchCarriesOnlyWhatTheItemWrote') fn=case_run_thePatchCarriesOnlyWhatTheItemWrote ;;
     'run#aParkedSubmodulePatchCarriesAStagedNewFile') fn=case_run_aParkedSubmodulePatchCarriesAStagedNewFile ;;
+    'run#aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart') fn=case_run_aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart ;;
     'run#aRoundThatAnsweredNothingTwiceLeavesACleanTree') fn=case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree ;;
     'run#aNewFindingAtRoundTwoBuysRoundThree') fn=case_run_aNewFindingAtRoundTwoBuysRoundThree ;;
     'run#aDivergentRouteIsPrintedBesideTheVerdict') fn=case_run_aDivergentRouteIsPrintedBesideTheVerdict ;;

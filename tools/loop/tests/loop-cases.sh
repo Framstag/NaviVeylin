@@ -393,7 +393,36 @@ publish_base() { # <project> — the base the run will land onto is the one the 
   # push as the run's, and a publish of a base that is already there would be the harness's.
   [ "$local_tip" = "$remote_tip" ] || git -C "$p" push -q origin "$ref" >/dev/null 2>&1 || true
 }
-run_loop() { core_ensure; local p="$1"; shift; publish_base "$p"; ( cd "$p" && bash "$LOOP_ENGINE/run.sh" "$@" ); }
+# The phases the case's own run reached, recorded for the one check that reads them (issue #1778). A run reports every
+# boundary it crosses with `progress <phase>` (lib.sh), and those lines are the run's own event file — so what the case
+# did is a fact the engine keeps, not something a helper has to guess from the call it made.
+loop_case_record_phases() { # <project> — appends `<case>	<phase>` for every phase this run reported
+  local p="$1" events case_name trace phase
+  case_name="${LOOP_CASE_NAME:-}"
+  trace="${LOOP_CASE_PHASES:-}"
+  [ -n "$case_name" ] && [ -n "$trace" ] || return 0
+  events="${LOOP_RUN_EVENTS:-$p/.pi/issue-loop/run-events.jsonl}"
+  [ -f "$events" ] || return 0
+  # The run's own record names each boundary it crossed: `{"kind":"progress","phase":"<name>",…}` (events.tsv's
+  # `progress` row). One name per line, deduplicated, and the phase name is the row `phases.tsv` owns.
+  for phase in $(sed -n 's/.*"kind":"progress".*"phase":"\([a-z-]*\)".*/\1/p' "$events" 2>/dev/null | sort -u); do
+    [ -n "$phase" ] || continue
+    grep -qx "$case_name	$phase" "$trace" 2>/dev/null && continue
+    printf '%s	%s\n' "$case_name" "$phase" >> "$trace"
+  done
+}
+
+# The run's own status is what the caller reads (a refused run exits 2, and a case asserts exactly that), so the phase
+# recording happens beside it and never in place of it.
+run_loop() {
+  core_ensure
+  local p="$1" rc=0
+  shift
+  publish_base "$p"
+  ( cd "$p" && bash "$LOOP_ENGINE/run.sh" "$@" ) || rc=$?
+  loop_case_record_phases "$p"
+  return "$rc"
+}
 # The same run, with one signal's disposition put back to the default in the process that becomes `run.sh` (issue
 # #978). A suite that was started detached — `nohup`, which is how the gate starts its own steps — hands every case
 # `SIGHUP` **ignored**, and no process in that tree can install a trap for it: POSIX says a shell cannot trap or reset

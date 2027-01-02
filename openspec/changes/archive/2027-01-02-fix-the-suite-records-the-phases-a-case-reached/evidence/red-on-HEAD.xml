@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="driver#thePhasesACaseReachedAreRecorded" tests="1" failures="1" errors="0" time="1">
+  <properties>
+    <property name="run" value="2027-01-02T17:45:35Z"/>
+    <property name="base" value="83a710725a8c7f36cf4eaab910411ad031b48721"/>
+  </properties>
+  <testcase classname="driver" name="thePhasesACaseReachedAreRecorded">
+    <failure message="each phase the run reported is recorded once, under the case's own name: expected 'driver#probe&#9;gate;driver#probe&#9;prescreen;', got ''"/>
+  </testcase>
+</testsuite>

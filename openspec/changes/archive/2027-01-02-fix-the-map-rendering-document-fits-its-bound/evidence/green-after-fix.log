@@ -1,0 +1,7 @@
+docsize probe over /home/tim/projects/NaviVeylin/.pi/worktrees/item-2
+  MapRendering.md bytes=31504 measurement-in-doc=0 rule-in-doc=1
+  MapRendering.why.md measurement=1
+  PASS theMapRenderingDocumentFitsItsBound
+  PASS theMeasurementMovedToTheRationale
+  PASS theRuleStillStatesThePolicy
+tests=3 failures=0

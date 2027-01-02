@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docsize" tests="3" failures="2">
+  <testcase classname="docsize" name="theMapRenderingDocumentFitsItsBound"><failure message="MapRendering.md is 32080 bytes, past the bound 32000"></failure></testcase>
+  <testcase classname="docsize" name="theMeasurementMovedToTheRationale"><failure message="MapRendering.why.md carries the §4 measurement: 0; MapRendering.md still carries it: 1"></failure></testcase>
+  <testcase classname="docsize" name="theRuleStillStatesThePolicy"></testcase>
+</testsuite>

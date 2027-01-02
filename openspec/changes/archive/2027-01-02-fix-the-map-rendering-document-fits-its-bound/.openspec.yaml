@@ -1,0 +1,8 @@
+# This change carries no spec delta: it moves the dated measurement prose out of a routed normative document
+# so that document comes back under the 32 000-byte bound the `documentation-ownership` requirement "The
+# routing cost is measured" sets, and it edits no requirement text. Writing the same sentences again as a
+# change-relative delta would merge nothing at archive.
+schema: spec-driven
+created: 2027-01-02
+x-issue: 1767
+skip_specs: true

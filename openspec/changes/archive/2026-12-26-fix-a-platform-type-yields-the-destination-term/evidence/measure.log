@@ -1,0 +1,23 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/tools/loop/loop.conf
+LOOP-MEASURE base=7b302adc4f3bf376a2e573af7fa01bd0f4a41a63 paths=8 insertions=24 deletions=24
+LOOP-MEASURE-PATH app/src/main/java/com/naviveylin/platform/share/SharedLocationParser.kt
+LOOP-MEASURE-PATH auto/src/main/java/com/naviveylin/auto/host/DeepLinkAction.kt
+LOOP-MEASURE-PATH auto/src/main/java/com/naviveylin/auto/navigation/NavigationSessionSeams.kt
+LOOP-MEASURE-PATH auto/src/test/java/com/naviveylin/auto/host/DeepLinkDecisionTest.kt
+LOOP-MEASURE-PATH auto/src/test/java/com/naviveylin/auto/host/DeepLinkReadTest.kt
+LOOP-MEASURE-PATH auto/src/test/java/com/naviveylin/auto/navigation/DeepLinkLogMessageTest.kt
+LOOP-MEASURE-PATH core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt
+LOOP-MEASURE-PATH openspec/changes/fix-a-platform-type-yields-the-destination-term/
+LOOP-MEASURE-CHECK ./gradlew test -PforceTests -PjvmTestsOnly --no-build-cache
+LOOP-MEASURE-CHECK ./gradlew :app:assembleMobileDebug --no-build-cache
+LOOP-MEASURE-CHECK bash tools/gen-feature-list.sh --check-classification
+LOOP-MEASURE-CHECK tools/check-doc-routes.sh
+LOOP-MEASURE-CHECK tools/check-openspec-hygiene.sh
+LOOP-MEASURE-CHECK tools/tests/check-openspec-hygiene-selftest.sh
+LOOP-MEASURE-SUITE cases=749 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE fix-a-platform-type-yields-the-destination-term scenarios=0 cases=0 unnamed=0
+LOOP-MEASURE-TALLY openspec/changes/fix-a-platform-type-yields-the-destination-term/evidence/after-change.xml tests=1 failures=0 time=0s
+LOOP-MEASURE-TALLY openspec/changes/fix-a-platform-type-yields-the-destination-term/evidence/red-on-HEAD.xml tests=1 failures=1 time=0s
+LOOP-MEASURE-SURFACE none — the proposal carries no surface: line
+LOOP-MEASURE-END

@@ -1,0 +1,19 @@
+# after the rename — item #1620
+
+$ bash tools/check-glossary.sh
+check-glossary: drift favourites/favorite#operation app/src/main/java/com/naviveylin/mapoverlay/LocationDetailsSheet.kt:24 — declared=favorite(193) observed=Favorite(5) in the operation role; reported, not refused
+check-glossary: drift zoom#operation app/src/main/java/com/naviveylin/mapoverlay/ZoomControls.kt:26 — declared=zoom(429) observed=Zoom(1) in the operation role; reported, not refused
+check-glossary: green rows=53 anchored=53 kinds=attribute,entity,operation,value files=545
+exit=0
+
+$ bash openspec/changes/fix-a-platform-type-yields-the-destination-term/evidence/destination-term-probe.sh --root .
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="glossary" tests="1" failures="0" errors="0" time="0">
+  <testcase classname="glossary" name="theDestinationTermIsNotDeclaredByAPlatformType" time="0">
+
+  </testcase>
+  <system-out>no misplaced-term finding for destination#entity
+checked at 2026-12-26T01:52:06Z by evidence/destination-term-probe.sh</system-out>
+</testsuite>
+destination-term-probe: tests=1 failures=0 — no misplaced-term finding for destination#entity (2026-12-26T01:52:06Z)
+exit=0

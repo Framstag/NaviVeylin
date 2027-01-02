@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="glossary" tests="1" failures="1" errors="0" time="0">
+  <testcase classname="glossary" name="theDestinationTermIsNotDeclaredByAPlatformType" time="0">
+    <failure message="misplaced-term finding for destination#entity (1)"/>
+  </testcase>
+  <system-out>misplaced-term finding for destination#entity (1)
+checked at 2026-12-26T01:49:35Z by evidence/destination-term-probe.sh</system-out>
+</testsuite>

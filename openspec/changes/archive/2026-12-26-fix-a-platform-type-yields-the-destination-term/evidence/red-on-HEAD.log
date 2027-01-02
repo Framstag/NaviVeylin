@@ -1,0 +1,21 @@
+# red on HEAD 7b302adc4f3bf376a2e573af7fa01bd0f4a41a63 — item #1620
+# taken before the rename, on the base tree plus this change's probe
+
+$ bash tools/check-glossary.sh
+check-glossary: drift favourites/favorite#operation app/src/main/java/com/naviveylin/mapoverlay/LocationDetailsSheet.kt:24 — declared=favorite(193) observed=Favorite(5) in the operation role; reported, not refused
+check-glossary: drift zoom#operation app/src/main/java/com/naviveylin/mapoverlay/ZoomControls.kt:26 — declared=zoom(429) observed=Zoom(1) in the operation role; reported, not refused
+check-glossary: misplaced-term destination#entity core/src/main/java/com/naviveylin/core/platform/DeepLinkParser.kt:40 — the declared term is declared in a 'platform' package (com.naviveylin.core.platform); only concept and feature/<name> coin a term
+check-glossary: red 1 refusal(s) — drift,misplaced-term
+exit=1
+
+$ bash openspec/changes/fix-a-platform-type-yields-the-destination-term/evidence/destination-term-probe.sh --root .
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="glossary" tests="1" failures="1" errors="0" time="0">
+  <testcase classname="glossary" name="theDestinationTermIsNotDeclaredByAPlatformType" time="0">
+    <failure message="misplaced-term finding for destination#entity (1)"/>
+  </testcase>
+  <system-out>misplaced-term finding for destination#entity (1)
+checked at 2026-12-26T01:49:35Z by evidence/destination-term-probe.sh</system-out>
+</testsuite>
+destination-term-probe: tests=1 failures=1 — misplaced-term finding for destination#entity (1) (2026-12-26T01:49:35Z)
+exit=1

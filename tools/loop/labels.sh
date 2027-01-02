@@ -105,7 +105,14 @@ close_status=$(loop_role closeStatus)
 if [ "$verdict" = "reconcile" ]; then
   record_file="${record_file:-${LOOP_STATE_FILE:-$LOOP_ROOT/.pi/issue-loop/run.json}}"
   [ -r "$record_file" ] || loop_die "labels: reconcile: no record at $record_file (--record names it)"
-  jq -e . "$record_file" >/dev/null 2>&1 || loop_die "labels: reconcile: $record_file is not JSON"
+  # A record nothing can parse projects nothing (issue #1882): this used to die, and its one caller
+  # (`run.sh:688`, `|| true`) swallowed the failure, so the labels a replaced run implied were never reconciled and a
+  # stale `status/in-flight` outlived its run. Saying so and writing nothing is both honest and what the caller did
+  # with the death — and it no longer costs a run its exit status when someone stops swallowing it.
+  if ! jq -e . "$record_file" >/dev/null 2>&1; then
+    loop_note "labels: reconcile: $record_file is not a record — nothing to project from it"
+    exit 0
+  fi
   issues="$issue"
   [ -n "$issues" ] || issues=$(jq -r '((.projection // {}) | keys_unsorted)[]' "$record_file" 2>/dev/null)
   for one in $issues; do

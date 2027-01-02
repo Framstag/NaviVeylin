@@ -143,7 +143,27 @@ keep_replaced_state() {
     n=$((n + 1))
   done
   mkdir -p "$RUNS_DIR" || loop_die "init: cannot create the runs directory $RUNS_DIR"
-  cp "$STATE_FILE" "$path" || loop_die "init: cannot keep the state it replaces at $path"
+  # A state nothing can read is not a record (measured 2027-01-01): `init` copies the run it replaces, and when that
+  # file was empty — a run that died before its first write, or an `init` interrupted mid-truncate — the copy is a
+  # **0-byte** `runs/undated-<epoch>.json`. 161 of those had accumulated, and every one of them made
+  # `labels reconcile` die on `jq -e .` (the caller swallows it with `|| true`), so the labels a replaced run implied
+  # were never reconciled — which is where the `carries status/in-flight, but no live run holds it` notices came from.
+  #
+  # The suffix is the point: `runs/*.json` holds records, so a file that is not one must not wear that name. It is
+  # kept, because the bytes are the only trace of the run, but as `.bad` — never matched by a reader that asks for a
+  # record, and still there for a person.
+  if [ -s "$STATE_FILE" ] && command -v jq >/dev/null 2>&1 && jq -e . "$STATE_FILE" >/dev/null 2>&1; then
+    cp "$STATE_FILE" "$path" || loop_die "init: cannot keep the state it replaces at $path"
+  else
+    path="$RUNS_DIR/$started.bad.json"
+    n=1
+    while [ -e "$path" ]; do
+      path="$RUNS_DIR/$started.bad.$n.json"
+      n=$((n + 1))
+    done
+    cp "$STATE_FILE" "$path" 2>/dev/null || : > "$path"
+    loop_note "state: the state being replaced is not a readable record — kept as $path, not as a run"
+  fi
   # `jq -e` fails on a missing or empty reason, and on a state no longer parseable at all: either way the run
   # being replaced never said why it ended.
   jq -e '.run.stop.reason // empty' "$STATE_FILE" >/dev/null 2>&1 ||

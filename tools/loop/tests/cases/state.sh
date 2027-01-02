@@ -20,6 +20,7 @@ loop_shell_cases() {
   printf '%s\n' 'state#aSecondSlotsRunIsNotRefusedByTheFirstsLock'
   printf '%s\n' 'state#twoItemsKeepTheirOwnStepAndLock'
   printf '%s\n' 'state#initKeepsTheStateItReplaces'
+  printf '%s\n' 'state#anUnreadableReplacedStateIsNotKeptAsARecord'
   printf '%s\n' 'state#initAnnouncesARunWithoutAStop'
   printf '%s\n' 'state#recordsTheBaseBranchNotTheCheckout'
   printf '%s\n' 'state#baseBranchIsAConfigurationKey'
@@ -616,6 +617,27 @@ case_state_initKeepsTheStateItReplaces() {
   # The kept file is a state like any other; that it can be reported on is `report#archivedStateIsReported`.
   out=$(run_report "$p" --state "$archived") || fail "report --state on the kept state failed"
   assert_contains "$out" "budget 2 items / 90 min" "the kept state is the run it was taken from"
+}
+case_state_anUnreadableReplacedStateIsNotKeptAsARecord() {
+  # files: tools/loop/state-common.sh tools/loop/state.sh tools/loop/labels.sh tools/pi-child-events.sh tools/tooling.json
+  # `init` copies the run it replaces into `runs/`, named by that run's own start. When the file it replaces was empty,
+  # the copy was a 0-byte `<started>.json` — 161 of those had accumulated by 2027-01-01, and each one made
+  # `labels reconcile` die on `jq -e .` while its caller swallowed the failure, so the labels a replaced run implied
+  # were never reconciled (issue #1882). `runs/*.json` holds records, so a file that is not one must not wear that name.
+  local p runs out kept bad
+  p=$(new_project)
+  runs="$p/.pi/issue-loop/runs"
+  init_state "$p" 1 90
+  : > "$p/.pi/issue-loop/run.json"
+  out=$(run_state "$p" init --items 2 --minutes 30 2>&1 >/dev/null) || fail "init refused an empty state: $out"
+  kept=$(find "$runs" -maxdepth 1 -name '*.json' ! -name '*.bad.*' 2>/dev/null | head -1)
+  [ -z "$kept" ] || fail "the empty state was kept as a record: $kept"
+  bad=$(find "$runs" -maxdepth 1 -name '*.bad.json' 2>/dev/null | head -1)
+  [ -n "$bad" ] || fail "the empty state was discarded rather than kept aside"
+  assert_contains "$out" "not a readable record" "and init says why it is not a record"
+  # …and the reconcile a replaced state feeds reads it: an unreadable record is not a reason to die here either.
+  out=$(run_labels "$p" reconcile --record "$bad" --withdraw-in-flight 2>&1) ||
+    fail "reconcile died on a record that is not JSON: $out"
 }
 case_state_initAnnouncesARunWithoutAStop() {
   # files: tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json

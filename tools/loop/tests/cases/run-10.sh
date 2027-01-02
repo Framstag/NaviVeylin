@@ -19,6 +19,8 @@ loop_shell_cases() {
   printf '%s\n' 'run#thePatchCarriesOnlyWhatTheItemWrote'
   printf '%s\n' 'run#aParkedSubmodulePatchCarriesAStagedNewFile'
   printf '%s\n' 'run#aCancelledBaseRunIsNotARedBase'
+  printf '%s\n' 'run#aBoundaryDoesNotReplanAnItemInFlight'
+  printf '%s\n' 'run#theItemsOwnChangeCopyIsNotDirt'
 }
 case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-item.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/pi-child-events.sh tools/tooling.json
@@ -633,4 +635,46 @@ case_run_aCancelledBaseRunIsNotARedBase() {
   assert_eq "3" "$status" "a failed base run still stops the run"
   assert_contains "$out" "the base's CI answered failure" "and emits the red-base reading it refused"
   return 0
+}
+
+case_run_aBoundaryDoesNotReplanAnItemInFlight() {
+  # files: tools/loop/state.sh tools/loop/state-common.sh tools/loop/state-item.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/pi-child-events.sh tools/tooling.json
+  local p f err out
+  p=$(new_project)
+  init_state "$p" 2 90
+  printf '%s' '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2}]' \
+    | run_state "$p" queue >/dev/null || fail "queue pass one failed"
+  f=$(state_file "$p")
+  run_state "$p" start 21 --change fix-demo >/dev/null || fail "start failed"
+  # The boundary's re-read offers the same two items again while #21 is still in flight.
+  err="$p/queue.err"
+  printf '%s' '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2}]' \
+    | run_state "$p" queue 2>"$err" >"$p/queue.out" || fail "queue pass two failed"
+  out=$(cat "$err")
+  assert_eq "22" "$(jq -r '.queue | map(.issue) | join(",")' "$f")" \
+    "the boundary does not queue the item the run holds in flight: $(jq -c '.queue' "$f")"
+  assert_contains "$out" "refused #21" "the refusal is recorded as one line naming the item"
+  assert_contains "$out" "in flight" "and the mechanism that refused it"
+  assert_eq "true" "$(jq -r '.live[] | select(.issue == 21) | .lock != null' "$f")" \
+    "the item is still held in flight by the run"
+}
+
+case_run_theItemsOwnChangeCopyIsNotDirt() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/lib.sh tools/loop/state.sh tools/loop/worktree.sh tools/check-change-readiness.sh tools/pi-child-events.sh tools/tooling.json
+  local p w out status
+  p=$(new_project); w="$p/.pi/worktrees/loop"
+  tier_b_change "$p" add-prepared-change
+  init_state "$p" 1 90
+  run_worktree "$p" create --branch loop-test >/dev/null 2>&1 || fail "worktree create failed"
+  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change) ||
+    fail "the start refused the prepared change: $out"
+  [ -d "$w/openspec/changes/add-prepared-change" ] ||
+    fail "the start did not copy the named change into the worktree"
+  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change 2>&1) ||
+    fail "the start refused the tree the run itself made: $out"
+  printf 'wip\n' > "$w/wip.txt"
+  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change 2>&1); status=$?
+  assert_eq "5" "$status" "dirt beside the copy still refuses the start"
+  assert_contains "$out" "wip.txt" "the refusal names the path that is dirt"
+  assert_not_contains "$out" "openspec/changes/add-prepared-change" "the refusal names none of the copied change"
 }

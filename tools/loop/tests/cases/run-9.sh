@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# The cases of group `run`, chunk 9 — the last chunk, where a new `run#` case goes (issue #1106's rule: a chunk is a
-# consecutive slice of the group in the suite's order, so nothing has to be decided about where a case belongs).
+# The cases of group `run`, chunk 9. A chunk is a consecutive slice of the group in the suite's order (issue #1106's
+# rule), so nothing has to be decided about where a case belongs — but **this is not the last chunk**, and a new `run#`
+# case does not go here: `run-10.sh` is the last, and says so. This header claimed to be that chunk until #1511, whose
+# child read it, put its case here, and carried the chunk to 1 218 non-blank lines against the 1 200
+# `driver#theGroupIsCutIntoChunksItCanBeReadIn` holds it to — eight lines of headroom is what the claim was worth.
 #
 # It exists because `run-8.sh` reached 1 272 lines against the 1 200 the chunk rule holds a case file to: `#1266`'s two
 # cases below, the arm that answers nothing twice and the run ended in its cut gate, are what carried it past the bound,
@@ -22,7 +25,6 @@ loop_shell_cases() {
   printf '%s\n' 'run#theForgeMergesTheVerifiedPullRequest'
   printf '%s\n' 'run#aRebaseMarksTheGateEvidenceStale'
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
-  printf '%s\n' 'run#aBoundaryDoesNotReplanAnItemInFlight'
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
 
 
@@ -31,7 +33,6 @@ loop_shell_cases() {
   printf '%s\n' 'run#theRestoreReadsTheProjectTreeNotThePatch'
   printf '%s\n' 'run#anIgnoredPathTheRoundDidNotWriteStands'
   printf '%s\n' 'run#theBaseAheadOfItsRemoteIsRefused'
-  printf '%s\n' 'run#theItemsOwnChangeCopyIsNotDirt'
   printf '%s\n' 'run#aBoundEndedChildWithCommitsEndsDone'
   printf '%s\n' 'run#aChildTheRunEndedLeavesItsTreeCommitted'
   printf '%s\n' 'run#aConflictingStandingRequestIsRebasedAtTheBoundary'
@@ -629,27 +630,6 @@ case_run_aBoundaryWithoutAReadingKeepsItsQueue() {
 # and not yet in `.items`, so the write's `.items` exclusion alone puts it back in the queue while its child runs
 # (issue #1511): a person relabelling it made the boundary re-decide it inside its own lifetime. The write refuses
 # it and says so on stderr — stdout is discarded by the pre-screen.
-case_run_aBoundaryDoesNotReplanAnItemInFlight() {
-  # files: tools/loop/state.sh tools/loop/state-common.sh tools/loop/state-item.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/pi-child-events.sh tools/tooling.json
-  local p f err out
-  p=$(new_project)
-  init_state "$p" 2 90
-  printf '%s' '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2}]' \
-    | run_state "$p" queue >/dev/null || fail "queue pass one failed"
-  f=$(state_file "$p")
-  run_state "$p" start 21 --change fix-demo >/dev/null || fail "start failed"
-  # The boundary's re-read offers the same two items again while #21 is still in flight.
-  err="$p/queue.err"
-  printf '%s' '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2}]' \
-    | run_state "$p" queue 2>"$err" >"$p/queue.out" || fail "queue pass two failed"
-  out=$(cat "$err")
-  assert_eq "22" "$(jq -r '.queue | map(.issue) | join(",")' "$f")" \
-    "the boundary does not queue the item the run holds in flight: $(jq -c '.queue' "$f")"
-  assert_contains "$out" "refused #21" "the refusal is recorded as one line naming the item"
-  assert_contains "$out" "in flight" "and the mechanism that refused it"
-  assert_eq "true" "$(jq -r '.live[] | select(.issue == 21) | .lock != null' "$f")" \
-    "the item is still held in flight by the run"
-}
 
 case_run_theStartNamesTheBoundaryThatOfferedIt() {
   # files: tools/loop/state.sh tools/loop/state-common.sh tools/loop/state-item.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/pi-child-events.sh tools/tooling.json
@@ -932,25 +912,6 @@ case_run_theBaseAheadOfItsRemoteIsRefused() {
 # rule for the live change family went (issue #1455), the untracked copy read as dirt in `start-item`'s dirty-tree
 # guard, so a start refused the worktree the run itself had just made. The paths the start copied are expected; every
 # other uncommitted path is still dirt and the refusal names only that path.
-case_run_theItemsOwnChangeCopyIsNotDirt() {
-  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/lib.sh tools/loop/state.sh tools/loop/worktree.sh tools/check-change-readiness.sh tools/pi-child-events.sh tools/tooling.json
-  local p w out status
-  p=$(new_project); w="$p/.pi/worktrees/loop"
-  tier_b_change "$p" add-prepared-change
-  init_state "$p" 1 90
-  run_worktree "$p" create --branch loop-test >/dev/null 2>&1 || fail "worktree create failed"
-  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change) ||
-    fail "the start refused the prepared change: $out"
-  [ -d "$w/openspec/changes/add-prepared-change" ] ||
-    fail "the start did not copy the named change into the worktree"
-  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change 2>&1) ||
-    fail "the start refused the tree the run itself made: $out"
-  printf 'wip\n' > "$w/wip.txt"
-  out=$(run_worktree "$p" start-item 31 a-prepared-change --change add-prepared-change 2>&1); status=$?
-  assert_eq "5" "$status" "dirt beside the copy still refuses the start"
-  assert_contains "$out" "wip.txt" "the refusal names the path that is dirt"
-  assert_not_contains "$out" "openspec/changes/add-prepared-change" "the refusal names none of the copied change"
-}
 case_run_aBoundEndedChildWithCommitsEndsDone() {
   # files: tools/loop/tests/fixtures/pi tools/loop/loop.conf tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/worktree.sh tools/pi-child-events.sh tools/tooling.json
   # A child the run ended at its own bound whose branch carries commits, on work the gate passes with no `BLOCKING:`

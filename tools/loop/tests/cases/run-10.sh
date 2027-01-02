@@ -17,6 +17,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#theContinuationIsHandedWhatItsFirstWorkerConcluded'
   printf '%s\n' 'run#aWorkerThatLeftNoConclusionsIsReported'
   printf '%s\n' 'run#thePatchCarriesOnlyWhatTheItemWrote'
+  printf '%s\n' 'run#aParkedSubmodulePatchCarriesAStagedNewFile'
 }
 case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-item.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/pi-child-events.sh tools/tooling.json
@@ -562,5 +563,49 @@ case_run_thePatchCarriesOnlyWhatTheItemWrote() {
   assert_contains "$(cat "$patch")" \
     '# left out 4 path(s) the item itself copied in: openspec/changes/add-prepared-change' \
     "the patch names that path and says how many paths it left out"
+  return 0
+}
+case_run_aParkedSubmodulePatchCarriesAStagedNewFile() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
+  # The parked record of a dirty submodule is taken against the module's `HEAD` (issue #1864): a child stages its work
+  # inside the module, `git diff` reads the working tree against the index and so carries none of it, and the `?? `
+  # sweep carries no `A ` row either — so #1787 was archived, and closed, on a patch its own staged test was missing
+  # from. The kept worktree below is the state a previous run leaves: the module's new file staged, one file still
+  # untracked, and one leftover beside the module so the start reads the tree as a leftover at all.
+  local d p conf wt sub out patch
+  # The worktree the engine parks is slot 1's — `$LOOP_WORKTREE` — unless the calling session carries `LOOP_SLOT`, which
+  # a slot child of a live run does, and then the engine parks `.pi/worktrees/item-<n>` instead: the case prepared the
+  # kept worktree below and the parking step looked elsewhere (measured 2027-01-01 on a worker session started at slot 2).
+  unset LOOP_SLOT
+  d=$(scratch); p=$(new_project)
+  submodule_fixture "$p" "$d"
+  wt="$p/.pi/worktrees/loop"
+  git -C "$p" worktree add -q --detach "$wt" main >/dev/null 2>&1 || fail "could not make the kept worktree"
+  submodule_in_worktree "$wt" "$SUB_SECOND"
+  sub="$wt/app/src/main/cpp/libosmscout"
+  printf 'the test the child staged\n' > "$sub/ChargingStationFeatureTest.cpp"
+  git -C "$sub" add ChargingStationFeatureTest.cpp >/dev/null 2>&1 ||
+    fail "could not stage the new file in the module"
+  printf 'notes the child left untracked\n' > "$sub/notes.txt"
+  # The marker names the item the leftovers belong to, so the patch lands beside that item and its name is the one the
+  # event carries.
+  mkdir -p "$wt/.pi"
+  printf 'fix/issue-1787-charging-station\n' > "$wt/.pi/loop-branch"
+  printf 'left behind\n' > "$wt/left-behind.txt"
+  tier_b_change "$p" add-prepared-change
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario tier-b)
+  conf="$d/loop.conf"; conf_with_child_cap 5 "$conf"
+  stub_success "$d"
+  export LOOP_CONF="$conf" LOOP_WORKTREE="$wt"
+  init_state "$p" 1 90
+  out=$(LOOP_SLOT_CATEGORIES= run_loop "$p" --items 1 --minutes 1 --review off 2>&1) || true
+  patch="$p/.pi/issue-loop/items/1787/submodule-app_src_main_cpp_libosmscout.patch"
+  [ -f "$patch" ] || fail "the module's work was not parked as a patch (transcript: $out)"
+  assert_contains "$(cat "$patch")" 'new file mode' \
+    "the parked patch carries the new file the child staged"
+  assert_contains "$(cat "$patch")" 'ChargingStationFeatureTest.cpp' \
+    "and names the file it carries"
+  [ -f "$p/.pi/issue-loop/items/1787/submodule-app_src_main_cpp_libosmscout-files/notes.txt" ] ||
+    fail "the file the module still reports untracked is not copied beside the patch (transcript: $out)"
   return 0
 }

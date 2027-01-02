@@ -1,0 +1,5 @@
+run#aParkedSubmodulePatchCarriesAStagedNewFile|   the parked patch carries the new file the child staged: 'new file mode' not found in: 
+--- run#aParkedSubmodulePatchCarriesAStagedNewFile[0] (exit 1)
+  the parked patch carries the new file the child staged: 'new file mode' not found in: 
+FAIL run#aParkedSubmodulePatchCarriesAStagedNewFile
+loop-selftest: 1 of 1 cases failed

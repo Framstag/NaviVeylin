@@ -464,7 +464,10 @@ park_dirty_submodules() { # <worktree> <item, may be empty>
     [ -n "$dirty" ] || continue
     mkdir -p "$dir" 2>/dev/null || true
     target="$(printf '%s' "$sub_path" | tr '/' '_')"
-    git -C "$sub" diff > "$dir/submodule-$target.patch" 2>/dev/null || true
+    # The object is `HEAD`, not the index (issue #1864): `git diff` reads the working tree against the index, so a new
+    # file the child staged inside the module reached neither this patch nor the `?? ` copy below — and #1787 was
+    # archived, and closed, on a patch that described its change with the test it had staged removed.
+    git -C "$sub" diff HEAD > "$dir/submodule-$target.patch" 2>/dev/null || true
     files=0
     while IFS= read -r line; do
       case "$line" in

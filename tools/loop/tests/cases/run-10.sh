@@ -17,12 +17,9 @@ loop_shell_cases() {
   printf '%s\n' 'run#theContinuationIsHandedWhatItsFirstWorkerConcluded'
   printf '%s\n' 'run#aWorkerThatLeftNoConclusionsIsReported'
   printf '%s\n' 'run#thePatchCarriesOnlyWhatTheItemWrote'
-<<<<<<< HEAD
   printf '%s\n' 'run#aParkedSubmodulePatchCarriesAStagedNewFile'
   printf '%s\n' 'run#aCancelledBaseRunIsNotARedBase'
-=======
   printf '%s\n' 'run#aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart'
->>>>>>> 33f462f02 (wip: a-staged-index-that-disagrees-with-head (#1815) — the run ended the child before it answered)
 }
 case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-item.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/pi-child-events.sh tools/tooling.json
@@ -570,7 +567,6 @@ case_run_thePatchCarriesOnlyWhatTheItemWrote() {
     "the patch names that path and says how many paths it left out"
   return 0
 }
-<<<<<<< HEAD
 case_run_aParkedSubmodulePatchCarriesAStagedNewFile() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
   # The parked record of a dirty submodule is taken against the module's `HEAD` (issue #1864): a child stages its work
@@ -637,7 +633,8 @@ case_run_aCancelledBaseRunIsNotARedBase() {
   out=$(run_loop "$p" --items 0 --minutes 90 --review off 2>&1); status=$?
   assert_eq "3" "$status" "a failed base run still stops the run"
   assert_contains "$out" "the base's CI answered failure" "and emits the red-base reading it refused"
-=======
+  return 0
+}
 case_run_aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart() {
   # files: tools/loop/events.tsv tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/lib.sh tools/loop/run.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json
   # A staged difference at the start is never the run's own, because the run stages only inside its worktrees
@@ -681,6 +678,5 @@ case_run_aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart() {
   assert_eq "0" "$status" "a clean tree still starts"
   assert_contains "$out" "nothing eligible" "the start reaches the queue on a clean tree"
   assert_not_contains "$out" "index disagrees with HEAD" "and names no staged index"
->>>>>>> 33f462f02 (wip: a-staged-index-that-disagrees-with-head (#1815) — the run ended the child before it answered)
   return 0
 }

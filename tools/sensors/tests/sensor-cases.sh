@@ -3696,7 +3696,10 @@ case_sensors_thePipelineBoundIsTheRunsCeiling() {
   local dir conf out
   dir=$(scratch)
   issues_fixture "$dir" '[]'
-  jq -n '[range(6) | {number: 400 + ., createdAt: "2026-01-01T00:00:00Z"}]' > "$dir/prs.json"
+  # The arithmetic is parenthesised on purpose: jq 1.6 refuses `{k: a + b}` at the object value and reports it as
+  # `unexpected '+'`, so an unparenthesised sum in a fixture is a case that passes on the developer's jq 1.8 and fails
+  # on a runner carrying 1.6 — the runner's jq is not the reader's (issue #1900).
+  jq -n '[range(6) | {number: (400 + .), createdAt: "2026-01-01T00:00:00Z"}]' > "$dir/prs.json"
   conf="$dir/loop.conf"
 
   # The registry's own number is far above the reading, so a row that compared against it would clear: what fires

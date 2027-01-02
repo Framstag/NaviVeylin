@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.settings.PreferencesScreenTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2027-01-02T01:38:54.111Z" hostname="dingens" time="0.504">
+  <properties/>
+  <testcase name="retryAfterFailureLoadsContent" classname="com.naviveylin.auto.settings.PreferencesScreenTest" time="0.066"/>
+  <testcase name="loadFailureShowsErrorRowWithRetry" classname="com.naviveylin.auto.settings.PreferencesScreenTest" time="0.058"/>
+  <testcase name="placeholderUntilLoadCompletes" classname="com.naviveylin.auto.settings.PreferencesScreenTest" time="0.093"/>
+  <testcase name="onGetTemplateBuildsWithoutThrowing" classname="com.naviveylin.auto.settings.PreferencesScreenTest" time="0.065"/>
+  <testcase name="stalledLoadEndsInErrorThenLateContentRecovers" classname="com.naviveylin.auto.settings.PreferencesScreenTest" time="0.07"/>
+  <testcase name="theRootListsTopicsAndNoSettingRow" classname="com.naviveylin.auto.settings.PreferencesScreenTest" time="0.063"/>
+  <testcase name="theRootNamesTheChosenVehicleAndItsSource" classname="com.naviveylin.auto.settings.PreferencesScreenTest" time="0.088"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

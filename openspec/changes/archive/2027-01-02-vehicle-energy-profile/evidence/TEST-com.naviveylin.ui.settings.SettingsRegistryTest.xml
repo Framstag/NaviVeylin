@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.ui.settings.SettingsRegistryTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2027-01-02T01:36:45.410Z" hostname="dingens" time="0.183">
+  <properties/>
+  <testcase name="everySheetDroppedSettingHasARowAndAPage" classname="com.naviveylin.ui.settings.SettingsRegistryTest" time="0.169"/>
+  <testcase name="everyTopicTheRootOffersHoldsARow" classname="com.naviveylin.ui.settings.SettingsRegistryTest" time="0.001"/>
+  <testcase name="theCarOffersOnlySharedAndCarRows" classname="com.naviveylin.ui.settings.SettingsRegistryTest" time="0.004"/>
+  <testcase name="everySurfaceSpecificRowIsMarked" classname="com.naviveylin.ui.settings.SettingsRegistryTest" time="0.001"/>
+  <testcase name="everyKeyAppearsExactlyOnce" classname="com.naviveylin.ui.settings.SettingsRegistryTest" time="0.002"/>
+  <testcase name="theRootHoldsFiveTopicsInOrder" classname="com.naviveylin.ui.settings.SettingsRegistryTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

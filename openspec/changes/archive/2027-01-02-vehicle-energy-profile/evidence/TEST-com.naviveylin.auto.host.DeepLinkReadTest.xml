@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.host.DeepLinkReadTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2027-01-02T01:38:15.741Z" hostname="dingens" time="0.222">
+  <properties/>
+  <testcase name="resolvedShortLinkTargetIsParsed" classname="com.naviveylin.auto.host.DeepLinkReadTest" time="0.067"/>
+  <testcase name="resolverIsConsultedOnlyForAShortLink" classname="com.naviveylin.auto.host.DeepLinkReadTest" time="0.031"/>
+  <testcase name="shortLinkResolvingToANonMapTargetIsUnusable" classname="com.naviveylin.auto.host.DeepLinkReadTest" time="0.056"/>
+  <testcase name="unresolvableShortLinkIsUnusable" classname="com.naviveylin.auto.host.DeepLinkReadTest" time="0.067"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -139,8 +139,10 @@ unit test asserts a search request built with a configured vehicle equals one bu
   phone car navigation default, bicycle/foot none, diagnostics line, inert request),
   `SettingsSurfaceTest#theRootShowsFiveTopicsAndNoSettingRow` and
   `SettingsRegistryTest#theRootHoldsFiveTopicsInOrder`, `PreferencesScreenTest#theRootNamesTheChosenVehicleAndItsSource`.
-- Revert-checks: the default invariant, the slot-class partition, the "no vehicle on bicycle/foot" rule
-  and the inertness assertion each get one named mutation that must turn their case red.
+- Revert-checks: the default invariant, the slot-class partition and the "no vehicle on bicycle/foot" rule
+  each got one named mutation that turned its case red and was restored green (`evidence/`). The inertness
+  assertion carries no mutation: no production code attaches a vehicle to a search request, so there is
+  nothing to mutate, and a seam written only for the mutation is refused by the package structure.
 - On-device: phone AVD — create a vehicle, set the default, read the UI-dump geometry of the vehicle topic
   and the default mark, take a screenshot of the topic; car — the preferences root row's text and the
   diagnostics line read from the diagnostics screen. A stationary emulator has no car `Model` the host

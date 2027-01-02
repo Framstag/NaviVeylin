@@ -100,16 +100,27 @@ The phone surface and the car surface SHALL use the same topic names and the sam
 - **THEN** every row it shows is either shared or car-only
 - **Case**: none — none of these rows exists on HEAD: the case is written with the registry and renderer rows (tasks.md groups 1-2)
 
-### Requirement: The settings root holds four topics and no deeper level
+### Requirement: A topic that would hold no row is not offered
 
-The settings root SHALL present exactly these four entries, in this order: Karte, Navigation & Route, Hinweise & Sprache, Erweitert. Selecting a topic SHALL open its rows, and no page below the root SHALL open another category page.
+A settings topic SHALL hold at least one row before the root offers it. A subject that is a screen or a dialog rather than a stored value SHALL NOT be declared as a topic.
 
-#### Scenario: Root lists the four topics
+#### Scenario: A topic the root offers holds a row
+
+- **WHEN** the settings root is enumerated
+- **THEN** every topic it lists holds at least one row
+- **AND** a topic that would hold none is removed from the root rather than shown empty
+- **Case**: `SettingsRegistryTest#everyTopicTheRootOffersHoldsARow`
+
+### Requirement: The settings root holds five topics and no deeper level
+
+The settings root SHALL present exactly these five entries, in this order: Karte, Navigation & Route, Fahrzeug, Hinweise & Sprache, Erweitert. Selecting a topic SHALL open its rows, and no page below the root SHALL open another category page.
+
+#### Scenario: Root lists the five topics
 
 - **WHEN** the user opens the settings surface
-- **THEN** the root shows exactly the four entries Karte, Navigation & Route, Hinweise & Sprache and Erweitert
+- **THEN** the root shows exactly the five entries Karte, Navigation & Route, Fahrzeug, Hinweise & Sprache and Erweitert
 - **AND** the root shows no individual setting row
-- **Case**: `SettingsSurfaceTest#theRootShowsFourTopicsAndNoSettingRow`
+- **Case**: `SettingsSurfaceTest#theRootShowsFiveTopicsAndNoSettingRow`
 
 #### Scenario: A topic page holds rows, not categories
 
@@ -123,15 +134,4 @@ The settings root SHALL present exactly these four entries, in this order: Karte
 - **WHEN** the settings root is enumerated
 - **THEN** it holds no entry for the Map Manager and none for the About dialog
 - **AND** the Map Manager stays a screen of its own and the About dialog a surface of its own, both reached from the map menu
-- **Case**: `SettingsRegistryTest#theRootHoldsFourTopicsInOrder`
-
-### Requirement: A topic that would hold no row is not offered
-
-A settings topic SHALL hold at least one row before the root offers it. A subject that is a screen or a dialog rather than a stored value SHALL NOT be declared as a topic.
-
-#### Scenario: A topic the root offers holds a row
-
-- **WHEN** the settings root is enumerated
-- **THEN** every topic it lists holds at least one row
-- **AND** a topic that would hold none is removed from the root rather than shown empty
-- **Case**: `SettingsRegistryTest#everyTopicTheRootOffersHoldsARow`
+- **Case**: `SettingsRegistryTest#theRootHoldsFiveTopicsInOrder`

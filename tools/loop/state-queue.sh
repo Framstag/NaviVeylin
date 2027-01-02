@@ -205,14 +205,31 @@ cmd_queue() {
   # write's own timestamp and process as its boundary.
   [ -n "$boundary_id" ] || boundary_id="prescreen-$(now_epoch)-$$"
   [ -n "$read_at" ] || read_at=$(iso_utc "$(now_epoch)")
-  # An item this run has already recorded is never queued again: the pre-screen reads the tracker, and a
-  # second pass over the same tracker would hand back the item the run has just finished with.
+  # An item this run has already recorded, or holds in flight, is never queued again: the pre-screen reads the
+  # tracker, and a second pass over the same tracker would hand back the item the run has just finished with, or
+  # the one a boundary re-read has just offered again while its child was still working it (issue #1511). An item
+  # the run holds in flight is a `.live[]` row whose `lock` is still held — `.items` does not carry it yet, so the
+  # `.items` exclusion alone put it back in the queue.
   patch_state '
-    ([.items[].issue] | unique) as $handled
+    (([(.items // [])[] | .issue] + [(.live // [])[] | select(.lock != null) | .issue]) | unique) as $handled
     | .queue = ($q | map(select(.issue as $i | ($handled | index($i)) | not)))
     | .excluded = $e
     | .run.prescreen = {id: $id, at: $at}' --argjson q "$queue" --argjson e "$excluded" \
     --arg id "$boundary_id" --arg at "$read_at"
+  # One line per candidate this write refused because the run holds it in flight (issue #1511): the pre-screen
+  # discards the verb's stdout, so the record survives only on stderr.
+  refused_issues=$(jq -r --argjson q "$queue" '
+    ([(.items // [])[] | .issue] | unique) as $handled
+    | ([(.live // [])[] | select(.lock != null) | .issue]) as $held
+    | $q[] | .issue as $i
+    | select((($held | index($i)) != null) and (($handled | index($i)) == null))
+    | .issue' "$STATE_FILE" 2>/dev/null || true)
+  if [ -n "$refused_issues" ]; then
+    printf '%s\n' "$refused_issues" | while IFS= read -r refused; do
+      [ -n "$refused" ] || continue
+      loop_note "queue: refused #$refused — the run holds it in flight"
+    done
+  fi
   printf 'queue: %s candidate(s), %s excluded\n' \
     "$(jq -r '.queue | length' "$STATE_FILE")" "$(jq -r '.excluded | length' "$STATE_FILE")"
 }

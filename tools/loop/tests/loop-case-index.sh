@@ -869,6 +869,7 @@ loop_run_shell_case() {
     'driver#aCaseThatCouldNotWriteIsTheHostsFailure') fn=case_driver_aCaseThatCouldNotWriteIsTheHostsFailure ;;
     'run#aRebaseMarksTheGateEvidenceStale') fn=case_run_aRebaseMarksTheGateEvidenceStale ;;
     'run#aBoundaryWithoutAReadingKeepsItsQueue') fn=case_run_aBoundaryWithoutAReadingKeepsItsQueue ;;
+    'run#aBoundaryDoesNotReplanAnItemInFlight') fn=case_run_aBoundaryDoesNotReplanAnItemInFlight ;;
     'run#aConflictedRequestAtTheBoundaryIsRecorded') fn=case_run_aConflictedRequestAtTheBoundaryIsRecorded ;;
     'run#aBoundEndedItemsBranchIsContinuedByTheNextStart') fn=case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart ;;
     'run#aConflictedRequestIsNotCounted') fn=case_run_aConflictedRequestIsNotCounted ;;

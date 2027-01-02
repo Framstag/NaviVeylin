@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="run#aBoundaryDoesNotReplanAnItemInFlight" tests="1" failures="0" errors="0" time="0">
+  <properties>
+    <property name="run" value="2027-01-02T19:49:39Z"/>
+    <property name="base" value="4c6f53db22c1a7eff5cb956864e5a446d56dfb80"/>
+  </properties>
+  <testcase classname="run" name="aBoundaryDoesNotReplanAnItemInFlight"/>
+</testsuite>

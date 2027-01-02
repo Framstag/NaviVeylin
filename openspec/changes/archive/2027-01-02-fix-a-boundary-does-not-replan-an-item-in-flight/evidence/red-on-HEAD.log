@@ -1,0 +1,5 @@
+run#aBoundaryDoesNotReplanAnItemInFlight|   the boundary does not queue the item the run holds in flight: [{"category":null,"class":"bug","gates":null,"issue":21,"parent":null,"pinned":null,"rank":1,"reason":null,"rework":null,"verdict":"eligible"},{"category":null,"class":"bug","gates":null,"issue":22,"parent":null,"pinned":null,"rank":2,"reason":null,"rework":null,"verdict":"eligible"}]: expected '22', got '21,22'
+--- run#aBoundaryDoesNotReplanAnItemInFlight[0] (exit 1)
+  the boundary does not queue the item the run holds in flight: [{"category":null,"class":"bug","gates":null,"issue":21,"parent":null,"pinned":null,"rank":1,"reason":null,"rework":null,"verdict":"eligible"},{"category":null,"class":"bug","gates":null,"issue":22,"parent":null,"pinned":null,"rank":2,"reason":null,"rework":null,"verdict":"eligible"}]: expected '22', got '21,22'
+FAIL run#aBoundaryDoesNotReplanAnItemInFlight
+loop-selftest: 1 of 1 cases failed

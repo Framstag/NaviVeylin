@@ -2002,6 +2002,10 @@ MUTATIONS=(
   # 1788.3 — the report names the base publish as a land action a caller owes (issue #1788): without the row a base
   # ahead of its remote is a stop reason in the chain log and nothing a caller can act on.
   '1788.3@-@tools/loop/report.sh@run#theBaseAheadOfItsRemoteIsRefused@the report names the base publish as a land action a caller owes (issue #1788)@s|^if \[ -n "\$base_ahead" \]; then$|if false; then|'
+  # 1511.2 — a queue write refuses an item the run holds in flight (issue #1511): dropping the active `.live`
+  # term from the exclusion set puts the item a boundary re-read offers again back in the queue while its child
+  # still works it, which the case's `.queue` assertion measures.
+  '1511.2@-@tools/loop/state-queue.sh@run#aBoundaryDoesNotReplanAnItemInFlight@the exclusion of the item the run holds in `.live`, so a boundary re-read re-queues it while its child runs (issue #1511)@s%select(\.lock != null)%select(\.lock == null)%'
   # 1496.1 — the sweep closes only an item whose *every* naming ref is in the base (issue #1496): without the
   # containment test per ref, a branch a rebase reset closes an item whose remote still carries the attempt.
   '1496.1@-@tools/loop/close-arm.sh@land#aSettledItemIsClosedInsteadOfWorkedAgain@the settled sweep counts every ref that names the item (issue #1496)@s|^        if git -C "\$LOOP_ROOT" merge-base --is-ancestor "\$br" "\$base" 2>/dev/null; then$|        if true; then|'

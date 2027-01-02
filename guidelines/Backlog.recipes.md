@@ -2022,6 +2022,13 @@ current item, so a later pre-screen pass that replaces the queue does not change
 names. The guard is `run#theStartNamesTheBoundaryThatOfferedIt`; its mutation is
 `tools/loop/tests/loop-mutations.sh` 1488.1.
 
+The boundary re-read does not re-plan an item the run holds in flight (issue #1511): `state.sh queue` drops from
+the new queue both the issues `.items` records and the ones an active `.live[]` row (`lock` present) holds, and
+writes one stderr line `queue: refused #<issue> — the run holds it in flight` for each held issue not already
+recorded. Measured 2026-12-18: a run worked an item while a person relabelled it, and the boundary re-decided that
+item inside its own lifetime. The guard is `run#aBoundaryDoesNotReplanAnItemInFlight`; its mutation is
+`tools/loop/tests/loop-mutations.sh` 1511.2.
+
 The boundary offers a conflicting standing request to the rebase before the ceiling is read (issue #1497, folded from
 #1483). `rebase_conflicting_requests` (`tools/loop/leftovers.sh`) lists the owner's open requests and offers each
 request the forge answers `CONFLICTING` to `rebase_onto_base`; `run.sh` calls it before `poll.sh` and `loop_state

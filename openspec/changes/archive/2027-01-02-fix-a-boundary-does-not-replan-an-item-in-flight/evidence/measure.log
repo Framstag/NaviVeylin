@@ -1,0 +1,40 @@
+LOOP-MEASURE-PROFILE /home/tim/projects/NaviVeylin/.pi/worktrees/loop/tools/loop/loop.conf
+LOOP-MEASURE base=4c6f53db22c1a7eff5cb956864e5a446d56dfb80 paths=7 insertions=61 deletions=5
+LOOP-MEASURE-PATH guidelines/Backlog.recipes.md
+LOOP-MEASURE-PATH openspec/changes/fix-a-boundary-does-not-replan-an-item-in-flight/
+LOOP-MEASURE-PATH tools/loop/layout.tsv
+LOOP-MEASURE-PATH tools/loop/state-queue.sh
+LOOP-MEASURE-PATH tools/loop/tests/cases/run-9.sh
+LOOP-MEASURE-PATH tools/loop/tests/loop-case-index.sh
+LOOP-MEASURE-PATH tools/loop/tests/loop-mutations.sh
+LOOP-MEASURE-CHECK tools/loop/tests/loop-selftest.sh --case driver#everyCaseDeclaresTheFilesItCanReach
+LOOP-MEASURE-CHECK bash tools/check-gate-coverage.sh
+LOOP-MEASURE-CHECK tools/loop/tests/loop-selftest.sh --from-git 4c6f53db22c1a7eff5cb956864e5a446d56dfb80 --tier fast
+LOOP-MEASURE-CHECK bash tools/loop/tests/loop-mutations.sh --check
+LOOP-MEASURE-CHECK tools/loop/tests/loop-mutations-selftest.sh
+LOOP-MEASURE-CHECK bash tools/gen-feature-list.sh --check-classification
+LOOP-MEASURE-CHECK tools/check-doc-values.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-values-selftest.sh
+LOOP-MEASURE-CHECK tools/check-doc-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-doc-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-doc-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-rule-routes.sh
+LOOP-MEASURE-CHECK tools/tests/check-rule-routes-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/check-rule-routes-mutations.json --list
+LOOP-MEASURE-CHECK tools/check-todo-references.sh
+LOOP-MEASURE-CHECK tools/check-openspec-hygiene.sh
+LOOP-MEASURE-CHECK tools/tests/check-openspec-hygiene-selftest.sh
+LOOP-MEASURE-CHECK tools/check-portability.sh
+LOOP-MEASURE-CHECK tools/tests/check-portability-selftest.sh
+LOOP-MEASURE-CHECK tools/tests/mutate-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/tests/portability-mutations.json --list
+LOOP-MEASURE-CHECK tools/issues/tests/issue-tooling-selftest.sh
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/status-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/create-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/close-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/duplicates-mutations.json --list
+LOOP-MEASURE-CHECK tools/mutate.sh --mutations tools/issues/tests/decision-question-mutations.json --list
+LOOP-MEASURE-SUITE cases=798 cmd=tools/loop/tests/loop-selftest.sh --list
+LOOP-MEASURE-GATE seconds=- reason=no tally under the gate's directory carries a time — the gate of this tree has not run
+LOOP-MEASURE-CHANGE ambiguous open=a-case-name-resolves-to-one-harness,a-clean-start-takes-its-own-dirt-back,a-device-probe-lets-the-run-work-device-items,a-known-vulnerability-is-a-row,a-live-change-cannot-be-emptied-silently,al-prefixed-loop-skills,an-owed-action-is-checked-at-the-close,a-red-gate-earns-one-repair-round,fix-a-boundary-does-not-replan-an-item-in-flight,fix-a-compiled-delta-asks-only-its-module,fix-a-falsified-answer-names-the-outside-write,fix-a-landed-item-carries-the-change-it-names,fix-a-pre-gate-round-is-not-ended-by-its-checks,fix-a-ranged-read-of-undelivered-lines-is-served,fix-a-refused-pool-is-recorded,fix-a-row-states-its-types-localized-name,fix-portability-skill-surface,fix-the-boundary-case-declares-the-files-it-guards,fix-the-checks-bound-is-read-by-its-reader,fix-the-finished-cases-viewmodel-is-joined-before-main,fix-the-gate-child-classifies-the-delta-it-archives,fix-the-gate-measures-the-merged-base,fix-the-item-gate-does-not-raise-the-child-cap,fix-the-parked-submodule-patch-is-taken-against-head,fix-the-restore-spares-pre-existing-change-files,fix-the-worker-prompt-names-the-bookkeeping-rules,idea-shape,loop-protocol-core-in-java,package-structure-rules-and-suite,play-product-requirements,resumable,run-event-stream-is-typed,settings-taxonomy-and-surface,the-boundary-lands-what-the-forge-will-take,the-bounds-spend-and-budget-are-typed,the-car-step-keeps-only-what-its-icon-cannot-say,the-compiled-step-is-the-command-its-path-asks,the-factory-measures-itself,the-gate-owes-the-fast-tier-and-ci-the-slow-one,the-item-boundary-re-runs-the-pre-screen,the-loop-cases-move-to-the-unit-side,the-loop-delivers-submodule-work,the-mutation-pass-runs-its-reds-in-parallel,the-next-item-starts-while-the-gate-runs,the-print-sites-are-converted,the-queue-leads-with-the-priority-band,the-run-answers-what-it-can-decide,the-run-re-reads-the-tracker-and-its-requests,the-run-state-is-typed,the-sheet-the-rule-settles-is-answered-and-performed — 50 changes are open, so the block names them and measures none: pass --change <name>
+LOOP-MEASURE-END

@@ -22,6 +22,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#theForgeMergesTheVerifiedPullRequest'
   printf '%s\n' 'run#aRebaseMarksTheGateEvidenceStale'
   printf '%s\n' 'run#aBoundaryWithoutAReadingKeepsItsQueue'
+  printf '%s\n' 'run#aBoundaryDoesNotReplanAnItemInFlight'
   printf '%s\n' 'run#theStartNamesTheBoundaryThatOfferedIt'
 
 
@@ -622,6 +623,32 @@ case_run_aBoundaryWithoutAReadingKeepsItsQueue() {
   assert_contains "$reason" "exit 2" "and the status it ended on"
   assert_not_contains "$reason" "queue empty" "not the empty queue the failed reading would have read as no items"
   assert_eq "0" "$(jq -r '.queue | length' "$f")" "the queue it held is kept, not replaced"
+}
+
+# A boundary re-reads the tracker and replaces the queue (issue #1486). An item the run is working is in `.live`
+# and not yet in `.items`, so the write's `.items` exclusion alone puts it back in the queue while its child runs
+# (issue #1511): a person relabelling it made the boundary re-decide it inside its own lifetime. The write refuses
+# it and says so on stderr — stdout is discarded by the pre-screen.
+case_run_aBoundaryDoesNotReplanAnItemInFlight() {
+  # files: tools/loop/state.sh tools/loop/state-common.sh tools/loop/state-item.sh tools/loop/state-queue.sh tools/loop/state-readers.sh tools/loop/state-run.sh tools/pi-child-events.sh tools/tooling.json
+  local p f err out
+  p=$(new_project)
+  init_state "$p" 2 90
+  printf '%s' '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2}]' \
+    | run_state "$p" queue >/dev/null || fail "queue pass one failed"
+  f=$(state_file "$p")
+  run_state "$p" start 21 --change fix-demo >/dev/null || fail "start failed"
+  # The boundary's re-read offers the same two items again while #21 is still in flight.
+  err="$p/queue.err"
+  printf '%s' '[{"issue":21,"class":"bug","verdict":"eligible","rank":1},{"issue":22,"class":"bug","verdict":"eligible","rank":2}]' \
+    | run_state "$p" queue 2>"$err" >"$p/queue.out" || fail "queue pass two failed"
+  out=$(cat "$err")
+  assert_eq "22" "$(jq -r '.queue | map(.issue) | join(",")' "$f")" \
+    "the boundary does not queue the item the run holds in flight: $(jq -c '.queue' "$f")"
+  assert_contains "$out" "refused #21" "the refusal is recorded as one line naming the item"
+  assert_contains "$out" "in flight" "and the mechanism that refused it"
+  assert_eq "true" "$(jq -r '.live[] | select(.issue == 21) | .lock != null' "$f")" \
+    "the item is still held in flight by the run"
 }
 
 case_run_theStartNamesTheBoundaryThatOfferedIt() {

@@ -1,0 +1,8 @@
+loop-mutations: selected 1 of 630 records (labels: 1511.2)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.EJoxk6
+RED    1511.2  run#aBoundaryDoesNotReplanAnItemInFlight   (the exclusion of the item the run holds in `.live`, so a boundary re-read re-queues it while its child runs (issue #1511)) [3982 ms]
+       2027-01-02T19:49:49Z — case log line 1: the boundary does not queue the item the run holds in flight: [{"category":null,"class":"bug","gates":null,"issue":21,"parent":null,"pinned":null,"rank":1,"reason":null,"rework":null,"verdict":"eligible"},{"category":null,"class":"bug","gat
+restore 1511.2 run#aBoundaryDoesNotReplanAnItemInFlight green again
+
+red-when-mutated: 1 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 1 record(s), 1 green run(s) of 1 queued — red 3.9 s, green 4.1 s, total 8.3 s

@@ -1,0 +1,10 @@
+gen-feature-list: stale classification entry for a spec that no longer exists:
+  release-script
+specs read: 199
+classified: 200
+unclassified: 0
+delta spec ids: 30
+stale: 1
+pending (classified ahead of its archive): 0
+car-only areas: 1
+highlights: 19

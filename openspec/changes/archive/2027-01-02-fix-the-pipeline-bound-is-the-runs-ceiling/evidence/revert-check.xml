@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bash tools/sensors/tests/sensor-selftest.sh --case sensors#thePipelineBoundIsTheRunsCeiling (revert-check)" tests="2" failures="1" errors="0" time="0" run="mutated-then-restored">
+  <system-out>FAIL sensors#thePipelineBoundIsTheRunsCeiling PASS sensors#thePipelineBoundIsTheRunsCeiling </system-out>
+</testsuite>

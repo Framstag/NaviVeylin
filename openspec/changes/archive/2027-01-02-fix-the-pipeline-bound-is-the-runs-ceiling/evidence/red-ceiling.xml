@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bash tools/sensors/tests/sensor-selftest.sh --case sensors#thePipelineBoundIsTheRunsCeiling" tests="1" failures="1" errors="0" time="0" run="HEAD+tests">
+  <system-out>FAIL sensors#thePipelineBoundIsTheRunsCeiling exit=0 </system-out>
+</testsuite>

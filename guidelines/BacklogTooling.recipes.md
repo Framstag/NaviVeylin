@@ -220,3 +220,8 @@ engine, copied unchanged            the project, adapted
                                       the source adapter      the one-time record format of THIS project
 ```
 
+One quantity is declared once. A row whose bound is the run's own ceiling does not copy the number into
+`sensors.json`: the engine requires a numeric `threshold` per row, so the row's `cmd` is a project-side reader
+(`tools/pr-open-count.sh`) that takes the ceiling from `loop.conf` and hands it to the engine's condition script,
+and the finding the row emits names the bound it compared, so the item it files carries the number the run
+declares (issue #1629). A ceiling the reader cannot read is the engine's third outcome, never a pass.

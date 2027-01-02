@@ -1,0 +1,9 @@
+== the mutation (the reader's hand-over deleted)
+sha256 mutated: c76f7a74ffad5ae94dccaf560318d3716adc59e795a082634ab58f2bc9b9ef31
+2027-01-02T02:41:18Z
+  six against a ceiling of five is a condition: '"verdict":"violation"' not found in: {"scope":"pipeline","fingerprint":"8622245e747f6cfe53bdfdb32164b66783b4762619d84eb29de19f42d9203f40","measurement":"6","verdict":"clear","baseline":"","title":"the change pipeline holds more requests than its bound","claim":"6 pull request(s) stand open, against a bound of 200","bound":"200"}
+FAIL sensors#thePipelineBoundIsTheRunsCeiling
+
+== after the restore (sha256 c407e0e785682a70a4ebaae69bbb98ddc7773d856d32771c75189a3ea1f807bc)
+2027-01-02T02:41:24Z
+PASS sensors#thePipelineBoundIsTheRunsCeiling

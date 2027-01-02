@@ -1,0 +1,4 @@
+2027-01-02T02:33:53Z
+  the row measures how many requests stand open: '"measurement":"6"' not found in: bash: /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/tools/pr-open-count.sh: Datei oder Verzeichnis nicht gefunden
+FAIL sensors#thePipelineBoundIsTheRunsCeiling
+exit=0

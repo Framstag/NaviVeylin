@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bash tools/sensors/tests/sensor-selftest.sh --case (the two pipeline cases)" tests="2" failures="0" errors="0" time="0" run="change">
+  <system-out>PASS sensors#thePipelineBoundIsTheRunsCeiling PASS sensors#thePipelineConditionsReadTheForge </system-out>
+</testsuite>

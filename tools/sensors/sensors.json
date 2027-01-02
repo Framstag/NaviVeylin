@@ -377,15 +377,15 @@
     },
     {
       "id": "pr-open-count",
-      "cmd": "tools/sensors/conditions/pipeline.sh",
+      "cmd": "tools/pr-open-count.sh",
       "cron": "0 * * * *",
-      "threshold": 5,
+      "threshold": 0,
       "comparison": "greater-than",
       "consecutive": 2,
       "class": "improvement",
       "category": "specs-and-process",
       "lifecycle": "file",
-      "comment": "How many change requests the pipeline holds at once (issue #1179). Two consecutive readings over the bound, so a busy afternoon is a reading and not a state.",
+      "comment": "How many change requests the pipeline holds at once (issue #1179). The bound is the ceiling the run declares (`LOOP_MAX_IN_FLIGHT`, `tools/loop/loop.conf`), read by the row's command and named in the finding it emits (issue #1629): this row's own `threshold` is the numeric field the engine requires of every row and is never compared, so the quantity is declared once and a ceiling raise is one edit. Two consecutive readings over the bound, so a busy afternoon is a reading and not a state.",
       "fingerprint": { "fields": ["scope"] }
     },
     {

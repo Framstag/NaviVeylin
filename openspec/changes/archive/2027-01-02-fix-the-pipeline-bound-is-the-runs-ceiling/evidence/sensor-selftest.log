@@ -1,0 +1,16 @@
+2027-01-02T02:34:46Z
+PASS sensors#theAnalysisRowsDeclareNoFilingCap
+PASS sensors#aMultipliedKindSetIsListed
+PASS workflow#theFindingsRecordIsFetchedBeforeItsRowsRun
+PASS workflow#theFindingsReadinessIsReportedApart
+PASS run#aFilingCarriesTheRowsType
+PASS run#aRecordIssueCarriesTheRowsType
+PASS packageExtent#aPackageOverItsBoundIsOneIssue
+PASS packageCohesion#theLargestComponentShareIsTheMeasurement
+PASS packageCohesion#aDeclarationKeywordIsNotATypeName
+PASS packageCohesion#aRowBelowTheFileFloorReportsNothing
+PASS flake#aCaseThatFlipsOnOneTreeIsReported
+PASS sensors#aKeptBranchPastTheBoundIsARow
+PASS sensors#aLandedBranchClosesItsRow
+PASS sensors#aBranchNamingNoItemIsFiledAsUnattributed
+sensor-selftest: all 124 cases passed (JDK 21, offline, no token)

@@ -104,6 +104,7 @@ SENSOR_CASES=(
   'sensors#prConflictsOnlyOwnPRs'
   'sensors#brokenMainGreenReportsClear'
   'sensors#thePipelineConditionsReadTheForge'
+  'sensors#thePipelineBoundIsTheRunsCeiling'
   'sensors#aFailedScanIsItsOwnCondition'
   'sensors#aGreenScanClearsItsCondition'
   'sensors#aRecordedConditionParsesToItsObject'
@@ -240,6 +241,7 @@ sensor_run_case() {
     'sensors#prConflictsOnlyOwnPRs') case_sensors_prConflictsOnlyOwnPRs ;;
     'sensors#brokenMainGreenReportsClear') case_sensors_brokenMainGreenReportsClear ;;
     'sensors#thePipelineConditionsReadTheForge') case_sensors_thePipelineConditionsReadTheForge ;;
+    'sensors#thePipelineBoundIsTheRunsCeiling') case_sensors_thePipelineBoundIsTheRunsCeiling ;;
     'sensors#aFailedScanIsItsOwnCondition') case_sensors_aFailedScanIsItsOwnCondition ;;
     'sensors#aGreenScanClearsItsCondition') case_sensors_aGreenScanClearsItsCondition ;;
     'sensors#aRecordedConditionParsesToItsObject') case_sensors_aRecordedConditionParsesToItsObject ;;
@@ -3626,11 +3628,14 @@ case_sensors_thePipelineConditionsReadTheForge() {
   # condition that fires on a live tracker is not a case — and the registry files one item per condition with a
   # fingerprint whose identity is the condition, not the check that reported it.
   local dir out r id field row now recent stale
-  for r in pr-open-count:scope pr-age:pr ci-red-rate:scope; do
-    id=${r%%:*}; field=${r##*:}
+  # The two age and rate rows read the forge through the engine's own script. The count row's bound is the run's
+  # ceiling and not the registry's, so its command is the project's reader (`sensors#thePipelineBoundIsTheRunsCeiling`).
+  for r in pr-open-count:scope:tools/pr-open-count.sh pr-age:pr:tools/sensors/conditions/pipeline.sh \
+           ci-red-rate:scope:tools/sensors/conditions/pipeline.sh; do
+    id=${r%%:*}; rest=${r#*:}; field=${rest%%:*}; cmd=${rest#*:}
     row=$(jq -c --arg id "$id" '.rows[] | select(.id == $id)' "$SENSORS_ENGINE/sensors.json")
     [ -n "$row" ] || fail "the registry declares no $id row"
-    assert_eq "tools/sensors/conditions/pipeline.sh" "$(jq -r '.cmd' <<< "$row")" "$id reads the forge through one script"
+    assert_eq "$cmd" "$(jq -r '.cmd' <<< "$row")" "$id's command is the one the registry declares for it"
     assert_eq "$field" "$(jq -r '.fingerprint.fields[0]' <<< "$row")" "$id's identity is its own condition"
     jq -e '.threshold != null' <<< "$row" >/dev/null || fail "$id carries no threshold"
     [ "$(jq -r '.consecutive | tonumber' <<< "$row")" -ge 1 ] || fail "$id carries no consecutive count"
@@ -3680,6 +3685,48 @@ case_sensors_thePipelineConditionsReadTheForge() {
     SENSORS_ROOT="$SENSORS_REPO_ROOT" SENSORS_THRESHOLD=2 SENSORS_NOW="$now" \
     SENSORS_CONDITIONS='[]' bash "$SENSORS_ENGINE/conditions/pipeline.sh" 2>&1)
   assert_contains "$out" 'no-pull-request-list' "a forge that cannot be read is named rather than assumed clear"
+}
+
+case_sensors_thePipelineBoundIsTheRunsCeiling() {
+  # The pipeline's bound is declared once, by the run itself (issue #1629). The row's `threshold` must stay numeric
+  # (the guard requires one), so a second copy of the ceiling drifts from the first: the copy read 5 while
+  # `LOOP_MAX_IN_FLIGHT` read 20, and a row that fires on a number the run already authorised files a condition
+  # nobody can act on. The row's command is therefore the project's reader, which takes the ceiling where the run
+  # declares it and hands it to the engine's condition script — the engine still names no project value.
+  local dir conf out
+  dir=$(scratch)
+  issues_fixture "$dir" '[]'
+  jq -n '[range(6) | {number: 400 + ., createdAt: "2026-01-01T00:00:00Z"}]' > "$dir/prs.json"
+  conf="$dir/loop.conf"
+
+  # The registry's own number is far above the reading, so a row that compared against it would clear: what fires
+  # is the ceiling the profile declares, not the copy beside it.
+  sed 's/^LOOP_MAX_IN_FLIGHT=.*/LOOP_MAX_IN_FLIGHT=5/' "$SENSORS_REPO_ROOT/tools/loop/loop.conf" > "$conf"
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" LOOP_CONF="$conf" SENSORS_ID=pr-open-count \
+    SENSORS_ROOT="$SENSORS_REPO_ROOT" SENSORS_THRESHOLD=200 SENSORS_CONDITIONS='[]' \
+    bash "$SENSORS_REPO_ROOT/tools/pr-open-count.sh" 2>&1)
+  assert_contains "$out" '"measurement":"6"' "the row measures how many requests stand open"
+  assert_contains "$out" '"verdict":"violation"' "six against a ceiling of five is a condition"
+  assert_contains "$out" '"bound":"5"' "the finding names the bound it compared"
+  assert_contains "$out" "against a bound of 5" "and the alarm names the ceiling it read"
+
+  # A raised ceiling reaches the alarm: the same six requests, against the ceiling the profile now declares, clear.
+  sed 's/^LOOP_MAX_IN_FLIGHT=.*/LOOP_MAX_IN_FLIGHT=7/' "$SENSORS_REPO_ROOT/tools/loop/loop.conf" > "$conf"
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" LOOP_CONF="$conf" SENSORS_ID=pr-open-count \
+    SENSORS_ROOT="$SENSORS_REPO_ROOT" SENSORS_THRESHOLD=200 SENSORS_CONDITIONS='[]' \
+    bash "$SENSORS_REPO_ROOT/tools/pr-open-count.sh" 2>&1)
+  assert_contains "$out" '"verdict":"clear"' "a ceiling raised above the reading clears the condition"
+  assert_contains "$out" '"bound":"7"' "and the finding carries the raised figure, so the item it files names it"
+  assert_contains "$out" "against a bound of 7" "…and the alarm carries the raised figure"
+
+  # A ceiling that cannot be read is the third outcome and not a pass: a row that measured nothing would read as
+  # clear, and a bound nobody could read is exactly the state that let the copy drift in the first place.
+  printf 'LOOP_MAX_IN_FLIGHT=lots\n' > "$conf"
+  out=$(cd "$SENSORS_REPO_ROOT" && GH_STUB_DIR="$dir" LOOP_CONF="$conf" SENSORS_ID=pr-open-count \
+    SENSORS_ROOT="$SENSORS_REPO_ROOT" SENSORS_THRESHOLD=200 SENSORS_CONDITIONS='[]' \
+    bash "$SENSORS_REPO_ROOT/tools/pr-open-count.sh" 2>&1)
+  assert_contains "$out" '"verdict":"error"' "a ceiling that is not a number is an error, not a clear reading"
+  assert_contains "$out" 'no-numeric-ceiling' "and the check names what it could not read"
 }
 
 case_sensors_aFailedScanIsItsOwnCondition() {

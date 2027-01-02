@@ -40,7 +40,9 @@ emit_clear_or_violation() { # <fields> <identity-key> <measurement> <over:yes|no
   local fields="$1" key="$2" measurement="$3" over="$4" title="$5" claim="$6" fingerprint verdict
   fingerprint=$(sensors_fingerprint "$fields" "$key")
   if [ "$over" = "yes" ]; then verdict=violation; else verdict=clear; fi
-  sensors_emit "$fingerprint" "$measurement" "$verdict" "$fields" "" "$title" "$claim"
+  # The bound the reading compared travels with the finding: a row whose bound is declared elsewhere (as this one's
+  # is, issue #1629) still has the item it files name the number it measured against.
+  sensors_emit "$fingerprint" "$measurement" "$verdict" "$fields" "" "$title" "$claim" "$threshold"
 }
 
 case "$SENSORS_ID" in

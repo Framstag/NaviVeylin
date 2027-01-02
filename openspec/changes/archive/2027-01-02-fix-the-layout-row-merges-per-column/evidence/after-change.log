@@ -1,0 +1,3 @@
+worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished| HEAD ist jetzt bei 9f7d63c init
+PASS worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished

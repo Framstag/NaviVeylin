@@ -1,0 +1,141 @@
+loop-selftest: set unpriced: 46 of 46 case(s) carry no figure — running 0.00 s of measured cases, ceiling 3000 s
+worktree#seedsAllFourInputs| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#seedsAllFourInputs| HEAD ist jetzt bei 1e97fd2 init
+worktree#oneBranchPerItemOffTheBase| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#oneBranchPerItemOffTheBase| HEAD ist jetzt bei 1e97fd2 init
+PASS worktree#seedsAllFourInputs
+PASS worktree#checksOutTheSubmoduleTheLoopConfigNames
+worktree#refusesWhenMainAdvanced| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#refusesWhenMainAdvanced| HEAD ist jetzt bei 1e97fd2 init
+PASS worktree#placesAPinOnlyTheRootCheckoutHolds
+PASS worktree#checksOutTheNewPinWhenItReusesTheWorktree
+worktree#refusesWhenMainAdvanced| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#aSecondSlotHasItsOwnTree| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-one')
+worktree#aSecondSlotHasItsOwnTree| HEAD ist jetzt bei 62cdeca init
+PASS worktree#refusesWhenMainAdvanced
+worktree#oneBranchPerItemOffTheBase| Zu neuem Branch 'fix/issue-22-other' gewechselt
+PASS worktree#oneBranchPerItemOffTheBase
+PASS worktree#aSecondSlotHasItsOwnTree
+worktree#noPushWithoutTheFlag| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20270102-121909')
+worktree#noPushWithoutTheFlag| HEAD ist jetzt bei 63d0bba init
+worktree#keepsByDefaultAndRemovesOnRequest| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-20270102-121909')
+worktree#keepsByDefaultAndRemovesOnRequest| HEAD ist jetzt bei 62cdeca init
+worktree#noPushWithoutTheFlag| stub gh: recorded `gh issue edit`
+worktree#keepsByDefaultAndRemovesOnRequest| stub gh: recorded `gh issue edit`
+worktree#noPushWithoutTheFlag| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (1cab323)
+worktree#keepsByDefaultAndRemovesOnRequest| recorded: evidence/review-round-1-requested.md in 2026-01-01-fix-demo (0f52718)
+worktree#noPushWithoutTheFlag| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (a003fce)
+worktree#keepsByDefaultAndRemovesOnRequest| recorded: evidence/review-round-1-passed.md in 2026-01-01-fix-demo (5f93c9e)
+worktree#keepsByDefaultAndRemovesOnRequest| To /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.6dgtDN/cases/000/tree/case.MGjoSm/origin.git
+worktree#keepsByDefaultAndRemovesOnRequest|  * [new branch]      fix/issue-21-an-eligible-bug-whose-cited-path-still-e -> fix/issue-21-an-eligible-bug-whose-cited-path-still-e
+worktree#keepsByDefaultAndRemovesOnRequest| Branch 'fix/issue-21-an-eligible-bug-whose-cited-path-still-e' folgt nun 'origin/fix/issue-21-an-eligible-bug-whose-cited-path-still-e'.
+worktree#keepsByDefaultAndRemovesOnRequest| HEAD ist jetzt bei 5f93c9e review: 2026-01-01-fix-demo round 1 passed (#21)
+worktree#keepsByDefaultAndRemovesOnRequest| Branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e entfernt (war 5f93c9e).
+worktree#keepsByDefaultAndRemovesOnRequest| released: branch fix/issue-21-an-eligible-bug-whose-cited-path-still-e removed (the forge landed its work)
+worktree#noPushWithoutTheFlag| stub gh: recorded `gh issue edit`
+worktree#noPushWithoutTheFlag| unpick #21
+worktree#keepsByDefaultAndRemovesOnRequest| stub gh: recorded `gh issue edit`
+worktree#noPushWithoutTheFlag| stub gh: recorded `gh issue edit`
+worktree#noPushWithoutTheFlag| commented on #21 (left open)
+worktree#noPushWithoutTheFlag| escalate #21
+worktree#keepsByDefaultAndRemovesOnRequest| stub gh: recorded `gh issue edit`
+worktree#keepsByDefaultAndRemovesOnRequest| closed #21 (completed)
+worktree#keepsByDefaultAndRemovesOnRequest|   landing #21 809c2a4b6962ae2d2c3961b017010638ece31f6f: unscored — the pipeline runs of this commit could not be read
+PASS worktree#noPushWithoutTheFlag
+PASS worktree#anUnreachableForgeCostsTheItemNothing
+PASS worktree#aDiffIsPublishedAsAPullRequestWhenAsked
+PASS worktree#keepsSourcesNotBuildOutput
+PASS worktree#pushSkipsABranchItAlreadyMerged
+worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished| HEAD ist jetzt bei 789725d init
+worktree#reusesABranchThatCarriesNoWorkOfItsOwn| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#reusesABranchThatCarriesNoWorkOfItsOwn| HEAD ist jetzt bei 419b015 init
+worktree#reusesABranchWhoseWorkAlreadyLanded| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#reusesABranchWhoseWorkAlreadyLanded| HEAD ist jetzt bei 419b015 init
+worktree#reusesABranchWhoseWorkAlreadyLanded| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.6dgtDN/cases/001/tree/case.rz5GQN/repo/.pi/issue-loop/runs/2027-01-02T12:19:48Z.json
+PASS worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished
+worktree#reusesABranchThatCarriesNoWorkOfItsOwn| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#reusesABranchThatCarriesNoWorkOfItsOwn| state: the state being replaced never recorded a stop reason — its run is kept at /home/tim/projects/NaviVeylin/.pi/worktrees/item-2/.pi/tmp/loop-selftest.6dgtDN/cases/003/tree/case.h0ClxS/repo/.pi/issue-loop/runs/2027-01-02T12:19:48Z.json
+worktree#refusesABranchCarryingAPreviousAttempt| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#refusesABranchCarryingAPreviousAttempt| HEAD ist jetzt bei f07a25f init
+PASS worktree#reusesABranchWhoseWorkAlreadyLanded
+PASS worktree#reusesABranchThatCarriesNoWorkOfItsOwn
+worktree#refusesABranchCarryingAPreviousAttempt| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#continuesAFinishedAttemptOnItsOwnBranch| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#continuesAFinishedAttemptOnItsOwnBranch| HEAD ist jetzt bei 8382dd6 init
+worktree#setsAsideABlockedAttemptAndStartsFresh| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#setsAsideABlockedAttemptAndStartsFresh| HEAD ist jetzt bei d2d7cf9 init
+worktree#continuesAFinishedAttemptOnItsOwnBranch| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+PASS worktree#refusesABranchCarryingAPreviousAttempt
+worktree#setsAsideABlockedAttemptAndStartsFresh| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+PASS worktree#doesNotAdoptAChangeCreditedToAnotherIssue
+PASS worktree#continuesAFinishedAttemptOnItsOwnBranch
+PASS worktree#setsAsideABlockedAttemptAndStartsFresh
+PASS worktree#aRepairedRefusalDoesNotKeepALandedBranch
+PASS worktree#refusesABranchWhoseReviewFailed
+PASS worktree#refusesABranchWhoseReviewRoundNeverAnswered
+worktree#refusesToMergeOverADirtyProjectTree| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#refusesToMergeOverADirtyProjectTree| HEAD ist jetzt bei d71f8e6 init
+worktree#theLandingDecidesByTheReadingItIsHanded| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#theLandingDecidesByTheReadingItIsHanded| HEAD ist jetzt bei d71f8e6 init
+worktree#keepsByDefaultAndRemovesOnRequest| Vorherige Position von HEAD war 5f93c9e review: 2026-01-01-fix-demo round 1 passed (#21)
+worktree#keepsByDefaultAndRemovesOnRequest| Zu neuem Branch 'loop-20270102-122007' gewechselt
+worktree#refusesToMergeOverADirtyProjectTree| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#theLandingDecidesByTheReadingItIsHanded| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#theRefusalNamesThePathsTheRecordCarries| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#theRefusalNamesThePathsTheRecordCarries| HEAD ist jetzt bei 2f7ef89 init
+worktree#theRefusalNamesThePathsTheRecordCarries| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+PASS worktree#refusesToMergeOverADirtyProjectTree
+PASS worktree#theLandingDecidesByTheReadingItIsHanded
+PASS worktree#theRefusalNamesThePathsTheRecordCarries
+worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom| HEAD ist jetzt bei bad7452 init
+worktree#keepsByDefaultAndRemovesOnRequest| stub gh: recorded `gh issue edit`
+worktree#refusesToMergeIntoATreeOffTheBaseBranch| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#refusesToMergeIntoATreeOffTheBaseBranch| HEAD ist jetzt bei bad7452 init
+worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#theNamedChangeIsCopiedIntoTheItem| change add-prepared-change copied into the worktree for #31 (4 file(s), 32768 B) — source openspec/changes/add-prepared-change
+worktree#refusesToMergeIntoATreeOffTheBaseBranch| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#theNamedChangeIsCopiedIntoTheItem| Zu neuem Branch 'fix/issue-31-a-prepared-change' gewechselt
+PASS worktree#theNamedChangeIsCopiedIntoTheItem
+PASS worktree#refusesToReplayABranchTheBaseDoesNotDescendFrom
+PASS worktree#refusesToMergeIntoATreeOffTheBaseBranch
+PASS worktree#aChangeTheBaseCarriesIsUsedAsItStands
+PASS worktree#aSetAsideBranchWhosePatchesLandedIsRemoved
+PASS worktree#aMissingChangeRefusesTheItem
+PASS worktree#aSetAsideBranchThatCarriesWorkIsNamedNotRemoved
+PASS worktree#aKeptAttemptSetIsBounded
+worktree#keepsByDefaultAndRemovesOnRequest| stub gh: recorded `gh issue edit`
+worktree#keepsByDefaultAndRemovesOnRequest| unpick #21
+PASS worktree#aShellSuiteLogIsAVerificationRecord
+PASS worktree#aSingleCasesLogIsNotTheChangesGate
+worktree#anIdeBuildDirectoryDoesNotBlockTheMerge| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#anIdeBuildDirectoryDoesNotBlockTheMerge| HEAD ist jetzt bei 97ddeaf init
+worktree#aTrackedEditStillBlocksTheMerge| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#aTrackedEditStillBlocksTheMerge| HEAD ist jetzt bei c722e9e chore: a tracked file the ignore list would match
+PASS worktree#keepsByDefaultAndRemovesOnRequest
+worktree#anIdeBuildDirectoryDoesNotBlockTheMerge| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#aTrackedEditStillBlocksTheMerge| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+PASS worktree#anInterruptedCommitIsNamedAsTheRunsOwn
+worktree#theGatesTallyTravelsWithTheChangeItMeasured| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#theGatesTallyTravelsWithTheChangeItMeasured| HEAD ist jetzt bei a887915 init
+PASS worktree#anIdeBuildDirectoryDoesNotBlockTheMerge
+PASS worktree#aTrackedEditStillBlocksTheMerge
+PASS worktree#theWorktreeAndTheItemStartAreTheArmsOwnBody
+worktree#theGatesTallyTravelsWithTheChangeItMeasured| Zu neuem Branch 'fix/issue-21-the-gate-tally-travels' gewechselt
+worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable| HEAD ist jetzt bei 02b7338 init
+PASS worktree#aFailedRequestReadIsRetriedBeforeBranchesAreKept
+worktree#setsAsideAReworkCutBranchAndStartsFresh| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#setsAsideAReworkCutBranchAndStartsFresh| HEAD ist jetzt bei f0b040a init
+worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable| Zu neuem Branch 'fix/issue-31-a-blocked-item' gewechselt
+worktree#setsAsideAReworkCutBranchAndStartsFresh| Zu neuem Branch 'fix/issue-21-demo' gewechselt
+worktree#theGatesTallyTravelsWithTheChangeItMeasured| Zu neuem Branch 'fix/issue-22-the-gate-that-did-not-pass' gewechselt
+PASS worktree#aBranchWhoseRunEndedBlockedIsNotAdoptable
+PASS worktree#setsAsideAReworkCutBranchAndStartsFresh
+worktree#theGatesTallyTravelsWithTheChangeItMeasured| Zu neuem Branch 'fix/issue-23-a-change-that-answers-for-its-own-gate' gewechselt
+PASS worktree#theGatesTallyTravelsWithTheChangeItMeasured
+PASS worktree#aRejectedPushIsRecordedOnTheItem
+PASS worktree#publishesTheBaseItLandedOn
+loop-selftest: worktree 46 cases 777.12 s
+loop-selftest: all 46 cases passed (JDK 21, offline, no token, no sandbox) — 167.95 s, selection: --group worktree

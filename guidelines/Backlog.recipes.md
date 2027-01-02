@@ -2031,6 +2031,15 @@ already carries the base is skipped) and a dry run skips it and writes nothing. 
 `run#aConflictingStandingRequestIsRebasedAtTheBoundary` with `prescreen#aBranchThatWasOnlyBehindTheBaseIsWorkedNotParked`;
 its mutation is `tools/loop/tests/loop-mutations.sh` 1497.1.
 
+A rebase conflict in one of the engine's own declaration files is not a conflict of intent (issues #1544, #1907): the
+two sides appended to the same table or raised the same row's bound, and `resolve_declaration_conflicts`
+(`tools/loop/worktree.sh`) resolves it by the file's written rule — the fixed rows are written to the worktree's
+conflicted path and not beside it, because `git` stages that worktree's file. A `tools/loop/layout.tsv` row is merged
+**per column**: the bound takes the larger of the two sides' numbers and the `owns` cell is the union of both sides'
+names, sorted and deduplicated, so an owner the base added to a row is not lost by a branch that predates it; a union
+that would hand one function to two files is refused rather than written, because the driver refuses a double claim.
+The guard is `worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished`.
+
 The boundary hands every standing request of the owner's own that the forge does not answer `CONFLICTING` to the close
 arm's landing (issue #1491). `land_clean_requests` (`tools/loop/close-arm.sh`) reads each open request's `mergeable`
 and hands it to `land_clean_request` unless the forge answers `CONFLICTING` — that class belongs to

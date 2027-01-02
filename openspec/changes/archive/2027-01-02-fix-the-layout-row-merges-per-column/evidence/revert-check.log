@@ -1,0 +1,9 @@
+worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished| Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished| HEAD ist jetzt bei 9510589 init
+worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished|   the rebased row keeps the base's new owner beside the branch's raised bound, sorted and deduplicated: expected '80|retire_completed_containers retire_old', got '80|retire_old'
+--- worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished[0] (exit 1)
+Bereite Arbeitsverzeichnis vor (neuer Branch 'loop-test')
+HEAD ist jetzt bei 9510589 init
+  the rebased row keeps the base's new owner beside the branch's raised bound, sorted and deduplicated: expected '80|retire_completed_containers retire_old', got '80|retire_old'
+FAIL worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished
+loop-selftest: 1 of 1 cases failed

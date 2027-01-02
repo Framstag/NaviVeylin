@@ -897,7 +897,7 @@ case_worktree_publishesTheBaseItLandedOn() {
     "the base does not travel: a push of it would be the second landing the forge's merge rules out"
 }
 case_worktree_theBranchIsRebasedOntoTheBaseBeforeItIsPublished() {
-  # files: tools/loop/worktree.sh tools/loop/leftovers.sh tools/loop/events.tsv
+  # files: tools/loop/worktree.sh tools/loop/leftovers.sh tools/loop/events.tsv tools/loop/layout.tsv
   # The order the change request owes (issue #1177): a rebase rewrites the commits a gate read, so the base is taken
   # first and the head published second — CI then validates the tree the base receives. The verb owns the git; the
   # three states it answers in are what the run records.
@@ -989,6 +989,47 @@ case_worktree_theBranchIsRebasedOntoTheBaseBeforeItIsPublished() {
   assert_eq "1" "$status" "two assigners for one name is refused rather than unioned: $out"
   assert_contains "$out" "shared.tsv" "and the refusal names the declaration it could not read"
   assert_eq "$head4" "$(git -C "$w" rev-parse "$branch4")" "the branch is left as it stood"
+  # …and the layout table's own row is merged **per column** (issue #1907): a base that added an owner to a row is
+  # not lost when the branch raised that same row's bound. Measured 2027-01-01 — the `#1893` branch lost
+  # `retire_completed_containers` from a row's cell until it was appended by hand and the table re-generated.
+  local branch5 head5 row
+  branch5="fix/issue-28-the-layout-row-two-columns"
+  printf '# the layout declaration\nlib.sh\t100\t-\t-\tlib_fn\t-\nclose-arm.sh\t50\t-\t-\tretire_old\t-\n' > "$p/tools/loop/layout.tsv"
+  git -C "$p" add tools/loop/layout.tsv >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -q -m 'the layout declaration' >/dev/null 2>&1
+  git -C "$w" checkout -q -b "$branch5" main >/dev/null 2>&1 || fail "the fifth branch could not be made"
+  printf '# the layout declaration\nlib.sh\t100\t-\t-\tlib_fn\t-\nclose-arm.sh\t80\t-\t-\tretire_old\t-\n' > "$w/tools/loop/layout.tsv"
+  git -C "$w" add tools/loop/layout.tsv >/dev/null 2>&1
+  git -C "$w" -c user.name=t -c user.email=t@t commit -q -m 'the branch raised the bound' >/dev/null 2>&1
+  printf '# the layout declaration\nlib.sh\t100\t-\t-\tlib_fn\t-\nclose-arm.sh\t50\t-\t-\tretire_old retire_completed_containers\t-\n' > "$p/tools/loop/layout.tsv"
+  git -C "$p" add tools/loop/layout.tsv >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -q -m 'the base added an owner' >/dev/null 2>&1
+  head5=$(git -C "$w" rev-parse "$branch5")
+  out=$(run_worktree "$p" rebase-onto 28 "$branch5" main 2>&1); status=$?
+  assert_eq "0" "$status" "two columns of one layout row are not a conflict of intent: $out"
+  [ "$(git -C "$w" rev-parse "$branch5")" != "$head5" ] || fail "the branch was not rebased onto the base"
+  row=$(git -C "$w" show "$branch5:tools/loop/layout.tsv" 2>/dev/null | awk -F'\t' '$1=="close-arm.sh"{print $2 "|" $5}')
+  assert_eq "80|retire_completed_containers retire_old" "$row" \
+    "the rebased row keeps the base's new owner beside the branch's raised bound, sorted and deduplicated"
+  # …and a union that would hand one function to **two** files is refused rather than written: the driver case
+  # refuses a double claim, so the resolution must not produce the table that would fail it (issue #1907).
+  local branch6 head6
+  branch6="fix/issue-29-a-name-in-two-rows"
+  printf '# the layout declaration\naa.sh\t10\t-\t-\tshared_fn\t-\nbb.sh\t10\t-\t-\t-\t-\n' > "$p/tools/loop/layout.tsv"
+  git -C "$p" add tools/loop/layout.tsv >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -q -m 'aa.sh owns the shared function' >/dev/null 2>&1
+  git -C "$w" checkout -q -b "$branch6" main >/dev/null 2>&1 || fail "the sixth branch could not be made"
+  printf '# the layout declaration\naa.sh\t10\t-\t-\t-\t-\nbb.sh\t20\t-\t-\tshared_fn\t-\n' > "$w/tools/loop/layout.tsv"
+  git -C "$w" add tools/loop/layout.tsv >/dev/null 2>&1
+  git -C "$w" -c user.name=t -c user.email=t@t commit -q -m 'the branch moves the function' >/dev/null 2>&1
+  printf '# the layout declaration\naa.sh\t15\t-\t-\tshared_fn\t-\nbb.sh\t10\t-\t-\t-\t-\n' > "$p/tools/loop/layout.tsv"
+  git -C "$p" add tools/loop/layout.tsv >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -q -m 'the base raises a bound' >/dev/null 2>&1
+  head6=$(git -C "$w" rev-parse "$branch6")
+  out=$(run_worktree "$p" rebase-onto 29 "$branch6" main 2>&1); status=$?
+  assert_eq "1" "$status" "a union that would hand one function to two files is refused: $out"
+  assert_contains "$out" "layout.tsv" "and the refusal names the declaration it could not read"
+  assert_eq "$head6" "$(git -C "$w" rev-parse "$branch6")" "the branch is left as it stood"
 }
 case_worktree_aRejectedPushIsRecordedOnTheItem() {
   # files: tools/loop/run.sh tools/loop/leftovers.sh tools/loop/state.sh tools/loop/report.sh tools/loop/tests/fixtures/scenarios/ tools/tooling.json tools/pi-child-events.sh

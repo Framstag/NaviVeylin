@@ -1492,7 +1492,9 @@ mark_rebased_evidence_stale() { # <issue> <branch> <base>
 # A rebase conflict in a declaration file is not a conflict of intent (#1544): the two sides appended to the same
 # table, or raised the same row's bound. Three families have a written rule, and this resolves them:
 #
-#   tools/loop/layout.tsv                 a row keeps the larger of the two bounds; the branch's row set wins
+#   tools/loop/layout.tsv                 a row keeps the larger of the two bounds, and its `owns` cell is the union
+#                                        of both sides' names; the branch's row set wins, and a union that would
+#                                        double-claim one function is refused rather than written
 #   openspec/specs/*/spec.md, tools/loop/tests/**   the union: what the base already had, then the branch's new lines,
 #                                        then the base's new lines — every block stays in the order its side had it
 #
@@ -1506,13 +1508,39 @@ resolve_declaration_conflicts() {
     case "$f" in
       tools/loop/layout.tsv)
         # `:2` is what the branch is being rebased onto and `:3` the commit being replayed: the branch's rows are the
-        # result, and a bound the base raised is not lowered by a branch that predates it.
+        # result. The merge is **per column** (issue #1907): a bound takes the larger of the two, and the `owns` cell
+        # (field 5) is the union of both sides' names, sorted and deduplicated, so a base that added an owner to a row
+        # is not lost by a branch that predates it. A union that would hand one function to two files is refused
+        # rather than written: `driver#anOwnedFunctionIsInItsOwnersFile` refuses a double claim, and a resolution must
+        # not produce the table that would fail it.
         gitw show ":3:$f" >"$tmp/theirs" 2>/dev/null || { rm -rf "$tmp"; return 1; }
         gitw show ":2:$f" >"$tmp/ours" 2>/dev/null || { rm -rf "$tmp"; return 1; }
-        awk -F'\t' 'NR==FNR { if (NF>=2) m[$1]=$2+0; next }
-                    { if (NF>=2 && ($1 in m) && (m[$1] > $2+0)) $2=m[$1]; print }' \
-          OFS='\t' "$tmp/ours" "$tmp/theirs" >"$tmp/merged" 2>/dev/null || { rm -rf "$tmp"; return 1; }
-        cat "$tmp/merged" >"$f"
+        awk -F'\t' -v OFS='\t' '
+          NR==FNR { if ($1 !~ /^#/ && NF>=2) { bound[$1]=$2+0; owns[$1]=$5 } next }
+          $1 ~ /^#/ || NF<2 { print; next }
+          {
+            name=$1
+            if ((name in bound) && (bound[name] > $2+0)) $2=bound[name]
+            split("", u); c=0
+            n=split((name in owns) ? owns[name] : "", a, " ")
+            for (i=1;i<=n;i++) if (a[i] != "-" && a[i] != "") u[a[i]]=1
+            n=split($5, b, " ")
+            for (i=1;i<=n;i++) if (b[i] != "-" && b[i] != "") u[b[i]]=1
+            for (t in u) uniq[++c]=t
+            for (x=1;x<=c;x++) for (y=x+1;y<=c;y++) if (uniq[y] < uniq[x]) { q=uniq[x]; uniq[x]=uniq[y]; uniq[y]=q }
+            cell=""
+            for (x=1;x<=c;x++) {
+              t=uniq[x]
+              if (t in ownerOf && ownerOf[t] != name) bad=1
+              ownerOf[t]=name
+              cell=cell (x>1?" ":"") t
+            }
+            if (c>0) $5=cell
+            print
+          }
+          END { exit(bad ? 1 : 0) }
+        ' "$tmp/ours" "$tmp/theirs" >"$tmp/merged" 2>/dev/null || { rm -rf "$tmp"; return 1; }
+        cat "$tmp/merged" >"$worktree/$f"
         ;;
       tools/loop/shared.tsv)
         # The declaration `name ⇥ assigner ⇥ readers` is where the engine's own work collides most (issue #1896): two
@@ -1544,11 +1572,11 @@ resolve_declaration_conflicts() {
                 }
               }' "$tmp/ours" "$tmp/theirs" >"$tmp/merged" 2>/dev/null; then
           # Two sides naming different assigners for one name is the one conflict this rule refuses (issue #1896).
-          grep -E '^[[:space:]]*#' "$tmp/ours" > "$f" 2>/dev/null || true
+          grep -E '^[[:space:]]*#' "$tmp/ours" > "$worktree/$f" 2>/dev/null || true
           rm -rf "$tmp"; return 1
         fi
-        grep -E '^[[:space:]]*#' "$tmp/ours" > "$f" 2>/dev/null || true
-        LC_ALL=C sort -k1,1 "$tmp/merged" >> "$f"
+        grep -E '^[[:space:]]*#' "$tmp/ours" > "$worktree/$f" 2>/dev/null || true
+        LC_ALL=C sort -k1,1 "$tmp/merged" >> "$worktree/$f"
         ;;
       openspec/specs/*|tools/loop/tests/*)
         gitw show ":1:$f" >"$tmp/base" 2>/dev/null || { rm -rf "$tmp"; return 1; }
@@ -1557,7 +1585,7 @@ resolve_declaration_conflicts() {
         grep -Fx -v -f "$tmp/base" "$tmp/ours" >"$tmp/ours.new" 2>/dev/null || : >"$tmp/ours.new"
         cat "$tmp/base" "$tmp/ours.new" >"$tmp/seen"
         grep -Fx -v -f "$tmp/seen" "$tmp/theirs" >"$tmp/theirs.new" 2>/dev/null || : >"$tmp/theirs.new"
-        cat "$tmp/base" "$tmp/ours.new" "$tmp/theirs.new" >"$f"
+        cat "$tmp/base" "$tmp/ours.new" "$tmp/theirs.new" >"$worktree/$f"
         ;;
       *) ok=0 ;;
     esac

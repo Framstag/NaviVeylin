@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="worktree#theBranchIsRebasedOntoTheBaseBeforeItIsPublished" tests="1" failures="1" errors="0" time="120">
+  <properties>
+    <property name="run" value="2027-01-02T12:14:41Z"/>
+    <property name="base" value="3fb32fee8bf8f346bb7d2f9be8b2814e64c68136"/>
+  </properties>
+  <testcase classname="worktree" name="theBranchIsRebasedOntoTheBaseBeforeItIsPublished">
+    <failure message="the rebased row keeps the base's new owner beside the branch's raised bound, sorted and deduplicated: expected '80|retire_completed_containers retire_old', got '50|retire_old retire_completed_containers&#10;80|retire_old'"/>
+  </testcase>
+</testsuite>

@@ -894,6 +894,8 @@ loop_run_shell_case() {
     'land#aPendingCheckIsNotTheItemsBlock') fn=case_land_aPendingCheckIsNotTheItemsBlock ;;
     'land#aDirtyLandingTreeIsNotAHandBack') fn=case_land_aDirtyLandingTreeIsNotAHandBack ;;
     'land#aRequestOpenItemIsNotWorkedAgain') fn=case_land_aRequestOpenItemIsNotWorkedAgain ;;
+    'land#anUnpublishedLandingIsNamed') fn=case_land_anUnpublishedLandingIsNamed ;;
+    'land#aPublishedLandingIsCounted') fn=case_land_aPublishedLandingIsCounted ;;
     'land#aReplayRefusalSetsTheBranchAside') fn=case_land_aReplayRefusalSetsTheBranchAside ;;
     'land#aRequestRecordedOpenIsAskedAgain') fn=case_land_aRequestRecordedOpenIsAskedAgain ;;
     'land#aMergedRequestClosesItsItem') fn=case_land_aMergedRequestClosesItsItem ;;

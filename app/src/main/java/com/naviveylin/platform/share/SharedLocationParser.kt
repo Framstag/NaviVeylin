@@ -30,7 +30,7 @@ class SharedLocationParser(
         if (intent == null) return@withContext null
 
         when (val result = DeepLinkParser.parse(intent, shortLinkResolver)) {
-            is DeepLinkResult.Destination -> destinationOutcome(intent, result)
+            is DeepLinkResult.Place -> destinationOutcome(intent, result)
             DeepLinkResult.UnusableLink -> SharedLocationOutcome.UnusableLink
             DeepLinkResult.None -> null
         }
@@ -38,7 +38,7 @@ class SharedLocationParser(
 
     private fun destinationOutcome(
         intent: Intent,
-        result: DeepLinkResult.Destination
+        result: DeepLinkResult.Place
     ): SharedLocationOutcome? {
         val destination = result.destination
         if (!destination.hasCoordinates) {

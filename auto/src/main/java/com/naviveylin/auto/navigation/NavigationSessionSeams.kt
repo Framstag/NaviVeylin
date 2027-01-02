@@ -33,7 +33,7 @@ import com.naviveylin.auto.surface.ManeuverGlyphs
  * ([NavigationSession] cannot be constructed in Robolectric).
  */
 internal fun deepLinkLogMessage(result: DeepLinkResult): String = when (result) {
-    is DeepLinkResult.Destination ->
+    is DeepLinkResult.Place ->
         "Deep link parsed: shape=" + (if (result.destination.hasCoordinates) "coordinates" else "query")
     DeepLinkResult.UnusableLink -> "Deep link parsed: shape=unusable"
     DeepLinkResult.None -> "Deep link parsed: shape=none"

@@ -15,7 +15,7 @@ class DeepLinkDecisionTest {
     @Test
     fun resolvedShortLinkNavigates() {
         val action = deepLinkAction(
-            DeepLinkResult.Destination(DeepLinkDestination(48.8584, 2.2945, "Eiffel Tower"))
+            DeepLinkResult.Place(DeepLinkDestination(48.8584, 2.2945, "Eiffel Tower"))
         )
 
         assertEquals(DeepLinkAction.Navigate(48.8584, 2.2945), action)
@@ -25,7 +25,7 @@ class DeepLinkDecisionTest {
     fun placeLinkWithDataCoordinatesNavigates() {
         // What the shared parser yields for a modern Google Maps share link.
         val action = deepLinkAction(
-            DeepLinkResult.Destination(DeepLinkDestination(48.8583701, 2.2944813, "Eiffel Tower"))
+            DeepLinkResult.Place(DeepLinkDestination(48.8583701, 2.2944813, "Eiffel Tower"))
         )
 
         assertEquals(DeepLinkAction.Navigate(48.8583701, 2.2944813), action)
@@ -34,7 +34,7 @@ class DeepLinkDecisionTest {
     @Test
     fun queryWithoutCoordinatesIsGeocoded() {
         val action = deepLinkAction(
-            DeepLinkResult.Destination(DeepLinkDestination(null, null, "Ruhrallee 1"))
+            DeepLinkResult.Place(DeepLinkDestination(null, null, "Ruhrallee 1"))
         )
 
         assertEquals(DeepLinkAction.Geocode("Ruhrallee 1"), action)

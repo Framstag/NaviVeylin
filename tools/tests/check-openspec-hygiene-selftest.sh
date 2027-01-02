@@ -545,6 +545,36 @@ elif grep -q 'left-behind=' "$tmp/$case_o.out"; then
 fi
 fi
 
+# ── case 15 ─────────────────────────────────────────────────────────────────────────────────────────────
+# `artifact-hygiene#aConflictMarkerIsRefused` (issue #1912): the eighth class. A marker line is not any artifact's
+# content, and every other check reads a property it does not have, so a specification that carried three of them
+# passed every gate. The fixture is a clean tree plus one file whose first three lines are the three shapes; the
+# pass must refuse it and name each line. The marker lines are built at run time and never written at the start of
+# a line in this file, because the class scans this script too — a marker that stands in the source would make the
+# check red on the tree that carries the check.
+case_p=aConflictMarkerIsRefused
+if selected "artifact-hygiene#$case_p"; then
+total=$((total + 1))
+tree="$tmp/tree-marker"; clean_tree "$tree"
+{
+  printf '%s HEAD\n' '<<<<<<<'
+  printf '%s\n' '======='
+  printf '%s branch\n' '>>>>>>>'
+} > "$tree/openspec/specs/demo/conflict.md"
+run "$case_p" "$tree"
+if [ "$CHECK_RC" = 0 ]; then
+  fail_case "artifact-hygiene#$case_p" "a file carrying the three conflict-marker shapes passed (exit 0)"
+elif ! grep -q 'conflict.md:1:' "$tmp/$case_p.out"; then
+  fail_case "artifact-hygiene#$case_p" "the refusal does not name the first marker's file and line"
+elif ! grep -q 'conflict.md:2:' "$tmp/$case_p.out"; then
+  fail_case "artifact-hygiene#$case_p" "the refusal does not name the second marker's file and line"
+elif ! grep -q 'conflict.md:3:' "$tmp/$case_p.out"; then
+  fail_case "artifact-hygiene#$case_p" "the refusal does not name the third marker's file and line"
+elif ! grep -q 'conflict marker' "$tmp/$case_p.out"; then
+  fail_case "artifact-hygiene#$case_p" "the refusal does not name the class it found"
+fi
+fi
+
 if [ "$total" -eq 0 ]; then
   echo "$(basename -- "$0" .sh): no case named '$only_case'" >&2
   exit 2

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# check-openspec-hygiene.sh — the seven silent-failure classes of the OpenSpec artifacts, in one script so
+# check-openspec-hygiene.sh — the eight silent-failure classes of the OpenSpec artifacts, in one script so
 # that the pipeline's step and the self-test that mutates each of them run the same code.
 #
-# All seven are silent in the OpenSpec CLI: the command exits 0 and the artifact is wrong.
+# All eight are silent in the OpenSpec CLI: the command exits 0 and the artifact is wrong.
 #
 #   1. a `tasks.md` whose items are bare `1. [x]` lines — the task parser only reads `- [x]` / `- [ ]`, so
 #      the change reports `completedTasks: 0, totalTasks: 0, status: "no-tasks"` while `openspec status`
@@ -46,6 +46,13 @@
 #      counted, a count above the baseline names every over-long requirement as `path:index (N characters)`, and
 #      the count is printed on every run so a corpus that shrinks is visible before anyone lowers the baseline.
 #      No baseline file reads as `0`, so a tree with no recorded baseline refuses every over-long requirement.
+#   8. a Git conflict marker left in a scanned file (issue #1912). A marker line is not any artifact's content:
+#      every check reads a property, and a marker line has none of them, so a tree that still carried three of
+#      them inside a shipped capability spec passed every gate. The class reads every tracked file, plus the
+#      untracked ones git would carry, so a marker in a delta is named with its file and line before it is
+#      committed; outside a repository (the self-test's fixtures) it reads the plain tree. The pass refuses the
+#      marker and names each `path:line`, because the marker has no property to report and the file and line are
+#      what its resolver needs.
 #
 # Usage: tools/check-openspec-hygiene.sh [--root <dir>]
 # Exit:  0 every artifact is consistent; 1 findings (each printed as a GitHub `::error` annotation);
@@ -237,7 +244,22 @@ if [ "$spec_over" -gt "$spec_baseline" ]; then
 fi
 echo "Shipped spec requirements over the 500-character bound: $spec_over (baseline $spec_baseline)."
 
+# 8. a Git conflict marker left in a scanned file (issue #1912). The file set mirrors
+# `tools/check-todo-references.sh`: in a git working tree it is the tracked files plus the untracked ones git would
+# carry, so a marker in a new file is refused before its first commit; outside a repository it is the plain tree.
+conflict_hits=""
+if [ "$(git -C "$root" rev-parse --show-toplevel 2>/dev/null)" = "$root" ]; then
+  conflict_hits=$(git -C "$root" ls-files --cached --others --exclude-standard -z | xargs -0 -r grep -nHI -e '^<<<<<<< ' -e '^=======$' -e '^>>>>>>> ' 2>/dev/null)
+else
+  conflict_hits=$(find "$root" -type f -not -path '*/.git/*' -print0 | xargs -0 -r grep -nHI -e '^<<<<<<< ' -e '^=======$' -e '^>>>>>>> ' 2>/dev/null)
+fi
+if [ -n "$conflict_hits" ]; then
+  echo "::error::a Git conflict marker is left in a scanned file — resolve the conflict and commit the resolution: a marker line is not the artifact's content, so every check that reads a property reads a tree that is wrong"
+  printf '%s\n' "$conflict_hits" | sed "s|^$root/||"
+  fail=1
+fi
+
 if [ "$fail" -eq 0 ]; then
-  echo "OpenSpec artifacts are consistent: $changes open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, and the shipped corpus' over-long requirement count is at or under its baseline."
+  echo "OpenSpec artifacts are consistent: $changes open change(s) carry task markers, the operation guidance is quoted, every open change names its issue or was written before the field was required, the context block is a pointer, every capability spec states its Purpose, the shipped corpus' over-long requirement count is at or under its baseline, and no scanned file carries a conflict marker."
 fi
 exit "$fail"

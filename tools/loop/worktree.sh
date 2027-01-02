@@ -35,6 +35,7 @@
 #   worktree.sh check-module-pin [<base>]
 #   worktree.sh strip-scratch
 #   worktree.sh remove
+#   worktree.sh repair <issue> [change]
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -1673,6 +1674,70 @@ cmd_remove() {
   printf 'worktree removed%s\n' "${branch:+ (branch $branch kept)}"
 }
 
+# Extract one added file out of a kept patch: `keep_leftovers` writes ignored change documents as `/dev/null` →
+# `b/<path>` diffs, so the plus lines of the first hunk are that file's bytes.
+extract_patch_file() { # <patch> <path under b/>
+  awk -v want="+++ b/$2" '
+    $0 == want { found = 1; next }
+    found && /^@@/ { hunk = 1; next }
+    found && hunk {
+      if (substr($0, 1, 1) == "+") { sub(/^\+/, ""); print; next }
+      if (substr($0, 1, 1) == "\\") next
+      if ($0 ~ /^diff --git / || $0 ~ /^--- / || $0 ~ /^\+\+\+ /) exit
+      if (substr($0, 1, 1) == " ") { sub(/^ /, ""); print; next }
+      if (substr($0, 1, 1) == "-") next
+      exit
+    }
+  ' "$1"
+}
+
+# The documents a kept patch carries under the change's live name, even when the archive put them under an archived
+# twin: restore each one the live directory does not have, and print the path restored (issue #1737).
+repair_change_docs() { # <patch> <change> → restored paths, one per line
+  local patch="$1" change="$2" family prefix target rel name
+  family=$(loop_change_family)
+  prefix=$(loop_conf_value LOOP_CHANGE_ARCHIVE_PREFIX)
+  if [ -z "$change" ]; then
+    change=$(sed -n 's/^+++ b\///p' "$patch" | while IFS= read -r target; do
+      [ -n "$target" ] || continue
+      rel=$(loop_change_path "$target" "$family" "$prefix")
+      case "$rel" in
+        "$family"/*/design.md|"$family"/*/proposal.md|"$family"/*/tasks.md|"$family"/*/specs/*)
+          name=${rel#"$family"/}; printf '%s\n' "${name%%/*}" ;;
+      esac
+    done | sort -u | head -1)
+  fi
+  [ -n "$change" ] || return 0
+  while IFS= read -r target; do
+    [ -n "$target" ] || continue
+    rel=$(loop_change_path "$target" "$family" "$prefix")
+    case "$rel" in
+      "$family/$change/design.md"|"$family/$change/proposal.md"|"$family/$change/tasks.md") ;;
+      "$family/$change/specs/"*) ;;
+      *) continue ;;
+    esac
+    [ ! -e "$LOOP_ROOT/$rel" ] || continue
+    mkdir -p "$(dirname "$LOOP_ROOT/$rel")" 2>/dev/null || continue
+    extract_patch_file "$patch" "$target" > "$LOOP_ROOT/$rel" || { rm -f "$LOOP_ROOT/$rel"; continue; }
+    [ -s "$LOOP_ROOT/$rel" ] || { rm -f "$LOOP_ROOT/$rel"; continue; }
+    printf '%s\n' "$rel"
+  done < <(sed -n 's/^+++ b\///p' "$patch" | sort -u)
+}
+
+# The one repair step a person runs (issue #1737): restore the change documents the item's kept patch carries but the
+# live directory lost, and say what was restored. This is not a run.
+cmd_repair() { # <issue> [change]
+  local issue="${1:-}" change="${2:-}" patch rel
+  case "$issue" in ''|*[!0-9]*) loop_die "repair: usage: worktree.sh repair <issue> [change]" ;; esac
+  patch=$(loop_leftover_patch_of "$issue")
+  if [ -s "$patch" ]; then
+    while IFS= read -r rel; do
+      [ -n "$rel" ] || continue
+      printf 'repair: restored %s from %s\n' "$rel" "$patch" >&2
+    done <<< "$(repair_change_docs "$patch" "$change")"
+  fi
+}
+
 cmd="${1:-}"; shift || true
 case "$cmd" in
   create) cmd_create "$@" ;;
@@ -1697,6 +1762,7 @@ case "$cmd" in
   check-module-pin) cmd_check_module_pin "$@" ;;
   strip-scratch) cmd_strip_scratch "$@" ;;
   remove) cmd_remove "$@" ;;
+  repair) cmd_repair "$@" ;;
   ""|-h|--help) sed -n '2,34p' "$0" ;;
   *) loop_die "unknown command '$cmd'" ;;
 esac

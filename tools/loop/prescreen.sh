@@ -955,6 +955,12 @@ the item is left open and no child was started: archive one of the two changes, 
   # and the profile's readiness checker still reports `ok` for it. Either failing is a refusal, not a hold: the
   # checker's own verdict line goes onto the item and the run starts no child. Both reads are of the *source* tree,
   # before any worktree is cut, which is where the run will copy the change from.
+  # The repair step (issue #1737): a kept patch restores the change documents the live directory lost, before the
+  # readiness check below reads the directory and refuses it as unreadable.
+  if [ "$verdict" = "$queued_verdict" ] && [ "$write" -eq 1 ]; then
+    bash "$LOOP_DIR/worktree.sh" repair "$number" "$(issues_change_of "$body")" || true
+  fi
+
   if [ "$verdict" = "$queued_verdict" ] && [ "$(issues_tier_of "$body" | tr '[:upper:]' '[:lower:]')" = "b" ]; then
     named_change=$(issues_change_of "$body")
     changes_family=$(loop_conf_value LOOP_CHANGE_SOURCE_DIR)

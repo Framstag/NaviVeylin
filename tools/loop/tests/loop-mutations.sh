@@ -2011,7 +2011,7 @@ MUTATIONS=(
   # witness test is the invariant, and blanking it closes #44. A record that cannot be read is not a guard.
   # 1511.1 — a path the run%ss own start found clean is taken back by the phase that meets it (issue #1511):
   '1511.1@-@tools/loop/leftovers.sh@leftovers#aCleanStartTakesItsOwnLeftoverDirtBack@a clean start lets the run take its own leftover dirt back (issue #1511)@s|^    loop_start_tree_state$|    : # the mutation reads no start reading|'
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2747\t#run.sh\t2746\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2756\t#run.sh\t2755\t#'
   '1655.1@-@tools/loop/state-item.sh@state#aClosureTheTrackerWasToldToTakeNamesItsCommit@a closure the tracker was told to take names its commit (issue #1655)@s|^  if \[ "\$verdict" = closed \] && \[ "\$closed" = yes \] && \[ -z "\$merged_sha" \]; then$|  if false; then|'
   '13.4@-@tools/loop/run.sh@run#dirtyKeptWorktreeIsARecordedRefusal@the refusal being recorded under the item its branch marker names@s|^    if \[ "$dry_run" -eq 0 \] && \[ -n "$owner_item" \]; then$|    if false; then|'
   '13.11@-@tools/loop/worktree-arm.sh@run#aRetriedStartStopsWithItsOwnReason@the retry'"'"'s own refusal written down instead of the dirt it was retried over@s|^          case "\$start_out" in$|          case "not clean" in|'
@@ -2071,6 +2071,9 @@ MUTATIONS=(
   # 1813.1 — a cancelled base run answers no opinion (issue #1813). The mutation drops `cancelled` from the note arm,
   # so a superseded pipeline is refused as a red base at exit 3 and the case's first assertion fails.
   '1813.1@-@tools/loop/run.sh@run#aCancelledBaseRunIsNotARedBase@cancelled admitted beside skipped as no opinion on the base (issue #1813)@s#|skipped|cancelled) loop_note#|skipped) loop_note#'
+  # 1737.1 — the repair step the pre-screen runs before its readiness check (issue #1737). Without it a tier-B item
+  # whose change documents live only in its kept patch is refused `change-unreadable` and never reaches the queue.
+  '1737.1@-@tools/loop/prescreen.sh@prescreen#theKeptPatchRestoresTheChangeItsReadinessRefused@the repair step the pre-screen runs before its readiness check (issue #1737)@s|^    bash "\$LOOP_DIR/worktree.sh" repair .*$|    : # mutated|'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a

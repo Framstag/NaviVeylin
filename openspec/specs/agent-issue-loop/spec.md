@@ -8932,6 +8932,7 @@ item already closed, or whose merge commit the base does not carry SHALL close n
   evidence, advances the base to the fetched base that carries the commit, records `landing-merged`, and leaves a
   merely open request, another author's request and a merged request whose commit is not on the base unclosed
 - **Case**: `land#aMergedRequestClosesItsItem`
+
 ### Requirement: A parked submodule's patch is taken against the module's `HEAD`
 
 The parking step SHALL write each dirty submodule's tracked difference as a patch taken against that submodule's
@@ -8958,3 +8959,26 @@ still stop the run at exit 3 and emit `base-ci-red` naming the reading.
 - **THEN** the `cancelled` run starts and exits 0, emits the note naming `cancelled` as a reading not applied, and
   never emits a red base; the `failure` run stops at exit 3 and emits the red-base reading it refused
 - **Case**: `run#aCancelledBaseRunIsNotARedBase`
+
+### Requirement: A change's documents are restored from the item's kept patch before the readiness read
+
+Before its readiness read, the pre-screen SHALL restore a named change's documents from the item's kept patch
+when the live directory lacks them and the patch carries them under the change's live name — including under an
+archived twin's name. It SHALL write only the documents the patch carries and the directory lacks, SHALL NOT
+recreate the archived twin, and SHALL NOT write a label. `run.sh --repair <issue>` SHALL run the same restore and
+start no run.
+
+#### Scenario: The kept patch restores the change its readiness refused
+
+- **WHEN** a tier-B item names a change whose directory the tree holds with no `design.md`, and the item's kept patch
+  carries the change's `design.md`, `proposal.md`, `tasks.md` and `specs/**` under the archived twin's name
+- **THEN** the pre-screen restores those documents under the change's live name, the readiness check reports `ok`,
+  the item is queued, each restored path is named on the screen's stderr, and no archived twin is created
+- **Case**: `prescreen#theKeptPatchRestoresTheChangeItsReadinessRefused`
+
+#### Scenario: The repair entry point restores the change documents
+
+- **WHEN** a person runs `run.sh --repair <issue>` for an item whose kept patch carries the change's documents and
+  whose live directory does not
+- **THEN** the documents are restored under the change's live name, the restored paths are named, and no run starts
+- **Case**: `prescreen#theRepairEntryPointRestoresTheChangeDocs`

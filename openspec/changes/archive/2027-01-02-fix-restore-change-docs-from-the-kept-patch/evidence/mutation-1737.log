@@ -1,0 +1,71 @@
+loop-mutations: selected 22 of 627 records (files: tools/loop/prescreen.sh)
+loop-mutations: scratch /home/tim/projects/NaviVeylin/.pi/worktrees/loop/.pi/tmp/loop-mutations.xUPoiZ
+RED    13.1  prescreen#aFinishedAttemptBranchIsADecision   (the pre-screen asking git for a previous attempt on the item branch prefix) [5711 ms]
+       2027-01-02T13:53:06Z — case log line 1: the row names the branch the worker continues: expected 'fix/issue-21-a-finished-attempt', got 'null'
+RED    15.1  prescreen#refusalLeavesATraceInTheTracker   (the pre-screen writing its refusal to the tracker instead of only to the run) [5570 ms]
+       2027-01-02T13:53:11Z — case log line 1: the refusal is written to the tracker (stderr: ): 'agent/excluded-feature' not found in: 
+RED    17.1  prescreen#itemAwaitingADecisionIsNotQueued   (the clause that leaves an item awaiting a decision to its owner) [5762 ms]
+       2027-01-02T13:53:17Z — case log line 1: a backlog that awaits decisions is 'nothing eligible', not an error: expected '3', got '0'
+RED    20.1  prescreen#itemAwaitingADecisionIsNotQueued   (`alreadyEscalated` following the label rather than the hold) [5734 ms]
+       2027-01-02T13:53:23Z — case log line 1: a hold with no recorded decision is reported as a hold, not as a decision (#44): expected 'held', got 'needs-decision'
+RED    20.2  prescreen#escalatedItemKeepsItsBranchAsEvidence   (the awaiting clause not overwriting the branch the adoption path reads) [5779 ms]
+       2027-01-02T13:53:28Z — case log line 1: and its branch stays the evidence, which is what the adoption path reads: expected 'fix/issue-41-an-escalated-item', got 'agent/needs-decision'
+RED    21.1  prescreen#aHoldWithNoDecisionIsNotADecision   (a hold with no recorded decision reported as a hold rather than as a decision) [4469 ms]
+       2027-01-02T13:53:33Z — case log line 1: the verdict names the hold, not a decision: expected 'held', got 'needs-decision'
+RED    22.1  prescreen#harnessItemsLeadTheQueue   (the category lead ranking a leading defect ahead of every other item) [6333 ms]
+       2027-01-02T13:53:39Z — case log line 1: the two harness bugs lead, then the app work, and the harness improvement is mixed in at the end: expected '22 26 21 28 24 23', got '21 22 26 28 23 24'
+RED    259.1  prescreen#aPinnedItemLeadsTheQueue   (the pin lifting a pinned item ahead of the category lead) [6085 ms]
+       2027-01-02T13:53:45Z — case log line 1: a pinned harness improvement leads the queue instead of being mixed in at the interval: expected '1', got 'null'
+RED    260.1  prescreen#theQueueIsWrittenInRankOrder   (the sort that makes the rank the order the run works) [7921 ms]
+       2027-01-02T13:53:53Z — case log line 1: the records leave the pre-screen in the order their ranks state: expected '22 26 21 28 24 23', got '21 22 23 24 26 28'
+RED    33.2  prescreen#aBlockedAttemptBranchIsWork   (the verdict that reads a blocked attempt as work instead of as a decision (issue #232)) [4518 ms]
+       2027-01-02T13:53:58Z — case log line 3: the pre-screen failed
+RED    69.1  prescreen#aQuotedSubmodulePathIsEvidenceNotAClaim   (the line anchor that separates the author's stated claim from a quoted mention of it (issue #314)) [6125 ms]
+       2027-01-02T13:54:04Z — case log line 1: an item that quotes the marker inline and backticked is quoting it, not stating it: expected 'eligible', got 'needs-decision'
+RED    74.2  prescreen#aChangeThatIsNoLongerReadyIsRefused   (the tier-B refusal decided on the readiness checker verdict) [4671 ms]
+       2027-01-02T13:54:09Z — case log line 1: an item whose change is no longer ready leaves nothing eligible: expected '3', got '0'
+RED    274.1  prescreen#anAnsweredBranchIsWorkNotADecision   (the answer read and its attempt set aside, so an answered item is re-escalated with the label and the hold the answer removed and no answer can ever reach the run (issue #847)) [8291 ms]
+       2027-01-02T13:54:17Z — case log line 1: the answered attempt's commits were not kept:   fix/issue-21-a-refused-attempt
+RED    920.1  prescreen#theScreenRecordsTheItemsEpic   (the epic the screen writes beside the class, so the tracker's parent link is read and thrown away and the queue holds no epic for any child (issue #920)) [7292 ms]
+       2027-01-02T13:54:24Z — case log line 1: the screen records the epic a child belongs to: expected '906', got 'null'
+RED    931.1  prescreen#anIssueTwoOpenChangesNameIsRefused   (the finding the screen reads for the item's number, so an item whose number two open changes carry is queued and worked — the collision this change exists to find (issue #931)) [8403 ms]
+       2027-01-02T13:54:33Z — case log line 1: an item whose number two open changes name leaves nothing to work: expected '3', got '0'
+RED    938.1  prescreen#aContainerCutAtABoundTakesNoFurtherSlot   (the arm that reads the child a bound ended, so a container that already spent its slot this run takes no further one (issue #938)) [12612 ms]
+       2027-01-02T13:54:45Z — case log line 1: the container whose child a bound cut takes no further slot: expected 'epic-stalled', got 'eligible'
+RED    1311.1  prescreen#anItemOverTheReadsWindowIsRefused   (the comparison of the figure against the window, so an item past it is worked and the window is a number nothing reads) [6513 ms]
+       2027-01-02T13:54:52Z — case log line 1: an item inside the window is work: expected 'eligible', got 'too-wide'
+RED    1485.1  land#aRequestOpenItemIsNotWorkedAgain   (the record that the pre-screen offers the waiting request instead of queueing the item (issue #1485)) [6548 ms]
+       2027-01-02T13:54:58Z — case log line 1: the pre-screen offers the waiting request instead of queueing the item for a child: expected 'request-open', got 'eligible'
+RED    1660.1  prescreen#aDeviceTheProjectAnswersIsWork   (the device branch refuses every device item, so a branch that refuses even when the probe answered must fail the case that says an answered device is work (issue #1660)) [4850 ms]
+       2027-01-02T13:55:03Z — case log line 1: a device the project's probe answers leaves the item workable: expected '0', got '3'
+RED    1748.1  prescreen#aDeviceWithoutTheItemsSurfaceIsNoWork   (the device branch compares the surface the probe reported against the categories the profile ties to a surface, so a branch that offers on presence alone must fail the case that keeps the car item verdict (issue #1748)) [4885 ms]
+       2027-01-02T13:55:08Z — case log line 1: a car item the phone's surface does not serve keeps the device verdict: expected 'needs-device', got 'eligible'
+RED    1773.1  prescreen#aBareInFlightMarkerIsNotAHold   (the in-flight exclusion holding an item only on a live claim, never on the bare marker a person wrote (issue #1773)) [6699 ms]
+       2027-01-02T13:55:15Z — case log line 1: a bare status/in-flight marker holds nothing — the item is screened: expected 'eligible', got 'in-flight'
+RED    1737.1  prescreen#theKeptPatchRestoresTheChangeItsReadinessRefused   (the repair step the pre-screen runs before its readiness check (issue #1737)) [5811 ms]
+       2027-01-02T13:55:21Z — case log line 1: the repaired change passes readiness and leaves nothing refused: expected '0', got '3'
+restore 13.1 prescreen#aFinishedAttemptBranchIsADecision green again
+restore 15.1 prescreen#refusalLeavesATraceInTheTracker green again
+restore 17.1 prescreen#itemAwaitingADecisionIsNotQueued green again
+restore 20.1 prescreen#itemAwaitingADecisionIsNotQueued green again
+restore 20.2 prescreen#escalatedItemKeepsItsBranchAsEvidence green again
+restore 21.1 prescreen#aHoldWithNoDecisionIsNotADecision green again
+restore 22.1 prescreen#harnessItemsLeadTheQueue green again
+restore 259.1 prescreen#aPinnedItemLeadsTheQueue green again
+restore 260.1 prescreen#theQueueIsWrittenInRankOrder green again
+restore 33.2 prescreen#aBlockedAttemptBranchIsWork green again
+restore 69.1 prescreen#aQuotedSubmodulePathIsEvidenceNotAClaim green again
+restore 74.2 prescreen#aChangeThatIsNoLongerReadyIsRefused green again
+restore 274.1 prescreen#anAnsweredBranchIsWorkNotADecision green again
+restore 920.1 prescreen#theScreenRecordsTheItemsEpic green again
+restore 931.1 prescreen#anIssueTwoOpenChangesNameIsRefused green again
+restore 938.1 prescreen#aContainerCutAtABoundTakesNoFurtherSlot green again
+restore 1311.1 prescreen#anItemOverTheReadsWindowIsRefused green again
+restore 1485.1 land#aRequestOpenItemIsNotWorkedAgain green again
+restore 1660.1 prescreen#aDeviceTheProjectAnswersIsWork green again
+restore 1748.1 prescreen#aDeviceWithoutTheItemsSurfaceIsNoWork green again
+restore 1773.1 prescreen#aBareInFlightMarkerIsNotAHold green again
+restore 1737.1 prescreen#theKeptPatchRestoresTheChangeItsReadinessRefused green again
+
+red-when-mutated: 22 · not-noticed: 0 · restore-failures: 0
+loop-mutations: 22 record(s), 21 green run(s) of 22 queued — red 140.5 s, green 81.2 s, total 222.2 s

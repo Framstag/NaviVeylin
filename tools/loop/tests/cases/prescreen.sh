@@ -79,6 +79,8 @@ loop_shell_cases() {
   printf '%s\n' 'prescreen#aFinishedAttemptOfItsOwnIsWorked'
   printf '%s\n' 'prescreen#theSnapshotAnswersWhatTheTrackerWould'
   printf '%s\n' 'prescreen#aBareInFlightMarkerIsNotAHold'
+  printf '%s\n' 'prescreen#theKeptPatchRestoresTheChangeItsReadinessRefused'
+  printf '%s\n' 'prescreen#theRepairEntryPointRestoresTheChangeDocs'
   # A change that owes no item (`x-issue: none`) is group `changes`: it is a statement about the change directory and not
   # about any item's selection (issue #1453).
   printf '%s\n' 'changes#aChangeWithNoIssueIsAccepted'
@@ -2031,4 +2033,73 @@ case_prescreen_theBegunRankCostsOneReadPerCandidate() {
     "the five candidates are still offered"
   assert_eq "1" "$shared" "the branch question reads the fix ref namespace once for the pass"
   assert_eq "0" "$per_item" "and never once per candidate"
+}
+
+case_prescreen_theKeptPatchRestoresTheChangeItsReadinessRefused() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/worktree.sh tools/loop/state.sh tools/check-change-readiness.sh tools/pi-child-events.sh tools/tooling.json
+  local p out status record tracker d
+  p=$(new_project)
+  tier_b_change "$p" add-prepared-change
+  init_state "$p" 3 90
+  rm -f "$p/openspec/changes/add-prepared-change/design.md" \
+        "$p/openspec/changes/add-prepared-change/proposal.md" \
+        "$p/openspec/changes/add-prepared-change/tasks.md"
+  rm -rf "$p/openspec/changes/add-prepared-change/specs"
+  mkdir -p "$p/.pi/issue-loop/items/31"
+  d=$(scratch)
+  printf '# Design — restored\n\n## Open decisions\n\nnone\n' > "$d/design.md"
+  printf '# Proposal — restored\n\nsurface: 1 case added — `grep -c demo tools/loop/tests/loop-cases.sh`\n' > "$d/proposal.md"
+  printf '# Tasks — restored\n\n- [ ] one\n' > "$d/tasks.md"
+  printf '## ADDED Requirements\n\n### Requirement: demo\n\nThe demo exists.\n\n#### Scenario: the demo\n\n- **WHEN** x\n- **THEN** y\n- **Case**: `demo#theCase`\n' > "$d/spec.md"
+  dump_change_patch "$p" 31 "$d"
+  tracker="$p/tracker"; cp -r "$(scenario tier-b)" "$tracker"
+  export GH_STUB_DIR="$tracker"
+  out=$(run_prescreen "$p" --json 2>"$p/prescreen.err"); status=$?
+  assert_eq "0" "$status" "the repaired change passes readiness and leaves nothing refused"
+  record=$(printf '%s' "$out" | jq -c '.[] | select(.issue == 31)')
+  assert_eq "eligible" "$(printf '%s' "$record" | jq -r '.verdict')" "the item is queued once its patch restores the change"
+  assert_eq "1" "$(jq -r '.queue | length' "$(state_file "$p")")" "the item reaches the queue"
+  assert_contains "$(cat "$p/prescreen.err")" "repair: restored" "the repair says what it restored"
+  [ -f "$p/openspec/changes/add-prepared-change/design.md" ] || fail "the design document was not restored"
+  [ -f "$p/openspec/changes/add-prepared-change/proposal.md" ] || fail "the proposal was not restored"
+  [ -f "$p/openspec/changes/add-prepared-change/tasks.md" ] || fail "the tasks were not restored"
+  [ -f "$p/openspec/changes/add-prepared-change/specs/demo/spec.md" ] || fail "the spec delta was not restored"
+  [ ! -e "$p/openspec/changes/archive/2026-01-01-add-prepared-change" ] || fail "the repair recreated the archived twin"
+}
+
+case_prescreen_theRepairEntryPointRestoresTheChangeDocs() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/worktree.sh tools/loop/run.sh tools/loop/state.sh tools/check-change-readiness.sh tools/pi-child-events.sh tools/tooling.json
+  local p out d
+  p=$(new_project)
+  tier_b_change "$p" add-prepared-change
+  init_state "$p" 3 90
+  rm -f "$p/openspec/changes/add-prepared-change/design.md" \
+        "$p/openspec/changes/add-prepared-change/proposal.md" \
+        "$p/openspec/changes/add-prepared-change/tasks.md"
+  rm -rf "$p/openspec/changes/add-prepared-change/specs"
+  mkdir -p "$p/.pi/issue-loop/items/31"
+  d=$(scratch)
+  printf '# Design — restored\n\n## Open decisions\n\nnone\n' > "$d/design.md"
+  printf '# Proposal — restored\n\nsurface: 1 case added — `grep -c demo tools/loop/tests/loop-cases.sh`\n' > "$d/proposal.md"
+  printf '# Tasks — restored\n\n- [ ] one\n' > "$d/tasks.md"
+  printf '## ADDED Requirements\n\n### Requirement: demo\n\nThe demo exists.\n\n#### Scenario: the demo\n\n- **WHEN** x\n- **THEN** y\n- **Case**: `demo#theCase`\n' > "$d/spec.md"
+  dump_change_patch "$p" 31 "$d"
+  out=$( cd "$p" && bash "$LOOP_ENGINE/run.sh" --repair 31 2>&1) || fail "the repair entry point failed: $out"
+  assert_contains "$out" "repair: restored" "the entry point says what it restored"
+  [ -f "$p/openspec/changes/add-prepared-change/design.md" ] || fail "the design document was not restored"
+  [ -f "$p/openspec/changes/add-prepared-change/tasks.md" ] || fail "the tasks were not restored"
+  [ ! -e "$p/openspec/changes/archive/2026-01-01-add-prepared-change" ] || fail "the repair recreated the archived twin"
+}
+
+# A kept patch in the shape `keep_leftovers` writes: one `/dev/null` → `b/<path>` diff per document, under the
+# archived twin's name (issue #1737).
+dump_change_patch() { # <project> <issue> <dir>
+  {
+    printf '# the work #%s left in %s\n' "$2" "$1/.pi/worktrees/loop"
+    printf '# ignored files under openspec/changes (the unarchived changes of this project):\n'
+    diff -u --label /dev/null --label "b/openspec/changes/archive/2026-01-01-add-prepared-change/design.md" /dev/null "$3/design.md" || true
+    diff -u --label /dev/null --label "b/openspec/changes/archive/2026-01-01-add-prepared-change/proposal.md" /dev/null "$3/proposal.md" || true
+    diff -u --label /dev/null --label "b/openspec/changes/archive/2026-01-01-add-prepared-change/tasks.md" /dev/null "$3/tasks.md" || true
+    diff -u --label /dev/null --label "b/openspec/changes/archive/2026-01-01-add-prepared-change/specs/demo/spec.md" /dev/null "$3/spec.md" || true
+  } > "$1/.pi/issue-loop/items/$2/leftover-from-killed-run.patch"
 }

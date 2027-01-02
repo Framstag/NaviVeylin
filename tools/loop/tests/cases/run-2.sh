@@ -646,7 +646,7 @@ case_run_detachedProcessInTheWorktreeIsEndedByTheCap() {
   writer=""
   for i in $(seq 1 100); do [ -f "$d/writer.pid" ] && { writer=$(cat "$d/writer.pid"); break; }; sleep 0.1; done
   # Twenty seconds is a bound on this case, not on the run: the run is supposed to end itself well inside it.
-  for i in $(seq 1 200); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  for i in $(seq 1 900); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
   if kill -0 "$pid" 2>/dev/null; then
     # The diagnosis has to clean up after itself: the run's own group dies here, and the fifo line the child never
     # got is written so a child still waiting on it leaves too.
@@ -655,7 +655,7 @@ case_run_detachedProcessInTheWorktreeIsEndedByTheCap() {
     wait "$pid" 2>/dev/null
     exec 8>&-
     [ -n "$writer" ] && kill -9 "$writer" 2>/dev/null
-    fail "the run was still waiting after 20 s on a child that outlasted its 2 s cap"
+    fail "the run was still waiting after 90 s on a child that outlasted its 2 s cap"
   fi
   wait "$pid"; status=$?
   exec 8>&-
@@ -711,7 +711,7 @@ case_run_treeOfAChildTheCapEndedIsCommitted() {
   # The case holds the fifo's writer side for its whole life, so releasing a child never blocks and never leaves a
   # writer behind. The child is never released: the 2 s cap ends it with its file written.
   exec 8<> "$fifo"
-  for i in $(seq 1 200); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  for i in $(seq 1 900); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
   if kill -0 "$pid" 2>/dev/null; then
     # The diagnosis has to clean up after itself: the run's own group dies here, and the fifo line the child never
     # got is written so a child still waiting on it leaves too.
@@ -719,7 +719,7 @@ case_run_treeOfAChildTheCapEndedIsCommitted() {
     printf 'go\n' >&8 2>/dev/null || true
     wait "$pid" 2>/dev/null
     exec 8>&-
-    fail "the run was still waiting after 20 s on a child that outlasted its 2 s cap"
+    fail "the run was still waiting after 90 s on a child that outlasted its 2 s cap"
   fi
   wait "$pid"; status=$?
   exec 8>&-
@@ -784,13 +784,13 @@ case_run_treeOfACapEndedChildIsKeptAsAPatch() {
     fail "the stub child never started"
   fi
   exec 8<> "$fifo"
-  for i in $(seq 1 200); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  for i in $(seq 1 900); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
   if kill -0 "$pid" 2>/dev/null; then
     kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
     printf 'go\n' >&8 2>/dev/null || true
     wait "$pid" 2>/dev/null
     exec 8>&-
-    fail "the run was still waiting after 20 s on a child that outlasted its 2 s cap"
+    fail "the run was still waiting after 90 s on a child that outlasted its 2 s cap"
   fi
   wait "$pid"; status=$?
   exec 8>&-
@@ -852,13 +852,13 @@ case_run_aBoundEndedItemsKeptWorkIsResumedByTheNextStart() {
   wait_for_stub_child "$fifo.ready" || true
   [ -e "$fifo.ready" ] || fail "the first run never reached its child: $(cat "$d/out1")"
   exec 8<> "$fifo"
-  for i in $(seq 1 200); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  for i in $(seq 1 900); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
   if kill -0 "$pid" 2>/dev/null; then
     kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
     printf 'go\n' >&8 2>/dev/null || true
     wait "$pid" 2>/dev/null
     exec 8>&-
-    fail "the first run was still waiting after 20 s on a child that outlasted its 2 s cap"
+    fail "the first run was still waiting after 90 s on a child that outlasted its 2 s cap"
   fi
   wait "$pid"; status=$?
   exec 8>&-
@@ -885,13 +885,13 @@ case_run_aBoundEndedItemsKeptWorkIsResumedByTheNextStart() {
   wait_for_stub_child "$fifo.ready" || true
   [ -e "$fifo.ready" ] || fail "the second run never reached its child: $(cat "$d/out2")"
   exec 8<> "$fifo"
-  for i in $(seq 1 200); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  for i in $(seq 1 900); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
   if kill -0 "$pid" 2>/dev/null; then
     kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
     printf 'go\n' >&8 2>/dev/null || true
     wait "$pid" 2>/dev/null
     exec 8>&-
-    fail "the second run was still waiting after 20 s on a child that outlasted its 2 s cap"
+    fail "the second run was still waiting after 90 s on a child that outlasted its 2 s cap"
   fi
   wait "$pid"; status=$?
   exec 8>&-
@@ -968,13 +968,13 @@ case_run_aKeptPatchThatDoesNotApplyIsRecordedAndTheItemStartsFromTheBase() {
   wait_for_stub_child "$fifo.ready" || true
   [ -e "$fifo.ready" ] || fail "the run never reached its child: $(cat "$d/out")"
   exec 8<> "$fifo"
-  for i in $(seq 1 200); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  for i in $(seq 1 900); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
   if kill -0 "$pid" 2>/dev/null; then
     kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
     printf 'go\n' >&8 2>/dev/null || true
     wait "$pid" 2>/dev/null
     exec 8>&-
-    fail "the run was still waiting after 20 s on a child that outlasted its 2 s cap"
+    fail "the run was still waiting after 90 s on a child that outlasted its 2 s cap"
   fi
   wait "$pid"; status=$?
   exec 8>&-

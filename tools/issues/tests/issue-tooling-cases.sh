@@ -93,6 +93,7 @@ ISSUES_SHELL_CASES=(
   'close#aProfileThatNamesOnlyTheBaseKeepsTheAllowlist'
   'close#namesTheSettledStateItDisplaces'
   'close#refusesAClosureTheBaseDoesNotCarry'
+  'close#readsTheLandingAgainstTheRemotesBase'
   'decisions#listsTheQueueAndItsQuestions'
   'decisions#theQuestionIsNotTheVerdictWord'
   'decisions#aParkedItemIsListedAsParked'
@@ -315,6 +316,7 @@ issues_run_shell_case() {
     'close#aProfileThatNamesOnlyTheBaseKeepsTheAllowlist') case_close_aProfileThatNamesOnlyTheBaseKeepsTheAllowlist ;;
     'close#namesTheSettledStateItDisplaces') case_close_namesTheSettledStateItDisplaces ;;
     'close#refusesAClosureTheBaseDoesNotCarry') case_close_refusesAClosureTheBaseDoesNotCarry ;;
+    'close#readsTheLandingAgainstTheRemotesBase') case_close_readsTheLandingAgainstTheRemotesBase ;;
     'decisions#listsTheQueueAndItsQuestions') case_decisions_listsTheQueueAndItsQuestions ;;
     'decisions#theQuestionIsNotTheVerdictWord') case_decisions_theQuestionIsNotTheVerdictWord ;;
     'decisions#aParkedItemIsListedAsParked') case_decisions_aParkedItemIsListedAsParked ;;
@@ -3270,6 +3272,59 @@ case_close_refusesAClosureTheBaseDoesNotCarry() {
   assert_eq "0" "$status" "a closure naming no commit keeps the behaviour it had: $out"
   assert_eq "1" "$(grep -c 'issue close' "$log")" "and it still closes the item"
   return 0
+}
+
+case_close_readsTheLandingAgainstTheRemotesBase() {
+  # The closure's claim is checked against the **remote's** copy of the base (issue #1816). Reading the local branch
+  # instead is how a commit no one else has seen closes an item: the loop fast-forwards its own `main` onto an item's
+  # branch, and every branch that item names then reads as landed against that local ref. Measured 2026-12-31 — #1787
+  # was closed on work that was never made, and the settled sweep had 446 more items it could have closed the same way.
+  local dir log repo origin base fix
+  dir=$(scratch); log="$dir/calls.log"; : > "$log"; repo="$dir/repo"; origin="$dir/origin.git"
+  git init -q --bare "$origin" || fail "could not create the remote"
+  mkdir -p "$repo"
+  git -C "$repo" init -q -b main || fail "could not create the throwaway repository"
+  git -C "$repo" config user.email selftest@example.invalid
+  git -C "$repo" config user.name selftest
+  printf 'the base\n' > "$repo/FILE"
+  git -C "$repo" add -A >/dev/null 2>&1
+  git -C "$repo" commit -qm base >/dev/null 2>&1 || fail "could not commit the base"
+  git -C "$repo" remote add origin "$origin"
+  git -C "$repo" push -q origin main >/dev/null 2>&1 || fail "could not publish the base"
+  git -C "$repo" fetch -q origin
+  base=$(git -C "$repo" rev-parse HEAD)
+
+  # A commit the remote never got, which the local base **does** carry: the item's branch is fast-forwarded onto local
+  # `main` and nothing is pushed — the loop's own habit, and the state the old reading called a landing.
+  git -C "$repo" switch -q -c fix/issue-24-unpushed || fail "could not create the branch"
+  printf 'the fix\n' > "$repo/FIX"
+  git -C "$repo" add -A >/dev/null 2>&1
+  git -C "$repo" commit -qm fix >/dev/null 2>&1 || fail "could not commit on the branch"
+  fix=$(git -C "$repo" rev-parse HEAD)
+  git -C "$repo" switch -q main || fail "could not switch back to the base branch"
+  git -C "$repo" merge -q --ff-only fix/issue-24-unpushed >/dev/null 2>&1 ||
+    fail "could not fast-forward the local base onto the branch"
+  [ "$(git -C "$repo" rev-parse main)" = "$fix" ] || fail "the fixture did not put the commit on the local base"
+  [ "$(git -C "$repo" rev-parse origin/main)" = "$base" ] || fail "the fixture moved the remote's base"
+
+  export GH_STUB_DIR="$dir" GH_STUB_RECORD="$log"
+  local profile out status
+  profile=$(profile_path)
+  status_tracker "$dir" 24 status/on-hold class/bug category/car source/agent agent/eligible
+  out=$( cd "$repo" && run_tool close.sh 24 --reason "fixed" --evidence "the branch $fix" --landed "$fix" \
+    --profile "$profile" 2>&1 ); status=$?
+  assert_eq "3" "$status" "a commit only the local base carries does not close an item: $out"
+  assert_contains "$out" "not-on-base" "the refusal names its reason"
+  assert_contains "$out" "origin/main" "and the copy of the base the claim was read against"
+  [ ! -s "$log" ] || fail "nothing may be written for a landing the remote does not hold: $(cat "$log")"
+
+  # …and the same commit does close the item once the remote holds it, so the arm is not a blanket refusal.
+  git -C "$repo" push -q origin main >/dev/null 2>&1 || fail "could not publish the fast-forwarded base"
+  git -C "$repo" fetch -q origin
+  : > "$log"
+  out=$( cd "$repo" && run_tool close.sh 24 --reason "fixed" --evidence "the branch $fix" --landed "$fix" \
+    --profile "$profile" 2>&1 ); status=$?
+  assert_eq "0" "$status" "a landing the remote holds closes the item: $out"
 }
 
 case_close_commentOnlyLeavesTheIssueOpen() {

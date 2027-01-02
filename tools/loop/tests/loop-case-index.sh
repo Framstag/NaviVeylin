@@ -209,6 +209,7 @@ loop_run_shell_case() {
     'check#aRouteSectionResolvesAgainstItsDocument') fn=case_check_aRouteSectionResolvesAgainstItsDocument ;;
     'child#AGrowingGateLogIsProgress') fn=case_child_AGrowingGateLogIsProgress ;;
     'child#TheItemGateDoesNotRaiseTheChildCap') fn=case_child_TheItemGateDoesNotRaiseTheChildCap ;;
+    'child#ASleepDoesNotRefreshTheStallClock') fn=case_child_ASleepDoesNotRefreshTheStallClock ;;
     'worktree#checksOutTheSubmoduleTheLoopConfigNames') fn=case_worktree_checksOutTheSubmoduleTheLoopConfigNames ;;
     'worktree#checksOutTheNewPinWhenItReusesTheWorktree') fn=case_worktree_checksOutTheNewPinWhenItReusesTheWorktree ;;
     'worktree#placesAPinOnlyTheRootCheckoutHolds') fn=case_worktree_placesAPinOnlyTheRootCheckoutHolds ;;

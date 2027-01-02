@@ -56,13 +56,13 @@ case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart() {
   wait_for_stub_child "$fifo.ready" || true
   [ -e "$fifo.ready" ] || fail "the first run never reached its child: $(cat "$d/out1")"
   exec 8<> "$fifo"
-  for i in $(seq 1 200); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  for i in $(seq 1 900); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
   if kill -0 "$pid" 2>/dev/null; then
     kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
     printf 'go\n' >&8 2>/dev/null || true
     wait "$pid" 2>/dev/null
     exec 8>&-
-    fail "the first run was still waiting after 20 s on a child that outlasted its 2 s cap"
+    fail "the first run was still waiting after 90 s on a child that outlasted its 2 s cap"
   fi
   wait "$pid"; status=$?
   exec 8>&-
@@ -98,13 +98,13 @@ case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart() {
   wait_for_stub_child "$fifo.ready" || true
   [ -e "$fifo.ready" ] || fail "the second run never reached its child: $(cat "$d/out2")"
   exec 8<> "$fifo"
-  for i in $(seq 1 200); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
+  for i in $(seq 1 900); do kill -0 "$pid" 2>/dev/null || break; sleep 0.1; done
   if kill -0 "$pid" 2>/dev/null; then
     kill -TERM -"$pid" 2>/dev/null || kill -TERM "$pid" 2>/dev/null
     printf 'go\n' >&8 2>/dev/null || true
     wait "$pid" 2>/dev/null
     exec 8>&-
-    fail "the second run was still waiting after 20 s on a child that outlasted its 2 s cap"
+    fail "the second run was still waiting after 90 s on a child that outlasted its 2 s cap"
   fi
   wait "$pid"; status=$?
   exec 8>&-

@@ -1,0 +1,2 @@
+LOOP-GATE-COVERAGE-UNNAMED: tools/gate-coverage-allow.txt
+LOOP-GATE-COVERAGE: tracked=19637 named=19435 allowlisted=201 unnamed=1

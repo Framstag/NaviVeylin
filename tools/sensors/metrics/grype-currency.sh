@@ -23,9 +23,9 @@ source "$here/../lib.sh"
 row="${SENSORS_ROW:-}"
 if [ -z "$row" ]; then
   # Outside `run.sh` — a case that runs this script directly — the row is still the registry's, so the pin has one
-  # owner whichever way the script is started.
-  registry="${SENSORS_REGISTRY:-${SENSORS_ROOT:-.}/tools/sensors/sensors.json}"
-  row=$(jq -c --arg id "${SENSORS_ID:-}" '.rows[]? | select(.id == $id)' "$registry" 2>/dev/null || true)
+  # owner whichever way the script is started: `sensors_resolve` says where that registry lives.
+  sensors_resolve
+  row=$(sensors_row "${SENSORS_ID:-}")
 fi
 
 scanner=$(jq -r '.pin.scanner // empty' <<< "$row" 2>/dev/null || true)

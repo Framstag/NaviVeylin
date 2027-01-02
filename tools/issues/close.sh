@@ -338,7 +338,21 @@ if [ -n "$landed" ]; then
   fi
   base_commit=""
   if [ -n "$base_branch" ]; then
-    base_commit=$(git -C "$ISSUES_ROOT" rev-parse --verify --quiet "${base_branch}^{commit}" 2>/dev/null) || base_commit=""
+    # The **remote's** copy of the base first (issue #1816): a landing is what the forge holds. Reading the local
+    # branch instead is how a commit no one else has ever seen closes an item — the loop fast-forwards its own `main`
+    # onto an item's branch, and every branch that item names then reads as landed against that local ref. Measured
+    # 2026-12-31: `#1787` was closed on work that was never made (its branch changed no submodule gitlink and the
+    # defect was still in the tree), and the settled sweep had 446 more items it could have closed the same way.
+    #
+    # The local ref is the fallback a fresh clone needs, and it is named in the refusal so a reader knows which copy
+    # the claim was checked against.
+    base_commit=$(git -C "$ISSUES_ROOT" rev-parse --verify --quiet "origin/${base_branch}^{commit}" 2>/dev/null) || base_commit=""
+    if [ -n "$base_commit" ]; then
+      base_checked="origin/$base_branch"
+    else
+      base_commit=$(git -C "$ISSUES_ROOT" rev-parse --verify --quiet "${base_branch}^{commit}" 2>/dev/null) || base_commit=""
+      base_checked="$base_branch"
+    fi
   fi
   # A base branch this tree cannot resolve is no verdict about the item, so it is refused as the unread claim it
   # is rather than reported as a landing that is owed.
@@ -351,7 +365,7 @@ if [ -n "$landed" ]; then
     # The refusal names the ref, the base branch and the landing the item still needs — the same sentence the
     # loop's `adopt-item` prints when it is handed a branch that finished and was never landed.
     issues_refuse "not-on-base" \
-      "$landed is not on the base branch $base_branch — the commit this closure's evidence names is on a branch the base has not received, so the item is not fixed in the tree; land that branch first (adopt-item merges a finished attempt onto the base), because a closure records a fix the tree carries"
+      "$landed is not on the base branch $base_checked — the commit this closure's evidence names is on a branch the base has not received, so the item is not fixed in the tree; land that branch first (adopt-item merges a finished attempt onto the base), because a closure records a fix the tree carries"
   fi
 fi
 

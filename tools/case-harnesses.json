@@ -14,6 +14,7 @@
         "block",
         "census",
         "changes",
+        "child",
         "check",
         "child",
         "clean",
@@ -275,6 +276,19 @@
         "sonar-workflow"
       ],
       "why": "the Sonar workflow's declared triggers and exclusions."
+    },
+    {
+      "id": "feature-list-schedule",
+      "kind": "command",
+      "command": [
+        "bash",
+        "tools/tests/check-feature-list-schedule-selftest.sh",
+        "--list"
+      ],
+      "groups": [
+        "feature-list-schedule"
+      ],
+      "why": "the scheduled generation run's triggers, its version and its phrasing seam."
     },
     {
       "id": "sonar-findings",

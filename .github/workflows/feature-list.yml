@@ -1,0 +1,84 @@
+name: Feature list
+
+# The scheduled regeneration of the feature catalogue, the release notes and the store listing.
+#
+# The tool (`tools/gen-feature-list.sh`) is deterministic and never calls a model: the one seam it leaves is the
+# prose, and this workflow fills it with one one-shot `pi -p` run per dirty area (`--phrase-cmd`). The run is
+# scheduled rather than part of `./gradlew release`, so a release never depends on a model, and it is a workflow
+# of its own rather than a step of `build.yml`, so a red generation cannot redden the build of a pull request.
+#
+# The version is an input (`guidelines/FeatureList.md` §8): `app/release-version.properties` is gitignored and
+# machine-local, so nothing in a checkout can discover it. A manual run names the version in the dispatch input;
+# the scheduled run reads the repository variable `FEATURE_LIST_VERSION`. Neither present is a red job, not a
+# guess.
+#
+# The run publishes what it regenerated: the three documents are committed when their bytes changed, and a run
+# that fails writes nothing (the tool's own gates refuse a bad run) and leaves the job red.
+on:
+  schedule:
+    # Daily, 03:30 UTC — after the backlog's 02:15 pass and before the build pipeline's rows.
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'The release version to generate for, in the form <yyyy>-<MM>-<dd>-<N>'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+# Two runs must never write the documents at once.
+concurrency:
+  group: feature-list-main
+  cancel-in-progress: false
+
+jobs:
+  feature-list:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Install pi
+        run: npm install -g @earendil-works/pi-coding-agent@1.12.0
+
+      - name: Resolve the version
+        id: version
+        env:
+          DISPATCH_VERSION: ${{ inputs.version }}
+          REPOSITORY_VERSION: ${{ vars.FEATURE_LIST_VERSION }}
+        run: |
+          version="${DISPATCH_VERSION:-${REPOSITORY_VERSION:-}}"
+          if [ -z "$version" ]; then
+            echo "::error::the version is an input: dispatch with a version, or set the repository variable FEATURE_LIST_VERSION"
+            exit 2
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Generate the documents
+        env:
+          FEATURE_LIST_MODEL: ${{ vars.FEATURE_LIST_MODEL }}
+          OPENROUTER_API_KEY: ${{ secrets.FEATURE_LIST_MODEL_KEY }}
+        run: |
+          bash tools/gen-feature-list.sh \
+            --release "${{ steps.version.outputs.version }}" \
+            --phrase-cmd "bash tools/feature-list/phrase-pi.sh"
+
+      - name: Publish the regenerated documents
+        run: |
+          if git diff --quiet -- FEATURES.md RELEASE-NOTES.md STORE-LISTING.md; then
+            echo "the documents are current"
+            exit 0
+          fi
+          git config user.name "naviveylin-bot"
+          git config user.email "naviveylin-bot@users.noreply.github.com"
+          git add FEATURES.md RELEASE-NOTES.md STORE-LISTING.md
+          git commit -m "docs: regenerate the feature catalogue, the release notes and the store listing"
+          git push

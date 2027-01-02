@@ -253,12 +253,16 @@ sensors_condition_record() { # <row> <finding>
 }
 
 sensors_issue_body() { # <row> <finding> <baseline>
-  local row="$1" finding="$2" baseline="${3:-}"
+  local row="$1" finding="$2" baseline="${3:-}" bound
   [ -n "$baseline" ] || baseline="none recorded"
+  # The bound the reading compared when it named one — a row whose bound is declared outside the registry (issue
+  # #1629) would otherwise file the required numeric field as if it were the number it fired on.
+  bound=$(jq -r '.bound // empty' <<< "$finding")
+  [ -n "$bound" ] || bound=$(sensors_row_field "$row" threshold)
   printf '%s\n\n- **Observed** ✗: %s\n- **Bound**: %s (%s)\n- **Baseline**: %s\n- **Detected by**: `%s`\n\n%s\n<!-- condition: %s -->' \
     "$(jq -r '.claim // .measurement' <<< "$finding")" \
     "$(jq -r '.measurement' <<< "$finding")" \
-    "$(sensors_row_field "$row" threshold)" "$(sensors_row_field "$row" comparison)" \
+    "$bound" "$(sensors_row_field "$row" comparison)" \
     "$baseline" "$(sensors_row_field "$row" cmd)" \
     "$(sensors_marker "$(sensors_row_field "$row" id)" "$finding")" \
     "$(sensors_condition_record "$row" "$finding")"

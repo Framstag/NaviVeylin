@@ -679,12 +679,13 @@ sensors_compare() { # <measurement> <bound> <comparison>
 
 # One finding, in the contract's shape: the fingerprint and the measurement, the verdict, the fields the
 # fingerprint is derived from (at the top level), and the baseline the issue's record carried.
-sensors_emit() { # <fingerprint> <measurement> <verdict> <fields-json> [baseline] [title] [claim]
+sensors_emit() { # <fingerprint> <measurement> <verdict> <fields-json> [baseline] [title] [claim] [bound]
   jq -nc --arg fp "$1" --arg m "$2" --arg v "$3" --argjson f "$4" \
-         --arg b "${5:-}" --arg t "${6:-}" --arg c "${7:-}" \
+         --arg b "${5:-}" --arg t "${6:-}" --arg c "${7:-}" --arg bnd "${8:-}" \
     '$f + {fingerprint: $fp, measurement: $m, verdict: $v, baseline: $b,
            title: (if $t == "" then null else $t end),
-           claim: (if $c == "" then null else $c end)}'
+           claim: (if $c == "" then null else $c end)}
+     + (if $bnd == "" then {} else {bound: $bnd} end)'
 }
 
 # A finding that says nothing could be determined: it still carries the condition's own fields — so it is

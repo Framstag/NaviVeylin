@@ -8917,6 +8917,7 @@ A child that changes nothing in the worktree for the recorded stall bound SHALL 
 - **THEN** the guard ends it at the bound, and a child that changes the worktree keeps running
 - **Case**: `child#ASleepDoesNotRefreshTheStallClock`
 
+<<<<<<< HEAD
 ### Requirement: A merged standing request closes its item at the boundary
 
 The run SHALL read the owner's merged change requests at each item boundary and SHALL close the item each branch
@@ -8932,3 +8933,17 @@ item already closed, or whose merge commit the base does not carry SHALL close n
   evidence, advances the base to the fetched base that carries the commit, records `landing-merged`, and leaves a
   merely open request, another author's request and a merged request whose commit is not on the base unclosed
 - **Case**: `land#aMergedRequestClosesItsItem`
+=======
+### Requirement: A parked submodule's patch is taken against the module's `HEAD`
+
+The parking step SHALL write each dirty submodule's tracked difference as a patch taken against that submodule's
+`HEAD`, so that work the child staged is carried by the patch exactly as work it left unstaged is, and a path the
+submodule still reports untracked SHALL keep being copied whole beside the patch.
+
+#### Scenario: A staged new file is carried by the parked patch
+
+- **WHEN** a run starts on a kept worktree whose dirty submodule carries a new file staged in the module's index
+- **THEN** the parked patch carries that file as a `new file mode` hunk naming it, and the file the module still
+  reports untracked is copied whole beside the patch
+- **Case**: `run#aParkedSubmodulePatchCarriesAStagedNewFile`
+>>>>>>> db69fdfd8 (wip: the-parked-submodule-patch-reads-git-dif (#1864) — the run ended the child before it answered)

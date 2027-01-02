@@ -850,6 +850,7 @@ loop_run_shell_case() {
     'run#theWorkerArmIsTheChildsOwnBody') fn=case_run_theWorkerArmIsTheChildsOwnBody ;;
     'run#theContinuationArmIsTheChildsOwnBody') fn=case_run_theContinuationArmIsTheChildsOwnBody ;;
     'run#thePatchCarriesOnlyWhatTheItemWrote') fn=case_run_thePatchCarriesOnlyWhatTheItemWrote ;;
+    'run#aParkedSubmodulePatchCarriesAStagedNewFile') fn=case_run_aParkedSubmodulePatchCarriesAStagedNewFile ;;
     'run#aRoundThatAnsweredNothingTwiceLeavesACleanTree') fn=case_run_aRoundThatAnsweredNothingTwiceLeavesACleanTree ;;
     'run#aNewFindingAtRoundTwoBuysRoundThree') fn=case_run_aNewFindingAtRoundTwoBuysRoundThree ;;
     'run#aDivergentRouteIsPrintedBesideTheVerdict') fn=case_run_aDivergentRouteIsPrintedBesideTheVerdict ;;

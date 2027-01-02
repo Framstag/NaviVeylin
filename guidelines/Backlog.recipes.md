@@ -2500,6 +2500,13 @@ origin refs/heads/<branch>` must find it — and a branch whose item already lan
 commit on the base naming that item (`(#N)`) being the landing a competing branch may not replace. A published
 branch whose item has not landed on the base is still named as a landing, exactly as before.
 
+The parked record of a dirty submodule is taken against that module's `HEAD`, never against its index. When the run
+starts on a kept worktree, `park_dirty_submodules` (`tools/loop/run.sh`) writes each module's tracked difference with
+`git -C "$sub" diff HEAD` and copies the module's `?? ` rows whole beside the patch, because no `git diff` against any
+object carries an untracked file. `git diff` without the object compares the working tree with the **index**, so a
+child that staged its work inside the module left that work in neither half of the record: #1787 was archived, and
+closed, on a patch its own staged test was missing from, and the test went with the worktree (issue #1864).
+
 ## §8 The human lane
 
 

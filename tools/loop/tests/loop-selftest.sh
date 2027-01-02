@@ -1023,6 +1023,10 @@ start_case() { # <slot> <case name> → the case is running in that slot
   [ -n "${group_cases[$case_group]+set}" ] || { group_order+=("$case_group"); group_cases[$case_group]=0; group_ms[$case_group]=0; }
   set -m
   ( LOOP_CASE_TMP="$dir/tree"; export LOOP_CASE_TMP
+    # The case's own name and the one file its phases are recorded in (issue #1778): a case that starts the entry records
+    # the phases its run reached, so the set of engine files it owes can be read from what it did rather than from the
+    # helper it called.
+    LOOP_CASE_NAME="$name"; LOOP_CASE_PHASES="$phases_file"; export LOOP_CASE_NAME LOOP_CASE_PHASES
     mkfifo "$dir/stream" 2>/dev/null || exit 1
     ( while IFS= read -r line; do
         printf '%s| %s\n' "$name" "$line" >&3
@@ -1370,6 +1374,12 @@ selftest_costs_path() {
   fi
   printf '%s/selftest-costs.tsv' "$LOOP_TMP_DIR"
 }
+
+# The phases each case's own run reached, one row per case (issue #1778). It is written by the case's own run helper
+# (`loop-cases.sh`) and lives beside the costs table, for the same reason: a gate step in a fresh worktree reads it
+# where the run's state is, and a table that is not there answers "no trace", which the declaration check reads as the
+# coarse set rather than as an empty one.
+phases_file=$(printf '%s/selftest-phases.tsv' "$(dirname "$(selftest_costs_path)")")
 
 # One path's content id. A tracked path is the blob its index entry already names, so no file is read; a path the index
 # does not hold is the sha256 of its bytes, which is what a nested tree the suite built carries (it tracks nothing) and

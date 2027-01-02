@@ -12,6 +12,7 @@ LOOP_SHELL_CASES=(
   'driver#aPartlyPricedSetIsProjectedAtItsDearestCase'
   'driver#theFastTierSkipsTheGroupsTheProjectDeclaresSlow'
   'driver#aCaseWhoseArmMovedOwesThatCase'
+  'driver#thePhasesACaseReachedAreRecorded'
   'report#headerAndTableShape'
   'report#yieldIsCountedFromState'
   'report#theYieldLinePricesALanding'
@@ -613,6 +614,7 @@ loop_run_shell_case() {
     'driver#aPartlyPricedSetIsProjectedAtItsDearestCase') fn=case_driver_aPartlyPricedSetIsProjectedAtItsDearestCase ;;
     'driver#theFastTierSkipsTheGroupsTheProjectDeclaresSlow') fn=case_driver_theFastTierSkipsTheGroupsTheProjectDeclaresSlow ;;
     'driver#aCaseWhoseArmMovedOwesThatCase') fn=case_driver_aCaseWhoseArmMovedOwesThatCase ;;
+    'driver#thePhasesACaseReachedAreRecorded') fn=case_driver_thePhasesACaseReachedAreRecorded ;;
     'report#headerAndTableShape') fn=case_report_headerAndTableShape ;;
     'report#yieldIsCountedFromState') fn=case_report_yieldIsCountedFromState ;;
     'report#theYieldLinePricesALanding') fn=case_report_theYieldLinePricesALanding ;;

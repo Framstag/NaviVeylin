@@ -986,6 +986,39 @@ case_driver_aPhaseIsDeclaredRunningOrWaiting() {
     fail "phases.tsv does not name the mode column in its header"
   return 0
 }
+case_driver_thePhasesACaseReachedAreRecorded() {
+  # files: tools/loop/tests/loop-cases.sh tools/loop/tests/loop-selftest.sh tools/loop/run.sh
+  local d p trace engine status rows
+  d=$(scratch); p="$d/project"; mkdir -p "$p/.pi/issue-loop"
+  git -C "$p" init -q || fail "could not start this case's throwaway repository"
+  trace="$d/phases.tsv"
+  # This case's run is the engine's own event shape: it reports two boundaries (`gate` twice) into the run's
+  # event file and refuses with the engine's status (2). It is the run `run_loop` starts, so what is recorded
+  # is what the engine wrote, not what a helper guessed from the call it made (issue #1778).
+  engine="$d/engine"; mkdir -p "$engine"
+  cat > "$engine/run.sh" <<'RUN'
+printf '%s\n' \
+  '{"kind":"progress","phase":"gate","elapsed":"1s","what":"gate"}' \
+  '{"kind":"progress","phase":"prescreen","elapsed":"0s","what":"prescreen"}' \
+  '{"kind":"progress","phase":"gate","elapsed":"2s","what":"gate"}' \
+  >> "$PWD/.pi/issue-loop/run-events.jsonl"
+exit 2
+RUN
+  unset LOOP_RUN_EVENTS
+  LOOP_ENGINE="$engine" LOOP_CASE_NAME='driver#probe' LOOP_CASE_PHASES="$trace" \
+    run_loop "$p" > "$d/out" 2>&1
+  status=$?
+  assert_eq "2" "$status" "a refused run keeps its exit status after the trace write: $(cat "$d/out")"
+  rows=$(sort "$trace" 2>/dev/null | tr '\n' ';')
+  assert_eq "driver#probe	gate;driver#probe	prescreen;" "$rows" \
+    "each phase the run reported is recorded once, under the case's own name"
+  # A missing trace table answers "no trace": no rows, no failure, and no file created.
+  rm -f "$trace"
+  LOOP_CASE_NAME='driver#probe' LOOP_CASE_PHASES="" loop_case_record_phases "$p" \
+    || fail "a case with no trace table is a failure, and it must not be"
+  [ -e "$trace" ] && fail "a missing trace table must not be created by the write"
+  return 0
+}
 case_driver_anOwnedFunctionIsInItsOwnersFile() {
   # files: tools/loop/ tools/loop/layout.tsv tools/loop/phases.tsv
   local out d

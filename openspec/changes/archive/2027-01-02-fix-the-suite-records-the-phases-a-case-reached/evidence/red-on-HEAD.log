@@ -1,0 +1,5 @@
+driver#thePhasesACaseReachedAreRecorded|   each phase the run reported is recorded once, under the case's own name: expected 'driver#probe	gate;driver#probe	prescreen;', got ''
+--- driver#thePhasesACaseReachedAreRecorded[0] (exit 1)
+  each phase the run reported is recorded once, under the case's own name: expected 'driver#probe	gate;driver#probe	prescreen;', got ''
+FAIL driver#thePhasesACaseReachedAreRecorded
+loop-selftest: 1 of 1 cases failed

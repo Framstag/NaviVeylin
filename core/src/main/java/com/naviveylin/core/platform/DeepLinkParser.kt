@@ -22,7 +22,7 @@ data class DeepLinkDestination(
 /**
  * Outcome of reading a shared payload (share text, deep link or map URL).
  *
- * - [Destination] — the payload names exactly one place: coordinates, a free-text
+ * - [Place] — the payload names exactly one place: coordinates, a free-text
  *   query, or both.
  * - [UnusableLink] — a *recognized* map link that carries neither a coordinate nor a
  *   place name (an unresolvable short link, a link with only an opaque place id). The
@@ -37,14 +37,14 @@ sealed interface DeepLinkResult {
      *
      * declared by destination#entity; edit the declaration, not this block.
      */
-    data class Destination(val destination: DeepLinkDestination) : DeepLinkResult
+    data class Place(val destination: DeepLinkDestination) : DeepLinkResult
     data object UnusableLink : DeepLinkResult
     data object None : DeepLinkResult
 }
 
 /** The destination payload, or null for [DeepLinkResult.UnusableLink] and [DeepLinkResult.None]. */
 val DeepLinkResult.destination: DeepLinkDestination?
-    get() = (this as? DeepLinkResult.Destination)?.destination
+    get() = (this as? DeepLinkResult.Place)?.destination
 
 /**
  * Parses phone → car deep-link intents into a [DeepLinkResult].
@@ -111,7 +111,7 @@ object DeepLinkParser {
         intent.dataString?.let { uri ->
             val raw = parseCoordinates(uri)
             if (raw != null) {
-                return DeepLinkResult.Destination(DeepLinkDestination(raw.first, raw.second, null))
+                return DeepLinkResult.Place(DeepLinkDestination(raw.first, raw.second, null))
             }
         }
 
@@ -162,7 +162,7 @@ object DeepLinkParser {
         // must be resolved before it can be read (spec: share/location-receiving —
         // Link resolved through a short link). An unreadable one is reported, not searched.
         if (isShortLinkHost(host, path)) {
-            parseMapsUrl(uri, raw)?.let { return DeepLinkResult.Destination(it) }
+            parseMapsUrl(uri, raw)?.let { return DeepLinkResult.Place(it) }
             val resolved = try {
                 shortLinkResolver(raw)
             } catch (e: Exception) {
@@ -171,26 +171,26 @@ object DeepLinkParser {
             val fromTarget =
                 if (resolved.isNullOrBlank() || resolved == raw) DeepLinkResult.None
                 else parseUri(resolved, shortLinkResolver)
-            return if (fromTarget is DeepLinkResult.Destination) fromTarget else DeepLinkResult.UnusableLink
+            return if (fromTarget is DeepLinkResult.Place) fromTarget else DeepLinkResult.UnusableLink
         }
 
         if (!isMapHost(host, path)) return DeepLinkResult.None
         if (isOsmHost(host)) {
-            parseOsmUrl(uri)?.let { return DeepLinkResult.Destination(it) }
+            parseOsmUrl(uri)?.let { return DeepLinkResult.Place(it) }
         }
         // Recognized map link: a coordinate, else the place name it carries, else unusable.
-        return parseMapsUrl(uri, raw)?.let { DeepLinkResult.Destination(it) } ?: DeepLinkResult.UnusableLink
+        return parseMapsUrl(uri, raw)?.let { DeepLinkResult.Place(it) } ?: DeepLinkResult.UnusableLink
     }
 
     private fun DeepLinkDestination?.asResult(): DeepLinkResult =
-        this?.let { DeepLinkResult.Destination(it) } ?: DeepLinkResult.None
+        this?.let { DeepLinkResult.Place(it) } ?: DeepLinkResult.None
 
     /** A free-text share payload: a bare URI, a link inside prose, or the text itself as a query. */
     private fun fromShareText(text: String, shortLinkResolver: (String) -> String?): DeepLinkResult {
         // The whole payload is a URI (map link, `geo:` or `google.navigation:`).
         if (URL_LIKE.matches(text)) {
             return when (val parsed = parseUri(text, shortLinkResolver)) {
-                is DeepLinkResult.Destination -> parsed
+                is DeepLinkResult.Place -> parsed
                 else -> DeepLinkResult.UnusableLink
             }
         }
@@ -200,7 +200,7 @@ object DeepLinkParser {
 
         val prose = text.replace(link, " ").trim()
         return when (val parsed = parseUri(link, shortLinkResolver)) {
-            is DeepLinkResult.Destination -> DeepLinkResult.Destination(
+            is DeepLinkResult.Place -> DeepLinkResult.Place(
                 // The prose is a name hint for the link's destination — never the link text.
                 parsed.destination.copy(query = parsed.destination.query ?: prose.ifEmpty { null })
             )
@@ -208,14 +208,14 @@ object DeepLinkParser {
             // is the only text left that can name the place.
             DeepLinkResult.UnusableLink, DeepLinkResult.None ->
                 if (prose.isEmpty()) DeepLinkResult.UnusableLink
-                else DeepLinkResult.Destination(DeepLinkDestination(null, null, prose))
+                else DeepLinkResult.Place(DeepLinkDestination(null, null, prose))
         }
     }
 
     /** A free-text query, refusing a bare URL (a URL is never a location name). */
     private fun queryOrUnusableLink(text: String): DeepLinkResult =
         if (URL_LIKE.matches(text)) DeepLinkResult.UnusableLink
-        else DeepLinkResult.Destination(DeepLinkDestination(null, null, text))
+        else DeepLinkResult.Place(DeepLinkDestination(null, null, text))
 
     private fun isShortLinkHost(host: String?, path: String): Boolean =
         host == "maps.app.goo.gl" || (host == "goo.gl" && path.startsWith("/maps"))

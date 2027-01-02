@@ -35,7 +35,7 @@ internal sealed interface DeepLinkAction {
  * - anything else does nothing.
  */
 internal fun deepLinkAction(result: DeepLinkResult): DeepLinkAction = when (result) {
-    is DeepLinkResult.Destination -> {
+    is DeepLinkResult.Place -> {
         val destination = result.destination
         val query = destination.query
         when {

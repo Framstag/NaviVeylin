@@ -21,7 +21,7 @@ class DeepLinkLogMessageTest {
     @Test
     fun coordinateDestinationLogsTheShapeOnly() {
         val message = deepLinkLogMessage(
-            DeepLinkResult.Destination(DeepLinkDestination(51.5142, 7.4653, null))
+            DeepLinkResult.Place(DeepLinkDestination(51.5142, 7.4653, null))
         )
 
         assertEquals("Deep link parsed: shape=coordinates", message)
@@ -31,7 +31,7 @@ class DeepLinkLogMessageTest {
     @Test
     fun queryDestinationLogsTheShapeOnly() {
         val message = deepLinkLogMessage(
-            DeepLinkResult.Destination(DeepLinkDestination(null, null, "Ruhrallee 1"))
+            DeepLinkResult.Place(DeepLinkDestination(null, null, "Ruhrallee 1"))
         )
 
         assertEquals("Deep link parsed: shape=query", message)

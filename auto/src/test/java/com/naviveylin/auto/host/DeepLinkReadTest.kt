@@ -31,7 +31,7 @@ class DeepLinkReadTest {
 
         readDeepLinkPayload(
             payload = "geo:48.8566,2.3522",
-            parseIntent = { DeepLinkResult.Destination(com.naviveylin.core.platform.DeepLinkDestination(48.8566, 2.3522, null)) },
+            parseIntent = { DeepLinkResult.Place(com.naviveylin.core.platform.DeepLinkDestination(48.8566, 2.3522, null)) },
             resolver = resolver
         )
         readDeepLinkPayload(
@@ -52,7 +52,7 @@ class DeepLinkReadTest {
             resolver = { "https://www.google.com/maps/place/Eiffel+Tower/@48.8584,2.2945,17z" }
         )
 
-        val destination = (result as DeepLinkResult.Destination).destination
+        val destination = (result as DeepLinkResult.Place).destination
         assertEquals(48.8584, destination.lat!!, 1e-6)
         assertEquals("Eiffel Tower", destination.query)
     }

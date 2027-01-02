@@ -211,7 +211,7 @@ written; two more items ended the same way the same day with their work on disk.
 - **THEN** the run gives the child the larger of that number and `LOOP_CHILD_MAX_SECONDS`, the header names the
   bound it gave, and a `LOOP-TIMEOUT` line names the same number — and a profile that records no gate cost keeps
   the floor
-- **Case**: `run#theChildCapIsNeverBelowWhatOneItemsGateOwes`
+- **Case**: `run#theChildCapIsThePhasesOwnAndNotTheItemsGate`
 
 ### Requirement: The run acts only on authorised, eligible items
 
@@ -1529,11 +1529,14 @@ first item's socket.
 
 ### Requirement: An identity that could not be read is not a refusal
 
-An identity that could not be read SHALL NOT be reported as `author-not-allowlisted`: an unreachable tracker
-SHALL answer `tracker-unreachable` with no verdict, and only an answer that names no identity may be reported
-as a policy refusal. The identity SHALL be read once, in the shared preflight every write path calls, so no
-call site can fold the distinction back into an empty string; a decision that needs no identity — `check`,
-which judges the issue's own author from the record it is handed — SHALL NOT read one.
+An identity that could not be read SHALL NOT be reported as `author-not-allowlisted`: a tracker that did not
+answer SHALL answer `tracker-unreachable` with no verdict, and only an answer that names no identity may be
+reported as a policy refusal. A read that **failed** — the transport's failure, or the tracker's own answer that
+the retry seam passes straight through — is not an answer that names no identity: it SHALL carry the status of its
+own, so that no failure of the identity read is read as an empty successful login. The identity SHALL be read
+once, in the shared preflight every write path calls, so no call site can fold the distinction back into an empty
+string; a decision that needs no identity — `check`, which judges the issue's own author from the record it is
+handed — SHALL NOT read one.
 
 #### Scenario: An unreachable tracker is not a policy refusal
 
@@ -1548,6 +1551,14 @@ which judges the issue's own author from the record it is handed — SHALL NOT r
 - **THEN** it exits 75 with `tracker-unreachable` instead of the `author-not-allowlisted` an empty login
   produced
 - **Case**: `update#reportsAnUnreachableTrackerInsteadOfARefusal`
+
+#### Scenario: A failed identity read is not an empty login
+
+- **WHEN** the identity read fails in a way the retry seam does not retry, so the read returns a status of its own
+- **THEN** the read answers the unreachable status, and the preflight reports `tracker-unreachable` with decision
+  `unknown` and exit 75, and neither it nor the text form reports `author-not-allowlisted`
+- **AND** the same read, with a login the tracker does name, still answers `allow`
+- **Case**: `issues#AFailedIdentityReadIsNotAnEmptyLogin`
 
 #### Scenario: A decision the issue record answers does not depend on the tracker
 
@@ -3065,7 +3076,7 @@ deadline ends and leaves for the next run with its work kept (issue #674).
 - **WHEN** the profile records `LOOP_ITEM_GATE_SECONDS` and a child wall-clock floor below it
 - **THEN** the run gives each child the larger of the two, so an item owing a red round and a green one is not ended
   inside its own cost
-- **Case**: `run#theChildCapIsNeverBelowWhatOneItemsGateOwes`
+- **Case**: `run#theChildCapIsThePhasesOwnAndNotTheItemsGate`
 
 #### Scenario: The item floor is not below what one item's gate owes
 
@@ -8895,25 +8906,13 @@ land action, with the branch and the command that publishes it.
 - **THEN** the report counts one land action named for the base branch and prints `land <base> onto origin/<base>`
   with `git -C <root> push origin <base>`
 - **Case**: `run#theBaseAheadOfItsRemoteIsRefused`
-- **Case**: `run#theChildCapIsThePhasesOwnAndNotTheItemsGate`
-An identity that could not be read SHALL NOT be reported as `author-not-allowlisted`: a tracker that did not
-answer SHALL answer `tracker-unreachable` with no verdict, and only an answer that names no identity may be
-reported as a policy refusal. A read that **failed** — the transport's failure, or the tracker's own answer that
-the retry seam passes straight through — is not an answer that names no identity: it SHALL carry the status of its
-own, so that no failure of the identity read is read as an empty successful login. The identity SHALL be read
-once, in the shared preflight every write path calls, so no call site can fold the distinction back into an empty
-string; a decision that needs no identity — `check`, which judges the issue's own author from the record it is
-handed — SHALL NOT read one.
-#### Scenario: A failed identity read is not an empty login
-- **WHEN** the identity read fails in a way the retry seam does not retry, so the read returns a status of its own
-- **THEN** the read answers the unreachable status, and the preflight reports `tracker-unreachable` with decision
-  `unknown` and exit 75, and neither it nor the text form reports `author-not-allowlisted`
-- **AND** the same read, with a login the tracker does name, still answers `allow`
-- **Case**: `issues#AFailedIdentityReadIsNotAnEmptyLogin`
-- **Case**: `run#theChildCapIsThePhasesOwnAndNotTheItemsGate`
+
 ### Requirement: The stall clock reads progress, not stream traffic
+
 A child that changes nothing in the worktree for the recorded stall bound SHALL be ended, whatever its stream says.
+
 #### Scenario: A sleep-shaped call does not refresh the stall clock
+
 - **WHEN** a child's events are calls that write its stream and change nothing
 - **THEN** the guard ends it at the bound, and a child that changes the worktree keeps running
 - **Case**: `child#ASleepDoesNotRefreshTheStallClock`
@@ -8945,12 +8944,16 @@ submodule still reports untracked SHALL keep being copied whole beside the patch
 - **THEN** the parked patch carries that file as a `new file mode` hunk naming it, and the file the module still
   reports untracked is copied whole beside the patch
 - **Case**: `run#aParkedSubmodulePatchCarriesAStagedNewFile`
+
 ### Requirement: A base whose own CI answers no opinion does not refuse the start
+
 The run's base-CI check SHALL refuse the start only when the base's own CI answers something other than
 `success`, `passing`, `''`, `skipped` or `cancelled`. An empty, skipped or cancelled reading SHALL be noted as a
 reading not applied and the run SHALL continue to its queue; `failure`, `timed_out` and `startup_failure` SHALL
 still stop the run at exit 3 and emit `base-ci-red` naming the reading.
+
 #### Scenario: A cancelled base run is noted, while a failure still refuses the start
+
 - **WHEN** the base's CI command answers `cancelled` and then, in a fresh project, answers `failure`
 - **THEN** the `cancelled` run starts and exits 0, emits the note naming `cancelled` as a reading not applied, and
   never emits a red base; the `failure` run stops at exit 3 and emits the red-base reading it refused

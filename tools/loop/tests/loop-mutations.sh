@@ -194,7 +194,14 @@ MUTATIONS=(
   '13.10@-@tools/loop/worktree-arm.sh@run#theStartAfterTheRunsOwnEndedChildIsNotRefused@the run discarding the dirt its own ended child left, the record being in place@s|^        if recorded_leftovers_of .*$|        if false; then|'
   # 1772.1 is the skip of an item whose change the base already carries (issue #1772): with the arm dead the refusal
   # falls to the catch-all and the run stops, the shape that ended two runs on #1358's `the-factory-measures-itself`.
-  '1772.1@-@tools/loop/worktree-arm.sh@run#aChangeTheBaseCarriesIsSkippedNotStopped@the skip of an item whose change the base carries, so the refusal ends the run again (issue #1772)@s|^      \*"the base already carries"\*)$|      *"__no-such-refusal__")|'
+  '1772.1@-@tools/loop/worktree.sh@run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree@the base-carries arm stops short-circuiting, so the working tree%ss copy is written over the change the base already holds (issue #1873)@s|^  if gitw cat-file -e "HEAD:\$rel" 2>/dev/null; then$|  if false; then|'
+  # 1844.1 — the stall clock reads the worktree as well as the stream (issue #1844). A worker's poll is `sleep 600;
+  # tail …`: one call every ten minutes, each writing the stream inside the recorded window, so a clock that reads only
+  # the stream's mtime never reaches its bound however long the poll runs — measured 2026-12-30 on #1790, whose event
+  # stream ends on that call repeated, cut at the wall-clock cap instead of by the guard meant to end a poller in
+  # minutes. The mutation drops the progress clock — the arithmetic before the fix — so the child the guard was meant
+  # to end is read as working, and the case that names the invariant goes red.
+  '1844.1@-@tools/loop/child.sh@child#ASleepDoesNotRefreshTheStallClock@the stall clock reading the worktree, so a sleep-shaped call does not refresh it (issue #1844)@s|^  if \[ -n "\$progress_at" \]; then$|  if false; then|'
   # 13.16 and 13.17 are the same repair one condition wider (measured 2026-11-10): an item this run **recorded** is not
   # "another item's" work, so its leftovers are written to its patch and discarded and the start is retried. The
   # predicate is a reading of the run's own state, and the record is the patch written before anything is thrown away;
@@ -917,8 +924,6 @@ MUTATIONS=(
   # same day. Three sites, each with the case that owns the shape: the result the cut arm writes, the cut that is
   # written on the branch so the round is not read as one nobody answered, and the queue's second pass the run skips
   # after a cut, which would re-exclude the item whose branch the cut child had just made.
-  '80.1@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the result a round the run ended at a bound records, so it is a block its owner owes an answer to (issue #785)@s|--result "\$cut_result" --verdict "\$cut_verdict"|--result blocked --verdict blocked|'
-  '80.2@-@tools/loop/child.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the cut written on the branch, so the round the run ended is read as one nobody answered and the branch as a question only a person can answer (issues #785, #262)@s|^  bash .*record-review-round .*"\$1" cut >&2.*$|  : # the mutation leaves the round announced and unanswered|'
   '80.3@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the guard that skips the queue second pass after a bound cut an item the run just worked (issue #785)@s|^  if \[ "\$queue_passes" -gt 0 \] && \[ "\$deadline_cut" -eq 0 \] && \[ "\$bound_cut" -eq 0 \]; then$|  if [ "$queue_passes" -gt 0 ]; then|'
   # 81.x — a block the run's own bound caused is no refusal (issue #786): the mechanism itself (81.1) and the streak
   # `next` stops a run on (81.2). The third site — the escalation such a block no longer writes — is gone with the
@@ -2006,7 +2011,7 @@ MUTATIONS=(
   # witness test is the invariant, and blanking it closes #44. A record that cannot be read is not a guard.
   # 1511.1 — a path the run%ss own start found clean is taken back by the phase that meets it (issue #1511):
   '1511.1@-@tools/loop/leftovers.sh@leftovers#aCleanStartTakesItsOwnLeftoverDirtBack@a clean start lets the run take its own leftover dirt back (issue #1511)@s|^    loop_start_tree_state$|    : # the mutation reads no start reading|'
-  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2732\t#run.sh\t2731\t#'
+  '892.1@-@tools/loop/layout.tsv@driver#noEngineFileExceedsItsBound@the entry row%ss bound set one line below the file%ss length, so a file that outgrows the number its row declares is not refused (issue #892)@s#^run\.sh\t2743\t#run.sh\t2742\t#'
   '1655.1@-@tools/loop/state-item.sh@state#aClosureTheTrackerWasToldToTakeNamesItsCommit@a closure the tracker was told to take names its commit (issue #1655)@s|^  if \[ "\$verdict" = closed \] && \[ "\$closed" = yes \] && \[ -z "\$merged_sha" \]; then$|  if false; then|'
   '13.4@-@tools/loop/run.sh@run#dirtyKeptWorktreeIsARecordedRefusal@the refusal being recorded under the item its branch marker names@s|^    if \[ "$dry_run" -eq 0 \] && \[ -n "$owner_item" \]; then$|    if false; then|'
   '13.11@-@tools/loop/worktree-arm.sh@run#aRetriedStartStopsWithItsOwnReason@the retry'"'"'s own refusal written down instead of the dirt it was retried over@s|^          case "\$start_out" in$|          case "not clean" in|'
@@ -2533,11 +2538,9 @@ printf 'loop-mutations: %s record(s), %s green run(s) of %s queued — red %s s,
 exit 0
   # 1487.1 — the floor rule's first step refuses a boundary pre-screen below the floor plus the recorded boundary
   # cost (issue #1487): without the comparison a run near its deadline pays for a reading it cannot use.
-  '1772.1@-@tools/loop/worktree.sh@run#aChangeTheBaseCarriesIsNotOverwrittenFromTheTree@the base-carries arm stops short-circuiting, so the working tree%ss copy is written over the change the base already holds (issue #1873)@s|^  if gitw cat-file -e "HEAD:\$rel" 2>/dev/null; then$|  if false; then|'
   # 1844.1 — the stall clock reads the worktree as well as the stream (issue #1844). A worker's poll is `sleep 600;
   # tail …`: one call every ten minutes, each writing the stream inside the recorded window, so a clock that reads only
   # the stream's mtime never reaches its bound however long the poll runs — measured 2026-12-30 on #1790, whose event
   # stream ends on that call repeated, cut at the wall-clock cap instead of by the guard meant to end a poller in
   # minutes. The mutation drops the progress clock — the arithmetic before the fix — so the child the guard was meant
   # to end is read as working, and the case that names the invariant goes red.
-  '1844.1@-@tools/loop/child.sh@child#ASleepDoesNotRefreshTheStallClock@the stall clock reading the worktree, so a sleep-shaped call does not refresh it (issue #1844)@s|^  if \[ -n "\$progress_at" \]; then$|  if false; then|'

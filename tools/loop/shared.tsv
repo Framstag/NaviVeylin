@@ -119,7 +119,7 @@ loop_issue_tool	lib.sh	labels.sh prescreen.sh run.sh
 loop_labels	lib.sh	close-arm.sh leftovers.sh prescreen.sh run.sh worktree-arm.sh
 loop_landed_on_base	lib.sh	labels.sh
 loop_leftover_patch_of	lib.sh	leftovers.sh worktree-arm.sh worktree.sh
-loop_main_worktree	lib.sh	gate.sh
+loop_main_worktree	lib.sh	close-arm.sh gate.sh
 loop_note	lib.sh	close-arm.sh leftovers.sh run.sh state-common.sh state-queue.sh state-run.sh worktree.sh
 loop_now_ms	evidence.sh	close-arm.sh
 LOOP_OK	lib.sh	prescreen-arm.sh prescreen.sh report.sh run.sh

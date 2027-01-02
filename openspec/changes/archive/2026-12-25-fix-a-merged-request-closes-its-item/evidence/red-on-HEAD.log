@@ -1,0 +1,5 @@
+land#aMergedRequestClosesItsItem|   only the open item whose own merged request has an ancestor merge commit is closed: expected '1', got '0'
+--- land#aMergedRequestClosesItsItem[0] (exit 1)
+  only the open item whose own merged request has an ancestor merge commit is closed: expected '1', got '0'
+FAIL land#aMergedRequestClosesItsItem
+loop-selftest: 1 of 1 cases failed

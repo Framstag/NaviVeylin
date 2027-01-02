@@ -1,0 +1,29 @@
+PASS core#theCoresCasesDeclareTheCore
+PASS core#aRotatedStreamIsALowerBound
+PASS core#theReportShapeIsOneAnswer
+PASS core#theDigestIsTheCompileKey
+PASS core#thePortabilityCheckReadsTheCore
+PASS core#oneCompilePerDigest
+PASS core#theAgentCommandChainIsOneAnswer
+PASS clean#reportsTheWorktreesScratchTreesToo
+PASS driver#aDeclarationNamingAnUnknownFileFails
+PASS driver#theCaseBoundScalesWithThePool
+driver#theSharedNamesAreDeclared|   the declaration equals the names the engine's files share, in both directions: expected '', got 'shared.tsv: loop_main_worktree is read by close-arm.sh, gate.sh and no row declares it
+driver#theSharedNamesAreDeclared| shared.tsv: loop_main_worktree is declared and no file a second one reads assigns it'
+--- mutation#aSetOverItsBudgetIsRefused[5] (exit 1)
+  the declaration equals the names the engine's files share, in both directions: expected '', got 'shared.tsv: loop_main_worktree is read by close-arm.sh, gate.sh and no row declares it
+shared.tsv: loop_main_worktree is declared and no file a second one reads assigns it'
+FAIL driver#theSharedNamesAreDeclared
+PASS driver#aCaseThatBlocksIsEndedByItsOwnBound
+PASS driver#aCaseInsideItsBoundKeepsItsOwnVerdict
+gate: bash tools/gen-feature-list.sh --check-classification — 13s
+gate-pool: 4 steps start together — at most 4 in flight
+gate: tools/check-doc-values.sh
+LOOP-CHILD-TURNS-MAX: worker-tail prose 65 config 120 — the guideline states a figure the profile does not record, so the bound a run applies is not the one a reader is given
+gate: tools/check-doc-values.sh — 1s
+LOOP-GATE-BASERED-UNMEASURED:tools/check-doc-values.sh — no clean tree at 11fa65d519c1 to measure it in, so its red stays with the item
+gate: tools/tests/check-doc-values-selftest.sh
+FAIL  values#proseMatchesTheProfile: the section's table and the profile disagree (exit 1): LOOP-CHILD-TURNS-MAX: worker-tail prose 65 config 120 — the guideline states a figure the profile does not record, so the bound a run applies is not the one a reader is given
+PASS  values#aDriftedValueIsReported — a profile value the section does not state is reported with the figure the section states and the one the profile records
+PASS  values#aRoleWithNoProseRow — a profile role the section states no value for is reported, with the figure a run would apply
+PASS  values#aRowTheProfileDoesNotRecord — a stated bound the profile records no key for is reported, so the section cannot promise a value nothing enforces

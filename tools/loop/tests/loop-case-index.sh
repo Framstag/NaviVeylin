@@ -894,6 +894,7 @@ loop_run_shell_case() {
     'land#aRequestOpenItemIsNotWorkedAgain') fn=case_land_aRequestOpenItemIsNotWorkedAgain ;;
     'land#aReplayRefusalSetsTheBranchAside') fn=case_land_aReplayRefusalSetsTheBranchAside ;;
     'land#aRequestRecordedOpenIsAskedAgain') fn=case_land_aRequestRecordedOpenIsAskedAgain ;;
+    'land#aMergedRequestClosesItsItem') fn=case_land_aMergedRequestClosesItsItem ;;
     'leftovers#aCleanRequestIsLanded') fn=case_leftovers_aCleanRequestIsLanded ;;
     'leftovers#anAdoptionTheBaseDidNotTakeRefusesTheClosure') fn=case_leftovers_anAdoptionTheBaseDidNotTakeRefusesTheClosure ;;
     'leftovers#aCleanStartTakesItsOwnLeftoverDirtBack') fn=case_leftovers_aCleanStartTakesItsOwnLeftoverDirtBack ;;

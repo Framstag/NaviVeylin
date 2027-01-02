@@ -45,11 +45,12 @@ final class Report {
     /** What a caller asked for: the file, and the phase whose closing line it expects. */
     private static final class Request {
         String file = "";
+        String state = "";
         String role = "";
         Shape shape = Shape.DOCUMENT;
     }
 
-    private enum Shape { DOCUMENT, COMPLETE, VERDICT, LAST_LINE, CHANGE_ANSWERED, GATE_ANSWERED }
+    private enum Shape { DOCUMENT, COMPLETE, VERDICT, LAST_LINE, CHANGE_ANSWERED, GATE_ANSWERED, COUNTS }
 
     static int run(String[] args) {
         Request request = new Request();
@@ -66,6 +67,12 @@ final class Report {
             switch (arg) {
                 case "--file":
                     request.file = value == null ? "" : value;
+                    break;
+                case "--state":
+                    request.state = value == null ? "" : value;
+                    break;
+                case "--counts":
+                    request.shape = Shape.COUNTS;
                     break;
                 case "--role":
                     request.role = value == null ? "" : value;
@@ -89,6 +96,23 @@ final class Report {
                     System.err.println("loop-core: report does not know '" + arg + "'");
                     return LoopCore.USAGE;
             }
+        }
+        if (request.shape == Shape.COUNTS) {
+            if (request.state.isEmpty()) {
+                System.err.println("loop-core: report --counts needs --state <file>");
+                return LoopCore.USAGE;
+            }
+            try {
+                Object state = Json.parse(Files.readString(Path.of(request.state), StandardCharsets.UTF_8));
+                System.out.println(State.render(counts(state)));
+            } catch (IOException e) {
+                System.err.println("loop-core: the state cannot be read (" + request.state + "): " + e.getMessage());
+                return LoopCore.REFUSED;
+            } catch (IllegalArgumentException e) {
+                System.err.println("loop-core: the state was refused (" + request.state + "): " + e.getMessage());
+                return LoopCore.REFUSED;
+            }
+            return LoopCore.OK;
         }
         if (request.file.isEmpty()) {
             System.err.println("loop-core: report needs --file");
@@ -132,6 +156,54 @@ final class Report {
                 break;
         }
         return LoopCore.OK;
+    }
+
+    /**
+     * The run report's six counts, derived once from the state's recorded results and adopted closures (issue #1537).
+     * The state's <code>items</code> must be an array: a reader handed some other shape is refused rather than counted
+     * as zero, because a count that counted nothing is a number nobody can act on.
+     */
+    static Map<String, Object> counts(Object state) {
+        List<Object> items = Json.array(Json.get(state, "items"));
+        long closed = 0;
+        long adopted = 0;
+        long misdiagnosed = 0;
+        long skipped = 0;
+        long blocked = 0;
+        long cut = 0;
+        for (Object value : items) {
+            Map<String, Object> item = Json.object(value);
+            switch (Json.stringOr(item, "result", "")) {
+                case "done":
+                    closed++;
+                    if (Json.bool(item, "adopted", false)) {
+                        adopted++;
+                    }
+                    break;
+                case "falsified":
+                    misdiagnosed++;
+                    break;
+                case "skipped":
+                    skipped++;
+                    break;
+                case "blocked":
+                    blocked++;
+                    break;
+                case "cut":
+                    cut++;
+                    break;
+                default:
+                    break;
+            }
+        }
+        Map<String, Object> answer = new LinkedHashMap<>();
+        answer.put("closed", closed);
+        answer.put("adopted", adopted);
+        answer.put("misdiagnosed", misdiagnosed);
+        answer.put("skipped", skipped);
+        answer.put("blocked", blocked);
+        answer.put("cut", cut);
+        return answer;
     }
 
     /** The closing line a phase's answer is asked for; null for a phase this verb does not know. */

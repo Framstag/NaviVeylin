@@ -1175,6 +1175,19 @@ case_prescreen_theScreenRecordsTheItemsEpic() {
   run_state "$p" done 25 --result skipped --verdict skipped >/dev/null || fail "the item with a malformed parent was not recorded"
   assert_eq "null" "$(jq -r '.items[] | select(.issue == 25) | .parent' "$f")" \
     "a parent that is not a number is recorded as null, not as a parent of its own"
+  # A run holds a bounded number of epics in flight (the owner's question, 2027-01-01). The state now names epic 906
+  # as open through #21, so with a bound of one a task in **another** epic waits — and a sibling of the epic already
+  # in flight does not, because finishing that one is the point.
+  LOOP_EPIC_WIP=1
+  export LOOP_EPIC_WIP
+  out=$(run_prescreen "$p" --json) || fail "the pre-screen failed with an epic in flight"
+  assert_eq "defer" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 24) | .verdict')" \
+    "a task in an epic this run has not touched waits while the run holds its bound of epics"
+  assert_contains "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 24) | .reason')" "epic(s) in flight" \
+    "and the deferral names the epics it waits on"
+  assert_eq "eligible" "$(printf '%s' "$out" | jq -r '.[] | select(.issue == 22) | .verdict')" \
+    "a sibling of the epic already in flight is still work, because finishing it is what closes the epic"
+  unset LOOP_EPIC_WIP
 }
 case_prescreen_aTierAItemPassesUnchanged() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/prescreen.sh tools/loop/state.sh tools/pi-child-events.sh tools/tooling.json

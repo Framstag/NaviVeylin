@@ -600,3 +600,31 @@ boundary_record_conflicted_requests() { # → 0, the boundary's conflicted reque
   done < <(printf '%s\n' "$prs" | jq -r '.[] | [.number, (.headRefName // ""), (.baseRefName // ""), (.mergeable // "")] | @tsv' 2>/dev/null)
   return 0
 }
+
+# An epic whose every child is closed is finished, and nothing in this engine said so (the owner's question, 2027-01-01):
+# the tooling has had the sweep since #1838 — `close.sh --retire-containers` finds the open containers, retires the ones
+# whose sub-issues are all closed and reports the ones it left alone — and no path of the run ever called it, so an epic
+# sat open until a person swept it by hand (two were swept that way on 2027-01-01, #1789 and #1017).
+#
+# It runs at the item boundary, beside the other boundary reads, because that is where the run already spends a tracker
+# round and where a closed epic is visible to the next pre-screen. A refusal is recorded and changes nothing: the sweep
+# is a read of the tracker plus a closure the tooling already gates on the container's own census.
+retire_completed_containers() { # → 0 always; the sweep's own refusals are reported, not raised
+  [ "$(loop_conf_value LOOP_RETIRE_CONTAINERS 2>/dev/null || printf on)" = on ] || return 0
+  local out finished left
+  # The sweep answers with its own reading and this arm names no word of it: the count of retirements is the difference
+  # between what the sweep reports and what it left alone, which are the tool's own fields (`outcome`, `retired`, `left`)
+  # and not a project's vocabulary.
+  out=$(loop_issue_tool close.sh --retire-containers --json 2>&1) || {
+    loop_note "the container sweep could not run: $(printf '%s' "$out" | head -1)"
+    return 0
+  }
+  case "$out" in *'"outcome"'*) ;; *) loop_note "the container sweep answered no reading"; return 0 ;; esac
+  finished=$(printf '%s' "$out" | jq -r '.retired // 0' 2>/dev/null) || finished=0
+  left=$(printf '%s' "$out" | jq -r '.left // 0' 2>/dev/null) || left=0
+  [ "${finished:-0}" -eq 0 ] && [ "${left:-0}" -eq 0 ] && return 0
+  loop_emit containers-swept retired="${finished:-0}" left="${left:-0}"
+  printf '%s' "$out" | jq -r '.containers[]? | select(.outcome != "left") | "#\(.issue) \(.outcome) — \(.detail)"' 2>/dev/null |
+    while IFS= read -r line; do [ -n "$line" ] && loop_indent "$line"; done
+  return 0
+}

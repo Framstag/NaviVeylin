@@ -1262,6 +1262,7 @@ while true; do
     if [ "$worked" -lt "$budget" ]; then
       pre_screen_boundary "$prescreen_log" || break
       boundary_record_conflicted_requests
+      retire_completed_containers
       resume_request_open_landings || true
       escalate_prescreen_decisions
     fi

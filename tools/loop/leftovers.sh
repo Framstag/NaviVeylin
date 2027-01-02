@@ -805,6 +805,20 @@ push_branch() { # push_branch <branch>
 # conflicting paths are named, the branch is left exactly as it stood, and the caller publishes it anyway. The
 # landing is this tree's own merge (`close_merge`), so a conflict costs the change request's mergeability and never
 # the item — which is what the report line is for.
+# Whether every path in a rebase conflict is one the engine has a **written rule** for (`worktree.sh`'s
+# `resolve_declaration_conflicts`): the families it resolves mechanically. A path outside them is a judgement, so the
+# caller escalates it instead of handing it to a worker (issue #1896).
+rebase_paths_are_ruled() { # <space-separated paths> → 0 every path has a rule
+  local p
+  for p in $1; do
+    case "$p" in
+      tools/loop/layout.tsv|tools/loop/shared.tsv) ;;
+      openspec/specs/*|tools/loop/tests/*) ;;
+      *) return 1 ;;
+    esac
+  done
+  return 0
+}
 rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or absent; 1 the rebase conflicted
   local issue="$1" branch="$2" base="$3" reading behind ahead had_ref rc
   # A branch the pass fetches is not a previous attempt (issue #1545): `rebase-onto` fetches it into `refs/heads/` to
@@ -852,6 +866,18 @@ rebase_onto_base() { # <issue> <branch> <base> → 0 rebased, already current or
       rebase_paths=$(printf '%s\n' "$reading" | cut -d' ' -f6- | tr ' ' '\n' | grep . | head -8 | tr '\n' ' ')
       bash "$LOOP_DIR/state.sh" rework-owed "$issue" --branch "$branch" --paths "${rebase_paths% }" >&2 || \
         loop_emit rework-unrecorded issue="$issue" --stderr
+      # …and a conflict **no rule covers** is not handed to a worker for long (issue #1896): the engine resolves the
+      # three families it has a written rule for (`worktree.sh`'s `resolve_declaration_conflicts`), and everything else
+      # is a judgement about which side is right — which a worker may not make and cannot make without the item's
+      # intent. Measured 2027-01-01: `#1882`, `#1896` and `#1893` each conflicted in a declaration file outside the
+      # families and stood red for hours while every boundary re-offered the same rework. So the item is escalated with
+      # the paths, and the owner's queue carries the question instead of a silent red request.
+      if [ -n "${issue:-}" ] && [ -n "${rebase_paths% }" ] && ! rebase_paths_are_ruled "${rebase_paths% }"; then
+        loop_labels escalate "$issue" \
+          --reason "the request conflicts in a file no rebase rule covers, so which side is right is the owner's" \
+          --evidence "$branch conflicts with $base in: ${rebase_paths% } (resolved by hand or by a written rule, never by a worker)" >&2 || \
+          loop_note "the conflict of $branch could not be escalated on #$issue"
+      fi
       rc=1
       ;;
     rebased*)

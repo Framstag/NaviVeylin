@@ -949,6 +949,46 @@ case_worktree_theBranchIsRebasedOntoTheBaseBeforeItIsPublished() {
   assert_eq "$head_before" "$(git -C "$w" rev-parse "$branch2")" \
     "the branch was left exactly as it stood rather than half-rebased"
   assert_eq "" "$(git -C "$w" status --porcelain)" "and the worktree is not left mid-rebase"
+  # …but a conflict in the engine's **own declaration** is an append on each side, and that has a written rule (issue
+  # #1896): the rows are unioned by name and the reader sets merged. Measured 2027-01-01 — `#1882`, `#1893` and `#1896`
+  # each stood red for hours on exactly this file, which the resolver then refused as 'no rule'.
+  local branch3 head3
+  branch3="fix/issue-26-two-rows-appended"
+  # The declaration the engine ships is not in the fixture project, so the case writes one: two tracked files that both
+  # sides append a row to is the shape the rule exists for, and the resolver reads the three index stages either way.
+  mkdir -p "$p/tools/loop"
+  printf '# the shared declaration\nbase_row\tlib.sh\trun.sh\n' > "$p/tools/loop/shared.tsv"
+  git -C "$p" add tools/loop/shared.tsv >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -q -m 'the shared declaration' >/dev/null 2>&1
+  git -C "$w" checkout -q -b "$branch3" main >/dev/null 2>&1 || fail "the third branch could not be made"
+  printf 'probe_one\tlib.sh\trun.sh\n' >> "$w/tools/loop/shared.tsv"
+  git -C "$w" add tools/loop/shared.tsv >/dev/null 2>&1
+  git -C "$w" -c user.name=t -c user.email=t@t commit -q -m 'one row appended' >/dev/null 2>&1
+  printf 'probe_two\tlib.sh\tchild.sh\n' >> "$p/tools/loop/shared.tsv"
+  git -C "$p" add tools/loop/shared.tsv >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -q -m 'another row appended' >/dev/null 2>&1
+  head3=$(git -C "$w" rev-parse "$branch3")
+  out=$(run_worktree "$p" rebase-onto 26 "$branch3" main 2>&1); status=$?
+  assert_eq "0" "$status" "two appended rows are not a conflict of intent: $out"
+  [ "$(git -C "$w" rev-parse "$branch3")" != "$head3" ] || fail "the branch was not rebased onto the base"
+  grep -q '^probe_one' "$w/tools/loop/shared.tsv" || fail "the branch's own row was dropped by the resolution"
+  grep -q '^probe_two' "$w/tools/loop/shared.tsv" || fail "the base's row was dropped by the resolution"
+  # …and two sides naming **different assigners** for one name is the one case the rule refuses, because no union is
+  # right for it: it is a contradiction, not an append.
+  local branch4 head4
+  branch4="fix/issue-27-the-same-row-twice"
+  git -C "$w" checkout -q -b "$branch4" main >/dev/null 2>&1 || fail "the fourth branch could not be made"
+  printf 'probe_three\tlib.sh\trun.sh\n' >> "$w/tools/loop/shared.tsv"
+  git -C "$w" add tools/loop/shared.tsv >/dev/null 2>&1
+  git -C "$w" -c user.name=t -c user.email=t@t commit -q -m 'the row, one assigner' >/dev/null 2>&1
+  printf 'probe_three\tchild.sh\trun.sh\n' >> "$p/tools/loop/shared.tsv"
+  git -C "$p" add tools/loop/shared.tsv >/dev/null 2>&1
+  git -C "$p" -c user.name=t -c user.email=t@t commit -q -m 'the row, another assigner' >/dev/null 2>&1
+  head4=$(git -C "$w" rev-parse "$branch4")
+  out=$(run_worktree "$p" rebase-onto 27 "$branch4" main 2>&1); status=$?
+  assert_eq "1" "$status" "two assigners for one name is refused rather than unioned: $out"
+  assert_contains "$out" "shared.tsv" "and the refusal names the declaration it could not read"
+  assert_eq "$head4" "$(git -C "$w" rev-parse "$branch4")" "the branch is left as it stood"
 }
 case_worktree_aRejectedPushIsRecordedOnTheItem() {
   # files: tools/loop/run.sh tools/loop/leftovers.sh tools/loop/state.sh tools/loop/report.sh tools/loop/tests/fixtures/scenarios/ tools/tooling.json tools/pi-child-events.sh

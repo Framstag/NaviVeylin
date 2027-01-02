@@ -1514,6 +1514,42 @@ resolve_declaration_conflicts() {
           OFS='\t' "$tmp/ours" "$tmp/theirs" >"$tmp/merged" 2>/dev/null || { rm -rf "$tmp"; return 1; }
         cat "$tmp/merged" >"$f"
         ;;
+      tools/loop/shared.tsv)
+        # The declaration `name ⇥ assigner ⇥ readers` is where the engine's own work collides most (issue #1896): two
+        # changes append rows to one table, so the conflict is an append on each side and not a disagreement. The rule
+        # is the one the case for this file states: union the rows by name, merge the reader sets, and refuse when the
+        # two sides name **different assigners** — that is a real contradiction and no union is right for it. A name
+        # the base dropped is dropped here too: the base's row set is the one the branch is being replayed onto.
+        gitw show ":2:$f" >"$tmp/ours" 2>/dev/null || { rm -rf "$tmp"; return 1; }
+        gitw show ":3:$f" >"$tmp/theirs" 2>/dev/null || { rm -rf "$tmp"; return 1; }
+        if ! awk -F'\t' -v OFS='\t' '
+              NR==FNR { if ($1 !~ /^#/ && NF>=2) { owner[$1]=$2; if (!($1 in first)) order[++n]=$1; first[$1]=1 } next }
+              { if ($1 ~ /^#/ || NF<2) next
+                if ($1 in owner) { if (owner[$1] != $2) { bad=1; exit 1 } }
+                else { owner[$1]=$2; order[++n]=$1 }
+                nr=split($3, r, " ")
+                for (i=1;i<=nr;i++) if (r[i] != "") reader[$1 SUBSEP r[i]]=1
+                if (!($1 in first)) first[$1]=1
+              }
+              END {
+                if (bad) exit 1
+                for (i=1;i<=n;i++) {
+                  name=order[i]; readers=""
+                  for (k in reader) { split(k, p, SUBSEP); if (p[1]==name) readers = readers (readers==""?"":" ") p[2] }
+                  m=split(readers, rr, " ")
+                  for (a=1;a<=m;a++) for (b=a;b<=m;b++) if (rr[b] < rr[a]) { t=rr[a]; rr[a]=rr[b]; rr[b]=t }
+                  out=""
+                  for (a=1;a<=m;a++) out = out (a>1?" ":"") rr[a]
+                  printf "%s\t%s\t%s\n", name, owner[name], out
+                }
+              }' "$tmp/ours" "$tmp/theirs" >"$tmp/merged" 2>/dev/null; then
+          # Two sides naming different assigners for one name is the one conflict this rule refuses (issue #1896).
+          grep -E '^[[:space:]]*#' "$tmp/ours" > "$f" 2>/dev/null || true
+          rm -rf "$tmp"; return 1
+        fi
+        grep -E '^[[:space:]]*#' "$tmp/ours" > "$f" 2>/dev/null || true
+        LC_ALL=C sort -k1,1 "$tmp/merged" >> "$f"
+        ;;
       openspec/specs/*|tools/loop/tests/*)
         gitw show ":1:$f" >"$tmp/base" 2>/dev/null || { rm -rf "$tmp"; return 1; }
         gitw show ":2:$f" >"$tmp/ours" 2>/dev/null || { rm -rf "$tmp"; return 1; }

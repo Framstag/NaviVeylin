@@ -1,0 +1,9 @@
+# This change carries no spec delta: it moves a measured bullet out of the normative
+# `guidelines/MapRendering.md` into its rationale companion `guidelines/MapRendering.why.md`, so the
+# document carries one kind of text — the rule `documentation-ownership` "A normative document carries no
+# rationale and no procedure" — and the `normative-purity` row of `tools/sensors/metrics/doc-context.sh`
+# goes green for `MapRendering`/`issue`. It edits no requirement text.
+schema: spec-driven
+created: 2027-01-02
+x-issue: 1768
+skip_specs: true

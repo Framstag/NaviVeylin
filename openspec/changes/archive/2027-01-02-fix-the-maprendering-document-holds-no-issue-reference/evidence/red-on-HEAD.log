@@ -1,0 +1,3 @@
+FAIL theMapRenderingDocumentCarriesNoIssueReference — MapRendering.md names 1 issue citation(s); the normative layer holds none
+PASS theFollowRuleStays
+FAIL theMovedProvenanceIsInTheWhyCompanion — MapRendering.why.md lacks #124

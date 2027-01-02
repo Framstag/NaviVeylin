@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="docpurity" tests="3" failures="2">
+  <testcase classname="docpurity" name="theMapRenderingDocumentCarriesNoIssueReference"><failure message="MapRendering.md names 1 issue citation(s); the normative layer holds none"></failure></testcase>
+  <testcase classname="docpurity" name="theFollowRuleStays"></testcase>
+  <testcase classname="docpurity" name="theMovedProvenanceIsInTheWhyCompanion"><failure message="MapRendering.why.md lacks #124"></failure></testcase>
+</testsuite>

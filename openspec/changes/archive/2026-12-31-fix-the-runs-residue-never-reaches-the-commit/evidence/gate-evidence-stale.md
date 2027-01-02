@@ -1,6 +1,6 @@
 # Gate evidence stale after rebase
 
-Branch `fix/issue-1823-root-scratch-files-gate-run-log-and-a-ro` was rebased onto `38c1af43ed8bd35090e95c855040f93908831c7e` after its gate ran. The rebase rewrote the commits the gate read,
+Branch `fix/issue-1823-root-scratch-files-gate-run-log-and-a-ro` was rebased onto `b6153873b09619d4375eb0cec7e481f3f5031415` after its gate ran. The rebase rewrote the commits the gate read,
 so the gate evidence below no longer describes the tree the base receives. The landing must not read it
 as a verdict; CI on the new head validates the rebased branch.
 

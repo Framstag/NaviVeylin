@@ -1,0 +1,28 @@
+{
+  "profile": 1,
+  "comment": "The vehicle feature's words — one car's stored energy need, the socket class a plug slot offers, and the minimum power that slot requires.",
+  "rows": [
+    {
+      "key": "vehicle#entity",
+      "definition": "One car whose energy needs the app stores: a label, an energy kind and the two plug slots it charges through.",
+      "not": "not the routing vehicle a navigation was started with, which is the engine's bicycle, car or foot profile",
+      "surfaces": { "type": "VehicleProfile" },
+      "anchor": ["rule: a stored vehicle profile changes no search and no route"]
+    },
+    {
+      "key": "plugType#entity",
+      "definition": "The socket class one inlet of a vehicle accepts, the AC slot and the DC slot each offering the four types of its own class.",
+      "not": "not the minimum power its slot requires, which is the one number entered beside the type",
+      "surfaces": { "type": "AcPlugType" },
+      "anchor": ["rule: a plug slot offers only its socket class's four types, each beside its minimum power."]
+    },
+    {
+      "key": "chargingSpeed#attribute",
+      "definition": "The minimum power a vehicle's inlet needs from a charging station, one value per plug slot and 0 for no minimum.",
+      "not": "not the station's own output, which is what a later match compares this value against",
+      "surfaces": { "property": "acMinKw" },
+      "unit": "kilowatts",
+      "anchor": ["rule: a plug slot offers only its socket class's four types, each beside its minimum power."]
+    }
+  ]
+}

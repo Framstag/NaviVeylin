@@ -4,6 +4,8 @@ import com.naviveylin.settings.DarkModePreference
 import com.naviveylin.settings.migrateLegacySettings
 
 import com.naviveylin.core.geometry.VehicleAnchorPosition
+import com.naviveylin.core.vehicle.VehicleProfile
+import com.naviveylin.core.vehicle.VehicleStore
 import kotlinx.serialization.json.Json
 import org.junit.Assert.*
 import org.junit.Test
@@ -247,5 +249,29 @@ class AppSettingsTest {
             AppSettings(longPressTimeoutMs = 4000).effectiveLongPressTimeoutMs
         )
         assertEquals(500, AppSettings().effectiveLongPressTimeoutMs)
+    }
+
+    @Test
+    fun aFileWithoutVehicleFieldsLoadsAnEmptyVehicleList() {
+        // A settings file written before the vehicle field existed decodes to an empty list rather than
+        // failing the whole document (spec: `vehicle-profile` — "The vehicle list round-trips through the
+        // settings file").
+        val loaded = json.decodeFromString(AppSettings.serializer(), """{"followMode":true}""")
+        assertTrue(loaded.followMode)
+        assertTrue(loaded.vehicleStore.vehicles.isEmpty())
+        assertNull(loaded.vehicleStore.defaultVehicleId)
+        assertTrue(loaded.vehicleStore.deviceBindings.isEmpty())
+    }
+
+    @Test
+    fun theVehicleListSurvivesAReload() {
+        // The store is one field of the document, so a reload returns the profiles, the default mark, the
+        // head unit's binding and the auto-create flags (spec: `vehicle-profile` — same requirement).
+        val store = VehicleStore(listOf(VehicleProfile(id = "v-1", label = "Familienauto")))
+            .withDefault("v-1")
+            .withDeviceBinding("head-1", "v-1")
+        val encoded = json.encodeToString(AppSettings.serializer(), AppSettings(vehicleStore = store))
+        val decoded = json.decodeFromString(AppSettings.serializer(), encoded)
+        assertEquals(store, decoded.vehicleStore)
     }
 }

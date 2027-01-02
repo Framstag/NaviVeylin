@@ -4,8 +4,8 @@ import androidx.annotation.StringRes
 import com.naviveylin.R
 
 /**
- * The four settings topics, in the order the root page shows them (spec: `settings-taxonomy` — "The
- * settings root holds four topics and no deeper level"). Declaration order *is* the root order, so a
+ * The five settings topics, in the order the root page shows them (spec: `settings-taxonomy` — "The
+ * settings root holds five topics and no deeper level"). Declaration order *is* the root order, so a
  * topic is added by declaring it here and giving it a table in [SettingsRegistry], never by sorting
  * names at render time.
  *
@@ -17,6 +17,9 @@ import com.naviveylin.R
 enum class SettingsTopic(@param:StringRes val titleRes: Int) {
     MAP(R.string.settings_topic_map),
     NAVIGATION_AND_ROUTE(R.string.settings_topic_navigation),
+
+    /** The stored vehicles and the editor of the default one (spec: `vehicle-profile`). */
+    VEHICLE(R.string.settings_topic_vehicle),
     HINTS_AND_LANGUAGE(R.string.settings_topic_hints),
     ADVANCED(R.string.settings_topic_advanced)
 }

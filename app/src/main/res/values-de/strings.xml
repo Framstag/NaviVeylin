@@ -515,4 +515,39 @@
     <string name="route_colour_refused_text">Abgelehnt: Textkontrast %1$s:1, nötig sind %2$s:1</string>
     <string name="route_colour_refused_edge">Abgelehnt: Randkontrast %1$s:1, nötig sind %2$s:1</string>
     <string name="route_colour_refused_hue">Abgelehnt: Farbton %1$s° von einer Straßenfarbe, nötig sind %2$s°</string>
+
+    <!-- Der Themenbereich "Fahrzeug" (Spec: `vehicle-profile`): die gespeicherte Fahrzeugliste, die Marke
+         für das Standardfahrzeug und das Fahrzeug der laufenden Sitzung, und der Editor des
+         Standardfahrzeugs. -->
+    <string name="settings_topic_vehicle">Fahrzeug</string>
+    <string name="settings_section_vehicle">Fahrzeug</string>
+    <string name="settings_vehicle_list">Fahrzeug</string>
+    <string name="settings_vehicle_list_help">Das Standardfahrzeug gilt für die Autonavigation am Telefon und für eine projizierte Sitzung, deren Auto kein Modell nennt.</string>
+    <string name="settings_vehicle_mark_default">Standard</string>
+    <string name="settings_vehicle_mark_session">Sitzung</string>
+    <string name="settings_vehicle_label">Bezeichnung</string>
+    <string name="settings_vehicle_label_help">Der Name, unter dem dieses Fahrzeug aufgelistet und angesagt wird.</string>
+    <string name="settings_vehicle_energy_kind">Energieart</string>
+    <string name="settings_vehicle_energy_kind_help">Ein Verbrennerfahrzeug blendet die Ladestecker aus; ein gespeicherter Steckerwert bleibt erhalten.</string>
+    <string name="settings_vehicle_energy_unset">Nicht gesetzt</string>
+    <string name="settings_vehicle_energy_combustion">Verbrenner</string>
+    <string name="settings_vehicle_energy_electric">Elektrisch</string>
+    <string name="settings_vehicle_energy_plugin_hybrid">Plug-in-Hybrid</string>
+    <string name="settings_vehicle_ac_plug">AC-Stecker</string>
+    <string name="settings_vehicle_ac_plug_help">Die AC-Buchse, an der dieses Fahrzeug laden kann.</string>
+    <string name="settings_vehicle_dc_plug">DC-Stecker</string>
+    <string name="settings_vehicle_dc_plug_help">Die DC-Buchse, an der dieses Fahrzeug laden kann.</string>
+    <string name="settings_vehicle_no_ac_plug">Kein AC-Stecker</string>
+    <string name="settings_vehicle_no_dc_plug">Kein DC-Stecker</string>
+    <string name="settings_vehicle_ac_min_kw">Minimale AC-Leistung</string>
+    <string name="settings_vehicle_dc_min_kw">Minimale DC-Leistung</string>
+    <string name="settings_vehicle_kw">%1$d kW</string>
+    <string name="plug_ac_type_1">Typ 1</string>
+    <string name="plug_ac_type_2">Typ 2</string>
+    <string name="plug_ac_type_2_cable">Typ 2 Kabel</string>
+    <string name="plug_ac_tesla_destination">Tesla Destination</string>
+    <string name="plug_dc_type_1_combo">Typ 1 Combo</string>
+    <string name="plug_dc_type_2_combo">Typ 2 Combo</string>
+    <string name="plug_dc_chademo">CHAdeMO</string>
+    <string name="plug_dc_tesla_supercharger">Tesla Supercharger</string>
 </resources>

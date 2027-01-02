@@ -1,6 +1,7 @@
 package com.naviveylin.settings
 
 import com.naviveylin.data.AmbientLightSensitivity
+import com.naviveylin.core.vehicle.VehicleStore
 import android.content.Context
 import android.util.Log
 import com.naviveylin.mapsource.StoredMapUpdate
@@ -200,7 +201,16 @@ data class AppSettings(
      * read, so a deleted map cannot leave a stale row (spec: `map-updates` — "The check result survives a
      * restart", "A stale result is replaced, not merged"). Additive with a default.
      */
-    val mapUpdates: List<StoredMapUpdate> = emptyList()
+    val mapUpdates: List<StoredMapUpdate> = emptyList(),
+    /**
+     * The vehicle side of this document: the stored profiles, the one default vehicle, the per-device
+     * bindings of an AAOS head unit, the auto-create flags and the running session's vehicle (spec:
+     * `vehicle-profile` — "The vehicle list round-trips through the settings file"). One field rather than
+     * four, so the "exactly one default" rule is repaired in one place: [SettingsStorage]'s reader returns
+     * the document with `vehicleStore.repaired()`. Additive with a default, so a settings file written
+     * before the field existed decodes to an empty list.
+     */
+    val vehicleStore: VehicleStore = VehicleStore()
 ) {
     /**
      * The long-press duration the map actually uses: [longPressTimeoutMs] clamped to
@@ -306,6 +316,9 @@ class SettingsStorage @Inject constructor(
             // versions): true -> HIGH, false -> OFF. The re-encoded text still
             // decodes through the regular serializer; unknown keys are ignored.
             json.decodeFromString(AppSettings.serializer(), migrateLegacySettings(file.readText()))
+                // The "exactly one vehicle is the default" rule is repaired on every load, so a
+                // hand-edited file or a dangling id never reaches a reader (design D5).
+                .let { loaded -> loaded.copy(vehicleStore = loaded.vehicleStore.repaired()) }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to load settings, using defaults", e)
             AppSettings()

@@ -32,6 +32,12 @@
     <string name="overspeed_warning">Geschwindigkeitswarnung</string>
     <string name="vehicle_position_routing">Fahrzeugposition (Navigation)</string>
     <string name="vehicle_position_free_driving">Fahrzeugposition (freies Fahren)</string>
+    <string name="chosen_vehicle">Fahrzeug: %1$s</string>
+    <string name="chosen_vehicle_source_model_match">aus dem Fahrzeugmodell gewählt</string>
+    <string name="chosen_vehicle_source_this_head_unit">an dieses Gerät gebunden</string>
+    <string name="chosen_vehicle_source_created">für dieses Fahrzeug angelegt</string>
+    <string name="chosen_vehicle_source_default">das Standardfahrzeug</string>
+    <string name="chosen_vehicle_source_none">kein Fahrzeug</string>
     <string name="adjust_nav_settings">Navigationseinstellungen anpassen</string>
     <string name="view_crash_logs">Absturz- und Sitzungsprotokolle anzeigen</string>
     <string name="app_information">App-Informationen</string>

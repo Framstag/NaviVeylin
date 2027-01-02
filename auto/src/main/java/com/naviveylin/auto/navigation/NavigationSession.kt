@@ -46,6 +46,15 @@ import com.naviveylin.auto.host.SessionLog
 import com.naviveylin.auto.host.guardedHostCall
 import com.naviveylin.auto.host.SESSION_DIAG_TAG
 import com.naviveylin.auto.host.ErrorScreen
+import com.naviveylin.auto.host.CarHardwareModelSource
+import com.naviveylin.auto.host.ChosenVehicle
+import com.naviveylin.auto.host.ChosenVehicleRecord
+import com.naviveylin.auto.host.carSurfaceOf
+import com.naviveylin.auto.host.headUnitIdOf
+import com.naviveylin.core.vehicle.CarSurface
+import com.naviveylin.core.vehicle.SelectionLog
+import com.naviveylin.core.vehicle.VehicleSelection
+import com.naviveylin.core.vehicle.VehicleStoreCodec
 import com.naviveylin.auto.host.readDeepLinkPayload
 import com.naviveylin.auto.host.deepLinkAction
 import com.naviveylin.auto.host.DeepLinkAction
@@ -251,6 +260,14 @@ class NavigationSession : Session() {
                 .onSuccess { updateDarkModePreference(it) }
                 .onFailure { Log.w(TAG, "dark mode preference load failed — default AUTOMATIC", it) }
         }
+        // The vehicle this session presents (spec: `vehicle-profile` — "A car session selects the
+        // vehicle the car identifies"): chosen once per session from the host's model, or from this
+        // surface's fallback, on the main dispatcher and with its own confinement — a refused host call
+        // must cost the vehicle, never the session (design D6/D7, `DesignCrossVariant.md` §8c).
+        scope.launch(CoroutineName("vehicle-selection")) {
+            runCatching { selectVehicle() }
+                .onFailure { Log.w(TAG, "vehicle selection failed", it) }
+        }
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 // Each lifecycle step is confined on its own (spec: car-host-fault-isolation —
@@ -314,6 +331,9 @@ class NavigationSession : Session() {
                 // the start publish, in the clearing direction.
                 publishCarSessionPresenceOnDestroy(presence = ::carSessionPresence)
                 SessionLog.push("car session presence: ended")
+                // The car's preferences root names the live session's vehicle, so the record ends with
+                // the session (design D7/D9). In memory only: no host call, and nothing to confine.
+                ChosenVehicleRecord.publish(null)
                 // NavigationManager cleanup (may be mid-navigation; the
                 // controller never throws). Only if it was ever created.
                 guardedHostCall("navigation manager destroy", tag = SESSION_DIAG_TAG) {
@@ -347,6 +367,39 @@ class NavigationSession : Session() {
 
     internal val navigationViewModel: NavigationViewModel by lazy {
         entryPoint.navigationViewModel()
+    }
+
+    /**
+     * Chooses this session's vehicle and applies it (spec: `vehicle-profile` — "A car session selects the
+     * vehicle the car identifies"). The store goes back through the car's own settings provider, so a
+     * profile created here is the one the phone's vehicle topic lists; the chosen profile is recorded for
+     * the car's preferences root, which names it and the source it was chosen by (design D9).
+     *
+     * The model read answers null whenever the host reports none, and [VehicleSelection] then takes the
+     * surface's fallback — the AAOS device binding or the phone's one-time profile (design D6).
+     */
+    private suspend fun selectVehicle() {
+        val provider = entryPoint.autoSettingsProvider()
+        val settings = provider.load()
+        // A host that has not negotiated yet answers no level, which counts as an unreadable model.
+        val carApiLevel = runCatching { carContext.carAppApiLevel }.getOrDefault(0)
+        val surface = carSurfaceOf(carContext)
+        val result = VehicleSelection(
+            carApiLevel = carApiLevel,
+            log = SelectionLog { line -> DiagnosticsLog.log(SESSION_DIAG_TAG, line) }
+        ).selectForCarSession(
+            store = VehicleStoreCodec.decode(settings.vehicleStoreJson),
+            surface = surface,
+            deviceId = if (surface == CarSurface.AAOS) headUnitIdOf(carContext) else null,
+            model = CarHardwareModelSource(carContext).fetchModel()
+        )
+        val storeJson = VehicleStoreCodec.encode(result.store)
+        if (storeJson != settings.vehicleStoreJson) {
+            provider.save(settings.copy(vehicleStoreJson = storeJson))
+        }
+        ChosenVehicleRecord.publish(
+            result.vehicle?.let { ChosenVehicle(label = it.label, source = result.source) }
+        )
     }
 
     /**

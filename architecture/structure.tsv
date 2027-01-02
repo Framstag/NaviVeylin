@@ -176,3 +176,7 @@ core	com.naviveylin.core.platform	platform	-	concept,port,feature/search
 core	com.naviveylin.core.port	port	-	concept
 core	com.naviveylin.core.runtime	platform	-	concept,port
 core	com.naviveylin.core.search	feature	search	concept,port
+# The vehicle-energy-profile change (item #1785) added com.naviveylin.core.vehicle — the profile types and the
+# selection rules the phone's vehicle topic and the car session share — so the row set gained one row: one row
+# added, none split.
+core	com.naviveylin.core.vehicle	feature	vehicle	concept,port

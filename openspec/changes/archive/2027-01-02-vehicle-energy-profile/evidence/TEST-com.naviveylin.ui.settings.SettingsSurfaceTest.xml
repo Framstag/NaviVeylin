@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.ui.settings.SettingsSurfaceTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2027-01-02T01:36:45.688Z" hostname="dingens" time="27.122">
+  <properties/>
+  <testcase name="theMapKeepsRenderingWhileTheSurfaceIsOpen" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="18.104"/>
+  <testcase name="aTopicPageShowsSections" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.747"/>
+  <testcase name="theMapMenuOpensTheRoot" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="1.1"/>
+  <testcase name="theSheetRowClosesTheSheetAndOpensTheSurface" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="1.448"/>
+  <testcase name="aSharedRowCarriesNoSurfaceIcon" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.565"/>
+  <testcase name="theStartScreenMenuOpensTheRoot" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.936"/>
+  <testcase name="theRootShowsFiveTopicsAndNoSettingRow" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.428"/>
+  <testcase name="theVehicleTopicMarksDefaultAndSessionVehicle" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="1.577"/>
+  <testcase name="aShortHelpLineSitsUnderTheLabel" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.367"/>
+  <testcase name="anInapplicableSectionIsOmitted" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.438"/>
+  <testcase name="dismissingReturnsTheUntouchedMap" classname="com.naviveylin.ui.settings.SettingsSurfaceTest" time="0.391"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

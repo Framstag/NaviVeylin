@@ -55,5 +55,13 @@ data class AutoSettings(
      */
     val routeColourDay: String? = null,
     /** The active route's dark fill colour as a stylesheet hex, or `null` for the stylesheet default. */
-    val routeColourNight: String? = null
+    val routeColourNight: String? = null,
+    /**
+     * The vehicle side of the shared document, carried as the settings file stores it: `VehicleStore`
+     * encoded by [VehicleStoreCodec], because a `port` package may import a `concept` and nothing else
+     * (`architecture/structure.tsv`, spec `package-structure`). The car session decodes it, selects from it
+     * and writes it back, so a profile created on the car is one the phone's vehicle topic then lists
+     * (spec: `vehicle-profile` — "A car session selects the vehicle the car identifies").
+     */
+    val vehicleStoreJson: String = ""
 )

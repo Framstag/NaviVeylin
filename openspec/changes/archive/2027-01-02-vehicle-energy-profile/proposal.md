@@ -1,5 +1,7 @@
 # Proposal — vehicle-energy-profile
 
+- LOOP-ROUTE: guidelines/DesignStack.md §9
+
 ## Why
 
 E-mobility needs a per-vehicle energy profile before NaviVeylin can find the next fitting charging or

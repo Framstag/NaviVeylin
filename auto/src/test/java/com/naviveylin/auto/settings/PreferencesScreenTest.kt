@@ -2,14 +2,17 @@ package com.naviveylin.auto.settings
 
 import androidx.car.app.CarContext
 import androidx.car.app.model.Row
+import com.naviveylin.auto.host.ChosenVehicle
 import com.naviveylin.core.port.AutoSettings
 import com.naviveylin.core.port.AutoSettingsProvider
+import com.naviveylin.core.vehicle.SelectionSource
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -18,6 +21,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -90,6 +94,33 @@ class PreferencesScreenTest {
         screen.onGetTemplate().singleList!!.items.forEach { item ->
             assertEquals(0, (item as Row).texts.orEmpty().size)
         }
+    }
+
+    /**
+     * Spec case: the root names the chosen vehicle and its source (spec: `vehicle-profile` — "The car's
+     * preferences root names the chosen vehicle"). The row is read-only and appears only while a session
+     * has chosen a vehicle, so the topic list alone is what a driver without one sees.
+     */
+    @Test
+    fun theRootNamesTheChosenVehicleAndItsSource() = runTest(testDispatcher) {
+        coEvery { provider.load() } returns AutoSettings()
+        val chosen = MutableStateFlow<ChosenVehicle?>(null)
+
+        val screen = PreferencesScreen(carContext, provider, chosenVehicle = chosen)
+        advanceUntilIdle()
+
+        // No session has chosen a vehicle: the root is the three topics and no vehicle row.
+        assertEquals(3, screen.onGetTemplate().singleList!!.items.size)
+
+        chosen.value = ChosenVehicle(label = "Model 3 Long Range", source = SelectionSource.MODEL_MATCH)
+
+        val items = screen.onGetTemplate().singleList!!.items
+        assertEquals(4, items.size)
+        val row = items.last() as Row
+        assertEquals("Vehicle: Model 3 Long Range", row.title.toString())
+        assertEquals(listOf("chosen from the car model"), row.texts.map { it.toString() })
+        // Read-only: the row carries no click listener, so nothing on the car edits the profile (design D9).
+        assertTrue(row.onClickDelegate == null)
     }
 
     @Test

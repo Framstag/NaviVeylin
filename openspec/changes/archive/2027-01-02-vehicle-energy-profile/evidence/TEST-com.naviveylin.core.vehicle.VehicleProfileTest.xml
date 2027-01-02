@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.core.vehicle.VehicleProfileTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2027-01-02T01:32:54.379Z" hostname="dingens" time="1.267">
+  <properties/>
+  <testcase name="anUnsetEnergyKindKeepsThePlugSlots" classname="com.naviveylin.core.vehicle.VehicleProfileTest" time="0.257"/>
+  <testcase name="theVehicleListSurvivesAReload" classname="com.naviveylin.core.vehicle.VehicleProfileTest" time="0.84"/>
+  <testcase name="theDcSlotOffersOnlyDcSocketTypes" classname="com.naviveylin.core.vehicle.VehicleProfileTest" time="0.001"/>
+  <testcase name="removingTheDefaultLeavesAnotherDefault" classname="com.naviveylin.core.vehicle.VehicleProfileTest" time="0.006"/>
+  <testcase name="selectingADefaultMovesTheMark" classname="com.naviveylin.core.vehicle.VehicleProfileTest" time="0.002"/>
+  <testcase name="anUnknownKeyKeepsTheStoredVehicles" classname="com.naviveylin.core.vehicle.VehicleProfileTest" time="0.123"/>
+  <testcase name="aFileWithoutVehicleFieldsLoadsEmpty" classname="com.naviveylin.core.vehicle.VehicleProfileTest" time="0.002"/>
+  <testcase name="aCombustionVehicleHidesThePlugSlots" classname="com.naviveylin.core.vehicle.VehicleProfileTest" time="0.001"/>
+  <testcase name="theAcSlotOffersOnlyAcSocketTypes" classname="com.naviveylin.core.vehicle.VehicleProfileTest" time="0.001"/>
+  <testcase name="anElectricVehicleRoundTripsItsPlugSlots" classname="com.naviveylin.core.vehicle.VehicleProfileTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

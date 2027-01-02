@@ -82,6 +82,16 @@ The smoothed view a follow mode animates, as distinct from the raw fix driving i
 - anchor: rule: the session's own camera moves are the only ones while it is open.
 
 
+## chargingSpeed#attribute
+
+The minimum power a vehicle's inlet needs from a charging station, one value per plug slot and 0 for no minimum.
+
+- not: not the station's own output, which is what a later match compares this value against
+- home: feature/vehicle
+- surfaces: property=acMinKw
+- anchor: rule: a plug slot offers only its socket class's four types, each beside its minimum power.
+
+
 ## compass#entity
 
 The control that returns a turned map to north and reports how far it is turned.
@@ -342,6 +352,16 @@ Content painted over the map for one presentation, owning no map data of its own
 - anchor: rule: a Compose map-content overlay sits above the frame bitmap and below the markers
 
 
+## plugType#entity
+
+The socket class one inlet of a vehicle accepts, the AC slot and the DC slot each offering the four types of its own class.
+
+- not: not the minimum power its slot requires, which is the one number entered beside the type
+- home: feature/vehicle
+- surfaces: type=AcPlugType
+- anchor: rule: a plug slot offers only its socket class's four types, each beside its minimum power.
+
+
 ## polyline#entity
 
 The path the route follows, as the ordered points a surface draws through.
@@ -500,6 +520,16 @@ A newer copy of an installed basemap, staged and swapped in when it is complete.
 - home: feature/mapsource
 - surfaces: type=Update
 - anchor: case: app: MapManagerUpdatesQueueTest updateOneItemRunsOnlyThatOne
+
+
+## vehicle#entity
+
+One car whose energy needs the app stores: a label, an energy kind and the two plug slots it charges through.
+
+- not: not the routing vehicle a navigation was started with, which is the engine's bicycle, car or foot profile
+- home: feature/vehicle
+- surfaces: type=VehicleProfile
+- anchor: rule: a stored vehicle profile changes no search and no route
 
 
 ## version#entity

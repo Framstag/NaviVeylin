@@ -59,6 +59,8 @@ import com.naviveylin.R
 import com.naviveylin.core.runtime.BasemapReloadNotifier
 import com.naviveylin.core.runtime.BundledMapStyles
 import com.naviveylin.core.geometry.VehicleAnchorPosition
+import com.naviveylin.core.vehicle.VehicleProfile
+import com.naviveylin.core.vehicle.VehicleStore
 import com.naviveylin.settings.AppSettings
 import com.naviveylin.data.AssetCopier
 import com.naviveylin.settings.DarkModeController
@@ -132,22 +134,22 @@ class SettingsSurfaceTest : SettingsSurfaceTestBase() {
      * topics"; tasks.md 2.1 `theRootShowsSixTopicsAndNoSettingRow`).
      */
     /**
-     * The root is the four topics, in the spec's order, and nothing else (spec: `settings-taxonomy` —
-     * "The settings root holds four topics and no deeper level").
+     * The root is the five topics, in the spec's order, and nothing else (spec: `settings-taxonomy` —
+     * "The settings root holds five topics and no deeper level").
      *
      * The Map Manager and the About dialog are surfaces of their own, reached from the map menu, so
      * neither is an entry here: a topic exists only while it owns a stored setting (case
      * `SettingsRegistryTest#everyTopicTheRootOffersHoldsARow`).
      */
     @Test
-    fun theRootShowsFourTopicsAndNoSettingRow() {
+    fun theRootShowsFiveTopicsAndNoSettingRow() {
         launchSurface()
         composeRule.onNodeWithTag(SETTINGS_SURFACE_TAG).assertIsDisplayed()
         composeRule.onNodeWithTag(SETTINGS_ROOT_TAG).assertIsDisplayed()
         for (topic in SettingsTopic.values()) {
             composeRule.onNodeWithText(context.getString(topic.titleRes)).assertIsDisplayed()
         }
-        assertEquals("the root holds four topics", 4, SettingsTopic.values().size)
+        assertEquals("the root holds five topics", 5, SettingsTopic.values().size)
         // No setting row is on the root: a row would be a control, and the root holds none.
         composeRule.onAllNodes(isToggleable(), useUnmergedTree = true).assertCountEquals(0)
     }
@@ -501,6 +503,36 @@ class SettingsSurfaceTest : SettingsSurfaceTestBase() {
             viewportBefore,
             viewModel.uiState.value.viewport
         )
+    }
+
+    /**
+     * The vehicle topic marks the default vehicle and the vehicle the running car session chose, each on
+     * its own option (spec: `vehicle-profile` — "The vehicle topic marks default and session vehicle";
+     * tasks.md 2.2 `theVehicleTopicMarksDefaultAndSessionVehicle`). The list is a `SELECT`, so the marks
+     * are asserted on the options it opens.
+     */
+    @Test
+    fun theVehicleTopicMarksDefaultAndSessionVehicle() {
+        val family = VehicleProfile(id = "v-family", label = "Familienauto")
+        val rental = VehicleProfile(id = "v-rental", label = "Mietwagen")
+        val store = VehicleStore(listOf(family, rental))
+            .withDefault(family.id)
+            .withSessionVehicle(rental.id)
+        runBlocking { SettingsStorage(context).save(AppSettings(vehicleStore = store)) }
+        runBlocking { controller.load() }
+        launchSurface(topic = SettingsTopic.VEHICLE)
+
+        composeRule.onNodeWithTag(SETTINGS_ROW_TAG_PREFIX + "vehicle-list")
+            .performScrollTo().performClick()
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag(SETTINGS_SELECT_OPTION_TAG_PREFIX + family.id)
+            .assertIsSelected()
+            .assert(hasText(label(R.string.settings_vehicle_mark_default), substring = true))
+        composeRule.onNodeWithTag(SETTINGS_SELECT_OPTION_TAG_PREFIX + rental.id)
+            .assertIsNotSelected()
+            .assert(hasText(label(R.string.settings_vehicle_mark_session), substring = true))
+        composeRule.onNodeWithTag(SETTINGS_SELECT_TAG).assertIsDisplayed()
     }
 
 }

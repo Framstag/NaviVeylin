@@ -81,6 +81,13 @@ the route check resolves.
   movement threshold; release native handles on close.
 - **Rule: external data access is read-on-demand, never persisted, and permission-gated** External data access (contacts etc.) is read-on-demand, never persisted,
   and permission-gated.
+- **Rule: a stored vehicle profile changes no search and no route** The vehicle list is one stored setting
+  and nothing reads it in this change: a search request built with a configured vehicle equals the one
+  built with none, and no POI list, route calculation or announcement consults an energy kind, a plug
+  type or a minimum charging power. The filter arrives with the JNI socket values (change
+  `vehicle-energy-profile`, design D10), and the inertness case
+  `VehicleSelectionTest#aConfiguredVehicleLeavesASearchRequestUnchanged` is what keeps a store-only
+  change from drifting into an evaluation.
 - **Rule: search never crashes the process, whatever the data consistency** **MUST**: search never crashes the process, whatever the data consistency.
 - **Rule: name matching is the map library's job** **MUST**: name matching is the map library's job: the app passes the query through
   and never re-implements matching per surface, so the phone dialog and the car

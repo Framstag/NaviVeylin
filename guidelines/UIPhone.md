@@ -300,9 +300,9 @@ Source: specs `settings-surface`, `settings-taxonomy`; change `settings-taxonomy
 overlay — are `UIPhoneMap.md` §7 and §8.
 
 - **Rule: the phone's settings are one surface, rendered from one registry.** `SettingsSurfaceHost`
-  draws the four topics and each topic page from `SettingsRegistry.root`; a row is a `SettingSpec`,
-  so adding a setting is one table entry and never a composable. The root shows the four topics and
-  no setting row (`SettingsSurfaceTest#theRootShowsFourTopicsAndNoSettingRow`).
+  draws the five topics and each topic page from `SettingsRegistry.root`; a row is a `SettingSpec`,
+  so adding a setting is one table entry and never a composable. The root shows the five topics and
+  no setting row (`SettingsSurfaceTest#theRootShowsFiveTopicsAndNoSettingRow`).
 - **Rule: the root offers only topics that own a setting.** A subject that is a screen or a dialog is
   not a topic: the Map Manager stays its own screen and the About dialog its own surface, both
   reached from the map menu, and the settings root holds no entry that opens onto a page with nothing
@@ -336,4 +336,19 @@ overlay — are `UIPhoneMap.md` §7 and §8.
   `settings-surface` — "A change applies immediately and persists"; cases
   `MapCanvasViewModelDarkModeTest#aSurfaceWriteOfTheDarkModePreferenceReachesTheRunningMap`,
   `#aSurfaceWriteOfTheAmbientLightSensitivityReachesTheRunningMap`).
+- **Rule: the vehicle topic is a list of vehicles and one editor page per vehicle.** The fifth topic,
+  "Fahrzeug", holds the stored profiles: the list marks the default vehicle and, while a car session is
+  active, the vehicle that session chose, and a vehicle's page edits its label, its energy kind and its
+  two plug slots. The topic draws from its own row table (`ui/settings/specs/VehicleTopic.kt`), so the
+  surface is still one registry and still no composable (spec `vehicle-profile` — "The chosen vehicle is
+  visible on both surfaces and on the diagnostics line"; case
+  `SettingsSurfaceTest#theVehicleTopicMarksDefaultAndSessionVehicle`).
+- **Rule: a plug slot offers only its socket class's four types, each beside its minimum power.** The AC
+  picker offers Type 1, Type 2, Type 2 Cable and Tesla Destination, the DC picker Type 1 Combo, Type 2
+  Combo, Chademo and Tesla Supercharger — each with a "no plug" entry and no type of the other class,
+  and each name is the spelling libosmscout's `ChargingStationFeature` gives it, because a later change
+  matches a charging station against it. A slot's minimum power is entered in kW beside it, where 0
+  means no minimum (spec `vehicle-profile` — "Each plug slot offers only its socket class's four
+  types"); a combustion vehicle shows neither picker and keeps what it stored (cases
+  `VehicleProfileTest#theAcSlotOffersOnlyAcSocketTypes`, `#aCombustionVehicleHidesThePlugSlots`).
 

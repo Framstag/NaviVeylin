@@ -3798,13 +3798,17 @@ case_workflow_theScanRecordIsFetchedBeforeItsRowRuns() {
                      inside && /^[[:space:]]*- name:/ { inside = 0 } inside" "$file")
   [ -n "$fetch_block" ] || fail "no step fetches this commit's record"
 
-  # The records are fetched from the scan workflow, under the artifact names the scan publishes — two names, so
-  # a rename on either side is a red case rather than a row that silently reads nothing.
+  # The records are fetched under the names the workflows that publish them use — the scan's two, and the build's
+  # inventory beside them (the `vulnerability-*` rows measure the SBOM the build uploads, so a tick that fetched
+  # no SBOM would select no row and read a report of nothing) — three names, so a rename on either side is a red
+  # case rather than a row that silently reads nothing.
   assert_contains "$fetch_block" "--workflow sonar.yml" "the fetch does not ask the scan workflow"
+  assert_contains "$fetch_block" "--workflow build.yml" "the fetch does not ask the build for its inventory"
   artifact=$(printf '%s\n' "$fetch_block" | grep -o -- '--artifact [A-Za-z0-9_.-]*' | awk '{ print $2 }')
   assert_contains "$artifact" "scan-inputs" "the fetch asks for the scan's result record"
   assert_contains "$artifact" "sonar-findings" "the fetch asks for the scan's findings record"
-  assert_eq "2" "$(printf '%s\n' "$artifact" | grep -c .)" "the scan publishes two records and the fetch names both"
+  assert_contains "$artifact" "naviveylin-sbom" "the fetch asks for the build's inventory record"
+  assert_eq "3" "$(printf '%s\n' "$artifact" | grep -c .)" "the scan's two records and the build's inventory are all fetched"
   assert_contains "$fetch_block" "scan-ready" "the fetch reports whether the scan's record exists yet"
   sonar_upload=$(awk '
     function flush() { if (body ~ /name: scan-inputs/) printf "%s", body; body = "" }
@@ -3906,14 +3910,16 @@ case_workflow_aRedRecordRunsNoRecordRow() {
   [ -f "$file" ] || fail "the sensor pipeline has no file"
 
   # Each row step with the gate that stands above it: the record rows wait for a conclusion of `success`,
-  # the other rows do not (a red build is exactly what one of them reports) — and the analysis rows wait for
-  # the findings record's own readiness, because that record is a second artifact of the scan's pipeline.
+  # the other rows do not (a red build is exactly what one of them reports) — the analysis rows wait for
+  # the findings record's own readiness, because that record is a second artifact of the scan's pipeline — and
+  # the inventory rows are a fifth family, gated on the SBOM's readiness because that is the artifact their
+  # report is measured from.
   steps=$(awk '
     /^ +- name: / { gate = "" }
     /^ +if: / { gate = $0 }
     /run: bash tools\/sensors\/run\.sh --due .*--rows / { printf "%s\t%s\n", gate, $0 }
   ' "$file")
-  assert_eq "4" "$(printf '%s\n' "$steps" | grep -c .)" "the pipeline has one row step per family of rows"
+  assert_eq "5" "$(printf '%s\n' "$steps" | grep -c .)" "the pipeline has one row step per family of rows"
 
   record_step=$(printf '%s\n' "$steps" | grep "conclusion == 'success'" || true)
   scan_step=$(printf '%s\n' "$steps" | grep 'scan-ready' || true)

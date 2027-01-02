@@ -620,10 +620,14 @@ case_lib_noProjectValueInTheEngine() {
   [ -z "$hits" ] || fail "a project value appears in the engine: $hits"
 
   # The second half of the invariant: no value of the profile's vocabularies is named by the engine either.
-  # A comment may quote one; code may not.
+  # A comment may quote one; code may not — and a `java.` package path is not code naming the value: the
+  # JDK's own `java.security` import in `Fingerprint.java` is a package, while the vocabulary's `security` is
+  # a tracker category, so an import or a package line is excluded rather than the value being renamed (#1356).
   while IFS= read -r value; do
     [ -n "$value" ] || continue
-    hits=$(grep -nw -- "$value" $files 2>/dev/null | grep -vE ':[[:space:]]*(#|//|\*|/\*)' || true)
+    hits=$(grep -nw -- "$value" $files 2>/dev/null \
+      | grep -vE ':[[:space:]]*(#|//|\*|/\*)' \
+      | grep -vE ':[[:space:]]*(import|package)[[:space:]]' || true)
     [ -z "$hits" ] || fail "the engine names the profile value '$value' instead of reading it: $hits"
   done < <(core Profile "$(profile_path)" namespaces.category)
 }

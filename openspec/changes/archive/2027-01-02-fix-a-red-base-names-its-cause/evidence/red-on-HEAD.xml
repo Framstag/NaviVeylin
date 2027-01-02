@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own output against base 9266b1191d357b1c586b4f51fbbf10f4466afe03 — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case run#aRedBaseNamesTheCauseItRead (base 9266b119)" tests="1" failures="1" errors="0" timestamp="2027-01-02T20:55:39Z">
+  <testcase classname="run" name="aRedBaseNamesTheCauseItRead">
+    <failure message="and names the cause beside it: 'Build Debug APK / Run unit tests' not found">the refusal carries the reading's word alone, so the cause the profile's own command read is not named (issue #1934).</failure>
+  </testcase>
+</testsuite>

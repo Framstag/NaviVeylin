@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Transcribed from the runner's own output on the change — tools/loop/tests/loop-selftest.sh writes no JUnit XML. -->
+<testsuite name="tools/loop/tests/loop-selftest.sh --case run#aRedBaseNamesTheCauseItRead (change fix-a-red-base-names-its-cause)" tests="1" failures="0" errors="0" timestamp="2027-01-02T20:56:45Z">
+  <testcase classname="run" name="aRedBaseNamesTheCauseItRead"/>
+</testsuite>

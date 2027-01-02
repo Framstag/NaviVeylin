@@ -1,0 +1,3 @@
+FAIL artifact-hygiene#aConflictMarkerIsRefused: a file carrying the three conflict-marker shapes passed (exit 0)
+       
+check-openspec-hygiene-selftest: 1 of 1 cases failed — artifact-hygiene#aConflictMarkerIsRefused

@@ -1812,6 +1812,10 @@ creates the state it refuses (#1788): an adoption of a branch the base cannot fa
 is written rather than replayed onto the base, and a base already ahead of its remote is named in the report as a land
 action — `land <base> onto origin/<base>` with the publish command — so a caller can repair it
 (`land#aReplayThatWouldAdvanceTheBaseIsRefused`, `run#theBaseAheadOfItsRemoteIsRefused`).
+The base's own CI is read at the same start when `LOOP_BASE_CI_CMD` names a command (`tools/loop/run.sh:1036-1049`):
+`success` and `passing` are the green base, `failure`, `timed_out` and `startup_failure` refuse at exit 3 with
+`base-ci-red`, and `''`, `skipped` and `cancelled` are noted as a reading not applied — a superseded pipeline holds no
+opinion on the base, so it is not a red base (#1813, `run#aCancelledBaseRunIsNotARedBase`).
 The same pre-flight reads that tree's **uncommitted work**, because every merge the landing step makes lands there
 and refuses dirt: a run whose project tree carries a modified, staged or untracked path git does not ignore is
 refused at exit 5 before the pre-screen, before any item and before any adoption, with the paths printed and

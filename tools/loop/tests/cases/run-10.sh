@@ -18,6 +18,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#aWorkerThatLeftNoConclusionsIsReported'
   printf '%s\n' 'run#thePatchCarriesOnlyWhatTheItemWrote'
   printf '%s\n' 'run#aParkedSubmodulePatchCarriesAStagedNewFile'
+  printf '%s\n' 'run#aCancelledBaseRunIsNotARedBase'
 }
 case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart() {
   # files: tools/loop/tests/fixtures/scenarios/ tools/loop/lib.sh tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/state.sh tools/loop/state-item.sh tools/loop/worktree.sh tools/loop/worktree-arm.sh tools/pi-child-events.sh tools/tooling.json
@@ -607,5 +608,29 @@ case_run_aParkedSubmodulePatchCarriesAStagedNewFile() {
     "and names the file it carries"
   [ -f "$p/.pi/issue-loop/items/1787/submodule-app_src_main_cpp_libosmscout-files/notes.txt" ] ||
     fail "the file the module still reports untracked is not copied beside the patch (transcript: $out)"
+  return 0
+}
+case_run_aCancelledBaseRunIsNotARedBase() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/pi-child-events.sh tools/tooling.json
+  local d p out status
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario none)
+  stub_success "$d"
+  # A superseded pipeline answers `cancelled`: it holds no opinion on the base, so the run notes the reading it
+  # did not apply and goes on to its queue instead of stopping at exit 3.
+  printf '#!/usr/bin/env bash\nprintf "cancelled\\n"\n' > "$d/base-ci.sh"
+  chmod +x "$d/base-ci.sh" || fail "could not write the base-CI stub"
+  export LOOP_BASE_CI_CMD="bash $d/base-ci.sh"
+  out=$(run_loop "$p" --items 0 --minutes 90 --review off 2>&1); status=$?
+  assert_eq "0" "$status" "a cancelled base run is not a red base: the run starts"
+  assert_contains "$out" "answered 'cancelled' — the base's own reading is not applied" \
+    "and the run notes the reading it did not apply"
+  assert_not_contains "$out" "the base's own CI is red" "the cancelled reading is not a red base"
+  # A failed pipeline still refuses the start.
+  p=$(new_project)
+  printf '#!/usr/bin/env bash\nprintf "failure\\n"\n' > "$d/base-ci.sh"
+  out=$(run_loop "$p" --items 0 --minutes 90 --review off 2>&1); status=$?
+  assert_eq "3" "$status" "a failed base run still stops the run"
+  assert_contains "$out" "the base's CI answered failure" "and emits the red-base reading it refused"
   return 0
 }

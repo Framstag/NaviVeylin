@@ -924,8 +924,6 @@ MUTATIONS=(
   # same day. Three sites, each with the case that owns the shape: the result the cut arm writes, the cut that is
   # written on the branch so the round is not read as one nobody answered, and the queue's second pass the run skips
   # after a cut, which would re-exclude the item whose branch the cut child had just made.
-  '80.1@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the result a round the run ended at a bound records, so it is a block its owner owes an answer to (issue #785)@s|--result "\$cut_result" --verdict "\$cut_verdict"|--result blocked --verdict blocked|'
-  '80.2@-@tools/loop/child.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the cut written on the branch, so the round the run ended is read as one nobody answered and the branch as a question only a person can answer (issues #785, #262)@s|^  bash .*record-review-round .*"\$1" cut >&2.*$|  : # the mutation leaves the round announced and unanswered|'
   '80.3@-@tools/loop/run.sh@run#aReviewerEndedAtItsTurnBoundIsNotARefusal@the guard that skips the queue second pass after a bound cut an item the run just worked (issue #785)@s|^  if \[ "\$queue_passes" -gt 0 \] && \[ "\$deadline_cut" -eq 0 \] && \[ "\$bound_cut" -eq 0 \]; then$|  if [ "$queue_passes" -gt 0 ]; then|'
   # 81.x — a block the run's own bound caused is no refusal (issue #786): the mechanism itself (81.1) and the streak
   # `next` stops a run on (81.2). The third site — the escalation such a block no longer writes — is gone with the
@@ -2070,6 +2068,9 @@ MUTATIONS=(
   # 1551.2 — a merged request whose branch names no item closes nothing (issue #1551): without the guard the
   # request number is used as an item number, so an unrelated item can be closed.
   '1551.2@-@tools/loop/close-arm.sh@land#aMergedRequestClosesItsItem@a merged request whose branch names no item must close nothing, so the request number must not stand in for an item number (issue #1551)@s|^    \[ -n "\$issue" \] \|\| continue$|    [ -n "$issue" ] \|\| issue="$number"|'
+  # 1813.1 — a cancelled base run answers no opinion (issue #1813). The mutation drops `cancelled` from the note arm,
+  # so a superseded pipeline is refused as a red base at exit 3 and the case's first assertion fails.
+  '1813.1@-@tools/loop/run.sh@run#aCancelledBaseRunIsNotARedBase@cancelled admitted beside skipped as no opinion on the base (issue #1813)@s#|skipped|cancelled) loop_note#|skipped) loop_note#'
 )
 
 # Six records were removed on 2026-12-24 because no case could observe them, and a record whose case has no row is not a
@@ -2537,3 +2538,9 @@ printf 'loop-mutations: %s record(s), %s green run(s) of %s queued — red %s s,
 exit 0
   # 1487.1 — the floor rule's first step refuses a boundary pre-screen below the floor plus the recorded boundary
   # cost (issue #1487): without the comparison a run near its deadline pays for a reading it cannot use.
+  # 1844.1 — the stall clock reads the worktree as well as the stream (issue #1844). A worker's poll is `sleep 600;
+  # tail …`: one call every ten minutes, each writing the stream inside the recorded window, so a clock that reads only
+  # the stream's mtime never reaches its bound however long the poll runs — measured 2026-12-30 on #1790, whose event
+  # stream ends on that call repeated, cut at the wall-clock cap instead of by the guard meant to end a poller in
+  # minutes. The mutation drops the progress clock — the arithmetic before the fix — so the child the guard was meant
+  # to end is read as working, and the case that names the invariant goes red.

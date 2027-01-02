@@ -920,6 +920,7 @@ loop_run_shell_case() {
     'prescreen#theKeptPatchRestoresTheChangeItsReadinessRefused') fn=case_prescreen_theKeptPatchRestoresTheChangeItsReadinessRefused ;;
     'prescreen#theRepairEntryPointRestoresTheChangeDocs') fn=case_prescreen_theRepairEntryPointRestoresTheChangeDocs ;;
     'run#aCancelledBaseRunIsNotARedBase') fn=case_run_aCancelledBaseRunIsNotARedBase ;;
+    'run#aRedBaseNamesTheCauseItRead') fn=case_run_aRedBaseNamesTheCauseItRead ;;
     *) printf 'no such shell case: %s\n' "$1" >&2; exit 2 ;;
   esac
   "$fn"

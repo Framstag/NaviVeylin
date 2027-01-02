@@ -160,7 +160,7 @@ pr-unreachable	issue:num+why:ident	run: item #%s has no pull request — the for
 pr-exists	issue:num+request:num	run: request #%s already exists for item #%s's branch, so the run uses it and goes on to the landing
 forge-merge-refused	issue:num+number:num+why:ident	run: item #%s asked the forge to land request #%s and it would not (%s) — the item keeps its branch, unlanded
 forge-merge-pending	issue:num+number:num+check:text	run: item #%s asked the forge to land request #%s and a required check has not finished (%s) — the request stays open and the branch is not released
-base-ci-red	reading:text+command:path	run: the base's CI answered %s through %s — the run stops instead of building on it (issue #1402)
+base-ci-red	reading:text+command:path+cause:text	run: the base's CI answered %s through %s — %s, so the run stops instead of building on it (issue #1402, #1934)
 forge-merge-skipped	issue:num+why:ident	run: item #%s asked the forge to land no request (%s) — the item keeps its branch, unlanded
 change-source-removed	issue:num+source:path	run: item #%s's change source %s was removed after its first commit carried it\n
 rework-unrecorded	issue:num	run: #%s — the conflict this boundary read could not be recorded as work, so the item is not offered a rework\n

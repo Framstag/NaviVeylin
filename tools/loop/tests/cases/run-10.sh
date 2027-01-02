@@ -19,6 +19,7 @@ loop_shell_cases() {
   printf '%s\n' 'run#thePatchCarriesOnlyWhatTheItemWrote'
   printf '%s\n' 'run#aParkedSubmodulePatchCarriesAStagedNewFile'
   printf '%s\n' 'run#aCancelledBaseRunIsNotARedBase'
+  printf '%s\n' 'run#aRedBaseNamesTheCauseItRead'
   printf '%s\n' 'run#aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart'
 }
 case_run_aBoundEndedItemsBranchIsContinuedByTheNextStart() {
@@ -633,6 +634,33 @@ case_run_aCancelledBaseRunIsNotARedBase() {
   out=$(run_loop "$p" --items 0 --minutes 90 --review off 2>&1); status=$?
   assert_eq "3" "$status" "a failed base run still stops the run"
   assert_contains "$out" "the base's CI answered failure" "and emits the red-base reading it refused"
+  return 0
+}
+case_run_aRedBaseNamesTheCauseItRead() {
+  # files: tools/loop/tests/fixtures/scenarios/ tools/loop/child.sh tools/loop/evidence.sh tools/loop/leftovers.sh tools/loop/run.sh tools/loop/loop.conf tools/loop/events.tsv tools/pi-child-events.sh tools/tooling.json
+  # A red base names the reading and the cause the profile's own command read (issue #1934): the reading is one word,
+  # so a refusal carrying the word alone leaves every reader to re-derive the failing job, step or test from the
+  # pipeline log. The cause rides in the refusal and in the `base-ci-red` event. The key is the profile's, so a red
+  # base with no cause command named refuses exactly as it did before.
+  local d p out status
+  d=$(scratch); p=$(new_project)
+  export GH_STUB_DIR; GH_STUB_DIR=$(scenario none)
+  stub_success "$d"
+  printf '#!/usr/bin/env bash\nprintf "failure\\n"\n' > "$d/base-ci.sh"
+  printf '#!/usr/bin/env bash\nprintf "Build Debug APK / Run unit tests\\n"\n' > "$d/base-ci-cause.sh"
+  chmod +x "$d/base-ci.sh" "$d/base-ci-cause.sh" || fail "could not write the base-CI stubs"
+  export LOOP_BASE_CI_CMD="bash $d/base-ci.sh"
+  export LOOP_BASE_CI_CAUSE_CMD="bash $d/base-ci-cause.sh"
+  out=$(run_loop "$p" --items 0 --minutes 90 --review off 2>&1); status=$?
+  assert_eq "3" "$status" "a red base still stops the run"
+  assert_contains "$out" "the base's CI answered failure" "and names the reading it refused"
+  assert_contains "$out" "Build Debug APK / Run unit tests" "and names the cause beside it"
+  # The key is the profile's: with no cause command the refusal names nothing it did not read.
+  unset LOOP_BASE_CI_CAUSE_CMD
+  p=$(new_project)
+  out=$(run_loop "$p" --items 0 --minutes 90 --review off 2>&1); status=$?
+  assert_eq "3" "$status" "the refusal is unchanged with no cause command"
+  assert_not_contains "$out" "Build Debug APK / Run unit tests" "and names nothing it did not read"
   return 0
 }
 case_run_aStagedIndexThatDisagreesWithHEADIsNamedAtTheStart() {

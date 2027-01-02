@@ -1816,6 +1816,10 @@ The base's own CI is read at the same start when `LOOP_BASE_CI_CMD` names a comm
 `success` and `passing` are the green base, `failure`, `timed_out` and `startup_failure` refuse at exit 3 with
 `base-ci-red`, and `''`, `skipped` and `cancelled` are noted as a reading not applied — a superseded pipeline holds no
 opinion on the base, so it is not a red base (#1813, `run#aCancelledBaseRunIsNotARedBase`).
+A red base names its cause when the profile names a second command, `LOOP_BASE_CI_CAUSE_CMD` (`tools/loop/run.sh`): the
+reading is one word, so the engine runs that command on the refusal branch only and records its first line in the
+`base-ci-red` event and in the stop reason — which is what tells a red base that is one flaky test from one that is a
+build failure (#1934, `run#aRedBaseNamesTheCauseItRead`).
 The same pre-flight reads that tree's **uncommitted work**, because every merge the landing step makes lands there
 and refuses dirt: a run whose project tree carries a modified, staged or untracked path git does not ignore is
 refused at exit 5 before the pre-screen, before any item and before any adoption, with the paths printed and

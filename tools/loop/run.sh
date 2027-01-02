@@ -1071,6 +1071,8 @@ fi
 #     spent ~26 Mtok to leave four requests nothing could merge. The reading is the project's own command, so the
 #     key is empty for a project that records none: an empty value, a cancelled run (a superseded pipeline holds no
 #     opinion on the base) or a command that cannot answer is no refusal, because a check that cannot be made is not a red base.
+#     The red reading is one word and names no cause, so a second key, `LOOP_BASE_CI_CAUSE_CMD`, names a command whose
+#     first line the refusal carries beside the reading (issue #1934): the profile that owns the conclusion owns the cause.
 base_ci_cmd=$(loop_conf_value LOOP_BASE_CI_CMD)
 if [ -n "$base_ci_cmd" ]; then
   base_ci=$( $base_ci_cmd < /dev/null 2>/dev/null | head -1 )
@@ -1078,8 +1080,17 @@ if [ -n "$base_ci_cmd" ]; then
     success|passing) ;;
     ''|skipped|cancelled) loop_note "the base's CI '$base_ci_cmd' answered '${base_ci:-nothing}' — the base's own reading is not applied" ;;
     *)
-      loop_emit base-ci-red reading="$base_ci" command="$base_ci_cmd"
-      stop_run "the base's own CI is red ($base_ci): every request would be refused for a reason that is not the item's, so nothing starts until the base is green"
+      base_ci_cause_cmd=$(loop_conf_value LOOP_BASE_CI_CAUSE_CMD)
+      base_ci_cause=""
+      if [ -n "$base_ci_cause_cmd" ]; then
+        base_ci_cause=$( $base_ci_cause_cmd < /dev/null 2>/dev/null | head -1 )
+      fi
+      loop_emit base-ci-red reading="$base_ci" command="$base_ci_cmd" cause="${base_ci_cause:-no cause named}"
+      if [ -n "$base_ci_cause" ]; then
+        stop_run "the base's own CI is red ($base_ci at $base_ci_cause): every request would be refused for a reason that is not the item's, so nothing starts until the base is green"
+      else
+        stop_run "the base's own CI is red ($base_ci): every request would be refused for a reason that is not the item's, so nothing starts until the base is green"
+      fi
       bash "$LOOP_DIR/report.sh"
       exit "$LOOP_STOP"
       ;;

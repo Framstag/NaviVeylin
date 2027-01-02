@@ -1,9 +1,0 @@
-RED    1065.1  report#anAdoptedClosureSaysSo   (the figure the yield line splits out of its closures, so a run that spent nothing on half of them prints the same shape as one that spent on all of them (issue #1065)) [2785 ms]
-       2026-12-30T12:59:05Z — case log line 1: the yield line splits the adopted closure out of the closures: 'closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 1' not found in: closed 2 · mis-diagnosed 0 · skipped 0 · blocked 0 · cut 0 · of which adopted 0 ·
-RED    1537.1  report#theSixCountsHaveOneSpelling   (the core derivation of the mis-diagnosed count (issue #1537)) [4490 ms]
-       2026-12-30T12:59:09Z — case log line 1: the core derives the six counts once: {"adopted":1,"blocked":1,"closed":2,"cut":1,"misdiagnosed":0,"skipped":1}: expected '{"adopted":1,"blocked":1,"closed":2,"cut":1,"misdiagnosed":1,"skipped":1}', got '{"adopted":1,"blocked":1,"closed":2,
-restore 1065.1 report#anAdoptedClosureSaysSo green again
-restore 1537.1 report#theSixCountsHaveOneSpelling green again
-
-red-when-mutated: 2 · not-noticed: 0 · restore-failures: 0
-loop-mutations: 2 record(s), 2 green run(s) of 2 queued — red 7.2 s, green 6.1 s, total 13.4 s

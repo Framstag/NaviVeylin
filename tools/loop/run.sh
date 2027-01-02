@@ -30,7 +30,7 @@
 #               [--open-pr yes|no]
 #               [--max-decisions N] [--max-review-rounds N] [--review-read-only on|off]
 #               [--pre-gate-review on|off] [--strict-outside-write yes|no] [--dry-run] [--no-quota]
-#               [--clean-worktree] [--reset-worktree] [--base <sha>] [--slot N]
+#               [--clean-worktree] [--reset-worktree] [--repair <issue>] [--base <sha>] [--slot N]
 set -uo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -71,6 +71,7 @@ strict_outside_write=""
 dry_run=0
 clean_worktree=0
 reset_worktree=0
+repair_issue=""
 base=""
 no_quota=0
 # Which slot this run holds (issue #1402). Two runs of this engine may exist side by side, one per slot, and the
@@ -96,6 +97,7 @@ while [ $# -gt 0 ]; do
     --no-quota) no_quota=1; shift ;;
     --clean-worktree) clean_worktree=1; shift ;;
     --reset-worktree) reset_worktree=1; shift ;;
+    --repair) need_value "$@"; repair_issue="${2:-}"; shift 2 ;;
     -h|--help) sed -n '2,26p' "$0"; exit 0 ;;
     *) loop_die "run: unknown argument $1" ;;
   esac
@@ -114,6 +116,13 @@ case "$slots" in ''|*[!0-9]*|0) slots=1 ;; esac
 # worktree.sh is asked about this run's own tree (issue #1402): the slot a run is given is the tree it acts on, so
 # every call passes it — a slot-2 run that read slot 1's tree would commit its items into another run's checkout.
 loop_worktree() { bash "$LOOP_DIR/worktree.sh" "$@" --slot "$LOOP_SLOT"; }
+# The one repair step for a person (issue #1737): restore what the item's kept patch carries, then stop — this is not
+# a run.
+if [ -n "$repair_issue" ]; then
+  case "$repair_issue" in *[!0-9]*) loop_die "run: --repair takes an issue number, not '$repair_issue'" ;; esac
+  loop_worktree repair "$repair_issue"
+  exit $?
+fi
 # The resolved paths go to every child, so all of them agree on which run and which project they belong to.
 export LOOP_STATE_FILE="$LOOP_STATE_FILE" LOOP_WORKTREE="$LOOP_WORKTREE"
 # The profile stays with the process that read it, because the child works in another tree and reads the profile

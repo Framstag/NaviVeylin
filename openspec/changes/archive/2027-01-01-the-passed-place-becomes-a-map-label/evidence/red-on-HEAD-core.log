@@ -1,0 +1,86 @@
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources NO-SOURCE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+
+> Configure project :app
+app/release.keystore not found — release builds will be UNSIGNED. Generate it and app/keystore.properties before shipping.
+
+> Task :architecture:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :osmscout-client-java:compileVendoredJava UP-TO-DATE
+> Task :osmscout-client-java:processVendoredResources NO-SOURCE
+> Task :osmscout-client-java:vendoredClasses UP-TO-DATE
+> Task :osmscout-client-java:compileJava UP-TO-DATE
+> Task :osmscout-client-java:processResources NO-SOURCE
+> Task :osmscout-client-java:classes UP-TO-DATE
+> Task :osmscout-client-java:jar UP-TO-DATE
+> Task :architecture:compileKotlin UP-TO-DATE
+> Task :architecture:compileJava NO-SOURCE
+> Task :architecture:processResources NO-SOURCE
+> Task :architecture:classes UP-TO-DATE
+> Task :architecture:jar
+> Task :core:checkHardcodedStrings
+> Task :architecture:compileTestKotlin FROM-CACHE
+> Task :architecture:compileTestJava NO-SOURCE
+> Task :architecture:processTestResources NO-SOURCE
+> Task :architecture:testClasses UP-TO-DATE
+> Task :core:checkNoWallClockWaits
+> Task :core:preBuild
+> Task :core:preDebugBuild
+> Task :core:generateDebugResources UP-TO-DATE
+> Task :core:packageDebugResources UP-TO-DATE
+> Task :core:processDebugNavigationResources UP-TO-DATE
+> Task :core:parseDebugLocalResources UP-TO-DATE
+> Task :core:generateDebugRFile UP-TO-DATE
+> Task :core:kspDebugKotlin FROM-CACHE
+> Task :core:javaPreCompileDebug UP-TO-DATE
+> Task :core:preDebugUnitTestBuild
+> Task :core:generateDebugUnitTestStubRFile FROM-CACHE
+> Task :core:koverFindJar
+> Task :core:javaPreCompileDebugUnitTest FROM-CACHE
+> Task :architecture:test
+> Task :core:compileDebugKotlin
+> Task :core:compileDebugJavaWithJavac FROM-CACHE
+> Task :core:transformDebugClassesWithAsm FROM-CACHE
+> Task :core:processDebugJavaRes
+> Task :core:bundleLibRuntimeToJarDebug
+> Task :core:bundleLibCompileToJarDebug
+> Task :core:createFullJarDebug
+> Task :core:kspDebugUnitTestKotlin
+
+> Task :core:compileDebugUnitTestKotlin FAILED
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:72:22 Unresolved reference 'routePoiLabels'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:75:49 Unresolved reference 'name'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:76:46 Unresolved reference 'alongRouteOffset'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:86:20 Unresolved reference 'routePoiLabels'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:95:41 Unresolved reference 'routePoiLabels'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:95:68 Unresolved reference 'it'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:98:20 Unresolved reference 'routePoiLabels'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:106:25 Unresolved reference 'routePoiLabels'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:114:20 Unresolved reference 'routePoiLabels'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:127:20 Unresolved reference 'routePoiLabels'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:137:25 Unresolved reference 'routePoiLabels'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:144:20 Unresolved reference 'routePoiLabels'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:151:20 Unresolved reference 'routePoiLabels'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:152:20 Unresolved reference 'routePoiLabels'.
+e: file:///home/tim/projects/NaviVeylin/.pi/worktrees/loop/core/src/test/java/com/naviveylin/core/guidance/RoutePoiLabelTest.kt:153:20 Unresolved reference 'routePoiLabels'.
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':core:compileDebugUnitTestKotlin' (registered by plugin 'com.android.internal.library').
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 58s
+31 actionable tasks: 12 executed, 6 from cache, 13 up-to-date

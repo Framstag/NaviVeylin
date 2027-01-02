@@ -64,6 +64,7 @@ import com.naviveylin.core.follow.FollowRefreshPolicy
 import com.naviveylin.core.platform.LocationGrant
 import com.naviveylin.core.platform.navigationFailureText
 import com.naviveylin.core.follow.ZoomAnimation
+import com.naviveylin.core.guidance.routePoiLabels
 import com.naviveylin.core.follow.ZoomWalk
 import com.naviveylin.R
 import kotlin.math.round
@@ -850,7 +851,10 @@ var showAddressBookRationale by showAddressBookRationaleState
                 panOffsetYState = panOffsetYState,
                 rotationHoldActiveState = rotationHoldActiveState,
                 zoomAnchorState = zoomAnchorState,
-                zoomAnimScaleState = zoomAnimScaleState
+                zoomAnimScaleState = zoomAnimScaleState,
+                // The place the route passes (spec: route-poi-label — Both variants draw the route POI
+                // label on the map), selected and windowed once in :core.
+                routePoiLabel = routePoiLabels(navState).firstOrNull()
             )
         }
 

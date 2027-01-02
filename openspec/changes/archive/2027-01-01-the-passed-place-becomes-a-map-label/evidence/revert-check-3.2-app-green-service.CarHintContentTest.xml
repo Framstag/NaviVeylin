@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.service.CarHintContentTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2027-01-01T17:41:45.199Z" hostname="dingens" time="0.116">
+  <properties/>
+  <testcase name="thePhoneWordingIsUnchangedWhileTheCarTitleIsCompact" classname="com.naviveylin.service.CarHintContentTest" time="0.081"/>
+  <testcase name="aMotorwayChangeWithoutADestinationNamesTheMotorwayReference" classname="com.naviveylin.service.CarHintContentTest" time="0.003"/>
+  <testcase name="instructionIsThePrimaryCarText" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <testcase name="theSecondaryTextOmitsAnUnknownArrivalTime" classname="com.naviveylin.service.CarHintContentTest" time="0.004"/>
+  <testcase name="noCarHintWhileFreeDriving" classname="com.naviveylin.service.CarHintContentTest" time="0.001"/>
+  <testcase name="maneuverWithoutStreetNameKeepsInstructionWording" classname="com.naviveylin.service.CarHintContentTest" time="0.001"/>
+  <testcase name="neutralHintWhenInstructionsListHasNoCurrentEntry" classname="com.naviveylin.service.CarHintContentTest" time="0.001"/>
+  <testcase name="neutralHintWhileNoManeuverIsKnown" classname="com.naviveylin.service.CarHintContentTest" time="0.0"/>
+  <testcase name="theCarHintTitleIsTheCompactTargetAndNotTheDirection" classname="com.naviveylin.service.CarHintContentTest" time="0.001"/>
+  <testcase name="the hint carries no passing clause" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <testcase name="aMotorwayChangesTitleCarriesTheSignpostedDestination" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <testcase name="aMotorwayLeavesTitleCarriesTheSignpostedDestination" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <testcase name="aMotorwayDestinationIsWordedInThePrimaryTitleWithAnArrow" classname="com.naviveylin.service.CarHintContentTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

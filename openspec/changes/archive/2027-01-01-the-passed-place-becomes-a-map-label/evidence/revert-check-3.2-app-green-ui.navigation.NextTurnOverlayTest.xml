@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.ui.navigation.NextTurnOverlayTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2027-01-01T17:41:45.410Z" hostname="dingens" time="19.918">
+  <properties/>
+  <testcase name="a motorway change's second line carries the signposted destination" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="16.164"/>
+  <testcase name="a step without a nested hint shows no second row" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.338"/>
+  <testcase name="the card carries no passing line" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.312"/>
+  <testcase name="a motorway change without a destination keeps the bare reference" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.337"/>
+  <testcase name="iconsAtLeast64And36dp" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.255"/>
+  <testcase name="descriptionAtLeast22sp" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.175"/>
+  <testcase name="a motorway leave's second line carries the signposted destination" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.195"/>
+  <testcase name="overlayRendersInstruction" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.201"/>
+  <testcase name="distanceAtLeast32sp" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.221"/>
+  <testcase name="nextNextAtLeast20spAndSmallerThanPrimary" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.185"/>
+  <testcase name="the next-next roundabout exit shows its own number" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.119"/>
+  <testcase name="a roundabout exit icon carries the exit number" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.224"/>
+  <testcase name="the next-next hint renders from the nested step" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.232"/>
+  <testcase name="a roundabout exit without an ordinal keeps the plain leave arrow" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.153"/>
+  <testcase name="the destination clause wraps inside the existing line limit" classname="com.naviveylin.ui.navigation.NextTurnOverlayTest" time="0.215"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

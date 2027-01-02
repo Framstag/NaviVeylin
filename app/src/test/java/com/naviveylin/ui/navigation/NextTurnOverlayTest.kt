@@ -122,6 +122,26 @@ class NextTurnOverlayTest {
     }
 
     @Test
+    fun `the card carries no passing line`() {
+        // The place the route passes is drawn as the route POI map label, never as a third
+        // instruction line (spec: `route-poi-label` — No instruction surface carries the passing
+        // place).
+        val place = RouteStep().apply {
+            kind = RouteStep.Kind.INFORMATIVE
+            distanceFromStart = 200.0
+            poi = RouteStep.Poi().apply {
+                name = RouteStep.Name().apply { this.name = "Markt" }
+            }
+        }
+        composeRule.setContent {
+            NextTurnOverlay(step = step, routeSteps = listOf(place, step))
+        }
+
+        composeRule.onNodeWithTag("nextTurnPassedPlace").assertDoesNotExist()
+        composeRule.onNodeWithText("Markt").assertDoesNotExist()
+    }
+
+    @Test
     fun `a roundabout exit icon carries the exit number`() {
         val symbol = navSymbolForStep(roundaboutInstruction(exit = 3))
 

@@ -61,12 +61,13 @@ Source: `DetailsResolver` in `:core` (specs `auto-destination-details`,
 - **Rule: the destination identity falls back name → address → area → hint.** Destination identity: name → address → area → hint.
 - **Rule: one `DetailsData` bundle serves both UIs.** One `DetailsData` bundle (`DetailsResolver.resolve`) is consumed by both UIs —
   never re-derive per view; extend the resolver instead.
-- **Rule: the place a route passes is one `:core` value on both variants.** The named place a manoeuvre passes is selected
-  once from the route's published steps (`passedPlaceFrom`) and worded per variant: `ManoeuvreLabels.passing` for the
-  phone's third instruction line and `CarCompactLabels.passing` (`pass …` / `an … vorbei`) for the car's cue, which
-  keeps only the target and the passing clause its icon cannot draw (see `DesignCrossVariant.md` §8a). Neither
-  re-derives it from the map. A leg that passes no named place adds no clause (spec: `auto-navigation-hints` — An
-  instruction names what the manoeuvre passes).
+- **Rule: the place a route passes is a map label, never an instruction clause.** The named place the route
+  passes is selected once in `:core` (`routePoiLabels`: the next named POI strictly ahead, drawn only in the
+  last ten seconds before the vehicle passes it) and drawn on the map by each variant, anchored at the place's
+  published node position. No instruction text on either variant names it: neither the phone's instruction card
+  nor the car's compact cue carries a passing clause. Neither surface re-derives the selection from the map or
+  from prose (spec: `route-poi-label` — The route POI label names the next named place ahead; spec:
+  `route-poi-label` — No instruction surface carries the passing place).
 - **Rule: the favorites browsing hierarchy is shared across surfaces.** Group level → that group's
   favorites on both surfaces, with the group row's count drawn from the same `favorite_count` wording the
   phone's group card uses (see `UIPhone.md` §12, "Favorites browsing hierarchy"). The one deliberate
@@ -93,6 +94,13 @@ row of the declaration a reader points at, not a review note and not a suite fai
   measured overlays); on Android Auto the host's panel is a **forbidden band**, not a remap — a preset
   inside it moves to the nearest free position while every other preset (including the default
   center/center) keeps its exact fraction. Picker labels and hierarchy stay identical.
+- **Rule: the route POI label is anchored on the place and hidden outside the visible band.** Both variants draw
+  the place the route passes as a name-only, non-interactive pill above the place's published node position —
+  the phone as a Compose overlay in `com.naviveylin.mapoverlay`, the car on its own Surface Canvas from the
+  overlay drawer — projected through the same viewport the markers use, and hidden when that anchor leaves the
+  surface's visible band (the phone's map area, the car's stable area) rather than clamped to an edge. The car's
+  draw path reuses its cached paint and one placement object, so drawing allocates nothing per frame (spec:
+  `route-poi-label` — Both variants draw the route POI label on the map).
 - **Rule: one reroute policy serves the session on both surfaces.** One process-scoped navigation
   engine SHALL apply **one** reroute policy to the session both surfaces render — 30 m fast path, 4 s
   confirmation floor, 25 s cooldown, 100 m accuracy guard, 30 s tunnel guard

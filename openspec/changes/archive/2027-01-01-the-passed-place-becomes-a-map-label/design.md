@@ -17,7 +17,7 @@ none
   (`NavigationTemplateMapper.kt:171`) render it beside the distance to the manoeuvre.
 - Both surfaces already project geo positions onto the map: the car draws a destination pin + name on the
   Surface Canvas (`AutoMapRendererMarkers.kt:121`, `ProjectionUtils.viewport(...).geoToScreenRotated`) from
-  the renderer's volatile viewport state; the phone draws Compose overlays in `ui/mapoverlay/` beside the
+  the renderer's volatile viewport state; the phone draws Compose overlays in `mapoverlay/` beside the
   map canvas.
 - The car has no host-template overlay layer; its overlays are drawn on its own Surface
   (`NavigationScreen.kt:345` overlay drawer, `SurfaceIndicators`, `SurfaceAttribution`, `CalculationStrip`).

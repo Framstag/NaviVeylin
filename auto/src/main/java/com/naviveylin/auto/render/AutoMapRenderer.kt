@@ -178,6 +178,13 @@ class AutoMapRenderer internal constructor(
     @Volatile internal var destMarkerLon = Double.NaN
     @Volatile internal var destMarkerName: String? = null
     @Volatile internal var destMarkerVisible = false
+    // The route POI label the overlay drawer draws: the next named place ahead, name-only, anchored at
+    // its published node position (spec: `route-poi-label` — Both variants draw the route POI label on
+    // the map). Written when the navigation state is published, read on the render thread.
+    @Volatile internal var routePoiLabelName: String? = null
+    @Volatile internal var routePoiLabelLat = Double.NaN
+    @Volatile internal var routePoiLabelLon = Double.NaN
+    @Volatile internal var routePoiLabelVisible = false
 
     // Overrun buffer (spec: auto-smooth-follow): the last full native render at
     // OVERRUN_FACTOR x surface size, kept for sub-region blits. A viewport

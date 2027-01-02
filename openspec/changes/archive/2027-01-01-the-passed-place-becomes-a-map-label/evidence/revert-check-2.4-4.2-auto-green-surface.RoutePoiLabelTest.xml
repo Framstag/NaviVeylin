@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="com.naviveylin.auto.surface.RoutePoiLabelTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2027-01-01T17:40:24.222Z" hostname="dingens" time="5.447">
+  <properties/>
+  <testcase name="the label is drawn at the POI position on the car surface" classname="com.naviveylin.auto.surface.RoutePoiLabelTest" time="5.244"/>
+  <testcase name="label drawings reuse their draw objects" classname="com.naviveylin.auto.surface.RoutePoiLabelTest" time="0.085"/>
+  <testcase name="the label hides when its anchor leaves the stable band" classname="com.naviveylin.auto.surface.RoutePoiLabelTest" time="0.107"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

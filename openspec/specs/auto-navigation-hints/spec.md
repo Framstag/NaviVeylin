@@ -236,27 +236,6 @@ best-effort when the host connection is already gone.
 - **THEN** cleanup completes without an exception and no further trip updates or hint
   updates are attempted
 
-### Requirement: An instruction names what the manoeuvre passes
-
-A route instruction SHALL carry the object the manoeuvre passes, resolved once from the route's own geometry
-(`passedPlaceFrom`), and every surface SHALL render that field. The phone's third line SHALL word it through
-`ManoeuvreLabels.passing`, the car's cue through `CarCompactLabels.passing` (`pass <place>`, German
-`an <place> vorbei`). A manoeuvre passing nothing SHALL carry no clause.
-
-#### Scenario: A turn that passes a named place
-
-- **WHEN** a manoeuvre's geometry passes an object with a name
-- **THEN** the instruction carries that name
-- **AND** the phone's line and the car's cue render it, each in its own variant's wording
-- **Case**: `app: GuidancePlaceHintTest#aTurnNamesThePlaceItPasses`
-
-#### Scenario: A turn that passes nothing
-
-- **WHEN** the manoeuvre passes no named object
-- **THEN** the instruction carries no clause for it
-- **AND** the surfaces render the manoeuvre alone
-- **Case**: `app: GuidancePlaceHintTest#aTurnPassingNothingCarriesNoClause`
-
 ### Requirement: The car hint carries the signposted destination in its compact title
 
 The car hint's primary title SHALL carry the signposted destination of a motorway enter, change or leave
